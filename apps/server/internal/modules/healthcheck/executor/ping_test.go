@@ -135,11 +135,18 @@ func TestTrySystemPing(t *testing.T) {
 		name        string
 		script      string
 		wantSuccess bool
+		wantRTT     time.Duration
 		wantErr     string
 	}{
 		{
 			name:        "reply",
 			script:      "echo '64 bytes from 192.0.2.1: icmp_seq=1 ttl=64 time=1.0 ms'",
+			wantSuccess: true,
+			wantRTT:     time.Millisecond,
+		},
+		{
+			name:        "reply without a time to read",
+			script:      "echo '1 packets transmitted, 1 received, 0% packet loss, time 0ms'",
 			wantSuccess: true,
 		},
 		{
@@ -159,14 +166,120 @@ func TestTrySystemPing(t *testing.T) {
 			require.NoError(t, os.WriteFile(filepath.Join(dir, "ping"), []byte("#!/bin/sh\n"+tt.script+"\n"), 0o755))
 			t.Setenv("PATH", dir)
 
-			success, _, err := NewPingExecutor(zap.NewNop().Sugar()).trySystemPing(context.Background(), "192.0.2.1", 32, time.Second)
+			success, rtt, err := NewPingExecutor(zap.NewNop().Sugar()).trySystemPing(context.Background(), "192.0.2.1", 32, time.Second)
 
 			assert.Equal(t, tt.wantSuccess, success)
+			switch {
+			case tt.wantRTT > 0:
+				assert.Equal(t, tt.wantRTT, rtt)
+			case success:
+				// Without a time in the output it is how long the command ran
+				assert.Positive(t, rtt)
+			}
 			if tt.wantErr == "" {
 				assert.NoError(t, err)
 			} else {
 				assert.EqualError(t, err, tt.wantErr)
 			}
+		})
+	}
+}
+
+func TestParseSystemPingRTT(t *testing.T) {
+	tests := []struct {
+		name    string
+		output  string
+		wantRTT time.Duration
+		wantOK  bool
+	}{
+		{
+			name: "linux iputils",
+			output: `PING 1.1.1.1 (1.1.1.1) 32(60) bytes of data.
+40 bytes from 1.1.1.1: icmp_seq=1 ttl=57 time=12.3 ms
+
+--- 1.1.1.1 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 12.317/12.317/12.317/0.000 ms
+`,
+			wantRTT: 12300 * time.Microsecond,
+			wantOK:  true,
+		},
+		{
+			name: "linux iputils, whole milliseconds",
+			output: `PING example.com (93.184.215.14) 32(60) bytes of data.
+40 bytes from 93.184.215.14: icmp_seq=1 ttl=52 time=184 ms
+`,
+			wantRTT: 184 * time.Millisecond,
+			wantOK:  true,
+		},
+		{
+			name: "busybox",
+			output: `PING 1.1.1.1 (1.1.1.1): 32 data bytes
+40 bytes from 1.1.1.1: seq=0 ttl=57 time=12.345 ms
+
+--- 1.1.1.1 ping statistics ---
+1 packets transmitted, 1 packets received, 0% packet loss
+round-trip min/avg/max = 12.345/12.345/12.345 ms
+`,
+			wantRTT: 12345 * time.Microsecond,
+			wantOK:  true,
+		},
+		{
+			name: "macos",
+			output: `PING 1.1.1.1 (1.1.1.1): 32 data bytes
+40 bytes from 1.1.1.1: icmp_seq=0 ttl=57 time=0.045 ms
+
+--- 1.1.1.1 ping statistics ---
+1 packets transmitted, 1 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 0.045/0.045/0.045/0.000 ms
+`,
+			wantRTT: 45 * time.Microsecond,
+			wantOK:  true,
+		},
+		{
+			name: "windows",
+			output: "\r\nPinging 1.1.1.1 with 32 bytes of data:\r\n" +
+				"Reply from 1.1.1.1: bytes=32 time=12ms TTL=57\r\n\r\n" +
+				"Ping statistics for 1.1.1.1:\r\n" +
+				"    Packets: Sent = 1, Received = 1, Lost = 0 (0% loss),\r\n" +
+				"Approximate round trip times in milli-seconds:\r\n" +
+				"    Minimum = 12ms, Maximum = 12ms, Average = 12ms\r\n",
+			wantRTT: 12 * time.Millisecond,
+			wantOK:  true,
+		},
+		{
+			name:    "windows under a millisecond",
+			output:  "Reply from 192.168.1.1: bytes=32 time<1ms TTL=64\r\n",
+			wantRTT: time.Millisecond,
+			wantOK:  true,
+		},
+		{
+			name:   "localized windows",
+			output: "Antwort von 1.1.1.1: Bytes=32 Zeit=12ms TTL=57\r\n",
+		},
+		{
+			name: "only the linux summary",
+			output: `1 packets transmitted, 1 received, 0% packet loss, time 0ms
+`,
+		},
+		{
+			name: "no reply",
+			output: `PING 192.0.2.1 (192.0.2.1) 32(60) bytes of data.
+
+--- 192.0.2.1 ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+`,
+		},
+		{
+			name: "empty",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rtt, ok := parseSystemPingRTT([]byte(tt.output))
+			assert.Equal(t, tt.wantOK, ok)
+			assert.Equal(t, tt.wantRTT, rtt)
 		})
 	}
 }
