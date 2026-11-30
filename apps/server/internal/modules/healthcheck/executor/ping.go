@@ -176,11 +176,14 @@ func (p *PingExecutor) Execute(ctx context.Context, m *Monitor, proxyModel *Prox
 
 	p.logger.Infof("Ping successful: %s, RTT: %v", m.Name, rtt)
 
+	// The response time is the echo's round trip, not the whole check with its name lookup and socket
+	// setup. With the system ping it is how long the command ran.
 	return &Result{
-		Status:    shared.MonitorStatusUp,
-		Message:   fmt.Sprintf("Ping successful, RTT: %v", rtt),
-		StartTime: startTime,
-		EndTime:   endTime,
+		Status:       shared.MonitorStatusUp,
+		Message:      fmt.Sprintf("Ping successful, RTT: %v", rtt),
+		StartTime:    startTime,
+		EndTime:      endTime,
+		ResponseTime: rtt,
 	}
 }
 

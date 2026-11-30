@@ -210,6 +210,9 @@ func TestPingExecutor_Execute_ReachableHost(t *testing.T) {
 
 	assert.Equal(t, shared.MonitorStatusUp, result.Status, result.Message)
 	assert.Contains(t, result.Message, "Ping successful")
+	// The response time is the echo's round trip, a part of the whole check
+	assert.Positive(t, result.ResponseTime)
+	assert.LessOrEqual(t, result.ResponseTime, result.EndTime.Sub(result.StartTime))
 }
 
 func TestPingExecutor_Execute_ReachableIPv6Host(t *testing.T) {
