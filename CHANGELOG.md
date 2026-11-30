@@ -64,6 +64,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - fix: a RabbitMQ monitor tries its next node when one hangs. Each node now gets a share of the monitor's timeout (what is left divided by the nodes left to try), where before a node that never answered used all of it and hid the healthy nodes after it
 - fix: the monitor list cards showed only a monitor's name and type, so monitors of one type, such as several TCP monitors, looked alike. Each card now shows what its monitor checks under the name, as the monitor page's header does: the URL, `1.1.1.1:443` for TCP or `example.com (A @ 8.8.8.8:53)` for DNS. A long one is cut short, with the whole of it on hover (#269)
 - fix: a push monitor updated through the API with its token only in `config.pushToken` stopped taking pushes: a full update emptied the token the push URL is looked up by, and a partial update kept the old one. An update now stores the config's token, as a create does (#234)
+- fix: a DNS monitor with the CNAME record type was Up for any host that resolved, even one with no CNAME record, so it never noticed a removed CNAME. It now asks the resolver for the CNAME record itself and is Down with "No CNAME records found" when the host has none, also for a name that doesn't exist (#724)
+  - Upgrade note: for a chain of CNAMEs the message now shows the host's own CNAME target, not the last name of the chain. A host is now looked up as written: a short name such as `intranet` no longer gets the search domains of the server's `resolv.conf`; write the full name
 
 ## [0.1.0] - 2026-10-28
 
