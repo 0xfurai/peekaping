@@ -15,7 +15,7 @@ export interface HttpJsonQueryConfig {
 
   // JSON query validation fields
   json_query?: string;
-  json_condition?: "==" | "!=" | ">" | "<" | ">=" | "<=";
+  json_condition?: "==" | "!=" | ">" | "<" | ">=" | "<=" | "=~";
   expected_value?: string;
 
   // Authentication fields
@@ -108,7 +108,7 @@ export const deserialize = (data: MonitorMonitorResponseDto): HttpJsonQueryFormV
     authentication,
     check_cert_expiry: config.check_cert_expiry ?? false,
     json_query: config.json_query || "",
-    json_condition: (config.json_condition as "==" | "!=" | ">" | "<" | ">=" | "<=") || "==",
+    json_condition: (config.json_condition as "==" | "!=" | ">" | "<" | ">=" | "<=" | "=~") || "==",
     expected_value: config.expected_value || "",
   };
 };

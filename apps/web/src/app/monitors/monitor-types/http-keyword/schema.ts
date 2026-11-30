@@ -8,6 +8,7 @@ export const httpKeywordSchema = z
     url: z.string().url({ message: "Invalid URL" }),
     keyword: z.string().min(1, { message: "Keyword is required" }),
     invert_keyword: z.boolean().optional(),
+    keyword_is_regex: z.boolean().optional(),
   })
   .merge(monitorBaseSchema)
   .merge(proxiesSchema)
@@ -30,6 +31,7 @@ export const httpKeywordDefaultValues: HttpKeywordFormValues = {
   url: "https://example.com",
   keyword: "",
   invert_keyword: false,
+  keyword_is_regex: false,
   ...monitorBaseDefaultValues,
   ...proxiesDefaultValues,
   ...advancedDefaultValues,

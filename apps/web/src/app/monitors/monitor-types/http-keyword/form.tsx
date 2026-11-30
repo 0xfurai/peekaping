@@ -69,6 +69,27 @@ const HttpKeywordForm = () => {
 
           <FormField
             control={form.control}
+            name="keyword_is_regex"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                <div className="space-y-0.5">
+                  <FormLabel>{t("monitors.form.http_keyword.keyword_is_regex_label")}</FormLabel>
+                  <div className="text-sm text-muted-foreground">
+                    {t("monitors.form.http_keyword.keyword_is_regex_description")}
+                  </div>
+                </div>
+                <FormControl>
+                  <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
             name="invert_keyword"
             render={({ field }) => (
               <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
