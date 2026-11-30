@@ -402,75 +402,111 @@ func TestDNSExecutor_Execute_Timeout(t *testing.T) {
 	})
 }
 
+// serveDNS serves handler on conn, a UDP PacketConn or a TCP Listener, until the test ends.
+func serveDNS(t *testing.T, conn any, handler dns.HandlerFunc) {
+	t.Helper()
+	started := make(chan struct{})
+	srv := &dns.Server{Handler: handler, NotifyStartedFunc: func() { close(started) }}
+	switch c := conn.(type) {
+	case net.PacketConn:
+		srv.PacketConn = c
+	case net.Listener:
+		srv.Listener = c
+	}
+	go srv.ActivateAndServe()
+	<-started
+	t.Cleanup(func() { _ = srv.Shutdown() })
+}
+
+// listenUDPAndTCP opens a UDP socket and a TCP listener on one loopback port. The OS picks the UDP
+// port, and another process may hold that TCP port, so it tries a few ports.
+func listenUDPAndTCP(t *testing.T) (net.PacketConn, net.Listener, int) {
+	t.Helper()
+	for range 10 {
+		pc, err := net.ListenPacket("udp", "127.0.0.1:0")
+		require.NoError(t, err)
+		port := pc.LocalAddr().(*net.UDPAddr).Port
+		ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+		if err == nil {
+			return pc, ln, port
+		}
+		_ = pc.Close()
+	}
+	t.Fatal("no loopback port free for both UDP and TCP")
+	return nil, nil, 0
+}
+
 func TestDNSExecutor_Execute_CNAME_TruncatedRetriesOverTCP(t *testing.T) {
-	pc, err := net.ListenPacket("udp", "127.0.0.1:0")
-	require.NoError(t, err)
-	port := pc.LocalAddr().(*net.UDPAddr).Port
-
-	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
-	require.NoError(t, err)
-
 	targetRR, err := dns.NewRR("www.peekaping.test. 300 IN CNAME peekaping.test.")
 	require.NoError(t, err)
 
-	udpStarted := make(chan struct{})
-	udpSrv := &dns.Server{
-		PacketConn: pc,
-		Handler: dns.HandlerFunc(func(w dns.ResponseWriter, req *dns.Msg) {
-			resp := new(dns.Msg)
-			resp.SetReply(req)
-			resp.Truncated = true
+	tests := map[string]func(w dns.ResponseWriter, resp *dns.Msg){
+		"truncated reply with no records": func(w dns.ResponseWriter, resp *dns.Msg) {
 			_ = w.WriteMsg(resp)
-		}),
-		NotifyStartedFunc: func() { close(udpStarted) },
-	}
-	go udpSrv.ActivateAndServe()
-	<-udpStarted
-	t.Cleanup(func() { _ = udpSrv.Shutdown() })
-
-	tcpStarted := make(chan struct{})
-	tcpSrv := &dns.Server{
-		Listener: ln,
-		Handler: dns.HandlerFunc(func(w dns.ResponseWriter, req *dns.Msg) {
-			resp := new(dns.Msg)
-			resp.SetReply(req)
+		},
+		// A resolver may cut the packet inside a record; miekg/dns then returns the reply with an
+		// unpack error.
+		"truncated reply cut inside a record": func(w dns.ResponseWriter, resp *dns.Msg) {
 			resp.Answer = []dns.RR{targetRR}
-			_ = w.WriteMsg(resp)
-		}),
-		NotifyStartedFunc: func() { close(tcpStarted) },
+			packed, err := resp.Pack()
+			require.NoError(t, err)
+			_, _ = w.Write(packed[:len(packed)-4])
+		},
 	}
-	go tcpSrv.ActivateAndServe()
-	<-tcpStarted
-	t.Cleanup(func() { _ = tcpSrv.Shutdown() })
+	for name, writeUDP := range tests {
+		t.Run(name, func(t *testing.T) {
+			pc, ln, port := listenUDPAndTCP(t)
+			serveDNS(t, pc, func(w dns.ResponseWriter, req *dns.Msg) {
+				resp := new(dns.Msg)
+				resp.SetReply(req)
+				resp.Truncated = true
+				writeUDP(w, resp)
+			})
+			serveDNS(t, ln, func(w dns.ResponseWriter, req *dns.Msg) {
+				resp := new(dns.Msg)
+				resp.SetReply(req)
+				resp.Answer = []dns.RR{targetRR}
+				_ = w.WriteMsg(resp)
+			})
 
-	result := NewDNSExecutor(zap.NewNop().Sugar()).Execute(context.Background(), dnsMonitor(port, "www.peekaping.test", "CNAME", 2), nil)
-	assert.Equal(t, shared.MonitorStatusUp, result.Status, result.Message)
-	assert.Equal(t, "CNAME: peekaping.test.", result.Message)
+			result := NewDNSExecutor(zap.NewNop().Sugar()).Execute(context.Background(), dnsMonitor(port, "www.peekaping.test", "CNAME", 2), nil)
+			assert.Equal(t, shared.MonitorStatusUp, result.Status, result.Message)
+			assert.Equal(t, "CNAME: peekaping.test.", result.Message)
+		})
+	}
 }
 
 func TestDNSExecutor_Execute_CNAME_ResolverFailureRcode(t *testing.T) {
 	pc, err := net.ListenPacket("udp", "127.0.0.1:0")
 	require.NoError(t, err)
-	port := pc.LocalAddr().(*net.UDPAddr).Port
+	serveDNS(t, pc, func(w dns.ResponseWriter, req *dns.Msg) {
+		resp := new(dns.Msg)
+		resp.SetReply(req)
+		resp.Rcode = dns.RcodeServerFailure
+		_ = w.WriteMsg(resp)
+	})
 
-	started := make(chan struct{})
-	srv := &dns.Server{
-		PacketConn: pc,
-		Handler: dns.HandlerFunc(func(w dns.ResponseWriter, req *dns.Msg) {
-			resp := new(dns.Msg)
-			resp.SetReply(req)
-			resp.Rcode = dns.RcodeServerFailure
-			_ = w.WriteMsg(resp)
-		}),
-		NotifyStartedFunc: func() { close(started) },
-	}
-	go srv.ActivateAndServe()
-	<-started
-	t.Cleanup(func() { _ = srv.Shutdown() })
-
-	result := NewDNSExecutor(zap.NewNop().Sugar()).Execute(context.Background(), dnsMonitor(port, "www.peekaping.test", "CNAME", 2), nil)
+	result := NewDNSExecutor(zap.NewNop().Sugar()).Execute(context.Background(), dnsMonitor(pc.LocalAddr().(*net.UDPAddr).Port, "www.peekaping.test", "CNAME", 2), nil)
 	assert.Equal(t, shared.MonitorStatusDown, result.Status)
 	assert.Contains(t, result.Message, "DNS lookup failed: resolver returned SERVFAIL")
+}
+
+// A CNAME record in the answer for another name is not the monitored host's CNAME.
+func TestDNSExecutor_Execute_CNAME_OtherOwnerDoesNotCount(t *testing.T) {
+	otherRR, err := dns.NewRR("unrelated.test. 300 IN CNAME elsewhere.test.")
+	require.NoError(t, err)
+	pc, err := net.ListenPacket("udp", "127.0.0.1:0")
+	require.NoError(t, err)
+	serveDNS(t, pc, func(w dns.ResponseWriter, req *dns.Msg) {
+		resp := new(dns.Msg)
+		resp.SetReply(req)
+		resp.Answer = []dns.RR{otherRR}
+		_ = w.WriteMsg(resp)
+	})
+
+	result := NewDNSExecutor(zap.NewNop().Sugar()).Execute(context.Background(), dnsMonitor(pc.LocalAddr().(*net.UDPAddr).Port, "peekaping.test", "CNAME", 2), nil)
+	assert.Equal(t, shared.MonitorStatusDown, result.Status)
+	assert.Equal(t, "No CNAME records found for peekaping.test", result.Message)
 }
 
 func TestDNSExecutor_Execute_InvalidConfig(t *testing.T) {

@@ -175,16 +175,16 @@ func dnsResponseError(resp *dns.Msg) error {
 	return fmt.Errorf("resolver returned %s", rcodeName)
 }
 
+// exchangeWithTCPRetry asks over UDP, and again over TCP when the UDP reply is truncated. A reply
+// cut inside a record comes back with an unpack error, but its header still has the TC bit, so the
+// retry looks at the reply before the error.
 func (d *DNSExecutor) exchangeWithTCPRetry(ctx context.Context, q dnsQuery, qtype uint16) (*dns.Msg, error) {
 	resp, err := d.exchange(ctx, q, qtype)
+	if resp != nil && resp.Truncated {
+		resp, err = d.exchangeNet(ctx, q, qtype, "tcp")
+	}
 	if err != nil || resp == nil {
 		return nil, err
-	}
-	if resp.Truncated {
-		resp, err = d.exchangeNet(ctx, q, qtype, "tcp")
-		if err != nil || resp == nil {
-			return nil, err
-		}
 	}
 	return resp, dnsResponseError(resp)
 }
@@ -197,8 +197,10 @@ func (d *DNSExecutor) lookupCNAME(ctx context.Context, q dnsQuery) (string, erro
 		return "", err
 	}
 
+	// Only the monitored host's own CNAME counts, not a record for another name in the answer.
+	owner := dns.Fqdn(q.cfg.Host)
 	for _, ans := range resp.Answer {
-		if cname, ok := ans.(*dns.CNAME); ok {
+		if cname, ok := ans.(*dns.CNAME); ok && strings.EqualFold(cname.Hdr.Name, owner) {
 			return fmt.Sprintf("CNAME: %s", cname.Target), nil
 		}
 	}
