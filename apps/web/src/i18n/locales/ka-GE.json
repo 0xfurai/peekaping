@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "პირობა",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "მოსალოდნელი მნიშვნელობა",
         "json_query_label": "JSON მოთხოვნის გამოთქმა",
         "title": "JSON‑შეკითხვის გამოთქმა"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "ძებნეთ, რომ საკვანძო სიტყვა არ იყოს, ვიდრე იყოს.",
         "invert_keyword_label": "საკვანძო სიტყვის შებრუნება",
+        "keyword_is_regex_description": "საკვანძო სიტყვა ჩაითვალოს რეგულარულ გამოსახულებად (RE2 სინტაქსი), რომელიც პასუხის რომელიმე ნაწილს უნდა ემთხვეოდეს.",
+        "keyword_is_regex_label": "რეგულარული გამოსახულება",
         "keyword_label": "საკვანძო სიტყვა",
         "keyword_validation_title": "საკვანძო სიტყვების შემოწმება"
       },

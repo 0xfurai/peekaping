@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "شرط",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "مقدار مورد انتظار",
         "json_query_label": "عبارت پرس‌وجو JSON",
         "title": "عبارت پرس و جو JSON"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "به جای حضور، عدم حضور کلمه کلیدی را جست‌وجو کنید.",
         "invert_keyword_label": "معکوس کردن کلیدواژه",
+        "keyword_is_regex_description": "کلمه کلیدی به‌عنوان یک عبارت باقاعده (نحو RE2) در نظر گرفته شود که باید با بخشی از پاسخ مطابقت داشته باشد.",
+        "keyword_is_regex_label": "عبارت باقاعده",
         "keyword_label": "کلیدواژه",
         "keyword_validation_title": "اعتبارسنجی کلمه کلیدی"
       },

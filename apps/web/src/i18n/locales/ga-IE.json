@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Coinníoll",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Luach Ag Smaoineamh",
         "json_query_label": "Tagairt Iarratais JSON",
         "title": "Ionchais cuardach JSON"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Féach ar an eochairfhocal a bheith as láthair in ionad go bhfuil sé ann.",
         "invert_keyword_label": "Ionadaigh Ciangh",
+        "keyword_is_regex_description": "Caith leis an eochairfhocal mar shlonn ionadaíochta (comhréir RE2) nach mór a mheaitseáil áit éigin sa fhreagra.",
+        "keyword_is_regex_label": "Slonn ionadaíochta",
         "keyword_label": "Eochairfhocail",
         "keyword_validation_title": "Bailíocht Eochairfhocail"
       },

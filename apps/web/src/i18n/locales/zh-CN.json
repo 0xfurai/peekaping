@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "条件",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "期望值",
         "json_query_label": "JSON 查询表达式",
         "title": "JSON 查询表达式"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "寻找关键词的缺失，而不是出现。",
         "invert_keyword_label": "反转关键字",
+        "keyword_is_regex_description": "将关键字视为正则表达式（RE2 语法），必须与响应中的某处匹配。",
+        "keyword_is_regex_label": "正则表达式",
         "keyword_label": "关键词",
         "keyword_validation_title": "关键词验证"
       },

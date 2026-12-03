@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Умова",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Очікуване значення",
         "json_query_label": "JSON-вираз запиту",
         "title": "JSON Запитовий вираз"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Шукайте, щоб ключове слово було відсутнє, а не присутнє.",
         "invert_keyword_label": "Інвертувати ключове слово",
+        "keyword_is_regex_description": "Вважати ключове слово регулярним виразом (синтаксис RE2), який має збігатися з частиною відповіді.",
+        "keyword_is_regex_label": "Регулярний вираз",
         "keyword_label": "Ключове слово",
         "keyword_validation_title": "Перевірка ключових слів"
       },

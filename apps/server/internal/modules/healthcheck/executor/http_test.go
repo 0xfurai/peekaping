@@ -559,6 +559,72 @@ func TestHTTPExecutor_Validate(t *testing.T) {
 			}`,
 			expectedError: false,
 		},
+		{
+			name: "valid json_condition regex",
+			config: `{
+				"url": "http://example.com",
+				"method": "GET",
+				"encoding": "json",
+				"accepted_statuscodes": ["2XX"],
+				"authMethod": "none",
+				"json_query": "updated_at",
+				"json_condition": "=~",
+				"expected_value": "^\\d{4}-\\d{2}-\\d{2}T"
+			}`,
+			expectedError: false,
+		},
+		{
+			name: "invalid regex for json_condition regex",
+			config: `{
+				"url": "http://example.com",
+				"method": "GET",
+				"encoding": "json",
+				"accepted_statuscodes": ["2XX"],
+				"authMethod": "none",
+				"json_query": "updated_at",
+				"json_condition": "=~",
+				"expected_value": "(unclosed"
+			}`,
+			expectedError: true,
+		},
+		{
+			name: "valid regex keyword",
+			config: `{
+				"url": "http://example.com",
+				"method": "GET",
+				"encoding": "json",
+				"accepted_statuscodes": ["2XX"],
+				"authMethod": "none",
+				"keyword": "status: (ok|healthy)",
+				"keyword_is_regex": true
+			}`,
+			expectedError: false,
+		},
+		{
+			name: "invalid regex keyword",
+			config: `{
+				"url": "http://example.com",
+				"method": "GET",
+				"encoding": "json",
+				"accepted_statuscodes": ["2XX"],
+				"authMethod": "none",
+				"keyword": "[a-",
+				"keyword_is_regex": true
+			}`,
+			expectedError: true,
+		},
+		{
+			name: "invalid regex is a plain keyword without keyword_is_regex",
+			config: `{
+				"url": "http://example.com",
+				"method": "GET",
+				"encoding": "json",
+				"accepted_statuscodes": ["2XX"],
+				"authMethod": "none",
+				"keyword": "[a-"
+			}`,
+			expectedError: false,
+		},
 	}
 
 	for _, tt := range tests {
@@ -946,6 +1012,7 @@ func TestHTTPExecutor_Execute_Keyword(t *testing.T) {
 		name        string
 		keyword     string
 		invert      bool
+		isRegex     bool
 		wantStatus  shared.MonitorStatus
 		wantMessage string
 	}{
@@ -975,15 +1042,44 @@ func TestHTTPExecutor_Execute_Keyword(t *testing.T) {
 			wantStatus:  shared.MonitorStatusDown,
 			wantMessage: "Keyword check failed: keyword 'operational' found in response (expected absent)",
 		},
+		{
+			name:        "regex matches",
+			keyword:     `All \w+ (operational|degraded)`,
+			isRegex:     true,
+			wantStatus:  shared.MonitorStatusUp,
+			wantMessage: "200 - 200 OK",
+		},
+		{
+			name:        "regex doesn't match",
+			keyword:     `^operational`,
+			isRegex:     true,
+			wantStatus:  shared.MonitorStatusDown,
+			wantMessage: "Keyword check failed: pattern '^operational' not found in response",
+		},
+		{
+			name:        "inverted regex matches",
+			keyword:     `(outage|operational)`,
+			invert:      true,
+			isRegex:     true,
+			wantStatus:  shared.MonitorStatusDown,
+			wantMessage: "Keyword check failed: pattern '(outage|operational)' found in response (expected absent)",
+		},
+		{
+			name:        "regex metacharacters are literal without regex",
+			keyword:     `All .* operational`,
+			wantStatus:  shared.MonitorStatusDown,
+			wantMessage: "Keyword check failed: keyword 'All .* operational' not found in response",
+		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			monitor := httpMonitor(t, "http-keyword", HTTPConfig{
-				Url:           server.URL,
-				AuthMethod:    "none",
-				Keyword:       tt.keyword,
-				InvertKeyword: tt.invert,
+				Url:            server.URL,
+				AuthMethod:     "none",
+				Keyword:        tt.keyword,
+				InvertKeyword:  tt.invert,
+				KeywordIsRegex: tt.isRegex,
 			})
 
 			result := executor.Execute(context.Background(), monitor, nil)
@@ -997,7 +1093,7 @@ func TestHTTPExecutor_Execute_JsonQuery(t *testing.T) {
 	executor := NewHTTPExecutor(zap.NewNop().Sugar())
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte(`{"queue": {"depth": 12}}`))
+		w.Write([]byte(`{"queue": {"depth": 12}, "updated_at": "2025-12-20T22:10:33.432Z"}`))
 	}))
 	defer server.Close()
 
@@ -1032,6 +1128,22 @@ func TestHTTPExecutor_Execute_JsonQuery(t *testing.T) {
 			expected:    "0",
 			wantStatus:  shared.MonitorStatusDown,
 			wantMessage: "JSON query validation error: JSON query path not found: queue.size",
+		},
+		{
+			name:        "regex matches",
+			query:       "updated_at",
+			condition:   "=~",
+			expected:    `^\d{4}-\d{2}-\d{2}T`,
+			wantStatus:  shared.MonitorStatusUp,
+			wantMessage: "200 - 200 OK",
+		},
+		{
+			name:        "regex doesn't match",
+			query:       "updated_at",
+			condition:   "=~",
+			expected:    `^2024-`,
+			wantStatus:  shared.MonitorStatusDown,
+			wantMessage: "JSON query validation failed: query 'updated_at' with condition '=~' and expected value '^2024-'",
 		},
 	}
 
@@ -2423,6 +2535,37 @@ func TestCheckJsonQuery_Comparisons(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(fmt.Sprintf("%s %s %s", tt.query, tt.condition, tt.expected), func(t *testing.T) {
 			got, err := checkJsonQuery(responseBody, tt.query, tt.condition, tt.expected)
+			assert.NoError(t, err)
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}
+
+func TestCheckJsonQuery_Regex(t *testing.T) {
+	responseBody := `{"updated_at": "2025-12-20T22:10:33.432Z", "count": 10}`
+
+	tests := []struct {
+		name    string
+		query   string
+		pattern string
+		want    bool
+		wantErr bool
+	}{
+		{name: "matches a timestamp", query: "updated_at", pattern: `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}`, want: true},
+		{name: "matches part of the value", query: "updated_at", pattern: `T22:`, want: true},
+		{name: "doesn't match", query: "updated_at", pattern: `^1999`, want: false},
+		{name: "matches a number as text", query: "count", pattern: `^\d+$`, want: true},
+		{name: "matches the raw body without a query", query: "", pattern: `"count":\s*10`, want: true},
+		{name: "invalid pattern", query: "updated_at", pattern: `(`, wantErr: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := checkJsonQuery(responseBody, tt.query, "=~", tt.pattern)
+			if tt.wantErr {
+				assert.Error(t, err)
+				return
+			}
 			assert.NoError(t, err)
 			assert.Equal(t, tt.want, got)
 		})

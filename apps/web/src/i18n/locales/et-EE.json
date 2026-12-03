@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Tingimus",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Oodatav väärtus",
         "json_query_label": "JSON-päringu avaldis",
         "title": "JSON päringu avaldis"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Otsi märksõna puudumist, mitte olemasolu.",
         "invert_keyword_label": "Pöörata märksõna",
+        "keyword_is_regex_description": "Käsitle märksõna regulaaravaldisena (RE2 süntaks), mis peab vastama mõnele vastuse osale.",
+        "keyword_is_regex_label": "Regulaaravaldis",
         "keyword_label": "Märksõna",
         "keyword_validation_title": "Märksõna valideerimine"
       },

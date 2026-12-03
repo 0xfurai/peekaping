@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Ehto",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Odotettu arvo",
         "json_query_label": "JSON-kyselyilmaisu",
         "title": "JSON-kyselylauseke"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Etsi avainsanan puuttuminen sen sijaan, että se olisi läsnä.",
         "invert_keyword_label": "Käännä avainsana",
+        "keyword_is_regex_description": "Käsittele avainsanaa säännöllisenä lausekkeena (RE2-syntaksi), jonka on täsmättävä johonkin vastauksen kohtaan.",
+        "keyword_is_regex_label": "Säännöllinen lauseke",
         "keyword_label": "Avainsana",
         "keyword_validation_title": "Avainsanan validointi"
       },

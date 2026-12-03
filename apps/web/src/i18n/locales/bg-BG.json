@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Условие",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Очаквана стойност",
         "json_query_label": "Израз за JSON заявка",
         "title": "Израз за JSON заявка"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Ключовата дума трябва да липсва, а не да се появява.",
         "invert_keyword_label": "Инвертирай ключова дума",
+        "keyword_is_regex_description": "Ключовата дума се третира като регулярен израз (синтаксис RE2), който трябва да съвпада с част от отговора.",
+        "keyword_is_regex_label": "Регулярен израз",
         "keyword_label": "Ключова дума",
         "keyword_validation_title": "Валидиране на ключова дума"
       },

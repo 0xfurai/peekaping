@@ -16,6 +16,7 @@ import (
 	"peekaping/internal/netguard"
 	"peekaping/internal/validation"
 	"peekaping/internal/version"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -35,6 +36,7 @@ func HTTPConfigStructLevelValidation(sl validator.StructLevel) {
 	cfg := sl.Current().Interface().(HTTPConfig)
 
 	validateHTTPBody(sl, cfg)
+	validateHTTPPatterns(sl, cfg)
 
 	// Authentication validation
 	if validate, ok := httpAuthValidators[cfg.AuthMethod]; ok {
@@ -66,6 +68,21 @@ func validateHTTPBody(sl validator.StructLevel, cfg HTTPConfig) {
 	}
 	if err := parse(cfg.Body); err != nil {
 		sl.ReportError(cfg.Body, "Body", "body", cfg.Encoding, "")
+	}
+}
+
+// validateHTTPPatterns reports a keyword or expected value that should be a regular expression but
+// doesn't compile
+func validateHTTPPatterns(sl validator.StructLevel, cfg HTTPConfig) {
+	if cfg.KeywordIsRegex {
+		if _, err := regexp.Compile(cfg.Keyword); err != nil {
+			sl.ReportError(cfg.Keyword, "Keyword", "keyword", "regexp", "")
+		}
+	}
+	if cfg.JsonCondition == "=~" {
+		if _, err := regexp.Compile(cfg.ExpectedValue); err != nil {
+			sl.ReportError(cfg.ExpectedValue, "ExpectedValue", "expected_value", "regexp", "")
+		}
 	}
 }
 
@@ -133,11 +150,12 @@ type HTTPConfig struct {
 	CheckCertExpiry     bool     `json:"check_cert_expiry"`
 
 	// Response validation fields
-	Keyword       string `json:"keyword,omitempty"`
-	InvertKeyword bool   `json:"invert_keyword,omitempty"`
-	JsonQuery     string `json:"json_query,omitempty"`
-	JsonCondition string `json:"json_condition,omitempty" validate:"omitempty,oneof='==' '!=' '>' '<' '>=' '<='"`
-	ExpectedValue string `json:"expected_value,omitempty"`
+	Keyword        string `json:"keyword,omitempty"`
+	KeywordIsRegex bool   `json:"keyword_is_regex,omitempty"`
+	InvertKeyword  bool   `json:"invert_keyword,omitempty"`
+	JsonQuery      string `json:"json_query,omitempty"`
+	JsonCondition  string `json:"json_condition,omitempty" validate:"omitempty,oneof='==' '!=' '>' '<' '>=' '<=' '=~'"`
+	ExpectedValue  string `json:"expected_value,omitempty"`
 
 	// Authentication fields
 	AuthMethod        string `json:"authMethod" validate:"required,oneof=none basic oauth2-cc ntlm mtls"`
@@ -328,17 +346,35 @@ func isStatusAccepted(statusCode int, accepted []string) bool {
 	return false
 }
 
-// Helper to check keyword in response body
-func checkKeyword(responseBody, keyword string, invert bool) bool {
+// Helper to check keyword in response body. With isRegex, the keyword is a regular expression that
+// must match somewhere in the body.
+func checkKeyword(responseBody, keyword string, invert, isRegex bool) (bool, error) {
 	if keyword == "" {
-		return true // No keyword check needed
+		return true, nil // No keyword check needed
 	}
 
-	found := strings.Contains(responseBody, keyword)
-	if invert {
-		return !found
+	var found bool
+	if isRegex {
+		var err error
+		if found, err = matchRegex(responseBody, keyword); err != nil {
+			return false, err
+		}
+	} else {
+		found = strings.Contains(responseBody, keyword)
 	}
-	return found
+	if invert {
+		return !found, nil
+	}
+	return found, nil
+}
+
+// matchRegex reports whether the regular expression pattern matches somewhere in value
+func matchRegex(value, pattern string) (bool, error) {
+	re, err := regexp.Compile(pattern)
+	if err != nil {
+		return false, fmt.Errorf("invalid regular expression: %w", err)
+	}
+	return re.MatchString(value), nil
 }
 
 // Helper to check JSON query and expected value
@@ -372,8 +408,13 @@ func checkJsonQuery(responseBody, jsonQuery, condition, expectedValue string) (b
 }
 
 // compareFullResponse compares the whole response to the expected value: as JSON when both are
-// JSON, and as text otherwise. Only equality is supported for either.
+// JSON, and as text otherwise. Only equality is supported for either, besides =~, which matches
+// the regular expression against the raw body.
 func compareFullResponse(responseBody, condition, expectedValue string) (bool, error) {
+	if condition == "=~" {
+		return matchRegex(responseBody, expectedValue)
+	}
+
 	var responseJson, expectedJson interface{}
 
 	// Try to parse both as JSON first
@@ -441,7 +482,8 @@ var orderedComparisons = map[string]orderedComparison{
 }
 
 // compareQueryResult applies the condition to the value a JSON query found. The condition is ==
-// when empty. Numbers compare as numbers, and anything else as strings.
+// when empty. Numbers compare as numbers, and anything else as strings; =~ matches the expected
+// value as a regular expression.
 func compareQueryResult(actualValue, condition, expectedValue string) (bool, error) {
 	if condition == "" {
 		condition = "=="
@@ -452,6 +494,8 @@ func compareQueryResult(actualValue, condition, expectedValue string) (bool, err
 		return actualValue == expectedValue, nil
 	case "!=":
 		return actualValue != expectedValue, nil
+	case "=~":
+		return matchRegex(actualValue, expectedValue)
 	}
 
 	comparison, ok := orderedComparisons[condition]
@@ -915,13 +959,21 @@ func (h *HTTPExecutor) evaluateResponse(m *Monitor, cfg *HTTPConfig, resp *http.
 
 // httpKeywordFailure describes how the body fails the keyword check, or is empty when it passes
 func httpKeywordFailure(cfg *HTTPConfig, responseBody string) string {
-	if cfg.Keyword == "" || checkKeyword(responseBody, cfg.Keyword, cfg.InvertKeyword) {
+	passed, err := checkKeyword(responseBody, cfg.Keyword, cfg.InvertKeyword, cfg.KeywordIsRegex)
+	if err != nil {
+		return fmt.Sprintf("Keyword check failed: %v", err)
+	}
+	if passed {
 		return ""
 	}
-	if cfg.InvertKeyword {
-		return fmt.Sprintf("Keyword check failed: keyword '%s' found in response (expected absent)", cfg.Keyword)
+	kind := "keyword"
+	if cfg.KeywordIsRegex {
+		kind = "pattern"
 	}
-	return fmt.Sprintf("Keyword check failed: keyword '%s' not found in response", cfg.Keyword)
+	if cfg.InvertKeyword {
+		return fmt.Sprintf("Keyword check failed: %s '%s' found in response (expected absent)", kind, cfg.Keyword)
+	}
+	return fmt.Sprintf("Keyword check failed: %s '%s' not found in response", kind, cfg.Keyword)
 }
 
 // httpJSONQueryFailure describes how the body fails the JSON query check, or is empty when it passes

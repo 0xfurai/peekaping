@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "شرط",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "متوقع قدر",
         "json_query_label": "JSON کوئری اظہار",
         "title": "JSON سوالی اظہار"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "کلیدی لفظ کی عدم موجودگی کو تلاش کریں بجائے اس کے کہ وہ موجود ہو۔",
         "invert_keyword_label": "کی ورڈ کو پلٹا دیں",
+        "keyword_is_regex_description": "کلیدی لفظ کو ریگولر ایکسپریشن (RE2 نحو) سمجھیں جو جواب میں کہیں نہ کہیں مماثل ہونا چاہیے۔",
+        "keyword_is_regex_label": "ریگولر ایکسپریشن",
         "keyword_label": "کلیدی لفظ",
         "keyword_validation_title": "کلیدی لفظ کی تصدیق"
       },

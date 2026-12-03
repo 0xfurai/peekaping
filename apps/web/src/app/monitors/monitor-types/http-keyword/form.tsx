@@ -1,4 +1,4 @@
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import Advanced from "../http/advanced";
@@ -69,14 +69,35 @@ const HttpKeywordForm = () => {
 
           <FormField
             control={form.control}
+            name="keyword_is_regex"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                <div className="space-y-0.5">
+                  <FormLabel>{t("monitors.form.http_keyword.keyword_is_regex_label")}</FormLabel>
+                  <FormDescription>
+                    {t("monitors.form.http_keyword.keyword_is_regex_description")}
+                  </FormDescription>
+                </div>
+                <FormControl>
+                  <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
             name="invert_keyword"
             render={({ field }) => (
               <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
                 <div className="space-y-0.5">
                   <FormLabel>{t("monitors.form.http_keyword.invert_keyword_label")}</FormLabel>
-                  <div className="text-sm text-muted-foreground">
+                  <FormDescription>
                     {t("monitors.form.http_keyword.invert_keyword_description")}
-                  </div>
+                  </FormDescription>
                 </div>
                 <FormControl>
                   <Switch
