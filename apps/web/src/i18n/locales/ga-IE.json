@@ -282,7 +282,7 @@
       "sign_in": "Logáil isteach",
       "submit": "Cruthaigh",
       "title": "Dia dhuit",
-      "telemetry_note": "Gan ainm: gan ainmneacha móntóirí, URLanna ná óstaigh. Is féidir leat é a athrú ar ball faoi “Socruithe”.",
+      "telemetry_note": "Gan ainm: gan ainmneacha monatóirí, URLanna ná óstaigh. Is féidir leat é a athrú ar ball faoi “Socruithe”.",
       "telemetry_whats_sent": "Cad a sheoltar",
       "errors": {
         "rate_limited": "An iomarca clárúchán ó do líonra. Bain triail eile as faoi uair an chloig.",
@@ -1140,7 +1140,7 @@
   "navigation": {
     "admin": "Riar",
     "maintenance": "Cothromaíocht",
-    "monitors": "Móntóirí",
+    "monitors": "Monatóirí",
     "notification_channels": "Canálacha Fógairtí",
     "probes": "Tóireadóirí",
     "proxies": "Próiseasanna",
@@ -1322,14 +1322,14 @@
       },
       "pagerduty": {
         "auto_resolve_acknowledge": "Glacadh uath",
-        "auto_resolve_acknowledge_description": "Aontaigh an bhréag go huathoibríoch",
-        "auto_resolve_description": "Roghnaigh cad atá le seoladh nuair a fhilleann móntóir ar líne nó nuair a fhilleann tóireadóir ar líne.",
+        "auto_resolve_acknowledge_description": "Aithin an teagmhas go huathoibríoch",
+        "auto_resolve_description": "Roghnaigh cad atá le seoladh nuair a fhilleann monatóir ar líne nó nuair a fhilleann tóireadóir ar líne.",
         "auto_resolve_do_nothing": "Ná déan ar bith",
-        "auto_resolve_do_nothing_description": "Ní sheoltar aon rud nuair a fhilleann móntóir ar líne nó nuair a fhilleann tóireadóir ar líne, mar sin fanann an teagmhas oscailte go dtí go réitíonn tú é i PagerDuty",
+        "auto_resolve_do_nothing_description": "Ní sheoltar aon rud nuair a fhilleann monatóir ar líne nó nuair a fhilleann tóireadóir ar líne, mar sin fanann an teagmhas oscailte go dtí go réitíonn tú é i PagerDuty",
         "auto_resolve_label": "Réiteach Uathoibríoch nó Aithint",
         "auto_resolve_placeholder": "Roghnaigh uathréiteach",
         "auto_resolve_resolve": "Réiteach Uathoibríoch",
-        "auto_resolve_resolve_description": "Réiteach an t-íoctha go huathoibríoch",
+        "auto_resolve_resolve_description": "Réitigh an teagmhas go huathoibríoch",
         "integration_key_description": "Féach conas do eochair integrála a fháil",
         "integration_key_label": "Eochair Iontach",
         "integration_key_placeholder": "Cuir isteach do eochair chumais PagerDuty",
@@ -1601,7 +1601,7 @@
     },
     "default_badge": "Réamhshocrú",
     "page_name": "Tóireadóirí",
-    "description": "Ritheann tóireadóirí seiceálacha móntóirí ó na háiteanna ina bhfuil siad suiteáilte. Is é Peekaping féin an tóireadóir áitiúil.",
+    "description": "Ritheann tóireadóirí seiceálacha monatóirí ó na háiteanna ina bhfuil siad suiteáilte. Is é Peekaping féin an tóireadóir áitiúil.",
     "local_name": "Áitiúil",
     "monitor_probe": "Tóireadóir: {{name}}",
     "monitor_probe_unsupported": "Ní reáchtálann {{name}} monatóirí {{type}}",
@@ -1630,7 +1630,7 @@
       "actions": {
         "edit": "Cuir tóireadóir {{name}} in eagar",
         "rotate": "Athraigh comhartha an tóireadóra {{name}}",
-        "assign_all": "Sann tóireadóir {{name}} do gach móntóir",
+        "assign_all": "Sann tóireadóir {{name}} do gach monatóir",
         "delete": "Scrios tóireadóir {{name}}"
       }
     },
@@ -1645,9 +1645,9 @@
       "docs_link": "Cad is féidir leis an gcomhartha a léamh"
     },
     "assign_all_dialog": {
-      "title": "Sann do gach móntóir",
-      "description": "Cuir tóireadóir {{name}} le gach móntóir is féidir leis a rith, seachas móntóirí push. Cuirtear tóireadóir gan chás fós leis nuair a nascann a chéad chás.",
-      "confirm": "Sann do gach móntóir",
+      "title": "Sann do gach monatóir",
+      "description": "Cuir tóireadóir {{name}} le gach monatóir is féidir leis a rith, seachas monatóirí push. Cuirtear tóireadóir gan chás fós leis nuair a nascann a chéad chás.",
+      "confirm": "Sann do gach monatóir",
       "assigning": "Á shannadh..."
     },
     "edit_dialog": {
@@ -1659,14 +1659,14 @@
       "name_placeholder": "m.sh., Frankfurt",
       "location_label": "Suíomh (roghnach)",
       "location_placeholder": "m.sh., Frankfurt, an Ghearmáin",
-      "assign_all_label": "Sann do gach móntóir",
-      "assign_all_description": "Nuair a nascann a chéad chás, cuirtear an tóireadóir le gach móntóir is féidir leis a rith, seachas móntóirí push.",
+      "assign_all_label": "Sann do gach monatóir",
+      "assign_all_description": "Nuair a nascann a chéad chás, cuirtear an tóireadóir le gach monatóir is féidir leis a rith, seachas monatóirí push.",
       "name_required": "Tá ainm de dhíth",
       "name_too_long": "Tá an t-ainm rófhada",
       "location_too_long": "Tá an suíomh rófhada",
       "disabled_label": "Díchumasaithe",
       "disabled_description": "Stopann comhartha tóireadóra dhíchumasaithe ag obair go dtí go gcumasaíonn tú arís é.",
-      "notifications_hint": "Fág folamh é chun fógra a thabhairt do chanálacha mhóntóirí an tóireadóra seo."
+      "notifications_hint": "Fág folamh é chun fógra a thabhairt do chanálacha mhonatóirí an tóireadóra seo."
     },
     "rotate_dialog": {
       "title": "Athraigh an comhartha",
@@ -1681,7 +1681,7 @@
     "token_alert": {
       "title_created": "Cruthaíodh an tóireadóir {{name}}",
       "title_rotated": "Comhartha nua don tóireadóir {{name}}",
-      "note": "Léann an comhartha seo cumraíochtaí na móntóirí a shanntar don tóireadóir. Ní thaispeántar é ach uair amháin.",
+      "note": "Léann an comhartha seo cumraíochtaí na monatóirí a shanntar don tóireadóir. Ní thaispeántar é ach uair amháin.",
       "token_label": "Comhartha",
       "docker_label": "Tosaigh an tóireadóir le Docker",
       "copy_token": "Cóipeáil an comhartha",
@@ -1691,20 +1691,20 @@
       "created_successfully": "Cruthaíodh an tóireadóir go rathúil",
       "updated_successfully": "Nuashonraíodh an tóireadóir go rathúil",
       "rotated_successfully": "Athraíodh an comhartha go rathúil",
-      "assigned_successfully": "Móntóirí curtha leis: {{added}}",
-      "assign_pending": "Cuirfear é le gach móntóir a ritheann sé nuair a nascfaidh sé",
+      "assigned_successfully": "Monatóirí curtha leis: {{added}}",
+      "assign_pending": "Cuirfear é le gach monatóir a ritheann sé nuair a nascfaidh sé",
       "deleted_successfully": "Scriosadh an tóireadóir go rathúil",
       "failed_to_create": "Theip ar chruthú an tóireadóra",
       "failed_to_update": "Theip ar nuashonrú an tóireadóra",
       "failed_to_rotate": "Theip ar athrú an chomhartha",
-      "failed_to_assign": "Theip ar an tóireadóir a shannadh do gach móntóir",
+      "failed_to_assign": "Theip ar an tóireadóir a shannadh do gach monatóir",
       "failed_to_delete": "Theip ar scriosadh an tóireadóra",
       "failed_to_load": "Theip ar lódáil na dtóireadóirí",
       "copy_success": "Cóipeáilte chuig an ghearrthaisce",
       "copy_failed": "Níorbh fhéidir cóipeáil chuig an ghearrthaisce"
     },
     "detail": {
-      "assign_all_pending": "Ag fanacht lena chéad chás: cuirfear é le gach móntóir a ritheann sé nuair a nascfaidh sé.",
+      "assign_all_pending": "Ag fanacht lena chéad chás: cuirfear é le gach monatóir a ritheann sé nuair a nascfaidh sé.",
       "not_found": "Níor aimsíodh an tóireadóir"
     },
     "availability": {
@@ -2128,7 +2128,7 @@
     "settings_errors": "Múch tuarascálacha earráide faoi “Socruithe”",
     "settings_usage": "Múch staitisticí úsáide faoi “Socruithe”",
     "title": "Tá seoladh sonraí gan ainm air de réir réamhshocraithe",
-    "usage_statistics": "Tá staitisticí úsáide air. Uair amháin sa lá ar a mhéad, seolann Peekaping ID randamach an cháis, a leagan, a mhód, an backend stórála agus an córas oibriúcháin, raon do líon na móntóirí atá agat, cineálacha na móntóirí agus na gcainéal fógra a úsáideann tú, agus cibé an úsáideann tú leathanaigh stádais, fuinneoga cothabhála agus méadrachtaí. Ní sheolann sé riamh ainmneacha, URLanna, óstaigh ná socruithe."
+    "usage_statistics": "Tá staitisticí úsáide air. Uair amháin sa lá ar a mhéad, seolann Peekaping ID randamach an cháis, a leagan, a mhód, an backend stórála agus an córas oibriúcháin, raon do líon na monatóirí atá agat, cineálacha na monatóirí agus na gcainéal fógra a úsáideann tú, agus cibé an úsáideann tú leathanaigh stádais, fuinneoga cothabhála agus méadrachtaí. Ní sheolann sé riamh ainmneacha, URLanna, óstaigh ná socruithe."
   },
   "theme": {
     "dark": "Dorcha",
@@ -2173,7 +2173,7 @@
     "name_placeholder": "An fhoireann s'agam",
     "name_required": "Cuir isteach ainm",
     "new": "Spás oibre nua",
-    "new_description": "Tá a móntóirí, canálacha fógairtí, leathanaigh stádais agus baill féin ag spás oibre. Beidh tú i d'úinéir air.",
+    "new_description": "Tá a monatóirí, canálacha fógairtí, leathanaigh stádais agus baill féin ag spás oibre. Beidh tú i d'úinéir air.",
     "new_title": "Spás oibre nua",
     "none_description": "Níl do chuntas ina bhall d'aon spás oibre, mar sin níl aon rud le taispeáint anseo. Iarr ar dhuine a reáchtálann spás oibre tú a chur leis.",
     "none_title": "Níl tú i spás oibre fós",
