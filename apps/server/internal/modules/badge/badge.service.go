@@ -89,13 +89,20 @@ func (s *ServiceImpl) ResolveMonitorID(ctx context.Context, id string) string {
 	return id
 }
 
+// isChecked is whether the monitor is checked: active, and of a type this install has not turned off
+// (DISABLED_MONITOR_TYPES). A badge shows any other monitor as paused, as the status page shows it
+// as not monitored.
+func isChecked(m *monitor.Model) bool {
+	return m.Active && !m.TypeDisabled
+}
+
 func (s *ServiceImpl) IsMonitorPublic(ctx context.Context, monitorID string) (bool, error) {
 	// Check if monitor exists and is active
 	monitor, err := s.monitorService.FindByIDAnyWorkspace(ctx, monitorID)
 	if err != nil {
 		return false, err
 	}
-	if monitor == nil || !monitor.Active {
+	if monitor == nil || !isChecked(monitor) {
 		return false, nil
 	}
 
@@ -125,7 +132,7 @@ func (s *ServiceImpl) GetMonitorBadgeData(ctx context.Context, monitorID string)
 		ID:     monitorModel.ID,
 		Name:   monitorModel.Name,
 		Status: int(monitorModel.Status),
-		Active: monitorModel.Active,
+		Active: isChecked(monitorModel),
 	}
 
 	// Get uptime statistics
@@ -198,7 +205,7 @@ func (s *ServiceImpl) getMonitorBasicInfo(ctx context.Context, monitorID string)
 		ID:     monitorModel.ID,
 		Name:   monitorModel.Name,
 		Status: int(monitorModel.Status),
-		Active: monitorModel.Active,
+		Active: isChecked(monitorModel),
 	}, nil
 }
 
