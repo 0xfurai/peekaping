@@ -2,7 +2,8 @@
 //
 // The collector keeps the latest Heartbeat of every active Monitor in memory, fed
 // by the event bus (Redis pub/sub in cluster mode), so it sees Heartbeats whichever api
-// replica stored them. A scrape reads that memory only: no database round-trips.
+// replica stored them. A scrape reads that memory, with no database round-trips, and the
+// stale.Store for the two watchdog gauges.
 package metrics
 
 import (
@@ -18,6 +19,7 @@ import (
 	"peekaping/internal/modules/heartbeat"
 	"peekaping/internal/modules/monitor"
 	"peekaping/internal/modules/shared"
+	"peekaping/internal/modules/stale"
 	"peekaping/internal/reporting"
 	"peekaping/internal/version"
 
@@ -48,7 +50,18 @@ var (
 		"peekaping_monitor_response_seconds",
 		"Response time of the Monitor's latest Heartbeat, in seconds. Only present while that Heartbeat is Up.",
 		monitorLabels, nil)
+	staleMonitorsDesc = prometheus.NewDesc(
+		"peekaping_stale_monitors",
+		"Number of active Monitors Peekaping has stopped checking (Stale monitors), across the install.",
+		nil, nil)
+	watchdogRunDesc = prometheus.NewDesc(
+		"peekaping_watchdog_last_run_timestamp_seconds",
+		"Unix time of the Stale-monitor watchdog's last run. Absent until it has run once. Alert on it to catch a watchdog that stopped.",
+		nil, nil)
 )
+
+// storeTimeout is how long a scrape waits for the Stale-monitor store, as the health endpoint does
+const storeTimeout = 2 * time.Second
 
 // latestHeartbeat is what an active Monitor exports: its latest Heartbeat, and the name and type to label it with
 type latestHeartbeat struct {
@@ -68,6 +81,7 @@ type latestHeartbeat struct {
 type Collector struct {
 	monitorService   monitor.Service
 	heartbeatService heartbeat.Service
+	staleStore       stale.Store
 	logger           *zap.SugaredLogger
 	syncInterval     time.Duration
 	lookupTimeout    time.Duration
@@ -77,10 +91,11 @@ type Collector struct {
 }
 
 // NewCollector builds a Collector. It does not touch the event bus until Start is called.
-func NewCollector(monitorService monitor.Service, heartbeatService heartbeat.Service, logger *zap.SugaredLogger) *Collector {
+func NewCollector(monitorService monitor.Service, heartbeatService heartbeat.Service, staleStore stale.Store, logger *zap.SugaredLogger) *Collector {
 	return &Collector{
 		monitorService:   monitorService,
 		heartbeatService: heartbeatService,
+		staleStore:       staleStore,
 		logger:           logger.Named("[metrics-collector]"),
 		syncInterval:     SyncInterval,
 		lookupTimeout:    LookupTimeout,
@@ -122,11 +137,38 @@ func (c *Collector) Describe(ch chan<- *prometheus.Desc) {
 	ch <- statusDesc
 	ch <- heartbeatTimeDesc
 	ch <- responseDesc
+	ch <- staleMonitorsDesc
+	ch <- watchdogRunDesc
 }
 
-// Collect reads memory only. Label values are made valid UTF-8, since one bad name
-// would otherwise fail the whole scrape.
+// Collect reads the Monitors from memory and the Stale monitors from the store. Label values are
+// made valid UTF-8, since one bad name would otherwise fail the whole scrape.
 func (c *Collector) Collect(ch chan<- prometheus.Metric) {
+	c.collectWatchdog(ch)
+	c.collectMonitors(ch)
+}
+
+// collectWatchdog reads what the health endpoint reports from the same store: the count of Stale
+// monitors and when the watchdog last ran. A value that can't be read is left out and logged, and
+// so is the run time before the watchdog has run once.
+func (c *Collector) collectWatchdog(ch chan<- prometheus.Metric) {
+	ctx, cancel := context.WithTimeout(context.Background(), storeTimeout)
+	defer cancel()
+
+	if count, err := c.staleStore.Count(ctx); err != nil {
+		c.logger.Errorw("Failed to read the stale monitor count", "error", err)
+	} else {
+		send(ch, staleMonitorsDesc, float64(count), nil)
+	}
+	ranAt, err := c.staleStore.RanAt(ctx)
+	if err != nil {
+		c.logger.Errorw("Failed to read when the stale-monitor watchdog last ran", "error", err)
+	} else if ranAt != nil {
+		send(ch, watchdogRunDesc, float64(ranAt.UnixMilli())/1000, nil)
+	}
+}
+
+func (c *Collector) collectMonitors(ch chan<- prometheus.Metric) {
 	c.mu.RLock()
 	snapshot := maps.Clone(c.monitors)
 	c.mu.RUnlock()
