@@ -2,6 +2,7 @@ package main
 
 import (
 	"database/sql"
+	"database/sql/driver"
 	"errors"
 	"fmt"
 	"log"
@@ -299,28 +300,25 @@ func runWithConfiguredDB(accept func(config.DBConfig) error, fn func(config.DBCo
 func connectToDatabase(cfg *config.DBConfig) (*bun.DB, error) {
 	var sqldb *sql.DB
 	var db *bun.DB
+	var connector driver.Connector
 	var err error
 
 	switch cfg.DBType {
 	case "postgres", "postgresql":
-		dsn := fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=%s&search_path=public",
-			cfg.DBUser, cfg.DBPass, cfg.DBHost, cfg.DBPort, cfg.DBName, config.PostgresSSLMode(cfg.DBSSLMode))
-		if cfg.DBUri != "" {
-			dsn = cfg.DBUri
+		var pgConnector *pgdriver.Connector
+		pgConnector, err = config.PostgresConnector(cfg.DBConnection(), "public")
+		if err != nil {
+			return nil, fmt.Errorf("failed to open PostgreSQL connection: %w", err)
 		}
-		sqldb = sql.OpenDB(pgdriver.NewConnector(pgdriver.WithDSN(dsn)))
+		sqldb = sql.OpenDB(pgConnector)
 		db = bun.NewDB(sqldb, pgdialect.New())
 
 	case "mysql":
-		dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?parseTime=true",
-			cfg.DBUser, cfg.DBPass, cfg.DBHost, cfg.DBPort, cfg.DBName)
-		if cfg.DBUri != "" {
-			dsn = cfg.DBUri
-		}
-		sqldb, err = sql.Open("mysql", dsn)
+		connector, err = config.MySQLConnector(cfg.DBConnection())
 		if err != nil {
 			return nil, fmt.Errorf("failed to open MySQL connection: %w", err)
 		}
+		sqldb = sql.OpenDB(connector)
 		db = bun.NewDB(sqldb, mysqldialect.New())
 
 	case "sqlite":

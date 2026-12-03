@@ -12,7 +12,6 @@ import (
 	"github.com/uptrace/bun/dialect/mysqldialect"
 	"github.com/uptrace/bun/dialect/pgdialect"
 	"github.com/uptrace/bun/dialect/sqlitedialect"
-	"github.com/uptrace/bun/driver/pgdriver"
 	"github.com/uptrace/bun/extra/bundebug"
 	"go.uber.org/zap"
 
@@ -31,7 +30,7 @@ func ProvideSQLDB(
 
 	switch cfg.DBType {
 	case "postgres", "postgresql":
-		db = openPostgres(cfg, logger)
+		db, err = openPostgres(cfg, logger)
 	case "mysql":
 		db, err = openMySQL(cfg, logger)
 	case "sqlite":
@@ -57,35 +56,24 @@ func ProvideSQLDB(
 }
 
 // openPostgres is the PostgreSQL connection, which connects at the first query
-func openPostgres(cfg *config.Config, logger *zap.SugaredLogger) *bun.DB {
-	sqldb := sql.OpenDB(pgdriver.NewConnector(pgdriver.WithDSN(postgresDSN(cfg))))
-	db := bun.NewDB(sqldb, pgdialect.New())
+func openPostgres(cfg *config.Config, logger *zap.SugaredLogger) (*bun.DB, error) {
+	connector, err := config.PostgresConnector(cfg.DBConnection(), "")
+	if err != nil {
+		return nil, fmt.Errorf("failed to open PostgreSQL connection: %w", err)
+	}
+	db := bun.NewDB(sql.OpenDB(connector), pgdialect.New())
 
 	logger.Infof("Connecting to PostgreSQL database: %s:%s/%s", cfg.DBHost, cfg.DBPort, cfg.DBName)
-	return db
-}
-
-// postgresDSN is the connection string openPostgres connects with: DB_URI when it is set, or else
-// one built from the host, port, user, password and sslmode.
-func postgresDSN(cfg *config.Config) string {
-	if cfg.DBUri != "" {
-		return cfg.DBUri
-	}
-	return fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=%s",
-		cfg.DBUser, cfg.DBPass, cfg.DBHost, cfg.DBPort, cfg.DBName, config.PostgresSSLMode(cfg.DBSSLMode))
+	return db, nil
 }
 
 // openMySQL is the MySQL connection
 func openMySQL(cfg *config.Config, logger *zap.SugaredLogger) (*bun.DB, error) {
-	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?parseTime=true",
-		cfg.DBUser, cfg.DBPass, cfg.DBHost, cfg.DBPort, cfg.DBName)
-	if cfg.DBUri != "" {
-		dsn = cfg.DBUri
-	}
-	sqldb, err := sql.Open("mysql", dsn)
+	connector, err := config.MySQLConnector(cfg.DBConnection())
 	if err != nil {
 		return nil, fmt.Errorf("failed to open MySQL connection: %w", err)
 	}
+	sqldb := sql.OpenDB(connector)
 
 	db := bun.NewDB(sqldb, mysqldialect.New())
 
