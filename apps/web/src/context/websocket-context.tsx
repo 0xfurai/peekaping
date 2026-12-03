@@ -71,6 +71,10 @@ export const WebSocketProvider = ({
 			console.log(`WebSocket: Disconnected ${JSON.stringify(args)}}`);
 		});
 
+		// The server closes a socket when its access token expires (the transport closes, reason
+		// "transport close"). The client then reconnects by itself with the token it connected
+		// with, which the server refuses as Unauthorized, and that lands here: the refresh below
+		// gives the effect a new token, and with it a new socket.
 		newSocket.on('connect_error', async (args) => {
       // Only try refresh once per effect/token
       if (refreshAttemptedRef.current) {
