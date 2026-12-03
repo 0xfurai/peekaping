@@ -315,6 +315,11 @@ func TestIngester_StatusTransitions(t *testing.T) {
 			step: step{check: pending, want: pending, important: true},
 		},
 		{
+			name:    "first heartbeat Pending with retries left is Pending, important and does not notify",
+			monitor: monitorSettings{maxRetries: 3},
+			step:    step{check: pending, want: pending, retries: 1, important: true},
+		},
+		{
 			name: "first heartbeat Maintenance is important and does not notify",
 			step: step{check: maintenance, want: maintenance, important: true},
 		},
@@ -341,9 +346,14 @@ func TestIngester_StatusTransitions(t *testing.T) {
 			step:     step{check: maintenance, want: maintenance},
 		},
 		{
-			name:     "Up to a Pending check result is not important",
+			name:     "Up to a Pending check result with retries left is not important and counts as a failed check",
 			previous: previousHeartbeat(up, 0),
 			monitor:  monitorSettings{maxRetries: 3},
+			step:     step{check: pending, want: pending, retries: 1},
+		},
+		{
+			name:     "Up to a Pending check result without max retries is not important",
+			previous: previousHeartbeat(up, 0),
 			step:     step{check: pending, want: pending},
 		},
 
@@ -404,10 +414,16 @@ func TestIngester_StatusTransitions(t *testing.T) {
 			step:     step{check: maintenance, want: maintenance},
 		},
 		{
-			name:     "Pending to a Pending check result resets the failed checks",
+			name:     "Pending to a Pending check result with retries left stays Pending and counts as a failed check",
 			previous: previousHeartbeat(pending, 1),
 			monitor:  monitorSettings{maxRetries: 3},
-			step:     step{check: pending, want: pending},
+			step:     step{check: pending, want: pending, retries: 2},
+		},
+		{
+			name:     "Pending to a Pending check result with retries used up notifies",
+			previous: previousHeartbeat(pending, 3),
+			monitor:  monitorSettings{maxRetries: 3},
+			step:     step{check: pending, want: down, retries: 4, important: true, notified: true},
 		},
 
 		{
@@ -508,6 +524,40 @@ func TestIngester_MaxRetries(t *testing.T) {
 				{check: down, want: down, retries: 2, important: true, notified: true},
 				{check: up, want: up, important: true, notified: true},
 				{check: down, want: pending, retries: 1},
+			},
+		},
+		{
+			name:    "max retries 3: a Pending check result does not reset the retries",
+			monitor: monitorSettings{maxRetries: 3},
+			steps: []step{
+				{check: down, want: pending, retries: 1, important: true},
+				{check: pending, want: pending, retries: 2},
+				{check: down, want: pending, retries: 3},
+				{check: down, want: down, retries: 4, important: true, notified: true},
+				{check: down, want: down, retries: 5},
+			},
+		},
+		{
+			name:    "max retries 3: alternating Down and Pending reaches Down when retries are used up",
+			monitor: monitorSettings{maxRetries: 3},
+			steps: []step{
+				{check: down, want: pending, retries: 1, important: true},
+				{check: pending, want: pending, retries: 2},
+				{check: down, want: pending, retries: 3},
+				{check: pending, want: down, retries: 4, important: true, notified: true},
+				{check: pending, want: down, retries: 5},
+				{check: up, want: up, important: true, notified: true},
+			},
+		},
+		{
+			name:    "max retries 3: consecutive Pending check results reach Down once retries are used up",
+			monitor: monitorSettings{maxRetries: 3},
+			steps: []step{
+				{check: up, want: up, important: true, notified: true},
+				{check: pending, want: pending, retries: 1},
+				{check: pending, want: pending, retries: 2},
+				{check: pending, want: pending, retries: 3},
+				{check: pending, want: down, retries: 4, important: true, notified: true},
 			},
 		},
 	})

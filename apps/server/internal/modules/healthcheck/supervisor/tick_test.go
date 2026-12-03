@@ -51,6 +51,27 @@ func TestHandleMonitorTickDeadline(t *testing.T) {
 		assert.Equal(t, up, tick.ExecutionResult)
 	})
 
+	t.Run("reports the response time the executor measured", func(t *testing.T) {
+		start := time.Now()
+		rtt := &executor.Result{
+			Status:       shared.MonitorStatusUp,
+			StartTime:    start,
+			EndTime:      start.Add(80 * time.Millisecond),
+			ResponseTime: 3 * time.Millisecond,
+		}
+		tick := supervisor.HandleMonitorTick(context.Background(), m, &stubExecutor{result: rtt}, nil, false)
+		require.NotNil(t, tick)
+		assert.Equal(t, 3, tick.PingMs)
+	})
+
+	t.Run("reports how long the check took when the executor measured no response time", func(t *testing.T) {
+		start := time.Now()
+		up := &executor.Result{Status: shared.MonitorStatusUp, StartTime: start, EndTime: start.Add(80 * time.Millisecond)}
+		tick := supervisor.HandleMonitorTick(context.Background(), m, &stubExecutor{result: up}, nil, false)
+		require.NotNil(t, tick)
+		assert.Equal(t, 80, tick.PingMs)
+	})
+
 	t.Run("keeps the executor's own message when it honors the timeout", func(t *testing.T) {
 		exec := &stubExecutor{delay: time.Minute, honorCtx: true, result: executorResult}
 		tick := supervisor.HandleMonitorTick(context.Background(), m, exec, nil, false)
