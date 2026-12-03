@@ -17,6 +17,7 @@ import (
 	"peekaping/internal/validation"
 	"peekaping/internal/version"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -29,6 +30,7 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/tidwall/gjson"
 	"go.uber.org/zap"
+	"golang.org/x/net/idna"
 	"golang.org/x/net/proxy"
 )
 
@@ -755,6 +757,7 @@ func (cfg *HTTPConfig) maxRedirects() int {
 // redirectPolicy is the client's CheckRedirect: it follows up to maxRedirects redirects. With 0 it
 // follows none and returns the redirect response itself, which the accepted status codes judge.
 func (h *HTTPExecutor) redirectPolicy(maxRedirects int) func(req *http.Request, via []*http.Request) error {
+	logged := false
 	return func(req *http.Request, via []*http.Request) error {
 		h.logger.Debugf("checkRedirect: %d redirects followed, max allowed: %d", len(via), maxRedirects)
 		if maxRedirects == 0 {
@@ -763,8 +766,98 @@ func (h *HTTPExecutor) redirectPolicy(maxRedirects int) func(req *http.Request, 
 		if len(via) > maxRedirects {
 			return fmt.Errorf("too many redirects: followed %d redirects, maximum allowed is %d", len(via), maxRedirects)
 		}
+		if chainLeftOrigin(via, req) {
+			dropped := dropRedirectSecrets(req.Header)
+			if len(dropped) > 0 && !logged {
+				logged = true
+				h.logger.Infof("redirect from %s left the origin: the check's request no longer carries the headers %s",
+					via[0].URL.Hostname(), strings.Join(dropped, ", "))
+			}
+		}
 		return nil
 	}
+}
+
+// redirectSafeHeaders are the headers a redirect keeps when it leaves the origin: they carry no
+// credential. Content-Type stays so that a body resent on a 307 or 308 keeps its type.
+var redirectSafeHeaders = map[string]bool{
+	"Accept":          true,
+	"Accept-Language": true,
+	"Content-Type":    true,
+	"User-Agent":      true,
+	"Cache-Control":   true,
+	"Pragma":          true,
+}
+
+// dropRedirectSecrets removes from h every header the monitor adds that can carry a secret:
+// the credentials and the custom headers, such as an API key. Only redirectSafeHeaders stay. It
+// returns the names of the headers it removed, sorted, without the Referer Go sets itself.
+func dropRedirectSecrets(h http.Header) []string {
+	var dropped []string
+	for name := range h {
+		canonical := http.CanonicalHeaderKey(name)
+		if redirectSafeHeaders[canonical] {
+			continue
+		}
+		delete(h, name)
+		if canonical != "Referer" {
+			dropped = append(dropped, canonical)
+		}
+	}
+	sort.Strings(dropped)
+	return dropped
+}
+
+// chainLeftOrigin reports whether any hop of the redirect chain up to req went to another host or
+// port, or from https to http. It looks at the whole chain, not the last hop: Go copies the first
+// request's headers onto each redirect, so a hop back to the first host must not get them again.
+func chainLeftOrigin(via []*http.Request, req *http.Request) bool {
+	for i := 1; i < len(via); i++ {
+		if hopLeavesOrigin(via[i-1].URL, via[i].URL) {
+			return true
+		}
+	}
+	return hopLeavesOrigin(via[len(via)-1].URL, req.URL)
+}
+
+// hopLeavesOrigin reports whether a redirect from one URL to another goes to another host or
+// effective port, or from https to http. An upgrade from http to https keeps the origin when the
+// port is the same, or the default 80 becomes the default 443.
+func hopLeavesOrigin(from, to *url.URL) bool {
+	if asciiHost(from) != asciiHost(to) {
+		return true
+	}
+	if from.Scheme == "https" && to.Scheme != "https" {
+		return true
+	}
+	fromPort, toPort := effectivePort(from), effectivePort(to)
+	if fromPort == toPort {
+		return false
+	}
+	return !(from.Scheme == "http" && to.Scheme == "https" && fromPort == "80" && toPort == "443")
+}
+
+// asciiHost is the host name of u in its ASCII form, in lower case: a Unicode host name of the
+// monitor and the punycode one in the server's Location are the same host. A trailing dot stays,
+// as Go's own header rule treats example.test. as another host. A name that does not convert is
+// compared as it is.
+func asciiHost(u *url.URL) string {
+	host := u.Hostname()
+	if ascii, err := idna.Lookup.ToASCII(host); err == nil {
+		return ascii
+	}
+	return strings.ToLower(host)
+}
+
+// effectivePort is the port of u, or the default port of its scheme
+func effectivePort(u *url.URL) string {
+	if port := u.Port(); port != "" {
+		return port
+	}
+	if u.Scheme == "https" {
+		return "443"
+	}
+	return "80"
 }
 
 // httpSender is what sends a check's request: the client, the TLS interceptor that captures the
