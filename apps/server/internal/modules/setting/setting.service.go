@@ -229,50 +229,34 @@ func (mr *ServiceImpl) InitializeSettings(ctx context.Context) error {
 	return nil
 }
 
-// Helper method to initialize a setting with a default value if it doesn't exist
+// initializeDefaultSetting stores defaultValue under key unless the key is stored already. It is
+// one create-if-absent statement, so api replicas starting together neither fail on the key's
+// primary key nor overwrite each other's row.
 func (mr *ServiceImpl) initializeDefaultSetting(ctx context.Context, key, defaultValue, settingType string) error {
-	existing, err := mr.repository.GetByKey(ctx, key)
-	if err != nil {
-		return err
-	}
-
-	if existing == nil {
-		_, err = mr.repository.SetByKey(ctx, key, &Model{
-			Value: defaultValue,
-			Type:  settingType,
-		})
-		if err != nil {
-			return err
-		}
-		mr.logger.Infof("Created default setting %s=%s", key, defaultValue)
-	}
-
-	return nil
+	_, err := mr.repository.CreateIfAbsent(ctx, key, &Model{Value: defaultValue, Type: settingType})
+	return err
 }
 
-// Helper method to initialize a secret key if it doesn't exist
+// initializeSecretKey makes sure key holds a secret. A secret that is stored already is kept. The
+// generated secret is only a candidate for the first value of the row: the replica that loses a
+// race reads the winner's secret back and uses that one.
 func (mr *ServiceImpl) initializeSecretKey(ctx context.Context, key string) error {
-	existing, err := mr.repository.GetByKey(ctx, key)
+	secretKey, err := mr.generateSecretKey()
 	if err != nil {
 		return err
 	}
-
-	if existing == nil || existing.Value == "" {
-		secretKey, err := mr.generateSecretKey()
-		if err != nil {
-			return err
-		}
-
-		_, err = mr.repository.SetByKey(ctx, key, &Model{
-			Value: secretKey,
-			Type:  "string",
-		})
-		if err != nil {
-			return err
-		}
-		mr.logger.Infof("Generated secure secret key for %s", key)
+	stored, err := mr.repository.CreateIfAbsent(ctx, key, &Model{Value: secretKey, Type: "string"})
+	if err != nil {
+		return err
 	}
-
+	if stored.Value != "" {
+		return nil
+	}
+	// A row with an empty secret can only come from an edit by hand. Replace it, as before.
+	if _, err := mr.repository.SetByKey(ctx, key, &Model{Value: secretKey, Type: "string"}); err != nil {
+		return err
+	}
+	mr.logger.Infof("Generated secure secret key for %s", key)
 	return nil
 }
 
