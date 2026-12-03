@@ -959,6 +959,26 @@
           "selected_proxy": "已选代理",
           "title": "代理"
         },
+        "slow_response": {
+          "consecutive_description": "发送通知前需要连续出现多少次较慢的正常 (Up) 检查。响应时间恢复正常后会发送恢复通知。",
+          "consecutive_invalid": "请输入不小于 1 的整数",
+          "consecutive_label": "连续慢响应次数",
+          "description": "当检查成功 (Up) 但耗时超出预期时发送通知。不会更改监控状态或在线率 %。",
+          "min_ms_description": "可选的下限值（毫秒）。快于此值的响应不会触发告警（建议：100 ms）。",
+          "min_ms_invalid": "请输入不小于 0 的整数",
+          "min_ms_label": "最小阈值下限 (ms)",
+          "mode_baseline": "比平时更慢（24小时平均值的倍数）",
+          "mode_fixed": "固定阈值 (ms)",
+          "mode_label": "慢响应告警模式",
+          "mode_off": "关闭",
+          "multiplier_description": "当响应时间超过 24 小时平均值的此倍数时告警（24 小时内至少需要 10 次检查记录）。",
+          "multiplier_invalid": "请输入大于 1 的数字",
+          "multiplier_label": "24小时平均值倍数",
+          "threshold_description": "当响应时间超过此毫秒值时告警。",
+          "threshold_invalid": "请输入不小于 1 ms 的整数",
+          "threshold_label": "响应时间阈值 (ms)",
+          "title": "慢响应告警"
+        },
         "run_from": {
           "default_locations": "在默认位置运行",
           "label": "运行位置"
@@ -1116,6 +1136,7 @@
       "monitor_for": "监测",
       "no_certificate_data": "无证书数据",
       "seconds": "秒",
+      "slow_response_threshold_line": "阈值：{{ms}} ms",
       "stats": {
         "last_24_hours": "最近24小时",
         "last_30_days": "最近30天",

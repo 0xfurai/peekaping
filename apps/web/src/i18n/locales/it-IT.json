@@ -959,6 +959,26 @@
           "selected_proxy": "Proxy selezionato",
           "title": "Proxy"
         },
+        "slow_response": {
+          "consecutive_description": "Numero di controlli Up lenti consecutivi necessari prima di inviare una notifica. Un messaggio di ripristino viene inviato al ritorno alla normalità.",
+          "consecutive_invalid": "Inserisci un numero intero maggiore o uguale a 1",
+          "consecutive_label": "Controlli lenti consecutivi",
+          "description": "Invia una notifica quando i controlli hanno successo (Up) ma impiegano più tempo del previsto. Non modifica lo stato né la % di uptime.",
+          "min_ms_description": "Soglia minima facoltativa in millisecondi. Gli avvisi non scattano per risposte più rapide di questo valore (consigliato: 100 ms).",
+          "min_ms_invalid": "Inserisci un numero intero maggiore o uguale a 0",
+          "min_ms_label": "Soglia minima (ms)",
+          "mode_baseline": "Più lento del solito (moltiplicatore della media 24h)",
+          "mode_fixed": "Soglia fissa (ms)",
+          "mode_label": "Modalità avviso risposta lenta",
+          "mode_off": "Disattivato",
+          "multiplier_description": "Avvisa quando il tempo di risposta supera questo moltiplicatore della media 24h (richiede almeno 10 controlli nelle ultime 24h).",
+          "multiplier_invalid": "Inserisci un numero maggiore di 1",
+          "multiplier_label": "Moltiplicatore media 24h",
+          "threshold_description": "Avvisa quando il tempo di risposta supera questo valore in millisecondi.",
+          "threshold_invalid": "Inserisci un numero intero di almeno 1 ms",
+          "threshold_label": "Soglia tempo di risposta (ms)",
+          "title": "Avviso risposta lenta"
+        },
         "run_from": {
           "default_locations": "Viene eseguito nelle posizioni predefinite",
           "label": "Esegui da"
@@ -1116,6 +1136,7 @@
       "monitor_for": "Monitora per",
       "no_certificate_data": "Nessun dato del certificato",
       "seconds": "secondi",
+      "slow_response_threshold_line": "Soglia: {{ms}} ms",
       "stats": {
         "last_24_hours": "Ultime 24 ore",
         "last_30_days": "Ultimi 30 giorni",

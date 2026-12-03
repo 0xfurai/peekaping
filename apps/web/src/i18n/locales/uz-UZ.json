@@ -959,6 +959,26 @@
           "selected_proxy": "Tanlangan proksi",
           "title": "Proksi"
         },
+        "slow_response": {
+          "consecutive_description": "Bildirishnoma yuborishdan oldin ketma-ket nechta sekin Up tekshiruvi kerakligi. Javob vaqti me'yoriga qaytganda tiklanish xabari yuboriladi.",
+          "consecutive_invalid": "1 yoki undan katta butun son kiriting",
+          "consecutive_label": "Ketma-ket sekin tekshiruvlar",
+          "description": "Tekshiruvlar muvaffaqiyatli (Up) bo'lsa-da, kutilganidan uzoq davom etganda bildirishnoma yuboradi. Monitor holati yoki uptime % ni o'zgartirmaydi.",
+          "min_ms_description": "Millisekundlarda ixtiyoriy quyi chegara. Bundan tezroq javoblar uchun ogohlantirish yuborilmaydi (tavsiya: 100 ms).",
+          "min_ms_invalid": "0 yoki undan katta butun son kiriting",
+          "min_ms_label": "Minimal chegara (ms)",
+          "mode_baseline": "Odatdagidan sekinroq (24 soatlik o'rtachaning karralisi)",
+          "mode_fixed": "Belgilangan chegara (ms)",
+          "mode_label": "Sekin javob ogohlantirish rejimi",
+          "mode_off": "O'chiq",
+          "multiplier_description": "Javob vaqti 24 soatlik o'rtachaning ushbu karralisidan oshganda ogohlantirish (24 soat ichida kamida 10 ta tekshiruv talab qilinadi).",
+          "multiplier_invalid": "1 dan katta son kiriting",
+          "multiplier_label": "24 soatlik o'rtacha ko'paytuvchisi",
+          "threshold_description": "Javob vaqti millisekundlarda ushbu qiymatdan oshganda ogohlantirish.",
+          "threshold_invalid": "1 ms yoki undan katta butun son kiriting",
+          "threshold_label": "Javob vaqti chegarasi (ms)",
+          "title": "Sekin javob ogohlantirishi"
+        },
         "run_from": {
           "default_locations": "Standart joylashuvlarda ishlaydi",
           "label": "Quyidan ishga tushirish"
@@ -1116,6 +1136,7 @@
       "monitor_for": "monitor qilish uchun",
       "no_certificate_data": "Sertifikat ma'lumotlari yo'q",
       "seconds": "soniyalar",
+      "slow_response_threshold_line": "Chegara: {{ms}} ms",
       "stats": {
         "last_24_hours": "Oxirgi 24 soat",
         "last_30_days": "So'nggi 30 kun",

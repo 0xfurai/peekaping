@@ -959,6 +959,26 @@
           "selected_proxy": "Valgt proxy",
           "title": "Mellomtjener"
         },
+        "slow_response": {
+          "consecutive_description": "Hvor mange påfølgende trege Up-sjekker som kreves før varsel sendes. Gjenopprettingsmelding sendes når svartiden er normal igjen.",
+          "consecutive_invalid": "Skriv inn et heltall på 1 eller mer",
+          "consecutive_label": "Trege sjekker på rad",
+          "description": "Send varsel når sjekker lykkes (Up), men tar lengre tid enn forventet. Endrer ikke monitorstatus eller oppetid-%.",
+          "min_ms_description": "Valgfri nedre grense i millisekunder. Raskere svar utløser ikke varsel (anbefalt: 100 ms).",
+          "min_ms_invalid": "Skriv inn et heltall på 0 eller mer",
+          "min_ms_label": "Minimumsgrense (ms)",
+          "mode_baseline": "Tregere enn vanlig (multiplikator av 24t snitt)",
+          "mode_fixed": "Fast grense (ms)",
+          "mode_label": "Modus for treg svartid-varsel",
+          "mode_off": "Av",
+          "multiplier_description": "Varsle når svartiden overstiger denne faktoren av 24t gjennomsnittet (krever minst 10 sjekker på 24t).",
+          "multiplier_invalid": "Skriv inn et tall større enn 1",
+          "multiplier_label": "Multiplikator av 24t snitt",
+          "threshold_description": "Varsle når svartiden overstiger denne verdien i millisekunder.",
+          "threshold_invalid": "Skriv inn et heltall på 1 ms eller mer",
+          "threshold_label": "Svartidsgrense (ms)",
+          "title": "Varsel om treg svartid"
+        },
         "run_from": {
           "default_locations": "Kjører på standardplasseringene",
           "label": "Kjør fra"
@@ -1116,6 +1136,7 @@
       "monitor_for": "overvåk for",
       "no_certificate_data": "Ingen sertifikatdata",
       "seconds": "sekunder",
+      "slow_response_threshold_line": "Grense: {{ms}} ms",
       "stats": {
         "last_24_hours": "Siste 24 timer",
         "last_30_days": "Siste 30 dager",

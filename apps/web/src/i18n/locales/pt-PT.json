@@ -959,6 +959,26 @@
           "selected_proxy": "Proxy Selecionado",
           "title": "Proxy"
         },
+        "slow_response": {
+          "consecutive_description": "Quantas verificações Up lentas consecutivas são necessárias antes de enviar uma notificação. É enviada uma mensagem de recuperação ao regressar ao normal.",
+          "consecutive_invalid": "Introduza um número inteiro igual ou superior a 1",
+          "consecutive_label": "Verificações lentas consecutivas",
+          "description": "Envia uma notificação quando as verificações têm sucesso (Up) mas demoram mais do que o esperado. Não altera o estado nem a % de disponibilidade.",
+          "min_ms_description": "Mínimo opcional em milissegundos. Os alertas não são acionados para respostas mais rápidas do que este valor (recomendado: 100 ms).",
+          "min_ms_invalid": "Introduza um número inteiro igual ou superior a 0",
+          "min_ms_label": "Limite mínimo (ms)",
+          "mode_baseline": "Mais lento do que o habitual (multiplicador da média de 24h)",
+          "mode_fixed": "Limite fixo (ms)",
+          "mode_label": "Modo de alerta de resposta lenta",
+          "mode_off": "Desativado",
+          "multiplier_description": "Alertar quando o tempo de resposta exceder este multiplicador da média de 24h (requer pelo menos 10 verificações em 24h).",
+          "multiplier_invalid": "Introduza um número superior a 1",
+          "multiplier_label": "Multiplicador da média de 24h",
+          "threshold_description": "Alertar quando o tempo de resposta exceder este valor em milissegundos.",
+          "threshold_invalid": "Introduza um número inteiro de 1 ms ou mais",
+          "threshold_label": "Limite de tempo de resposta (ms)",
+          "title": "Alerta de resposta lenta"
+        },
         "run_from": {
           "default_locations": "Executa nas localizações predefinidas",
           "label": "Executar a partir de"
@@ -1116,6 +1136,7 @@
       "monitor_for": "monitorizar por",
       "no_certificate_data": "Sem dados de certificado",
       "seconds": "segundos",
+      "slow_response_threshold_line": "Limite: {{ms}} ms",
       "stats": {
         "last_24_hours": "Últimas 24 horas",
         "last_30_days": "Últimos 30 dias",

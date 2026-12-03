@@ -959,6 +959,26 @@
           "selected_proxy": "Ausgewählter Proxy",
           "title": "Proxy"
         },
+        "slow_response": {
+          "consecutive_description": "Anzahl aufeinanderfolgender langsamer Up-Prüfungen vor dem Senden einer Benachrichtigung. Eine Entwarnung wird gesendet, sobald sich die Antwortzeit normalisiert.",
+          "consecutive_invalid": "Geben Sie eine ganze Zahl ab 1 ein",
+          "consecutive_label": "Aufeinanderfolgende langsame Prüfungen",
+          "description": "Sendet eine Benachrichtigung, wenn Prüfungen erfolgreich (Up) sind, aber länger als erwartet dauern. Ändert weder Monitorstatus noch Uptime-%.",
+          "min_ms_description": "Optionale Untergrenze in Millisekunden. Schnellere Antworten lösen keine Warnung aus (empfohlen: 100 ms).",
+          "min_ms_invalid": "Geben Sie eine ganze Zahl ab 0 ein",
+          "min_ms_label": "Minimaler Schwellenwert (ms)",
+          "mode_baseline": "Länger als üblich (Faktor des 24h-Durchschnitts)",
+          "mode_fixed": "Fester Schwellenwert (ms)",
+          "mode_label": "Modus für Langsamkeitswarnung",
+          "mode_off": "Aus",
+          "multiplier_description": "Warnen, wenn die Antwortzeit dieses Vielfache des 24h-Durchschnitts überschreitet (erfordert mindestens 10 Prüfungen in 24h).",
+          "multiplier_invalid": "Geben Sie eine Zahl grösser als 1 ein",
+          "multiplier_label": "Multiplikator des 24h-Durchschnitts",
+          "threshold_description": "Warnen, wenn die Antwortzeit diesen Wert in Millisekunden überschreitet.",
+          "threshold_invalid": "Geben Sie eine ganze Zahl ab 1 ms ein",
+          "threshold_label": "Antwortzeit-Schwellenwert (ms)",
+          "title": "Warnung bei langsamer Antwortzeit"
+        },
         "run_from": {
           "default_locations": "Läuft an den Standardstandorten",
           "label": "Ausführen von"
@@ -1116,6 +1136,7 @@
       "monitor_for": "überwachen für",
       "no_certificate_data": "Keine Zertifikatsdaten",
       "seconds": "Sekunden",
+      "slow_response_threshold_line": "Schwellenwert: {{ms}} ms",
       "stats": {
         "last_24_hours": "Letzte 24 Stunden",
         "last_30_days": "Letzte 30 Tage",

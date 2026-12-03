@@ -959,6 +959,26 @@
           "selected_proxy": "Vald proxy",
           "title": "Proxy"
         },
+        "slow_response": {
+          "consecutive_description": "Antal på varandra följande långsamma Up-kontroller innan en avisering skickas. Ett återställningsmeddelande skickas när svarstiden återgår till det normala.",
+          "consecutive_invalid": "Ange ett heltal, 1 eller högre",
+          "consecutive_label": "Långsamma kontroller i rad",
+          "description": "Skicka en avisering när kontroller lyckas (Up) men tar längre tid än förväntat. Ändrar inte monitorstatus eller drifttid-%.",
+          "min_ms_description": "Valfri undre gräns i millisekunder. Snabbare svar utlöser ingen varning (rekommenderas: 100 ms).",
+          "min_ms_invalid": "Ange ett heltal, 0 eller högre",
+          "min_ms_label": "Minsta gränsvärde (ms)",
+          "mode_baseline": "Långsammare än vanligt (multipel av 24h-snitt)",
+          "mode_fixed": "Fast gräns (ms)",
+          "mode_label": "Läge för varning om långsam svarstid",
+          "mode_off": "Av",
+          "multiplier_description": "Varna när svarstiden överstiger denna multipel av 24h-snittet (kräver minst 10 kontroller under 24h).",
+          "multiplier_invalid": "Ange ett tal större än 1",
+          "multiplier_label": "Multiplikator av 24h-snitt",
+          "threshold_description": "Varna när svarstiden överstiger detta värde i millisekunder.",
+          "threshold_invalid": "Ange ett heltal, 1 ms eller mer",
+          "threshold_label": "Svarstidsgräns (ms)",
+          "title": "Varning för långsam svarstid"
+        },
         "run_from": {
           "default_locations": "Körs på standardplatserna",
           "label": "Kör från"
@@ -1116,6 +1136,7 @@
       "monitor_for": "Övervaka för",
       "no_certificate_data": "Ingen certifikatdata",
       "seconds": "sekunder",
+      "slow_response_threshold_line": "Gräns: {{ms}} ms",
       "stats": {
         "last_24_hours": "Senaste 24 timmar",
         "last_30_days": "Senaste 30 dagar",

@@ -959,6 +959,26 @@
           "selected_proxy": "선택된 프록시",
           "title": "프록시"
         },
+        "slow_response": {
+          "consecutive_description": "알림을 보내기 전에 필요한 연속 느린 Up 확인 횟수입니다. 응답 시간이 정상으로 돌아오면 복구 메시지가 전송됩니다.",
+          "consecutive_invalid": "1 이상의 정수를 입력하세요",
+          "consecutive_label": "연속 느린 확인 횟수",
+          "description": "확인은 성공(Up)했지만 예상보다 오래 걸릴 때 알림을 보냅니다. 모니터 상태나 가동률(%)은 변경되지 않습니다.",
+          "min_ms_description": "밀리초 단위의 선택적 하한선입니다. 이 값보다 빠른 응답에는 알림이 발생하지 않습니다(권장: 100 ms).",
+          "min_ms_invalid": "0 이상의 정수를 입력하세요",
+          "min_ms_label": "최소 임계값 하한 (ms)",
+          "mode_baseline": "평소보다 느림 (24시간 평균 배수)",
+          "mode_fixed": "고정 임계값 (ms)",
+          "mode_label": "느린 응답 알림 모드",
+          "mode_off": "꺼짐",
+          "multiplier_description": "응답 시간이 24시간 평균의 이 배수를 초과하면 알림을 보냅니다(24시간 기록에 최소 10회 확인 필요).",
+          "multiplier_invalid": "1보다 큰 숫자를 입력하세요",
+          "multiplier_label": "24시간 평균 배수",
+          "threshold_description": "응답 시간이 밀리초 단위의 이 값을 초과하면 알림을 보냅니다.",
+          "threshold_invalid": "1 ms 이상의 정수를 입력하세요",
+          "threshold_label": "응답 시간 임계값 (ms)",
+          "title": "느린 응답 알림"
+        },
         "run_from": {
           "default_locations": "기본 위치에서 실행됩니다",
           "label": "실행 위치"
@@ -1116,6 +1136,7 @@
       "monitor_for": "모니터링 대상",
       "no_certificate_data": "인증서 데이터 없음",
       "seconds": "초",
+      "slow_response_threshold_line": "임계값: {{ms}} ms",
       "stats": {
         "last_24_hours": "지난 24시간",
         "last_30_days": "최근 30일",

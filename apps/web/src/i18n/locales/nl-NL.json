@@ -959,6 +959,26 @@
           "selected_proxy": "Geselecteerde proxy",
           "title": "Proxy"
         },
+        "slow_response": {
+          "consecutive_description": "Aantal opeenvolgende trage Up-controles voordat een melding wordt verzonden. Bij herstel wordt een herstelmelding verzonden.",
+          "consecutive_invalid": "Voer een geheel getal van 1 of hoger in",
+          "consecutive_label": "Opeenvolgende trage controles",
+          "description": "Stuur een melding wanneer controles slagen (Up) maar langer duren dan verwacht. Wijzigt de monitorstatus of uptime-% niet.",
+          "min_ms_description": "Optionele ondergrens in milliseconden. Snellere reacties activeren geen melding (aanbevolen: 100 ms).",
+          "min_ms_invalid": "Voer een geheel getal van 0 of hoger in",
+          "min_ms_label": "Minimale drempelwaarde (ms)",
+          "mode_baseline": "Trager dan gebruikelijk (factor van 24u-gemiddelde)",
+          "mode_fixed": "Vaste drempelwaarde (ms)",
+          "mode_label": "Modus voor trage-responsmelding",
+          "mode_off": "Uit",
+          "multiplier_description": "Meld wanneer de responstijd deze factor van het 24u-gemiddelde overschrijdt (vereist minimaal 10 controles in 24u).",
+          "multiplier_invalid": "Voer een getal groter dan 1 in",
+          "multiplier_label": "Factor van 24u-gemiddelde",
+          "threshold_description": "Meld wanneer de responstijd deze waarde in milliseconden overschrijdt.",
+          "threshold_invalid": "Voer een geheel getal van minimaal 1 ms in",
+          "threshold_label": "Responstijddrempel (ms)",
+          "title": "Melding bij trage respons"
+        },
         "run_from": {
           "default_locations": "Draait op de standaardlocaties",
           "label": "Uitvoeren vanaf"
@@ -1116,6 +1136,7 @@
       "monitor_for": "monitor voor",
       "no_certificate_data": "Geen certificaatgegevens",
       "seconds": "seconden",
+      "slow_response_threshold_line": "Drempel: {{ms}} ms",
       "stats": {
         "last_24_hours": "Laatste 24 uur",
         "last_30_days": "Laatste 30 dagen",

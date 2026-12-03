@@ -959,6 +959,26 @@
           "selected_proxy": "Valittu välityspalvelin",
           "title": "Välityspalvelin"
         },
+        "slow_response": {
+          "consecutive_description": "Kuinka monta peräkkäistä hidasta Up-tarkistusta tarvitaan ennen ilmoituksen lähettämistä. Palautumisviesti lähetetään vasteajan normalisoituessa.",
+          "consecutive_invalid": "Syötä kokonaisluku, vähintään 1",
+          "consecutive_label": "Peräkkäiset hitaat tarkistukset",
+          "description": "Lähetä ilmoitus, kun tarkistukset onnistuvat (Up) mutta kestävät odotettua kauemmin. Ei muuta monitorin tilaa tai käytettävyys-%.",
+          "min_ms_description": "Valinnainen alaraja millisekunteina. Tätä nopeammat vasteet eivät laukaise hälytystä (suositus: 100 ms).",
+          "min_ms_invalid": "Syötä kokonaisluku, vähintään 0",
+          "min_ms_label": "Vähimmäisraja (ms)",
+          "mode_baseline": "Tavallista hitaampi (24 h keskiarvon kerroin)",
+          "mode_fixed": "Kiinteä raja (ms)",
+          "mode_label": "Hitaan vasteen hälytystila",
+          "mode_off": "Pois päältä",
+          "multiplier_description": "Hälytä, kun vasteaika ylittää tämän kertoimen 24 h keskiarvosta (vaatii vähintään 10 tarkistusta 24 h aikana).",
+          "multiplier_invalid": "Syötä luku, joka on suurempi kuin 1",
+          "multiplier_label": "24 h keskiarvon kerroin",
+          "threshold_description": "Hälytä, kun vasteaika ylittää tämän arvon millisekunteina.",
+          "threshold_invalid": "Syötä kokonaisluku, vähintään 1 ms",
+          "threshold_label": "Vasteajan raja (ms)",
+          "title": "Hitaan vasteajan hälytys"
+        },
         "run_from": {
           "default_locations": "Suoritetaan oletussijainneissa",
           "label": "Suorita sijainneista"
@@ -1116,6 +1136,7 @@
       "monitor_for": "seuraa",
       "no_certificate_data": "Ei sertifikaattitietoja",
       "seconds": "sekuntia",
+      "slow_response_threshold_line": "Raja: {{ms}} ms",
       "stats": {
         "last_24_hours": "Viimeiset 24 tuntia",
         "last_30_days": "Viimeiset 30 päivää",

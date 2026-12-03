@@ -959,6 +959,26 @@
           "selected_proxy": "Kiválasztott Proxy",
           "title": "Proxy"
         },
+        "slow_response": {
+          "consecutive_description": "Hány egymást követő lassú Up ellenőrzés szükséges az értesítés küldéséhez. A válaszidő normalizálódásakor helyreállási üzenet érkezik.",
+          "consecutive_invalid": "Adjon meg legalább 1-es egész számot",
+          "consecutive_label": "Egymást követő lassú ellenőrzések",
+          "description": "Értesítést küld, ha az ellenőrzések sikeresek (Up), de a vártnál tovább tartanak. Nem módosítja a monitor állapotát vagy a rendelkezésre állás %-át.",
+          "min_ms_description": "Opcionális alsó határ ezredmásodpercben. Ennél gyorsabb válaszok nem váltanak ki riasztást (ajánlott: 100 ms).",
+          "min_ms_invalid": "Adjon meg 0 vagy nagyobb egész számot",
+          "min_ms_label": "Minimális küszöbérték (ms)",
+          "mode_baseline": "A szokásosnál lassabb (24 órás átlag szorzója)",
+          "mode_fixed": "Rögzített küszöbérték (ms)",
+          "mode_label": "Lassú válasz riasztási mód",
+          "mode_off": "Kikapcsolva",
+          "multiplier_description": "Riasztás, ha a válaszidő meghaladja a 24 órás átlag ezen szorzóját (legalább 10 ellenőrzés szükséges 24 óra alatt).",
+          "multiplier_invalid": "Adjon meg 1-nél nagyobb számot",
+          "multiplier_label": "24 órás átlag szorzója",
+          "threshold_description": "Riasztás, ha a válaszidő meghaladja ezt az értéket ezredmásodpercben.",
+          "threshold_invalid": "Adjon meg legalább 1 ms egész számot",
+          "threshold_label": "Válaszidő küszöbérték (ms)",
+          "title": "Lassú válaszidő riasztás"
+        },
         "run_from": {
           "default_locations": "Az alapértelmezett helyeken fut",
           "label": "Futtatás innen"
@@ -1116,6 +1136,7 @@
       "monitor_for": "Figyelés",
       "no_certificate_data": "Nincs tanúsítvány adat",
       "seconds": "másodperc",
+      "slow_response_threshold_line": "Küszöb: {{ms}} ms",
       "stats": {
         "last_24_hours": "Utolsó 24 óra",
         "last_30_days": "Utolsó 30 nap",

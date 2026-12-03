@@ -959,6 +959,26 @@
           "selected_proxy": "Seçilen Proxy",
           "title": "Vekil"
         },
+        "slow_response": {
+          "consecutive_description": "Bildirim gönderilmeden önce kaç ardışık yavaş Up kontrolü gerektiği. Yanıt süresi normale döndüğünde kurtarma mesajı gönderilir.",
+          "consecutive_invalid": "1 veya daha büyük bir tam sayı girin",
+          "consecutive_label": "Ardışık yavaş kontroller",
+          "description": "Kontroller başarılı (Up) ancak beklenenden uzun sürdüğünde bildirim gönderir. Monitör durumunu veya çalışma süresi yüzdesini değiştirmez.",
+          "min_ms_description": "Milisaniye cinsinden isteğe bağlı alt sınır. Bundan daha hızlı yanıtlar uyarı tetiklemez (önerilen: 100 ms).",
+          "min_ms_invalid": "0 veya daha büyük bir tam sayı girin",
+          "min_ms_label": "Minimum eşik alt sınırı (ms)",
+          "mode_baseline": "Normalden daha yavaş (24 saatlik ortalamanın katı)",
+          "mode_fixed": "Sabit eşik (ms)",
+          "mode_label": "Yavaş yanıt uyarı modu",
+          "mode_off": "Kapalı",
+          "multiplier_description": "Yanıt süresi 24 saatlik ortalamanın bu katını aştığında uyar (24 saatlik geçmişte en az 10 kontrol gerekir).",
+          "multiplier_invalid": "1'den büyük bir sayı girin",
+          "multiplier_label": "24 saatlik ortalama çarpanı",
+          "threshold_description": "Yanıt süresi milisaniye cinsinden bu değeri aştığında uyar.",
+          "threshold_invalid": "1 ms veya daha büyük bir tam sayı girin",
+          "threshold_label": "Yanıt süresi eşiği (ms)",
+          "title": "Yavaş Yanıt Uyarısı"
+        },
         "run_from": {
           "default_locations": "Varsayılan konumlarda çalışır",
           "label": "Şuradan çalıştır"
@@ -1116,6 +1136,7 @@
       "monitor_for": "İzlenecek",
       "no_certificate_data": "Sertifika verisi yok",
       "seconds": "saniye",
+      "slow_response_threshold_line": "Eşik: {{ms}} ms",
       "stats": {
         "last_24_hours": "Son 24 saat",
         "last_30_days": "Son 30 gün",

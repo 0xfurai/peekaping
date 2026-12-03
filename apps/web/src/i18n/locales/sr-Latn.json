@@ -959,6 +959,26 @@
           "selected_proxy": "Izabrani proksi",
           "title": "Proksi"
         },
+        "slow_response": {
+          "consecutive_description": "Koliko uzastopnih sporih Up provera je potrebno pre slanja obaveštenja. Poruka o oporavku se šalje kada se odziv vrati u normalu.",
+          "consecutive_invalid": "Unesite ceo broj, 1 ili više",
+          "consecutive_label": "Uzastopne spore provere",
+          "description": "Šalje obaveštenje kada provere uspeju (Up), ali traju duže od očekivanog. Ne menja status monitora niti % dostupnosti.",
+          "min_ms_description": "Opciona donja granica u milisekundama. Brži odzivi neće pokrenuti upozorenje (preporučeno: 100 ms).",
+          "min_ms_invalid": "Unesite ceo broj, 0 ili više",
+          "min_ms_label": "Minimalni prag (ms)",
+          "mode_baseline": "Sporije nego obično (množilac 24h proseka)",
+          "mode_fixed": "Fiksni prag (ms)",
+          "mode_label": "Režim upozorenja za spor odziv",
+          "mode_off": "Isključeno",
+          "multiplier_description": "Upozori kada vreme odziva premaši ovaj množilac 24h proseka (zahteva najmanje 10 provera u 24h).",
+          "multiplier_invalid": "Unesite broj veći od 1",
+          "multiplier_label": "Množilac 24h proseka",
+          "threshold_description": "Upozori kada vreme odziva premaši ovu vrednost u milisekundama.",
+          "threshold_invalid": "Unesite ceo broj, 1 ms ili više",
+          "threshold_label": "Prag vremena odziva (ms)",
+          "title": "Upozorenje za spor odziv"
+        },
         "run_from": {
           "default_locations": "Pokreće se na podrazumevanim lokacijama",
           "label": "Pokreni sa"
@@ -1116,6 +1136,7 @@
       "monitor_for": "monitoruj za",
       "no_certificate_data": "Nema podataka o sertifikatu",
       "seconds": "sekunde",
+      "slow_response_threshold_line": "Prag: {{ms}} ms",
       "stats": {
         "last_24_hours": "Poslednjih 24 sata",
         "last_30_days": "Poslednja 30 dana",
