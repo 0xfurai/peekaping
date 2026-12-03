@@ -962,6 +962,26 @@
           "selected_proxy": "Proxy Selecionado",
           "title": "Proxy"
         },
+        "slow_response": {
+          "consecutive_description": "Quantas verificações Up lentas consecutivas são necessárias antes de enviar uma notificação. Uma mensagem de recuperação é enviada ao voltar ao normal.",
+          "consecutive_invalid": "Digite um número inteiro igual ou maior que 1",
+          "consecutive_label": "Verificações lentas consecutivas",
+          "description": "Envia uma notificação quando as verificações têm sucesso (Up), mas demoram mais que o esperado. Não altera o status nem a % de uptime.",
+          "min_ms_description": "Piso opcional em milissegundos. Alertas não serão disparados para respostas mais rápidas que este valor (recomendado: 100 ms).",
+          "min_ms_invalid": "Digite um número inteiro igual ou maior que 0",
+          "min_ms_label": "Limite mínimo (ms)",
+          "mode_baseline": "Mais lento que o normal (multiplicador da média de 24h)",
+          "mode_fixed": "Limite fixo (ms)",
+          "mode_label": "Modo de alerta de resposta lenta",
+          "mode_off": "Desativado",
+          "multiplier_description": "Alertar quando o tempo de resposta exceder este multiplicador da média de 24h (requer ao menos 10 verificações em 24h).",
+          "multiplier_invalid": "Digite um número maior que 1",
+          "multiplier_label": "Multiplicador da média de 24h",
+          "threshold_description": "Alertar quando o tempo de resposta exceder este valor em milissegundos.",
+          "threshold_invalid": "Digite um número inteiro de 1 ms ou mais",
+          "threshold_label": "Limite de tempo de resposta (ms)",
+          "title": "Alerta de resposta lenta"
+        },
         "run_from": {
           "default_locations": "Executa nos locais padrão",
           "label": "Executar de"
@@ -1119,6 +1139,7 @@
       "monitor_for": "Monitorar",
       "no_certificate_data": "Sem dados de certificado",
       "seconds": "segundos",
+      "slow_response_threshold_line": "Limite: {{ms}} ms",
       "stats": {
         "last_24_hours": "Últimas 24 horas",
         "last_30_days": "Últimos 30 dias",

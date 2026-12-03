@@ -962,6 +962,26 @@
           "selected_proxy": "Izbrani posrednik",
           "title": "Posrednik"
         },
+        "slow_response": {
+          "consecutive_description": "Koliko zaporednih počasnih uspešnih preverjanj (Up) je potrebnih pred pošiljanjem obvestila. Ko se odzivni čas normalizira, se pošlje obvestilo o obnovitvi.",
+          "consecutive_invalid": "Vnesite celo število, 1 ali več",
+          "consecutive_label": "Zaporedna počasna preverjanja",
+          "description": "Pošlje obvestilo, ko so preverjanja uspešna (Up), vendar trajajo dlje od pričakovanega. Ne spremeni stanja monitorja ali % razpoložljivosti.",
+          "min_ms_description": "Izbirna spodnja meja v milisekundah. Hitrejši odzivi ne bodo sprožili opozorila (priporočeno: 100 ms).",
+          "min_ms_invalid": "Vnesite celo število, 0 ali več",
+          "min_ms_label": "Najnižji prag (ms)",
+          "mode_baseline": "Počasneje kot običajno (večkratnik 24h povprečja)",
+          "mode_fixed": "Fiksni prag (ms)",
+          "mode_label": "Način opozorila za počasen odziv",
+          "mode_off": "Izklopljeno",
+          "multiplier_description": "Opozori, ko odzivni čas preseže ta večkratnik 24h povprečja (zahteva vsaj 10 preverjanj v zadnjih 24 urah).",
+          "multiplier_invalid": "Vnesite število, večje od 1",
+          "multiplier_label": "Večkratnik 24h povprečja",
+          "threshold_description": "Opozori, ko odzivni čas preseže to vrednost v milisekundah.",
+          "threshold_invalid": "Vnesite celo število, 1 ms ali več",
+          "threshold_label": "Prag odzivnega časa (ms)",
+          "title": "Opozorilo za počasen odziv"
+        },
         "run_from": {
           "default_locations": "Izvaja se na privzetih lokacijah",
           "label": "Izvajaj iz"
@@ -1119,6 +1139,7 @@
       "monitor_for": "monitoriraj za",
       "no_certificate_data": "Ni podatkov o certifikatu",
       "seconds": "sekunde",
+      "slow_response_threshold_line": "Prag: {{ms}} ms",
       "stats": {
         "last_24_hours": "Zadnjih 24 ur",
         "last_30_days": "Zadnjih 30 dni",

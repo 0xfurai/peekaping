@@ -962,6 +962,26 @@
           "selected_proxy": "Hautatutako proxy",
           "title": "hatziratz"
         },
+        "slow_response": {
+          "consecutive_description": "Jakinarazpena bidali aurretik behar diren jarraian egindako Up egiaztapen motelen kopurua. Erantzun-denbora normalera itzultzean berreskuratze-mezua bidaltzen da.",
+          "consecutive_invalid": "Sartu zenbaki oso bat, 1 edo handiagoa",
+          "consecutive_label": "Jarraian egindako egiaztapen motelak",
+          "description": "Jakinarazpena bidali egiaztapenak arrakastatsuak (Up) baina espero baino motelagoak direnean. Ez du monitorearen egoera edo erabilgarritasun % aldatzen.",
+          "min_ms_description": "Aukerako gutxieneko muga milisegundotan. Balio hau baino azkarragoak diren erantzunek ez dute alertarik aktibatuko (gomendatua: 100 ms).",
+          "min_ms_invalid": "Sartu zenbaki oso bat, 0 edo handiagoa",
+          "min_ms_label": "Gutxieneko atalasea (ms)",
+          "mode_baseline": "Ohikoa baino motelagoa (24h batez bestekoaren biderkatzailea)",
+          "mode_fixed": "Atalase finkoa (ms)",
+          "mode_label": "Erantzun motelaren alerta modua",
+          "mode_off": "Desaktibatuta",
+          "multiplier_description": "Abisatu erantzun-denborak 24 orduko batez bestekoaren biderkatzaile hau gainditzen duenean (gutxienez 10 egiaztapen behar ditu 24 ordutan).",
+          "multiplier_invalid": "Sartu 1 baino handiagoa den zenbaki bat",
+          "multiplier_label": "24h batez bestekoaren biderkatzailea",
+          "threshold_description": "Abisatu erantzun-denborak milisegundotan balio hau gainditzen duenean.",
+          "threshold_invalid": "Sartu zenbaki oso bat, 1 ms edo handiagoa",
+          "threshold_label": "Erantzun-denboraren atalasea (ms)",
+          "title": "Erantzun motelaren alerta"
+        },
         "run_from": {
           "default_locations": "Lehenetsitako kokapenetan exekutatzen da",
           "label": "Exekutatu hemendik"
@@ -1119,6 +1139,7 @@
       "monitor_for": "monitoratu",
       "no_certificate_data": "Ez dago ziurtagiri daturik",
       "seconds": "segundoak",
+      "slow_response_threshold_line": "Atalasea: {{ms}} ms",
       "stats": {
         "last_24_hours": "Azken 24 ordu",
         "last_30_days": "Azken 30 egun",

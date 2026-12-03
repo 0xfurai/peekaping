@@ -962,6 +962,26 @@
           "selected_proxy": "Próiseálaí roghnaithe",
           "title": "Próiseas"
         },
+        "slow_response": {
+          "consecutive_description": "Cé mhéad seiceáil mhall Up as a chéile atá ag teastáil sula seoltar fógra. Seoltar teachtaireacht téarnaimh nuair a fhilleann an t-am freagartha ar an ngnáthleibhéal.",
+          "consecutive_invalid": "Cuir isteach slánuimhir, 1 nó níos mó",
+          "consecutive_label": "Seiceálacha malla as a chéile",
+          "description": "Seol fógra nuair a éiríonn le seiceálacha (Up) ach go dtógann siad níos faide ná mar a bhíothas ag súil leis. Ní athraíonn sé stádas an mhonatóra ná % aga fónaimh.",
+          "min_ms_description": "Íostairseach roghnach i milleasoicindí. Ní spreagfar foláirimh do fhreagraí níos tapúla ná an luach seo (molta: 100 ms).",
+          "min_ms_invalid": "Cuir isteach slánuimhir, 0 nó níos mó",
+          "min_ms_label": "Íostairseach (ms)",
+          "mode_baseline": "Níos moille ná mar is gnách (iolraitheoir ar mheán 24u)",
+          "mode_fixed": "Tairseach shocraithe (ms)",
+          "mode_label": "Mód foláirimh freagartha mhaill",
+          "mode_off": "As",
+          "multiplier_description": "Foláireamh nuair a sháraíonn an t-am freagartha an t-iolraitheoir seo ar an meán 24u (éilíonn 10 seiceáil ar a laghad i stair 24u).",
+          "multiplier_invalid": "Cuir isteach uimhir níos mó ná 1",
+          "multiplier_label": "Iolraitheoir ar mheán 24u",
+          "threshold_description": "Foláireamh nuair a sháraíonn an t-am freagartha an luach seo i milleasoicindí.",
+          "threshold_invalid": "Cuir isteach slánuimhir, 1 ms nó níos mó",
+          "threshold_label": "Tairseach ama freagartha (ms)",
+          "title": "Foláireamh Freagartha Mhaill"
+        },
         "run_from": {
           "default_locations": "Ritheann sé ar na suíomhanna réamhshocraithe",
           "label": "Rith ó"
@@ -1119,6 +1139,7 @@
       "monitor_for": "monatóireacht ar",
       "no_certificate_data": "Níl sonraí ar an gceartúireacht",
       "seconds": "soicindí",
+      "slow_response_threshold_line": "Tairseach: {{ms}} ms",
       "stats": {
         "last_24_hours": "24 uair an chloig anuas",
         "last_30_days": "30 lá deireanach",
