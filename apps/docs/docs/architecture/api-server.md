@@ -568,8 +568,8 @@ Each monitor metric carries the labels `monitor_id`, `monitor_name` and `monitor
 | `peekaping_monitor_status` | gauge | Status: `0` Down, `1` Up, `2` Pending, `3` Maintenance |
 | `peekaping_monitor_response_seconds` | gauge | Response time, in seconds. Only present while the status is Up |
 | `peekaping_monitor_last_heartbeat_timestamp_seconds` | gauge | Unix time of the heartbeat. Use it to catch a stale monitor, one Peekaping has stopped checking |
-| `peekaping_stale_monitors` | gauge | How many active monitors Peekaping has stopped checking, across the install. It has no labels. Left out if the API server can't read it |
-| `peekaping_watchdog_last_run_timestamp_seconds` | gauge | Unix time of the stale-monitor watchdog's last run. It has no labels. Left out until the watchdog has run once, and when the API server can't read it |
+| `peekaping_stale_monitors` | gauge | How many active monitors Peekaping has stopped checking, across the install. It has no labels. Monitors whose probes are all offline are not counted. Left out until the watchdog has had a successful run, and when the API server can't read it |
+| `peekaping_watchdog_last_run_timestamp_seconds` | gauge | Unix time the stale-monitor watchdog's last successful run started. It has no labels. Left out until the watchdog has had a successful run (in single mode that includes the time after a restart), and when the API server can't read it |
 | `peekaping_build_info` | gauge | Always `1`; the server version is in the `version` label |
 
 The standard Go runtime and process metrics (`go_*`, `process_*`) are also exposed.
@@ -600,9 +600,19 @@ groups:
       - alert: PeekapingWatchdogStopped
         expr: time() - peekaping_watchdog_last_run_timestamp_seconds > 300
         for: 1m
+      - alert: PeekapingWatchdogNoData
+        expr: absent(peekaping_watchdog_last_run_timestamp_seconds)
+        for: 5m
+      - alert: PeekapingMonitorsStale
+        expr: max(peekaping_stale_monitors) > 0
+        for: 2m
 ```
 
-The second rule fires for a monitor whose latest heartbeat is more than 5 minutes old. Raise `300` above the check interval of your slowest monitor. The third fires when the stale-monitor watchdog, which runs every minute, has not run for more than 5 minutes. To alert on monitors that are stale now, use `peekaping_stale_monitors > 0`.
+The second rule fires for a monitor whose latest heartbeat is more than 5 minutes old. Raise `300` above the check interval of your slowest monitor.
+
+The watchdog rules read the watchdog's last successful run, which the watchdog runs every minute. `PeekapingWatchdogStopped` fires when it is more than 5 minutes old. It cannot fire when the series is missing, and the API server leaves the series out when no run has succeeded yet (after a restart in single mode, or while every run fails) or when it can't read the store (Redis down in cluster mode). `PeekapingWatchdogNoData` covers those cases. `for: 5m` lets a restart pass.
+
+`PeekapingMonitorsStale` fires when monitors have been stale for 2 minutes. Every API server replica exports the same install-wide value, so aggregate it with `max()`, not `sum()`, which counts each stale monitor once per replica. The count leaves out monitors whose probes are all offline: the probe's own notification reports those.
 
 ## Related Components
 
