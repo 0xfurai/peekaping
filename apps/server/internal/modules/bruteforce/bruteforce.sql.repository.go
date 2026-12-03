@@ -184,11 +184,16 @@ func (r *SQLRepositoryImpl) OnFailure(ctx context.Context, key string, now time.
 }
 
 // insertPlaceholder adds the key's row with a zero count when there is none,
-// and leaves an existing row alone. OnFailure always updates the row in the
-// same transaction, so a zero count never outlives it: it only tells OnFailure
-// that the key has no failures yet.
+// and leaves an existing row's values alone. OnFailure always updates the row
+// in the same transaction, so a zero count never outlives it: it only tells
+// OnFailure that the key has no failures yet.
+//
+// The conflict clause updates the key to itself, a no-op that still takes the
+// row lock on PostgreSQL. A plain DO NOTHING would not lock the existing row,
+// so a Reset could delete it before the locked read, which would then find no
+// row. With the lock, the delete waits until this transaction ends.
 func insertPlaceholder(ctx context.Context, tx bun.Tx, key string, now time.Time) error {
 	placeholder := sqlModel{Key: key, FailCount: 0, FirstFailAt: now}
-	_, err := tx.NewInsert().Model(&placeholder).On("CONFLICT (key) DO NOTHING").Exec(ctx)
+	_, err := tx.NewInsert().Model(&placeholder).On("CONFLICT (key) DO UPDATE SET key = EXCLUDED.key").Exec(ctx)
 	return err
 }
