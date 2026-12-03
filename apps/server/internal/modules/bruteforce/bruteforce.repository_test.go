@@ -275,6 +275,16 @@ func TestStateCleaner_GoesByTheWindowsTheGuardsAreConfiguredWith(t *testing.T) {
 	})
 }
 
+// An interface that holds a nil *StateCleaner is not nil, so the cleanup calls it
+func TestStateCleaner_ANilCleanerDeletesNothing(t *testing.T) {
+	var cleaner *bruteforce.StateCleaner
+
+	deleted, err := cleaner.DeleteExpired(context.Background(), time.Now())
+
+	require.NoError(t, err)
+	assert.EqualValues(t, 0, deleted)
+}
+
 func TestDeleteExpired_ADeletedKeyCountsFromOneAgain(t *testing.T) {
 	forEachRepository(t, func(t *testing.T, repo bruteforce.Repository) {
 		ctx := context.Background()
@@ -285,11 +295,12 @@ func TestDeleteExpired_ADeletedKeyCountsFromOneAgain(t *testing.T) {
 		deleted, err := repo.DeleteExpired(ctx, time.Now(), window, window)
 		require.NoError(t, err)
 		require.EqualValues(t, 1, deleted)
+		assert.False(t, stored(t, repo, key), "the row is gone")
 
-		locked, _ := fail(t, svc, key, time.Now(), maxAttempts-1)
-		assert.False(t, locked, "the earlier failures are gone, so this is the second failure, not the fourth")
+		fail(t, svc, key, time.Now(), 1)
 		m, err := repo.FindByKey(ctx, key)
 		require.NoError(t, err)
-		assert.Equal(t, maxAttempts-1, m.FailCount)
+		require.NotNil(t, m)
+		assert.Equal(t, 1, m.FailCount, "a new failure for a deleted key is the first")
 	})
 }

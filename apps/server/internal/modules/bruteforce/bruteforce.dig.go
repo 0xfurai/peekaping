@@ -90,7 +90,11 @@ func NewStateCleaner(repo Repository, config *config.Config) *StateCleaner {
 	}
 }
 
-// DeleteExpired deletes the rows that have expired at now, and returns how many it deleted.
+// DeleteExpired deletes the rows that have expired at now, and returns how many it deleted. A nil
+// cleaner deletes nothing: an interface that holds one is not nil.
 func (c *StateCleaner) DeleteExpired(ctx context.Context, now time.Time) (int64, error) {
+	if c == nil {
+		return 0, nil
+	}
 	return c.repo.DeleteExpired(ctx, now, c.addressWindow, c.accountWindow)
 }
