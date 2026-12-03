@@ -128,7 +128,7 @@ func certificateExpired(certInfo *CertificateInfo) bool {
 // nearer one, and records that it was sent. A failure is logged and goes no further.
 func (s *ServiceImpl) notifyThreshold(ctx context.Context, certInfo *CertificateInfo, subjectCN, monitorID, monitorName string, targetDays int) {
 	// Check if we already sent a notification for this threshold or a nearer one
-	alreadySent, err := s.notificationHistoryService.CheckIfNotificationSent(ctx, "certificate", monitorID, targetDays)
+	alreadySent, err := s.notificationHistoryService.CheckIfNotificationSent(ctx, notification_sent_history.TypeCertificate, monitorID, targetDays)
 	if err != nil {
 		s.logger.Errorf("Failed to check notification history: %v", err)
 		return
@@ -150,7 +150,7 @@ func (s *ServiceImpl) notifyThreshold(ctx context.Context, certInfo *Certificate
 	}
 
 	// Record that we sent the notification
-	if err := s.notificationHistoryService.RecordNotificationSent(ctx, "certificate", monitorID, targetDays); err != nil {
+	if err := s.notificationHistoryService.RecordNotificationSent(ctx, notification_sent_history.TypeCertificate, monitorID, targetDays); err != nil {
 		s.logger.Errorf("Failed to record notification sent: %v", err)
 	}
 }
@@ -170,7 +170,7 @@ func (s *ServiceImpl) UpdateTLSInfo(ctx context.Context, monitorID string, tlsIn
 		if previousTLSInfo.CertInfo.Fingerprint256 != tlsInfo.CertInfo.Fingerprint256 {
 			s.logger.Infof("Certificate changed for monitor %s, clearing notification history", monitorID)
 			// Clear notification history for certificate type
-			if err := s.notificationHistoryService.ClearNotificationHistory(ctx, monitorID, "certificate"); err != nil {
+			if err := s.notificationHistoryService.ClearNotificationHistory(ctx, monitorID, notification_sent_history.TypeCertificate); err != nil {
 				s.logger.Errorf("Failed to clear notification history: %v", err)
 			}
 		}
