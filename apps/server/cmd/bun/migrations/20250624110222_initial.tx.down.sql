@@ -1,8 +1,6 @@
 -- Down migration for Peekaping monitoring system
 -- This migration drops all tables created in the initial migration
--- Wrapped in a transaction for atomicity
 
-BEGIN;
 
 -- Drop indexes first
 -- Single column indexes for specific filtering needs
@@ -48,4 +46,3 @@ DROP TABLE IF EXISTS monitors;
 DROP TABLE IF EXISTS proxies;
 DROP TABLE IF EXISTS users;
 
-COMMIT;

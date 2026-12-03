@@ -1,8 +1,6 @@
 -- Down migration for tags system
 -- This migration removes the tags system tables and indexes
--- Wrapped in a transaction for atomicity
 
-BEGIN;
 
 -- Drop indexes first
 DROP INDEX IF EXISTS idx_monitor_tags_tag_monitor;
@@ -16,4 +14,3 @@ DROP TABLE IF EXISTS monitor_tags;
 -- Drop tags table
 DROP TABLE IF EXISTS tags;
 
-COMMIT;
