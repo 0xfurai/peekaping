@@ -86,10 +86,10 @@ type Config struct {
 	// SERVER_PORT, which config.ValidateMetricsPort checks.
 	MetricsPort string `env:"METRICS_PORT"`
 
-	// How many days the hourly cleanup keeps notification history. The history stops a
-	// certificate expiry notification from being sent twice, so it must outlast the
-	// default thresholds (the largest is 21 days): the minimum is 30. 0 counts as unset
-	// and gives the default, as for every int setting.
+	// How many days the hourly cleanup keeps notification history. Certificate expiry
+	// records stop a notification from being sent twice, so they are kept until the
+	// certificate changes or the monitor is deleted; the setting applies to other record types.
+	// The minimum is 30. 0 counts as unset and gives the default, as for every int setting.
 	NotificationHistoryRetentionDays int `env:"NOTIFICATION_HISTORY_RETENTION_DAYS" validate:"min=30" default:"90"`
 
 	// How many days the hourly cleanup keeps the TLS info that monitors record. 0 counts as

@@ -347,7 +347,7 @@ Every hour, at the top of the hour in UTC, the API server deletes the heartbeats
 
 | Variable | Type | Required | Default | Description |
 |----------|------|----------|---------|-------------|
-| `NOTIFICATION_HISTORY_RETENTION_DAYS` | int | No | `90` | How many days notification history is kept. At least `30`: the history stops a certificate expiry notification from being sent twice, and the default thresholds are 21, 14 and 7 days before expiry. If you set a threshold above this value, that notification can be sent again |
+| `NOTIFICATION_HISTORY_RETENTION_DAYS` | int | No | `90` | How many days notification history is kept. At least `30`. Certificate expiry records, which stop a certificate expiry notification from being sent twice, are not deleted by age: they are kept until the certificate changes or the monitor is deleted, so a threshold of any number of days is safe. The setting applies to other record types |
 | `TLS_INFO_RETENTION_DAYS` | int | No | `30` | How many days monitors' TLS information is kept. At least `1` |
 
 A value below its minimum stops startup with a configuration error. `0` counts as unset and gives the default.

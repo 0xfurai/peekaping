@@ -92,7 +92,9 @@ config:
     # /metrics stays inside the cluster. Set it on any install whose API is public.
     # METRICS_PORT: "9100"
     # How many days the hourly cleanup keeps notification history (default 90, at least 30)
-    # and monitor TLS info (default 30, at least 1).
+    # and monitor TLS info (default 30, at least 1). Certificate expiry records are kept until
+    # the certificate changes or the monitor is deleted; the first setting applies to other
+    # record types.
     # NOTIFICATION_HISTORY_RETENTION_DAYS: "90"
     # TLS_INFO_RETENTION_DAYS: "30"
     # Monitor types to turn off, comma-separated (empty by default). A monitor of one can't be
