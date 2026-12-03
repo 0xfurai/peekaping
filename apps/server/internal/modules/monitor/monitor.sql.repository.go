@@ -1187,6 +1187,31 @@ func (r *SQLRepositoryImpl) CountActive(ctx context.Context, workspaceID workspa
 	return limits.CountActiveMonitors(ctx, r.db, workspaceID)
 }
 
+func (r *SQLRepositoryImpl) LockMonitor(ctx context.Context, workspaceID workspace.ID, id string) error {
+	return r.lockMonitor(ctx, &workspaceID, id)
+}
+
+func (r *SQLRepositoryImpl) LockMonitorAnyWorkspace(ctx context.Context, id string) error {
+	return r.lockMonitor(ctx, nil, id)
+}
+
+// lockMonitor holds the monitor's row on PostgreSQL with SELECT ... FOR NO KEY UPDATE, the lock an
+// UPDATE of its columns takes, so two such holds wait for one another until the first commits.
+// It is not FOR UPDATE (holdMonitorRow's): that one also blocks the heartbeats and other rows that
+// refer to the monitor, which are written while an edit is open. SQLite has no row locks: its
+// transaction begins with BEGIN IMMEDIATE (see sqlitedb.DSN) and so holds the one writer.
+func (r *SQLRepositoryImpl) lockMonitor(ctx context.Context, workspaceID *workspace.ID, id string) error {
+	if r.db.Dialect().Name() != dialect.PG {
+		return nil
+	}
+	query := dbtx.DB(ctx, r.db).NewSelect().Model((*sqlModel)(nil)).Column("id").Where("m.id = ?", id)
+	if workspaceID != nil {
+		query = query.Where("m.workspace_id = ?", string(*workspaceID))
+	}
+	var locked []string
+	return query.For("NO KEY UPDATE OF m").Scan(ctx, &locked)
+}
+
 func (r *SQLRepositoryImpl) UpdateFull(ctx context.Context, workspaceID workspace.ID, id string, monitor *Model) error {
 	sm := toSQLModel(monitor)
 	sm.UpdatedAt = time.Now()

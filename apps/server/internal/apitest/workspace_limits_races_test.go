@@ -169,9 +169,9 @@ func TestLimits_Monitors_AnEditThatKeepsAMonitorActiveCantPassTheLimit(t *testin
 
 			var pauseCode, resumeCode int
 			hook := &stopMidway{
-				// The edit's read of the monitor
+				// The edit's read of the monitor, not the hold of its row (PP-369) before it
 				matches: func(query string) bool {
-					return strings.HasPrefix(query, "SELECT") && strings.Contains(query, "m.id = '"+edited+"'")
+					return strings.HasPrefix(query, "SELECT") && strings.Contains(query, "workspace_suspended") && strings.Contains(query, "m.id = '"+edited+"'")
 				},
 				others: []func(){
 					func() {

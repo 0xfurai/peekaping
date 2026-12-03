@@ -752,6 +752,12 @@ func (mr *MonitorServiceImpl) updatePartial(ctx context.Context, workspaceID *wo
 	// function the isolation test lists, and handed down
 	repo := partialRepository{
 		ownerOf: mr.monitorRepository.FindWorkspaceIDAnyWorkspace,
+		lock: func(ctx context.Context) error {
+			if workspaceID == nil {
+				return mr.monitorRepository.LockMonitorAnyWorkspace(ctx, id)
+			}
+			return mr.monitorRepository.LockMonitor(ctx, *workspaceID, id)
+		},
 		write: func(ctx context.Context, model *UpdateModel) error {
 			if workspaceID == nil {
 				return mr.monitorRepository.UpdatePartialAnyWorkspace(ctx, id, model)
@@ -782,9 +788,11 @@ func (mr *MonitorServiceImpl) updatePartial(ctx context.Context, workspaceID *wo
 }
 
 // partialRepository is what an update reaches the repository with: where the monitor's workspace
-// is looked up, and the write of the update, in the workspace or across workspaces
+// is looked up, the hold of the monitor's row, and the write of the update, in the workspace or
+// across workspaces
 type partialRepository struct {
 	ownerOf func(ctx context.Context, id string) (workspace.ID, bool, error)
+	lock    func(ctx context.Context) error
 	write   func(ctx context.Context, model *UpdateModel) error
 }
 
@@ -814,6 +822,12 @@ func (mr *MonitorServiceImpl) storePartialUpdate(ctx context.Context, workspaceI
 	scope, workspaceLimits, err := mr.holdForPartialUpdate(ctx, workspaceID, id, monitor, repo)
 	if err != nil {
 		return nil, err
+	}
+	// The monitor is held from here to the commit, after the workspace (the order create, full
+	// update and probe assignment take them in), so that what the update is checked against is
+	// what it writes over: two updates at once can't each pass against the same old values
+	if err := repo.lock(ctx); err != nil {
+		return nil, fmt.Errorf("lock the monitor: %w", err)
 	}
 	current, err := mr.findExisting(ctx, workspaceID, id)
 	if err != nil {

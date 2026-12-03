@@ -59,6 +59,13 @@ type MonitorRepository interface {
 	LockWorkspace(ctx context.Context, workspaceID workspace.ID) error
 	// CountActive is how many active monitors the workspace has
 	CountActive(ctx context.Context, workspaceID workspace.ID) (int, error)
+	// LockMonitor holds the monitor's row until the transaction ctx carries ends, so that a read of
+	// the monitor after it is the monitor as the next write finds it: no other write that holds the
+	// row lands between. PostgreSQL holds the row (PP-369); SQLite has one writer at a time, and holds
+	// nothing here. A monitor that isn't there, or is in another workspace, holds nothing.
+	LockMonitor(ctx context.Context, workspaceID workspace.ID, id string) error
+	// LockMonitorAnyWorkspace is LockMonitor for background work, which knows the monitor by its id alone
+	LockMonitorAnyWorkspace(ctx context.Context, id string) error
 	UpdateFull(ctx context.Context, workspaceID workspace.ID, id string, monitor *Model) error
 	UpdatePartial(ctx context.Context, workspaceID workspace.ID, id string, monitor *UpdateModel) error
 	// UpdatePartialAnyWorkspace is UpdatePartial for background work, which knows the monitor by its

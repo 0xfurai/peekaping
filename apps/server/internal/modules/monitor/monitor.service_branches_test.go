@@ -50,6 +50,16 @@ func (r *tracingRepository) LockWorkspace(context.Context, workspace.ID) error {
 	return r.lockErr
 }
 
+func (r *tracingRepository) LockMonitor(context.Context, workspace.ID, string) error {
+	r.trace = append(r.trace, "hold monitor")
+	return nil
+}
+
+func (r *tracingRepository) LockMonitorAnyWorkspace(context.Context, string) error {
+	r.trace = append(r.trace, "hold monitor any")
+	return nil
+}
+
 func (r *tracingRepository) CountActive(context.Context, workspace.ID) (int, error) {
 	r.trace = append(r.trace, "count")
 	return r.active, r.countErr
@@ -345,11 +355,11 @@ func TestMonitorService_UpdatePartialOrdersItsReadsAndLocks(t *testing.T) {
 		_, err := ts.UpdatePartial(ctx, testWorkspace, id, resume(), false)
 
 		require.NoError(t, err)
-		assert.Equal(t, []string{"lock", "find", "lock", "count", "update partial", "find"}, ts.repo.trace)
+		assert.Equal(t, []string{"lock", "hold monitor", "find", "lock", "count", "update partial", "find"}, ts.repo.trace)
 		assert.Equal(t, []workspace.ID{testWorkspace}, ts.asked)
 	})
 
-	t.Run("a rename holds nothing", func(t *testing.T) {
+	t.Run("a rename holds only the monitor", func(t *testing.T) {
 		ts := newTracedService(limits.Limits{Monitors: intPtr(5)}, nil)
 		ts.mock.On("FindByID", inTx, testWorkspace, id).Return(&Model{ID: id, WorkspaceID: testWorkspace, Type: "http"}, nil)
 		ts.mock.On("UpdatePartial", inTx, testWorkspace, id, mock.Anything).Return(nil)
@@ -357,7 +367,7 @@ func TestMonitorService_UpdatePartialOrdersItsReadsAndLocks(t *testing.T) {
 		_, err := ts.UpdatePartial(ctx, testWorkspace, id, rename(), false)
 
 		require.NoError(t, err)
-		assert.Equal(t, []string{"find", "update partial", "find"}, ts.repo.trace)
+		assert.Equal(t, []string{"hold monitor", "find", "update partial", "find"}, ts.repo.trace)
 	})
 
 	t.Run("a lock that fails stops before the monitor is read", func(t *testing.T) {
@@ -383,7 +393,7 @@ func TestMonitorService_UpdatePartialOrdersItsReadsAndLocks(t *testing.T) {
 
 		require.NoError(t, err)
 		assert.Same(t, stored, got)
-		assert.Equal(t, []string{"owner", "lock", "find any", "lock", "count", "update partial any", "find any"}, ts.repo.trace)
+		assert.Equal(t, []string{"owner", "lock", "hold monitor any", "find any", "lock", "count", "update partial any", "find any"}, ts.repo.trace)
 		assert.Equal(t, []workspace.ID{other}, ts.asked, "the limits are read once, for the monitor's workspace")
 	})
 
@@ -396,7 +406,7 @@ func TestMonitorService_UpdatePartialOrdersItsReadsAndLocks(t *testing.T) {
 		_, err := ts.UpdatePartialAnyWorkspace(ctx, id, &PartialUpdateDto{ProbeIDs: []string{"local"}}, true)
 
 		require.NoError(t, err)
-		assert.Equal(t, []string{"owner", "lock", "find any", "update partial any", "find any"}, ts.repo.trace)
+		assert.Equal(t, []string{"owner", "lock", "hold monitor any", "find any", "update partial any", "find any"}, ts.repo.trace)
 	})
 
 	t.Run("a background update that changes neither reads the limits after it has read the monitor", func(t *testing.T) {
@@ -407,7 +417,7 @@ func TestMonitorService_UpdatePartialOrdersItsReadsAndLocks(t *testing.T) {
 		_, err := ts.UpdatePartialAnyWorkspace(ctx, id, rename(), true)
 
 		require.NoError(t, err)
-		assert.Equal(t, []string{"find any", "update partial any", "find any"}, ts.repo.trace)
+		assert.Equal(t, []string{"hold monitor any", "find any", "update partial any", "find any"}, ts.repo.trace)
 		assert.Equal(t, []workspace.ID{other}, ts.asked)
 	})
 
@@ -453,7 +463,7 @@ func TestMonitorService_UpdatePartialOrdersItsReadsAndLocks(t *testing.T) {
 		_, err := ts.UpdatePartialAnyWorkspace(ctx, id, rename(), true)
 
 		require.EqualError(t, err, "read the workspace's limits: limits unavailable")
-		assert.Equal(t, []string{"find any"}, ts.repo.trace)
+		assert.Equal(t, []string{"hold monitor any", "find any"}, ts.repo.trace)
 		ts.assertRolledBack(t)
 	})
 
@@ -466,7 +476,7 @@ func TestMonitorService_UpdatePartialOrdersItsReadsAndLocks(t *testing.T) {
 		_, err := ts.UpdatePartial(ctx, testWorkspace, id, rename(), false)
 
 		require.EqualError(t, err, "database unavailable")
-		assert.Equal(t, []string{"find", "update partial", "find"}, ts.repo.trace)
+		assert.Equal(t, []string{"hold monitor", "find", "update partial", "find"}, ts.repo.trace)
 		ts.assertRolledBack(t)
 	})
 

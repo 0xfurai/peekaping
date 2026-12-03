@@ -104,6 +104,11 @@ func (m *MockMonitorRepository) AddProbeToAllAnyWorkspace(ctx context.Context, p
 // limits
 func (m *MockMonitorRepository) LockWorkspace(context.Context, workspace.ID) error { return nil }
 
+// LockMonitor and LockMonitorAnyWorkspace hold nothing: the mock has no rows
+func (m *MockMonitorRepository) LockMonitor(context.Context, workspace.ID, string) error { return nil }
+
+func (m *MockMonitorRepository) LockMonitorAnyWorkspace(context.Context, string) error { return nil }
+
 func (m *MockMonitorRepository) CountActive(context.Context, workspace.ID) (int, error) {
 	return 0, nil
 }
