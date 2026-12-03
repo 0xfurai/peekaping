@@ -2,7 +2,8 @@
 //
 // The collector keeps the latest Heartbeat of every active Monitor in memory, fed
 // by the event bus (Redis pub/sub in cluster mode), so it sees Heartbeats whichever api
-// replica stored them. A scrape reads that memory only: no database round-trips.
+// replica stored them. A scrape reads that memory, with no database round-trips, and the
+// stale.Store for the two watchdog gauges.
 package metrics
 
 import (
@@ -18,6 +19,7 @@ import (
 	"peekaping/internal/modules/heartbeat"
 	"peekaping/internal/modules/monitor"
 	"peekaping/internal/modules/shared"
+	"peekaping/internal/modules/stale"
 	"peekaping/internal/reporting"
 	"peekaping/internal/version"
 
@@ -48,7 +50,20 @@ var (
 		"peekaping_monitor_response_seconds",
 		"Response time of the Monitor's latest Heartbeat, in seconds. Only present while that Heartbeat is Up.",
 		monitorLabels, nil)
+	staleMonitorsDesc = prometheus.NewDesc(
+		"peekaping_stale_monitors",
+		"Number of active Monitors Peekaping has stopped checking (Stale monitors), across the install. Absent until the watchdog has run once.",
+		nil, nil)
+	watchdogRunDesc = prometheus.NewDesc(
+		"peekaping_watchdog_last_run_timestamp_seconds",
+		"Unix time the Stale-monitor watchdog's last successful run started. Absent until it has had one. Alert on it to catch a watchdog that stopped.",
+		nil, nil)
 )
+
+// storeTimeout is the deadline a scrape puts on its reads of the Stale-monitor store, as the health
+// endpoint does. The Redis client ignores it (ProvideRedisClient doesn't set ContextTimeoutEnabled),
+// so what bounds a read there is the client's own dial and read timeouts and its retries.
+const storeTimeout = 2 * time.Second
 
 // latestHeartbeat is what an active Monitor exports: its latest Heartbeat, and the name and type to label it with
 type latestHeartbeat struct {
@@ -59,8 +74,9 @@ type latestHeartbeat struct {
 	heartbeatAt time.Time
 }
 
-// Collector is a prometheus.Collector over the latest Heartbeat of each active Monitor.
-// A series exists exactly while its Monitor has one in memory.
+// Collector is a prometheus.Collector over the latest Heartbeat of each active Monitor, and over the
+// Stale-monitor store: a scrape reads the store for the two install-wide watchdog gauges.
+// A Monitor's series exist exactly while it has a Heartbeat in memory.
 //
 // Events race a sync pass, and the event bus handles events in separate goroutines. A pause, rename
 // or delete that lands while a pass runs, or two MonitorUpdated events handled out of order, can
@@ -68,6 +84,7 @@ type latestHeartbeat struct {
 type Collector struct {
 	monitorService   monitor.Service
 	heartbeatService heartbeat.Service
+	staleStore       stale.Store
 	logger           *zap.SugaredLogger
 	syncInterval     time.Duration
 	lookupTimeout    time.Duration
@@ -77,10 +94,11 @@ type Collector struct {
 }
 
 // NewCollector builds a Collector. It does not touch the event bus until Start is called.
-func NewCollector(monitorService monitor.Service, heartbeatService heartbeat.Service, logger *zap.SugaredLogger) *Collector {
+func NewCollector(monitorService monitor.Service, heartbeatService heartbeat.Service, staleStore stale.Store, logger *zap.SugaredLogger) *Collector {
 	return &Collector{
 		monitorService:   monitorService,
 		heartbeatService: heartbeatService,
+		staleStore:       staleStore,
 		logger:           logger.Named("[metrics-collector]"),
 		syncInterval:     SyncInterval,
 		lookupTimeout:    LookupTimeout,
@@ -122,11 +140,44 @@ func (c *Collector) Describe(ch chan<- *prometheus.Desc) {
 	ch <- statusDesc
 	ch <- heartbeatTimeDesc
 	ch <- responseDesc
+	ch <- staleMonitorsDesc
+	ch <- watchdogRunDesc
 }
 
-// Collect reads memory only. Label values are made valid UTF-8, since one bad name
-// would otherwise fail the whole scrape.
+// Collect reads the Monitors from memory and the Stale monitors from the store. Label values are
+// made valid UTF-8, since one bad name would otherwise fail the whole scrape.
 func (c *Collector) Collect(ch chan<- prometheus.Metric) {
+	c.collectWatchdog(ch)
+	c.collectMonitors(ch)
+}
+
+// collectWatchdog reads what the health endpoint reports from the same store: when the watchdog
+// last ran and the count of Stale monitors. Until a run has finished, which is also the case after
+// a restart in single mode, the count is 0 or old, which looks healthy, so both are left out. A
+// value that can't be read is left out and logged.
+func (c *Collector) collectWatchdog(ch chan<- prometheus.Metric) {
+	ctx, cancel := context.WithTimeout(context.Background(), storeTimeout)
+	defer cancel()
+
+	ranAt, err := c.staleStore.RanAt(ctx)
+	if err != nil {
+		c.logger.Warnw("Failed to read when the stale-monitor watchdog last ran", "error", err)
+		return
+	}
+	if ranAt == nil {
+		return
+	}
+	send(ch, watchdogRunDesc, float64(ranAt.UnixMilli())/1000, nil)
+
+	count, err := c.staleStore.Count(ctx)
+	if err != nil {
+		c.logger.Warnw("Failed to read the stale monitor count", "error", err)
+		return
+	}
+	send(ch, staleMonitorsDesc, float64(count), nil)
+}
+
+func (c *Collector) collectMonitors(ch chan<- prometheus.Metric) {
 	c.mu.RLock()
 	snapshot := maps.Clone(c.monitors)
 	c.mu.RUnlock()
