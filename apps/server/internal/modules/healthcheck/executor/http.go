@@ -771,10 +771,11 @@ func (h *HTTPExecutor) redirectPolicy(maxRedirects int) func(req *http.Request, 
 }
 
 // redirectSafeHeaders are the headers a redirect keeps when it leaves the origin: they carry no
-// credential
+// credential. Content-Type stays so that a body resent on a 307 or 308 keeps its type.
 var redirectSafeHeaders = map[string]bool{
 	"Accept":          true,
 	"Accept-Language": true,
+	"Content-Type":    true,
 	"User-Agent":      true,
 	"Cache-Control":   true,
 	"Pragma":          true,
