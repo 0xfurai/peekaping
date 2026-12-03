@@ -90,8 +90,9 @@ func (s *ServiceImpl) ResolveMonitorID(ctx context.Context, id string) string {
 }
 
 // isChecked is whether the monitor is checked: active, and of a type this install has not turned off
-// (DISABLED_MONITOR_TYPES). A badge shows any other monitor as paused, as the status page shows it
-// as not monitored.
+// (DISABLED_MONITOR_TYPES). Any other monitor is treated as paused. Over HTTP its badges answer 404,
+// as a paused monitor's do (IsMonitorPublic); a caller of the service that builds the status badge
+// itself gets "Paused".
 func isChecked(m *monitor.Model) bool {
 	return m.Active && !m.TypeDisabled
 }
