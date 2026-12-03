@@ -550,7 +550,7 @@ In single mode, the `peekaping` binary has one port unless you set `METRICS_PORT
 
 ### How it works
 
-The API server keeps the latest heartbeat of each active monitor in memory, fed by the heartbeat and monitor events on the event bus (Redis pub/sub in cluster mode, in memory in single mode). It sees heartbeats whichever probe ran the check and whichever replica stored it, and a scrape reads that memory only: no database queries and no calls to a probe.
+The API server keeps the latest heartbeat of each active monitor in memory, fed by the heartbeat and monitor events on the event bus (Redis pub/sub in cluster mode, in memory in single mode). It sees heartbeats whichever probe ran the check and whichever replica stored it, and a scrape reads that memory only for the monitor metrics: no database queries and no calls to a probe. The two watchdog metrics below are read from the stale-monitor store (Redis in cluster mode) at each scrape, the same values as `/api/v1/health`.
 
 - After a restart, the metrics come back from each monitor's latest heartbeat without waiting for its next check.
 - Every 5 minutes the API server re-checks the active monitors. A pause, rename or delete whose event was missed is corrected, and a monitor with no metrics gets its latest heartbeat loaded.
@@ -568,6 +568,8 @@ Each monitor metric carries the labels `monitor_id`, `monitor_name` and `monitor
 | `peekaping_monitor_status` | gauge | Status: `0` Down, `1` Up, `2` Pending, `3` Maintenance |
 | `peekaping_monitor_response_seconds` | gauge | Response time, in seconds. Only present while the status is Up |
 | `peekaping_monitor_last_heartbeat_timestamp_seconds` | gauge | Unix time of the heartbeat. Use it to catch a stale monitor, one Peekaping has stopped checking |
+| `peekaping_stale_monitors` | gauge | How many active monitors Peekaping has stopped checking, across the install. It has no labels. Left out if the API server can't read it |
+| `peekaping_watchdog_last_run_timestamp_seconds` | gauge | Unix time of the stale-monitor watchdog's last run. It has no labels. Left out until the watchdog has run once, and when the API server can't read it |
 | `peekaping_build_info` | gauge | Always `1`; the server version is in the `version` label |
 
 The standard Go runtime and process metrics (`go_*`, `process_*`) are also exposed.
@@ -595,9 +597,12 @@ groups:
       - alert: PeekapingMonitorStale
         expr: time() - peekaping_monitor_last_heartbeat_timestamp_seconds > 300
         for: 1m
+      - alert: PeekapingWatchdogStopped
+        expr: time() - peekaping_watchdog_last_run_timestamp_seconds > 300
+        for: 1m
 ```
 
-The second rule fires for a monitor whose latest heartbeat is more than 5 minutes old. Raise `300` above the check interval of your slowest monitor.
+The second rule fires for a monitor whose latest heartbeat is more than 5 minutes old. Raise `300` above the check interval of your slowest monitor. The third fires when the stale-monitor watchdog, which runs every minute, has not run for more than 5 minutes. To alert on monitors that are stale now, use `peekaping_stale_monitors > 0`.
 
 ## Related Components
 
