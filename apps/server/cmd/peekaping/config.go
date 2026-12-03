@@ -30,6 +30,7 @@ type Config struct {
 	DBUser string `env:"DB_USER"`                           // validated in Validate()
 	DBPass string `env:"DB_PASS"`                           // validated in Validate()
 	DBType string `env:"DB_TYPE" validate:"required,db_type"`
+	DBUri  string `env:"DB_URI"`
 
 	// The sslmode of the PostgreSQL connection; MySQL and SQLite don't read it
 	DBSSLMode string `env:"DB_SSLMODE" validate:"oneof=disable allow prefer require verify-ca verify-full" default:"disable"`
@@ -235,6 +236,7 @@ func validateStorage(cfg *Config) error {
 		DBPass:    cfg.DBPass,
 		DBType:    cfg.DBType,
 		DBSSLMode: cfg.DBSSLMode,
+		DBUri:     cfg.DBUri,
 	}
 
 	if err := config.ValidateDatabaseCustomRules(dbConfig); err != nil {
@@ -376,6 +378,7 @@ func (c *Config) ToInternalConfig() *config.Config {
 		DBPass:                         c.DBPass,
 		DBType:                         c.DBType,
 		DBSSLMode:                      c.DBSSLMode,
+		DBUri:                          c.DBUri,
 		SQLiteStartupCheck:             c.SQLiteStartupCheck,
 		Mode:                           c.Mode,
 		LogLevel:                       c.LogLevel,
