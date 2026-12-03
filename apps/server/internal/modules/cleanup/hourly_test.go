@@ -391,5 +391,5 @@ func TestHourlyCleanupLogsAFailureToDeleteLoginStateAndGoesOn(t *testing.T) {
 	replica.runHourly(context.Background(), noon)
 
 	assert.Len(t, logs.FilterMessage("Failed to delete expired login state").All(), 1)
-	assert.EqualValues(t, 1, c.accountTokens.Load(), "the steps after it still run")
+	assert.EqualValues(t, 1, c.purges.Load(), "the purge of workspaces, a step after it, still runs")
 }

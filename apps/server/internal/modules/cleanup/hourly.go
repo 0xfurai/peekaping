@@ -104,6 +104,6 @@ func (h *hourlyCleanup) runHourly(ctx context.Context, now time.Time) {
 	cleanupMonitorTLSInfo(h.tlsInfo, h.retention.TLSInfoDays, h.logger)
 	cleanupProbeStatusChanges(h.probes, h.workspaces, h.workspaceSettings, caps, h.logger)
 	cleanupAccountTokens(h.accountTokens, now, h.logger)
-	PurgeScheduledWorkspaces(ctx, h.workspaces, h.workspaceDeleter, now, h.logger)
 	cleanupLoginState(ctx, h.loginState, now, h.logger)
+	PurgeScheduledWorkspaces(ctx, h.workspaces, h.workspaceDeleter, now, h.logger)
 }

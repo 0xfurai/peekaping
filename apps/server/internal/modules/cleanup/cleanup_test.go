@@ -381,10 +381,11 @@ func TestStartCleanupCronsJobRunsTheHourlyCleanupUnderTheLock(t *testing.T) {
 			in := newInstall(t)
 			in.storePeriod(t, in.workspaceID(t), "30")
 			c := &cleanups{}
+			loginState := &recordingLoginState{}
 			retention := Retention{NotificationHistoryDays: 45, TLSInfoDays: 7}
 
 			cron, err := StartCleanupCron(countingHeartbeats{Service: in.heartbeats, c: c}, in.workspaces, in.workspaceSettings, nil,
-				countingStats{c: c}, countingNotificationHistory{c: c}, countingTLSInfo{c: c}, countingProbes{Service: in.probes, c: c}, countingAccountTokens{c: c}, nil, nil, tc.lock, retention, zap.NewNop().Sugar())
+				countingStats{c: c}, countingNotificationHistory{c: c}, countingTLSInfo{c: c}, countingProbes{Service: in.probes, c: c}, countingAccountTokens{c: c}, loginState, nil, tc.lock, retention, zap.NewNop().Sugar())
 			require.NoError(t, err)
 			t.Cleanup(func() { <-cron.Stop().Done() })
 			require.Len(t, cron.Entries(), 1)
@@ -393,6 +394,7 @@ func TestStartCleanupCronsJobRunsTheHourlyCleanupUnderTheLock(t *testing.T) {
 			cron.Entries()[0].WrappedJob.Run()
 
 			assert.Equal(t, tc.want, c.all())
+			assert.Len(t, loginState.at, int(tc.want[2]), "the job passes the login state to the hourly cleanup, which runs it once under the lock")
 			if tc.want[2] == 1 {
 				assert.Equal(t, int32(45), c.notificationHistoryDays.Load())
 				assert.Equal(t, int32(7), c.tlsInfoDays.Load())
