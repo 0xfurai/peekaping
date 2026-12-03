@@ -303,24 +303,16 @@ func connectToDatabase(cfg *config.DBConfig) (*bun.DB, error) {
 
 	switch cfg.DBType {
 	case "postgres", "postgresql":
-		dsn := fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=%s&search_path=public",
-			cfg.DBUser, cfg.DBPass, cfg.DBHost, cfg.DBPort, cfg.DBName, config.PostgresSSLMode(cfg.DBSSLMode))
-		if cfg.DBUri != "" {
-			dsn = cfg.DBUri
-		}
+		dsn := config.PostgresDSN(cfg.DBConnection(), "public")
 		sqldb = sql.OpenDB(pgdriver.NewConnector(pgdriver.WithDSN(dsn)))
 		db = bun.NewDB(sqldb, pgdialect.New())
 
 	case "mysql":
-		dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?parseTime=true",
-			cfg.DBUser, cfg.DBPass, cfg.DBHost, cfg.DBPort, cfg.DBName)
-		if cfg.DBUri != "" {
-			dsn = cfg.DBUri
-		}
-		sqldb, err = sql.Open("mysql", dsn)
+		connector, err := config.MySQLConnector(cfg.DBConnection())
 		if err != nil {
 			return nil, fmt.Errorf("failed to open MySQL connection: %w", err)
 		}
+		sqldb = sql.OpenDB(connector)
 		db = bun.NewDB(sqldb, mysqldialect.New())
 
 	case "sqlite":

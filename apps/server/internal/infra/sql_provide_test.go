@@ -133,8 +133,9 @@ func TestProvideSQLDB_PingsPostgreSQLAndMySQLAndSaysWhichItConnectedTo(t *testin
 	}
 }
 
+// A DB_NAME is a name, whatever characters it holds, so only a DB_URI can be an address the driver can't parse.
 func TestProvideSQLDB_RefusesAMySQLAddressItCantParse(t *testing.T) {
-	cfg := &config.Config{DBType: "mysql", DBHost: "127.0.0.1", DBPort: "1", DBName: "peekaping?x=%zz", DBUser: "u", DBPass: "p"}
+	cfg := &config.Config{DBType: "mysql", DBUri: "u:p@tcp(127.0.0.1:1/peekaping", DBHost: "127.0.0.1", DBPort: "1", DBName: "peekaping", DBUser: "u", DBPass: "p"}
 
 	db, err := ProvideSQLDB(cfg, zap.NewNop().Sugar())
 
