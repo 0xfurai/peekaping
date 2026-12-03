@@ -338,26 +338,47 @@ func newHeartbeat(r *Result, probeID string, previousBeat *heartbeat.Model) *hea
 	return hb
 }
 
+// isFailedCheck reports whether a check result is a failure rather than a recovery or maintenance.
+func isFailedCheck(status shared.MonitorStatus) bool {
+	return status == shared.MonitorStatusDown || status == shared.MonitorStatusPending
+}
+
+// judgePendingStatus counts a Pending check result (such as a Docker container that is still
+// starting) toward max retries without clearing retries already spent. When max retries is 0,
+// a Pending result stays Pending.
+func judgePendingStatus(hb *heartbeat.CreateUpdateDto, maxRetries int) {
+	if maxRetries <= 0 {
+		return
+	}
+	if hb.Retries >= maxRetries {
+		hb.Status = shared.MonitorStatusDown
+	}
+	hb.Retries++
+}
+
 // judgeLocationStatus sets the status and the retries of the heartbeat, which are the monitor's
 // location on the probe, from the result and the previous heartbeat of the probe
 func judgeLocationStatus(hb *heartbeat.CreateUpdateDto, r *Result, previousBeat *heartbeat.Model) {
 	// A location whose previous heartbeat is Down stays Down until a result is Up
-	downBefore := previousBeat != nil && previousBeat.Status == shared.MonitorStatusDown
-
-	switch {
-	case downBefore && (r.Status == shared.MonitorStatusDown || r.Status == shared.MonitorStatusPending):
+	if previousBeat != nil && previousBeat.Status == shared.MonitorStatusDown && isFailedCheck(r.Status) {
 		// A failed check keeps it Down, whatever max retries is now: raised since it went Down, it
 		// does not send the location back to Pending. A check that reports Pending, such as a
 		// Docker container that is still starting, is no recovery either: it is a failed check.
 		hb.Status = shared.MonitorStatusDown
 		hb.Retries++
-	case r.Status == shared.MonitorStatusDown:
+		return
+	}
+
+	switch r.Status {
+	case shared.MonitorStatusDown:
 		// Mark as pending if max retries is set and retries is less than max retries. The first
 		// heartbeat on the probe has no retries behind it, so its first failed check is Pending too.
 		if r.MonitorMaxRetries > 0 && hb.Retries < r.MonitorMaxRetries {
 			hb.Status = shared.MonitorStatusPending
 		}
 		hb.Retries++
+	case shared.MonitorStatusPending:
+		judgePendingStatus(hb, r.MonitorMaxRetries)
 	default:
 		hb.Retries = 0
 	}
