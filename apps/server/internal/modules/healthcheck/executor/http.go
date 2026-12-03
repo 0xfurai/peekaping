@@ -763,8 +763,71 @@ func (h *HTTPExecutor) redirectPolicy(maxRedirects int) func(req *http.Request, 
 		if len(via) > maxRedirects {
 			return fmt.Errorf("too many redirects: followed %d redirects, maximum allowed is %d", len(via), maxRedirects)
 		}
+		if chainLeftOrigin(via, req) {
+			dropRedirectSecrets(req.Header)
+		}
 		return nil
 	}
+}
+
+// redirectSafeHeaders are the headers a redirect keeps when it leaves the origin: they carry no
+// credential
+var redirectSafeHeaders = map[string]bool{
+	"Accept":          true,
+	"Accept-Language": true,
+	"User-Agent":      true,
+	"Cache-Control":   true,
+	"Pragma":          true,
+}
+
+// dropRedirectSecrets removes from h every header the monitor adds that can carry a secret:
+// the credentials and the custom headers, such as an API key. Only redirectSafeHeaders stay.
+func dropRedirectSecrets(h http.Header) {
+	for name := range h {
+		if !redirectSafeHeaders[http.CanonicalHeaderKey(name)] {
+			delete(h, name)
+		}
+	}
+}
+
+// chainLeftOrigin reports whether any hop of the redirect chain up to req went to another host or
+// port, or from https to http. It looks at the whole chain, not the last hop: Go copies the first
+// request's headers onto each redirect, so a hop back to the first host must not get them again.
+func chainLeftOrigin(via []*http.Request, req *http.Request) bool {
+	for i := 1; i < len(via); i++ {
+		if hopLeavesOrigin(via[i-1].URL, via[i].URL) {
+			return true
+		}
+	}
+	return hopLeavesOrigin(via[len(via)-1].URL, req.URL)
+}
+
+// hopLeavesOrigin reports whether a redirect from one URL to another goes to another host or
+// effective port, or from https to http. An upgrade from http to https keeps the origin when the
+// port is the same, or the default 80 becomes the default 443.
+func hopLeavesOrigin(from, to *url.URL) bool {
+	if !strings.EqualFold(strings.TrimSuffix(from.Hostname(), "."), strings.TrimSuffix(to.Hostname(), ".")) {
+		return true
+	}
+	if from.Scheme == "https" && to.Scheme != "https" {
+		return true
+	}
+	fromPort, toPort := effectivePort(from), effectivePort(to)
+	if fromPort == toPort {
+		return false
+	}
+	return !(from.Scheme == "http" && to.Scheme == "https" && fromPort == "80" && toPort == "443")
+}
+
+// effectivePort is the port of u, or the default port of its scheme
+func effectivePort(u *url.URL) string {
+	if port := u.Port(); port != "" {
+		return port
+	}
+	if u.Scheme == "https" {
+		return "443"
+	}
+	return "80"
 }
 
 // httpSender is what sends a check's request: the client, the TLS interceptor that captures the
