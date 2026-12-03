@@ -3,9 +3,14 @@ AUTH PLAIN AGFsZXJ0c0BleGFtcGxlLmNvbQBzbXRwLXBhc3M=
 MAIL FROM:<alerts@example.com>
 RCPT TO:<oncall@example.com>
 DATA
-To: oncall@example.com
+From: <alerts@example.com>
+To: <oncall@example.com>
 Subject: Peekaping Notification
-From: alerts@example.com
+Date: Sat, 17 Oct 2026 09:30:00 +0000
+Message-ID: <0123456789abcdef01234567@example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
 
 connection refused
 .

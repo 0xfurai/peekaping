@@ -4,8 +4,13 @@ import (
 	"bufio"
 	"context"
 	"fmt"
+	"io"
+	"mime"
+	"mime/quotedprintable"
 	"net"
+	"net/mail"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -111,6 +116,27 @@ var emailGoldenCases = []goldenCase{
 	{name: "smtp_templates_up", event: upEvent,
 		config: `{"username": "alerts@example.com", "password": "smtp-pass", "from": "alerts@example.com", "to": "oncall@example.com", "custom_subject": "[{{ status }}] {{ name }}", "custom_body": "{{ name }} is {{ status }}: {{ msg }} ({{ ping }} ms)"}`},
 	{name: "smtp_certificate_expiry", event: certExpiryEvent, config: smtpConfig},
+	// Several To addresses, and a trailing comma that leaves an empty entry
+	{name: "smtp_several_to", event: downEvent,
+		config: `{"username": "alerts@example.com", "password": "smtp-pass", "from": "alerts@example.com", "to": "oncall@example.com, backup@example.com,"}`},
+	// CC is in the headers and gets RCPT TO
+	{name: "smtp_cc", event: downEvent,
+		config: `{"username": "alerts@example.com", "password": "smtp-pass", "from": "alerts@example.com", "to": "oncall@example.com", "cc": "lead@example.com,ops@example.com"}`},
+	// BCC gets RCPT TO and is named in no header
+	{name: "smtp_bcc", event: downEvent,
+		config: `{"username": "alerts@example.com", "password": "smtp-pass", "from": "alerts@example.com", "to": "oncall@example.com", "cc": "lead@example.com", "bcc": "audit@example.com, boss@example.com"}`},
+	// A subject with non-ASCII text is an RFC 2047 encoded word
+	{name: "smtp_non_ascii_subject", event: upEvent,
+		config: `{"username": "alerts@example.com", "password": "smtp-pass", "from": "Überwachung <alerts@example.com>", "to": "oncall@example.com", "custom_subject": "{{ name }} ist wieder erreichbar ✓", "custom_body": "{{ name }}: {{ msg }}"}`},
+}
+
+// emailTestSender is an EmailSender with the clock and the Message-ID fixed, so that the Date and
+// Message-ID headers of a golden session do not change
+func emailTestSender() *EmailSender {
+	sender := NewEmailSender(nopLogger())
+	sender.now = func() time.Time { return time.Date(2026, time.October, 17, 9, 30, 0, 0, time.UTC) }
+	sender.newMessageID = func() string { return "0123456789abcdef01234567" }
+	return sender
 }
 
 // TestEmailSender_SendGoldenRequests sends each case's notification to a fake SMTP server and
@@ -120,7 +146,7 @@ func TestEmailSender_SendGoldenRequests(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			server := startFakeSMTPServer(t)
 			config := withSMTPServer(t, tc.config, server.port())
-			sender := NewEmailSender(nopLogger())
+			sender := emailTestSender()
 			message, mon, hb := goldenNotification(tc.event)
 
 			require.NoError(t, sender.Validate(config), "the case's config must pass validation, as the listener checks it first")
@@ -206,4 +232,91 @@ func TestEmailSender_SendStopsAtContextDeadline(t *testing.T) {
 
 	assert.ErrorIs(t, err, context.DeadlineExceeded)
 	assert.Less(t, time.Since(start), 5*time.Second)
+}
+
+// sessionMessage is the message the client sent in the DATA command of a recorded SMTP session
+func sessionMessage(t *testing.T, session string) string {
+	t.Helper()
+	_, afterData, ok := strings.Cut(session, "\nDATA\n")
+	require.True(t, ok, "the session has no DATA command:\n%s", session)
+	data, _, ok := strings.Cut(afterData, "\n.\nQUIT")
+	require.True(t, ok, "the message does not end with a lone dot:\n%s", session)
+	return data
+}
+
+// TestEmailSender_SubjectWithLineBreaksAddsNoHeader is PP-405: the subject template is {{ msg }}
+// and a push monitor's msg is free text, so whoever has the push URL chooses it
+func TestEmailSender_SubjectWithLineBreaksAddsNoHeader(t *testing.T) {
+	server := startFakeSMTPServer(t)
+	config := withSMTPServer(t, `{"username": "alerts@example.com", "password": "smtp-pass", "from": "alerts@example.com", "to": "oncall@example.com", "custom_subject": "{{ msg }}"}`, server.port())
+	message := "line one\r\nBcc: x@evil.example\r\nX-Injected: yes\r\n\r\nbody"
+
+	require.NoError(t, NewEmailSender(nopLogger()).Send(context.Background(), config, message, goldenMonitor, goldenDown))
+
+	session := <-server.sessions
+	parsed, err := mail.ReadMessage(strings.NewReader(sessionMessage(t, session)))
+	require.NoError(t, err)
+	assert.Empty(t, parsed.Header.Get("Bcc"), "the subject added a header")
+	assert.Empty(t, parsed.Header.Get("X-Injected"), "the subject added a header")
+	assert.Equal(t, []string{"<alerts@example.com>"}, parsed.Header["From"], "From must stay in the header block")
+	assert.Equal(t, []string{"<oncall@example.com>"}, parsed.Header["To"])
+	subject, err := new(mime.WordDecoder).DecodeHeader(parsed.Header.Get("Subject"))
+	require.NoError(t, err)
+	assert.Equal(t, "line one Bcc: x@evil.example X-Injected: yes body", subject, "each run of line breaks is one space")
+	assert.Empty(t, parsed.Header.Get("Auto-Submitted"), "an alert is not marked as auto-generated mail")
+	assert.NotContains(t, session, "RCPT TO:<x@evil.example>")
+}
+
+// TestEmailSender_RefusesAnAddressThatIsEmptyOrHasALineBreak checks that the send fails, and that
+// nothing is sent, when an address would add a header or an SMTP command
+func TestEmailSender_RefusesAnAddressThatIsEmptyOrHasALineBreak(t *testing.T) {
+	for name, fields := range map[string]string{
+		"a From that is empty":           `"from": "  ", "to": "oncall@example.com"`,
+		"a From with a line break":       `"from": "alerts@example.com\r\nBcc: x@evil.example", "to": "oncall@example.com"`,
+		"a To with a line break":         `"from": "alerts@example.com", "to": "oncall@example.com\r\nBcc: x@evil.example"`,
+		"a To that is only a comma":      `"from": "alerts@example.com", "to": " , "`,
+		"a CC with a line break":         `"from": "alerts@example.com", "to": "oncall@example.com", "cc": "a@example.com\nBcc: x@evil.example"`,
+		"a BCC with a line break":        `"from": "alerts@example.com", "to": "oncall@example.com", "bcc": "a@example.com\rx@evil.example"`,
+		"an address that does not parse": `"from": "alerts@example.com", "to": "oncall@example.com, not an address"`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			listener, err := net.Listen("tcp", "127.0.0.1:0")
+			require.NoError(t, err)
+			defer listener.Close()
+			var accepted atomic.Int32
+			go func() {
+				for {
+					conn, err := listener.Accept()
+					if err != nil {
+						return
+					}
+					accepted.Add(1)
+					_ = conn.Close()
+				}
+			}()
+			config := withSMTPServer(t, `{"username": "alerts@example.com", "password": "smtp-pass", `+fields+`}`, listener.Addr().(*net.TCPAddr).Port)
+
+			err = NewEmailSender(nopLogger()).Send(context.Background(), config, "Monitor is down", goldenMonitor, goldenDown)
+
+			require.Error(t, err)
+			assert.Zero(t, accepted.Load(), "the sender must not connect")
+		})
+	}
+}
+
+// TestEmailSender_BodyLineBreaksStayInTheBody checks that a body with a bare CR, a bare LF, a
+// header-like line and a long line reaches the server as the lines of a body that follows the header block
+func TestEmailSender_BodyLineBreaksStayInTheBody(t *testing.T) {
+	server := startFakeSMTPServer(t)
+	config := withSMTPServer(t, smtpConfig, server.port())
+	message := "first\rBcc: x@evil.example\nsecond\r\n\r\n" + strings.Repeat("long ", 100)
+
+	require.NoError(t, NewEmailSender(nopLogger()).Send(context.Background(), config, message, goldenMonitor, goldenDown))
+
+	parsed, err := mail.ReadMessage(strings.NewReader(sessionMessage(t, <-server.sessions)))
+	require.NoError(t, err)
+	assert.Empty(t, parsed.Header.Get("Bcc"))
+	body, err := io.ReadAll(quotedprintable.NewReader(parsed.Body))
+	require.NoError(t, err)
+	assert.True(t, strings.HasPrefix(string(body), "first\nBcc: x@evil.example\nsecond\n\nlong long"), "got %q", body)
 }

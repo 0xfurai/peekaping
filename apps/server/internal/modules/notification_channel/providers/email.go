@@ -2,10 +2,12 @@ package providers
 
 import (
 	"context"
-	"fmt"
 	"net"
 	"net/smtp"
+	"time"
+
 	"peekaping/internal/hostport"
+	"peekaping/internal/mailer"
 	"peekaping/internal/modules/heartbeat"
 	"peekaping/internal/modules/monitor"
 	"peekaping/internal/netguard"
@@ -40,6 +42,10 @@ type EmailSender struct {
 	// guard refuses a server at an address the install blocks (BLOCK_PRIVATE_TARGETS, PP-158). A nil
 	// guard blocks nothing.
 	guard *netguard.Guard
+	// now and newMessageID give the Date and Message-ID headers; tests replace them. Nil means the
+	// clock and a random ID.
+	now          func() time.Time
+	newMessageID func() string
 }
 
 // NewEmailSender creates an EmailSender
@@ -61,7 +67,13 @@ func (e *EmailSender) Validate(configJSON string) error {
 	if err != nil {
 		return err
 	}
-	return GenericValidator(cfg.(*EmailConfig))
+	if err := GenericValidator(cfg.(*EmailConfig)); err != nil {
+		return err
+	}
+	// A channel that could not send is refused here, when it is saved or tested, and not at the
+	// first incident
+	_, err = parseEmailAddresses(cfg.(*EmailConfig))
+	return err
 }
 
 func (e *EmailSender) Send(
@@ -81,34 +93,67 @@ func (e *EmailSender) Send(
 
 	bindings := PrepareTemplateBindings(m, heartbeat, message)
 
-	finalSubject := defaultEmailSubject
-	if cfg.CustomSubject != "" {
-		if rendered, err := engine.ParseAndRenderString(cfg.CustomSubject, bindings); err == nil {
-			finalSubject = rendered
-		}
-	}
+	finalSubject := renderOrDefault(engine, cfg.CustomSubject, bindings, defaultEmailSubject)
+	finalBody := renderOrDefault(engine, cfg.CustomBody, bindings, message)
 
-	finalBody := message
-	if cfg.CustomBody != "" {
-		if rendered, err := engine.ParseAndRenderString(cfg.CustomBody, bindings); err == nil {
-			finalBody = rendered
-		}
+	msg, addresses, err := e.buildMessage(cfg, finalSubject, finalBody)
+	if err != nil {
+		return err
 	}
-
-	to := cfg.SMTPTo
 	auth := smtp.PlainAuth("", cfg.SMTPUsername, cfg.SMTPPassword, hostport.Bare(cfg.SMTPHost))
-	msg := []byte(fmt.Sprintf("To: %s\r\nSubject: %s\r\nFrom: %s\r\n\r\n%s", to, finalSubject, cfg.SMTPFrom, finalBody))
 	tlsMode := smtpclient.Opportunistic
 	if cfg.SMTPSecure {
 		tlsMode = smtpclient.TLS
 	}
-	server := smtpclient.Server{Host: cfg.SMTPHost, Port: cfg.SMTPPort, Auth: auth, TLS: tlsMode}
+	server := smtpclient.Server{Host: cfg.SMTPHost, Port: cfg.SMTPPort, Auth: auth, TLS: tlsMode, OnRefused: e.logRefused}
 	if e.guard != nil {
 		server.Dialer = e.guard.Dialer(&net.Dialer{})
 	}
-	if err := smtpclient.Send(ctx, server, cfg.SMTPFrom, []string{to}, msg); err != nil {
+	if err := smtpclient.Send(ctx, server, addresses.from.Address, addresses.recipients(), msg); err != nil {
 		return err
 	}
 	e.logger.Infof("Email notification sent successfully")
 	return nil
+}
+
+// logRefused logs a recipient the SMTP server refused, with the reply's code and not its text,
+// which echoes the address
+func (e *EmailSender) logRefused(recipient string, err error) {
+	e.logger.Warnw("The SMTP server refused a recipient", "recipient", recipient, "reason", mailer.Describe(err))
+}
+
+// renderOrDefault renders a template, and gives fallback when there is none or it does not render
+func renderOrDefault(engine *liquid.Engine, template string, bindings map[string]any, fallback string) string {
+	if template == "" {
+		return fallback
+	}
+	rendered, err := engine.ParseAndRenderString(template, bindings)
+	if err != nil {
+		return fallback
+	}
+	return rendered
+}
+
+// buildMessage writes the email. Only To and CC are named in its headers; a blind copy is in the
+// session's RCPT TO and nowhere else.
+func (e *EmailSender) buildMessage(cfg *EmailConfig, subject, body string) ([]byte, emailAddresses, error) {
+	a, err := parseEmailAddresses(cfg)
+	if err != nil {
+		return nil, a, err
+	}
+	for field, skipped := range map[string]int{"CC": a.skippedCC, "BCC": a.skippedBCC} {
+		if skipped > 0 {
+			e.logger.Warnw("Left out addresses that are not email addresses", "field", field, "count", skipped)
+		}
+	}
+	now := e.now
+	if now == nil {
+		now = time.Now
+	}
+	var id string
+	if e.newMessageID != nil {
+		id = e.newMessageID()
+	}
+	msg, err := mailer.Mail{From: a.from, To: a.to, CC: a.cc, Subject: subject, Text: body, Date: now(), ID: id}.Build()
+	return msg, a, err
 }
