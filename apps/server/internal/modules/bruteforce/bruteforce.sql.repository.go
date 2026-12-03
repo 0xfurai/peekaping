@@ -129,6 +129,13 @@ func (r *SQLRepositoryImpl) OnFailure(ctx context.Context, key string, now time.
 	var until time.Time
 
 	err := r.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
+		// Make sure the row exists before the locked read. Two first failures for
+		// a new key would otherwise both find no row and both insert, and the
+		// second insert would fail on the primary key. The row is a placeholder
+		// with a zero count: the update below turns it into the first failure.
+		if err := insertPlaceholder(ctx, tx, key, now); err != nil {
+			return err
+		}
 		var sm sqlModel
 		query := tx.NewSelect().
 			Model(&sm).
@@ -138,16 +145,14 @@ func (r *SQLRepositoryImpl) OnFailure(ctx context.Context, key string, now time.
 		if r.db.Dialect().Name() != dialect.SQLite {
 			query = query.For("UPDATE")
 		}
-		err := query.Scan(ctx)
-		found := err == nil
-		if err != nil && err.Error() != "sql: no rows in result set" {
+		if err := query.Scan(ctx); err != nil {
 			return err
 		}
 
 		windowStart := now.Add(-window)
 
-		// The first failure for this key, or the first outside the window, starts over
-		if !found || sm.FirstFailAt.Before(windowStart) {
+		// A new key (the placeholder), or the first failure outside the window, starts over
+		if sm.FailCount == 0 || sm.FirstFailAt.Before(windowStart) {
 			sm = sqlModel{
 				Key:         key,
 				FailCount:   1,
@@ -167,11 +172,7 @@ func (r *SQLRepositoryImpl) OnFailure(ctx context.Context, key string, now time.
 			until = lockUntil
 		}
 
-		if !found {
-			_, err = tx.NewInsert().Model(&sm).Exec(ctx)
-			return err
-		}
-		_, err = tx.NewUpdate().
+		_, err := tx.NewUpdate().
 			Model(&sm).
 			Where("key = ?", key).
 			Exec(ctx)
@@ -180,4 +181,19 @@ func (r *SQLRepositoryImpl) OnFailure(ctx context.Context, key string, now time.
 	})
 
 	return locked, until, err
+}
+
+// insertPlaceholder adds the key's row with a zero count when there is none,
+// and leaves an existing row's values alone. OnFailure always updates the row
+// in the same transaction, so a zero count never outlives it: it only tells
+// OnFailure that the key has no failures yet.
+//
+// The conflict clause updates the key to itself, a no-op that still takes the
+// row lock on PostgreSQL. A plain DO NOTHING would not lock the existing row,
+// so a Reset could delete it before the locked read, which would then find no
+// row. With the lock, the delete waits until this transaction ends.
+func insertPlaceholder(ctx context.Context, tx bun.Tx, key string, now time.Time) error {
+	placeholder := sqlModel{Key: key, FailCount: 0, FirstFailAt: now}
+	_, err := tx.NewInsert().Model(&placeholder).On("CONFLICT (key) DO UPDATE SET key = EXCLUDED.key").Exec(ctx)
+	return err
 }
