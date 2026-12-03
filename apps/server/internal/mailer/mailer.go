@@ -5,7 +5,8 @@
 // email.
 //
 // The SMTP notification channels have SMTP settings of their own, per channel. They share the client
-// (internal/smtpclient) and nothing else with this. The install email channel is the exception: it
+// (internal/smtpclient) and the message builder (Mail) with this, and nothing else; an alert does not
+// carry the account emails' Auto-Submitted header. The install email channel is the exception: it
 // sends through this sender, to a member of its workspace.
 package mailer
 
@@ -284,5 +285,5 @@ func (m *Mailer) WaitFor(timeout time.Duration) (stillRunning int) {
 
 // build writes the message of an account email: one recipient, the mailer's clock
 func (m *Mailer) build(from, to *mail.Address, subject, text, html string) ([]byte, error) {
-	return Mail{From: from, To: []*mail.Address{to}, Subject: subject, Text: text, HTML: html, Date: m.now()}.Build()
+	return Mail{From: from, To: []*mail.Address{to}, Subject: subject, Text: text, HTML: html, Date: m.now(), AutoSubmitted: true}.Build()
 }

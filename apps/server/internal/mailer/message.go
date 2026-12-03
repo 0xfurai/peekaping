@@ -11,6 +11,7 @@ import (
 	"mime/quotedprintable"
 	"net/mail"
 	"net/textproto"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -26,7 +27,7 @@ type Mail struct {
 	From *mail.Address
 	To   []*mail.Address
 	CC   []*mail.Address
-	// Subject may be any text; its CR and LF are removed
+	// Subject may be any text; each run of CR and LF in it becomes one space
 	Subject string
 	// Text is the plain message and HTML, when it is not empty, an alternative to it
 	Text, HTML string
@@ -34,6 +35,10 @@ type Mail struct {
 	Date time.Time
 	// ID is the part of the Message-ID before the "@"; empty means a random one
 	ID string
+	// AutoSubmitted writes "Auto-Submitted: auto-generated": mail that nobody is meant to answer,
+	// and that auto-replies should leave alone. The account emails ask for it. An alert does not:
+	// help desks and mail filters drop mail that has it.
+	AutoSubmitted bool
 }
 
 // ErrBadAddress is why Build refuses a message with no sender, no recipient, or an address that has
@@ -67,7 +72,7 @@ func (msg Mail) checkAddresses() error {
 	}
 	for _, list := range [][]*mail.Address{{msg.From}, msg.To, msg.CC} {
 		for _, address := range list {
-			if address == nil || strings.ContainsAny(address.String(), "\r\n") {
+			if address == nil || strings.ContainsAny(formatAddress(address), "\r\n") {
 				return ErrBadAddress
 			}
 		}
@@ -85,7 +90,7 @@ func (msg Mail) writeHeaders(out *bytes.Buffer, id string) {
 		domain = after
 	}
 	header := func(name, value string) { fmt.Fprintf(out, "%s: %s\r\n", name, value) }
-	header("From", msg.From.String())
+	header("From", formatAddress(msg.From))
 	header("To", joinAddresses(msg.To))
 	if len(msg.CC) > 0 {
 		header("Cc", joinAddresses(msg.CC))
@@ -94,8 +99,9 @@ func (msg Mail) writeHeaders(out *bytes.Buffer, id string) {
 	header("Date", date.UTC().Format(time.RFC1123Z))
 	header("Message-ID", "<"+id+"@"+domain+">")
 	header("MIME-Version", "1.0")
-	// Mail that nobody is meant to answer, and that auto-replies should leave alone
-	header("Auto-Submitted", "auto-generated")
+	if msg.AutoSubmitted {
+		header("Auto-Submitted", "auto-generated")
+	}
 }
 
 func (msg Mail) writePlain(out *bytes.Buffer) ([]byte, error) {
@@ -131,16 +137,30 @@ func (msg Mail) writeAlternative(out *bytes.Buffer) ([]byte, error) {
 	return out.Bytes(), nil
 }
 
+// formatAddress is the address as a header holds it. An address with no "@" (root, for a relay on
+// the same host) is written as it is: mail.Address.String would add an empty domain to it.
+func formatAddress(address *mail.Address) string {
+	if address.Name == "" && !strings.Contains(address.Address, "@") {
+		return "<" + address.Address + ">"
+	}
+	return address.String()
+}
+
 func joinAddresses(list []*mail.Address) string {
 	values := make([]string, len(list))
 	for i, address := range list {
-		values[i] = address.String()
+		values[i] = formatAddress(address)
 	}
 	return strings.Join(values, ", ")
 }
 
+// lineBreaks is a run of CRs and LFs
+var lineBreaks = regexp.MustCompile(`[\r\n]+`)
+
+// stripLineBreaks replaces each run of line breaks with one space, so that the words on either side
+// stay apart, and trims what is left
 func stripLineBreaks(value string) string {
-	return strings.NewReplacer("\r", "", "\n", "").Replace(value)
+	return strings.TrimSpace(lineBreaks.ReplaceAllString(value, " "))
 }
 
 func randomID() (string, error) {

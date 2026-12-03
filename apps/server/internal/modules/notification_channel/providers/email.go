@@ -2,12 +2,8 @@ package providers
 
 import (
 	"context"
-	"errors"
-	"fmt"
 	"net"
-	"net/mail"
 	"net/smtp"
-	"strings"
 	"time"
 
 	"peekaping/internal/hostport"
@@ -71,7 +67,13 @@ func (e *EmailSender) Validate(configJSON string) error {
 	if err != nil {
 		return err
 	}
-	return GenericValidator(cfg.(*EmailConfig))
+	if err := GenericValidator(cfg.(*EmailConfig)); err != nil {
+		return err
+	}
+	// A channel that could not send is refused here, when it is saved or tested, and not at the
+	// first incident
+	_, err = parseEmailAddresses(cfg.(*EmailConfig))
+	return err
 }
 
 func (e *EmailSender) Send(
@@ -103,7 +105,7 @@ func (e *EmailSender) Send(
 	if cfg.SMTPSecure {
 		tlsMode = smtpclient.TLS
 	}
-	server := smtpclient.Server{Host: cfg.SMTPHost, Port: cfg.SMTPPort, Auth: auth, TLS: tlsMode}
+	server := smtpclient.Server{Host: cfg.SMTPHost, Port: cfg.SMTPPort, Auth: auth, TLS: tlsMode, OnRefused: e.logRefused}
 	if e.guard != nil {
 		server.Dialer = e.guard.Dialer(&net.Dialer{})
 	}
@@ -112,6 +114,12 @@ func (e *EmailSender) Send(
 	}
 	e.logger.Infof("Email notification sent successfully")
 	return nil
+}
+
+// logRefused logs a recipient the SMTP server refused, with the reply's code and not its text,
+// which echoes the address
+func (e *EmailSender) logRefused(recipient string, err error) {
+	e.logger.Warnw("The SMTP server refused a recipient", "recipient", recipient, "reason", mailer.Describe(err))
 }
 
 // renderOrDefault renders a template, and gives fallback when there is none or it does not render
@@ -126,52 +134,17 @@ func renderOrDefault(engine *liquid.Engine, template string, bindings map[string
 	return rendered
 }
 
-// emailAddresses are the addresses of an email, read from the config
-type emailAddresses struct {
-	from        *mail.Address
-	to, cc, bcc []*mail.Address
-}
-
-// parseEmailAddresses reads the config's addresses. A line break in one, or an empty From or To,
-// is an error.
-func parseEmailAddresses(cfg *EmailConfig) (emailAddresses, error) {
-	var a emailAddresses
-	var err error
-	if a.from, err = parseEmailAddress(cfg.SMTPFrom); err != nil {
-		return a, fmt.Errorf("the From address is not valid: %w", err)
-	}
-	for _, field := range []struct {
-		name  string
-		value string
-		into  *[]*mail.Address
-	}{{"To", cfg.SMTPTo, &a.to}, {"CC", cfg.SMTPCC, &a.cc}, {"BCC", cfg.SMTPBCC, &a.bcc}} {
-		if *field.into, err = parseEmailAddressList(field.value); err != nil {
-			return a, fmt.Errorf("the %s addresses are not valid: %w", field.name, err)
-		}
-	}
-	if len(a.to) == 0 {
-		return a, errors.New("the To addresses are empty")
-	}
-	return a, nil
-}
-
-// recipients are the addresses of the SMTP session's RCPT TO: To, CC and BCC
-func (a emailAddresses) recipients() []string {
-	var recipients []string
-	for _, list := range [][]*mail.Address{a.to, a.cc, a.bcc} {
-		for _, address := range list {
-			recipients = append(recipients, address.Address)
-		}
-	}
-	return recipients
-}
-
 // buildMessage writes the email. Only To and CC are named in its headers; a blind copy is in the
 // session's RCPT TO and nowhere else.
 func (e *EmailSender) buildMessage(cfg *EmailConfig, subject, body string) ([]byte, emailAddresses, error) {
 	a, err := parseEmailAddresses(cfg)
 	if err != nil {
 		return nil, a, err
+	}
+	for field, skipped := range map[string]int{"CC": a.skippedCC, "BCC": a.skippedBCC} {
+		if skipped > 0 {
+			e.logger.Warnw("Left out addresses that are not email addresses", "field", field, "count", skipped)
+		}
 	}
 	now := e.now
 	if now == nil {
@@ -183,37 +156,4 @@ func (e *EmailSender) buildMessage(cfg *EmailConfig, subject, body string) ([]by
 	}
 	msg, err := mailer.Mail{From: a.from, To: a.to, CC: a.cc, Subject: subject, Text: body, Date: now(), ID: id}.Build()
 	return msg, a, err
-}
-
-// parseEmailAddress reads one address. A line break in it is refused, as is an empty address, so
-// that no config can add a header or send to nobody.
-func parseEmailAddress(value string) (*mail.Address, error) {
-	if strings.ContainsAny(value, "\r\n") {
-		return nil, errors.New("an address has a line break")
-	}
-	value = strings.TrimSpace(value)
-	if value == "" {
-		return nil, errors.New("an address is empty")
-	}
-	return mail.ParseAddress(value)
-}
-
-// parseEmailAddressList reads addresses that are separated by commas. An empty entry, such as the
-// one a trailing comma leaves, is skipped.
-func parseEmailAddressList(value string) ([]*mail.Address, error) {
-	if strings.ContainsAny(value, "\r\n") {
-		return nil, errors.New("an address has a line break")
-	}
-	var list []*mail.Address
-	for _, entry := range strings.Split(value, ",") {
-		if strings.TrimSpace(entry) == "" {
-			continue
-		}
-		address, err := parseEmailAddress(entry)
-		if err != nil {
-			return nil, err
-		}
-		list = append(list, address)
-	}
-	return list, nil
 }

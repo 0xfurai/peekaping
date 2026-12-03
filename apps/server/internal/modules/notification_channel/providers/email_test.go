@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/mail"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -261,7 +262,8 @@ func TestEmailSender_SubjectWithLineBreaksAddsNoHeader(t *testing.T) {
 	assert.Equal(t, []string{"<oncall@example.com>"}, parsed.Header["To"])
 	subject, err := new(mime.WordDecoder).DecodeHeader(parsed.Header.Get("Subject"))
 	require.NoError(t, err)
-	assert.NotContains(t, subject, "\n")
+	assert.Equal(t, "line one Bcc: x@evil.example X-Injected: yes body", subject, "each run of line breaks is one space")
+	assert.Empty(t, parsed.Header.Get("Auto-Submitted"), "an alert is not marked as auto-generated mail")
 	assert.NotContains(t, session, "RCPT TO:<x@evil.example>")
 }
 
@@ -278,17 +280,26 @@ func TestEmailSender_RefusesAnAddressThatIsEmptyOrHasALineBreak(t *testing.T) {
 		"an address that does not parse": `"from": "alerts@example.com", "to": "oncall@example.com, not an address"`,
 	} {
 		t.Run(name, func(t *testing.T) {
-			server := startFakeSMTPServer(t)
-			config := withSMTPServer(t, `{"username": "alerts@example.com", "password": "smtp-pass", `+fields+`}`, server.port())
+			listener, err := net.Listen("tcp", "127.0.0.1:0")
+			require.NoError(t, err)
+			defer listener.Close()
+			var accepted atomic.Int32
+			go func() {
+				for {
+					conn, err := listener.Accept()
+					if err != nil {
+						return
+					}
+					accepted.Add(1)
+					_ = conn.Close()
+				}
+			}()
+			config := withSMTPServer(t, `{"username": "alerts@example.com", "password": "smtp-pass", `+fields+`}`, listener.Addr().(*net.TCPAddr).Port)
 
-			err := NewEmailSender(nopLogger()).Send(context.Background(), config, "Monitor is down", goldenMonitor, goldenDown)
+			err = NewEmailSender(nopLogger()).Send(context.Background(), config, "Monitor is down", goldenMonitor, goldenDown)
 
 			require.Error(t, err)
-			select {
-			case session := <-server.sessions:
-				t.Fatalf("the sender connected, and sent:\n%s", session)
-			default:
-			}
+			assert.Zero(t, accepted.Load(), "the sender must not connect")
 		})
 	}
 }
