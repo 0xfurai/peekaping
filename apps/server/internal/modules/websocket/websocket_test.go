@@ -1031,16 +1031,19 @@ func TestMemberLeftForAUserWithNoSocketIsHarmless(t *testing.T) {
 	a.untilMsg(t, "a-1")
 }
 
-// closed waits for the server to close the client's connection
-func (c *client) closed(t *testing.T) {
+// closed waits for the server to close the client's connection, and returns the packets that came
+// before the close
+func (c *client) closed(t *testing.T) []string {
 	t.Helper()
+	var seen []string
 	deadline := time.After(wait)
 	for {
 		select {
-		case _, ok := <-c.packets:
+		case packet, ok := <-c.packets:
 			if !ok {
-				return
+				return seen
 			}
+			seen = append(seen, packet)
 		case <-deadline:
 			require.FailNow(t, "the connection was not closed within "+wait.String())
 		}
@@ -1193,8 +1196,14 @@ func (h *harness) connectWith(t *testing.T, token string) *client {
 // A socket is checked once, when it connects. The server closes it when the token it connected with
 // expires, so that it ends where a request with that token would be refused; the sockets of others
 // stay, and so does the heartbeat delivery to them.
+//
+// The close has to be the transport's alone. A socket.io DISCONNECT packet ("41") ahead of it makes
+// socket.io-client report "io server disconnect" and stop reconnecting, so the web app would never
+// refresh its token.
 func TestASocketIsClosedWhenItsTokenExpires(t *testing.T) {
-	const ttl = 3 * time.Second
+	t.Parallel()
+	// long enough for the harness to retry a CONNECT the server never answered (answerWithin)
+	const ttl = 8 * time.Second
 	h := newHarness(t)
 	teammate := h.addUser(t, workspaceA)
 	other := h.connectAs(t, teammate)
@@ -1207,21 +1216,24 @@ func TestASocketIsClosedWhenItsTokenExpires(t *testing.T) {
 	a.untilMsg(t, "a-before")
 	require.Less(t, time.Since(minted), ttl, "the token expired before the test began")
 
-	a.closed(t)
+	beforeClose := a.closed(t)
 
 	// The token's expiry is to the millisecond, so allow for it
 	assert.GreaterOrEqual(t, time.Since(minted), ttl-10*time.Millisecond, "the socket was closed before its token expired")
+	for _, packet := range beforeClose {
+		assert.False(t, strings.HasPrefix(packet, "41"), "the close came with a DISCONNECT packet: %s", packet)
+	}
 	publishHeartbeat(t, h.bus, monitorA, "a-after")
 	assert.Equal(t, []string{"a-before", "a-after"}, heartbeatMsgs(other.untilMsg(t, "a-after")), "the teammate's socket stays")
-	_, open := <-a.packets
-	assert.False(t, open, "the closed socket got a heartbeat after its token expired")
 }
 
 // The web app connects again with a fresh token when the server closes its socket at expiry, and
 // the new socket outlives the closed one
 func TestAClientReconnectsWithAFreshTokenAfterTheExpiryClose(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t)
-	old := h.connectWith(t, h.tokenLasting(t, h.userA, 2*time.Second))
+	// long enough for the harness to retry a CONNECT the server never answered (answerWithin)
+	old := h.connectWith(t, h.tokenLasting(t, h.userA, 8*time.Second))
 	old.joinOK(t, roomOf(workspaceA))
 	old.closed(t)
 

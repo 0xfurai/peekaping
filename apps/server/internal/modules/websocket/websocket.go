@@ -283,9 +283,8 @@ func (s *Server) handleConnection(clients ...interface{}) {
 // once, at connect, and a socket outlives it. One timer serves the socket, and unregister stops it
 // when the socket disconnects first. The client sees its transport close and connects again with
 // the token it holds, which the server now refuses as Unauthorized, so it refreshes its token (see
-// websocket-context.tsx in the web app). The timer starts here, with the socket connected, and not
-// in the middleware: socket.io v2.4.11's Socket.Disconnect does nothing to a socket that is not
-// connected yet (see sessionOpen).
+// websocket-context.tsx in the web app). The timer starts here, once the socket has connected and
+// its session was checked, and not in the middleware that registers it.
 func (s *Server) closeAtExpiry(client *socket.Socket, data SocketData) {
 	if data.ExpiresAt == nil {
 		return
@@ -299,7 +298,12 @@ func (s *Server) closeAtExpiry(client *socket.Socket, data SocketData) {
 	}
 	expire := safe(s.logger, "token expiry", func(...interface{}) {
 		s.logger.Debugf("[WS]connection: closing a socket of user %s, whose token expired", data.UserId)
-		client.Disconnect(true)
+		// Not client.Disconnect(true): it sends the socket.io DISCONNECT packet before the close, and a
+		// client that reads that first reports "io server disconnect" and does not reconnect. The
+		// transport's close alone is "transport close", which socket.io-client answers by connecting
+		// again. The engine closes it with the "forced close" that ends the socket as a disconnect
+		// would, and unregister runs.
+		client.Conn().Close(true)
 	})
 	us.expiry = time.AfterFunc(time.Until(*data.ExpiresAt), func() { expire() })
 }
