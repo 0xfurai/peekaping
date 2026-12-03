@@ -60,7 +60,17 @@ type Guard struct {
 }
 
 func New(cfg Config, service Service, ke KeyExtractor, logger *zap.SugaredLogger) *Guard {
-	// sensible defaults
+	return &Guard{
+		cfg:          cfg.withDefaults(),
+		service:      service,
+		keyExtractor: ke,
+		logger:       logger,
+	}
+}
+
+// withDefaults fills in what the config leaves unset. A window comes out as the guard counts it,
+// so anything that must agree with the guard on when a window is over reads it from here.
+func (cfg Config) withDefaults() Config {
 	if cfg.MaxAttempts <= 0 {
 		cfg.MaxAttempts = 5
 	}
@@ -73,12 +83,7 @@ func New(cfg Config, service Service, ke KeyExtractor, logger *zap.SugaredLogger
 	if cfg.FailureStatuses == nil {
 		cfg.FailureStatuses = []int{401, 403}
 	}
-	return &Guard{
-		cfg:          cfg,
-		service:      service,
-		keyExtractor: ke,
-		logger:       logger,
-	}
+	return cfg
 }
 
 func (g *Guard) Middleware() httpx.Middleware {

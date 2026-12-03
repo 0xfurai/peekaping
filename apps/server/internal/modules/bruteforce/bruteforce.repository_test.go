@@ -255,6 +255,26 @@ func TestDeleteExpired_AnAccountKeyGoesByTheAccountWindow(t *testing.T) {
 	})
 }
 
+func TestStateCleaner_GoesByTheWindowsTheGuardsAreConfiguredWith(t *testing.T) {
+	forEachRepository(t, func(t *testing.T, repo bruteforce.Repository) {
+		now := time.Now()
+		cleaner := bruteforce.NewStateCleaner(repo, &config.Config{BruteforceWindow: 2 * time.Minute, BruteforceAccountWindow: 20 * time.Minute})
+		seed(t, repo, "198.51.100.1:old@example.com", now.Add(-3*time.Minute), nil)
+		seed(t, repo, "198.51.100.2:recent@example.com", now.Add(-time.Minute), nil)
+		seed(t, repo, "account:old@example.com", now.Add(-21*time.Minute), nil)
+		seed(t, repo, "account:recent@example.com", now.Add(-10*time.Minute), nil)
+
+		deleted, err := cleaner.DeleteExpired(context.Background(), now)
+		require.NoError(t, err)
+
+		assert.EqualValues(t, 2, deleted)
+		assert.False(t, stored(t, repo, "198.51.100.1:old@example.com"))
+		assert.True(t, stored(t, repo, "198.51.100.2:recent@example.com"))
+		assert.False(t, stored(t, repo, "account:old@example.com"))
+		assert.True(t, stored(t, repo, "account:recent@example.com"))
+	})
+}
+
 func TestDeleteExpired_ADeletedKeyCountsFromOneAgain(t *testing.T) {
 	forEachRepository(t, func(t *testing.T, repo bruteforce.Repository) {
 		ctx := context.Background()
