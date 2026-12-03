@@ -1187,29 +1187,37 @@ func (r *SQLRepositoryImpl) CountActive(ctx context.Context, workspaceID workspa
 	return limits.CountActiveMonitors(ctx, r.db, workspaceID)
 }
 
-func (r *SQLRepositoryImpl) LockMonitor(ctx context.Context, workspaceID workspace.ID, id string) error {
-	return r.lockMonitor(ctx, &workspaceID, id)
+func (r *SQLRepositoryImpl) LockMonitor(ctx context.Context, workspaceID workspace.ID, id string, changesKey bool) error {
+	return r.lockMonitor(ctx, &workspaceID, id, changesKey)
 }
 
-func (r *SQLRepositoryImpl) LockMonitorAnyWorkspace(ctx context.Context, id string) error {
-	return r.lockMonitor(ctx, nil, id)
+func (r *SQLRepositoryImpl) LockMonitorAnyWorkspace(ctx context.Context, id string, changesKey bool) error {
+	return r.lockMonitor(ctx, nil, id, changesKey)
 }
 
-// lockMonitor holds the monitor's row on PostgreSQL with SELECT ... FOR NO KEY UPDATE, the lock an
-// UPDATE of its columns takes, so two such holds wait for one another until the first commits.
-// It is not FOR UPDATE (holdMonitorRow's): that one also blocks the heartbeats and other rows that
-// refer to the monitor, which are written while an edit is open. SQLite has no row locks: its
-// transaction begins with BEGIN IMMEDIATE (see sqlitedb.DSN) and so holds the one writer.
-func (r *SQLRepositoryImpl) lockMonitor(ctx context.Context, workspaceID *workspace.ID, id string) error {
+// lockMonitor holds the monitor's row on PostgreSQL until the transaction ends, so two holds, and
+// an update or delete of the row, wait for one another, as do the recording of a probe's result
+// (holdMonitorRow). It takes SELECT ... FOR NO KEY UPDATE, the lock an UPDATE takes of the columns
+// that have no unique index, and which lets the rows that refer to the monitor (a heartbeat, a probe
+// row) be inserted beside it. An UPDATE of a column with a unique index (the push token) takes
+// FOR UPDATE, which they wait for, and a hold raised from the first to the second can deadlock with
+// an insert of such a row that waits for the update: changesKey takes FOR UPDATE at once, so the hold
+// waits for that insert before it holds anything. SQLite has no row locks: its transaction begins
+// with BEGIN IMMEDIATE (see sqlitedb.DSN) and so holds the one writer.
+func (r *SQLRepositoryImpl) lockMonitor(ctx context.Context, workspaceID *workspace.ID, id string, changesKey bool) error {
 	if r.db.Dialect().Name() != dialect.PG {
 		return nil
+	}
+	strength := "NO KEY UPDATE OF m"
+	if changesKey {
+		strength = "UPDATE OF m"
 	}
 	query := dbtx.DB(ctx, r.db).NewSelect().Model((*sqlModel)(nil)).Column("id").Where("m.id = ?", id)
 	if workspaceID != nil {
 		query = query.Where("m.workspace_id = ?", string(*workspaceID))
 	}
 	var locked []string
-	return query.For("NO KEY UPDATE OF m").Scan(ctx, &locked)
+	return query.For(strength).Scan(ctx, &locked)
 }
 
 func (r *SQLRepositoryImpl) UpdateFull(ctx context.Context, workspaceID workspace.ID, id string, monitor *Model) error {

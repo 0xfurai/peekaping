@@ -752,11 +752,11 @@ func (mr *MonitorServiceImpl) updatePartial(ctx context.Context, workspaceID *wo
 	// function the isolation test lists, and handed down
 	repo := partialRepository{
 		ownerOf: mr.monitorRepository.FindWorkspaceIDAnyWorkspace,
-		lock: func(ctx context.Context) error {
+		lock: func(ctx context.Context, changesKey bool) error {
 			if workspaceID == nil {
-				return mr.monitorRepository.LockMonitorAnyWorkspace(ctx, id)
+				return mr.monitorRepository.LockMonitorAnyWorkspace(ctx, id, changesKey)
 			}
-			return mr.monitorRepository.LockMonitor(ctx, *workspaceID, id)
+			return mr.monitorRepository.LockMonitor(ctx, *workspaceID, id, changesKey)
 		},
 		write: func(ctx context.Context, model *UpdateModel) error {
 			if workspaceID == nil {
@@ -792,7 +792,7 @@ func (mr *MonitorServiceImpl) updatePartial(ctx context.Context, workspaceID *wo
 // across workspaces
 type partialRepository struct {
 	ownerOf func(ctx context.Context, id string) (workspace.ID, bool, error)
-	lock    func(ctx context.Context) error
+	lock    func(ctx context.Context, changesKey bool) error
 	write   func(ctx context.Context, model *UpdateModel) error
 }
 
@@ -825,8 +825,11 @@ func (mr *MonitorServiceImpl) storePartialUpdate(ctx context.Context, workspaceI
 	}
 	// The monitor is held from here to the commit, after the workspace (the order create, full
 	// update and probe assignment take them in), so that what the update is checked against is
-	// what it writes over: two updates at once can't each pass against the same old values
-	if err := repo.lock(ctx); err != nil {
+	// what it writes over: two updates at once can't each pass against the same old values. What
+	// waits for the hold: another update or delete of the monitor, and the recording of a probe's
+	// result. Heartbeats and probe rows that refer to the monitor are written beside it, unless
+	// the update sets the push token (see LockMonitor).
+	if err := repo.lock(ctx, mayChangePushToken(monitor)); err != nil {
 		return nil, fmt.Errorf("lock the monitor: %w", err)
 	}
 	current, err := mr.findExisting(ctx, workspaceID, id)
@@ -849,6 +852,13 @@ func (mr *MonitorServiceImpl) storePartialUpdate(ctx context.Context, workspaceI
 	}
 	applyPartialPushToken(current, monitor, model)
 	return mr.writePartialUpdate(ctx, workspaceID, id, monitor, model, repo)
+}
+
+// mayChangePushToken is whether the update can set the push_token column, which has a unique index:
+// it sends the token, or a config, which sets the token of a push monitor (applyPartialPushToken).
+// The type the monitor will have isn't known before it is read, so any config counts.
+func mayChangePushToken(monitor *PartialUpdateDto) bool {
+	return monitor.PushToken != nil || monitor.Config != nil
 }
 
 // applyPartialPushToken makes the push_token column follow config.pushToken when a PATCH

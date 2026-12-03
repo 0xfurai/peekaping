@@ -63,9 +63,12 @@ type MonitorRepository interface {
 	// the monitor after it is the monitor as the next write finds it: no other write that holds the
 	// row lands between. PostgreSQL holds the row (PP-369); SQLite has one writer at a time, and holds
 	// nothing here. A monitor that isn't there, or is in another workspace, holds nothing.
-	LockMonitor(ctx context.Context, workspaceID workspace.ID, id string) error
+	// changesKey says the write sets a column with a unique index (the push token): PostgreSQL takes
+	// the stronger lock for such a write, so the hold is that one from the start, as a hold raised
+	// later can deadlock with a write that refers to the monitor.
+	LockMonitor(ctx context.Context, workspaceID workspace.ID, id string, changesKey bool) error
 	// LockMonitorAnyWorkspace is LockMonitor for background work, which knows the monitor by its id alone
-	LockMonitorAnyWorkspace(ctx context.Context, id string) error
+	LockMonitorAnyWorkspace(ctx context.Context, id string, changesKey bool) error
 	UpdateFull(ctx context.Context, workspaceID workspace.ID, id string, monitor *Model) error
 	UpdatePartial(ctx context.Context, workspaceID workspace.ID, id string, monitor *UpdateModel) error
 	// UpdatePartialAnyWorkspace is UpdatePartial for background work, which knows the monitor by its
