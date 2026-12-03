@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"peekaping/internal/modules/shared"
 	"peekaping/internal/netguard"
+	"regexp"
 	"runtime"
 	"strconv"
 	"strings"
@@ -176,11 +177,15 @@ func (p *PingExecutor) Execute(ctx context.Context, m *Monitor, proxyModel *Prox
 
 	p.logger.Infof("Ping successful: %s, RTT: %v", m.Name, rtt)
 
+	// The response time is the echo's round trip, not the whole check with its name lookup and socket
+	// setup. With the system ping it is the time the command printed, or how long it ran when the
+	// output has no time to read.
 	return &Result{
-		Status:    shared.MonitorStatusUp,
-		Message:   fmt.Sprintf("Ping successful, RTT: %v", rtt),
-		StartTime: startTime,
-		EndTime:   endTime,
+		Status:       shared.MonitorStatusUp,
+		Message:      fmt.Sprintf("Ping successful, RTT: %v", rtt),
+		StartTime:    startTime,
+		EndTime:      endTime,
+		ResponseTime: rtt,
 	}
 }
 
@@ -390,8 +395,31 @@ func (p *PingExecutor) trySystemPing(ctx context.Context, host string, packetSiz
 		return false, 0, fmt.Errorf("ping command failed: %w", err)
 	}
 
+	if echoRTT, ok := parseSystemPingRTT(output); ok {
+		rtt = echoRTT
+	}
 	success, err := readPingOutput(string(output))
 	return success, rtt, err
+}
+
+// systemPingTime matches the round trip on a reply line of the ping command: "time=12.3 ms" from
+// Linux, BusyBox and macOS, "time=12ms" or "time<1ms" from Windows. The summary line of Linux has
+// "time 0ms", the time the whole command took, which it doesn't match.
+var systemPingTime = regexp.MustCompile(`(?:^|\s)time[=<](\d+(?:\.\d+)?) ?ms\b`)
+
+// parseSystemPingRTT reads the round trip of the first reply from the output of the ping command.
+// "time<1ms" is read as 1ms, its bound. It reports false when the output has no time it can read,
+// as in a localized Windows ping.
+func parseSystemPingRTT(output []byte) (time.Duration, bool) {
+	match := systemPingTime.FindSubmatch(output)
+	if match == nil {
+		return 0, false
+	}
+	rtt, err := time.ParseDuration(string(match[1]) + "ms")
+	if err != nil {
+		return 0, false
+	}
+	return rtt, true
 }
 
 // systemPingArgs is the arguments of the ping command on the operating system: one packet of the
