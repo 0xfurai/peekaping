@@ -249,6 +249,10 @@ func (mr *ServiceImpl) initializeSecretKey(ctx context.Context, key string) erro
 	if err != nil {
 		return err
 	}
+	if stored.Value == secretKey {
+		// This call made the row: say so, since new secrets end every session
+		mr.logger.Infof("Generated secure secret key for %s", key)
+	}
 	if stored.Value != "" {
 		return nil
 	}
