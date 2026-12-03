@@ -12,7 +12,6 @@ import (
 	"github.com/uptrace/bun/dialect/mysqldialect"
 	"github.com/uptrace/bun/dialect/pgdialect"
 	"github.com/uptrace/bun/dialect/sqlitedialect"
-	"github.com/uptrace/bun/driver/pgdriver"
 	"github.com/uptrace/bun/extra/bundebug"
 	"go.uber.org/zap"
 
@@ -31,7 +30,7 @@ func ProvideSQLDB(
 
 	switch cfg.DBType {
 	case "postgres", "postgresql":
-		db = openPostgres(cfg, logger)
+		db, err = openPostgres(cfg, logger)
 	case "mysql":
 		db, err = openMySQL(cfg, logger)
 	case "sqlite":
@@ -57,12 +56,15 @@ func ProvideSQLDB(
 }
 
 // openPostgres is the PostgreSQL connection, which connects at the first query
-func openPostgres(cfg *config.Config, logger *zap.SugaredLogger) *bun.DB {
-	sqldb := sql.OpenDB(pgdriver.NewConnector(pgdriver.WithDSN(config.PostgresDSN(cfg.DBConnection(), ""))))
-	db := bun.NewDB(sqldb, pgdialect.New())
+func openPostgres(cfg *config.Config, logger *zap.SugaredLogger) (*bun.DB, error) {
+	connector, err := config.PostgresConnector(cfg.DBConnection(), "")
+	if err != nil {
+		return nil, fmt.Errorf("failed to open PostgreSQL connection: %w", err)
+	}
+	db := bun.NewDB(sql.OpenDB(connector), pgdialect.New())
 
 	logger.Infof("Connecting to PostgreSQL database: %s:%s/%s", cfg.DBHost, cfg.DBPort, cfg.DBName)
-	return db
+	return db, nil
 }
 
 // openMySQL is the MySQL connection

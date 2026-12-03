@@ -133,6 +133,19 @@ func TestProvideSQLDB_PingsPostgreSQLAndMySQLAndSaysWhichItConnectedTo(t *testin
 	}
 }
 
+// pgdriver panics on an address it can't parse, with the password in the panic
+func TestProvideSQLDB_RefusesAPostgresAddressItCantParseWithoutThePassword(t *testing.T) {
+	cfg := &config.Config{DBType: "postgres", DBHost: "db", DBPort: "+5432", DBName: "peekaping", DBUser: "u", DBPass: "sEcReT"}
+
+	var db *bun.DB
+	var err error
+	require.NotPanics(t, func() { db, err = ProvideSQLDB(cfg, zap.NewNop().Sugar()) })
+
+	assert.Nil(t, db)
+	assert.ErrorContains(t, err, "failed to open PostgreSQL connection: DB_HOST or DB_PORT is not valid")
+	assert.NotContains(t, err.Error(), "sEcReT")
+}
+
 // A DB_NAME is a name, whatever characters it holds, so only a DB_URI can be an address the driver can't parse.
 func TestProvideSQLDB_RefusesAMySQLAddressItCantParse(t *testing.T) {
 	cfg := &config.Config{DBType: "mysql", DBUri: "u:p@tcp(127.0.0.1:1/peekaping", DBHost: "127.0.0.1", DBPort: "1", DBName: "peekaping", DBUser: "u", DBPass: "p"}

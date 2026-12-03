@@ -22,10 +22,51 @@ var awkwardCredentials = []struct{ name, user, pass string }{
 	{"all together", "u@:/#?% é", "p@ss:w/rd#1? %é"},
 }
 
+func dsnOf(t *testing.T, c DBConnection, searchPath string) string {
+	t.Helper()
+	dsn, err := PostgresDSN(c, searchPath)
+	require.NoError(t, err)
+	return dsn
+}
+
+// pgdriver.WithDSN panics on a connection string it can't parse, with the string in the
+// message. The password must stay out of what an operator sees.
+func TestPostgresConnector_RefusesWhatItCantParseWithoutThePassword(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		conn DBConnection
+		want string
+	}{
+		{"port with a sign", DBConnection{Host: "db", Port: "+5432", Name: "n", User: "u", Pass: "sEcReT"}, "DB_HOST or DB_PORT"},
+		{"host with a space", DBConnection{Host: "d b", Port: "5432", Name: "n", User: "u", Pass: "sEcReT"}, "DB_HOST or DB_PORT"},
+		{"URI with a bad port", DBConnection{URI: "postgres://u:sEcReT@db:+5432/n"}, "DB_URI"},
+		{"URI with another scheme", DBConnection{URI: "mysql://u:sEcReT@db/n"}, "DB_URI"},
+		{"URI that pgdriver refuses", DBConnection{URI: "postgres://u:sEcReT@db/n?connect_timeout=x"}, "DB_URI"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var connector any
+			var err error
+			require.NotPanics(t, func() { connector, err = PostgresConnector(tc.conn, "public") })
+
+			require.Error(t, err)
+			assert.Nil(t, connector)
+			assert.Contains(t, err.Error(), tc.want)
+			assert.NotContains(t, err.Error(), "sEcReT")
+		})
+	}
+}
+
+func TestPostgresConnector_BuildsAConnectorFromAwkwardCredentials(t *testing.T) {
+	connector, err := PostgresConnector(DBConnection{Host: "db", Port: "5432", Name: "n", User: "u@:/", Pass: "p@ss:w/rd#1?"}, "public")
+
+	require.NoError(t, err)
+	assert.NotNil(t, connector)
+}
+
 func TestPostgresDSN_RoundTripsAwkwardCredentials(t *testing.T) {
 	for _, tc := range awkwardCredentials {
 		t.Run(tc.name, func(t *testing.T) {
-			dsn := PostgresDSN(DBConnection{
+			dsn := dsnOf(t, DBConnection{
 				Host: "db.example", Port: "5433", Name: "peek/aping?x", User: tc.user, Pass: tc.pass, SSLMode: "require",
 			}, "public")
 
@@ -46,18 +87,18 @@ func TestPostgresDSN_RoundTripsAwkwardCredentials(t *testing.T) {
 func TestPostgresDSN_PlainValuesGiveTheStringOfBefore(t *testing.T) {
 	c := DBConnection{Host: "db", Port: "5432", Name: "peekaping", User: "peekaping", Pass: "secret", SSLMode: "disable"}
 
-	assert.Equal(t, "postgres://peekaping:secret@db:5432/peekaping?sslmode=disable", PostgresDSN(c, ""))
-	assert.Equal(t, "postgres://peekaping:secret@db:5432/peekaping?sslmode=disable&search_path=public", PostgresDSN(c, "public"))
+	assert.Equal(t, "postgres://peekaping:secret@db:5432/peekaping?sslmode=disable", dsnOf(t, c, ""))
+	assert.Equal(t, "postgres://peekaping:secret@db:5432/peekaping?sslmode=disable&search_path=public", dsnOf(t, c, "public"))
 }
 
 func TestPostgresDSN_AnEmptySSLModeIsDisable(t *testing.T) {
 	c := DBConnection{Host: "db", Port: "5432", Name: "peekaping", User: "u", Pass: "p"}
 
-	assert.Equal(t, "postgres://u:p@db:5432/peekaping?sslmode=disable", PostgresDSN(c, ""))
+	assert.Equal(t, "postgres://u:p@db:5432/peekaping?sslmode=disable", dsnOf(t, c, ""))
 }
 
 func TestPostgresDSN_BracketsAnIPv6Host(t *testing.T) {
-	dsn := PostgresDSN(DBConnection{Host: "::1", Port: "5432", Name: "peekaping", User: "u", Pass: "p", SSLMode: "disable"}, "")
+	dsn := dsnOf(t, DBConnection{Host: "::1", Port: "5432", Name: "peekaping", User: "u", Pass: "p", SSLMode: "disable"}, "")
 
 	u, err := url.Parse(dsn)
 	require.NoError(t, err)
@@ -69,7 +110,7 @@ func TestPostgresDSN_UsesTheURIAsItIs(t *testing.T) {
 	uri := "postgres://user:p%40ss@db.example/peekaping?sslmode=require"
 	c := DBConnection{URI: uri, Host: "ignored", Port: "1", Name: "ignored", User: "ignored", Pass: "ignored"}
 
-	assert.Equal(t, uri, PostgresDSN(c, "public"))
+	assert.Equal(t, uri, dsnOf(t, c, "public"))
 }
 
 func TestMySQLConfig_KeepsAwkwardCredentials(t *testing.T) {
@@ -145,7 +186,7 @@ func TestMySQLConfig_RefusesAURIThatDoesNotParse(t *testing.T) {
 func TestPostgresDSN_AcceptsABracketedIPv6Host(t *testing.T) {
 	for _, host := range []string{"::1", "[::1]"} {
 		t.Run(host, func(t *testing.T) {
-			dsn := PostgresDSN(DBConnection{Host: host, Port: "5432", Name: "peekaping", User: "u", Pass: "p", SSLMode: "disable"}, "")
+			dsn := dsnOf(t, DBConnection{Host: host, Port: "5432", Name: "peekaping", User: "u", Pass: "p", SSLMode: "disable"}, "")
 
 			assert.Equal(t, "postgres://u:p@[::1]:5432/peekaping?sslmode=disable", dsn)
 		})

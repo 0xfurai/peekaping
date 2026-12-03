@@ -2,10 +2,13 @@ package config
 
 import (
 	"database/sql/driver"
+	"errors"
+	"fmt"
 	"net"
 	"net/url"
 
 	"github.com/go-sql-driver/mysql"
+	"github.com/uptrace/bun/driver/pgdriver"
 )
 
 // DBConnection is the part of the database settings a connection is made from. A URI replaces
@@ -38,9 +41,12 @@ func (c DBConnection) hostPort() string {
 // runner connect with. The user and the password are escaped, so a value such as "p@ss:w/rd#1?"
 // keeps its meaning. searchPath, when it is not empty, is added as the search_path option. A URI
 // is returned as it is: it is the operator's, who escapes it.
-func PostgresDSN(c DBConnection, searchPath string) string {
+//
+// It returns an error, which does not hold the string, when the string doesn't parse as a URL:
+// the string has the password in it.
+func PostgresDSN(c DBConnection, searchPath string) (string, error) {
 	if c.URI != "" {
-		return c.URI
+		return c.URI, checkURL(c.URI, "DB_URI")
 	}
 	query := "sslmode=" + url.QueryEscape(PostgresSSLMode(c.SSLMode))
 	if searchPath != "" {
@@ -54,7 +60,34 @@ func PostgresDSN(c DBConnection, searchPath string) string {
 		RawPath:  "/" + url.PathEscape(c.Name),
 		RawQuery: query,
 	}
-	return u.String()
+	dsn := u.String()
+	return dsn, checkURL(dsn, "DB_HOST or DB_PORT")
+}
+
+// checkURL is nil when dsn parses as a URL. The error names the setting at fault and says what
+// is wrong without quoting dsn, which url.Parse's own error does.
+func checkURL(dsn, setting string) error {
+	_, err := url.Parse(dsn)
+	var urlErr *url.Error
+	if errors.As(err, &urlErr) {
+		return fmt.Errorf("%s is not valid: %w", setting, urlErr.Err)
+	}
+	return err
+}
+
+// PostgresConnector is what sql.OpenDB opens PostgreSQL with. pgdriver panics on a connection
+// string it refuses, with the string in the panic. That becomes an error without it.
+func PostgresConnector(c DBConnection, searchPath string) (connector *pgdriver.Connector, err error) {
+	dsn, err := PostgresDSN(c, searchPath)
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		if recover() != nil {
+			connector, err = nil, errors.New("the database settings are not a PostgreSQL connection string pgdriver accepts (check DB_URI)")
+		}
+	}()
+	return pgdriver.NewConnector(pgdriver.WithDSN(dsn)), nil
 }
 
 // MySQLConfig is the MySQL connection, which both the server and the migration runner connect

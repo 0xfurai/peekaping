@@ -2,6 +2,7 @@ package main
 
 import (
 	"database/sql"
+	"database/sql/driver"
 	"errors"
 	"fmt"
 	"log"
@@ -299,16 +300,21 @@ func runWithConfiguredDB(accept func(config.DBConfig) error, fn func(config.DBCo
 func connectToDatabase(cfg *config.DBConfig) (*bun.DB, error) {
 	var sqldb *sql.DB
 	var db *bun.DB
+	var connector driver.Connector
 	var err error
 
 	switch cfg.DBType {
 	case "postgres", "postgresql":
-		dsn := config.PostgresDSN(cfg.DBConnection(), "public")
-		sqldb = sql.OpenDB(pgdriver.NewConnector(pgdriver.WithDSN(dsn)))
+		var pgConnector *pgdriver.Connector
+		pgConnector, err = config.PostgresConnector(cfg.DBConnection(), "public")
+		if err != nil {
+			return nil, fmt.Errorf("failed to open PostgreSQL connection: %w", err)
+		}
+		sqldb = sql.OpenDB(pgConnector)
 		db = bun.NewDB(sqldb, pgdialect.New())
 
 	case "mysql":
-		connector, err := config.MySQLConnector(cfg.DBConnection())
+		connector, err = config.MySQLConnector(cfg.DBConnection())
 		if err != nil {
 			return nil, fmt.Errorf("failed to open MySQL connection: %w", err)
 		}

@@ -26,6 +26,9 @@ func TestProvideSQLDB_ConnectsToPostgresWithAwkwardCredentials(t *testing.T) {
 	t.Cleanup(func() { _ = adminDB.Close() })
 
 	const role, password = "pp193 u@s:e/r#1", "p@ss:w/rd#1?"
+	// a run that was killed leaves its role behind
+	_, err = adminDB.Exec(`DROP ROLE IF EXISTS "` + role + `"`)
+	require.NoError(t, err)
 	_, err = adminDB.Exec(`CREATE ROLE "` + role + `" LOGIN PASSWORD '` + password + `'`)
 	require.NoError(t, err)
 	t.Cleanup(func() { _, _ = adminDB.Exec(`DROP ROLE "` + role + `"`) })
