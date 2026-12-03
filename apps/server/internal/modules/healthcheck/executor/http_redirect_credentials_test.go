@@ -16,6 +16,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"
+	"go.uber.org/zap/zaptest/observer"
 )
 
 // seenRequests records the headers each path of a server received, in order
@@ -41,6 +42,13 @@ func (s *seenRequests) last(t *testing.T, path string) http.Header {
 	hs := s.byAt[path]
 	require.NotEmpty(t, hs, "no request reached %s", path)
 	return hs[len(hs)-1]
+}
+
+// all is the headers of every request to path, in order
+func (s *seenRequests) all(path string) []http.Header {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([]http.Header(nil), s.byAt[path]...)
 }
 
 // redirectCredentials are the secrets and the headers of a monitor in these tests
@@ -148,7 +156,6 @@ var authMethodCases = []struct {
 }{
 	{"basic auth", "basic"},
 	{"oauth2 bearer token", "oauth2-cc"},
-	{"ntlm", "ntlm"},
 	{"custom headers only", "none"},
 }
 
@@ -205,7 +212,11 @@ func TestHTTPExecutor_Redirect_OtherPortGetsNoCredentialsOrCustomHeaders(t *test
 	}
 }
 
-func TestHTTPExecutor_Redirect_HTTPSToHTTPGetsNoCredentialsOrCustomHeaders(t *testing.T) {
+// The plain server listens on another port than the TLS one, so the secrets also go for that
+// reason: a redirect from https to http on the same host and port can't be made with two
+// httptest servers. TestHTTPExecutor_RedirectPolicy_KeepOrDropByTheTargetOfTheRedirect covers the
+// downgrade alone.
+func TestHTTPExecutor_Redirect_TLSServerToPlainServerGetsNoCredentialsOrCustomHeaders(t *testing.T) {
 	for _, tc := range authMethodCases {
 		t.Run(tc.name, func(t *testing.T) {
 			var seen seenRequests
@@ -313,6 +324,11 @@ func TestHTTPExecutor_RedirectPolicy_KeepOrDropByTheTargetOfTheRedirect(t *testi
 		{"http to https on the same port", "http://example.com:8080/a", "https://example.com:8080/b", true},
 		{"https to http on the same host", "https://example.com/a", "http://example.com/b", false},
 		{"https to http on the same port", "https://example.com:8080/a", "http://example.com:8080/b", false},
+		{"Unicode host and the punycode host of it", "https://bücher.de/a", "https://xn--bcher-kva.de/b", true},
+		{"punycode host and the Unicode host of it", "https://xn--bcher-kva.de/a", "https://bücher.de/b", true},
+		{"Unicode host in upper case", "https://BÜCHER.de/a", "https://xn--bcher-kva.de/b", true},
+		{"other Unicode host", "https://bücher.de/a", "https://xn--bcher-kva.de.example/b", false},
+		{"host with a trailing dot", "https://example.test/a", "https://example.test./b", false},
 		{"other host", "https://example.com/a", "https://other.example.org/b", false},
 		{"subdomain", "https://example.com/a", "https://api.example.com/b", false},
 		{"other port", "https://example.com/a", "https://example.com:8443/b", false},
@@ -334,4 +350,65 @@ func TestHTTPExecutor_RedirectPolicy_KeepOrDropByTheTargetOfTheRedirect(t *testi
 			assert.Equal(t, allowedLang, req.Header.Get("Accept-Language"))
 		})
 	}
+}
+
+func TestHTTPExecutor_Redirect_SecretsStayDroppedAfterAHopBetweenTwoOtherHostRequests(t *testing.T) {
+	var seen seenRequests
+	// first host /start -> other host /hop -> other host /final: the last hop alone stays on one host
+	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seen.record(r.URL.Path, r.Header)
+		if r.URL.Path == "/hop" {
+			http.Redirect(w, r, "/final", http.StatusFound)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+	}))
+	t.Cleanup(other.Close)
+	first := httptest.NewServer(redirectsTo(&seen, asLocalhost(t, other.URL)+"/hop"))
+	t.Cleanup(first.Close)
+
+	result := runCheck(t, monitorFor(t, "basic", first.URL+"/start"))
+
+	assert.Equal(t, shared.MonitorStatusUp, result.Status, result.Message)
+	assertNoSecrets(t, seen.last(t, "/hop"))
+	assertNoSecrets(t, seen.last(t, "/final"))
+}
+
+func TestHTTPExecutor_Redirect_NTLMChallengeAfterAnotherHostGetsNoAuthorization(t *testing.T) {
+	var seen seenRequests
+	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seen.record(r.URL.Path, r.Header)
+		w.Header().Set("WWW-Authenticate", "NTLM")
+		w.WriteHeader(http.StatusUnauthorized)
+	}))
+	t.Cleanup(target.Close)
+	origin := httptest.NewServer(redirectsTo(&seen, asLocalhost(t, target.URL)+"/final"))
+	t.Cleanup(origin.Close)
+
+	result := runCheck(t, monitorFor(t, "ntlm", origin.URL+"/start"))
+
+	assert.Equal(t, shared.MonitorStatusDown, result.Status, "the challenge is not answered")
+	reached := seen.all("/final")
+	require.NotEmpty(t, reached, "the target is reached")
+	for _, h := range reached {
+		assertNoSecrets(t, h)
+	}
+}
+
+func TestHTTPExecutor_RedirectPolicy_LogsTheDroppedHeaderNamesOnceWithoutValues(t *testing.T) {
+	core, logs := observer.New(zap.InfoLevel)
+	executor := NewHTTPExecutor(zap.New(core).Sugar())
+	policy := executor.redirectPolicy(5)
+	req, via := redirectRequests(t, "https://example.com/a", "https://other.example.org/b")
+	req2, via2 := redirectRequests(t, "https://example.com/a", "https://third.example.org/c")
+
+	require.NoError(t, policy(req, via))
+	require.NoError(t, policy(req2, via2))
+
+	entries := logs.FilterMessageSnippet("left the origin").All()
+	require.Len(t, entries, 1)
+	assert.Contains(t, entries[0].Message, "example.com")
+	assert.Contains(t, entries[0].Message, "Authorization, X-Api-Key")
+	assert.NotContains(t, entries[0].Message, secretAPIKey)
+	assert.NotContains(t, entries[0].Message, "Basic abc")
 }
