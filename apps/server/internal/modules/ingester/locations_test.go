@@ -147,6 +147,29 @@ func TestIngester_ALocationsFirstFailedCheckUsesTheMaxRetries(t *testing.T) {
 		assert.Equal(t, down, first.status)
 		assert.Equal(t, []string{changed, notified}, first.events)
 	})
+
+	t.Run("a location's Pending check result preserves its retry budget", func(t *testing.T) {
+		ti := newTestIngester(runningOn(probeA, probeB))
+		m := monitorSettings{maxRetries: 2, locationRule: shared.LocationRuleAny}
+		ti.from(t, probeA, m, up)
+
+		first := ti.from(t, probeB, m, down)
+		assert.Equal(t, pending, first.status)
+		assert.Equal(t, 1, first.retries)
+		assert.Empty(t, first.events)
+
+		second := ti.from(t, probeB, m, pending)
+		assert.Equal(t, pending, second.status)
+		assert.Equal(t, 2, second.retries)
+		assert.Empty(t, second.events)
+
+		third := ti.from(t, probeB, m, down)
+		assert.Equal(t, down, third.status)
+		assert.Equal(t, 3, third.retries)
+		assert.True(t, third.important)
+		assert.True(t, third.notified)
+		assert.Equal(t, []string{changed, notified}, third.events)
+	})
 }
 
 func TestIngester_TheMonitorIsDownWhileAnyLocationIsDown(t *testing.T) {

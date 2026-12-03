@@ -72,14 +72,21 @@ func (s *HealthCheckSupervisor) HandleMonitorTick(
 		return nil
 	}
 
-	ping := int(result.EndTime.Sub(result.StartTime).Milliseconds())
-
 	return &TickResult{
 		ExecutionResult:    result,
 		Monitor:            m,
-		PingMs:             ping,
+		PingMs:             responseTimeMs(result),
 		IsUnderMaintenance: false,
 	}
+}
+
+// responseTimeMs is the response time of a check's result in milliseconds: the one the check
+// measured, or else how long the check took
+func responseTimeMs(result *executor.Result) int {
+	if result.ResponseTime > 0 {
+		return int(result.ResponseTime.Milliseconds())
+	}
+	return int(result.EndTime.Sub(result.StartTime).Milliseconds())
 }
 
 // maxHostWait is the longest a check waits for its turn on a host

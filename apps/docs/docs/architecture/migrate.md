@@ -69,6 +69,7 @@ YYYYMMDDHHMMSS_description.tx.{up|down}.sql
 | `DB_NAME` | string | Yes | - | Database name or SQLite file path |
 | `DB_USER` | string | Conditional | - | Database username (not required for SQLite) |
 | `DB_PASS` | string | Conditional | - | Database password (not required for SQLite) |
+| `DB_SSLMODE` | string | No | `disable` | PostgreSQL TLS mode: `disable`, `allow`, `prefer`, `require`, `verify-ca` or `verify-full` |
 
 For PostgreSQL and MySQL, set `DB_URI` and `DB_NAME`, or the individual `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASS` variables. When `DB_URI` is set, it takes precedence over those individual variables. SQLite uses `DB_NAME` and does not accept `DB_URI`.
 

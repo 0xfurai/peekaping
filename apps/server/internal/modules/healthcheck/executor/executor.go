@@ -19,7 +19,10 @@ type Result struct {
 	Message   string
 	StartTime time.Time
 	EndTime   time.Time
-	TLSInfo   *shared.TLSInfo `json:"tls_info,omitempty"`
+	// ResponseTime is the response time the check measured itself, such as the round trip of a
+	// ping. When it is zero, the response time is the time from StartTime to EndTime.
+	ResponseTime time.Duration
+	TLSInfo      *shared.TLSInfo `json:"tls_info,omitempty"`
 }
 
 type Monitor = shared.Monitor
