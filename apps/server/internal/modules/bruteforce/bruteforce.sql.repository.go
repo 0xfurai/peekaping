@@ -181,3 +181,23 @@ func (r *SQLRepositoryImpl) OnFailure(ctx context.Context, key string, now time.
 
 	return locked, until, err
 }
+
+// DeleteExpired deletes the rows the guard would treat as a fresh key anyway, in one statement.
+// It reads a row the way OnFailure and IsLocked do: the failure window is over when first_fail_at
+// is before now minus the window (OnFailure starts over on that), and a lock runs while
+// locked_until is after now. The table is small and the delete runs once an hour, so it scans:
+// no index serves the window test, which depends on the kind of key, and the one on
+// locked_until would only narrow a scan that is cheap at this size.
+func (r *SQLRepositoryImpl) DeleteExpired(ctx context.Context, now time.Time, ipWindow, accountWindow time.Duration) (int64, error) {
+	res, err := r.db.NewDelete().
+		Model((*sqlModel)(nil)).
+		Where("locked_until IS NULL OR locked_until <= ?", now).
+		Where("(substr(key, 1, ?) = ? AND first_fail_at < ?) OR (substr(key, 1, ?) <> ? AND first_fail_at < ?)",
+			len(accountKeyPrefix), accountKeyPrefix, now.Add(-accountWindow),
+			len(accountKeyPrefix), accountKeyPrefix, now.Add(-ipWindow)).
+		Exec(ctx)
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
+}
