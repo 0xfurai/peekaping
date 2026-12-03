@@ -1,0 +1,18 @@
+EHLO localhost
+AUTH PLAIN AGFsZXJ0c0BleGFtcGxlLmNvbQBzbXRwLXBhc3M=
+MAIL FROM:<alerts@example.com>
+RCPT TO:<oncall@example.com>
+DATA
+From: =?utf-8?q?=C3=9Cberwachung?= <alerts@example.com>
+To: <oncall@example.com>
+Subject: =?utf-8?q?Public_API_ist_wieder_erreichbar_=E2=9C=93?=
+Date: Sat, 17 Oct 2026 09:30:00 +0000
+Message-ID: <0123456789abcdef01234567@example.com>
+MIME-Version: 1.0
+Auto-Submitted: auto-generated
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Public API: 200 - OK
+.
+QUIT

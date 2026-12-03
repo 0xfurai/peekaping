@@ -10,17 +10,11 @@
 package mailer
 
 import (
-	"bytes"
 	"context"
-	"crypto/rand"
 	"crypto/tls"
 	"crypto/x509"
-	"encoding/hex"
 	"errors"
 	"fmt"
-	"mime"
-	"mime/multipart"
-	"mime/quotedprintable"
 	"net"
 	"net/mail"
 	"net/smtp"
@@ -288,64 +282,7 @@ func (m *Mailer) WaitFor(timeout time.Duration) (stillRunning int) {
 	}
 }
 
+// build writes the message of an account email: one recipient, the mailer's clock
 func (m *Mailer) build(from, to *mail.Address, subject, text, html string) ([]byte, error) {
-	var id [12]byte
-	if _, err := rand.Read(id[:]); err != nil {
-		return nil, err
-	}
-	domain := "localhost"
-	if _, after, ok := strings.Cut(from.Address, "@"); ok && after != "" {
-		domain = after
-	}
-	var out bytes.Buffer
-	header := func(name, value string) { fmt.Fprintf(&out, "%s: %s\r\n", name, value) }
-	header("From", from.String())
-	header("To", to.String())
-	header("Subject", mime.QEncoding.Encode("utf-8", subject))
-	header("Date", m.now().UTC().Format(time.RFC1123Z))
-	header("Message-ID", "<"+hex.EncodeToString(id[:])+"@"+domain+">")
-	header("MIME-Version", "1.0")
-	// Mail that nobody is meant to answer, and that auto-replies should leave alone
-	header("Auto-Submitted", "auto-generated")
-
-	if html == "" {
-		header("Content-Type", `text/plain; charset="utf-8"`)
-		header("Content-Transfer-Encoding", "quoted-printable")
-		out.WriteString("\r\n")
-		if err := writeQuotedPrintable(&out, text); err != nil {
-			return nil, err
-		}
-		return out.Bytes(), nil
-	}
-
-	parts := multipart.NewWriter(&out)
-	header("Content-Type", `multipart/alternative; boundary="`+parts.Boundary()+`"`)
-	out.WriteString("\r\n")
-	for _, part := range []struct{ contentType, body string }{
-		{`text/plain; charset="utf-8"`, text},
-		{`text/html; charset="utf-8"`, html},
-	} {
-		w, err := parts.CreatePart(textproto.MIMEHeader{
-			"Content-Type":              {part.contentType},
-			"Content-Transfer-Encoding": {"quoted-printable"},
-		})
-		if err != nil {
-			return nil, err
-		}
-		if err := writeQuotedPrintable(w, part.body); err != nil {
-			return nil, err
-		}
-	}
-	if err := parts.Close(); err != nil {
-		return nil, err
-	}
-	return out.Bytes(), nil
-}
-
-func writeQuotedPrintable(w interface{ Write([]byte) (int, error) }, body string) error {
-	qp := quotedprintable.NewWriter(w)
-	if _, err := qp.Write([]byte(body)); err != nil {
-		return err
-	}
-	return qp.Close()
+	return Mail{From: from, To: []*mail.Address{to}, Subject: subject, Text: text, HTML: html, Date: m.now()}.Build()
 }
