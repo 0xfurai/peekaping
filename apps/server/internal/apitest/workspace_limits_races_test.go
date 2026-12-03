@@ -144,7 +144,8 @@ func TestLimits_Monitors_ResumesAtOnceBelowTheLimitResumeOne(t *testing.T) {
 
 // AC5: an edit of an active monitor that keeps it active, by PUT or PATCH, reads it after it holds
 // the workspace. Read before, a pause of the monitor and a resume of another can both land between
-// the read and the write, and the edit then makes the monitor active again past the limit.
+// the read and the write, and the edit then makes the monitor active again past the limit. Since
+// PP-369 the racing PATCH of the same monitor also waits on the monitor's row, which the edit holds.
 func TestLimits_Monitors_AnEditThatKeepsAMonitorActiveCantPassTheLimit(t *testing.T) {
 	parallel(t)
 	active, name := true, "Edited again"
@@ -169,9 +170,9 @@ func TestLimits_Monitors_AnEditThatKeepsAMonitorActiveCantPassTheLimit(t *testin
 
 			var pauseCode, resumeCode int
 			hook := &stopMidway{
-				// The edit's read of the monitor
+				// The edit's read of the monitor, not the hold of its row (PP-369) before it
 				matches: func(query string) bool {
-					return strings.HasPrefix(query, "SELECT") && strings.Contains(query, "m.id = '"+edited+"'")
+					return strings.HasPrefix(query, "SELECT") && strings.Contains(query, "workspace_suspended") && strings.Contains(query, "m.id = '"+edited+"'")
 				},
 				others: []func(){
 					func() {
