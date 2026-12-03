@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "条件",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "期待値",
         "json_query_label": "JSONクエリ式",
         "title": "JSONクエリ式"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "キーワードが存在しないことを探す（存在するよりも）",
         "invert_keyword_label": "キーワードを反転",
+        "keyword_is_regex_description": "キーワードを正規表現（RE2 構文）として扱います。レスポンス内のいずれかの箇所に一致する必要があります。",
+        "keyword_is_regex_label": "正規表現",
         "keyword_label": "キーワード",
         "keyword_validation_title": "キーワード検証"
       },

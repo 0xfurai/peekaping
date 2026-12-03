@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Συνθήκη",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Αναμενόμενη Αξία",
         "json_query_label": "Έκφραση ερωτήματος JSON",
         "title": "Έκφραση ερωτήματος JSON"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Αναζητήστε την απουσία της λέξης-κλειδί αντί για την παρουσία της.",
         "invert_keyword_label": "Αντιστροφή Λέξης",
+        "keyword_is_regex_description": "Η λέξη-κλειδί αντιμετωπίζεται ως κανονική έκφραση (σύνταξη RE2) που πρέπει να ταιριάζει σε κάποιο σημείο της απόκρισης.",
+        "keyword_is_regex_label": "Κανονική έκφραση",
         "keyword_label": "Λέξη-κλειδί",
         "keyword_validation_title": "Επικύρωση Λέξης-Κλειδιού"
       },

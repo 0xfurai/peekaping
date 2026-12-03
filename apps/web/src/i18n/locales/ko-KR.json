@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "조건",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "예상 값",
         "json_query_label": "JSON 쿼리 식",
         "title": "JSON 쿼리 표현식"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "키워드가 없음을 찾아보세요.",
         "invert_keyword_label": "키워드 반전",
+        "keyword_is_regex_description": "키워드를 정규 표현식(RE2 구문)으로 처리합니다. 응답의 어느 한 부분과 일치해야 합니다.",
+        "keyword_is_regex_label": "정규 표현식",
         "keyword_label": "키워드",
         "keyword_validation_title": "키워드 검증"
       },

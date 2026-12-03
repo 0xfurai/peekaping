@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "תנאי",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "ערך נדרש",
         "json_query_label": "ביטוי שאילתת JSON",
         "title": "ביטוי שאילתה JSON"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "חפש שהמילת מפתח חסרה ולא נוכחת.",
         "invert_keyword_label": "הפוך מילת מפתח",
+        "keyword_is_regex_description": "התייחס למילת המפתח כביטוי רגולרי (תחביר RE2) שחייב להתאים למקום כלשהו בתגובה.",
+        "keyword_is_regex_label": "ביטוי רגולרי",
         "keyword_label": "מילת מפתח",
         "keyword_validation_title": "אימות מילת מפתח"
       },

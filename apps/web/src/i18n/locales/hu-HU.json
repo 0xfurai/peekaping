@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Feltétel",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Várt érték",
         "json_query_label": "JSON lekérdezési kifejezés",
         "title": "JSON lekérdezési kifejezés"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Keresse a kulcsszó hiányát, a megjelenés helyett.",
         "invert_keyword_label": "Kulcsszó visszafordítása",
+        "keyword_is_regex_description": "A kulcsszó kezelése reguláris kifejezésként (RE2 szintaxis), amelynek a válasz valamely részére illeszkednie kell.",
+        "keyword_is_regex_label": "Reguláris kifejezés",
         "keyword_label": "Kulcsszó",
         "keyword_validation_title": "Kulcsszó-ellenőrzés"
       },

@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Bedingung",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Erwarteter Wert",
         "json_query_label": "JSON-Abfrageausdruck",
         "title": "JSON-Abfrageausdruck"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Nach dem Schlüsselwort suchen, das nicht vorhanden ist, statt dass es vorhanden ist.",
         "invert_keyword_label": "Schlüsselwort invertieren",
+        "keyword_is_regex_description": "Das Schlüsselwort als regulären Ausdruck (RE2-Syntax) behandeln, der irgendwo in der Antwort übereinstimmen muss.",
+        "keyword_is_regex_label": "Regulärer Ausdruck",
         "keyword_label": "Schlüsselwort",
         "keyword_validation_title": "Schlüsselwort-Validierung"
       },

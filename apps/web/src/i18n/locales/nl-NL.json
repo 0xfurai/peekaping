@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Voorwaarde",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Verwachte waarde",
         "json_query_label": "JSON-query-expressie",
         "title": "JSON-query-uitdrukking"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Zoek naar het sleutelwoord dat afwezig is in plaats van aanwezig.",
         "invert_keyword_label": "Trefwoord omkeren",
+        "keyword_is_regex_description": "Behandel het trefwoord als een reguliere expressie (RE2-syntaxis) die ergens in het antwoord moet overeenkomen.",
+        "keyword_is_regex_label": "Reguliere expressie",
         "keyword_label": "Zoekwoord",
         "keyword_validation_title": "Zoekwoordvalidatie"
       },

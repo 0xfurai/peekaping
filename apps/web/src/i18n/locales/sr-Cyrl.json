@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Услов",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Очекивана вредност",
         "json_query_label": "JSON израз упита",
         "title": "JSON упитни израз"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Potražite da ključna reč bude odsutna umesto da bude prisutna.",
         "invert_keyword_label": "Обрни кључну реч",
+        "keyword_is_regex_description": "Третирај кључну реч као регуларни израз (RE2 синтакса) који мора да се поклопи са неким делом одговора.",
+        "keyword_is_regex_label": "Регуларни израз",
         "keyword_label": "Кључна реч",
         "keyword_validation_title": "Валидација кључне речи"
       },

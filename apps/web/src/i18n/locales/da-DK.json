@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Betingelse",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Forventet værdi",
         "json_query_label": "JSON-forespørgselsudtryk",
         "title": "JSON-forespørgselsudtryk"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Søg efter, at nøgleordet er fraværende i stedet for til stede.",
         "invert_keyword_label": "Inverter nøgleord",
+        "keyword_is_regex_description": "Behandl nøgleordet som et regulært udtryk (RE2-syntaks), der skal matche et sted i svaret.",
+        "keyword_is_regex_label": "Regulært udtryk",
         "keyword_label": "Nøgleord",
         "keyword_validation_title": "Validering af nøgleord"
       },
