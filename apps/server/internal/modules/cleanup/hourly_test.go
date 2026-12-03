@@ -2,6 +2,7 @@ package cleanup
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -350,4 +351,45 @@ func TestHourlyCleanupReadsTheCapsOncePerRun(t *testing.T) {
 	other.caps = countingCaps{reads: &reads}
 	other.runHourly(context.Background(), noon)
 	assert.EqualValues(t, 1, reads.Load(), "a replica that doesn't claim the hour reads no caps")
+}
+
+// recordingLoginState records the times the cleanup deletes the expired login state at, and fails
+// when err is set
+type recordingLoginState struct {
+	mu  sync.Mutex
+	at  []time.Time
+	err error
+}
+
+func (s *recordingLoginState) DeleteExpired(_ context.Context, now time.Time) (int64, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.at = append(s.at, now)
+	return 3, s.err
+}
+
+// PP-232: nothing deleted the rows of the login state, so failed logins under new emails or from
+// new addresses grew its table without bound
+func TestHourlyCleanupDeletesTheExpiredLoginState(t *testing.T) {
+	core, logs := observer.New(zap.InfoLevel)
+	loginState := &recordingLoginState{}
+	replica := newReplica(&cleanups{}, NewMemoryRunLock(), zap.New(core).Sugar())
+	replica.loginState = loginState
+
+	replica.runHourly(context.Background(), noon)
+
+	assert.Equal(t, []time.Time{noon}, loginState.at)
+	assert.Len(t, logs.FilterMessage("Deleted expired login state").FilterField(zap.Int64("count", 3)).All(), 1)
+}
+
+func TestHourlyCleanupLogsAFailureToDeleteLoginStateAndGoesOn(t *testing.T) {
+	core, logs := observer.New(zap.InfoLevel)
+	c := &cleanups{}
+	replica := newReplica(c, NewMemoryRunLock(), zap.New(core).Sugar())
+	replica.loginState = &recordingLoginState{err: errors.New("database is locked")}
+
+	replica.runHourly(context.Background(), noon)
+
+	assert.Len(t, logs.FilterMessage("Failed to delete expired login state").All(), 1)
+	assert.EqualValues(t, 1, c.purges.Load(), "the purge of workspaces, a step after it, still runs")
 }

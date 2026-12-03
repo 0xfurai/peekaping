@@ -23,4 +23,9 @@ type Repository interface {
 
 	// OnFailure atomically handles failure logic with window and locking
 	OnFailure(ctx context.Context, key string, now time.Time, window time.Duration, max int, lockout time.Duration) (bool, time.Time, error)
+
+	// DeleteExpired deletes the rows the guard would treat as a fresh key anyway: the failure
+	// window over (accountWindow for an "account:" key, ipWindow for any other) and no lock
+	// running at now. It returns how many it deleted.
+	DeleteExpired(ctx context.Context, now time.Time, ipWindow, accountWindow time.Duration) (int64, error)
 }

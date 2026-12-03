@@ -1,6 +1,9 @@
 package bruteforce
 
 import (
+	"context"
+	"time"
+
 	"peekaping/internal/config"
 	"peekaping/internal/httpx"
 	"peekaping/internal/utils"
@@ -10,7 +13,7 @@ import (
 )
 
 func RegisterDependencies(container *dig.Container) error {
-	return utils.Provide(container, NewSQLRepository, NewService, NewGuard, NewAccountGuard)
+	return utils.Provide(container, NewSQLRepository, NewService, NewGuard, NewAccountGuard, NewStateCleaner)
 }
 
 // NewGuard creates a new bruteforce Guard with sensible defaults for login protection
@@ -20,13 +23,7 @@ func NewGuard(
 	config *config.Config,
 	trustedProxies *httpx.TrustedProxies,
 ) *Guard {
-	cfg := Config{
-		MaxAttempts:     config.BruteforceMaxAttempts,
-		Window:          config.BruteforceWindow,
-		Lockout:         config.BruteforceLockout,
-		FailureStatuses: []int{401, 403},
-		TrustedProxies:  trustedProxies,
-	}
+	cfg := addressGuardConfig(config, trustedProxies)
 
 	// Use IP + email for key extraction to track per user per IP
 	keyExtractor := KeyByIPAndBodyField("email", trustedProxies)
@@ -50,12 +47,54 @@ func NewAccountGuard(
 	Logger *zap.SugaredLogger,
 	config *config.Config,
 ) *AccountGuard {
-	cfg := Config{
+	return &AccountGuard{New(accountGuardConfig(config), Service, KeyByAccountEmail(), Logger)}
+}
+
+// addressGuardConfig is what the guard that counts per address and email runs on. The cleanup of
+// login state reads its window from here too, so the two can't disagree on when one is over.
+func addressGuardConfig(config *config.Config, trustedProxies *httpx.TrustedProxies) Config {
+	return Config{
+		MaxAttempts:     config.BruteforceMaxAttempts,
+		Window:          config.BruteforceWindow,
+		Lockout:         config.BruteforceLockout,
+		FailureStatuses: []int{401, 403},
+		TrustedProxies:  trustedProxies,
+	}
+}
+
+// accountGuardConfig is what the per-account guard runs on, shared with the cleanup the same way.
+func accountGuardConfig(config *config.Config) Config {
+	return Config{
 		MaxAttempts:     config.BruteforceAccountMaxAttempts,
 		Window:          config.BruteforceAccountWindow,
 		Lockout:         config.BruteforceAccountLockout,
 		FailureStatuses: []int{401, 403},
 	}
+}
 
-	return &AccountGuard{New(cfg, Service, KeyByAccountEmail(), Logger)}
+// StateCleaner deletes the login state the guards no longer need: the rows whose failure window
+// is over and whose lock has ended, which each guard would treat as a fresh key anyway. Without
+// it, failed logins under new emails or from new addresses grow the table without bound.
+type StateCleaner struct {
+	repo                         Repository
+	addressWindow, accountWindow time.Duration
+}
+
+// NewStateCleaner takes the windows from the same configuration, and the same defaults, as the
+// guards, so that a row goes only when its guard would start over on it.
+func NewStateCleaner(repo Repository, config *config.Config) *StateCleaner {
+	return &StateCleaner{
+		repo:          repo,
+		addressWindow: addressGuardConfig(config, nil).withDefaults().Window,
+		accountWindow: accountGuardConfig(config).withDefaults().Window,
+	}
+}
+
+// DeleteExpired deletes the rows that have expired at now, and returns how many it deleted. A nil
+// cleaner deletes nothing: an interface that holds one is not nil.
+func (c *StateCleaner) DeleteExpired(ctx context.Context, now time.Time) (int64, error) {
+	if c == nil {
+		return 0, nil
+	}
+	return c.repo.DeleteExpired(ctx, now, c.addressWindow, c.accountWindow)
 }
