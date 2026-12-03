@@ -24,6 +24,16 @@ func (c *DBConfig) DBConnection() DBConnection {
 	return DBConnection{Host: c.DBHost, Port: c.DBPort, Name: c.DBName, User: c.DBUser, Pass: c.DBPass, SSLMode: c.DBSSLMode, URI: c.DBUri}
 }
 
+// hostPort is the address of the host. An IPv6 host is written with or without brackets in
+// DB_HOST ("[::1]" worked when the string was built by hand), and JoinHostPort adds its own.
+func (c DBConnection) hostPort() string {
+	host := c.Host
+	if len(host) >= 2 && host[0] == '[' && host[len(host)-1] == ']' {
+		host = host[1 : len(host)-1]
+	}
+	return net.JoinHostPort(host, c.Port)
+}
+
 // PostgresDSN is the PostgreSQL connection string, which both the server and the migration
 // runner connect with. The user and the password are escaped, so a value such as "p@ss:w/rd#1?"
 // keeps its meaning. searchPath, when it is not empty, is added as the search_path option. A URI
@@ -39,7 +49,7 @@ func PostgresDSN(c DBConnection, searchPath string) string {
 	u := url.URL{
 		Scheme:   "postgres",
 		User:     url.UserPassword(c.User, c.Pass),
-		Host:     net.JoinHostPort(c.Host, c.Port),
+		Host:     c.hostPort(),
 		Path:     "/" + c.Name,
 		RawPath:  "/" + url.PathEscape(c.Name),
 		RawQuery: query,
@@ -59,7 +69,7 @@ func MySQLConfig(c DBConnection) (*mysql.Config, error) {
 	cfg.User = c.User
 	cfg.Passwd = c.Pass
 	cfg.Net = "tcp"
-	cfg.Addr = net.JoinHostPort(c.Host, c.Port)
+	cfg.Addr = c.hostPort()
 	cfg.DBName = c.Name
 	cfg.ParseTime = true
 	return cfg, nil

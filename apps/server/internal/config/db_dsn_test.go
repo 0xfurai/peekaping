@@ -141,6 +141,28 @@ func TestMySQLConfig_RefusesAURIThatDoesNotParse(t *testing.T) {
 	assert.Error(t, err)
 }
 
+// DB_HOST=[::1] is the form that worked when the string was built with Sprintf
+func TestPostgresDSN_AcceptsABracketedIPv6Host(t *testing.T) {
+	for _, host := range []string{"::1", "[::1]"} {
+		t.Run(host, func(t *testing.T) {
+			dsn := PostgresDSN(DBConnection{Host: host, Port: "5432", Name: "peekaping", User: "u", Pass: "p", SSLMode: "disable"}, "")
+
+			assert.Equal(t, "postgres://u:p@[::1]:5432/peekaping?sslmode=disable", dsn)
+		})
+	}
+}
+
+func TestMySQLConfig_AcceptsABracketedIPv6Host(t *testing.T) {
+	for _, host := range []string{"::1", "[::1]"} {
+		t.Run(host, func(t *testing.T) {
+			cfg, err := MySQLConfig(DBConnection{Host: host, Port: "3306", Name: "peekaping", User: "u", Pass: "p"})
+
+			require.NoError(t, err)
+			assert.Equal(t, "[::1]:3306", cfg.Addr)
+		})
+	}
+}
+
 func TestConfig_DBConnectionCarriesTheDatabaseSettings(t *testing.T) {
 	want := DBConnection{Host: "h", Port: "1", Name: "n", User: "u", Pass: "p", SSLMode: "require", URI: "x"}
 
