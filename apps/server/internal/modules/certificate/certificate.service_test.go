@@ -51,6 +51,7 @@ type harness struct {
 	workspaceID   workspace.ID
 	monitorID     string
 	logs          *observer.ObservedLogs
+	history       notification_sent_history.Service
 }
 
 // addMonitorIn stores a monitor in a new workspace and returns the workspace and the monitor
@@ -88,16 +89,17 @@ func newHarness(t *testing.T) *harness {
 	logger := zap.New(core).Sugar()
 	settings := setting.NewWorkspaceService(setting.NewSQLWorkspaceRepository(db))
 	notifications := &recordingNotificationService{}
+	history := notification_sent_history.NewService(notification_sent_history.NewSQLRepository(db), logger)
 	svc := certificate.NewService(
 		settings,
 		notifications,
-		notification_sent_history.NewService(notification_sent_history.NewSQLRepository(db), logger),
+		history,
 		monitor_tls_info.NewService(monitor_tls_info.NewSQLRepository(db), logger),
 		logger,
 	)
 	var workspaceID string
 	require.NoError(t, db.NewSelect().Table("monitors").Column("workspace_id").Where("id = ?", monitorID).Scan(ctx, &workspaceID))
-	return &harness{svc, notifications, settings, db, workspace.ID(workspaceID), monitorID, logs}
+	return &harness{svc, notifications, settings, db, workspace.ID(workspaceID), monitorID, logs, history}
 }
 
 // check does what the ingester does after a TLS check: store the TLS info,
@@ -175,6 +177,49 @@ func TestUpdateTLSInfo_NewCertificateClearsTheSentHistory(t *testing.T) {
 	assert.Empty(t, h.check(t, certA, 13), "the same certificate keeps its history")
 	assert.Equal(t, []int{14}, h.check(t, certB, 13), "a new certificate starts over")
 	assert.Empty(t, h.check(t, certB, 12))
+}
+
+// A threshold farther out than the notification history's retention (PP-253): the hourly cleanup
+// must not delete the record while the certificate is still inside the threshold, or the same
+// notification goes out again.
+func TestCheckCertificateExpiry_AThresholdBeyondTheRetentionNotifiesOnce(t *testing.T) {
+	h := newHarness(t)
+	ctx := context.Background()
+	require.NoError(t, h.svc.SetNotificationDays(ctx, h.workspaceID, []int{120}))
+
+	assert.Equal(t, []int{120}, h.check(t, certA, 100), "100 days is inside the 120 day threshold")
+
+	// The notification was sent 100 days ago and the hourly cleanup runs with the default retention
+	_, err := h.db.Exec("UPDATE notification_sent_history SET created_at = ?", time.Now().AddDate(0, 0, -100))
+	require.NoError(t, err)
+	require.NoError(t, h.history.CleanupOldRecords(ctx, 90))
+
+	assert.Empty(t, h.check(t, certA, 10), "the cleanup didn't make the threshold due again")
+	assert.Equal(t, []int{120}, h.notifications.targets)
+}
+
+// A paused monitor's TLS info is deleted after the TLS info retention. The certificate may be
+// renewed meanwhile, and nothing then shows that the monitor's records belong to the old one.
+func TestUpdateTLSInfo_ACertificateRenewedWhileTheTLSInfoWasGoneNotifiesAgain(t *testing.T) {
+	h := newHarness(t)
+
+	assert.Equal(t, []int{7}, h.check(t, certA, 5))
+	_, err := h.db.Exec("DELETE FROM monitor_tls_info WHERE monitor_id = ?", h.monitorID)
+	require.NoError(t, err)
+
+	assert.Equal(t, []int{7}, h.check(t, certB, 5), "the renewed certificate is not covered by the old one's record")
+	assert.Empty(t, h.check(t, certB, 4))
+}
+
+// A failed check stores TLS info without a certificate. The same certificate coming back after it
+// is not a new one.
+func TestUpdateTLSInfo_ACheckThatFailedInBetweenKeepsTheSentHistory(t *testing.T) {
+	h := newHarness(t)
+
+	assert.Equal(t, []int{7}, h.check(t, certA, 5))
+	require.NoError(t, h.svc.UpdateTLSInfo(context.Background(), h.monitorID, &certificate.TLSInfo{Valid: false}))
+
+	assert.Empty(t, h.check(t, certA, 5))
 }
 
 func TestCheckCertificateExpiry_SendsNothing(t *testing.T) {

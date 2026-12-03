@@ -150,7 +150,7 @@ The database settings have no defaults. For PostgreSQL, set `DB_TYPE` (the chart
 | `METRICS_ENABLED` | `false` | See [Metrics](#metrics). |
 | `METRICS_PORT` | unset | Serve `/metrics` on this port instead of the API port. Needs `METRICS_ENABLED`. See [Metrics](#metrics). |
 | `PROBE_OFFLINE_AFTER` | `3m` | How long the local probe's pods, or a remote probe's instances, may go unheard before the probe counts as offline. From `2m` to `24h`. See [When a probe is offline](./remote-probes.md#when-a-probe-is-offline). |
-| `NOTIFICATION_HISTORY_RETENTION_DAYS` | `90` | How many days the hourly cleanup keeps notification history. At least `30`. See [Cleanup Configuration](../architecture/api-server.md#cleanup-configuration). |
+| `NOTIFICATION_HISTORY_RETENTION_DAYS` | `90` | How many days the hourly cleanup keeps notification history, except certificate expiry records, which are kept until the certificate changes or the monitor is deleted. At least `30`. See [Cleanup Configuration](../architecture/api-server.md#cleanup-configuration). |
 | `TLS_INFO_RETENTION_DAYS` | `30` | How many days the hourly cleanup keeps monitors' TLS information. At least `1`. |
 | `TRUSTED_PROXIES` | loopback and the private ranges | The addresses the API believes `X-Forwarded-For` from. See [Client addresses](#client-addresses). |
 | `TELEMETRY` | empty | Set `off` to switch off the anonymous [usage statistics](./telemetry.md) whatever an admin chose. |

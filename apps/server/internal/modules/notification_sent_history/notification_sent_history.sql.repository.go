@@ -76,12 +76,16 @@ func (r *SQLRepositoryImpl) ClearByMonitorAndType(ctx context.Context, monitorID
 	return err
 }
 
+// CleanupOldRecords deletes the records older than the retention, except the certificate ones:
+// they keep an expiry notification from being sent again for as long as the certificate is inside
+// its threshold, however far out that is, and go when the certificate changes or the monitor is
+// deleted.
 func (r *SQLRepositoryImpl) CleanupOldRecords(ctx context.Context, olderThanDays int) error {
 	cutoffDate := time.Now().AddDate(0, 0, -olderThanDays)
 
 	_, err := r.db.NewDelete().
 		Model((*sqlModel)(nil)).
-		Where("created_at < ?", cutoffDate).
+		Where("created_at < ? AND type <> ?", cutoffDate, TypeCertificate).
 		Exec(ctx)
 
 	return err
