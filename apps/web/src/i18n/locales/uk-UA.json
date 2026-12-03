@@ -677,7 +677,7 @@
     },
     "filtering_by_tags": "Фільтрування за тегами",
     "filters": {
-      "monitor_status": "Cтатус",
+      "monitor_status": "Статус",
       "monitor_status_placeholder": "Статус монітора",
       "search_placeholder": "Пошук моніторів за назвою...",
       "status_placeholder": "Статус"
@@ -1201,7 +1201,7 @@
         "custom_message_description": "Користувацький шаблон повідомлення. Доступні змінні",
         "custom_message_description_2": "Залиште порожнім для використання повідомлення за замовчуванням.",
         "custom_message_label": "Користувацьке повідомлення",
-        "custom_title_description": "Користувацький заголовок для сповіщення. Доступні змінні",
+        "custom_title_description": "Користувацький заголовок для сповіщення. Доступні змінні: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Залиште порожнім, щоб використовувати типовий заголовок «Peekaping».",
         "custom_title_label": "Користувацький заголовок",
         "learn_more_label": "Дізнайтеся більше про Gotify та як його налаштувати на:",
         "note_description": "Для використання цієї інтеграції вам потрібно мати запущений сервер Gotify.",
@@ -2094,7 +2094,7 @@
   },
   "tags": {
     "confirm_delete_description": "Цю дію неможливо скасувати. Це назавжди видалить тег \"{{name}}\" та видалить його з усіх моніторів.",
-    "edit_page_name": "Редагувати Tег",
+    "edit_page_name": "Редагувати Тег",
     "empty_state": {
       "action": "Створіть ваш перший тег",
       "description": "Почніть зі створення вашого першого тегу для організації ваших моніторів.",
@@ -2116,7 +2116,7 @@
       "tag_id_required": "ID тегу є обов'язковим",
       "update_description": "Оновіть деталі тегу для кращої організації ваших моніторів."
     },
-    "new_page_name": "Новий Tег",
+    "new_page_name": "Новий Тег",
     "search_placeholder": "Пошук тегів..."
   },
   "telemetry": {
