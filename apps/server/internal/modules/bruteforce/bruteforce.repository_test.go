@@ -215,3 +215,39 @@ func TestLockout_SimultaneousFirstFailuresForANewKeyAllCount(t *testing.T) {
 		assert.True(t, locked, "all %d simultaneous first failures counted", n)
 	})
 }
+
+func TestLockout_AResetBetweenFailuresDoesNotFailOne(t *testing.T) {
+	forEachBackend(t, func(t *testing.T, svc bruteforce.Service) {
+		const workers, rounds = 8, 100
+		ctx := context.Background()
+		now := time.Now()
+		start := make(chan struct{})
+		var wg sync.WaitGroup
+		errs := make(chan error, 2*workers*rounds)
+		run := func(op func() error) {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				<-start
+				for range rounds {
+					if err := op(); err != nil {
+						errs <- err
+					}
+				}
+			}()
+		}
+		for range workers {
+			run(func() error {
+				_, _, err := svc.OnFailure(ctx, key, now, window, 1000000, lockout)
+				return err
+			})
+			run(func() error { return svc.Reset(ctx, key) })
+		}
+		close(start)
+		wg.Wait()
+		close(errs)
+		for err := range errs {
+			assert.NoError(t, err, "a failed login must not fail because a reset deleted the row")
+		}
+	})
+}
