@@ -157,22 +157,17 @@ func (s *ServiceImpl) notifyThreshold(ctx context.Context, certInfo *Certificate
 
 // UpdateTLSInfo updates TLS info and handles certificate changes (clears notification history if cert changed)
 func (s *ServiceImpl) UpdateTLSInfo(ctx context.Context, monitorID string, tlsInfo *TLSInfo) error {
-	// Get previous TLS info from settings to compare certificate fingerprints
-	previousTLSInfo, err := s.getPreviousTLSInfo(ctx, monitorID)
+	changed, err := s.certificateChanged(ctx, monitorID, tlsInfo)
 	if err != nil {
 		s.logger.Errorf("Failed to get previous TLS info: %v", err)
 		// Continue anyway, just don't clear history
 	}
 
-	// Check if certificate has changed (different fingerprint)
-	if previousTLSInfo != nil && previousTLSInfo.CertInfo != nil &&
-		tlsInfo != nil && tlsInfo.CertInfo != nil {
-		if previousTLSInfo.CertInfo.Fingerprint256 != tlsInfo.CertInfo.Fingerprint256 {
-			s.logger.Infof("Certificate changed for monitor %s, clearing notification history", monitorID)
-			// Clear notification history for certificate type
-			if err := s.notificationHistoryService.ClearNotificationHistory(ctx, monitorID, notification_sent_history.TypeCertificate); err != nil {
-				s.logger.Errorf("Failed to clear notification history: %v", err)
-			}
+	if changed {
+		s.logger.Infof("Certificate changed for monitor %s, clearing notification history", monitorID)
+		// Clear notification history for certificate type
+		if err := s.notificationHistoryService.ClearNotificationHistory(ctx, monitorID, notification_sent_history.TypeCertificate); err != nil {
+			s.logger.Errorf("Failed to clear notification history: %v", err)
 		}
 	}
 
@@ -180,20 +175,27 @@ func (s *ServiceImpl) UpdateTLSInfo(ctx context.Context, monitorID string, tlsIn
 	return s.storeTLSInfo(ctx, monitorID, tlsInfo)
 }
 
-// getPreviousTLSInfo retrieves previously stored TLS info for a monitor
-func (s *ServiceImpl) getPreviousTLSInfo(ctx context.Context, monitorID string) (*TLSInfo, error) {
-	var tlsInfo TLSInfo
-	err := s.tlsInfoService.GetTLSInfoObject(ctx, monitorID, &tlsInfo)
+// certificateChanged is whether the certificate in tlsInfo is not the one the monitor's notification
+// history is about: its fingerprint differs from the stored one, or none is stored. None stored
+// means the monitor's first check, or that the stored TLS info was deleted after the TLS info
+// retention (a paused monitor) and the certificate may have been renewed since. Records left from
+// before are of no use then, and would keep the new certificate's notifications from being sent.
+func (s *ServiceImpl) certificateChanged(ctx context.Context, monitorID string, tlsInfo *TLSInfo) (bool, error) {
+	if tlsInfo == nil || tlsInfo.CertInfo == nil {
+		return false, nil
+	}
+	previous, err := s.tlsInfoService.GetTLSInfo(ctx, monitorID)
 	if err != nil {
-		return nil, fmt.Errorf("failed to get TLS info: %w", err)
+		return false, fmt.Errorf("failed to get TLS info: %w", err)
 	}
-
-	// Check if we got any data (the service returns nil error even if no data found)
-	if tlsInfo.CertInfo == nil {
-		return nil, nil // No previous info
+	if previous == nil {
+		return true, nil
 	}
-
-	return &tlsInfo, nil
+	// TLS info stored for a failed check holds no certificate: nothing to compare with
+	if previous.CertInfo == nil {
+		return false, nil
+	}
+	return previous.CertInfo.Fingerprint256 != tlsInfo.CertInfo.Fingerprint256, nil
 }
 
 // storeTLSInfo stores TLS info for a monitor

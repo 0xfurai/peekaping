@@ -198,6 +198,30 @@ func TestCheckCertificateExpiry_AThresholdBeyondTheRetentionNotifiesOnce(t *test
 	assert.Equal(t, []int{120}, h.notifications.targets)
 }
 
+// A paused monitor's TLS info is deleted after the TLS info retention. The certificate may be
+// renewed meanwhile, and nothing then shows that the monitor's records belong to the old one.
+func TestUpdateTLSInfo_ACertificateRenewedWhileTheTLSInfoWasGoneNotifiesAgain(t *testing.T) {
+	h := newHarness(t)
+
+	assert.Equal(t, []int{7}, h.check(t, certA, 5))
+	_, err := h.db.Exec("DELETE FROM monitor_tls_info WHERE monitor_id = ?", h.monitorID)
+	require.NoError(t, err)
+
+	assert.Equal(t, []int{7}, h.check(t, certB, 5), "the renewed certificate is not covered by the old one's record")
+	assert.Empty(t, h.check(t, certB, 4))
+}
+
+// A failed check stores TLS info without a certificate. The same certificate coming back after it
+// is not a new one.
+func TestUpdateTLSInfo_ACheckThatFailedInBetweenKeepsTheSentHistory(t *testing.T) {
+	h := newHarness(t)
+
+	assert.Equal(t, []int{7}, h.check(t, certA, 5))
+	require.NoError(t, h.svc.UpdateTLSInfo(context.Background(), h.monitorID, &certificate.TLSInfo{Valid: false}))
+
+	assert.Empty(t, h.check(t, certA, 5))
+}
+
 func TestCheckCertificateExpiry_SendsNothing(t *testing.T) {
 	tests := []struct {
 		name          string
