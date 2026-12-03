@@ -423,6 +423,8 @@ const socket = io("http://localhost:8034", { auth: { token: accessToken } });
 
 The server checks the token when the socket connects, and then keeps checking that the user's session is still open. A refresh token, an API key or a token in the query string doesn't work, since proxies write query strings to their access logs. The connection is refused with the `connect_error` message `access_token is required` when there is no token, and `Unauthorized` when the token is not a valid access token. When the user's session ends (the account is disabled or deleted, or the sessions are ended, as by a password reset), the server closes the socket, and the client has to connect again with a new token.
 
+The server also closes the socket when the access token it connected with expires, at the moment given by the token's `exp` claim, since the token is checked only once, at connect. It closes the transport with no `DISCONNECT` packet, so a socket.io client sees the disconnect reason `transport close`, and its own reconnect tries again with the token it still holds. A token that has expired is refused at connect with `Unauthorized`, even within the few seconds of clock difference the API allows. A client must therefore refresh its access token with the refresh token when it gets `Unauthorized`, connect again with the new token, and join its rooms again, since a new socket starts outside every room. A client that gets the disconnect reason `io server disconnect` has to call `connect()` itself: socket.io-client does not reconnect after that reason. The web app does all of this.
+
 ### Rooms
 
 A socket receives nothing until it joins a room. There are two kinds, and each takes a UUID in lower case (an ID in capitals is taken as the lower-case one):
