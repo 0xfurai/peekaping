@@ -47,6 +47,8 @@ services:
 
 Then open `http://localhost:8383` and create your admin account.
 
+The same port serves the API. It is published by the `-p 8383:8383` line above, so no extra port is needed. The API is at `http://localhost:8383/api/v1/`, and the API reference is at `http://localhost:8383/docs`. `http://localhost:8383/swagger/index.html` redirects there. To reach the API from another machine, use the server's address in place of `localhost`, and see [Reverse proxy and HTTPS](./reverse-proxy.md) before you expose it to the internet.
+
 `peekaping` runs as a non-root user. See [Single-mode user and permissions](./single-user.md) to set `PUID`/`PGID`, to start the container with `--user`, and for what Docker and ping monitors need.
 
 ### Settings
