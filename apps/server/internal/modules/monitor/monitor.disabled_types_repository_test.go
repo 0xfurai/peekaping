@@ -48,7 +48,7 @@ func TestSQLRepository_TheQueriesThatPickMonitorsToRunSkipADisabledType(t *testi
 		}
 
 		// Everything else still sees them: a signed-in user's lists and pages, the usage ping
-		mine, err := repo.FindAll(ctx, testWorkspace, 0, 10, "", nil, nil, nil)
+		mine, err := repo.FindAll(ctx, testWorkspace, 0, 10, "", nil, nil, nil, "")
 		require.NoError(t, err)
 		assert.Len(t, mine, 2)
 		all, err := repo.FindAllAnyWorkspace(ctx, 0, 10)
@@ -98,7 +98,7 @@ func TestSQLRepository_AMonitorReadSaysWhetherItsTypeIsDisabled(t *testing.T) {
 		inWorkspace, err := repo.FindByID(ctx, testWorkspace, containers.ID)
 		require.NoError(t, err)
 		assert.True(t, inWorkspace.TypeDisabled)
-		listed, err := repo.FindAll(ctx, testWorkspace, 0, 10, "", nil, nil, nil)
+		listed, err := repo.FindAll(ctx, testWorkspace, 0, 10, "", nil, nil, nil, "")
 		require.NoError(t, err)
 		disabled := map[string]bool{}
 		for _, m := range listed {

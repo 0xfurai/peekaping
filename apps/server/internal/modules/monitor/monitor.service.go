@@ -53,7 +53,7 @@ type Service interface {
 	FindByIDAnyWorkspace(ctx context.Context, id string) (*Model, error)
 	FindByIDs(ctx context.Context, workspaceID workspace.ID, ids []string) ([]*Model, error)
 	FindByIDsAnyWorkspace(ctx context.Context, ids []string) ([]*Model, error)
-	FindAll(ctx context.Context, workspaceID workspace.ID, page int, limit int, q string, active *bool, status *int, tagIds []string) ([]*Model, error)
+	FindAll(ctx context.Context, workspaceID workspace.ID, page int, limit int, q string, active *bool, status *int, tagIds []string, monitorType string) ([]*Model, error)
 	// FindAllAnyWorkspace returns a page of every monitor of the install, paused ones included
 	FindAllAnyWorkspace(ctx context.Context, page int, limit int) ([]*Model, error)
 	FindActiveAnyWorkspace(ctx context.Context) ([]*Model, error)
@@ -560,8 +560,8 @@ func (mr *MonitorServiceImpl) FindByIDsAnyWorkspace(ctx context.Context, ids []s
 	return mr.atMinimumAll(ctx, found, err)
 }
 
-func (mr *MonitorServiceImpl) FindAll(ctx context.Context, workspaceID workspace.ID, page int, limit int, q string, active *bool, status *int, tagIds []string) ([]*Model, error) {
-	monitors, err := mr.monitorRepository.FindAll(ctx, workspaceID, page, limit, q, active, status, tagIds)
+func (mr *MonitorServiceImpl) FindAll(ctx context.Context, workspaceID workspace.ID, page int, limit int, q string, active *bool, status *int, tagIds []string, monitorType string) ([]*Model, error) {
+	monitors, err := mr.monitorRepository.FindAll(ctx, workspaceID, page, limit, q, active, status, tagIds, monitorType)
 	if err != nil {
 		return nil, err
 	}
@@ -1300,7 +1300,7 @@ const publishActivePageSize = 200
 func (mr *MonitorServiceImpl) PublishActiveUpdated(ctx context.Context, workspaceID workspace.ID) error {
 	active := true
 	for page := 0; ; page++ {
-		monitors, err := mr.monitorRepository.FindAll(ctx, workspaceID, page, publishActivePageSize, "", &active, nil, nil)
+		monitors, err := mr.monitorRepository.FindAll(ctx, workspaceID, page, publishActivePageSize, "", &active, nil, nil, "")
 		if err != nil {
 			return err
 		}

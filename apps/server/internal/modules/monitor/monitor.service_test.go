@@ -64,8 +64,8 @@ func (m *MockMonitorRepository) FindWorkspaceIDAnyWorkspace(ctx context.Context,
 	return args.Get(0).(workspace.ID), args.Bool(1), args.Error(2)
 }
 
-func (m *MockMonitorRepository) FindAll(ctx context.Context, workspaceID workspace.ID, page int, limit int, q string, active *bool, status *int, tagIds []string) ([]*Model, error) {
-	args := m.Called(ctx, workspaceID, page, limit, q, active, status, tagIds)
+func (m *MockMonitorRepository) FindAll(ctx context.Context, workspaceID workspace.ID, page int, limit int, q string, active *bool, status *int, tagIds []string, monitorType string) ([]*Model, error) {
+	args := m.Called(ctx, workspaceID, page, limit, q, active, status, tagIds, monitorType)
 	return args.Get(0).([]*Model), args.Error(1)
 }
 
@@ -1821,15 +1821,16 @@ func TestMonitorService_FindAll(t *testing.T) {
 		active := true
 		status := 1
 		tagIds := []string{"tag1", "tag2"}
+		monitorType := "http"
 
 		expectedMonitors := []*Model{
 			{ID: "monitor1", Name: "Monitor 1"},
 			{ID: "monitor2", Name: "Monitor 2"},
 		}
 
-		mockRepo.On("FindAll", ctx, testWorkspace, page, limit, q, &active, &status, tagIds).Return(expectedMonitors, nil)
+		mockRepo.On("FindAll", ctx, testWorkspace, page, limit, q, &active, &status, tagIds, monitorType).Return(expectedMonitors, nil)
 
-		result, err := service.FindAll(ctx, testWorkspace, page, limit, q, &active, &status, tagIds)
+		result, err := service.FindAll(ctx, testWorkspace, page, limit, q, &active, &status, tagIds, monitorType)
 
 		assert.NoError(t, err)
 		assert.Equal(t, expectedMonitors, result)
@@ -1838,9 +1839,9 @@ func TestMonitorService_FindAll(t *testing.T) {
 
 	t.Run("repository error", func(t *testing.T) {
 		service, mockRepo, _, _, _, _, _, _ := setupMonitorService()
-		mockRepo.On("FindAll", ctx, testWorkspace, 1, 10, "", (*bool)(nil), (*int)(nil), []string(nil)).Return(([]*Model)(nil), errors.New("repository error"))
+		mockRepo.On("FindAll", ctx, testWorkspace, 1, 10, "", (*bool)(nil), (*int)(nil), []string(nil), "").Return(([]*Model)(nil), errors.New("repository error"))
 
-		result, err := service.FindAll(ctx, testWorkspace, 1, 10, "", nil, nil, nil)
+		result, err := service.FindAll(ctx, testWorkspace, 1, 10, "", nil, nil, nil, "")
 
 		assert.Error(t, err)
 		assert.Nil(t, result)

@@ -12514,6 +12514,15 @@
               "description": "Comma-separated list of tag IDs to filter by",
               "type": "string"
             }
+          },
+          {
+            "description": "Monitor type to filter by",
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "description": "Monitor type to filter by",
+              "type": "string"
+            }
           }
         ],
         "responses": {

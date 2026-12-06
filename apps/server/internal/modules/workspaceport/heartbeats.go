@@ -36,7 +36,7 @@ func (s *ServiceImpl) PrepareHeartbeatExport(ctx context.Context) (*HeartbeatExp
 		return nil, err
 	}
 	monitors, err := readAll(func(page, limit int) ([]*monitor.Model, error) {
-		return s.deps.Monitors.FindAll(ctx, id, page, limit, "", nil, nil, nil)
+		return s.deps.Monitors.FindAll(ctx, id, page, limit, "", nil, nil, nil, "")
 	})
 	if err != nil {
 		return nil, err

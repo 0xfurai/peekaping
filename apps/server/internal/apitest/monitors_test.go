@@ -262,3 +262,29 @@ func TestMonitorsAPI_AcceptsATimeoutOfAtMostEightyPercentOfTheInterval(t *testin
 		})
 	}
 }
+
+func TestMonitorsAPI_FiltersByType(t *testing.T) {
+	a := newAppWithAdmin(t)
+	httpID := a.createHTTPMonitor(t, "Checkout HTTP", "")
+	pushID := a.createMonitor(t, "Checkout Push", "checkout-push-token")
+
+	httpOnly := decode[[]monitorResponse](t, a.request(t, http.MethodGet, "/api/v1/monitors?type=http", nil, a.asAdmin), http.StatusOK)
+	require.Len(t, httpOnly, 1)
+	assert.Equal(t, httpID, httpOnly[0].ID)
+	assert.Equal(t, "http", httpOnly[0].Type)
+
+	pushOnly := decode[[]monitorResponse](t, a.request(t, http.MethodGet, "/api/v1/monitors?type=push", nil, a.asAdmin), http.StatusOK)
+	require.Len(t, pushOnly, 1)
+	assert.Equal(t, pushID, pushOnly[0].ID)
+	assert.Equal(t, "push", pushOnly[0].Type)
+
+	pingOnly := decode[[]monitorResponse](t, a.request(t, http.MethodGet, "/api/v1/monitors?type=ping", nil, a.asAdmin), http.StatusOK)
+	assert.Empty(t, pingOnly)
+
+	all := decode[[]monitorResponse](t, a.request(t, http.MethodGet, "/api/v1/monitors?type=", nil, a.asAdmin), http.StatusOK)
+	assert.Len(t, all, 2)
+
+	combined := decode[[]monitorResponse](t, a.request(t, http.MethodGet, "/api/v1/monitors?type=http&q=checkout", nil, a.asAdmin), http.StatusOK)
+	require.Len(t, combined, 1)
+	assert.Equal(t, httpID, combined[0].ID)
+}
