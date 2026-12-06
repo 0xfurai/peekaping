@@ -97,7 +97,7 @@ func TestSQLRepository_ALocationStartsWithNoStatus(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, want, found.Locations, "one monitor")
 		assert.Equal(t, []string{"frankfurt", "local", "paris"}, found.ProbeIDs, "in the order of its probe_ids")
-		all, err := repo.FindAll(ctx, testWorkspace, 0, 10, "", nil, nil, nil)
+		all, err := repo.FindAll(ctx, testWorkspace, 0, 10, "", nil, nil, nil, "")
 		require.NoError(t, err)
 		require.Len(t, all, 1)
 		assert.Equal(t, want, all[0].Locations, "a list")

@@ -11,6 +11,7 @@ type FindAllParams struct {
 	Active bool   `query:"active" doc:"Active status"`
 	Status int    `query:"status" doc:"Status"`
 	TagIds string `query:"tag_ids" doc:"Comma-separated list of tag IDs to filter by"`
+	Type   string `query:"type" doc:"Monitor type to filter by"`
 }
 type FindAllInput = httpx.Input[httpx.NoBody, FindAllParams]
 

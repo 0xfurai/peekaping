@@ -36,6 +36,7 @@ type MonitorRepository interface {
 		active *bool,
 		status *int,
 		tagIds []string,
+		monitorType string,
 	) ([]*Model, error)
 	// FindAllAnyWorkspace returns a page of every monitor of the install, paused ones included
 	FindAllAnyWorkspace(ctx context.Context, page int, limit int) ([]*Model, error)
