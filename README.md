@@ -50,7 +50,7 @@ MongoDB storage was removed. If you ran Peekaping on MongoDB, [move your data to
 
 Prefer a managed host? [![Deploy on RepoCloud](https://d16t0pc4846x52.cloudfront.net/deploylobe.svg)](https://repocloud.io/details/peekaping/) [![Deploy on Elestio](https://elest.io/images/logos/deploy-to-elestio-btn.svg)](https://dash.elest.io/deploy?soft=Peekaping&id=554)
 
-Prefer a dedicated VM? [![Deploy on Weeny Cloud](https://weeny.cloud/deploy-on-weeny-cloud.svg)](https://weeny.cloud/deploy/peekaping)
+Prefer a dedicated VM? [![Deploy on Weeny Cloud](.github/assets/deploy-on-weeny-cloud.svg)](https://weeny.cloud/deploy/peekaping)
 
 ## Features
 
