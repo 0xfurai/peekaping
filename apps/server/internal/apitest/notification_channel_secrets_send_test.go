@@ -4,6 +4,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -33,13 +34,21 @@ type requestReceiver struct {
 // startRequestReceiver serves a local endpoint that answers every request with a 200
 func startRequestReceiver(t *testing.T) *requestReceiver {
 	t.Helper()
+	return startRequestReceiverAnswering(t, http.StatusOK, `{"ok":true}`)
+}
+
+// startRequestReceiverAnswering serves a local endpoint that answers every request with status
+// and body
+func startRequestReceiverAnswering(t *testing.T, status int, answer string) *requestReceiver {
+	t.Helper()
 	receiver := &requestReceiver{}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
 		receiver.mu.Lock()
 		receiver.requests = append(receiver.requests, receivedRequest{path: r.URL.Path, header: r.Header.Clone(), body: body})
 		receiver.mu.Unlock()
-		_, _ = w.Write([]byte(`{"ok":true}`))
+		w.WriteHeader(status)
+		_, _ = w.Write([]byte(answer))
 	}))
 	t.Cleanup(server.Close)
 	receiver.url = server.URL
@@ -149,6 +158,50 @@ func TestNotificationChannelsAPI_TestSendsWithTheStoredSecrets(t *testing.T) {
 	})
 
 	assert.Equal(t, stored, a.storedChannelConfig(t, id), "testing a channel doesn't change it")
+}
+
+// The Mailkube channel sends to Mailkube's API through its SDK: the test sends with the saved key,
+// and a Mailkube error comes back without it
+func TestNotificationChannelsAPI_TestSendsAMailkubeEmailWithTheSavedKey(t *testing.T) {
+	a := newSecretsApp(t)
+	mailkube := secretChannelOfType(t, "mailkube")
+	id := a.createSecretChannel(t, mailkube)
+
+	t.Run("placeholders send with the saved key", func(t *testing.T) {
+		mailkubeAPI := startRequestReceiverAnswering(t, http.StatusOK, `{"id":"email-1","message_id":"<email-1@msg.mailkube.com>"}`)
+		routeHostTo(t, "api.mailkube.com", mailkubeAPI)
+
+		decode[any](t, a.testChannel(t, id, "mailkube", mailkube.withPlaceholders(nil)), http.StatusOK)
+
+		got := mailkubeAPI.requireOne(t)
+		assert.Equal(t, "/mta/v1/emails", got.path)
+		assert.Equal(t, "Bearer mk_SECRET-mailkube", got.header.Get("Authorization"))
+		assert.True(t, strings.HasPrefix(got.header.Get("User-Agent"), "mailkube-go/"), got.header.Get("User-Agent"))
+		assert.Contains(t, got.header.Get("User-Agent"), " Peekaping-Mailkube/")
+		var email struct {
+			From    string   `json:"from"`
+			To      []string `json:"to"`
+			Subject string   `json:"subject"`
+			Text    string   `json:"text"`
+		}
+		require.NoError(t, json.Unmarshal(got.body, &email))
+		assert.Equal(t, "alerts@example.com", email.From)
+		assert.Equal(t, []string{"oncall@example.com"}, email.To)
+		assert.Equal(t, "Peekaping Notification", email.Subject)
+		assert.Equal(t, "This is a test notification from Peekaping", email.Text)
+	})
+
+	t.Run("a Mailkube error comes back without the key", func(t *testing.T) {
+		mailkubeAPI := startRequestReceiverAnswering(t, http.StatusForbidden, `{"name":"invalid_api_key","message":"Invalid API key","statusCode":403}`)
+		routeHostTo(t, "api.mailkube.com", mailkubeAPI)
+
+		w := a.testChannel(t, id, "mailkube", mailkube.withPlaceholders(nil))
+
+		require.Equal(t, http.StatusInternalServerError, w.Code, w.Body.String())
+		assert.Contains(t, w.Body.String(), "Failed to send test notification: Mailkube API error: 403 invalid_api_key - Invalid API key")
+		assert.NotContains(t, w.Body.String(), secretMarker)
+		assert.Len(t, mailkubeAPI.received(), 1)
+	})
 }
 
 // A caller who can edit a channel can point it anywhere. Its saved secrets must not follow.
