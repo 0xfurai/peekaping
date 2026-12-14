@@ -81,6 +81,7 @@ export const channelGroups: IntegrationGroup[] = [
     items: [
       { name: "Email (SMTP)", description: "Through your own mail server" },
       { name: "SendGrid", description: "Email through the SendGrid API" },
+      { name: "Mailkube", description: "Email through the Mailkube API" },
       { name: "Twilio", description: "SMS to any phone" },
       { name: "Webhook", description: "JSON to any HTTP endpoint" },
     ],
