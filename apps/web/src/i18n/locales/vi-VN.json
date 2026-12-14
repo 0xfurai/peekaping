@@ -1241,6 +1241,24 @@
         "user_id_label": "ID người dùng của bạn",
         "user_id_placeholder": "Nhập ID người dùng LINE của bạn"
       },
+      "mailkube": {
+        "api_key_label": "Khóa API",
+        "api_key_description": "Khóa API Mailkube của bạn, bắt đầu bằng mk_. Tạo khóa trong bảng điều khiển Mailkube, mục Khóa API. Mỗi khóa chỉ gửi từ tên miền mà nó được tạo cho.",
+        "from_email_label": "E-mail người gửi",
+        "from_email_description": "Địa chỉ người gửi. Địa chỉ này phải thuộc tên miền của khóa API.",
+        "to_email_label": "Đến email",
+        "to_email_description": "Địa chỉ người nhận. Ngăn cách nhiều địa chỉ bằng dấu phẩy.",
+        "cc_email_label": "Email CC (Tùy chọn)",
+        "cc_email_description": "Đối tượng CC. Ngăn cách nhiều địa chỉ email bằng dấu phẩy.",
+        "bcc_email_label": "Email ẩn danh (tùy chọn)",
+        "bcc_email_description": "Người nhận BCC. Ngăn cách nhiều email bằng dấu phẩy.",
+        "subject_label": "Chủ đề tùy chỉnh (Tùy chọn)",
+        "subject_description": "Dòng chủ đề cho email. Hỗ trợ templating Liquid. Tiêu đề được gửi trên một dòng, tối đa 255 ký tự.",
+        "subject_variables_label": "Các biến có sẵn:",
+        "subject_variables_msg": "tin nhắn của thông báo",
+        "subject_variables_name": "tên dịch vụ",
+        "subject_variables_status": "Trạng thái dịch vụ (UP/DOWN)"
+      },
       "matrix": {
         "access_token_description": "Token truy cập Matrix của bạn để xác thực",
         "access_token_label": "Token truy cập",

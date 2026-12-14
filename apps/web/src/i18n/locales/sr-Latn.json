@@ -1241,6 +1241,24 @@
         "user_id_label": "Vaš korisnički ID",
         "user_id_placeholder": "Unesite svoj LINE korisnički ID"
       },
+      "mailkube": {
+        "api_key_label": "API ključ",
+        "api_key_description": "Vaš Mailkube API ključ, koji počinje sa mk_. Napravite ga na Mailkube kontrolnoj tabli pod API ključevi. Ključ šalje samo sa domena za koji je napravljen.",
+        "from_email_label": "E‑mail adresa pošiljaoca",
+        "from_email_description": "Adresa pošiljaoca. Mora biti na domenu kome pripada vaš API ključ.",
+        "to_email_label": "E‑mail primaoca",
+        "to_email_description": "Adrese primalaca. Više adresa razdvojite zarezima.",
+        "cc_email_label": "CC email (opcionalno)",
+        "cc_email_description": "Primatelji kopije. Razdvojite više e‑adresa zarezima.",
+        "bcc_email_label": "BCC e-mail (opciono)",
+        "bcc_email_description": "BCC primalci. Odvojite više e‑mailova zarezima.",
+        "subject_label": "Prilagođeni predmet (opciono)",
+        "subject_description": "Linija naslova za e‑mail. Podržava Liquid šablone. Šalje se kao jedan red od najviše 255 znakova.",
+        "subject_variables_label": "Dostupne varijable:",
+        "subject_variables_msg": "poruka obaveštenja",
+        "subject_variables_name": "ime usluge",
+        "subject_variables_status": "status usluge (UP/DOWN)"
+      },
       "matrix": {
         "access_token_description": "Vaš Matrix pristupni token za autentifikaciju",
         "access_token_label": "Pristupni token",

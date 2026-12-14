@@ -1241,6 +1241,24 @@
         "user_id_label": "شناسه کاربری شما",
         "user_id_placeholder": "شناسه کاربری LINE خود را وارد کنید"
       },
+      "mailkube": {
+        "api_key_label": "کلید API",
+        "api_key_description": "کلید API شما در Mailkube که با mk_ شروع می‌شود. آن را در داشبورد Mailkube در بخش کلیدهای API بسازید. هر کلید فقط از همان دامنه‌ای ارسال می‌کند که برای آن ساخته شده است.",
+        "from_email_label": "ایمیل فرستنده",
+        "from_email_description": "نشانی فرستنده. باید روی دامنه‌ای باشد که کلید API شما به آن تعلق دارد.",
+        "to_email_label": "به ایمیل",
+        "to_email_description": "نشانی‌های گیرندگان. چند نشانی را با کاما جدا کنید.",
+        "cc_email_label": "ایمیل CC (اختیاری)",
+        "cc_email_description": "گیرندگان کپی همانی. آدرس‌های ایمیل را با کاما جدا کنید.",
+        "bcc_email_label": "ایمیل BCC (اختیاری)",
+        "bcc_email_description": "گیرندگان BCC. چند آدرس ایمیل را با کاما جدا کنید.",
+        "subject_label": "موضوع سفارشی (اختیاری)",
+        "subject_description": "خط موضوع برای ایمیل. از قالب‌بندی Liquid پشتیبانی می‌کند. به صورت یک خط با حداکثر 255 نویسه ارسال می‌شود.",
+        "subject_variables_label": "متغیرهای موجود:",
+        "subject_variables_msg": "پیام اعلان",
+        "subject_variables_name": "نام سرویس",
+        "subject_variables_status": "وضعیت سرویس (UP/DOWN)"
+      },
       "matrix": {
         "access_token_description": "توکن دسترسی Matrix برای احراز هویت",
         "access_token_label": "توکن دسترسی",

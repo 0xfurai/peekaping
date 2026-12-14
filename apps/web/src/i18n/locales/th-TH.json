@@ -1241,6 +1241,24 @@
         "user_id_label": "รหัสผู้ใช้ของคุณ",
         "user_id_placeholder": "ป้อนรหัสผู้ใช้ LINE ของคุณ"
       },
+      "mailkube": {
+        "api_key_label": "คีย์ API",
+        "api_key_description": "คีย์ API ของ Mailkube ซึ่งขึ้นต้นด้วย mk_ สร้างคีย์ได้ในแดชบอร์ด Mailkube ที่เมนูคีย์ API คีย์หนึ่งส่งได้จากโดเมนเดียวที่สร้างคีย์นั้นไว้เท่านั้น",
+        "from_email_label": "อีเมลผู้ส่ง",
+        "from_email_description": "ที่อยู่ผู้ส่ง ต้องอยู่ในโดเมนที่คีย์ API ของคุณสังกัดอยู่",
+        "to_email_label": "อีเมลผู้รับ",
+        "to_email_description": "ที่อยู่ผู้รับ คั่นหลายรายการด้วยเครื่องหมายจุลภาค",
+        "cc_email_label": "อีเมล CC (ไม่บังคับ)",
+        "cc_email_description": "ผู้รับสำเนา (CC). แยกอีเมลหลายรายการด้วยเครื่องหมายจุลภาค.",
+        "bcc_email_label": "อีเมล BCC (ไม่บังคับ)",
+        "bcc_email_description": "ผู้รับสำเนาแฝง. แยกอีเมลหลายรายการด้วยเครื่องหมายจุลภาค.",
+        "subject_label": "หัวข้อกำหนดเอง (ไม่บังคับ)",
+        "subject_description": "บรรทัดหัวข้ออีเมล รองรับเทมเพลต Liquid ส่งเป็นบรรทัดเดียว ยาวไม่เกิน 255 อักขระ",
+        "subject_variables_label": "ตัวแปรที่ใช้ได้:",
+        "subject_variables_msg": "ข้อความของการแจ้งเตือน",
+        "subject_variables_name": "ชื่อบริการ",
+        "subject_variables_status": "สถานะบริการ (ออนไลน์/ออฟไลน์)"
+      },
       "matrix": {
         "access_token_description": "โทเค็นการเข้าถึง Matrix ของคุณสำหรับการยืนยันตัวตน",
         "access_token_label": "โทเค็นการเข้าถึง",

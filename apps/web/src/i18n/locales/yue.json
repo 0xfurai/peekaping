@@ -1241,6 +1241,24 @@
         "user_id_label": "你嘅使用者 ID",
         "user_id_placeholder": "輸入你嘅 LINE 用戶 ID"
       },
+      "mailkube": {
+        "api_key_label": "API 金鑰",
+        "api_key_description": "你嘅 Mailkube API 金鑰，以 mk_ 開頭。喺 Mailkube 控制台嘅「API 金鑰」度建立。每條金鑰只可以由建立時嘅網域發送。",
+        "from_email_label": "寄件電郵",
+        "from_email_description": "寄件人地址。必須屬於你 API 金鑰所屬嘅網域。",
+        "to_email_label": "收件人電郵",
+        "to_email_description": "收件人地址。多個地址請以逗號分隔。",
+        "cc_email_label": "抄送電郵 (可選)",
+        "cc_email_description": "抄送收件人。多個電郵請以逗號分隔。",
+        "bcc_email_label": "密件副本電子郵件（可選）",
+        "bcc_email_description": "Bcc 收件人。用逗號分隔多個電郵。",
+        "subject_label": "自訂主旨（可選）",
+        "subject_description": "電子郵件主旨行。支援 Liquid 模板。會以單行發送，最多 255 個字元。",
+        "subject_variables_label": "可用變數：",
+        "subject_variables_msg": "通知訊息",
+        "subject_variables_name": "服務名稱",
+        "subject_variables_status": "服務狀態（上線/離線）"
+      },
       "matrix": {
         "access_token_description": "您的 Matrix 訪問令牌（身份驗證）",
         "access_token_label": "存取令牌",

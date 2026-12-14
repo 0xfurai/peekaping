@@ -1241,6 +1241,24 @@
         "user_id_label": "Vaše uživatelské ID",
         "user_id_placeholder": "Zadejte své LINE uživatelské ID"
       },
+      "mailkube": {
+        "api_key_label": "API klíč",
+        "api_key_description": "Váš API klíč Mailkube, který začíná mk_. Vytvořte jej v panelu Mailkube v sekci API klíče. Klíč odesílá jen z domény, pro kterou byl vytvořen.",
+        "from_email_label": "Email odesílatele",
+        "from_email_description": "Adresa odesílatele. Musí být na doméně, ke které patří váš API klíč.",
+        "to_email_label": "E-mail příjemce",
+        "to_email_description": "Adresy příjemců. Více adres oddělte čárkami.",
+        "cc_email_label": "CC e-mail (nepovinné)",
+        "cc_email_description": "Kopie příjemců. Oddělte více e-mailů čárkami.",
+        "bcc_email_label": "BCC e-mail (nepovinné)",
+        "bcc_email_description": "Příjemci skryté kopie. Oddělte více e-mailů čárkami.",
+        "subject_label": "Vlastní předmět (volitelný)",
+        "subject_description": "Předmět e-mailu. Podporuje šablonování Liquid. Odesílá se jako jeden řádek o délce nejvýše 255 znaků.",
+        "subject_variables_label": "Dostupné proměnné:",
+        "subject_variables_msg": "Obsah notifikace",
+        "subject_variables_name": "Název služby",
+        "subject_variables_status": "stav služby (UP/DOWN)"
+      },
       "matrix": {
         "access_token_description": "Váš přístupový token Matrix pro autentizaci",
         "access_token_label": "Přístupový token",

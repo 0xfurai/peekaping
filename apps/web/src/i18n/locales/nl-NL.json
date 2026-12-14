@@ -1241,6 +1241,24 @@
         "user_id_label": "Uw gebruikers-ID",
         "user_id_placeholder": "Voer uw LINE-gebruikers-ID in"
       },
+      "mailkube": {
+        "api_key_label": "API-sleutel",
+        "api_key_description": "Je Mailkube API-sleutel, die begint met mk_. Maak er een aan in het Mailkube-dashboard onder API-sleutels. Een sleutel verstuurt vanaf het ene domein waarvoor hij is aangemaakt.",
+        "from_email_label": "Afzender e-mailadres",
+        "from_email_description": "Het afzenderadres. Het moet op het domein staan waartoe je API-sleutel behoort.",
+        "to_email_label": "E-mailadres ontvanger",
+        "to_email_description": "Adressen van ontvangers. Scheid meerdere adressen met komma's.",
+        "cc_email_label": "CC-e-mailadres (optioneel)",
+        "cc_email_description": "Cc-ontvangers. Voer meerdere e-mailadressen in met komma's.",
+        "bcc_email_label": "BCC-e-mailadres (optioneel)",
+        "bcc_email_description": "BCC-ontvangers. Scheid meerdere e-mailadressen met komma's.",
+        "subject_label": "Aangepast onderwerp (optioneel)",
+        "subject_description": "Onderwerpregel voor de e-mail. Ondersteunt Liquid-sjablonen. Het wordt verstuurd als één regel van maximaal 255 tekens.",
+        "subject_variables_label": "Beschikbare variabelen:",
+        "subject_variables_msg": "Bericht van de notificatie",
+        "subject_variables_name": "servicenaam",
+        "subject_variables_status": "Status van de dienst (UP/DOWN)"
+      },
       "matrix": {
         "access_token_description": "Uw Matrix-toegangstoken voor authenticatie",
         "access_token_label": "Toegangstoken",

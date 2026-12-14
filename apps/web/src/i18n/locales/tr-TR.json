@@ -1241,6 +1241,24 @@
         "user_id_label": "Kullanıcı Kimliğiniz",
         "user_id_placeholder": "LINE Kullanıcı Kimliğinizi girin"
       },
+      "mailkube": {
+        "api_key_label": "API Anahtarı",
+        "api_key_description": "mk_ ile başlayan Mailkube API anahtarınız. Mailkube panelinde API anahtarları bölümünden bir anahtar oluşturun. Bir anahtar yalnızca oluşturulduğu alan adından gönderim yapar.",
+        "from_email_label": "Gönderen E-posta",
+        "from_email_description": "Gönderen adresi. API anahtarınızın ait olduğu alan adında olmalıdır.",
+        "to_email_label": "E-posta",
+        "to_email_description": "Alıcı adresleri. Birden çok adresi virgülle ayırın.",
+        "cc_email_label": "CC E-posta (isteğe bağlı)",
+        "cc_email_description": "Kopya alıcıları. Birden çok e-posta adresini virgülle ayırın.",
+        "bcc_email_label": "BCC E-posta (İsteğe Bağlı)",
+        "bcc_email_description": "Gizli karbon kopya alıcıları. Birden fazla e-posta adresini virgülle ayırın.",
+        "subject_label": "Özel Konu (İsteğe Bağlı)",
+        "subject_description": "E-posta konu satırı. Liquid şablonlamayı destekler. En fazla 255 karakterlik tek bir satır olarak gönderilir.",
+        "subject_variables_label": "Kullanılabilir değişkenler:",
+        "subject_variables_msg": "bildirim mesajı",
+        "subject_variables_name": "servis adı",
+        "subject_variables_status": "servis durumu (ÇALIŞIYOR / ÇALIŞMIYOR)"
+      },
       "matrix": {
         "access_token_description": "Kimlik doğrulama için Matrix erişim belirteci",
         "access_token_label": "Erişim Anahtarı",

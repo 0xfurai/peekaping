@@ -1241,6 +1241,24 @@
         "user_id_label": "Sinu kasutaja ID",
         "user_id_placeholder": "Sisesta oma LINE kasutaja-ID"
       },
+      "mailkube": {
+        "api_key_label": "API võti",
+        "api_key_description": "Sinu Mailkube'i API-võti, mis algab mk_-ga. Loo see Mailkube'i juhtpaneelil jaotises API-võtmed. Võti saadab ainult domeenist, mille jaoks see loodi.",
+        "from_email_label": "Saatja e-post",
+        "from_email_description": "Saatja aadress. See peab olema domeenis, millele sinu API-võti kuulub.",
+        "to_email_label": "Saaja e-posti aadress",
+        "to_email_description": "Saajate aadressid. Eralda mitu aadressi komadega.",
+        "cc_email_label": "CC e-posti aadress (valikuline)",
+        "cc_email_description": "Karbonkoopia vastuvõtjad. Eralda mitu e‑posti aadressi koma-ga.",
+        "bcc_email_label": "BCC e-post (valikuline)",
+        "bcc_email_description": "Varjatult koopia (BCC) saajad. Kirjuta mitu e-posti aadressi koma eraldades.",
+        "subject_label": "Kohandatud teema (valikuline)",
+        "subject_description": "Teema rida e-postis. Toetab Liquid-malle. See saadetakse ühe reana, kuni 255 märki.",
+        "subject_variables_label": "Saadaval olevad muutujad:",
+        "subject_variables_msg": "Teate sõnum",
+        "subject_variables_name": "teenuse nimi",
+        "subject_variables_status": "teenuse olek (ÜLES/ALLA)"
+      },
       "matrix": {
         "access_token_description": "Sinu Matrixi juurdepääsutoken autentimiseks",
         "access_token_label": "Ligipääsu token",

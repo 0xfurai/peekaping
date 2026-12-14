@@ -1241,6 +1241,24 @@
         "user_id_label": "Vaš ID uporabnika",
         "user_id_placeholder": "Vnesite ID uporabnika LINE"
       },
+      "mailkube": {
+        "api_key_label": "API ključ",
+        "api_key_description": "Vaš API-ključ Mailkube, ki se začne z mk_. Ustvarite ga na nadzorni plošči Mailkube pod API-ključi. Ključ pošilja samo z domene, za katero je bil ustvarjen.",
+        "from_email_label": "E-poštni naslov pošiljatelja",
+        "from_email_description": "Naslov pošiljatelja. Biti mora na domeni, ki ji pripada vaš API-ključ.",
+        "to_email_label": "Za e-pošto",
+        "to_email_description": "Naslovi prejemnikov. Več naslovov ločite z vejicami.",
+        "cc_email_label": "CC e-pošta (neobvezno)",
+        "cc_email_description": "Prejemniki kopije. Več e‑poštnih naslovov ločite z vejicami.",
+        "bcc_email_label": "Skrita kopija e‑pošte (neobvezno)",
+        "bcc_email_description": "Prejemniki skritega kopiranja. Ločite več e-poštnih naslovov z vejicami.",
+        "subject_label": "Lastni predmet (Neobvezno)",
+        "subject_description": "Predmetni naslov za e-pošto. Podpira Liquid predloge. Pošlje se kot ena vrstica z največ 255 znaki.",
+        "subject_variables_label": "Razpoložljive spremenljivke:",
+        "subject_variables_msg": "Sporočilo obvestila",
+        "subject_variables_name": "ime storitve",
+        "subject_variables_status": "stanje storitve (NAPREJ/DOLJE)"
+      },
       "matrix": {
         "access_token_description": "Vaš Matrix dostopni žeton za overjanje",
         "access_token_label": "Dostopni žeton",

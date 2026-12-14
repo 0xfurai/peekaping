@@ -1241,6 +1241,24 @@
         "user_id_label": "Käyttäjätunnuksesi",
         "user_id_placeholder": "Syötä LINE-käyttäjätunnuksesi"
       },
+      "mailkube": {
+        "api_key_label": "API-avain",
+        "api_key_description": "Mailkube-API-avaimesi, joka alkaa mk_. Luo avain Mailkube-hallintapaneelin kohdassa API-avaimet. Avain lähettää vain siitä verkkotunnuksesta, jolle se luotiin.",
+        "from_email_label": "Lähettäjän sähköpostiosoite",
+        "from_email_description": "Lähettäjän osoite. Sen on oltava verkkotunnuksessa, johon API-avaimesi kuuluu.",
+        "to_email_label": "Vastaanottajan sähköposti",
+        "to_email_description": "Vastaanottajien osoitteet. Erota useat osoitteet pilkuilla.",
+        "cc_email_label": "CC-sähköposti (valinnainen)",
+        "cc_email_description": "Vihjevastaanottajat. Erottele useita sähköpostiosoitteita pilkuilla.",
+        "bcc_email_label": "Piilokopio-sähköposti (Valinnainen)",
+        "bcc_email_description": "Piilotetun kopion vastaanottajat. Erottele useita sähköpostiosoitteita pilkuilla.",
+        "subject_label": "Mukautettu otsikko (valinnainen)",
+        "subject_description": "Viestin otsikkorivi. Tukee Liquid-mallinnusta. Se lähetetään yhtenä enintään 255 merkin rivinä.",
+        "subject_variables_label": "Saatavilla olevat muuttujat:",
+        "subject_variables_msg": "ilmoituksen viesti",
+        "subject_variables_name": "palvelun nimi",
+        "subject_variables_status": "Palvelun tila (KÄYNTÄSSÄ/POISTETTU)"
+      },
       "matrix": {
         "access_token_description": "Matrix-tunniste tunnistautumista varten",
         "access_token_label": "Käyttöoikeustunnus",

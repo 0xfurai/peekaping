@@ -1241,6 +1241,24 @@
         "user_id_label": "Felhasználói azonosító",
         "user_id_placeholder": "Adja meg a LINE felhasználói azonosítóját"
       },
+      "mailkube": {
+        "api_key_label": "API kulcs",
+        "api_key_description": "Az Ön Mailkube API-kulcsa, amely mk_ előtaggal kezdődik. Hozzon létre egyet a Mailkube irányítópultján, az API-kulcsok menüpontban. Egy kulcs csak abból a domainből küld, amelyhez létrehozták.",
+        "from_email_label": "Feladó e-mail",
+        "from_email_description": "A feladó címe. Annak a domainnek kell lennie, amelyhez az API-kulcs tartozik.",
+        "to_email_label": "Címzett e-mail",
+        "to_email_description": "A címzettek címei. Több címet vesszővel válasszon el.",
+        "cc_email_label": "CC e-mail (Opcionális)",
+        "cc_email_description": "Másolat címzettek. Több e-mail címet vesszővel válassza el.",
+        "bcc_email_label": "BCC e-mail (opcionális)",
+        "bcc_email_description": "Rejtett másolat címzettek. Több e-mail cím vesszővel kell elválasztani.",
+        "subject_label": "Egyéni tárgy (Opcionális)",
+        "subject_description": "A levél tárgysora. Támogatja a Liquid sablonokat. Egyetlen, legfeljebb 255 karakteres sorként kerül elküldésre.",
+        "subject_variables_label": "Elérhető változók:",
+        "subject_variables_msg": "Az értesítés üzenete",
+        "subject_variables_name": "szolgáltatás neve",
+        "subject_variables_status": "szolgáltatás állapota (FEL/LÁG)"
+      },
       "matrix": {
         "access_token_description": "A Matrix hitelesítéshez használandó hozzáférési token",
         "access_token_label": "Hozzáférési token",

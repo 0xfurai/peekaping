@@ -1241,6 +1241,24 @@
         "user_id_label": "Ihre Benutzer-ID",
         "user_id_placeholder": "LINE-Benutzer-ID eingeben"
       },
+      "mailkube": {
+        "api_key_label": "API-Schlüssel",
+        "api_key_description": "Ihr Mailkube-API-Schlüssel, der mit mk_ beginnt. Erstellen Sie einen im Mailkube-Dashboard unter API-Schlüssel. Ein Schlüssel sendet nur von der Domain, für die er erstellt wurde.",
+        "from_email_label": "Absender-E-Mail",
+        "from_email_description": "Die Absenderadresse. Sie muss zur Domain Ihres API-Schlüssels gehören.",
+        "to_email_label": "Empfänger-E-Mail",
+        "to_email_description": "Empfängeradressen. Mehrere Adressen durch Kommas trennen.",
+        "cc_email_label": "CC-E-Mail (Optional)",
+        "cc_email_description": "CC-Empfänger. Mehrere E-Mails durch Kommas trennen.",
+        "bcc_email_label": "BCC-E-Mail (Optional)",
+        "bcc_email_description": "Blindkopie-Empfänger. Mehrere E-Mail-Adressen durch Kommas trennen.",
+        "subject_label": "Benutzerdefinierter Betreff (Optional)",
+        "subject_description": "Betreffzeile der E-Mail. Unterstützt Liquid-Templating. Er wird als eine Zeile mit bis zu 255 Zeichen gesendet.",
+        "subject_variables_label": "Verfügbare Variablen:",
+        "subject_variables_msg": "Inhalt der Benachrichtigung",
+        "subject_variables_name": "Dienstname",
+        "subject_variables_status": "Dienststatus (UP/DOWN)"
+      },
       "matrix": {
         "access_token_description": "Ihr Matrix-Zugangstoken zur Authentifizierung",
         "access_token_label": "Zugriffstoken",

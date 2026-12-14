@@ -1241,6 +1241,24 @@
         "user_id_label": "ID-ul tău de utilizator",
         "user_id_placeholder": "Introduceți ID-ul utilizatorului LINE"
       },
+      "mailkube": {
+        "api_key_label": "Cheie API",
+        "api_key_description": "Cheia ta API Mailkube, care începe cu mk_. Creează una în panoul Mailkube, la Chei API. O cheie trimite doar de pe domeniul pentru care a fost creată.",
+        "from_email_label": "E-mail de la",
+        "from_email_description": "Adresa expeditorului. Trebuie să fie pe domeniul căruia îi aparține cheia ta API.",
+        "to_email_label": "E-mail destinatar",
+        "to_email_description": "Adresele destinatarilor. Separă mai multe adrese prin virgulă.",
+        "cc_email_label": "E-mail CC (Opțional)",
+        "cc_email_description": "Destinatarii CC. Separă mai multe adrese de e-mail prin virgulă.",
+        "bcc_email_label": "Email BCC (Opțional)",
+        "bcc_email_description": "Destinatari BCC. Separă mai multe adrese e-mail cu virgule.",
+        "subject_label": "Subiect personalizat (opțional)",
+        "subject_description": "Linia de subiect pentru e-mail. Suportă șablonare Liquid. Este trimis pe un singur rând, de cel mult 255 de caractere.",
+        "subject_variables_label": "Variabile disponibile:",
+        "subject_variables_msg": "mesajul notificării",
+        "subject_variables_name": "numele serviciului",
+        "subject_variables_status": "status serviciu (UP/DOWN)"
+      },
       "matrix": {
         "access_token_description": "Tokenul de acces Matrix pentru autentificare",
         "access_token_label": "Token de acces",
