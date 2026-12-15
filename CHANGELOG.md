@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- feat: a Mailkube channel type sends notifications by email through the Mailkube API, with an API key, a sender on the key's domain, To, CC and BCC lists and a Liquid subject, as the SendGrid channel does
+- feat: a Mailkube channel type sends notifications by email through the Mailkube API, with an API key, a sender on the key's domain, To, CC and BCC lists and a Liquid subject, as the SendGrid channel does (#757) (thanks @farirat)
 
 ### Changed
 
