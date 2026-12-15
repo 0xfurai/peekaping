@@ -47,10 +47,10 @@ func TestSQLRepository_ReadsOfAWorkspaceShowItsMonitorsOnly(t *testing.T) {
 		many, err := repo.FindByIDs(ctx, testWorkspace, []string{mine.ID, theirs.ID})
 		require.NoError(t, err)
 		assert.Equal(t, []string{mine.ID}, idsOf(many))
-		all, err := repo.FindAll(ctx, testWorkspace, 0, 10, "", nil, nil, nil)
+		all, err := repo.FindAll(ctx, testWorkspace, 0, 10, "", nil, nil, nil, "")
 		require.NoError(t, err)
 		assert.Equal(t, []string{mine.ID}, idsOf(all))
-		searched, err := repo.FindAll(ctx, testWorkspace, 0, 10, "theirs", nil, nil, nil)
+		searched, err := repo.FindAll(ctx, testWorkspace, 0, 10, "theirs", nil, nil, nil, "")
 		require.NoError(t, err)
 		assert.Empty(t, searched)
 

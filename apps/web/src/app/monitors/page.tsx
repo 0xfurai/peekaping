@@ -20,6 +20,7 @@ import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import MonitorCard from "./components/monitor-card";
+import { monitorTypes } from "./monitor-types/registry";
 import {
   Select,
   SelectTrigger,
@@ -66,6 +67,10 @@ const MonitorsPage = () => {
     "all" | "up" | "down" | "maintenance"
   >((getParam("status") as "all" | "up" | "down" | "maintenance") || "all");
 
+  const [typeFilter, setTypeFilter] = useState<string>(
+    getParam("type") || "all"
+  );
+
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>(
     getParam("tags")?.split(",").filter(Boolean) || []
   );
@@ -86,6 +91,11 @@ const MonitorsPage = () => {
   useEffect(() => {
     updateSearchParams({ status: statusFilter });
   }, [statusFilter, updateSearchParams]);
+
+  // Update URL when type filter changes
+  useEffect(() => {
+    updateSearchParams({ type: typeFilter });
+  }, [typeFilter, updateSearchParams]);
 
   // Update URL when tag selection changes
   useEffect(() => {
@@ -129,6 +139,7 @@ const MonitorsPage = () => {
               : undefined,
           tag_ids:
             selectedTagIds.length > 0 ? selectedTagIds.join(",") : undefined,
+          type: typeFilter === "all" ? undefined : typeFilter,
         },
       }),
       getNextPageParam: (lastPage, pages) => {
@@ -204,6 +215,7 @@ const MonitorsPage = () => {
     setSearch("");
     setActiveFilter("all");
     setStatusFilter("all");
+    setTypeFilter("all");
     setSelectedTagIds([]);
     clearAllParams();
   };
@@ -224,7 +236,7 @@ const MonitorsPage = () => {
     >
       <div>
         <div className="mb-4 space-y-4">
-          <div className="flex flex-col gap-4 md:flex-row sm:justify-end sm:gap-4 items-end">
+          <div className="flex flex-col gap-4 md:flex-row md:flex-wrap sm:justify-end sm:gap-4 items-end">
             {hasParams() && (
               <div className="flex justify-start">
                 <Button
@@ -279,6 +291,25 @@ const MonitorsPage = () => {
                   <SelectItem value="maintenance">
                     {t("common.maintenance")}
                   </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex flex-col gap-1 w-full sm:w-auto">
+              <Label htmlFor="type-filter">
+                {t("forms.labels.monitor_type")}
+              </Label>
+              <Select value={typeFilter} onValueChange={setTypeFilter}>
+                <SelectTrigger id="type-filter" className="w-full md:w-[180px]">
+                  <SelectValue placeholder={t("forms.labels.monitor_type")} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">{t("common.all")}</SelectItem>
+                  {monitorTypes.map((definition) => (
+                    <SelectItem key={definition.type} value={definition.type}>
+                      {t(definition.labelKey)}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
