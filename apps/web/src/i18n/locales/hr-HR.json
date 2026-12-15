@@ -962,6 +962,26 @@
           "selected_proxy": "Odabrani proxy",
           "title": "Proxy"
         },
+        "slow_response": {
+          "consecutive_description": "Koliko uzastopnih sporih Up provjera je potrebno prije slanja obavijesti. Poruka o oporavku šalje se kada se vrijeme odziva vrati u normalu.",
+          "consecutive_invalid": "Unesite cijeli broj, 1 ili više",
+          "consecutive_label": "Uzastopne spore provjere",
+          "description": "Šalje obavijest kada provjere uspiju (Up), ali traju dulje od očekivanog. Ne mijenja status monitora niti % dostupnosti.",
+          "min_ms_description": "Neobavezna donja granica u milisekundama. Brži odzivi neće pokrenuti upozorenje (preporučeno: 100 ms).",
+          "min_ms_invalid": "Unesite cijeli broj, 0 ili više",
+          "min_ms_label": "Minimalni prag (ms)",
+          "mode_baseline": "Sporije nego inače (višekratnik 24h prosjeka)",
+          "mode_fixed": "Fiksni prag (ms)",
+          "mode_label": "Način upozorenja za spori odziv",
+          "mode_off": "Isključeno",
+          "multiplier_description": "Upozori kada vrijeme odziva premaši ovaj višekratnik 24h prosjeka (zahtijeva najmanje 10 provjera u 24h).",
+          "multiplier_invalid": "Unesite broj veći od 1",
+          "multiplier_label": "Višekratnik 24h prosjeka",
+          "threshold_description": "Upozori kada vrijeme odziva premaši ovu vrijednost u milisekundama.",
+          "threshold_invalid": "Unesite cijeli broj, 1 ms ili više",
+          "threshold_label": "Prag vremena odziva (ms)",
+          "title": "Upozorenje za spori odziv"
+        },
         "run_from": {
           "default_locations": "Izvodi se na zadanim lokacijama",
           "label": "Pokreni s"
@@ -1119,6 +1139,7 @@
       "monitor_for": "nadgledaj za",
       "no_certificate_data": "Nema podataka o certifikatu",
       "seconds": "sekunde",
+      "slow_response_threshold_line": "Prag: {{ms}} ms",
       "stats": {
         "last_24_hours": "Zadnjih 24 sata",
         "last_30_days": "Zadnjih 30 dana",

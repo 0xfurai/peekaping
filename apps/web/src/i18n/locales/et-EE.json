@@ -962,6 +962,26 @@
           "selected_proxy": "Valitud proksi",
           "title": "Proksi"
         },
+        "slow_response": {
+          "consecutive_description": "Mitu järjestikust aeglast Up-kontrolli on vaja enne teavituse saatmist. Kui vastuseaeg normaliseerub, saadetakse taastumisteade.",
+          "consecutive_invalid": "Sisesta täisarv, 1 või suurem",
+          "consecutive_label": "Järjestikused aeglased kontrollid",
+          "description": "Saada teavitus, kui kontrollid õnnestuvad (Up), kuid võtavad oodatust kauem aega. Ei muuda monitori olekut ega tööaja %.",
+          "min_ms_description": "Valikuline alampiir millisekundites. Sellest kiiremad vastused hoiatust ei käivita (soovitatav: 100 ms).",
+          "min_ms_invalid": "Sisesta täisarv, 0 või suurem",
+          "min_ms_label": "Minimaalne lävend (ms)",
+          "mode_baseline": "Tavapärasest aeglasem (24h keskmise kordaja)",
+          "mode_fixed": "Kindel lävend (ms)",
+          "mode_label": "Aeglase vastuse hoiatusrežiim",
+          "mode_off": "Väljas",
+          "multiplier_description": "Hoiata, kui vastuseaeg ületab selle 24h keskmise kordaja (nõuab vähemalt 10 kontrolli 24h ajaloos).",
+          "multiplier_invalid": "Sisesta arv, mis on suurem kui 1",
+          "multiplier_label": "24h keskmise kordaja",
+          "threshold_description": "Hoiata, kui vastuseaeg ületab selle väärtuse millisekundites.",
+          "threshold_invalid": "Sisesta täisarv, vähemalt 1 ms",
+          "threshold_label": "Vastuseaja lävend (ms)",
+          "title": "Aeglase vastuse hoiatus"
+        },
         "run_from": {
           "default_locations": "Töötab vaikimisi asukohtades",
           "label": "Käivita asukohtadest"
@@ -1119,6 +1139,7 @@
       "monitor_for": "Monitoorimiseks",
       "no_certificate_data": "Sertifikaatiandmeid pole",
       "seconds": "sekundit",
+      "slow_response_threshold_line": "Lävend: {{ms}} ms",
       "stats": {
         "last_24_hours": "Viimased 24 tundi",
         "last_30_days": "Viimased 30 päeva",

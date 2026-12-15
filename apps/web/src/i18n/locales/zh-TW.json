@@ -962,6 +962,26 @@
           "selected_proxy": "已選代理",
           "title": "代理"
         },
+        "slow_response": {
+          "consecutive_description": "發送通知前需要連續出現多少次較慢的正常 (Up) 檢查。回應時間恢復正常後會發送恢復通知。",
+          "consecutive_invalid": "請輸入 1 以上的整數",
+          "consecutive_label": "連續慢回應次數",
+          "description": "當檢查成功 (Up) 但耗時超出預期時發送通知。不會變更監控狀態或可用率 %。",
+          "min_ms_description": "選用的下限值（毫秒）。快於此值的回應不會觸發警示（建議：100 ms）。",
+          "min_ms_invalid": "請輸入 0 以上的整數",
+          "min_ms_label": "最小門檻下限 (ms)",
+          "mode_baseline": "比平時更慢（24小時平均值的倍數）",
+          "mode_fixed": "固定門檻 (ms)",
+          "mode_label": "慢回應警示模式",
+          "mode_off": "關閉",
+          "multiplier_description": "當回應時間超過 24 小時平均值的此倍數時警示（24 小時內至少需要 10 次檢查紀錄）。",
+          "multiplier_invalid": "請輸入大於 1 的數字",
+          "multiplier_label": "24小時平均值倍數",
+          "threshold_description": "當回應時間超過此毫秒值時警示。",
+          "threshold_invalid": "請輸入 1 ms 以上的整數",
+          "threshold_label": "回應時間門檻 (ms)",
+          "title": "慢回應警示"
+        },
         "run_from": {
           "default_locations": "在預設位置執行",
           "label": "執行位置"
@@ -1119,6 +1139,7 @@
       "monitor_for": "監控對象",
       "no_certificate_data": "無憑證資料",
       "seconds": "秒",
+      "slow_response_threshold_line": "門檻：{{ms}} ms",
       "stats": {
         "last_24_hours": "最近24小時",
         "last_30_days": "最近 30 天",

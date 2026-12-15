@@ -962,6 +962,26 @@
           "selected_proxy": "Pasirinktas tarpininkas",
           "title": "Proksi"
         },
+        "slow_response": {
+          "consecutive_description": "Kiek iš eilės lėtų sėkmingų (Up) patikrinimų reikia prieš siunčiant pranešimą. Atsako laikui grįžus į normą, siunčiamas atkūrimo pranešimas.",
+          "consecutive_invalid": "Įveskite sveikąjį skaičių, 1 arba daugiau",
+          "consecutive_label": "Lėti patikrinimai iš eilės",
+          "description": "Siųsti pranešimą, kai patikrinimai pavyksta (Up), bet užtrunka ilgiau nei tikėtasi. Nekeičia monitoriaus būsenos ar veikimo laiko %.",
+          "min_ms_description": "Pasirenkama žemutinė riba milisekundėmis. Greitesni atsakai įspėjimo nesukels (rekomenduojama: 100 ms).",
+          "min_ms_invalid": "Įveskite sveikąjį skaičių, 0 arba daugiau",
+          "min_ms_label": "Minimali riba (ms)",
+          "mode_baseline": "Lėčiau nei įprastai (24 val. vidurkio daugiklis)",
+          "mode_fixed": "Fiksuota riba (ms)",
+          "mode_label": "Lėto atsako įspėjimo režimas",
+          "mode_off": "Išjungta",
+          "multiplier_description": "Įspėti, kai atsako laikas viršija šį 24 val. vidurkio daugiklį (reikia bent 10 patikrinimų per 24 val.).",
+          "multiplier_invalid": "Įveskite skaičių, didesnį nei 1",
+          "multiplier_label": "24 val. vidurkio daugiklis",
+          "threshold_description": "Įspėti, kai atsako laikas viršija šią reikšmę milisekundėmis.",
+          "threshold_invalid": "Įveskite sveikąjį skaičių, 1 ms arba daugiau",
+          "threshold_label": "Atsako laiko riba (ms)",
+          "title": "Lėto atsako įspėjimas"
+        },
         "run_from": {
           "default_locations": "Vykdoma numatytosiose vietose",
           "label": "Vykdyti iš"
@@ -1119,6 +1139,7 @@
       "monitor_for": "Steigti",
       "no_certificate_data": "Nėra sertifikato duomenų",
       "seconds": "sekundės",
+      "slow_response_threshold_line": "Riba: {{ms}} ms",
       "stats": {
         "last_24_hours": "Paskutinės 24 valandos",
         "last_30_days": "Pastarųjų 30 dienų",

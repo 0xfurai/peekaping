@@ -962,6 +962,26 @@
           "selected_proxy": "Valgt proxy",
           "title": "Proxy"
         },
+        "slow_response": {
+          "consecutive_description": "Hvor mange på hinanden følgende langsomme Up-tjek der kræves før en notifikation sendes. En gendannelsesbesked sendes, når svartiden er normal igen.",
+          "consecutive_invalid": "Indtast et heltal på 1 eller derover",
+          "consecutive_label": "Langsomme tjek i træk",
+          "description": "Send en notifikation, når tjek lykkes (Up), men tager længere tid end forventet. Ændrer ikke monitorstatus eller oppetid-%.",
+          "min_ms_description": "Valgfri nedre grænse i millisekunder. Hurtigere svar udløser ikke en advarsel (anbefalet: 100 ms).",
+          "min_ms_invalid": "Indtast et heltal på 0 eller derover",
+          "min_ms_label": "Minimumsgrænse (ms)",
+          "mode_baseline": "Langsommere end normalt (faktor af 24t gennemsnit)",
+          "mode_fixed": "Fast grænse (ms)",
+          "mode_label": "Tilstand for langsom svartid",
+          "mode_off": "Fra",
+          "multiplier_description": "Advar når svartiden overstiger denne faktor af 24t gennemsnittet (kræver mindst 10 tjek på 24t).",
+          "multiplier_invalid": "Indtast et tal større end 1",
+          "multiplier_label": "Faktor af 24t gennemsnit",
+          "threshold_description": "Advar når svartiden overstiger denne værdi i millisekunder.",
+          "threshold_invalid": "Indtast et heltal på 1 ms eller derover",
+          "threshold_label": "Svartidsgrænse (ms)",
+          "title": "Advarsel om langsom svartid"
+        },
         "run_from": {
           "default_locations": "Kører på standardplaceringerne",
           "label": "Kør fra"
@@ -1119,6 +1139,7 @@
       "monitor_for": "overvåg for",
       "no_certificate_data": "Ingen certifikatdata",
       "seconds": "sekunder",
+      "slow_response_threshold_line": "Grænse: {{ms}} ms",
       "stats": {
         "last_24_hours": "Seneste 24 timer",
         "last_30_days": "Seneste 30 dage",
