@@ -10,11 +10,7 @@ import Probe from "../shared/probe";
 import { useMonitorFormContext } from "../../context/monitor-form-context";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 
-// Generate a random 24-character alphanumeric token
-const generateToken = () =>
-  Array.from({ length: 24 }, () => Math.random().toString(36)[2] || "x").join(
-    ""
-  );
+import { generatePushToken } from "./push-token";
 
 const PushForm = () => {
   const { form, mode, setNotifierSheetOpen } = useMonitorFormContext();
@@ -25,7 +21,7 @@ const PushForm = () => {
   // the push endpoint delivers to, so two monitors can't share one. An edited monitor keeps its.
   useEffect(() => {
     if (mode === "create" || !pushToken) {
-      form.setValue("pushToken", generateToken(), { shouldDirty: true });
+      form.setValue("pushToken", generatePushToken(), { shouldDirty: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -40,7 +36,7 @@ const PushForm = () => {
   };
 
   const handleRegenerate = () => {
-    const newToken = generateToken();
+    const newToken = generatePushToken();
     form.setValue("pushToken", newToken, { shouldDirty: true });
     setCopied(false);
   };
