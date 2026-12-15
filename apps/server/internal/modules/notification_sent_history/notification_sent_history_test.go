@@ -8,6 +8,7 @@ import (
 	"peekaping/internal/modules/workspace/workspacetest"
 	"strings"
 	"testing"
+	"time"
 
 	"peekaping/cmd/bun/migrations"
 	"peekaping/internal/config"
@@ -61,6 +62,14 @@ func postgresDB(t *testing.T) *bun.DB {
 // forEachBackend runs fn against a sent-history service on every database backend. newMonitor
 // makes a monitor in the database and returns its id: history belongs to a monitor.
 func forEachBackend(t *testing.T, fn func(t *testing.T, svc notification_sent_history.Service, newMonitor func() string)) {
+	forEachBackendDB(t, func(t *testing.T, svc notification_sent_history.Service, newMonitor func() string, _ *bun.DB) {
+		fn(t, svc, newMonitor)
+	})
+}
+
+// forEachBackendDB is forEachBackend for a test that also reaches the database itself, to backdate
+// or delete rows.
+func forEachBackendDB(t *testing.T, fn func(t *testing.T, svc notification_sent_history.Service, newMonitor func() string, db *bun.DB)) {
 	sqlBackend := func(open func(*testing.T) *bun.DB) func(*testing.T) {
 		return func(t *testing.T) {
 			db := open(t)
@@ -76,7 +85,7 @@ func forEachBackend(t *testing.T, fn func(t *testing.T, svc notification_sent_hi
 				require.NoError(t, err)
 				return id
 			}
-			fn(t, notification_sent_history.NewService(notification_sent_history.NewSQLRepository(db), zap.NewNop().Sugar()), newMonitor)
+			fn(t, notification_sent_history.NewService(notification_sent_history.NewSQLRepository(db), zap.NewNop().Sugar()), newMonitor, db)
 		}
 	}
 	t.Run("SQLite", sqlBackend(sqliteDB))
@@ -167,11 +176,54 @@ func TestCleanupOldRecords_KeepsRecentRows(t *testing.T) {
 func TestCleanupOldRecords_RemovesRowsCreatedBeforeTheCutoff(t *testing.T) {
 	forEachBackend(t, func(t *testing.T, svc notification_sent_history.Service, newMonitor func() string) {
 		monitorID := newMonitor()
-		record(t, svc, certificate, monitorID, 7)
+		record(t, svc, "monitor", monitorID, 7)
 
 		require.NoError(t, svc.CleanupOldRecords(context.Background(), -1))
 
+		assert.Empty(t, history(t, svc, monitorID, "monitor"))
+	})
+}
+
+// backdate makes the monitor's records of the type days old.
+func backdate(t *testing.T, db *bun.DB, monitorID, notificationType string, days int) {
+	t.Helper()
+	_, err := db.Exec("UPDATE notification_sent_history SET created_at = ? WHERE monitor_id = ? AND type = ?", time.Now().AddDate(0, 0, -days), monitorID, notificationType)
+	require.NoError(t, err)
+}
+
+// A certificate record is what keeps an expiry notification from being sent again while the
+// certificate stays inside its threshold, which can be farther out than the retention (PP-253). It
+// goes when the certificate changes or the monitor is deleted, not by age.
+func TestCleanupOldRecords_KeepsCertificateRecordsWhateverTheirAge(t *testing.T) {
+	forEachBackendDB(t, func(t *testing.T, svc notification_sent_history.Service, newMonitor func() string, db *bun.DB) {
+		monitorID := newMonitor()
+		record(t, svc, certificate, monitorID, 120)
+		record(t, svc, "monitor", monitorID, 7)
+		backdate(t, db, monitorID, certificate, 100)
+		backdate(t, db, monitorID, "monitor", 100)
+
+		require.NoError(t, svc.CleanupOldRecords(context.Background(), 90))
+
+		assert.Equal(t, []int{120}, history(t, svc, monitorID, certificate), "the 100 day old certificate record stays")
+		assert.Empty(t, history(t, svc, monitorID, "monitor"), "another type goes by the retention")
+	})
+}
+
+// The records belong to the monitor: deleting it removes them, so no age-based delete is needed
+// for them.
+func TestDeletingAMonitor_RemovesItsRecords(t *testing.T) {
+	forEachBackendDB(t, func(t *testing.T, svc notification_sent_history.Service, newMonitor func() string, db *bun.DB) {
+		monitorID, otherMonitorID := newMonitor(), newMonitor()
+		record(t, svc, certificate, monitorID, 7)
+		record(t, svc, "monitor", monitorID, 7)
+		record(t, svc, certificate, otherMonitorID, 7)
+
+		_, err := db.Exec("DELETE FROM monitors WHERE id = ?", monitorID)
+		require.NoError(t, err)
+
 		assert.Empty(t, history(t, svc, monitorID, certificate))
+		assert.Empty(t, history(t, svc, monitorID, "monitor"))
+		assert.Equal(t, []int{7}, history(t, svc, otherMonitorID, certificate), "another monitor's records stay")
 	})
 }
 
