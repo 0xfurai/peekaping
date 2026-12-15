@@ -294,7 +294,7 @@
     },
     "twofa": {
       "code_label": "2FA код",
-      "code_placeholder": "Unesite 2FA kod",
+      "code_placeholder": "Унесите 2FA код",
       "description": "2FA је омогућено за ваш налог. Молимо унесите ваш код за аутентификацију да бисте наставили.",
       "title": "Двофакторска аутентификација је обавезна",
       "verify_button": "Потврди 2FA",
@@ -360,8 +360,8 @@
     "cancel": "Откажи",
     "clear_all": "Очисти све",
     "clear_all_filters": "Очисти све филтре",
-    "confirm": "Potvrdi",
-    "confirm_delete_title": "Jeste li zaista sigurni?",
+    "confirm": "Потврди",
+    "confirm_delete_title": "Јесте ли заиста сигурни?",
     "confirm_delete_title_short": "Да ли сте сигурни?",
     "continue": "Настави",
     "create": "Креирај",
@@ -408,7 +408,7 @@
   },
   "forms": {
     "labels": {
-      "confirm_password": "Potvrdi lozinku",
+      "confirm_password": "Потврди лозинку",
       "email": "Ел. пошта",
       "footer_text": "Текст у подножју",
       "heartbeat_interval": "Интервал пулса (секунде)",
@@ -424,15 +424,15 @@
     "placeholders": {
       "auto_refresh_help": "0 за без самосталног освежавања",
       "domains": "Унесите домен (нпр. status.example.com)",
-      "footer_text": "Unesite tekst podnožja",
+      "footer_text": "Унесите текст подножја",
       "icon_url": "https://example.com/icon.png",
       "monitor_name": "Мој монитор",
       "page_description": "Унесите опис статусне странице",
-      "page_title": "Unesite naziv statusne stranice",
+      "page_title": "Унесите назив статусне странице",
       "slug": "slug-странице-статуса"
     },
     "validation": {
-      "email_invalid": "Molimo unesite važeću e‑mail adresu",
+      "email_invalid": "Молимо унесите важећу адресу е-поште",
       "password_required": "Лозинка је обавезна",
       "password_min_length": "Лозинка мора да буде барем 8 знакова",
       "password_complexity": "Лозинка мора да садржи велико слово, мало слово, број и посебан знак",
@@ -480,7 +480,7 @@
       },
       "status": {
         "active": "Активно",
-        "ended": "Završeno",
+        "ended": "Завршено",
         "inactive": "Неактивно"
       }
     },
@@ -495,7 +495,7 @@
       "day_of_week": "Дан у недељи",
       "description_label": "Опис",
       "description_placeholder": "Опис одржавања...",
-      "duration_minutes": "Trajanje (minuta)",
+      "duration_minutes": "Трајање (минута)",
       "effective_date_range": "Датумски опсег (необавезно)",
       "end_date_time": "Крајњи датум и време",
       "end_time": "Време завршетка",
@@ -519,8 +519,8 @@
       "dialogs": {
         "confirm_action": {
           "pause_description": "Да ли сте сигурни да желите да паузирате ово одржавање?",
-          "resume_description": "Da li ste sigurni da želite da nastavite ovo održavanje?",
-          "title": "Potvrdi radnju"
+          "resume_description": "Да ли сте сигурни да желите да наставите ово одржавање?",
+          "title": "Потврди радњу"
         },
         "confirm_delete": {
           "description": "Да ли сте сигурни да желите да обришете овај прозор одржавања? Ова радња се не може опозвати.",
@@ -536,7 +536,7 @@
       "error_loading": "Грешка при учитавању одржавања",
       "loading": "Учитавање...",
       "loading_monitors": "Учитавање монитора...",
-      "search_placeholder": "Pretraži održavanja..."
+      "search_placeholder": "Претражи одржавања..."
     },
     "page_title": "Времена одржавања",
     "schedule_title": "Планирање одржавања",
@@ -552,11 +552,11 @@
       "create_error": "Није успело креирање одржавања",
       "created_success": "Одржавање је успешно креирано",
       "delete_error": "Неуспело брисање одржавања",
-      "deleted_success": "Održavanje je uspešno izbrisano",
+      "deleted_success": "Одржавање је успешно избрисано",
       "pause_error": "Није успело заустављање одржавања",
       "paused_success": "Одржавање је успешно заустављено",
       "resume_error": "Неуспело настављање одржавања",
-      "resumed_success": "Održavanje je uspešno nastavljeno",
+      "resumed_success": "Одржавање је успешно настављено",
       "toggle_error": "Не могу да променим статус одржавања: ID недостаје",
       "update_error": "Неуспело ажурирање одржавања",
       "updated_success": "Одржавање је успешно ажурирано"
@@ -566,7 +566,7 @@
       "mon": "пон",
       "sat": "суб",
       "sun": "нед",
-      "thu": "čet",
+      "thu": "чет",
       "tue": "ут",
       "wed": "среда"
     }
@@ -679,7 +679,7 @@
     "filters": {
       "monitor_status": "Статус",
       "monitor_status_placeholder": "Статус монитора",
-      "search_placeholder": "Pretraži monitore po imenu...",
+      "search_placeholder": "Претражи мониторе по имену...",
       "status_placeholder": "Статус"
     },
     "form": {
@@ -693,7 +693,7 @@
       "dns": {
         "hostname": "Назив домаћина",
         "port": "Порт",
-        "record_type": "Tip zapisa resursa",
+        "record_type": "Тип записа ресурса",
         "record_type_placeholder": "Изаберите тип записа",
         "resolver_server": "Резолвер сервер",
         "title": "DNS подешавања"
@@ -703,7 +703,7 @@
         "ca_certificate": "CA Сертификат (PEM)",
         "client_cert_description": "Налепите свој клијентски сертификат у PEM формату. Ово се користи за узајамно TLS аутентификацију.",
         "client_certificate": "Клијентски сертификат (PEM)",
-        "client_private_key": "Privatni ključ klijenta (PEM)",
+        "client_private_key": "Приватни кључ клијента (PEM)",
         "common_tls_issues": "Обични TLS проблеми:",
         "connection_type": "Тип конекције",
         "container_name_id": "Назив/ИД контејнера",
@@ -732,12 +732,12 @@
       },
       "grpc": {
         "body": "Подаци тела (JSON)",
-        "enable_tls": "Omogući TLS",
+        "enable_tls": "Омогући TLS",
         "enable_tls_description": "Користите сигурну везу (TLS/SSL)",
         "invert_keyword": "Инвертирај кључну реч",
         "invert_keyword_description": "Монитор ће бити означен као UP ако кључна реч не буде пронађена.",
         "keyword": "Кључна реч",
-        "keyword_description": "Pretražite ovu ključnu reč u odgovoru",
+        "keyword_description": "Претражите ову кључну реч у одговору",
         "keyword_placeholder": "Опционална кључна реч за претрагу",
         "method_description": "Омрсно регистру",
         "method_placeholder": "Провери",
@@ -783,16 +783,16 @@
         },
         "options": {
           "body": "Тело",
-          "body_encoding": "Kodiranje tela",
+          "body_encoding": "Кодирање тела",
           "body_encoding_placeholder": "Изаберите кодирање тела",
-          "form_example": "Primer podataka obrasca",
+          "form_example": "Пример података обрасца",
           "headers": "Заглавља",
           "json_example": "Пример JSON",
           "method": "Метод",
           "method_placeholder": "Изаберите тип монитора",
           "select_encoding": "Изаберите кодирање тела",
           "select_method": "Изабери метод",
-          "text_example": "Primer teksta: Unesite ovde običan tekst...",
+          "text_example": "Пример текста: Унесите овде обичан текст...",
           "title": "HTTP опције",
           "xml_example": "XML пример"
         }
@@ -805,7 +805,7 @@
         "title": "JSON упитни израз"
       },
       "http_keyword": {
-        "invert_keyword_description": "Potražite da ključna reč bude odsutna umesto da bude prisutna.",
+        "invert_keyword_description": "Потражите да кључна реч буде одсутна уместо да буде присутна.",
         "invert_keyword_label": "Обрни кључну реч",
         "keyword_is_regex_description": "Третирај кључну реч као регуларни израз (RE2 синтакса) који мора да се поклопи са неким делом одговора.",
         "keyword_is_regex_label": "Регуларни израз",
@@ -814,8 +814,8 @@
       },
       "kafka": {
         "add_broker": "Додај брокер",
-        "auto_topic_creation_description": "Dozvolite proizvođaču da automatski kreira temu ako ne postoji.",
-        "auto_topic_creation_label": "Dozvoli automatsko kreiranje tema",
+        "auto_topic_creation_description": "Дозволите произвођачу да аутоматски креира тему ако не постоји.",
+        "auto_topic_creation_label": "Дозволи аутоматско креирање тема",
         "brokers_description": "Списак адреса Kafka брокера (формат host:port)",
         "brokers_label": "Кафка брокери",
         "configuration_title": "Kafka конфигурација",
@@ -849,15 +849,15 @@
       "mqtt": {
         "check_type_json_query": "JSON упит",
         "check_type_keyword": "Кључна реч",
-        "check_type_label": "Tip provere MQTT",
+        "check_type_label": "Тип провере MQTT",
         "check_type_none": "Никакви (било која порука)",
-        "check_type_placeholder": "Izaberi tip provere",
+        "check_type_placeholder": "Изабери тип провере",
         "configuration_title": "MQTT конфигурација",
         "expected_value_label": "Очекивана вредност",
         "hostname_label": "Домаћин",
         "json_path_label": "JSON Путања",
         "password_label": "MQTT лозинка",
-        "password_placeholder": "Лозинка (необavezно)",
+        "password_placeholder": "Лозинка (необавезно)",
         "port_label": "Порт",
         "success_keyword_label": "MQTT Кључна реч за успех",
         "success_keyword_placeholder": "Кључна реч која указује на успех",
@@ -865,7 +865,7 @@
         "username_placeholder": "Корисничко име (необавезно)",
         "validation": {
           "expected_value_required": "Очекивана вредност је обавезна када је тип провере json-query",
-          "json_path_required": "JSON putanja je obavezna kada je tip provere json-query",
+          "json_path_required": "JSON путања је обавезна када је тип провере json-query",
           "success_keyword_required": "Кључна реч за успех је обавезна када је тип провере кључна реч."
         }
       },
@@ -886,27 +886,27 @@
         "query_label": "Упит"
       },
       "push": {
-        "url_description": "Користите ову URL адресу у вашој услузi за извештавање стања. Извршите HTTP захтев (POST/GET) на ову тачку да пошаљете сигнал живости.",
+        "url_description": "Користите ову URL адресу у вашој услузи за извештавање стања. Извршите HTTP захтев (POST/GET) на ову тачку да пошаљете сигнал живости.",
         "url_title": "URL за Push Monitor"
       },
       "rabbitmq": {
         "documentation_link": "RabbitMQ документација",
         "health_checks_description": "Монитор проверава {{code}} крајну тачку на сваком чвору и враћа UP ако је било који чвор здрав.",
-        "management_nodes_description": "Unesite URL за управљачке чворове RabbitMQ, укључујући протокол и порт. Пример: https://node1.rabbitmq.com:15672",
+        "management_nodes_description": "Унесите URL за управљачке чворове RabbitMQ, укључујући протокол и порт. Пример: https://node1.rabbitmq.com:15672",
         "management_nodes_title": "Чворови управљања",
         "node_url_label": "URL чвора",
         "password_description": "Лозинка за аутентификацију управљачког сучеља RabbitMQ",
-        "setup_information_description": "Da biste koristili monitor RabbitMQ, morate omogućiti upravljački dodatak u vašoj RabbitMQ instalaciji. Za više informacija, molimo konsultujte RabbitMQ dokumentaciju.",
+        "setup_information_description": "Да бисте користили монитор RabbitMQ, морате омогућити управљачки додатак у вашој RabbitMQ инсталацији. За више информација, молимо консултујте RabbitMQ документацију.",
         "setup_information_title": "Информације о подешавању",
         "title": "RabbitMQ конфигурација",
         "username_description": "Корисничко име за аутентификацију управљачког интерфејса RabbitMQ"
       },
       "redis": {
         "ca_certificate_description": "Root CA сертификат у PEM формату. Обавезно за исправну TLS верификацију са самопотписаним сертификатима.",
-        "ca_certificate_label": "CA sertifikat (opciono)",
+        "ca_certificate_label": "CA сертификат (опционо)",
         "client_certificate_description": "Клијентски сертификат у PEM формату. Потребан за узајамну TLS аутентификацију.",
         "client_certificate_label": "Клијентски сертификат (Опционално)",
-        "client_key_description": "Privatni ključ klijenta u PEM formatu. Mora se navesti zajedno sa klijentskim sertifikatom.",
+        "client_key_description": "Приватни кључ клијента у PEM формату. Мора се навести заједно са клијентским сертификатом.",
         "client_key_label": "Приватни кључ клијента (Опционално)",
         "connection_string_description": "Формат низа за повезивање са Redis‑ом: {{redis}} или {{rediss}} за TLS",
         "connection_string_label": "Низ везе",
@@ -979,7 +979,7 @@
         "expected_value_label": "Ожидавана вредност",
         "host_description": "Име хоста или IP адреса уређаја који подржава SNMP",
         "host_label": "Домаћин",
-        "json_path_description": "JSONPath izraz za izvlačenje vrednosti iz odgovora (koristite \"$\" za sirovu vrednost)",
+        "json_path_description": "JSONPath израз за извлачење вредности из одговора (користите \"$\" за сирову вредност)",
         "json_path_label": "JSON путања",
         "json_path_operator_description": "Како поредити извучену вредност са очекиваном вредношћу",
         "json_path_operator_eq": "једнако",
@@ -987,7 +987,7 @@
         "json_path_operator_gt": "веће од",
         "json_path_operator_label": "Услов",
         "json_path_operator_le": "мање или једнако",
-        "json_path_operator_lt": "мaнје од",
+        "json_path_operator_lt": "мање од",
         "json_path_operator_ne": "не једнако",
         "oid_description": "Идентификатор SNMP објекта за упит (на пример, 1.3.6.1.2.1.1.1.0 за опис система)",
         "oid_label": "OID (Идентификатор објекта)",
@@ -1000,10 +1000,10 @@
       },
       "sqlserver": {
         "allowed_statements_description": "SELECT, SHOW, DESCRIBE, EXPLAIN, WITH, и VALUES.",
-        "allowed_statements_label": "Dozvoljene izjave:",
+        "allowed_statements_label": "Дозвољене изјаве:",
         "connection_string_label": "Стринг за повезивање",
         "query_description": "Упит за проверу здравља. Оставите празно да бисте користили подразумевано.",
-        "query_label": "Upit",
+        "query_label": "Упит",
         "title": "Microsoft SQL Server веза"
       },
       "tcp": {
@@ -1064,7 +1064,7 @@
       }
     },
     "page": {
-      "description": "Kreiraj novi monitor da počneš praćenje performansi svoje veb stranice.",
+      "description": "Креирај нови монитор да почнеш праћење перформанси своје веб странице.",
       "edit_title": "Уреди монитор:",
       "new_title": "Нови монитор"
     },
@@ -1101,7 +1101,7 @@
         },
         "reset": {
           "description": "Ово ће трајно обрисати сав историјат битмака и статистику доступности за овај монитор. Монитор ће изгледати као да је недавно створен. Ова радња не може бити опозвана.",
-          "title": "Resetuj podatke monitora"
+          "title": "Ресетуј податке монитора"
         }
       },
       "expiring_soon": "Истиче ускоро",
@@ -1156,13 +1156,13 @@
     "aria": {
       "delete": "Обриши {{name}}"
     },
-    "confirm_delete_description": "Ova radnja se ne može poništiti. Ova radnja će trajno obrisati обавештавач \"{{name}}\" i ukloniti ga sa svih monitora koji ga koriste.",
+    "confirm_delete_description": "Ова радња се не може поништити. Ова радња ће трајно обрисати обавештавач \"{{name}}\" и уклонити га са свих монитора који га користе.",
     "create_title": "Креирај обавештавача",
     "edit_channel_title": "Уреди канал обавештења",
     "edit_title": "Уреди обавестника",
     "empty_state": {
-      "action": "Kreiraj svoj prvi kanal za obaveštenja",
-      "description": "Počnite tako što ćete kreirati prvi kanal obaveštenja za slanje upozorenja vašem timu.",
+      "action": "Креирај свој први канал за обавештења",
+      "description": "Почните тако што ћете креирати први канал обавештења за слање упозорења вашем тиму.",
       "title": "Нема канала обавештавања"
     },
     "form": {
@@ -1178,17 +1178,17 @@
         "sending_message_to_channel": "Пошаљи у канал",
         "sending_message_to_description": "Изаберите место за слање Discord порука.",
         "sending_message_to_label": "Слање поруке до",
-        "sending_message_to_new_forum_post": "Pošalji na novu objavu na forumu",
+        "sending_message_to_new_forum_post": "Пошаљи на нову објаву на форуму",
         "sending_message_to_placeholder": "Изаберите тип поруке",
         "sending_message_to_thread": "Пошаљи у нит",
         "setup_webhook_description_1": "Добијте URL вебхука из подешавања сервера Discord → Интеграције → Вебхукови.",
-        "setup_webhook_description_2": "Kreirajte novi webhook i kopirajte URL. Proverite da li ste izabrali odgovarajući kanal.",
+        "setup_webhook_description_2": "Креирајте нови вебхук и копирајте URL. Проверите да ли сте изабрали одговарајући канал.",
         "setup_webhook_title": "Постави Discord вебхук",
         "thread_id_description_1": "Укључи режим за програмере у Discord Поставке корисника → Напредно → Режим за програмере",
         "thread_id_description_2": "Кликните десним тастером на нит или објаву и изаберите „Копирај ID нити“ или „Копирај ID канала“",
         "thread_id_description_title": "ID нити или објаве форума у којој ће поруке бити послате",
         "thread_id_label": "ID нити",
-        "thread_id_placeholder": "Unesite ID niti ili objave",
+        "thread_id_placeholder": "Унесите ID нити или објаве",
         "webhook_url_label": "URL Discord вебхука"
       },
       "google_chat": {
@@ -1203,7 +1203,7 @@
         "custom_message_label": "Прилагођена порука",
         "custom_title_description": "Прилагођени наслов за обавештење. Доступни променљиви: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Оставите празно да користите подразумевани наслов „Peekaping“.",
         "custom_title_label": "Прилагођени наслов",
-        "learn_more_label": "Saznajte više o Gotify-u i kako ga postaviti na:",
+        "learn_more_label": "Сазнајте више о Gotify-у и како га поставити на:",
         "note_description": "Потребно је да имате покренут Gotify сервер да бисте користили ову интеграцију.",
         "note_label": "Белешка:",
         "priority_0": "Најнижи",
@@ -1239,7 +1239,7 @@
         "user_id_description": "Можете пронаћи ваш User ID у",
         "user_id_description_2": "Идите у подешавања вашег канала и потражите",
         "user_id_label": "Ваш ID",
-        "user_id_placeholder": "Unesite vaš LINE korisnički ID"
+        "user_id_placeholder": "Унесите ваш LINE кориснички ID"
       },
       "matrix": {
         "access_token_description": "Ваш токен за приступ Matrix‑у за аутентификацију",
@@ -1250,18 +1250,18 @@
         "homeserver_url_label": "URL домаћинског сервера",
         "internal_room_id_description": "ID интерне собе где ће обавештења бити послати. Треба почети са \"!\" и изгледа као: !roomid:matrix.org",
         "internal_room_id_label": "ID интерне собе",
-        "setup_instructions_1": "Kreirajte Matrix nalog za vašeg bota (ili koristite svoj postojeći nalog).",
+        "setup_instructions_1": "Креирајте Matrix налог за вашег бота (или користите свој постојећи налог).",
         "setup_instructions_2": "Креирајте или придружите собу у којој желите примати обавештења",
         "setup_instructions_3": "Добијте свој токен за приступ шаљујући захтев за пријаву",
         "setup_instructions_4": "Одговор ће садржати поље access_token – користите га као ваш токен за приступ",
-        "setup_instructions_5": "Pronađite unutrašnji ID sobe (počinje sa \"!\") u podešavanjima sobe vašeg Matrix klijenta.",
+        "setup_instructions_5": "Пронађите унутрашњи ID собе (почиње са \"!\") у подешавањима собе вашег Matrix клијента.",
         "setup_instructions_label": "Инструкције за подешавање"
       },
       "mattermost": {
         "channel_name_description": "Канал на који ће се обавештења слати. Оставите празно да бисте користили подразумевани канал који је подешен у веб‑хук.",
         "channel_name_label": "Назив канала",
         "icon_emoji_cheat_sheet_label": "Шпаргалка емоджи",
-        "icon_emoji_description": "Emotikona koju ćete koristiti kao ikonu. Možete navesti dve emotikone razdvojene razmakom (prva za status „gore“, druga za status „dole“).",
+        "icon_emoji_description": "Емотикона коју ћете користити као икону. Можете навести две емотиконе раздвојене размаком (прва за статус „горе“, друга за статус „доле“).",
         "icon_emoji_label": "Икона емоџи",
         "icon_url_description": "URL слике која се користи као икона за поруку обавештења.",
         "icon_url_label": "URL иконице",
@@ -1271,7 +1271,7 @@
         "use_message_template_description": "Омогући коришћење прилагођеног шаблона поруке и формата.",
         "use_message_template_label": "Користи шаблон поруке",
         "username_description": "Корисничко име које ће се појавити као пошиљач поруке.",
-        "webhook_url_label": "URL webhooka"
+        "webhook_url_label": "URL вебхука"
       },
       "ntfy": {
         "authentication_type_basic": "Основна аутентификација",
@@ -1311,7 +1311,7 @@
         "more_info_about_api_keys_label": "Више информација о API кључевима",
         "priority_1": "Критичан",
         "priority_2": "Висока",
-        "priority_3": "Srednja",
+        "priority_3": "Средња",
         "priority_4": "Ниска",
         "priority_5": "Информативни",
         "priority_description": "Подесите ниво приоритета за обавештења. Подразумевано је P3 (умерено).",
@@ -1332,8 +1332,8 @@
         "auto_resolve_resolve_description": "Самоаутоматски решавајте инцидент",
         "integration_key_description": "Научите како да добијете свој интеграциони кључ",
         "integration_key_label": "Кључ интеграције",
-        "integration_key_placeholder": "Unesite vaš PagerDuty ključ integracije",
-        "integration_url_description": "URL krajnje tačke PagerDuty Events API v2. Po defaultu je standardna krajnja tačka.",
+        "integration_key_placeholder": "Унесите ваш PagerDuty кључ интеграције",
+        "integration_url_description": "URL крајње тачке PagerDuty Events API v2. По подразумеваној вредности је стандардна крајња тачка.",
         "integration_url_label": "URL интеграције",
         "learn_more_label": "PagerDuty документација",
         "priority_critical": "Критичан",
@@ -1351,10 +1351,10 @@
         "auto_resolve_alerts_description": "Аутоматски реши PagerTree упозорења када монитор поново постане активан или се сонда врати на мрежу.",
         "auto_resolve_alerts_label": "Аутоматско решавање упозорања",
         "how_to_get_integration_url_label": "Како добити URL интеграције",
-        "integration_url_description": "Unesite URL za PagerTree webhook integraciju.",
+        "integration_url_description": "Унесите URL за PagerTree вебхук интеграцију.",
         "integration_url_label": "PagerTree Webhook УРЛ",
         "urgency_level_critical": "Критично",
-        "urgency_level_description": "Podesi podrazumevani nivo hitnosti za upozorenja poslata na PagerTree",
+        "urgency_level_description": "Подеси подразумевани ниво хитности за упозорења послата на PagerTree",
         "urgency_level_high": "Висок",
         "urgency_level_label": "Ниво хитности",
         "urgency_level_low": "Ниско",
@@ -1371,7 +1371,7 @@
         "channel_tag_description": "Шаљи обавештење на Pushbullet канал уместо уређаја",
         "channel_tag_label": "Етикета канала (Опционално)",
         "custom_message_template_description": "Прилагоди тело обавештења користећи шаблонске променљиве:",
-        "custom_message_template_heartbeat_ping": "Vreme odziva",
+        "custom_message_template_heartbeat_ping": "Време одзива",
         "custom_message_template_heartbeat_time": "Временска ознака",
         "custom_message_template_label": "Прилагођени шаблон поруке (опционо)",
         "custom_message_template_monitor_url": "URL монитора",
@@ -1380,7 +1380,7 @@
         "custom_message_template_placeholder": "Монитор: {{ name }}\nСтатус: {{ status }}\nПорука: {{ msg }}",
         "custom_message_template_status": "Тренутни статус",
         "device_id": "ИД уређаја (Опционално)",
-        "device_id_description": "Pošaljite obaveštenje određenom uređaju. Ostavite prazno da biste poslali na sve uređaje. ID-еве uređaja možete pronaći koristeći",
+        "device_id_description": "Пошаљите обавештење одређеном уређају. Оставите празно да бисте послали на све уређаје. ID-еве уређаја можете пронаћи користећи",
         "device_id_label": "ИД уређаја (необавезно)",
         "device_id_link": "Pushbullet АПИ",
         "more_info_on": "Више информација о:"
@@ -1436,7 +1436,7 @@
         "sound_tugboat": "Туг",
         "sound_updown": "Горе Доле",
         "sound_vibrate": "Вибрирај",
-        "user_key_label": "Korisnički ključ",
+        "user_key_label": "Кориснички кључ",
         "user_key_placeholder": "Унесите свој Pushover кориснички кључ"
       },
       "signal": {
@@ -1457,14 +1457,14 @@
       "slack": {
         "channel_name_description": "Канал на који ће се порука послати. Ако није обележен, порука ће се послати на подразумевани канал који је конфигурисан у вебхук‑у.",
         "channel_name_description_2": "Можете да препишете подразумевани канал навођењем имена канала (нпр. #alerts) или корисника (нпр. @username).",
-        "channel_name_label": "Ime kanala",
+        "channel_name_label": "Име канала",
         "channel_notify_description": "Када је омогућено, порука ће изазвати обавештења за све чланове канала. Користите је с пажњом да бисте избегли спам.",
         "channel_notify_label": "Обавести канал",
         "icon_emoji_cheat_sheet_label": "Чет лист емоджи",
-        "icon_emoji_description": "Emotikona koju treba koristiti kao ikonu za ovu poruku. Mora biti u formatu :emoji_name:",
+        "icon_emoji_description": "Емотикона коју треба користити као икону за ову поруку. Мора бити у формату :emoji_name:",
         "icon_emoji_label": "Икона емоджи",
-        "message_format_description": "Pošalji bogate poruke",
-        "message_format_description_2": "Omogući slanje poruka sa obogaćenim formatiranjem, priloženim fajlovima i boljim vizuelnim prikazom.",
+        "message_format_description": "Пошаљи богате поруке",
+        "message_format_description_2": "Омогући слање порука са обогаћеним форматирањем, приложеним фајловима и бољим визуелним приказом.",
         "message_format_label": "Формат поруке",
         "username_description": "Корисничко име које ће се појавити као пошиљалац поруке. Ако није задато, биће коришћено подразумевано име бота.",
         "webhook_url_description": "URL вебхука из ваше Slack интеграције. Овај можете пронаћи у вашем Slack инстанцу под Интеграције > Вебхуки.",
@@ -1487,7 +1487,7 @@
         "smtp_host_label": "SMTP сервер",
         "smtp_password_placeholder": "SMTP лозинка",
         "smtp_port_label": "Порт",
-        "smtp_to_label": "Za (primalac e-mailova)",
+        "smtp_to_label": "За (прималац е-порука)",
         "smtp_username_placeholder": "SMTP корисничко име"
       },
       "telegram": {
@@ -1507,13 +1507,13 @@
         "no_updates_found": "Нису пронађени ажурирања. Пошаљите прво поруку боту.",
         "protect_content_description": "Ако је укључено, садржај поруке ће бити заштићен од прослеђивања и чувања.",
         "protect_content_label": "Заштити садржај",
-        "send_silently_description": "Ako je omogućeno, poruke će se slati tiho (korisnici će primiti obaveštenje bez zvuka).",
+        "send_silently_description": "Ако је омогућено, поруке ће се слати тихо (корисници ће примити обавештење без звука).",
         "send_silently_label": "Пошаљи тихо",
         "server_url_description": "Подразумевано је",
         "server_url_description_2": "Можете користити прилагођени сервер. Погледајте",
         "server_url_description_3": "овде",
         "server_url_description_4": "за детаље.",
-        "server_url_label": "URL Telegram servera",
+        "server_url_label": "URL Telegram сервера",
         "template_description": "Прилагоди формат поруке. Доступне променљиве",
         "template_label": "Шаблон поруке",
         "template_parse_mode_description": "Изаберите начин обраде поруке. Погледај",
@@ -1522,7 +1522,7 @@
         "template_parse_mode_label": "Режим парсирања шаблона",
         "template_parse_mode_placeholder": "Изабери начин обраде",
         "template_placeholder": "Унесите свој прилагођени шаблон поруке",
-        "use_template_description": "Omogući korišćenje prilagođenog šablona poruke i formata.",
+        "use_template_description": "Омогући коришћење прилагођеног шаблона поруке и формата.",
         "use_template_label": "Користи шаблон поруке"
       },
       "teams": {
@@ -1539,11 +1539,11 @@
         "additional_headers_label": "Додатни заглавци",
         "custom_body_description": "Прилагодите формат тела захтева. Доступне променљиве",
         "custom_body_label": "Прилагођено тело",
-        "post_url_description": "URL krajnje tačke webhooka na koji ће се слати обавештења.",
+        "post_url_description": "URL крајње тачке вебхука на који ће се слати обавештења.",
         "post_url_label": "URL за POST",
         "request_body_description_custom": "Дефинишите свој прилагођени формат тела захтева испод.",
         "request_body_description_form_data": "Садржај ће се послати као multipart/form-data. Можете га декодирати помоћу <strong>json_decode($_POST['data'])</strong> у PHP-у.",
-        "request_body_description_json": "Sadržaj će se slati kao JSON sa zaglavljем \"application/json\".",
+        "request_body_description_json": "Садржај ће се слати као JSON са заглављем \"application/json\".",
         "request_body_label": "Тело захтева",
         "request_body_placeholder": "Изаберите тип садржаја",
         "signing_secret_description": "Опционо. Ако је постављен, сваки захтев се потписује помоћу HMAC-SHA256: заглавље X-Webhook-Signature садржи sha256= и хексадецимални HMAC од \"{timestamp}.{body}\", где је {timestamp} заглавље X-Webhook-Timestamp у Unix секундама. За multipart/form-data, {body} је поље data.",
@@ -1581,7 +1581,7 @@
     "placeholders": {
       "select_type": "Изаберите тип обавештавача"
     },
-    "search_placeholder": "Pretraži kanale obaveštenja po imenu...",
+    "search_placeholder": "Претражи канале обавештења по имену...",
     "secret": {
       "reenter_error": "Поново унесите овај тајни кључ или га уклоните: промењено је место на које се шаље",
       "reenter_hint": "Поново унесите овај тајни кључ: промењено је место на које се шаље",
@@ -1775,7 +1775,7 @@
         "authenticator_code_label": "Код за аутентификатор",
         "authenticator_code_placeholder": "Унесите 6-цифрни код",
         "current_password_label": "Тренутна лозинка",
-        "current_password_placeholder": "Unesite vašu trenutnu lozinku",
+        "current_password_placeholder": "Унесите вашу тренутну лозинку",
         "enable_2fa_button": "Омогући 2FA"
       },
       "messages": {
@@ -1799,16 +1799,16 @@
     "update_password": {
       "form": {
         "confirm_new_password_label": "Потврди нову лозинку",
-        "confirm_new_password_placeholder": "Ponovo unesite novu lozinku",
+        "confirm_new_password_placeholder": "Поново унесите нову лозинку",
         "new_password_label": "Нова лозинка",
-        "new_password_placeholder": "Unesite novu lozinku",
+        "new_password_placeholder": "Унесите нову лозинку",
         "old_password_label": "Стара лозинка",
-        "old_password_placeholder": "Unesite trenutnu lozinku",
+        "old_password_placeholder": "Унесите тренутну лозинку",
         "update_password_button": "Ажурирај лозинку"
       },
       "messages": {
         "failed_to_update_password": "Неуспело ажурирање лозинке",
-        "password_updated_successfully": "Lozinka je uspešno ažurirana."
+        "password_updated_successfully": "Лозинка је успешно ажурирана."
       },
       "title": "Промени лозинку"
     },
@@ -1881,7 +1881,7 @@
     "cc_email_description": "Пријемници за копију. Раздвојите више адреса запетама.",
     "cc_email_label": "Копија е-поште (Опционално)",
     "from_email_description": "Адреса е-поште пошиљача. Ово мора бити потврђени пошиљач у вашем SendGrid налогу.",
-    "from_email_label": "E‑mail pošiljača",
+    "from_email_label": "Е-пошта пошиљача",
     "subject_description": "Тема е-поште. Подржава Liquid шаблонисање.",
     "subject_label": "Прилагођена тема (Опционо)",
     "subject_variables_label": "Доступне променљиве:",
@@ -2011,7 +2011,7 @@
       "not_monitored": "Не надгледа се",
       "operational": "Радно",
       "partial_system_outage": "Делимични прекид система",
-      "powered_by": "Pokreće",
+      "powered_by": "Покреће",
       "refresh_in": "Освежи за",
       "refresh_now": "Освежи сада",
       "status_page_not_found": "Страница статуса није пронађена или није објављена.",
@@ -2025,7 +2025,7 @@
     "affected_monitors_info": "Изаберите мониторе који ће бити утицани овим одржавањем",
     "auto_refresh_interval": "Интервал самосталног освежавања (секунде)",
     "basic_information": "Основни подаци",
-    "create_status_page": "Kreiraj stranicu stanja",
+    "create_status_page": "Креирај страницу стања",
     "customization": "Прилагођавање",
     "delete_dialog": {
       "description": "Да ли сте сигурни да желите да обришете \"{{title}}\"? Ова радња не може да се опозове.",
@@ -2067,12 +2067,12 @@
     "draft_status": "Нацрт",
     "edit_page_name": "Уреди статусну страницу",
     "messages": {
-      "create_description": "Napravite novu statusnu stranicu da biste podelili stanje vaše usluge sa korisnicima.",
-      "create_your_first_status_page": "Kreiraj svoju prvu stranicu statusa",
+      "create_description": "Направите нову статусну страницу да бисте поделили стање ваше услуге са корисницима.",
+      "create_your_first_status_page": "Креирај своју прву страницу статуса",
       "created_successfully": "Страница стања успешно створена",
       "delete_failed": "Неуспешно брисање статусне странице",
       "deleted_successfully": "Страница статуса успешно обрисана",
-      "get_started_by_creating_your_first_status_page": "Počnite kreiranjem svoje prve status stranice.",
+      "get_started_by_creating_your_first_status_page": "Почните креирањем своје прве статус странице.",
       "no_status_pages_found": "Нису пронађене статусне странице",
       "not_found": "Страница статуса није пронађена",
       "update_description": "Ажурирајте поставке и конфигурацију странице стања.",
@@ -2084,16 +2084,16 @@
     "published_info": "Учини ову статусну страницу доступном за јавност",
     "published_status": "Објављено",
     "search_label": "Претражи",
-    "search_placeholder": "Pretraži statusne stranice po naslovu...",
+    "search_placeholder": "Претражи статусне странице по наслову...",
     "show_locations": "Прикажи сваку локацију",
     "show_locations_info": "За мониторе који се проверавају са више локација приказује статус и историју сваке локације",
     "slug_already_used": "Друга страница статуса већ користи ову адресу",
     "update_status_page": "Ажурирај статусну страницу",
-    "view_page": "Pogledaj stranicu"
+    "view_page": "Погледај страницу"
   },
   "tags": {
     "confirm_delete_description": "Ова акција не може бити опозвана. Ово ће трајно обрисати ознаку \"{{name}}\" и уклонити је са свих монитора.",
-    "edit_page_name": "Uredi oznaku",
+    "edit_page_name": "Уреди ознаку",
     "empty_state": {
       "action": "Направите ваш први ознаку",
       "description": "Почните тако што ћете створити прву ознаку за организацију ваших монитора.",
@@ -2104,7 +2104,7 @@
       "color_label": "Боја",
       "create_button": "Креирај ознаку",
       "description_label": "Опис",
-      "description_placeholder": "Unesite opis taga (opciono)",
+      "description_placeholder": "Унесите опис тага (опционо)",
       "name_label": "Име",
       "name_placeholder": "Унесите назив ознаке",
       "update_button": "Ажурирај ознаку"
@@ -2116,7 +2116,7 @@
       "update_description": "Ажурирајте детаље ознаке како бисте боље организовали своје мониторе."
     },
     "new_page_name": "Нова ознака",
-    "search_placeholder": "Pretraži oznake..."
+    "search_placeholder": "Претражи ознаке..."
   },
   "telemetry": {
     "docs_link": "Шта се шаље и како то искључити",
@@ -2143,7 +2143,7 @@
     "last_3_months": "Последњих 3 месеца",
     "last_30_minutes": "Последњих 30 минута",
     "last_6_hours": "Последњих 6 сати",
-    "last_7_days": "Poslednjih 7 dana",
+    "last_7_days": "Последњих 7 дана",
     "maximum": "Максимум",
     "minimum": "минимум",
     "ms": "мс",
