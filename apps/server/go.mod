@@ -23,6 +23,7 @@ require (
 	github.com/gosnmp/gosnmp v1.41.0
 	github.com/hibiken/asynq v0.25.1
 	github.com/jinzhu/inflection v1.0.0
+	github.com/mailkube/mailkube-go v1.4.1
 	github.com/miekg/dns v1.1.66
 	github.com/osteele/liquid v1.6.0
 	github.com/pquerna/otp v1.5.0

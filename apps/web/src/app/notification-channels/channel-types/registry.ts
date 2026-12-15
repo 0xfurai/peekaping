@@ -19,6 +19,7 @@ import { weComChannelType } from "./wecom";
 import { whatsAppChannelType } from "./whatsapp";
 import { twilioChannelType } from "./twilio";
 import { sendGridChannelType } from "./sendgrid";
+import { mailkubeChannelType } from "./mailkube";
 import { pushbulletChannelType } from "./pushbullet";
 import { pagerTreeChannelType } from "./pagertree";
 import { lineChannelType } from "./line";
@@ -52,6 +53,7 @@ export const channelTypes = [
   whatsAppChannelType,
   twilioChannelType,
   sendGridChannelType,
+  mailkubeChannelType,
   pushbulletChannelType,
   pagerTreeChannelType,
   lineChannelType,

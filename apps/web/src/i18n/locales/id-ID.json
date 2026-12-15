@@ -1241,6 +1241,24 @@
         "user_id_label": "ID Pengguna Anda",
         "user_id_placeholder": "Masukkan ID Pengguna LINE Anda"
       },
+      "mailkube": {
+        "api_key_label": "Kunci API",
+        "api_key_description": "Kunci API Mailkube Anda, yang diawali mk_. Buat kunci di dasbor Mailkube pada bagian Kunci API. Sebuah kunci hanya mengirim dari satu domain tempat kunci itu dibuat.",
+        "from_email_label": "Dari Email",
+        "from_email_description": "Alamat pengirim. Alamat ini harus berada di domain milik kunci API Anda.",
+        "to_email_label": "Email Tujuan",
+        "to_email_description": "Alamat penerima. Pisahkan beberapa alamat dengan koma.",
+        "cc_email_label": "Email CC (Opsional)",
+        "cc_email_description": "Penerima CC. Pisahkan beberapa email dengan koma.",
+        "bcc_email_label": "Email BCC (Opsional)",
+        "bcc_email_description": "Penerima BCC. Pisahkan beberapa email dengan koma.",
+        "subject_label": "Subjek Kustom (Opsional)",
+        "subject_description": "Baris subjek untuk email. Mendukung templating Liquid. Subjek dikirim sebagai satu baris hingga 255 karakter.",
+        "subject_variables_label": "Variabel yang tersedia:",
+        "subject_variables_msg": "pesan pemberitahuan",
+        "subject_variables_name": "nama layanan",
+        "subject_variables_status": "status layanan (UP/DOWN)"
+      },
       "matrix": {
         "access_token_description": "Token akses Matrix Anda untuk autentikasi",
         "access_token_label": "Token Akses",

@@ -1,0 +1,22 @@
+POST https://api.mailkube.com/mta/v1/emails
+Accept: application/json
+Authorization: Bearer mk_test_key
+Content-Type: application/json
+User-Agent: mailkube-go/<sdk-version> Peekaping-Mailkube/<version>
+
+{
+  "from": "alerts@example.com",
+  "to": [
+    "oncall@example.com",
+    "second@example.com"
+  ],
+  "subject": "Public API is DOWN",
+  "text": "connection refused",
+  "cc": [
+    "a@example.com",
+    "b@example.com"
+  ],
+  "bcc": [
+    "c@example.com"
+  ]
+}

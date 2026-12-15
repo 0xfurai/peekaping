@@ -37,7 +37,7 @@ func TestNewProviderRegistry_HasAProviderForEveryChannelType(t *testing.T) {
 	registry := NewProviderRegistry(zap.NewNop().Sugar(), installsettings.Static(&config.Config{}), nil, nil, nil)
 
 	assert.Equal(t, []string{
-		"discord", "google_chat", "gotify", "grafana_oncall", "install_email", "line", "matrix", "mattermost", "ntfy",
+		"discord", "google_chat", "gotify", "grafana_oncall", "install_email", "line", "mailkube", "matrix", "mattermost", "ntfy",
 		"opsgenie", "pagerduty", "pagertree", "pushbullet", "pushover", "sendgrid", "signal", "slack",
 		"smtp", "teams", "telegram", "twilio", "webhook", "wecom", "whatsapp",
 	}, registry.Types())
@@ -60,6 +60,7 @@ func TestNewProviderRegistry_MapsEachChannelTypeToItsOwnProvider(t *testing.T) {
 		"grafana_oncall": &providers.GrafanaOncallSender{},
 		"install_email":  &providers.InstallEmailSender{},
 		"line":           &providers.LineSender{},
+		"mailkube":       &providers.MailkubeSender{},
 		"matrix":         &providers.MatrixSender{},
 		"mattermost":     &providers.MattermostSender{},
 		"ntfy":           &providers.NTFYSender{},

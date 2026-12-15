@@ -1241,6 +1241,24 @@
         "user_id_label": "ユーザーID",
         "user_id_placeholder": "LINEユーザーIDを入力してください"
       },
+      "mailkube": {
+        "api_key_label": "APIキー",
+        "api_key_description": "mk_ で始まる Mailkube の API キーです。Mailkube ダッシュボードの「API キー」で作成してください。キーは作成時のドメインからのみ送信できます。",
+        "from_email_label": "送信元メールアドレス",
+        "from_email_description": "送信元アドレスです。API キーが属するドメインのアドレスである必要があります。",
+        "to_email_label": "宛先メール",
+        "to_email_description": "受信者のアドレスです。複数のアドレスはカンマで区切ってください。",
+        "cc_email_label": "CCメール（任意）",
+        "cc_email_description": "CC 受信者。複数のメールアドレスはカンマで区切ってください。",
+        "bcc_email_label": "Bccメール（任意）",
+        "bcc_email_description": "Bcc 受信者。複数のメールはカンマで区切ってください。",
+        "subject_label": "カスタム件名（任意）",
+        "subject_description": "メール件名。Liquid テンプレートに対応しています。1 行、最大 255 文字で送信されます。",
+        "subject_variables_label": "利用可能な変数:",
+        "subject_variables_msg": "通知メッセージ",
+        "subject_variables_name": "サービス名",
+        "subject_variables_status": "サービスステータス (UP/DOWN)"
+      },
       "matrix": {
         "access_token_description": "認証に使用するMatrixアクセストークン",
         "access_token_label": "アクセストークン",

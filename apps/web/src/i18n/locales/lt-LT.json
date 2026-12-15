@@ -1241,6 +1241,24 @@
         "user_id_label": "Jūsų vartotojo ID",
         "user_id_placeholder": "Įveskite savo LINE vartotojo ID"
       },
+      "mailkube": {
+        "api_key_label": "API raktas",
+        "api_key_description": "Jūsų Mailkube API raktas, prasidedantis mk_. Sukurkite jį Mailkube valdymo skydelyje, skiltyje API raktai. Raktas siunčia tik iš to domeno, kuriam buvo sukurtas.",
+        "from_email_label": "Iš el. pašto",
+        "from_email_description": "Siuntėjo adresas. Jis turi būti domene, kuriam priklauso jūsų API raktas.",
+        "to_email_label": "El. pašto adresas",
+        "to_email_description": "Gavėjų adresai. Kelis adresus atskirkite kableliais.",
+        "cc_email_label": "Kopijos el. paštas (neprivaloma)",
+        "cc_email_description": "Kopijos gavėjai. Atskirkite kelis el. pašto adresus kableliais.",
+        "bcc_email_label": "Paslėptos kopijos el. paštas (neprivaloma)",
+        "bcc_email_description": "Slapta kopija gavėjai. Atskirti kelis el. pašto adresus kableliais.",
+        "subject_label": "Pasirinktinė tema (neprivaloma)",
+        "subject_description": "El. laiško tema. Palaiko Liquid šablonus. Ji siunčiama kaip viena eilutė, ne ilgesnė nei 255 simboliai.",
+        "subject_variables_label": "Galimi kintamieji:",
+        "subject_variables_msg": "pranešimo žinutė",
+        "subject_variables_name": "paslaugos pavadinimas",
+        "subject_variables_status": "Paslaugos būsena (VEIKIA/NEVEIKIA)"
+      },
       "matrix": {
         "access_token_description": "Jūsų Matrix prieigos raktas autentifikavimui",
         "access_token_label": "Prieigos raktas",

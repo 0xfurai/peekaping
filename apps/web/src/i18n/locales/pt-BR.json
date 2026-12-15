@@ -1241,6 +1241,24 @@
         "user_id_label": "Seu ID de usuário",
         "user_id_placeholder": "Digite seu ID de usuário do LINE"
       },
+      "mailkube": {
+        "api_key_label": "Chave da API",
+        "api_key_description": "Sua chave de API do Mailkube, que começa com mk_. Crie uma no painel do Mailkube, em Chaves de API. Uma chave envia a partir do único domínio para o qual foi criada.",
+        "from_email_label": "E-mail do remetente",
+        "from_email_description": "O endereço do remetente. Ele deve estar no domínio ao qual sua chave de API pertence.",
+        "to_email_label": "Para e-mail",
+        "to_email_description": "Endereços dos destinatários. Separe vários com vírgulas.",
+        "cc_email_label": "Email em CC (Opcional)",
+        "cc_email_description": "Destinatários em cópia. Separe vários e-mails por vírgulas.",
+        "bcc_email_label": "E-mail CCO (Opcional)",
+        "bcc_email_description": "Destinatários em cópia oculta. Separe múltiplos e‑mails com vírgulas.",
+        "subject_label": "Assunto Personalizado (Opcional)",
+        "subject_description": "Linha de assunto do e‑mail. Suporta templates Liquid. É enviado como uma única linha de até 255 caracteres.",
+        "subject_variables_label": "Variáveis disponíveis:",
+        "subject_variables_msg": "mensagem da notificação",
+        "subject_variables_name": "nome do serviço",
+        "subject_variables_status": "status do serviço (ATIVO/INATIVO)"
+      },
       "matrix": {
         "access_token_description": "Seu token de acesso Matrix para autenticação",
         "access_token_label": "Token de Acesso",

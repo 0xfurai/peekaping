@@ -1241,6 +1241,24 @@
         "user_id_label": "מזהה המשתמש שלך",
         "user_id_placeholder": "הזן את מזהה המשתמש שלך ב‑LINE"
       },
+      "mailkube": {
+        "api_key_label": "מפתח API",
+        "api_key_description": "מפתח ה-API שלך ב-Mailkube, שמתחיל ב-mk_. צור מפתח בלוח הבקרה של Mailkube תחת מפתחות API. מפתח שולח רק מהדומיין שעבורו נוצר.",
+        "from_email_label": "כתובת דוא\"ל של",
+        "from_email_description": "כתובת השולח. היא חייבת להיות בדומיין שאליו שייך מפתח ה-API שלך.",
+        "to_email_label": "אל דוא״ל",
+        "to_email_description": "כתובות הנמענים. הפרד בין כתובות מרובות בפסיקים.",
+        "cc_email_label": "דוא\"ל CC (אופציונלי)",
+        "cc_email_description": "נמעני CC. הפרד בין כתובות דוא״ל מרובות בפסיקים.",
+        "bcc_email_label": "דוא\"ל ב-CC מוסתר (אופציונלי)",
+        "bcc_email_description": "נמעני BCC. הפרד כתובות דוא״ל מרובות בפסיקים.",
+        "subject_label": "נושא מותאם אישית (אופציונלי)",
+        "subject_description": "שורת הנושא למייל. תומך בתבניות Liquid. הוא נשלח כשורה אחת של עד 255 תווים.",
+        "subject_variables_label": "משתנים זמינים:",
+        "subject_variables_msg": "הודעת ההתראה",
+        "subject_variables_name": "שם השירות",
+        "subject_variables_status": "סטטוס השירות (פעיל/לא פעיל)"
+      },
       "matrix": {
         "access_token_description": "אסימון הכניסה של Matrix שלך לאימות",
         "access_token_label": "אסימון גישה",

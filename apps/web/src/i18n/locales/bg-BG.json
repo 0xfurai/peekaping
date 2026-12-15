@@ -1241,6 +1241,24 @@
         "user_id_label": "Вашият потребителски идентификатор",
         "user_id_placeholder": "Въведете вашия LINE потребителски идентификатор"
       },
+      "mailkube": {
+        "api_key_label": "API ключ",
+        "api_key_description": "Вашият API ключ за Mailkube, който започва с mk_. Създайте го в таблото на Mailkube в раздел „API ключове“. Ключът изпраща само от домейна, за който е създаден.",
+        "from_email_label": "Имейл от",
+        "from_email_description": "Адресът на подателя. Трябва да е в домейна, към който принадлежи вашият API ключ.",
+        "to_email_label": "Имейл получател",
+        "to_email_description": "Адреси на получателите. Разделяйте няколко адреса със запетаи.",
+        "cc_email_label": "Копие до имейл (по избор)",
+        "cc_email_description": "Получатели на копие. Разделяйте имейл адресите с запетаи.",
+        "bcc_email_label": "Имейл за скрито копие (по выбор)",
+        "bcc_email_description": "Получатели със скрито копие. Разделяйте няколко имейла със запетаи.",
+        "subject_label": "Персонализирана тема (по избор)",
+        "subject_description": "Тема на имейла. Поддържа Liquid шаблони. Изпраща се като един ред до 255 знака.",
+        "subject_variables_label": "Налични променливи:",
+        "subject_variables_msg": "Съобщение на уведомлението",
+        "subject_variables_name": "име на услуга",
+        "subject_variables_status": "Статус на услугата (UP/DOWN)"
+      },
       "matrix": {
         "access_token_description": "Вашият Matrix токен за достъп за удостоверяване",
         "access_token_label": "Токен за достъп",
