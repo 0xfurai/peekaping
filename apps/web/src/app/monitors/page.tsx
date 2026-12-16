@@ -52,6 +52,46 @@ import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import { useProbes } from "@/hooks/useProbes";
 import { useWorkspacePath } from "@/hooks/useWorkspacePath";
 
+const HEARTBEAT_HISTORY_LIMIT = 50;
+
+const heartbeatIdentity = (heartbeat: HeartbeatModel): string => {
+  const id = heartbeat.id?.trim();
+  if (id) return `id:${id}`;
+  const parsedTime = Date.parse(heartbeat.time);
+  const timeKey = Number.isNaN(parsedTime) ? heartbeat.time : parsedTime;
+  return `fallback:${JSON.stringify([
+    heartbeat.monitor_id ?? "",
+    heartbeat.probe_id ?? "",
+    heartbeat.instance_id ?? "",
+    timeKey,
+  ])}`;
+};
+
+const compareHeartbeatTime = (a: HeartbeatModel, b: HeartbeatModel): number => {
+  const aTime = Date.parse(a.time);
+  const bTime = Date.parse(b.time);
+  if (Number.isNaN(aTime) && Number.isNaN(bTime)) return 0;
+  if (Number.isNaN(aTime)) return -1;
+  if (Number.isNaN(bTime)) return 1;
+  return aTime - bTime;
+};
+
+const mergeHeartbeatHistory = (
+  existing: HeartbeatModel[],
+  incoming: HeartbeatModel,
+  limit = HEARTBEAT_HISTORY_LIMIT
+): HeartbeatModel[] => {
+  const seen = new Set<string>();
+  const merged: HeartbeatModel[] = [];
+  for (const heartbeat of [...existing, incoming]) {
+    const key = heartbeatIdentity(heartbeat);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push(heartbeat);
+  }
+  return merged.sort(compareHeartbeatTime).slice(-limit);
+};
+
 const MonitorsPage = () => {
   const navigate = useNavigate();
   const workspacePath = useWorkspacePath();
@@ -159,7 +199,8 @@ const MonitorsPage = () => {
   // Joined again after a reconnect (PP-205), and not left while the list stays mounted
   const handleHeartbeat = (newHeartbeat: HeartbeatModel) => {
     const { monitor_id, probe_id, status, ping, time } = newHeartbeat;
-    let hasNewerHeartbeat = false;
+    if (!monitor_id) return;
+
     queryClient.setQueriesData<InfiniteData<GetMonitorsResponse>>(
       { queryKey: getMonitorsInfiniteQueryKey() },
       (current) => {
@@ -171,11 +212,14 @@ const MonitorsPage = () => {
           (item) => item.probe_id === probe_id
         );
         if (!current || !page?.data || !monitor || !location) return;
+        const incomingTime = Date.parse(time);
+        const currentTime = location.last_heartbeat_at
+          ? Date.parse(location.last_heartbeat_at)
+          : Number.NaN;
         if (
-          location.last_heartbeat_at &&
-          Date.parse(time) < Date.parse(location.last_heartbeat_at)
+          !Number.isNaN(currentTime) &&
+          (Number.isNaN(incomingTime) || incomingTime < currentTime)
         ) {
-          hasNewerHeartbeat = true;
           return;
         }
         const updated = {
@@ -195,23 +239,26 @@ const MonitorsPage = () => {
         };
       }
     );
-    if (hasNewerHeartbeat) return;
 
-    queryClient.setQueryData(
+    queryClient.setQueryData<UtilsApiResponseArrayHeartbeatModel>(
       getMonitorsByIdHeartbeatsQueryKey({
         path: {
-          id: newHeartbeat.monitor_id!,
+          id: monitor_id,
         },
         query: {
-          limit: 50,
+          limit: HEARTBEAT_HISTORY_LIMIT,
           reverse: true,
         },
       }),
-      (oldData: UtilsApiResponseArrayHeartbeatModel) => {
+      (oldData) => {
         if (!oldData) return oldData;
         return {
           ...oldData,
-          data: [...(oldData.data || []), newHeartbeat].slice(-50),
+          data: mergeHeartbeatHistory(
+            oldData.data ?? [],
+            newHeartbeat,
+            HEARTBEAT_HISTORY_LIMIT
+          ),
         };
       }
     );
