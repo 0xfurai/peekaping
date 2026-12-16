@@ -665,6 +665,7 @@
     "version_mismatch": "تم اكتشاف عدم تطابق في الإصدار"
   },
   "monitors": {
+    "tile_view": "عرض المربعات",
     "card": {
       "check_interval": "فترة الفحص:",
       "loading_more": "جارٍ تحميل المزيد..."

@@ -665,6 +665,7 @@
     "version_mismatch": "Aimsíodh díshlándáil leagan"
   },
   "monitors": {
+    "tile_view": "Amharc tíleanna",
     "card": {
       "check_interval": "Am seiceáil:",
       "loading_more": "Ag luchtú níos mó..."

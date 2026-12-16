@@ -665,6 +665,7 @@
     "version_mismatch": "Wykryto niezgodność wersji"
   },
   "monitors": {
+    "tile_view": "Widok kafelków",
     "card": {
       "check_interval": "Interwał sprawdzania:",
       "loading_more": "Ładowanie kolejnych..."

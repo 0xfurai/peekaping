@@ -665,6 +665,7 @@
     "version_mismatch": "Открито несъответствие на версията"
   },
   "monitors": {
+    "tile_view": "Изглед с плочки",
     "card": {
       "check_interval": "Интервал за проверка:",
       "loading_more": "Зареждане на още..."

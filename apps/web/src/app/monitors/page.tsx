@@ -1,12 +1,18 @@
-import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  type InfiniteData,
+  useInfiniteQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   getMonitorsByIdHeartbeatsQueryKey,
   getMonitorsInfiniteOptions,
+  getMonitorsInfiniteQueryKey,
   getTagsOptions,
 } from "@/api/@tanstack/react-query.gen";
 import Layout from "@/layout";
 import { useNavigate } from "react-router-dom";
 import {
+  type GetMonitorsResponse,
   type HeartbeatModel,
   type MonitorMonitorResponseDto,
   type UtilsApiResponseArrayHeartbeatModel,
@@ -19,6 +25,7 @@ import { useSearchParams } from "@/hooks/useSearchParams";
 import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import MonitorTile from "./components/monitor-tile";
 import MonitorCard from "./components/monitor-card";
 import {
   Select,
@@ -55,6 +62,7 @@ const MonitorsPage = () => {
     useSearchParams();
 
   // Initialize state from URL parameters
+  const [tileView, setTileView] = useState(false);
   const [search, setSearch] = useState(getParam("search") || "");
   const debouncedSearch = useDebounce(search, 400);
 
@@ -105,32 +113,34 @@ const MonitorsPage = () => {
 
   const availableTags = (tagsData?.data || []) as TagModel[];
 
+  const monitorOptions = getMonitorsInfiniteOptions({
+    query: {
+      limit: 20,
+      q: debouncedSearch || undefined,
+      active:
+        activeFilter === "all"
+          ? undefined
+          : activeFilter === "active"
+          ? true
+          : false,
+      status:
+        statusFilter === "all"
+          ? undefined
+          : statusFilter === "up"
+          ? 1
+          : statusFilter === "down"
+          ? 0
+          : statusFilter === "maintenance"
+          ? 3
+          : undefined,
+      tag_ids:
+        selectedTagIds.length > 0 ? selectedTagIds.join(",") : undefined,
+    },
+  });
+
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery({
-      ...getMonitorsInfiniteOptions({
-        query: {
-          limit: 20,
-          q: debouncedSearch || undefined,
-          active:
-            activeFilter === "all"
-              ? undefined
-              : activeFilter === "active"
-              ? true
-              : false,
-          status:
-            statusFilter === "all"
-              ? undefined
-              : statusFilter === "up"
-              ? 1
-              : statusFilter === "down"
-              ? 0
-              : statusFilter === "maintenance"
-              ? 3
-              : undefined,
-          tag_ids:
-            selectedTagIds.length > 0 ? selectedTagIds.join(",") : undefined,
-        },
-      }),
+      ...monitorOptions,
       getNextPageParam: (lastPage, pages) => {
         const lastLength = lastPage.data?.length || 0;
         if (lastLength < 20) return undefined;
@@ -148,6 +158,45 @@ const MonitorsPage = () => {
 
   // Joined again after a reconnect (PP-205), and not left while the list stays mounted
   const handleHeartbeat = (newHeartbeat: HeartbeatModel) => {
+    const { monitor_id, probe_id, status, ping, time } = newHeartbeat;
+    let hasNewerHeartbeat = false;
+    queryClient.setQueriesData<InfiniteData<GetMonitorsResponse>>(
+      { queryKey: getMonitorsInfiniteQueryKey() },
+      (current) => {
+        const page = current?.pages.find((page) =>
+          page.data?.some((monitor) => monitor.id === monitor_id)
+        );
+        const monitor = page?.data?.find((item) => item.id === monitor_id);
+        const location = monitor?.locations?.find(
+          (item) => item.probe_id === probe_id
+        );
+        if (!current || !page?.data || !monitor || !location) return;
+        if (
+          location.last_heartbeat_at &&
+          Date.parse(time) < Date.parse(location.last_heartbeat_at)
+        ) {
+          hasNewerHeartbeat = true;
+          return;
+        }
+        const updated = {
+          ...monitor,
+          locations: monitor.locations.map((probe) =>
+            probe === location
+              ? { ...probe, status, last_ping: ping, last_heartbeat_at: time }
+              : probe
+          ),
+        };
+        const data = page.data.map((item) => (item === monitor ? updated : item));
+        return {
+          ...current,
+          pages: current.pages.map((item) =>
+            item === page ? { ...page, data } : item
+          ),
+        };
+      }
+    );
+    if (hasNewerHeartbeat) return;
+
     queryClient.setQueryData(
       getMonitorsByIdHeartbeatsQueryKey({
         path: {
@@ -224,7 +273,14 @@ const MonitorsPage = () => {
     >
       <div>
         <div className="mb-4 space-y-4">
-          <div className="flex flex-col gap-4 md:flex-row sm:justify-end sm:gap-4 items-end">
+          <div className="flex flex-col gap-4 md:flex-row md:flex-wrap sm:justify-end sm:gap-4 items-end">
+            <Button
+              variant={tileView ? "default" : "outline"}
+              aria-pressed={tileView}
+              onClick={() => setTileView((enabled) => !enabled)}
+            >
+              {t("monitors.tile_view")}
+            </Button>
             {hasParams() && (
               <div className="flex justify-start">
                 <Button
@@ -388,14 +444,22 @@ const MonitorsPage = () => {
         )}
 
         {/* Monitors list */}
-        {monitors.map((monitor) => (
-          <MonitorCard
-            key={monitor.id}
-            monitor={monitor}
-            probes={hasRemoteProbe ? monitorProbes(monitor.probe_ids) : undefined}
-            unsupportedProbeIds={hasRemoteProbe ? unsupportedProbeIds(monitor) : undefined}
-          />
-        ))}
+        {tileView ? (
+          <div className="grid grid-cols-[repeat(auto-fill,3rem)] gap-2">
+            {monitors.map((monitor) => (
+              <MonitorTile key={monitor.id} monitor={monitor} />
+            ))}
+          </div>
+        ) : (
+          monitors.map((monitor) => (
+            <MonitorCard
+              key={monitor.id}
+              monitor={monitor}
+              probes={hasRemoteProbe ? monitorProbes(monitor.probe_ids) : undefined}
+              unsupportedProbeIds={hasRemoteProbe ? unsupportedProbeIds(monitor) : undefined}
+            />
+          ))
+        )}
 
         {/* Sentinel for infinite scroll */}
         <div ref={sentinelRef} style={{ height: 1 }} />

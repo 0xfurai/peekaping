@@ -665,6 +665,7 @@
     "version_mismatch": "Versionsavvikelse upptäckt"
   },
   "monitors": {
+    "tile_view": "Panelvy",
     "card": {
       "check_interval": "Kontrollintervall:",
       "loading_more": "Laddar mer..."

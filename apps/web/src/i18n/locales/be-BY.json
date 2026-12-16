@@ -665,6 +665,7 @@
     "version_mismatch": "Выяўлена несупадзенне версій"
   },
   "monitors": {
+    "tile_view": "Выгляд пліткамі",
     "card": {
       "check_interval": "Інтэрвал праверкі:",
       "loading_more": "Загружаецца далей..."

@@ -665,6 +665,7 @@
     "version_mismatch": "Ασυμφωνία έκδοσης εντοπίστηκε"
   },
   "monitors": {
+    "tile_view": "Προβολή πλακιδίων",
     "card": {
       "check_interval": "Διάστημα ελέγχου:",
       "loading_more": "Φορτώνει περισσότερα…"

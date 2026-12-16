@@ -293,3 +293,106 @@ test('a card on the monitor list keeps updating after the socket reconnects', as
     );
   }
 });
+
+test('filtered tiles stay live and fetch uptime only for the open tooltip', async ({
+  page, context, request,
+}) => {
+  test.setTimeout(90_000);
+  const api = await connectToApi(context);
+  const prefix = randomMonitorName();
+  const created: PushMonitor[] = [];
+  try {
+    const target = await createPushMonitor(request, api, `${prefix} A`);
+    created.push(target);
+    created.push(await createPushMonitor(request, api, `${prefix} B`));
+    created.push(await createPushMonitor(request, api, randomMonitorName()));
+    await waitForFirstCheck(request, api, target);
+    const connections = await watchSockets(page);
+    const uptimeIds: string[] = [];
+    await page.route('**/monitors/*/stats/uptime*', async (route) => {
+      uptimeIds.push(new URL(route.request().url()).pathname.split('/').at(-3)!);
+      await route.fulfill({ json: { data: { '24h': 0 } } });
+    });
+    await page.goto('/monitors');
+    const toggle = page.getByRole('button', { name: 'Tile view' });
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await page.locator('#search-maintenances').fill(prefix);
+    const cards = page.getByTestId('monitor-card');
+    await expect(cards).toHaveCount(2);
+    await expect(cards.filter({ hasText: target.name })).toBeVisible();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(cards).toHaveCount(0);
+    await expect(page.getByRole('link', { name: prefix })).toHaveCount(2);
+    const tile = page.getByRole('link', { name: target.name });
+    const path = `${new URL(page.url()).pathname}/${target.id}`;
+    await expect(tile).toHaveAttribute('href', path);
+    await expect.poll(() => connections.some(({ sent }) =>
+      sent.some((frame) => JOIN_WORKSPACE_ROOM.test(frame))
+    )).toBe(true);
+    for (const status of ['up', 'down'] as const) {
+      await pushHeartbeat(request, api, target, status);
+      await expect(tile).toHaveAccessibleName(`${target.name}, ${status === 'up' ? 'Up' : 'Down'}`, { timeout: 15_000 });
+    }
+    expect(uptimeIds).toEqual([]);
+    await tile.focus();
+    const tooltip = page.getByRole('tooltip');
+    await expect(tooltip).toContainText(target.name);
+    await expect(tooltip).toContainText('Down');
+    await expect(tooltip).toContainText('Response time: 0 ms');
+    await expect(tooltip).toContainText(/Time: .*\d+:\d+/);
+    await expect(tooltip).toContainText('Uptime (Last 24 hours): 0 %');
+    expect(uptimeIds).toEqual([target.id]);
+    await toggle.focus();
+    await expect(tooltip).toHaveCount(0);
+    await tile.hover();
+    await expect(tooltip).toContainText(target.name);
+    await toggle.click();
+    await expect(cards).toHaveCount(2);
+    await expect.poll(() => cardStatus(cards.filter({ hasText: target.name }))).toBe('Down');
+    await toggle.click();
+    await tile.press('Enter');
+    await expect(page).toHaveURL(new URL(path, page.url()).href);
+  } finally {
+    for (const item of created) await deletePushMonitor(request, api, item);
+  }
+});
+
+test('tiles load the next page once and wrap on narrow screens', async ({ page, context, request }) => {
+  test.setTimeout(120_000);
+  const api = await connectToApi(context);
+  const prefix = randomMonitorName();
+  const created: PushMonitor[] = [];
+  try {
+    for (let i = 0; i < 21; i++) {
+      created.push(await createPushMonitor(request, api, `${prefix} ${i}`));
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/monitors');
+    await page.getByRole('button', { name: 'Tile view' }).click();
+    let secondPageRequests = 0;
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (request.method() === 'GET' && url.pathname.endsWith('/monitors') &&
+          url.searchParams.get('q') === prefix && url.searchParams.get('page') === '1') {
+        secondPageRequests++;
+      }
+    });
+    await page.locator('#search-maintenances').fill(prefix);
+    await expect.poll(() => secondPageRequests).toBe(1);
+    const tiles = page.getByRole('link', { name: prefix });
+    await expect(tiles).toHaveCount(21);
+    const paths = await tiles.evaluateAll((links) => links.map((link) => link.getAttribute('href')?.split('/').pop()));
+    expect(paths.sort()).toEqual(created.map(({ id }) => id).sort());
+    await page.setViewportSize({ width: 375, height: 800 });
+    const boxes = await tiles.evaluateAll((links) => links.map((link) => link.getBoundingClientRect()));
+    expect(boxes[20].top).toBeGreaterThan(boxes[0].top);
+    expect(boxes.every((box) => box.width === box.height && box.right <= 375)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+    expect(secondPageRequests).toBe(1);
+    await page.getByRole('button', { name: /clear all filters/i }).click();
+    await expect(page.getByRole('button', { name: 'Tile view' })).toHaveAttribute('aria-pressed', 'true');
+  } finally {
+    for (const item of created) await deletePushMonitor(request, api, item);
+  }
+});

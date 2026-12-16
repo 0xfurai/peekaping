@@ -665,6 +665,7 @@
     "version_mismatch": "Versjonsfeil oppdaget"
   },
   "monitors": {
+    "tile_view": "Flisvisning",
     "card": {
       "check_interval": "Kontrollintervall:",
       "loading_more": "Laster mer…"

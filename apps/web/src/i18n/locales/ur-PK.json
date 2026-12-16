@@ -665,6 +665,7 @@
     "version_mismatch": "ورژن کا فرق معلوم ہوا"
   },
   "monitors": {
+    "tile_view": "ٹائل کا منظر",
     "card": {
       "check_interval": "چیک وقفہ:",
       "loading_more": "مزید لوڈ ہو رہا ہے..."
