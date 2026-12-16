@@ -51,6 +51,7 @@ import { getContrastingTextColor } from "@/lib/utils";
 import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import { useProbes } from "@/hooks/useProbes";
 import { useWorkspacePath } from "@/hooks/useWorkspacePath";
+import { hasLocations } from "./locations";
 
 const HEARTBEAT_HISTORY_LIMIT = 50;
 
@@ -188,6 +189,13 @@ const MonitorsPage = () => {
       },
       initialPageParam: 0,
       enabled: true,
+      // A location's probe goes offline and online without a heartbeat to say so
+      refetchInterval: (query) =>
+        query.state.data?.pages.some((page) =>
+          page.data?.some((monitor) => hasLocations(monitor.locations))
+        )
+          ? 30 * 1000
+          : false,
     });
 
   const allMonitors = (data?.pages.flatMap((page) => page.data || []) ||
@@ -226,7 +234,13 @@ const MonitorsPage = () => {
           ...monitor,
           locations: monitor.locations.map((probe) =>
             probe === location
-              ? { ...probe, status, last_ping: ping, last_heartbeat_at: time }
+              ? {
+                  ...probe,
+                  online: true,
+                  status,
+                  last_ping: ping,
+                  last_heartbeat_at: time,
+                }
               : probe
           ),
         };
