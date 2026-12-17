@@ -665,6 +665,7 @@
     "version_mismatch": "ตรวจพบความไม่ตรงกันของเวอร์ชัน"
   },
   "monitors": {
+    "tile_view": "มุมมองแบบไทล์",
     "card": {
       "check_interval": "ช่วงเวลาตรวจสอบ:",
       "loading_more": "กำลังโหลดเพิ่มเติม..."

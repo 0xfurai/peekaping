@@ -665,6 +665,7 @@
     "version_mismatch": "Phát hiện không khớp phiên bản"
   },
   "monitors": {
+    "tile_view": "Chế độ xem dạng ô",
     "card": {
       "check_interval": "Khoảng thời gian kiểm tra:",
       "loading_more": "Đang tải thêm..."

@@ -665,6 +665,7 @@
     "version_mismatch": "Incompatibilitate de versiune detectată"
   },
   "monitors": {
+    "tile_view": "Vizualizare în dale",
     "card": {
       "check_interval": "Interval de verificare:",
       "loading_more": "Se încarcă mai multe..."

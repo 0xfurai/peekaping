@@ -665,6 +665,7 @@
     "version_mismatch": "عدم تطابق نسخه شناسایی شد"
   },
   "monitors": {
+    "tile_view": "نمای کاشی‌ای",
     "card": {
       "check_interval": "فاصله بررسی:",
       "loading_more": "بارگذاری بیشتر..."

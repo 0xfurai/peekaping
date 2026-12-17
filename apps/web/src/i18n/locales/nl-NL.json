@@ -665,6 +665,7 @@
     "version_mismatch": "Versie komt niet overeen"
   },
   "monitors": {
+    "tile_view": "Tegelweergave",
     "card": {
       "check_interval": "Controle-interval:",
       "loading_more": "Meer laden..."

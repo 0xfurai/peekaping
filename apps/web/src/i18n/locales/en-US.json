@@ -665,6 +665,7 @@
     "version_mismatch": "Version mismatch detected"
   },
   "monitors": {
+    "tile_view": "Tile view",
     "card": {
       "check_interval": "Check interval:",
       "loading_more": "Loading more..."

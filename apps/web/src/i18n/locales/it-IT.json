@@ -665,6 +665,7 @@
     "version_mismatch": "Incongruenza di versione rilevata"
   },
   "monitors": {
+    "tile_view": "Vista a riquadri",
     "card": {
       "check_interval": "Intervallo di verifica:",
       "loading_more": "Caricamento in corso..."

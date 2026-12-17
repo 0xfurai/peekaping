@@ -665,6 +665,7 @@
     "version_mismatch": "Versionsinkonsistenz erkannt"
   },
   "monitors": {
+    "tile_view": "Kachelansicht",
     "card": {
       "check_interval": "Prüfintervall:",
       "loading_more": "Lade weitere..."

@@ -665,6 +665,7 @@
     "version_mismatch": "Откривено неслагање верзија"
   },
   "monitors": {
+    "tile_view": "Приказ плочица",
     "card": {
       "check_interval": "Интервал провере:",
       "loading_more": "Учитавање више..."

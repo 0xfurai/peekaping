@@ -665,6 +665,7 @@
     "version_mismatch": "バージョン不一致が検出されました"
   },
   "monitors": {
+    "tile_view": "タイル表示",
     "card": {
       "check_interval": "チェック間隔:",
       "loading_more": "読み込み中…"

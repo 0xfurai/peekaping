@@ -665,6 +665,7 @@
     "version_mismatch": "Incompatibilidade de versão detectada"
   },
   "monitors": {
+    "tile_view": "Vista em mosaico",
     "card": {
       "check_interval": "Intervalo de verificação:",
       "loading_more": "A carregar mais..."

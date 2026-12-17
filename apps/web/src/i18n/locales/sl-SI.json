@@ -665,6 +665,7 @@
     "version_mismatch": "Zaznana neskladnost različic"
   },
   "monitors": {
+    "tile_view": "Prikaz ploščic",
     "card": {
       "check_interval": "Interval preverjanja:",
       "loading_more": "Nalaganje več…"
