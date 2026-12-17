@@ -612,6 +612,18 @@ describe("MonitorsPage location polling", () => {
     expect(reconcileLocations(polled, withoutRemote)).toEqual(withoutRemote);
   });
 
+  it("keeps a heartbeat on a reused page while appending the next page", () => {
+    const empty = { ...remote, status: null, last_ping: null, last_heartbeat_at: null };
+    const before = listPage([monitor({ locations: [location(), empty] })]);
+    const down = { ...remote, online: true, status: 0, last_ping: 42, last_heartbeat_at: T2 };
+    const live = monitor({ locations: [location(), down] });
+    const other = monitor({ id: "other" });
+    const appended = listPages([], [other]);
+    appended.pages[0] = before.pages[0];
+    fetchedMonitorPage(appended.pages[1], before);
+    expect(reconcileLocations(listPage([live]), appended)).toEqual(listPages([live], [other]));
+  });
+
   it("accepts a reset unless a heartbeat arrived during the request", () => {
     const cleared = listPage([monitor({ locations: [location({
       status: null, last_ping: null, last_heartbeat_at: null,

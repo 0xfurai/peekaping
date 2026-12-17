@@ -49,8 +49,14 @@ export function reconcileLocations(previous: unknown, incoming: unknown) {
   const next = incoming as MonitorList;
   if (!cached) return next;
   const locations = locationsByMonitor(cached);
-  const pages = next.pages.map((page) => {
+  const hasFetchedPage = next.pages.some((page) => requestStarts.has(page));
+  const pages = next.pages.map((page, index) => {
     const start = requestStarts.get(page);
+    // Pagination reuses earlier pages captured before any in-flight heartbeats.
+    if (hasFetchedPage && !start) {
+      const cachedIndex = cached.pageParams.indexOf(next.pageParams[index]);
+      return cached.pages[cachedIndex] ?? page;
+    }
     if (start) requestStarts.delete(page);
     const initial =
       start && start !== cached ? locationsByMonitor(start) : undefined;
