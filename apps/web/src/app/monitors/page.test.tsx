@@ -1,4 +1,4 @@
-import type { InfiniteData, Query, QueryClient } from "@tanstack/react-query";
+import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   GetMonitorsResponse,
@@ -14,6 +14,7 @@ import {
 } from "@/api/@tanstack/react-query.gen";
 import { renderAs, text, WORKSPACE_ID } from "@/test-support/render-with-me";
 import MonitorTile from "./components/monitor-tile";
+import { needsLocationPoll, reconcileLocations, startLocationPoll } from "./location-polling";
 import MonitorsPage from "./page";
 
 let capturedHeartbeatHandler: ((heartbeat: HeartbeatModel) => void) | undefined;
@@ -105,77 +106,27 @@ const listPages = (
   pages: pages.map((data) => ({ data, message: "ok" })),
 });
 
-const isMonitorsListQueryKey = (queryKey: readonly unknown[] | undefined) => {
-  const first = queryKey?.[0] as
-    | { _id?: string; _infinite?: boolean }
-    | undefined;
-  return first?._id === "getMonitors" && first?._infinite === true;
-};
-
-type ListRefetchInterval =
-  | false
-  | number
-  | ((
-      query: Query<InfiniteData<GetMonitorsResponse>>
-    ) => false | number | undefined)
-  | undefined;
-
 const renderMonitorsPage = (
   seed?: (queryClient: QueryClient) => void,
   path = `/w/${WORKSPACE_ID}/monitors`
 ) => {
   let client!: QueryClient;
-  let capturedRefetchInterval: ListRefetchInterval;
-  let restoreSpy: (() => void) | undefined;
-  let html: string;
-  try {
-    html = renderAs(
-      { instanceAdmin: false, role: "owner" },
-      <MonitorsPage />,
-      path,
-      (queryClient) => {
-        client = queryClient;
-        seed?.(queryClient);
-        const originalDefaultQueryOptions =
-          queryClient.defaultQueryOptions.bind(queryClient);
-        const spy = vi
-          .spyOn(queryClient, "defaultQueryOptions")
-          .mockImplementation((options) => {
-            const defaulted = originalDefaultQueryOptions(options);
-            if (isMonitorsListQueryKey(defaulted.queryKey)) {
-              capturedRefetchInterval =
-                defaulted.refetchInterval as ListRefetchInterval;
-            }
-            return defaulted;
-          });
-        restoreSpy = () => spy.mockRestore();
-      }
-    );
-  } finally {
-    restoreSpy?.();
-  }
+  const html = renderAs(
+    { instanceAdmin: false, role: "owner" },
+    <MonitorsPage />,
+    path,
+    (queryClient) => {
+      client = queryClient;
+      seed?.(queryClient);
+    }
+  );
   if (!capturedHeartbeatHandler) {
     throw new Error("MonitorsPage did not register a workspace heartbeat handler");
   }
-  const evaluateRefetchInterval = (
-    queryKey = getMonitorsInfiniteQueryKey({ query: { limit: 20 } })
-  ) => {
-    if (typeof capturedRefetchInterval !== "function") {
-      return capturedRefetchInterval;
-    }
-    const query = client.getQueryCache().find({ queryKey });
-    if (!query) {
-      throw new Error("Monitors list query was not registered in QueryCache");
-    }
-    return capturedRefetchInterval(
-      query as unknown as Query<InfiniteData<GetMonitorsResponse>>
-    );
-  };
   return {
     html,
     queryClient: client,
     emitHeartbeat: capturedHeartbeatHandler,
-    evaluateRefetchInterval,
   };
 };
 
@@ -632,60 +583,52 @@ describe("MonitorsPage heartbeat updates", () => {
 });
 
 describe("MonitorsPage location polling", () => {
-  beforeEach(() => {
-    capturedHeartbeatHandler = undefined;
+  const remote = location({ probe_id: "remote" });
+  const multi = monitor({ locations: [location(), remote] });
+
+  it("polls only when a loaded page has multiple locations", () => {
+    expect(needsLocationPoll()).toBe(false);
+    expect(needsLocationPoll(listPages([monitor()], null, []))).toBe(false);
+    expect(needsLocationPoll(listPage([multi]))).toBe(true);
+    expect(needsLocationPoll(listPages([monitor({ id: "other" })], [multi]))).toBe(true);
   });
 
-  it("disables polling when data is absent or no loaded monitor has multiple locations", () => {
-    const listKey = getMonitorsInfiniteQueryKey({ query: { limit: 20 } });
-    const { queryClient, evaluateRefetchInterval } = renderMonitorsPage();
-
-    expect(evaluateRefetchInterval(listKey)).toBe(false);
-
-    queryClient.setQueryData(
-      listKey,
-      listPages(
-        [
-          monitor({ id: "m1", locations: [] }),
-          monitor({ id: "m2", locations: [location({ probe_id: "local" })] }),
-        ],
-        null,
-        []
-      )
-    );
-    expect(evaluateRefetchInterval(listKey)).toBe(false);
-  });
-
-  it("polls every 30s when any monitor on the first or a later loaded page has multiple locations", () => {
-    const listKey = getMonitorsInfiniteQueryKey({ query: { limit: 20 } });
-    const singleProbeMonitor = monitor({
-      id: "m1",
-      locations: [location({ probe_id: "local" })],
-    });
-    const multiLocationMonitor = monitor({
-      id: "m2",
-      probe_ids: ["local", "remote"],
+  it("keeps a newer socket reading while accepting fresh liveness and page order", () => {
+    const cached = listPage([monitor({
+      locations: [location(), { ...remote, last_heartbeat_at: T2, last_ping: 42, status: 0 }],
+    })]);
+    const polled = listPages([], [monitor({
+      locations: [{ ...remote, online: false }, location({ last_heartbeat_at: T3 })],
+    })]);
+    expect(reconcileLocations(cached, polled)).toEqual(listPages([], [monitor({
       locations: [
-        location({ probe_id: "local", probe_name: "Local" }),
-        location({ probe_id: "remote", probe_name: "Frankfurt" }),
+        { ...remote, online: false, last_heartbeat_at: T2, last_ping: 42, status: 0 },
+        location({ last_heartbeat_at: T3 }),
       ],
-    });
+    })]));
+    const withoutRemote = listPage([monitor({
+      locations: [location({ last_heartbeat_at: T4 })],
+    })]);
+    expect(reconcileLocations(polled, withoutRemote)).toEqual(withoutRemote);
+  });
 
-    const { queryClient, evaluateRefetchInterval } = renderMonitorsPage((qc) => {
-      qc.setQueryData(listKey, listPage([singleProbeMonitor]));
-    });
-
-    expect(evaluateRefetchInterval(listKey)).toBe(false);
-
-    // Loading a later page that contains a multi-location monitor turns on 30s polling
-    queryClient.setQueryData(
-      listKey,
-      listPages([singleProbeMonitor], [multiLocationMonitor])
-    );
-    expect(evaluateRefetchInterval(listKey)).toBe(30 * 1000);
-
-    // First page containing a multi-location monitor also polls every 30s
-    queryClient.setQueryData(listKey, listPage([multiLocationMonitor]));
-    expect(evaluateRefetchInterval(listKey)).toBe(30 * 1000);
+  it("polls on schedule despite frequent heartbeats and stops on cleanup", () => {
+    vi.useFakeTimers();
+    try {
+      const key = getMonitorsInfiniteQueryKey({ query: { limit: 20 } });
+      const { emitHeartbeat } = renderMonitorsPage((qc) => qc.setQueryData(key, listPage([multi])));
+      const refetch = vi.fn();
+      const stop = startLocationPoll(refetch);
+      for (const time of [T2, T3, T4]) {
+        vi.advanceTimersByTime(10_000);
+        emitHeartbeat(heartbeat({ time }));
+      }
+      expect(refetch).toHaveBeenCalledWith({ cancelRefetch: false });
+      stop();
+      vi.advanceTimersByTime(30_000);
+      expect(refetch).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

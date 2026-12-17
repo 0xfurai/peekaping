@@ -51,7 +51,7 @@ import { getContrastingTextColor } from "@/lib/utils";
 import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import { useProbes } from "@/hooks/useProbes";
 import { useWorkspacePath } from "@/hooks/useWorkspacePath";
-import { hasLocations } from "./locations";
+import { needsLocationPoll, reconcileLocations, startLocationPoll } from "./location-polling";
 
 const HEARTBEAT_HISTORY_LIMIT = 50;
 
@@ -179,7 +179,7 @@ const MonitorsPage = () => {
     },
   });
 
-  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
     useInfiniteQuery({
       ...monitorOptions,
       getNextPageParam: (lastPage, pages) => {
@@ -189,14 +189,13 @@ const MonitorsPage = () => {
       },
       initialPageParam: 0,
       enabled: true,
-      // A location's probe goes offline and online without a heartbeat to say so
-      refetchInterval: (query) =>
-        query.state.data?.pages.some((page) =>
-          page.data?.some((monitor) => hasLocations(monitor.locations))
-        )
-          ? 30 * 1000
-          : false,
+      structuralSharing: reconcileLocations,
     });
+
+  const pollLocations = needsLocationPoll(data);
+  useEffect(() => {
+    if (pollLocations) return startLocationPoll(refetch);
+  }, [pollLocations, refetch]);
 
   const allMonitors = (data?.pages.flatMap((page) => page.data || []) ||
     []) as MonitorMonitorResponseDto[];
