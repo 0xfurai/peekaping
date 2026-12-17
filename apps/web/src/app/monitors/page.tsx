@@ -51,7 +51,7 @@ import { getContrastingTextColor } from "@/lib/utils";
 import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import { useProbes } from "@/hooks/useProbes";
 import { useWorkspacePath } from "@/hooks/useWorkspacePath";
-import { needsLocationPoll, reconcileLocations, startLocationPoll } from "./location-polling";
+import { fetchedMonitorPage, needsLocationPoll, reconcileLocations, startLocationPoll } from "./location-polling";
 
 const HEARTBEAT_HISTORY_LIMIT = 50;
 
@@ -182,6 +182,14 @@ const MonitorsPage = () => {
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
     useInfiniteQuery({
       ...monitorOptions,
+      queryFn: async (context) => {
+        const atStart = queryClient.getQueryData<InfiniteData<GetMonitorsResponse>>(
+          context.queryKey
+        );
+        const fetchPage = monitorOptions.queryFn;
+        if (typeof fetchPage !== "function") throw new Error("Missing monitor query");
+        return fetchedMonitorPage(await fetchPage(context), atStart);
+      },
       getNextPageParam: (lastPage, pages) => {
         const lastLength = lastPage.data?.length || 0;
         if (lastLength < 20) return undefined;

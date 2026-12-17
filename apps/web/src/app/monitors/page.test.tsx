@@ -14,7 +14,7 @@ import {
 } from "@/api/@tanstack/react-query.gen";
 import { renderAs, text, WORKSPACE_ID } from "@/test-support/render-with-me";
 import MonitorTile from "./components/monitor-tile";
-import { needsLocationPoll, reconcileLocations, startLocationPoll } from "./location-polling";
+import { fetchedMonitorPage, needsLocationPoll, reconcileLocations, startLocationPoll } from "./location-polling";
 import MonitorsPage from "./page";
 
 let capturedHeartbeatHandler: ((heartbeat: HeartbeatModel) => void) | undefined;
@@ -610,6 +610,31 @@ describe("MonitorsPage location polling", () => {
       locations: [location({ last_heartbeat_at: T4 })],
     })]);
     expect(reconcileLocations(polled, withoutRemote)).toEqual(withoutRemote);
+  });
+
+  it("accepts a reset unless a heartbeat arrived during the request", () => {
+    const cleared = listPage([monitor({ locations: [location({
+      status: null, last_ping: null, last_heartbeat_at: null,
+    })] })]);
+    const before = listPage([monitor()]);
+    const live = listPage([monitor({ locations: [location({ last_heartbeat_at: T2 })] })]);
+    fetchedMonitorPage(cleared.pages[0], before);
+    expect(reconcileLocations(live, cleared)).toEqual(live);
+    fetchedMonitorPage(cleared.pages[0], live);
+    expect(reconcileLocations(live, cleared)).toEqual(cleared);
+  });
+
+  it("keeps a reconnect during a poll but accepts the next disconnect", () => {
+    const offline = listPage([monitor({ locations: [{ ...remote, online: false }] })]);
+    const reading = { ...remote, last_heartbeat_at: T2, status: 0, last_ping: 42 };
+    const live = listPage([monitor({ locations: [reading] })]);
+    const poll = listPage([monitor({ locations: [{ ...remote, online: false }] })]);
+    fetchedMonitorPage(poll.pages[0], offline);
+    expect(reconcileLocations(live, poll)).toEqual(live);
+    fetchedMonitorPage(poll.pages[0], live);
+    expect(reconcileLocations(live, poll)).toEqual(
+      listPage([monitor({ locations: [{ ...reading, online: false }] })])
+    );
   });
 
   it("polls on schedule despite frequent heartbeats and stops on cleanup", () => {
