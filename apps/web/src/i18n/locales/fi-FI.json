@@ -1284,6 +1284,8 @@
         "authentication_type_token_description": "Käytä pääsytunnusta tunnistautumiseen.",
         "custom_message_description": "Mukautetun viestin sisältö. Käytettävissä olevat muuttujat",
         "custom_message_label": "Mukautettu viesti",
+        "ignore_tls_description": "Lähetä tarkistamatta palvelimen varmennetta, itse ylläpidetylle palvelimelle, jolla on itse allekirjoitettu varmenne. Käytä varoen: kuka tahansa välissä voi lukea ja muuttaa ilmoituksia.",
+        "ignore_tls_label": "Ohita TLS/SSL-virheet",
         "password_required": "Salasana vaaditaan perusautentikointiin",
         "priority_1": "Min (Alhaisin)",
         "priority_2": "Alhainen",

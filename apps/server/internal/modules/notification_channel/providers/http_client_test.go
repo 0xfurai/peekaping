@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/netip"
 	"os"
 	"os/exec"
 	"sync"
@@ -97,3 +98,44 @@ func TestNewGuardedHTTPClient_SendsThroughAnEnvironmentProxyAndChecksTheTargetFi
 	defer mu.Unlock()
 	assert.Equal(t, []string{"http://203.0.113.10/hook", "http://203.0.113.10/redirect"}, seen, "the blocked targets never reached the proxy")
 }
+
+// WithoutTLSVerify turns certificate verification off on a copy of the client: the client itself
+// still verifies, and the copy keeps its timeout, its redirect rule and its guard
+func TestWithoutTLSVerify(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	defer server.Close()
+
+	for name, client := range map[string]*http.Client{
+		"the default transport":  NewHTTPClient(),
+		"a guarded transport":    NewGuardedHTTPClient(netguard.NewWithPrefixes(netip.MustParsePrefix("169.254.0.0/16"))),
+		"a transport of its own": {Transport: &http.Transport{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			insecure := WithoutTLSVerify(client)
+
+			resp, err := insecure.Get(server.URL)
+			require.NoError(t, err)
+			_ = resp.Body.Close()
+
+			_, err = client.Get(server.URL)
+			require.Error(t, err, "the client it was copied from still verifies")
+			assert.ErrorContains(t, err, "certificate")
+
+			assert.Equal(t, client.Timeout, insecure.Timeout)
+			assert.Equal(t, client.CheckRedirect == nil, insecure.CheckRedirect == nil)
+		})
+	}
+}
+
+// A transport WithoutTLSVerify doesn't know is kept as it is, so the client goes on verifying
+func TestWithoutTLSVerify_KeepsATransportItDoesntKnow(t *testing.T) {
+	unknown := roundTripperFunc(func(*http.Request) (*http.Response, error) { return nil, io.EOF })
+	insecure := WithoutTLSVerify(&http.Client{Transport: unknown})
+
+	_, isFunc := insecure.Transport.(roundTripperFunc)
+	assert.True(t, isFunc)
+}
+
+type roundTripperFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripperFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }

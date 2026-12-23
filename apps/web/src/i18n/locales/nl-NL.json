@@ -1284,6 +1284,8 @@
         "authentication_type_token_description": "Gebruik een toegangstoken voor authenticatie.",
         "custom_message_description": "Aangepaste berichtinhoud. Beschikbare variabelen",
         "custom_message_label": "Aangepast bericht",
+        "ignore_tls_description": "Versturen zonder het certificaat van de server te controleren, voor een zelfgehoste server met een zelfondertekend certificaat. Gebruik met voorzichtigheid: iemand onderweg kan de meldingen lezen en wijzigen.",
+        "ignore_tls_label": "TLS/SSL-fouten negeren",
         "password_required": "Wachtwoord is vereist voor basisauthenticatie",
         "priority_1": "Min (Laagste)",
         "priority_2": "Laag",

@@ -1284,6 +1284,8 @@
         "authentication_type_token_description": "使用存取權杖進行身分驗證",
         "custom_message_description": "自定义消息内容。可用变量",
         "custom_message_label": "自訂訊息",
+        "ignore_tls_description": "發送時不驗證伺服器證書，適用於使用自簽證書的自架伺服器。請謹慎使用：中途的任何人都可能讀取及篡改通知。",
+        "ignore_tls_label": "忽略 TLS/SSL 錯誤",
         "password_required": "基本認證需要密碼",
         "priority_1": "最低",
         "priority_2": "低",

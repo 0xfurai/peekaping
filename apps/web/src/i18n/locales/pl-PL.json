@@ -1284,6 +1284,8 @@
         "authentication_type_token_description": "Użyj tokena dostępu do uwierzytelniania.",
         "custom_message_description": "Zawartość niestandardowej wiadomości. Dostępne zmienne",
         "custom_message_label": "Własna wiadomość",
+        "ignore_tls_description": "Wysyłaj bez sprawdzania certyfikatu serwera, dla własnego serwera z certyfikatem z podpisem własnym. Używaj ostrożnie: każdy po drodze może czytać i zmieniać powiadomienia.",
+        "ignore_tls_label": "Ignoruj błędy TLS/SSL",
         "password_required": "Hasło jest wymagane do podstawowej autoryzacji",
         "priority_1": "Min (Najniższy)",
         "priority_2": "Niski",

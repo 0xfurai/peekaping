@@ -1284,6 +1284,8 @@
         "authentication_type_token_description": "Koristite pristupni token za autentifikaciju.",
         "custom_message_description": "Sadržaj prilagođene poruke. Dostupne varijable.",
         "custom_message_label": "Prilagođena poruka",
+        "ignore_tls_description": "Šalji bez provere sertifikata servera, za sopstveni server sa samopotpisanim sertifikatom. Koristite oprezno: bilo ko na putu može da čita i menja obaveštenja.",
+        "ignore_tls_label": "Ignoriši TLS/SSL greške",
         "password_required": "Lozinka je obavezna za osnovnu autentifikaciju.",
         "priority_1": "Min (Najniži)",
         "priority_2": "Nizak",

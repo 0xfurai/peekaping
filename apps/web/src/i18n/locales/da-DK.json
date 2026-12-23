@@ -1284,6 +1284,8 @@
         "authentication_type_token_description": "Brug et adgangstoken til autentificering.",
         "custom_message_description": "Brugerdefineret beskedindhold. Tilgængelige variabler",
         "custom_message_label": "Brugerdefineret besked",
+        "ignore_tls_description": "Send uden at kontrollere serverens certifikat, til en selvhostet server med et selvsigneret certifikat. Brug med forsigtighed: alle undervejs kan læse og ændre notifikationerne.",
+        "ignore_tls_label": "Ignorer TLS/SSL-fejl",
         "password_required": "Adgangskode er påkrævet for grundlæggende godkendelse",
         "priority_1": "Min (Laveste)",
         "priority_2": "Lav",

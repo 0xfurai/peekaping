@@ -1284,6 +1284,8 @@
         "authentication_type_token_description": "Használja a hozzáférési tokent az autentikációhoz.",
         "custom_message_description": "Egyéni üzenet tartalma. Elérhető változók",
         "custom_message_label": "Egyedi üzenet",
+        "ignore_tls_description": "Küldés a szerver tanúsítványának ellenőrzése nélkül, saját szerverhez, amelynek önaláírt tanúsítványa van. Óvatosan használja: bárki útközben elolvashatja és módosíthatja az értesítéseket.",
+        "ignore_tls_label": "TLS/SSL-hibák figyelmen kívül hagyása",
         "password_required": "A jelszó szükséges az alapvető hitelesítéshez",
         "priority_1": "Min (Legalacsonyabb)",
         "priority_2": "Alacsony",

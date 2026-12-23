@@ -1284,6 +1284,8 @@
         "authentication_type_token_description": "Use an access token for authentication.",
         "custom_message_description": "Custom message content. Available variables",
         "custom_message_label": "Custom Message",
+        "ignore_tls_description": "Send without checking the server's certificate, for a self-hosted server with a self-signed certificate. Use with caution: anyone in the middle could read and change the notifications.",
+        "ignore_tls_label": "Ignore TLS/SSL errors",
         "password_required": "Password is required for basic authentication",
         "priority_1": "Min (Lowest)",
         "priority_2": "Low",

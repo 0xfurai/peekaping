@@ -1284,6 +1284,8 @@
         "authentication_type_token_description": "השתמש בטוקן גישה לאימות.",
         "custom_message_description": "תוכן הודעה מותאם אישית. משתנים זמינים",
         "custom_message_label": "הודעה מותאמת אישית",
+        "ignore_tls_description": "שליחה בלי לבדוק את תעודת השרת, לשרת באירוח עצמי עם תעודה בחתימה עצמית. השתמשו בזהירות: כל מי שבאמצע הדרך יוכל לקרוא ולשנות את ההתראות.",
+        "ignore_tls_label": "התעלם משגיאות TLS/SSL",
         "password_required": "סיסמה נדרשת לאימות בסיסי",
         "priority_1": "מינימלי (הכי נמוך)",
         "priority_2": "נמוך",

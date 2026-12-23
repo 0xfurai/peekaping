@@ -1284,6 +1284,8 @@
         "authentication_type_token_description": "Erabili sarbide tokena autentifikaziorako.",
         "custom_message_description": "Pertsonalizatutako mezuaren edukia. Eskainitako aldagaiak.",
         "custom_message_label": "Mezu pertsonalizatua",
+        "ignore_tls_description": "Bidali zerbitzariaren ziurtagiria egiaztatu gabe, ziurtagiri autosinatua duen zerbitzari propio baterako. Kontuz erabili: tartean dagoen edonork irakur eta alda ditzake jakinarazpenak.",
+        "ignore_tls_label": "Ez ikusi TLS/SSL erroreak",
         "password_required": "Pasahitza beharrezkoa da oinarrizko autentifikaziorako",
         "priority_1": "Txikiena (Bikaina)",
         "priority_2": "Baxua",

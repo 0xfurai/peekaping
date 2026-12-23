@@ -2,6 +2,7 @@ package providers
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"net"
@@ -50,6 +51,45 @@ func NewGuardedHTTPClient(guard *netguard.Guard) *http.Client {
 		client.Transport = &guardedTransport{guard: guard, proxy: base.Proxy, direct: direct, proxied: base}
 	}
 	return client
+}
+
+// WithoutTLSVerify returns a client that sends as client does, through the same guard and with the
+// same redirect rule, but doesn't verify the certificate of the server it sends to: for a
+// self-hosted endpoint whose certificate is self-signed or signed by a private CA. Its transport is
+// a copy of client's, so it shares no connections with client: make it once and keep it.
+func WithoutTLSVerify(client *http.Client) *http.Client {
+	insecure := *client
+	insecure.Transport = transportWithoutTLSVerify(client.Transport)
+	return &insecure
+}
+
+// transportWithoutTLSVerify copies a client's transport with certificate verification off. A
+// transport it doesn't know is kept as it is, so it goes on verifying.
+func transportWithoutTLSVerify(rt http.RoundTripper) http.RoundTripper {
+	switch t := rt.(type) {
+	case nil:
+		// The client sends with the default transport
+		if defaultTransport, ok := http.DefaultTransport.(*http.Transport); ok {
+			return cloneWithoutTLSVerify(defaultTransport)
+		}
+		// Something replaced the default transport, as a test does
+		return cloneWithoutTLSVerify(&http.Transport{Proxy: http.ProxyFromEnvironment, ForceAttemptHTTP2: true})
+	case *http.Transport:
+		return cloneWithoutTLSVerify(t)
+	case *guardedTransport:
+		return &guardedTransport{guard: t.guard, proxy: t.proxy, direct: cloneWithoutTLSVerify(t.direct), proxied: cloneWithoutTLSVerify(t.proxied)}
+	default:
+		return rt
+	}
+}
+
+func cloneWithoutTLSVerify(t *http.Transport) *http.Transport {
+	clone := t.Clone()
+	if clone.TLSClientConfig == nil {
+		clone.TLSClientConfig = &tls.Config{}
+	}
+	clone.TLSClientConfig.InsecureSkipVerify = true
+	return clone
 }
 
 // guardedTransport sends a request straight to its host through the guard's dialer, or through
