@@ -1153,6 +1153,7 @@
       "test": "Тест",
       "testing": "Testiranje..."
     },
+    "all_checks": "Sve provere",
     "aria": {
       "delete": "Obriši {{name}}"
     },

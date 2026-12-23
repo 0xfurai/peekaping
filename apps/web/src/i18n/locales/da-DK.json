@@ -1153,6 +1153,7 @@
       "test": "Test",
       "testing": "Tester..."
     },
+    "all_checks": "Alle kontroller",
     "aria": {
       "delete": "Slet {{name}}"
     },

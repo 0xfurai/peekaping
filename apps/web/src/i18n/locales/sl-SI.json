@@ -1153,6 +1153,7 @@
       "test": "Preizkus",
       "testing": "Preizkušanje..."
     },
+    "all_checks": "Vsa preverjanja",
     "aria": {
       "delete": "Izbriši {{name}}"
     },

@@ -1153,6 +1153,7 @@
       "test": "Test",
       "testing": "Testen..."
     },
+    "all_checks": "Alle Prüfungen",
     "aria": {
       "delete": "Lösche {{name}}"
     },

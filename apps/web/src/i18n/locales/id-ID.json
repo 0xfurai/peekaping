@@ -1153,6 +1153,7 @@
       "test": "Tes",
       "testing": "Menguji..."
     },
+    "all_checks": "Semua pemeriksaan",
     "aria": {
       "delete": "Hapus {{name}}"
     },

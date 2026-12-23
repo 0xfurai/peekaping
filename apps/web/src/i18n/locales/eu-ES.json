@@ -1153,6 +1153,7 @@
       "test": "Probatu",
       "testing": "Probatzen..."
     },
+    "all_checks": "Egiaztapen guztiak",
     "aria": {
       "delete": "Ezabatu {{name}}"
     },

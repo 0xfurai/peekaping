@@ -1153,6 +1153,7 @@
       "test": "Prova",
       "testing": "Test in corso..."
     },
+    "all_checks": "Tutti i controlli",
     "aria": {
       "delete": "Elimina {{name}}"
     },

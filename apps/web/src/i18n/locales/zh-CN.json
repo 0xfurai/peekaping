@@ -1153,6 +1153,7 @@
       "test": "测试",
       "testing": "测试中..."
     },
+    "all_checks": "所有检查",
     "aria": {
       "delete": "删除 {{name}}"
     },

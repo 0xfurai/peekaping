@@ -1,15 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
 import { Route, Routes } from "react-router-dom";
-import type { MonitorMonitorResponseDto } from "@/api";
-import { getMonitorsByIdQueryKey } from "@/api/@tanstack/react-query.gen";
+import type { QueryClient } from "@tanstack/react-query";
+import type { HeartbeatModel, MonitorMonitorResponseDto } from "@/api";
+import { getMonitorsByIdHeartbeatsInfiniteQueryKey, getMonitorsByIdQueryKey } from "@/api/@tanstack/react-query.gen";
 import { renderAs, text, WORKSPACE_ID } from "@/test-support/render-with-me";
 import MonitorPage from "./page";
 
 vi.mock("@/context/timezone-context", () => ({
   useTimezone: () => ({ timezone: "UTC", setTimezone: () => {} }),
 }));
+// The page's handler of a live heartbeat, as the last render passed it
+const socket = vi.hoisted(() => ({}) as { onHeartbeat: (heartbeat: HeartbeatModel) => void });
 vi.mock("@/context/websocket-context", () => ({
-  useSocketRoom: () => {},
+  useSocketRoom: (...args: unknown[]) => Object.assign(socket, { onHeartbeat: args[2] }),
 }));
 
 const MONITOR_ID = "22222222-2222-4222-8222-222222222222";
@@ -31,7 +34,7 @@ const monitor = (over: Partial<MonitorMonitorResponseDto>): MonitorMonitorRespon
     ...over,
   }) as MonitorMonitorResponseDto;
 
-const page = (saved: MonitorMonitorResponseDto) =>
+const page = (saved: MonitorMonitorResponseDto, seed?: (queryClient: QueryClient) => void) =>
   renderAs(
     { instanceAdmin: false, role: "owner" },
     <Routes>
@@ -40,6 +43,7 @@ const page = (saved: MonitorMonitorResponseDto) =>
     `/w/${WORKSPACE_ID}/monitors/${MONITOR_ID}`,
     (queryClient) => {
       queryClient.setQueryData(getMonitorsByIdQueryKey({ path: { id: MONITOR_ID } }), { data: saved });
+      seed?.(queryClient);
     }
   );
 
@@ -108,5 +112,21 @@ describe("the monitor page", () => {
     expect(toggle(html)).toContain(text("monitors.view.buttons.resume"));
     expect(html).not.toContain('data-testid="monitor-type-disabled"');
     expect(isOff(toggle(html))).toBe(false);
+  });
+
+  it("reads the list of all checks again on a live heartbeat, and not the important ones", () => {
+    const listKey = (query: { important?: boolean; limit: number }) =>
+      getMonitorsByIdHeartbeatsInfiniteQueryKey({ path: { id: MONITOR_ID }, query });
+    const [all, important] = [listKey({ limit: 20 }), listKey({ important: true, limit: 20 })];
+    let cache!: QueryClient;
+    page(monitor({}), (queryClient) => {
+      cache = queryClient;
+      for (const key of [all, important]) queryClient.setQueryData(key, { pageParams: [0], pages: [{ data: [] }] });
+    });
+
+    socket.onHeartbeat({ id: "hb", status: 1, important: false } as HeartbeatModel);
+
+    expect(cache.getQueryState(all)?.isInvalidated).toBe(true);
+    expect(cache.getQueryState(important)?.isInvalidated).toBe(false);
   });
 });
