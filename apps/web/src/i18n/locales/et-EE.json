@@ -750,6 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Vastuvõetud olekukoodid",
+          "accepted_status_codes_description": "Valige klass, näiteks 2XX, või sisestage otsingusse üks kood, näiteks 200 või 301, et aktsepteerida ainult seda koodi.",
           "ignore_tls": "Ignoreeri TLS/SSL- vigu HTTPS veebisaitidel",
           "ignore_tls_description": "Jäta TLS-sertifikaadi valideerimine vahele. Kasuta ettevaatusega – see muudab ühendused vähem turvaliseks.",
           "max_redirects": "Maksimaalne ümbersuunamiste arv",

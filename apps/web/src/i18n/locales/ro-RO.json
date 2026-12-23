@@ -750,6 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Coduri de stare acceptate",
+          "accepted_status_codes_description": "Alegeți o clasă precum 2XX sau tastați în căutare un singur cod, precum 200 sau 301, pentru a accepta doar acel cod.",
           "ignore_tls": "Ignoră erorile TLS/SSL pentru site-urile HTTPS",
           "ignore_tls_description": "Omite validarea certificatului TLS. Folosește cu prudență – acest lucru face conexiunile mai puțin sigure.",
           "max_redirects": "Redirecturi maxime",

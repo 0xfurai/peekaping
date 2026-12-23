@@ -750,6 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Prihvaćeni statusni kodovi",
+          "accepted_status_codes_description": "Izaberite klasu kao što je 2XX ili u pretragu upišite jedan kod kao što je 200 ili 301 da biste prihvatili samo taj kod.",
           "ignore_tls": "Ignoriši TLS/SSL greške za HTTPS sajtove",
           "ignore_tls_description": "Preskoči proveru TLS sertifikata. Koristi pažljivo – ovo čini veze manje bezbednim.",
           "max_redirects": "Maksimalno preusmeravanja",

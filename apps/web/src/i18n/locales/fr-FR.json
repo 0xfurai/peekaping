@@ -750,6 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Codes d'état acceptés",
+          "accepted_status_codes_description": "Choisissez une classe comme 2XX, ou saisissez un seul code comme 200 ou 301 dans la recherche pour n'accepter que ce code.",
           "ignore_tls": "Ignorer les erreurs TLS/SSL pour les sites HTTPS",
           "ignore_tls_description": "Ignorer la validation du certificat TLS. À utiliser avec prudence - cela rend les connexions moins sécurisées.",
           "max_redirects": "Redirections maximales",

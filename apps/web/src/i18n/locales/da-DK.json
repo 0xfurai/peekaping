@@ -750,6 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Accepterede statuskoder",
+          "accepted_status_codes_description": "Vælg en klasse som 2XX, eller skriv en enkelt kode som 200 eller 301 i søgningen for kun at acceptere den kode.",
           "ignore_tls": "Ignorer TLS/SSL-fejl for HTTPS-websteder",
           "ignore_tls_description": "Spring TLS-certifikatvalidering over. Brug med forsigtighed – dette gør forbindelserne mindre sikre.",
           "max_redirects": "Maksimale omdirigeringer",
