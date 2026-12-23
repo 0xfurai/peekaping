@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "פעיל",
+    "add_monitors_with_tag": "הוספת כל המעקבים עם תגית",
+    "add_monitors_with_tag_failed": "לא ניתן היה להוסיף את המעקבים של התגית",
     "all": "הכל",
     "back": "חזור",
     "cancel": "ביטול",

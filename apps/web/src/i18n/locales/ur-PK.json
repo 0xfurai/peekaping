@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "فعال",
+    "add_monitors_with_tag": "ٹیگ والے تمام مانیٹر شامل کریں",
+    "add_monitors_with_tag_failed": "ٹیگ کے مانیٹر شامل نہیں ہو سکے",
     "all": "تمام",
     "back": "واپس",
     "cancel": "منسوخ",

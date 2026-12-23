@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "활성",
+    "add_monitors_with_tag": "태그가 있는 모니터 모두 추가",
+    "add_monitors_with_tag_failed": "태그의 모니터를 추가하지 못했습니다",
     "all": "전체",
     "back": "뒤로",
     "cancel": "취소",

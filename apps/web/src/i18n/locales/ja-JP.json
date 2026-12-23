@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "アクティブ",
+    "add_monitors_with_tag": "タグの監視対象をすべて追加",
+    "add_monitors_with_tag_failed": "タグの監視対象を追加できませんでした",
     "all": "すべて",
     "back": "戻る",
     "cancel": "キャンセル",

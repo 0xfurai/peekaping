@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Faol",
+    "add_monitors_with_tag": "Etiketli barcha monitorlarni qo'shish",
+    "add_monitors_with_tag_failed": "Etiket monitorlarini qo'shib bo'lmadi",
     "all": "Barchasi",
     "back": "Orqaga",
     "cancel": "Bekor",

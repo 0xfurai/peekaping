@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Активно",
+    "add_monitors_with_tag": "Додај све мониторе са ознаком",
+    "add_monitors_with_tag_failed": "Није могуће додати мониторе ознаке",
     "all": "Све",
     "back": "Назад",
     "cancel": "Откажи",

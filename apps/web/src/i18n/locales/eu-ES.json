@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktibo",
+    "add_monitors_with_tag": "Gehitu etiketa bat duten monitore guztiak",
+    "add_monitors_with_tag_failed": "Ezin izan dira etiketaren monitoreak gehitu",
     "all": "Denak",
     "back": "Atzera",
     "cancel": "Ezeztatu",

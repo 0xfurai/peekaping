@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Activ",
+    "add_monitors_with_tag": "Adaugă toate monitoarele cu o etichetă",
+    "add_monitors_with_tag_failed": "Monitoarele etichetei nu au putut fi adăugate",
     "all": "Toate",
     "back": "Înapoi",
     "cancel": "Anulează",

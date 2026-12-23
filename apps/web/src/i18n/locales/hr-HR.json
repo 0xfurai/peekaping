@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktivan",
+    "add_monitors_with_tag": "Dodaj sve monitore s oznakom",
+    "add_monitors_with_tag_failed": "Nije moguće dodati monitore oznake",
     "all": "Sve",
     "back": "Natrag",
     "cancel": "Otkaži",

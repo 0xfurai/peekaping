@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktif",
+    "add_monitors_with_tag": "Tambahkan semua monitor dengan tag",
+    "add_monitors_with_tag_failed": "Gagal menambahkan monitor dari tag",
     "all": "Semua",
     "back": "Kembali",
     "cancel": "Batal",
