@@ -750,7 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Přijaté stavové kódy",
-          "accepted_status_codes_description": "Vyberte třídu, například 2XX, nebo do vyhledávání zadejte jeden kód, například 200 nebo 301, a přijímejte jen tento kód.",
+          "accepted_status_codes_description": "Vyberte třídu, například 2XX, nebo vyhledejte kód, například 200 nebo 301, a vyberte ho. Chcete-li přijímat jen tento kód, odeberte ostatní výběry.",
           "ignore_tls": "Ignorovat TLS/SSL chyby pro HTTPS webové stránky",
           "ignore_tls_description": "Ignorovat ověřování TLS certifikátu. Používejte opatrně — spojení bude méně bezpečné.",
           "max_redirects": "Maximální počet přesměrování",

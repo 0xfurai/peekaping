@@ -750,7 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "קודי סטטוס מקובלים",
-          "accepted_status_codes_description": "בחרו מחלקה כמו 2XX, או הקלידו בחיפוש קוד יחיד כמו 200 או 301 כדי לקבל רק את הקוד הזה.",
+          "accepted_status_codes_description": "בחרו מחלקה כמו 2XX, או חפשו קוד כמו 200 או 301 ובחרו בו. כדי לקבל רק את הקוד הזה, הסירו את שאר הבחירות.",
           "ignore_tls": "התעלם מאשגי TLS/SSL עבור אתרי HTTPS",
           "ignore_tls_description": "דלג על אימות תעודת TLS. השתמש בזה בזהירות - כך החיבורים הופכים לפחות מאובטחים.",
           "max_redirects": "הפניות מרביות",

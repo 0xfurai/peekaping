@@ -750,7 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Elfogadott állapotkódok",
-          "accepted_status_codes_description": "Válasszon egy osztályt, például 2XX, vagy írjon be a keresésbe egyetlen kódot, például 200 vagy 301, hogy csak azt fogadja el.",
+          "accepted_status_codes_description": "Válasszon egy osztályt, például 2XX, vagy keressen rá egy kódra, például 200 vagy 301, és válassza ki. Ha csak ezt a kódot fogadná el, távolítsa el a többi kijelölést.",
           "ignore_tls": "TLS/SSL hibák figyelmen kívül hagyása HTTPS webhelyekhez",
           "ignore_tls_description": "TLS tanúsítvány érvényesítésének kihagyása. Használatkor óvatosan járjon el – ez a kapcsolat biztonságát csökkenti.",
           "max_redirects": "Maximális átirányítások",

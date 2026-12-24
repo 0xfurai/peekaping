@@ -750,7 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Códigos de Estado Aceites",
-          "accepted_status_codes_description": "Escolha uma classe como 2XX, ou escreva na pesquisa um único código como 200 ou 301 para aceitar apenas esse código.",
+          "accepted_status_codes_description": "Escolha uma classe como 2XX, ou pesquise um código como 200 ou 301 e selecione-o. Para aceitar apenas esse código, remova as outras seleções.",
           "ignore_tls": "Ignorar erros TLS/SSL em sites HTTPS",
           "ignore_tls_description": "Ignorar a validação do certificado TLS. Use com cautela – isto torna as conexões menos seguras.",
           "max_redirects": "Redirecionamentos máximos",

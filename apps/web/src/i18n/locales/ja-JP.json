@@ -750,7 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "許容ステータスコード",
-          "accepted_status_codes_description": "2XX などのクラスを選ぶか、検索に 200 や 301 などのコードを 1 つ入力すると、そのコードだけを受け入れます。",
+          "accepted_status_codes_description": "2XX などのクラスを選ぶか、200 や 301 などのコードを検索して選択します。そのコードだけを受け入れるには、ほかの選択を外してください。",
           "ignore_tls": "HTTPSサイトのTLS/SSLエラーを無視する",
           "ignore_tls_description": "TLS証明書の検証をスキップします。注意して使用してください - 接続の安全性が低下します。",
           "max_redirects": "最大リダイレクト数",

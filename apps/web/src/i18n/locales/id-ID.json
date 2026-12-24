@@ -750,7 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Kode Status Diterima",
-          "accepted_status_codes_description": "Pilih kelas seperti 2XX, atau ketik satu kode seperti 200 atau 301 di pencarian untuk hanya menerima kode itu.",
+          "accepted_status_codes_description": "Pilih kelas seperti 2XX, atau cari kode seperti 200 atau 301 lalu pilih. Untuk hanya menerima kode itu, hapus pilihan yang lain.",
           "ignore_tls": "Abaikan kesalahan TLS/SSL untuk situs web HTTPS",
           "ignore_tls_description": "Lewatkan validasi sertifikat TLS. Gunakan dengan hati‑hati – ini membuat koneksi kurang aman.",
           "max_redirects": "Redirect Maksimum",

@@ -750,7 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "允許的狀態碼",
-          "accepted_status_codes_description": "揀一個類別例如 2XX，或者喺搜尋度輸入一個代碼例如 200 或 301，就淨係接受嗰個代碼。",
+          "accepted_status_codes_description": "揀一個類別例如 2XX，或者搜尋一個代碼例如 200 或 301 再揀佢。想淨係接受嗰個代碼，就剔走其他選項。",
           "ignore_tls": "忽略 HTTPS 網站的 TLS/SSL 錯誤",
           "ignore_tls_description": "略過 TLS 證書驗證。請謹慎使用 - 這樣會降低連線安全性。",
           "max_redirects": "最多重定向",

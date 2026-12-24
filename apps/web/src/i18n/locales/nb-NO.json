@@ -750,7 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Aksepterte statuskoder",
-          "accepted_status_codes_description": "Velg en klasse som 2XX, eller skriv én kode som 200 eller 301 i søket for bare å godta den koden.",
+          "accepted_status_codes_description": "Velg en klasse som 2XX, eller søk etter en kode som 200 eller 301 og velg den. Fjern de andre valgene for bare å godta den koden.",
           "ignore_tls": "Ignorer TLS/SSL-feil for HTTPS-nettsteder",
           "ignore_tls_description": "Hopp over TLS-sertifikatvalidering. Bruk med forsiktighet – dette gjør tilkoblinger mindre sikre.",
           "max_redirects": "Maksimale omdirigeringer",

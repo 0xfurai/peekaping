@@ -750,7 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Geaccepteerde statuscodes",
-          "accepted_status_codes_description": "Kies een klasse zoals 2XX, of typ in de zoekbalk één code zoals 200 of 301 om alleen die code te accepteren.",
+          "accepted_status_codes_description": "Kies een klasse zoals 2XX, of zoek een code zoals 200 of 301 en selecteer die. Verwijder de andere selecties om alleen die code te accepteren.",
           "ignore_tls": "TLS/SSL-fouten negeren voor HTTPS-websites",
           "ignore_tls_description": "TLS-certificaatverificatie overslaan. Gebruik met voorzichtigheid - dit maakt de verbindingen minder veilig.",
           "max_redirects": "Maximale omleidingen",

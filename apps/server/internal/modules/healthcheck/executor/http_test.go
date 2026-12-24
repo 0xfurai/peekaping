@@ -1910,6 +1910,38 @@ func TestHTTPExecutor_Execute_AcceptsOneRedirectCodeAtMaxRedirectsZero(t *testin
 	assert.Contains(t, down.Message, "301")
 }
 
+// A server that upgrades the connection answers 101 and keeps it open. A check that accepts 101
+// is Up at once: it closes the upgraded connection instead of reading it until the peer closes it.
+func TestHTTPExecutor_Execute_AcceptsASwitchingProtocolsUpgradeWithoutWaitingForTheConnection(t *testing.T) {
+	executor := NewHTTPExecutor(zap.NewNop().Sugar())
+	release := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		conn, buf, err := w.(http.Hijacker).Hijack()
+		if !assert.NoError(t, err) {
+			return
+		}
+		defer conn.Close()
+		_, _ = buf.WriteString("HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: peekaping-test\r\n\r\n")
+		_ = buf.Flush()
+		<-release // the upgraded connection stays open until the test ends
+	}))
+	defer server.Close()
+	defer close(release)
+
+	done := make(chan *Result, 1)
+	go func() {
+		done <- executor.Execute(context.Background(), redirectMonitor(server.URL, `["101"]`, ""), nil)
+	}()
+
+	select {
+	case result := <-done:
+		assert.Equal(t, shared.MonitorStatusUp, result.Status, result.Message)
+		assert.Contains(t, result.Message, "101")
+	case <-time.After(3 * time.Second):
+		t.Fatal("the check waited on the upgraded connection")
+	}
+}
+
 func TestIsStatusAccepted(t *testing.T) {
 	tests := []struct {
 		name           string

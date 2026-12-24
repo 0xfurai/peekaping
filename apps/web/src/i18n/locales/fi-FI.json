@@ -750,7 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Hyväksytyt tilakoodit",
-          "accepted_status_codes_description": "Valitse luokka, kuten 2XX, tai kirjoita hakuun yksittäinen koodi, kuten 200 tai 301, jotta vain se hyväksytään.",
+          "accepted_status_codes_description": "Valitse luokka, kuten 2XX, tai hae koodi, kuten 200 tai 301, ja valitse se. Jos haluat hyväksyä vain sen, poista muut valinnat.",
           "ignore_tls": "Ohita TLS/SSL-virheet HTTPS-sivustoille",
           "ignore_tls_description": "Ohita TLS-varmennuksen vahvistus. Käytä varoen – tämä tekee yhteyksistä vähemmän suojattuja.",
           "max_redirects": "Maksimimäärä uudelleenohjauksia",

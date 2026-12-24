@@ -750,7 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Kabul Edilen Durum Kodları",
-          "accepted_status_codes_description": "2XX gibi bir sınıf seçin ya da yalnızca o kodu kabul etmek için aramaya 200 veya 301 gibi tek bir kod yazın.",
+          "accepted_status_codes_description": "2XX gibi bir sınıf seçin ya da 200 veya 301 gibi bir kodu arayıp seçin. Yalnızca o kodu kabul etmek için diğer seçimleri kaldırın.",
           "ignore_tls": "HTTPS siteleri için TLS/SSL hatalarını göz ardı et",
           "ignore_tls_description": "TLS sertifikası doğrulamasını atla. Dikkatli kullanın - bağlantılar daha az güvenli olur.",
           "max_redirects": "Maksimum Yönlendirme Sayısı",

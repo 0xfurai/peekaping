@@ -954,11 +954,10 @@ func (h *HTTPExecutor) evaluateResponse(m *Monitor, cfg *HTTPConfig, resp *http.
 	}
 
 	// Read response body for content validation
-	bodyBytes, err := io.ReadAll(resp.Body)
+	responseBody, err := readResponseBody(resp)
 	if err != nil {
 		return down(fmt.Sprintf("Failed to read response body: %v", err))
 	}
-	var responseBody = string(bodyBytes)
 	h.logger.Debugf("Response body length: %d", len(responseBody))
 
 	// Check keyword if specified
@@ -980,6 +979,18 @@ func (h *HTTPExecutor) evaluateResponse(m *Monitor, cfg *HTTPConfig, resp *http.
 		EndTime:   endTime,
 		TLSInfo:   tlsInfo,
 	}
+}
+
+// readResponseBody reads the body the keyword and JSON query checks look at. A 101 Switching
+// Protocols response, which a check can accept, has no body: its Body is the upgraded connection,
+// which stays open until the peer closes it, so it is closed unread and the checks see no body.
+func readResponseBody(resp *http.Response) (string, error) {
+	if resp.StatusCode == http.StatusSwitchingProtocols {
+		_ = resp.Body.Close()
+		return "", nil
+	}
+	body, err := io.ReadAll(resp.Body)
+	return string(body), err
 }
 
 // httpKeywordFailure describes how the body fails the keyword check, or is empty when it passes
