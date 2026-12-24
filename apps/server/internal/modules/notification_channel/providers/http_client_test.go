@@ -2,10 +2,19 @@ package providers
 
 import (
 	"context"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/tls"
+	"crypto/x509"
+	"crypto/x509/pkix"
 	"io"
+	"math/big"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
+	"net/url"
 	"os"
 	"os/exec"
 	"sync"
@@ -139,3 +148,95 @@ func TestWithoutTLSVerify_KeepsATransportItDoesntKnow(t *testing.T) {
 type roundTripperFunc func(*http.Request) (*http.Response, error)
 
 func (f roundTripperFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+// connectProxy is an HTTPS proxy with a self-signed certificate that tunnels CONNECT requests. It
+// counts the CONNECTs it gets.
+func connectProxy(t *testing.T) (*httptest.Server, *atomic.Int32) {
+	t.Helper()
+	var connects atomic.Int32
+	proxy := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodConnect {
+			http.Error(w, "CONNECT only", http.StatusMethodNotAllowed)
+			return
+		}
+		connects.Add(1)
+		target, err := net.Dial("tcp", r.Host)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadGateway)
+			return
+		}
+		client, buf, err := w.(http.Hijacker).Hijack()
+		if err != nil {
+			_ = target.Close()
+			return
+		}
+		_, _ = buf.WriteString("HTTP/1.1 200 Connection established\r\n\r\n")
+		_ = buf.Flush()
+		go func() { _, _ = io.Copy(target, buf); _ = target.Close() }()
+		_, _ = io.Copy(client, target)
+		_ = client.Close()
+	}))
+	t.Cleanup(proxy.Close)
+	return proxy, &connects
+}
+
+// Skipping verification is for the server sent to, not for the HTTPS proxy sent through: a proxy
+// whose certificate isn't trusted is refused before it gets the CONNECT
+func TestWithoutTLSVerify_StillVerifiesAnHTTPSProxy(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	defer server.Close()
+	proxy, connects := connectProxy(t)
+	proxyURL, err := url.Parse(proxy.URL)
+	require.NoError(t, err)
+
+	insecure := WithoutTLSVerify(&http.Client{Transport: &http.Transport{Proxy: http.ProxyURL(proxyURL)}})
+	_, err = insecure.Get(server.URL)
+
+	require.Error(t, err)
+	assert.ErrorContains(t, err, "certificate")
+	assert.Zero(t, connects.Load(), "the untrusted proxy got no CONNECT")
+}
+
+// selfSignedServer is an HTTPS server on loopback with a self-signed certificate of its own, not the
+// one every httptest TLS server shares
+func selfSignedServer(t *testing.T) *httptest.Server {
+	t.Helper()
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	require.NoError(t, err)
+	template := &x509.Certificate{
+		SerialNumber: big.NewInt(1),
+		Subject:      pkix.Name{CommonName: "self-signed ntfy"},
+		NotBefore:    time.Now().Add(-time.Hour),
+		NotAfter:     time.Now().Add(time.Hour),
+		IPAddresses:  []net.IP{net.ParseIP("127.0.0.1")},
+		KeyUsage:     x509.KeyUsageDigitalSignature,
+		ExtKeyUsage:  []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
+	}
+	der, err := x509.CreateCertificate(rand.Reader, template, template, &key.PublicKey, key)
+	require.NoError(t, err)
+	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	server.TLS = &tls.Config{Certificates: []tls.Certificate{{Certificate: [][]byte{der}, PrivateKey: key}}}
+	server.StartTLS()
+	t.Cleanup(server.Close)
+	return server
+}
+
+// Through an HTTPS proxy the client trusts, the client without verification reaches a server whose
+// certificate it doesn't trust
+func TestWithoutTLSVerify_ReachesASelfSignedServerThroughATrustedHTTPSProxy(t *testing.T) {
+	server := selfSignedServer(t)
+	proxy, connects := connectProxy(t)
+	proxyURL, err := url.Parse(proxy.URL)
+	require.NoError(t, err)
+	trusted := x509.NewCertPool()
+	trusted.AddCert(proxy.Certificate())
+
+	client := &http.Client{Transport: &http.Transport{Proxy: http.ProxyURL(proxyURL), TLSClientConfig: &tls.Config{RootCAs: trusted}}}
+	_, err = client.Get(server.URL)
+	require.Error(t, err, "the client itself still verifies the server")
+
+	resp, err := WithoutTLSVerify(client).Get(server.URL)
+	require.NoError(t, err)
+	_ = resp.Body.Close()
+	assert.Equal(t, int32(2), connects.Load(), "both requests went through the proxy")
+}
