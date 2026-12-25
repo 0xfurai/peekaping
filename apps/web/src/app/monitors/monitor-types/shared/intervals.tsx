@@ -1,11 +1,13 @@
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
 import { TypographyH4 } from "@/components/ui/typography";
 import { useFormContext } from "react-hook-form";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useMinCheckInterval } from "@/hooks/useMinCheckInterval";
+import SlowResponse from "./slow-response";
 
-// noChecks leaves out the retries and the timeout, for a type that checks nothing
+// noChecks leaves out the retries, the timeout and the slow response alert, for a type that checks nothing
 const Intervals = ({ noChecks = false }: { noChecks?: boolean }) => {
   const { t } = useLocalizedTranslation();
   const form = useFormContext();
@@ -111,6 +113,14 @@ const Intervals = ({ noChecks = false }: { noChecks?: boolean }) => {
           </FormItem>
         )}
       />
+
+      {!noChecks && (
+        <>
+          <Separator className="my-4" />
+
+          <SlowResponse />
+        </>
+      )}
     </>
   );
 };
