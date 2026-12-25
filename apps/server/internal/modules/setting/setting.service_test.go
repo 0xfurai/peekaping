@@ -265,6 +265,11 @@ func TestServiceImpl_DeleteByKey(t *testing.T) {
 }
 
 func TestServiceImpl_InitializeSettings(t *testing.T) {
+	isSecret := func(dto *Model) bool { return len(dto.Value) == 64 && dto.Type == "string" } // 32 bytes = 64 hex chars
+	isDefault := func(value string) any {
+		return mock.MatchedBy(func(dto *Model) bool { return dto.Value == value && dto.Type == "string" })
+	}
+	stored := func(key, value string) *Model { return &Model{Key: key, Value: value, Type: "string"} }
 	tests := []struct {
 		name          string
 		mockSetup     func(*MockRepository)
@@ -273,126 +278,54 @@ func TestServiceImpl_InitializeSettings(t *testing.T) {
 		{
 			name: "successful initialization - all settings missing",
 			mockSetup: func(repo *MockRepository) {
-				// ACCESS_TOKEN_EXPIRED_IN - not exists
-				repo.On("GetByKey", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN").Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN", mock.MatchedBy(func(dto *Model) bool {
-					return dto.Value == "15m" && dto.Type == "string"
-				})).Return(&Model{Key: "ACCESS_TOKEN_EXPIRED_IN", Value: "15m", Type: "string"}, nil)
-
-				// REFRESH_TOKEN_EXPIRED_IN - not exists
-				repo.On("GetByKey", mock.Anything, "REFRESH_TOKEN_EXPIRED_IN").Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, "REFRESH_TOKEN_EXPIRED_IN", mock.MatchedBy(func(dto *Model) bool {
-					return dto.Value == "720h" && dto.Type == "string"
-				})).Return(&Model{Key: "REFRESH_TOKEN_EXPIRED_IN", Value: "720h", Type: "string"}, nil)
-
-				// access token secret key - not exists
-				repo.On("GetByKey", mock.Anything, shared.AccessTokenSecretKey).Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, shared.AccessTokenSecretKey, mock.MatchedBy(func(dto *Model) bool {
-					return len(dto.Value) == 64 && dto.Type == "string" // 32 bytes = 64 hex chars
-				})).Return(&Model{Key: shared.AccessTokenSecretKey, Value: "test_secret", Type: "string"}, nil)
-
-				// refresh token secret key - not exists
-				repo.On("GetByKey", mock.Anything, shared.RefreshTokenSecretKey).Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, shared.RefreshTokenSecretKey, mock.MatchedBy(func(dto *Model) bool {
-					return len(dto.Value) == 64 && dto.Type == "string"
-				})).Return(&Model{Key: shared.RefreshTokenSecretKey, Value: "test_secret", Type: "string"}, nil)
+				repo.On("CreateIfAbsent", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN", isDefault("15m")).Return(stored("ACCESS_TOKEN_EXPIRED_IN", "15m"), nil)
+				repo.On("CreateIfAbsent", mock.Anything, "REFRESH_TOKEN_EXPIRED_IN", isDefault("720h")).Return(stored("REFRESH_TOKEN_EXPIRED_IN", "720h"), nil)
+				repo.On("CreateIfAbsent", mock.Anything, shared.AccessTokenSecretKey, mock.MatchedBy(isSecret)).Return(stored(shared.AccessTokenSecretKey, "test_secret"), nil)
+				repo.On("CreateIfAbsent", mock.Anything, shared.RefreshTokenSecretKey, mock.MatchedBy(isSecret)).Return(stored(shared.RefreshTokenSecretKey, "test_secret"), nil)
 			},
-			expectedError: nil,
 		},
 		{
 			name: "successful initialization - some settings exist",
 			mockSetup: func(repo *MockRepository) {
-				// ACCESS_TOKEN_EXPIRED_IN - exists
-				repo.On("GetByKey", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN").Return(&Model{Key: "ACCESS_TOKEN_EXPIRED_IN", Value: "30m"}, nil)
-
-				// REFRESH_TOKEN_EXPIRED_IN - not exists
-				repo.On("GetByKey", mock.Anything, "REFRESH_TOKEN_EXPIRED_IN").Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, "REFRESH_TOKEN_EXPIRED_IN", mock.MatchedBy(func(dto *Model) bool {
-					return dto.Value == "720h" && dto.Type == "string"
-				})).Return(&Model{Key: "REFRESH_TOKEN_EXPIRED_IN", Value: "720h", Type: "string"}, nil)
-
+				repo.On("CreateIfAbsent", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN", isDefault("15m")).Return(stored("ACCESS_TOKEN_EXPIRED_IN", "30m"), nil)
+				repo.On("CreateIfAbsent", mock.Anything, "REFRESH_TOKEN_EXPIRED_IN", isDefault("720h")).Return(stored("REFRESH_TOKEN_EXPIRED_IN", "720h"), nil)
 				// access token secret key - exists but empty
-				repo.On("GetByKey", mock.Anything, shared.AccessTokenSecretKey).Return(&Model{Key: shared.AccessTokenSecretKey, Value: ""}, nil)
-				repo.On("SetByKey", mock.Anything, shared.AccessTokenSecretKey, mock.MatchedBy(func(dto *Model) bool {
-					return len(dto.Value) == 64 && dto.Type == "string"
-				})).Return(&Model{Key: shared.AccessTokenSecretKey, Value: "test_secret", Type: "string"}, nil)
-
-				// refresh token secret key - exists
-				repo.On("GetByKey", mock.Anything, shared.RefreshTokenSecretKey).Return(&Model{Key: shared.RefreshTokenSecretKey, Value: "existing_secret"}, nil)
+				repo.On("CreateIfAbsent", mock.Anything, shared.AccessTokenSecretKey, mock.MatchedBy(isSecret)).Return(stored(shared.AccessTokenSecretKey, ""), nil)
+				repo.On("SetByKey", mock.Anything, shared.AccessTokenSecretKey, mock.MatchedBy(isSecret)).Return(stored(shared.AccessTokenSecretKey, "test_secret"), nil)
+				repo.On("CreateIfAbsent", mock.Anything, shared.RefreshTokenSecretKey, mock.MatchedBy(isSecret)).Return(stored(shared.RefreshTokenSecretKey, "existing_secret"), nil)
 			},
-			expectedError: nil,
 		},
 		{
-			name: "error getting access token expiration",
+			name: "error creating access token expiration",
 			mockSetup: func(repo *MockRepository) {
-				repo.On("GetByKey", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN").Return(nil, errors.New("database error"))
+				repo.On("CreateIfAbsent", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN", mock.Anything).Return(nil, errors.New("database error"))
 			},
 			expectedError: errors.New("failed to initialize access token expiration: database error"),
 		},
 		{
-			name: "error setting access token expiration",
+			name: "error creating refresh token expiration",
 			mockSetup: func(repo *MockRepository) {
-				repo.On("GetByKey", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN").Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN", mock.Anything).Return(nil, errors.New("database error"))
-			},
-			expectedError: errors.New("failed to initialize access token expiration: database error"),
-		},
-		{
-			name: "error getting refresh token expiration",
-			mockSetup: func(repo *MockRepository) {
-				repo.On("GetByKey", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN").Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN", mock.Anything).Return(&Model{}, nil)
-				repo.On("GetByKey", mock.Anything, "REFRESH_TOKEN_EXPIRED_IN").Return(nil, errors.New("database error"))
+				repo.On("CreateIfAbsent", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN", mock.Anything).Return(&Model{}, nil)
+				repo.On("CreateIfAbsent", mock.Anything, "REFRESH_TOKEN_EXPIRED_IN", mock.Anything).Return(nil, errors.New("database error"))
 			},
 			expectedError: errors.New("failed to initialize refresh token expiration: database error"),
 		},
 		{
-			name: "error getting access token secret key",
+			name: "error creating access token secret key",
 			mockSetup: func(repo *MockRepository) {
-				repo.On("GetByKey", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN").Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN", mock.Anything).Return(&Model{}, nil)
-				repo.On("GetByKey", mock.Anything, "REFRESH_TOKEN_EXPIRED_IN").Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, "REFRESH_TOKEN_EXPIRED_IN", mock.Anything).Return(&Model{}, nil)
-				repo.On("GetByKey", mock.Anything, shared.AccessTokenSecretKey).Return(nil, errors.New("database error"))
+				repo.On("CreateIfAbsent", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN", mock.Anything).Return(&Model{}, nil)
+				repo.On("CreateIfAbsent", mock.Anything, "REFRESH_TOKEN_EXPIRED_IN", mock.Anything).Return(&Model{}, nil)
+				repo.On("CreateIfAbsent", mock.Anything, shared.AccessTokenSecretKey, mock.Anything).Return(nil, errors.New("database error"))
 			},
 			expectedError: errors.New("failed to initialize access token secret key: database error"),
 		},
 		{
-			name: "error setting access token secret key",
+			name: "error creating refresh token secret key",
 			mockSetup: func(repo *MockRepository) {
-				repo.On("GetByKey", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN").Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN", mock.Anything).Return(&Model{}, nil)
-				repo.On("GetByKey", mock.Anything, "REFRESH_TOKEN_EXPIRED_IN").Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, "REFRESH_TOKEN_EXPIRED_IN", mock.Anything).Return(&Model{}, nil)
-				repo.On("GetByKey", mock.Anything, shared.AccessTokenSecretKey).Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, shared.AccessTokenSecretKey, mock.Anything).Return(nil, errors.New("database error"))
-			},
-			expectedError: errors.New("failed to initialize access token secret key: database error"),
-		},
-		{
-			name: "error getting refresh token secret key",
-			mockSetup: func(repo *MockRepository) {
-				repo.On("GetByKey", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN").Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN", mock.Anything).Return(&Model{}, nil)
-				repo.On("GetByKey", mock.Anything, "REFRESH_TOKEN_EXPIRED_IN").Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, "REFRESH_TOKEN_EXPIRED_IN", mock.Anything).Return(&Model{}, nil)
-				repo.On("GetByKey", mock.Anything, shared.AccessTokenSecretKey).Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, shared.AccessTokenSecretKey, mock.Anything).Return(&Model{}, nil)
-				repo.On("GetByKey", mock.Anything, shared.RefreshTokenSecretKey).Return(nil, errors.New("database error"))
-			},
-			expectedError: errors.New("failed to initialize refresh token secret key: database error"),
-		},
-		{
-			name: "error setting refresh token secret key",
-			mockSetup: func(repo *MockRepository) {
-				repo.On("GetByKey", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN").Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN", mock.Anything).Return(&Model{}, nil)
-				repo.On("GetByKey", mock.Anything, "REFRESH_TOKEN_EXPIRED_IN").Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, "REFRESH_TOKEN_EXPIRED_IN", mock.Anything).Return(&Model{}, nil)
-				repo.On("GetByKey", mock.Anything, shared.AccessTokenSecretKey).Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, shared.AccessTokenSecretKey, mock.Anything).Return(&Model{}, nil)
-				repo.On("GetByKey", mock.Anything, shared.RefreshTokenSecretKey).Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, shared.RefreshTokenSecretKey, mock.Anything).Return(nil, errors.New("database error"))
+				repo.On("CreateIfAbsent", mock.Anything, "ACCESS_TOKEN_EXPIRED_IN", mock.Anything).Return(&Model{}, nil)
+				repo.On("CreateIfAbsent", mock.Anything, "REFRESH_TOKEN_EXPIRED_IN", mock.Anything).Return(&Model{}, nil)
+				repo.On("CreateIfAbsent", mock.Anything, shared.AccessTokenSecretKey, mock.Anything).Return(&Model{Value: "stored"}, nil)
+				repo.On("CreateIfAbsent", mock.Anything, shared.RefreshTokenSecretKey, mock.Anything).Return(nil, errors.New("database error"))
 			},
 			expectedError: errors.New("failed to initialize refresh token secret key: database error"),
 		},
@@ -423,53 +356,21 @@ func TestServiceImpl_InitializeSettings(t *testing.T) {
 func TestServiceImpl_initializeDefaultSetting(t *testing.T) {
 	tests := []struct {
 		name          string
-		key           string
-		defaultValue  string
-		settingType   string
 		mockSetup     func(*MockRepository)
 		expectedError error
 	}{
 		{
-			name:         "setting does not exist - creates new",
-			key:          "TEST_KEY",
-			defaultValue: "default_value",
-			settingType:  "string",
+			name: "asks for the default to be created if absent",
 			mockSetup: func(repo *MockRepository) {
-				repo.On("GetByKey", mock.Anything, "TEST_KEY").Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, "TEST_KEY", mock.MatchedBy(func(dto *Model) bool {
+				repo.On("CreateIfAbsent", mock.Anything, "TEST_KEY", mock.MatchedBy(func(dto *Model) bool {
 					return dto.Value == "default_value" && dto.Type == "string"
-				})).Return(&Model{Key: "TEST_KEY", Value: "default_value", Type: "string"}, nil)
+				})).Return(&Model{Key: "TEST_KEY", Value: "existing_value", Type: "string"}, nil)
 			},
-			expectedError: nil,
 		},
 		{
-			name:         "setting exists - does nothing",
-			key:          "TEST_KEY",
-			defaultValue: "default_value",
-			settingType:  "string",
+			name: "error creating the setting",
 			mockSetup: func(repo *MockRepository) {
-				repo.On("GetByKey", mock.Anything, "TEST_KEY").Return(&Model{Key: "TEST_KEY", Value: "existing_value"}, nil)
-			},
-			expectedError: nil,
-		},
-		{
-			name:         "error getting setting",
-			key:          "TEST_KEY",
-			defaultValue: "default_value",
-			settingType:  "string",
-			mockSetup: func(repo *MockRepository) {
-				repo.On("GetByKey", mock.Anything, "TEST_KEY").Return(nil, errors.New("database error"))
-			},
-			expectedError: errors.New("database error"),
-		},
-		{
-			name:         "error setting new value",
-			key:          "TEST_KEY",
-			defaultValue: "default_value",
-			settingType:  "string",
-			mockSetup: func(repo *MockRepository) {
-				repo.On("GetByKey", mock.Anything, "TEST_KEY").Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, "TEST_KEY", mock.Anything).Return(nil, errors.New("database error"))
+				repo.On("CreateIfAbsent", mock.Anything, "TEST_KEY", mock.Anything).Return(nil, errors.New("database error"))
 			},
 			expectedError: errors.New("database error"),
 		},
@@ -478,77 +379,53 @@ func TestServiceImpl_initializeDefaultSetting(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			mockRepo := &MockRepository{}
-			logger := zap.NewNop().Sugar()
-			service := NewService(mockRepo, logger)
-
+			service := NewService(mockRepo, zap.NewNop().Sugar())
 			tt.mockSetup(mockRepo)
 
 			// Cast to implementation to access private method
-			impl := service.(*ServiceImpl)
-			err := impl.initializeDefaultSetting(context.Background(), tt.key, tt.defaultValue, tt.settingType)
+			err := service.(*ServiceImpl).initializeDefaultSetting(context.Background(), "TEST_KEY", "default_value", "string")
 
 			if tt.expectedError != nil {
-				assert.Error(t, err)
-				assert.Equal(t, tt.expectedError.Error(), err.Error())
+				assert.EqualError(t, err, tt.expectedError.Error())
 			} else {
 				assert.NoError(t, err)
 			}
-
 			mockRepo.AssertExpectations(t)
 		})
 	}
 }
 
 func TestServiceImpl_initializeSecretKey(t *testing.T) {
+	isSecret := func(dto *Model) bool { return len(dto.Value) == 64 && dto.Type == "string" } // 32 bytes = 64 hex chars
 	tests := []struct {
 		name          string
-		key           string
 		mockSetup     func(*MockRepository)
 		expectedError error
 	}{
 		{
-			name: "secret key does not exist - generates new",
-			key:  "SECRET_KEY",
+			name: "secret key stored - kept",
 			mockSetup: func(repo *MockRepository) {
-				repo.On("GetByKey", mock.Anything, "SECRET_KEY").Return(nil, nil)
-				repo.On("SetByKey", mock.Anything, "SECRET_KEY", mock.MatchedBy(func(dto *Model) bool {
-					return len(dto.Value) == 64 && dto.Type == "string" // 32 bytes = 64 hex chars
-				})).Return(&Model{Key: "SECRET_KEY", Value: "generated_secret", Type: "string"}, nil)
+				repo.On("CreateIfAbsent", mock.Anything, "SECRET_KEY", mock.MatchedBy(isSecret)).Return(&Model{Key: "SECRET_KEY", Value: "existing_secret"}, nil)
 			},
-			expectedError: nil,
 		},
 		{
-			name: "secret key exists but empty - generates new",
-			key:  "SECRET_KEY",
+			name: "secret key stored but empty - replaced",
 			mockSetup: func(repo *MockRepository) {
-				repo.On("GetByKey", mock.Anything, "SECRET_KEY").Return(&Model{Key: "SECRET_KEY", Value: ""}, nil)
-				repo.On("SetByKey", mock.Anything, "SECRET_KEY", mock.MatchedBy(func(dto *Model) bool {
-					return len(dto.Value) == 64 && dto.Type == "string"
-				})).Return(&Model{Key: "SECRET_KEY", Value: "generated_secret", Type: "string"}, nil)
+				repo.On("CreateIfAbsent", mock.Anything, "SECRET_KEY", mock.MatchedBy(isSecret)).Return(&Model{Key: "SECRET_KEY", Value: ""}, nil)
+				repo.On("SetByKey", mock.Anything, "SECRET_KEY", mock.MatchedBy(isSecret)).Return(&Model{Key: "SECRET_KEY", Value: "generated_secret", Type: "string"}, nil)
 			},
-			expectedError: nil,
 		},
 		{
-			name: "secret key exists and not empty - does nothing",
-			key:  "SECRET_KEY",
+			name: "error creating secret key",
 			mockSetup: func(repo *MockRepository) {
-				repo.On("GetByKey", mock.Anything, "SECRET_KEY").Return(&Model{Key: "SECRET_KEY", Value: "existing_secret"}, nil)
-			},
-			expectedError: nil,
-		},
-		{
-			name: "error getting secret key",
-			key:  "SECRET_KEY",
-			mockSetup: func(repo *MockRepository) {
-				repo.On("GetByKey", mock.Anything, "SECRET_KEY").Return(nil, errors.New("database error"))
+				repo.On("CreateIfAbsent", mock.Anything, "SECRET_KEY", mock.Anything).Return(nil, errors.New("database error"))
 			},
 			expectedError: errors.New("database error"),
 		},
 		{
-			name: "error setting secret key",
-			key:  "SECRET_KEY",
+			name: "error replacing empty secret key",
 			mockSetup: func(repo *MockRepository) {
-				repo.On("GetByKey", mock.Anything, "SECRET_KEY").Return(nil, nil)
+				repo.On("CreateIfAbsent", mock.Anything, "SECRET_KEY", mock.Anything).Return(&Model{Key: "SECRET_KEY", Value: ""}, nil)
 				repo.On("SetByKey", mock.Anything, "SECRET_KEY", mock.Anything).Return(nil, errors.New("database error"))
 			},
 			expectedError: errors.New("database error"),
@@ -558,22 +435,17 @@ func TestServiceImpl_initializeSecretKey(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			mockRepo := &MockRepository{}
-			logger := zap.NewNop().Sugar()
-			service := NewService(mockRepo, logger)
-
+			service := NewService(mockRepo, zap.NewNop().Sugar())
 			tt.mockSetup(mockRepo)
 
 			// Cast to implementation to access private method
-			impl := service.(*ServiceImpl)
-			err := impl.initializeSecretKey(context.Background(), tt.key)
+			err := service.(*ServiceImpl).initializeSecretKey(context.Background(), "SECRET_KEY")
 
 			if tt.expectedError != nil {
-				assert.Error(t, err)
-				assert.Equal(t, tt.expectedError.Error(), err.Error())
+				assert.EqualError(t, err, tt.expectedError.Error())
 			} else {
 				assert.NoError(t, err)
 			}
-
 			mockRepo.AssertExpectations(t)
 		})
 	}

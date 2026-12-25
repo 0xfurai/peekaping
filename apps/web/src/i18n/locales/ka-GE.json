@@ -1177,7 +1177,7 @@
         "forum_post_name_placeholder": "შეიყვანეთ ფორუმის პოსტის სახელი",
         "sending_message_to_channel": "გაგზავნე არჹზე",
         "sending_message_to_description": "აირჩიეთ, სადაც გამოაგზავნოთ Discord შეტყობინებები.",
-        "sending_message_to_label": "შეტყობინება Igzavane",
+        "sending_message_to_label": "შეტყობინების გაგზავნის ადგილი",
         "sending_message_to_new_forum_post": "გაგზავნა ახალი ფორუმის პოსტზე",
         "sending_message_to_placeholder": "შეარჩიეთ შეტყობინების ტიპი",
         "sending_message_to_thread": "გაგზავნე ნაკვეთს",
@@ -1295,7 +1295,7 @@
         "priority_placeholder": "აირჩიეთ პირიორიტეტი",
         "server_url_description": "NTFY სერვერის URL-ი. გამოიყენეთ https://ntfy.sh საჯარო ასტანისთვის.",
         "server_url_label": "სერვერის URL",
-        "tags_description": "შეტყობინებების კატეგორიზაციისთვის<|channel|> <|constrain|>comma-separated tags for categorizing notifications. Available variables",
+        "tags_description": "მძიმით გამოყოფილი ტეგები შეტყობინებების კატეგორიზაციისთვის. ხელმისაწვდომი ცვლადები",
         "tags_label": "ტეგები",
         "title_description": "შეტყობინებისთვის ხელით მითითებული სათაური. ხელმისაწვდომი ცვლადები",
         "title_label": "მორგებული სათაური",
@@ -1329,7 +1329,7 @@
         "auto_resolve_label": "ავტომატური გამოსწორება ან აღიარება",
         "auto_resolve_placeholder": "აირჩიეთ ავტომატური გადაჭრის ქცევა",
         "auto_resolve_resolve": "ავტომატური ამოხსნა",
-        "auto_resolve_resolve_description": "ავტომატურად<|channel|> გადაწყვე შემთხვევა",
+        "auto_resolve_resolve_description": "ავტომატურად მოაგვარეთ შემთხვევა",
         "integration_key_description": "გაიგეთ, როგორ მიიღოთ თქვენი ინტეგრაციის გასაღები",
         "integration_key_label": "ინტეგრაციის გასაღები",
         "integration_key_placeholder": "შეიყვანეთ თქვენი PagerDuty ინტეგრაციის გასაღები",
@@ -1451,7 +1451,7 @@
         "number_label": "რიცხვი",
         "post_url_description": "URL-ი თქვენი Signal CLI REST API სერვერის",
         "post_url_label": "პოსტის URL",
-        "recipients_description": "შეტყობინებების გასაგზავნად,<|channel|>ძიმით გამოყოფილი ტელეფონის ნომრების სია",
+        "recipients_description": "მძიმით გამოყოფილი ტელეფონის ნომრების სია, რომლებზეც შეტყობინებები გაიგზავნება.",
         "recipients_label": "მიმღებები"
       },
       "slack": {
@@ -1507,7 +1507,7 @@
         "no_updates_found": "განახლებები არ მოიძებნა. გთხოვთ, ჯერ გაგზავნეთ შეტყობინება თქვენს ბოტს.",
         "protect_content_description": "თუ ჩართულია, შეტყობინების შიგთავსი იქნება დაცული გადაგზავნისა და შენახვისგან.",
         "protect_content_label": "შემცველობის დაცვა",
-        "send_silently_description": "თუ ჩართულია, შეტყობინებები იგზავნება სიმშვიდით (მომხმარებლები მიიღებენ შეტყობინებას ხმасыз).",
+        "send_silently_description": "თუ ჩართულია, შეტყობინებები იგზავნება სიმშვიდით (მომხმარებლები მიიღებენ შეტყობინებას ხმის გარეშე).",
         "send_silently_label": "გააგზავნე ჩუმად",
         "server_url_description": "ნაგულისხმევია",
         "server_url_description_2": "თქვენ შეგიძლიათ გამოიყენოთ მორგებული სერვერი. იხილეთ",
@@ -1570,7 +1570,7 @@
       "error_loading_notifier": "Notifier‑ის ჩატვირთვის შეცდომა",
       "test_failed": "ტესტის შეტყობინების გაგზავნა ვერ მოხერხდა",
       "test_success": "ტესტის შეტყობინება წარმატებით გაიგზავნა",
-      "update_failed": "Notifier-ის განახლება<|channel|> ჩავარდა",
+      "update_failed": "Notifier-ის განახლება ვერ მოხერხდა",
       "updated_success": "Notifier წარმატებით განახლდა"
     },
     "new": {

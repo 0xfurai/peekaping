@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net"
 	"net/smtp"
+	"net/textproto"
 
 	"peekaping/internal/hostport"
 )
@@ -40,6 +41,10 @@ type Server struct {
 	// channels' sender gives one that dials through the netguard (PP-158), and the account emails'
 	// sender, which is the install's own setting, leaves it out.
 	Dialer *net.Dialer
+	// OnRefused, when set, is called for each recipient the server refuses with a reply. The send
+	// goes on without that recipient when another is accepted, and fails with the first refusal
+	// when none is.
+	OnRefused func(recipient string, err error)
 }
 
 // Send delivers msg, the whole message with its headers, from the envelope sender to the
@@ -93,7 +98,7 @@ func sendOn(conn net.Conn, server Server, from string, to []string, msg []byte) 
 	if err := login(c, server.Auth); err != nil {
 		return err
 	}
-	if err := deliver(c, from, to, msg); err != nil {
+	if err := deliver(c, server.OnRefused, from, to, msg); err != nil {
 		return err
 	}
 	return c.Quit()
@@ -128,14 +133,12 @@ func login(c *smtp.Client, auth smtp.Auth) error {
 }
 
 // deliver sends the message to the recipients
-func deliver(c *smtp.Client, from string, to []string, msg []byte) error {
+func deliver(c *smtp.Client, onRefused func(string, error), from string, to []string, msg []byte) error {
 	if err := c.Mail(from); err != nil {
 		return err
 	}
-	for _, rcpt := range to {
-		if err := c.Rcpt(rcpt); err != nil {
-			return err
-		}
+	if err := addRecipients(c, onRefused, to); err != nil {
+		return err
 	}
 	w, err := c.Data()
 	if err != nil {
@@ -145,4 +148,31 @@ func deliver(c *smtp.Client, from string, to []string, msg []byte) error {
 		return err
 	}
 	return w.Close()
+}
+
+// addRecipients names the recipients to the server. A recipient the server refuses with a reply is
+// left out and reported to onRefused, as long as another is accepted; when all are refused, the
+// first refusal is the error. A failure of the connection is an error at once.
+func addRecipients(c *smtp.Client, onRefused func(string, error), to []string) error {
+	var firstRefusal error
+	accepted := 0
+	for _, rcpt := range to {
+		err := c.Rcpt(rcpt)
+		var reply *textproto.Error
+		switch {
+		case err == nil:
+			accepted++
+		case !errors.As(err, &reply):
+			return err
+		case firstRefusal == nil:
+			firstRefusal = err
+		}
+		if err != nil && onRefused != nil {
+			onRefused(rcpt, err)
+		}
+	}
+	if accepted == 0 && firstRefusal != nil {
+		return firstRefusal
+	}
+	return nil
 }

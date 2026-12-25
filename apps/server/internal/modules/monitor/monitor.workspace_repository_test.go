@@ -3,13 +3,17 @@ package monitor
 import (
 	"context"
 	"testing"
+	"time"
 
+	"peekaping/internal/dbtx"
 	"peekaping/internal/modules/shared"
+	"peekaping/internal/modules/workspace"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/uptrace/bun"
+	"github.com/uptrace/bun/dialect"
 )
 
 // A monitor is created in the workspace the call names, and a workspace in the monitor itself
@@ -186,5 +190,45 @@ func TestSQLRepository_AProxyReferenceIsClearedAndFoundInTheWorkspaceOnly(t *tes
 		kept, err := repo.FindByID(ctx, otherWorkspace, theirs.ID)
 		require.NoError(t, err)
 		assert.Equal(t, proxyID, kept.ProxyId, "another workspace's monitor keeps its proxy")
+	})
+}
+
+// PP-369: LockMonitor holds the monitor's row in the workspace of the call and no other. A hold
+// of the row in the wrong workspace holds nothing, and a hold in the right one makes a second
+// transaction wait for it. SQLite has no row locks (its transaction holds the one writer), so a
+// hold there only has to succeed.
+func TestSQLRepository_LockMonitorHoldsTheMonitorOfItsWorkspaceOnly(t *testing.T) {
+	forEachSQLBackend(t, func(t *testing.T, db *bun.DB) {
+		repo := NewSQLRepository(db)
+		transactor := dbtx.NewSQLTransactor(db)
+		mine, err := repo.Create(context.Background(), testWorkspace, createTestMonitor("Mine", true, shared.MonitorStatusPending))
+		require.NoError(t, err)
+		// holdBeside holds the monitor in a transaction that stays open while another transaction
+		// tries to hold it, and returns the error of that second hold, which gives up after a moment
+		holdBeside := func(first, second func(ctx context.Context) error) error {
+			var beside error
+			require.NoError(t, transactor.WithTx(context.Background(), func(ctx context.Context) error {
+				require.NoError(t, first(ctx))
+				waiting, cancel := context.WithTimeout(context.Background(), 500*time.Millisecond)
+				defer cancel()
+				beside = transactor.WithTx(waiting, second)
+				return nil
+			}))
+			return beside
+		}
+		in := func(workspaceID workspace.ID, changesKey bool) func(ctx context.Context) error {
+			return func(ctx context.Context) error { return repo.LockMonitor(ctx, workspaceID, mine.ID, changesKey) }
+		}
+		if db.Dialect().Name() != dialect.PG {
+			require.NoError(t, transactor.WithTx(context.Background(), in(testWorkspace, false)))
+			return
+		}
+
+		assert.NoError(t, holdBeside(in(otherWorkspace, false), in(testWorkspace, false)), "a hold in another workspace holds nothing")
+		assert.Error(t, holdBeside(in(testWorkspace, false), in(testWorkspace, false)), "a hold in the workspace makes another wait")
+		assert.Error(t, holdBeside(in(testWorkspace, true), in(testWorkspace, false)), "so does the stronger one")
+		assert.Error(t, holdBeside(in(testWorkspace, false), func(ctx context.Context) error {
+			return repo.LockMonitorAnyWorkspace(ctx, mine.ID, false)
+		}), "and the hold without a workspace")
 	})
 }
