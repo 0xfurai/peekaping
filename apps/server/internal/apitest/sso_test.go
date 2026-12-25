@@ -7,10 +7,12 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"math/big"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -374,6 +376,37 @@ func TestSSO_OpenSignupGivesANewUserAWorkspaceOfTheirOwnThatRuns(t *testing.T) {
 	assert.NotEqual(t, a.meOf(t, a.asAdmin).Workspaces[0].ID, me.Workspaces[0].ID)
 }
 
+func TestSSO_OpenSignupsAreLimitedPerClientAddress(t *testing.T) {
+	p := newProvider(t)
+	mail := smtptest.Start(t)
+	a := newAppWithAdmin(t, withOpenSignup(mail), withSSO(p))
+	var last *httptest.ResponseRecorder
+	made := 0
+	for i := range 6 {
+		last = a.ssoAs(t, p, person(fmt.Sprintf("u%d", i), fmt.Sprintf("new%d@example.com", i)), "")
+		if last.Code == http.StatusOK {
+			made++
+		}
+	}
+
+	assert.Equal(t, http.StatusTooManyRequests, last.Code, last.Body.String())
+	assert.Equal(t, made+1, a.count(t, "users"))
+	a.ssoSignedIn(t, p, person("u0", "new0@example.com"), "") // whoever has an account still gets in
+}
+
+func TestSSO_NoAccountIsMadeWithoutAWorkspaceToJoin(t *testing.T) {
+	p := newProvider(t)
+	a := newAppWithAdmin(t, selfHosted, withSSO(p), withAutoCreate)
+	require.NoError(t, a.container.Invoke(func(db *bun.DB) error {
+		_, err := db.NewRaw("DELETE FROM workspaces").Exec(t.Context())
+		return err
+	}))
+
+	requireSSOError(t, a.ssoAs(t, p, person("u1", "new@example.com"), ""), http.StatusForbidden, auth.SSONoAccount)
+
+	assert.Equal(t, 1, a.count(t, "users"))
+}
+
 // Whoever signed up with someone else's address must not share the account with its owner
 func TestSSO_AnAccountWhoseAddressWasNeverVerifiedIsNotLinked(t *testing.T) {
 	p := newProvider(t)
@@ -420,7 +453,15 @@ func TestSSO_AnAccountWithTwoFactorOnIsAskedForItsCode(t *testing.T) {
 		require.NoError(t, err)
 		return code
 	}
+	// Linked before 2FA goes on. Someone else gets the address at the provider later
+	a.ssoSignedIn(t, p, person("u0", adminEmail), "")
 	require.Equal(t, http.StatusOK, a.request(t, http.MethodPost, "/api/v1/auth/2fa/verify", map[string]any{"email": adminEmail, "code": code()}, a.asAdmin).Code)
+	subject := func() (subject string) {
+		require.NoError(t, a.container.Invoke(func(db *bun.DB) error {
+			return db.NewRaw("SELECT subject FROM user_identities").Scan(t.Context(), &subject)
+		}))
+		return subject
+	}
 
 	session := decode[ssoSession](t, a.ssoAs(t, p, person("u1", adminEmail), ""), http.StatusOK)
 	require.Nil(t, session.Login, "no session before the code")
@@ -433,13 +474,19 @@ func TestSSO_AnAccountWithTwoFactorOnIsAskedForItsCode(t *testing.T) {
 	requireSSOError(t, finish(a.accessToken, code()), http.StatusBadRequest, auth.SSOExpired)
 	requireSSOError(t, finish(a.startSSO(t).Flow, code()), http.StatusBadRequest, auth.SSOExpired)
 	requireSSOError(t, finish(*session.TwoFAToken, "abcdef"), http.StatusBadRequest, auth.SSOWrongCode)
+	assert.Equal(t, "u0", subject(), "a sign-in without the code changes no link")
 	login := decode[registered](t, finish(*session.TwoFAToken, code()), http.StatusOK)
+	assert.Equal(t, "u1", subject())
 	assert.Equal(t, adminEmail, a.meOf(t, bearer(login.AccessToken)).User.Email)
 
 	for range 8 {
 		finish(*session.TwoFAToken, "abcdef")
 	}
-	assert.Equal(t, http.StatusTooManyRequests, finish(*session.TwoFAToken, code()).Code, "guessing is limited per account")
+	limited := finish(*session.TwoFAToken, code())
+	assert.Equal(t, http.StatusTooManyRequests, limited.Code, "guessing is limited per account")
+	wait, err := strconv.Atoi(limited.Header().Get("Retry-After"))
+	require.NoError(t, err)
+	assert.Greater(t, wait, 500, "Retry-After is the account's whole wait of 10 minutes")
 }
 
 func TestSSO_ACallbackThatThisBrowserDidNotStartIsRefused(t *testing.T) {

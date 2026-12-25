@@ -39,9 +39,13 @@ var (
 	ErrSSOAccountUnverified = errors.New("an account with this email address exists, but its address was never verified")
 	// ErrWrongTwoFACode is for a 2FA code after SSO that is not right
 	ErrWrongTwoFACode = errors.New("invalid 2FA token")
-	// ErrTooManyTwoFACodes is for an account that was tried with too many 2FA codes
-	ErrTooManyTwoFACodes = errors.New("too many 2FA codes, try again later")
 )
+
+// tooOftenError refuses an SSO sign-in for a while: too many 2FA codes for one account, or too many
+// open signups from one address
+type tooOftenError struct{ retryAfter time.Duration }
+
+func (e *tooOftenError) Error() string { return "too many SSO sign-ins, try again later" }
 
 // SSOResult is what an SSO sign-in leads to: a session, or for an account with 2FA on the token to
 // send the code with
@@ -50,14 +54,38 @@ type SSOResult struct {
 	TwoFAToken string
 }
 
-// SSOWorkspaces is what SSO needs of the workspace module. workspace.Service is one.
-type SSOWorkspaces interface {
-	JoinFirstAsMember(ctx context.Context, userID string) error
+// SSOSignup is what may give an account to someone who has none
+type SSOSignup struct {
+	// InviteToken is the invite they came with, or empty
+	InviteToken string
+	// AdmitOpen says whether an open signup may go ahead, by the limit per client address
+	AdmitOpen func() (allowed bool, retryAfter time.Duration)
 }
 
-// ssoTwoFAClaims name the user the provider signed in, whose 2FA code is still to come
+func (s SSOSignup) admit() error {
+	if s.AdmitOpen == nil {
+		return nil
+	}
+	if allowed, retryAfter := s.AdmitOpen(); !allowed {
+		return &tooOftenError{retryAfter}
+	}
+	return nil
+}
+
+// SSOWorkspaces is what SSO needs of the workspace module. workspace.Service is one.
+type SSOWorkspaces interface {
+	// JoinFirstAsMember adds the user to the oldest workspace, or says that there is none
+	JoinFirstAsMember(ctx context.Context, userID string) (bool, error)
+}
+
+// ssoTwoFAClaims name the account the provider's user signs in to, whose 2FA code is still to come
 type ssoTwoFAClaims struct {
-	UserID string `json:"userId"`
+	UserID  string `json:"userId"`
+	Issuer  string `json:"issuer"`
+	Subject string `json:"subject"`
+	// Link is set when the account is not linked to the provider's user yet: it is once the code is
+	// right, so that a sign-in without the code changes nothing about the account
+	Link bool `json:"link"`
 	jwt.RegisteredClaims
 }
 
@@ -86,24 +114,21 @@ func WithoutPasswordLogin(off bool) ServiceOption {
 	return func(s *ServiceImpl) { s.passwordLoginOff = off }
 }
 
-func (s *ServiceImpl) SignInWithSSO(ctx context.Context, identity SSOIdentity, inviteToken string) (*SSOResult, error) {
+func (s *ServiceImpl) SignInWithSSO(ctx context.Context, identity SSOIdentity, signup SSOSignup) (*SSOResult, error) {
 	if s.sso == nil {
 		return nil, ErrSSOOff
 	}
-	user, err := s.accountOf(ctx, identity, inviteToken)
+	user, linked, err := s.linkedAccountOf(ctx, identity, signup)
 	if errors.Is(err, ErrAdminExists) || dbtx.IsUniqueViolation(err) {
 		// Another sign-in made the account or the link meanwhile: it is there now
-		user, err = s.accountOf(ctx, identity, inviteToken)
+		user, linked, err = s.linkedAccountOf(ctx, identity, signup)
 	}
 	if err != nil {
 		return nil, err
 	}
-	if !user.Active {
-		return nil, ErrAccountDisabled
-	}
-	if user.TwoFASecret != "" && user.TwoFAStatus {
+	if asksForTwoFA(user) {
 		token, err := s.tokenMaker.signFor(ctx, ssoTwoFAPurpose, ssoTwoFAClaims{
-			UserID:           user.ID,
+			UserID: user.ID, Issuer: identity.Issuer, Subject: identity.Subject, Link: !linked,
 			RegisteredClaims: jwt.RegisteredClaims{ExpiresAt: jwt.NewNumericDate(time.Now().Add(ssoTwoFALifetime))},
 		})
 		if err != nil {
@@ -126,8 +151,8 @@ func (s *ServiceImpl) FinishSSOTwoFA(ctx context.Context, token, code string) (*
 	if err := s.tokenMaker.verifyFor(ctx, ssoTwoFAPurpose, token, &claims); err != nil {
 		return nil, err
 	}
-	if allowed, _ := s.sso.twoFA.Allow(claims.UserID); !allowed {
-		return nil, ErrTooManyTwoFACodes
+	if allowed, retryAfter := s.sso.twoFA.Allow(claims.UserID); !allowed {
+		return nil, &tooOftenError{retryAfter}
 	}
 	user, err := s.repo.FindByID(ctx, claims.UserID)
 	if err != nil {
@@ -142,66 +167,104 @@ func (s *ServiceImpl) FinishSSOTwoFA(ctx context.Context, token, code string) (*
 	if requireSecondFactor(user, code) != nil {
 		return nil, ErrWrongTwoFACode
 	}
+	if err := s.settleLink(ctx, user, claims); err != nil {
+		return nil, err
+	}
 	return s.signedIn(ctx, user)
 }
 
-// accountOf finds the account of the provider's user: the one linked to them, else the one with
-// their address, which is linked from then on, else a new one if the install makes one for them
-func (s *ServiceImpl) accountOf(ctx context.Context, identity SSOIdentity, inviteToken string) (*Model, error) {
-	linked, err := s.sso.identities.FindUserID(ctx, identity.Issuer, identity.Subject)
-	if err != nil {
-		return nil, err
+// settleLink makes the link that waited for the 2FA code, or checks that the one the sign-in went
+// by still stands
+func (s *ServiceImpl) settleLink(ctx context.Context, user *Model, claims ssoTwoFAClaims) error {
+	linked, err := s.sso.identities.FindUserID(ctx, claims.Issuer, claims.Subject)
+	switch {
+	case err != nil:
+		return err
+	case linked == user.ID:
+		return nil
+	case linked == "" && claims.Link:
+		return s.linkAccount(ctx, user, SSOIdentity{Issuer: claims.Issuer, Subject: claims.Subject})
 	}
-	if linked != "" {
-		user, err := s.repo.FindByID(ctx, linked)
+	return ErrSSOExpired
+}
+
+// asksForTwoFA is whether the account has 2FA on
+func asksForTwoFA(user *Model) bool { return user.TwoFASecret != "" && user.TwoFAStatus }
+
+// linkedAccountOf finds or makes the account of the provider's user, and links it to them. An
+// account with 2FA on that is not linked yet comes back with linked false: its code comes first.
+func (s *ServiceImpl) linkedAccountOf(ctx context.Context, identity SSOIdentity, signup SSOSignup) (user *Model, linked bool, err error) {
+	user, linked, err = s.accountOf(ctx, identity, signup)
+	if err != nil {
+		return nil, false, err
+	}
+	if !user.Active {
+		return nil, false, ErrAccountDisabled
+	}
+	if linked {
+		return user, true, nil
+	}
+	if user.EmailVerifiedAt == nil && s.sso.accounts.Enabled() {
+		return nil, false, ErrSSOAccountUnverified
+	}
+	if asksForTwoFA(user) {
+		return user, false, nil
+	}
+	return user, true, s.linkAccount(ctx, user, identity)
+}
+
+// accountOf finds the account of the provider's user: the one linked to them, else the one with
+// their address, which is not linked yet, else a new one if the install makes one for them
+func (s *ServiceImpl) accountOf(ctx context.Context, identity SSOIdentity, signup SSOSignup) (user *Model, linked bool, err error) {
+	userID, err := s.sso.identities.FindUserID(ctx, identity.Issuer, identity.Subject)
+	if err != nil {
+		return nil, false, err
+	}
+	if userID != "" {
+		user, err := s.repo.FindByID(ctx, userID)
 		if err == nil && user == nil {
 			err = ErrUserNotFound
 		}
-		return user, err
+		return user, true, err
 	}
 	// From here the address decides, so the provider has to vouch for it
 	if validation.Validate.Var(identity.Email, "required,email") != nil {
-		return nil, ErrSSONoEmail
+		return nil, false, ErrSSONoEmail
 	}
 	if !identity.EmailVerified {
-		return nil, ErrSSOEmailUnverified
+		return nil, false, ErrSSOEmailUnverified
 	}
 	existing, err := s.repo.FindByEmailIgnoringCase(ctx, identity.Email)
-	if err != nil {
-		return nil, err
+	if err != nil || existing != nil {
+		return existing, false, err
 	}
-	if existing != nil {
-		return existing, s.linkExisting(ctx, existing, identity)
-	}
-	return s.createForSSO(ctx, identity, inviteToken)
+	created, err := s.createForSSO(ctx, identity, signup)
+	return created, true, err
 }
 
-// linkExisting links an account to the provider's user who owns its address
-func (s *ServiceImpl) linkExisting(ctx context.Context, user *Model, identity SSOIdentity) error {
-	if !user.Active {
-		return ErrAccountDisabled
-	}
-	if user.EmailVerifiedAt == nil && s.sso.accounts.Enabled() {
-		return ErrSSOAccountUnverified
-	}
+// linkAccount links an account to the provider's user who owns its address, which is verified by it
+func (s *ServiceImpl) linkAccount(ctx context.Context, user *Model, identity SSOIdentity) error {
 	replaced := false
+	var lifted []workspace.ID
 	err := s.transactor.WithTx(ctx, func(ctx context.Context) error {
 		var err error
 		replaced, err = s.sso.identities.Link(ctx, user.ID, identity.Issuer, identity.Subject)
+		if err != nil || user.EmailVerifiedAt != nil {
+			return err
+		}
+		lifted, err = s.sso.accounts.confirmEmail(ctx, user.ID, time.Now().UTC())
 		return err
 	})
 	if err != nil {
 		return err
 	}
+	s.sso.accounts.wake(ctx, lifted)
 	if replaced {
 		// As a password reset by email would, the verified address gives the account to whoever
 		// holds it now. It happens when the provider's user was made anew.
 		s.logger.Warnw("An account was linked to another user of the SSO provider with the same verified email address", "userId", user.ID)
 	} else {
 		s.logger.Infow("An account was linked to a user of the SSO provider", "userId", user.ID)
-	}
-	if user.EmailVerifiedAt == nil {
-		return s.sso.accounts.ConfirmEmail(ctx, user.ID)
 	}
 	return nil
 }
@@ -215,8 +278,8 @@ type ssoPlacement struct {
 // ssoPlacementFor says who gets an account, by the rules of signup: whom an invite names, the
 // install's first user, anyone in open mode, and anyone the provider signs in when the install
 // says so. Everyone else gets ErrSSONoAccount.
-func (s *ServiceImpl) ssoPlacementFor(ctx context.Context, email, inviteToken string) (*ssoPlacement, error) {
-	if inviteToken != "" {
+func (s *ServiceImpl) ssoPlacementFor(ctx context.Context, email string, signup SSOSignup) (*ssoPlacement, error) {
+	if inviteToken := signup.InviteToken; inviteToken != "" {
 		if err := s.invites.CheckInvite(ctx, inviteToken, email); err != nil {
 			return nil, err
 		}
@@ -234,11 +297,24 @@ func (s *ServiceImpl) ssoPlacementFor(ctx context.Context, email, inviteToken st
 			return s.joinFirstWorkspace(ctx, userID, false)
 		}}, nil
 	case s.openSignup != nil && s.openSignup(ctx):
+		if err := signup.admit(); err != nil {
+			return nil, err
+		}
 		return &ssoPlacement{create: s.repo.Create, place: s.ownNewWorkspace}, nil
 	case s.sso.autoCreate:
-		return &ssoPlacement{create: s.repo.Create, place: s.sso.workspaces.JoinFirstAsMember}, nil
+		return &ssoPlacement{create: s.repo.Create, place: s.joinFirstAsMember}, nil
 	}
 	return nil, ErrSSONoAccount
+}
+
+// joinFirstAsMember adds the user to the install's oldest workspace. Without one there is no place for
+// them, and so no account.
+func (s *ServiceImpl) joinFirstAsMember(ctx context.Context, userID string) error {
+	joined, err := s.sso.workspaces.JoinFirstAsMember(ctx, userID)
+	if err == nil && !joined {
+		return ErrSSONoAccount
+	}
+	return err
 }
 
 // ownNewWorkspace gives the user a workspace of their own
@@ -252,36 +328,39 @@ func (s *ServiceImpl) ownNewWorkspace(ctx context.Context, userID string) error 
 
 // createForSSO makes an account without a password for the provider's user, with their place in a
 // workspace, in one transaction
-func (s *ServiceImpl) createForSSO(ctx context.Context, identity SSOIdentity, inviteToken string) (*Model, error) {
+func (s *ServiceImpl) createForSSO(ctx context.Context, identity SSOIdentity, signup SSOSignup) (*Model, error) {
 	// Decided before the transaction: SQLite's one connection is held by it
-	placement, err := s.ssoPlacementFor(ctx, identity.Email, inviteToken)
+	placement, err := s.ssoPlacementFor(ctx, identity.Email, signup)
 	if err != nil {
 		return nil, err
 	}
 	now := time.Now().UTC()
 	// No password: nothing hashes to an empty string, so no password signs in to the account
 	user := &Model{Email: identity.Email, Active: true, CreatedAt: now, UpdatedAt: now}
+	var lifted []workspace.ID
 	err = s.transactor.WithTx(ctx, func(ctx context.Context) error {
 		created, err := placement.create(ctx, user)
 		if err != nil {
 			return err
 		}
 		user = created
-		// The provider verified the address. This comes before the place, so that a role that
-		// needs a verified owner finds one.
-		if err := s.sso.accounts.accounts.MarkEmailVerified(ctx, user.ID, now); err != nil {
-			return err
-		}
-		user.EmailVerifiedAt = &now
 		if err := placement.place(ctx, user.ID); err != nil {
 			return err
 		}
+		// The provider verified the address. This comes after the place, so that the workspaces it
+		// lets run are woken below, once they are committed, and not by the place.
+		lifted, err = s.sso.accounts.confirmEmail(ctx, user.ID, now)
+		if err != nil {
+			return err
+		}
+		user.EmailVerifiedAt = &now
 		_, err = s.sso.identities.Link(ctx, user.ID, identity.Issuer, identity.Subject)
 		return err
 	})
 	if err != nil {
 		return nil, err
 	}
+	s.sso.accounts.wake(ctx, lifted)
 	s.logger.Infow("An account was made for a user of the SSO provider", "userId", user.ID)
 	return user, nil
 }

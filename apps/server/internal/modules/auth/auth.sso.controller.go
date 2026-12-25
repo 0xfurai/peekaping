@@ -88,7 +88,10 @@ func (c *Controller) FinishSSO(ctx context.Context, input *FinishSSOInput) (*htt
 	if err != nil {
 		return nil, c.ssoFailure(err)
 	}
-	result, err := c.service.SignInWithSSO(ctx, *identity, dto.InviteToken)
+	result, err := c.service.SignInWithSSO(ctx, *identity, SSOSignup{
+		InviteToken: dto.InviteToken,
+		AdmitOpen:   func() (bool, time.Duration) { return c.signup.AdmitSSO(c.clientKey(input.Request)) },
+	})
 	if err != nil {
 		return nil, c.ssoFailure(err)
 	}
@@ -124,8 +127,9 @@ func (c *Controller) ssoFailure(err error) error {
 	if errors.Is(err, ErrSSOOff) {
 		return httpx.Fail(http.StatusNotFound, utils.NewFailResponse(err.Error()))
 	}
-	if errors.Is(err, ErrTooManyTwoFACodes) {
-		return tooManyRequests(time.Minute)
+	var tooOften *tooOftenError
+	if errors.As(err, &tooOften) {
+		return tooManyRequests(tooOften.retryAfter)
 	}
 	for _, refusal := range ssoRefusals {
 		if errors.Is(err, refusal.err) {

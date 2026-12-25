@@ -134,3 +134,16 @@ func (g *SignupGate) Admit(ctx context.Context, client, remoteIP, answer string)
 	}
 	return 0, nil
 }
+
+// AdmitSSO counts an open signup through SSO under the same limit per client address. It asks for no
+// Turnstile answer: the provider signed the visitor in and vouches for their address.
+func (g *SignupGate) AdmitSSO(client string) (allowed bool, retryAfter time.Duration) {
+	if g == nil {
+		return true, 0
+	}
+	allowed, retryAfter = g.perClient.Allow(client)
+	if !allowed {
+		g.logger.Infow("An open signup through SSO was refused: the client address signed up too often")
+	}
+	return allowed, retryAfter
+}

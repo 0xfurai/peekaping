@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { postAuthSsoStart } from "@/api/sdk.gen";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -15,6 +15,15 @@ export function SsoSignIn({ inviteToken }: { inviteToken?: string }) {
   const { config } = useAuthConfig();
   const [starting, setStarting] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+
+  // Back from the provider's page, the browser may show this one as it was left: still starting
+  useEffect(() => {
+    const restored = (event: PageTransitionEvent) => {
+      if (event.persisted) setStarting(false);
+    };
+    window.addEventListener("pageshow", restored);
+    return () => window.removeEventListener("pageshow", restored);
+  }, []);
 
   if (!config?.ssoProviderName) return null;
 

@@ -26,7 +26,7 @@ Peekaping can let people sign in through an OpenID Connect provider, such as Aut
 
 3. Restart Peekaping and open the sign-in page.
 
-The Peekaping server, and not only the browser, must be able to reach the issuer URL.
+The Peekaping server, and not only the browser, must be able to reach the issuer URL. Use an `https://` issuer: with an `http://` one the client secret and the tokens travel unencrypted, so it is only for a network you trust, and the server's log warns about it. The endpoints of an `https://` issuer must be `https://` too.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
@@ -48,7 +48,7 @@ Without such an account:
 - **By default they are refused.** Send them an [invite](../architecture/api-server.md#signup-configuration): they open its link, continue with the provider, and join that workspace with the invite's role. The email address at the provider must be the invited one.
 - **With `OIDC_AUTO_CREATE_USERS=true`** they get an account and join the install's oldest workspace as a member. Use it when the provider itself decides who may use Peekaping, and limit there who may use the client. With Google, that means an internal app of your organization: otherwise anyone with a Google account can get in.
 - **On an install without users** the first person to sign in becomes its owner and instance admin, as with a password signup.
-- **With `SIGNUP_MODE=open`** they get an account and a workspace of their own.
+- **With `SIGNUP_MODE=open`** they get an account and a workspace of their own. This counts toward the limit of 5 signups an hour per client address.
 
 An account that SSO made has no password. An account with two-factor authentication in Peekaping is still asked for its code after SSO.
 
@@ -70,7 +70,12 @@ When Peekaping has a [sender for account emails](../architecture/api-server.md#a
 
 `DISABLE_PASSWORD_LOGIN=true` leaves SSO as the only way in: the password form is gone, and the API refuses sign-in and signup with a password. It needs the provider to be set up, or startup stops. API keys and sessions that are already open keep working.
 
-First sign in through SSO once as an instance admin. If your provider is down or set up wrong and nobody can sign in, remove `DISABLE_PASSWORD_LOGIN`, restart, and sign in with a password.
+Before you turn passwords off, keep a way back in for when the provider is down or set up wrong:
+
+1. Make sure an instance admin has a password, and sign in with it once. An account that SSO made has none, and that includes the first user of an install that started with SSO. They set one through "Forgot password?" if Peekaping has a sender for account emails, or with a reset link that an instance admin makes in Admin → Users, for their own account too.
+2. Sign in through SSO once as an instance admin.
+
+If nobody can sign in later, remove `DISABLE_PASSWORD_LOGIN`, restart, and sign in with that password.
 
 ## Notes for providers
 

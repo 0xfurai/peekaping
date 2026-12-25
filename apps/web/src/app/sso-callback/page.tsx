@@ -10,13 +10,14 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useAccountEmails } from "@/hooks/useAccountEmails";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
+import { inviteNextPath } from "@/lib/next-path";
 import { ssoErrorCode, ssoErrorKey, takeSsoFlow } from "@/lib/sso";
 import { workspaceErrorMessage } from "@/lib/workspace-errors";
 import { useAuthStore } from "@/store/auth";
 
-type Failure = { message: string; accountUnverified?: boolean };
+type Failure = { message: string; accountUnverified?: boolean; inviteToken?: string };
 
-export function SsoFailure({ message, accountUnverified }: Failure) {
+export function SsoFailure({ message, accountUnverified, inviteToken }: Failure) {
   const { t } = useLocalizedTranslation();
   const accountEmails = useAccountEmails();
   return (
@@ -33,7 +34,7 @@ export function SsoFailure({ message, accountUnverified }: Failure) {
         </Button>
       )}
       <Button asChild variant="outline">
-        <Link to="/login">{t("auth.forgot.back_to_login")}</Link>
+        <Link to={inviteToken ? inviteNextPath(inviteToken) : "/login"}>{t("auth.forgot.back_to_login")}</Link>
       </Button>
     </div>
   );
@@ -46,7 +47,7 @@ export default function SsoCallbackPage() {
   const [params] = useSearchParams();
   const setTokens = useAuthStore((state) => state.setTokens);
   const setUser = useAuthStore((state) => state.setUser);
-  const [failure, setFailure] = useState<Failure | null>(null);
+  const [failure, setFailure] = useState<Omit<Failure, "inviteToken"> | null>(null);
   const [twoFaToken, setTwoFaToken] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [codeError, setCodeError] = useState<string | null>(null);
@@ -75,6 +76,7 @@ export default function SsoCallbackPage() {
 
   const finish = async () => {
     const flow = takeSsoFlow();
+    inviteToken.current = flow?.inviteToken;
     const code = params.get("code");
     const state = params.get("state");
     // No flow: another browser or tab started this sign-in. No code: the provider refused it, or
@@ -83,7 +85,6 @@ export default function SsoCallbackPage() {
       setFailure({ message: t("auth.sso.errors.expired") });
       return;
     }
-    inviteToken.current = flow.inviteToken;
     try {
       const { data } = await postAuthSsoCallback({ body: { ...flow, code, state }, throwOnError: true });
       if (data.data.login) await enter(data.data.login);
@@ -119,7 +120,7 @@ export default function SsoCallbackPage() {
   return (
     <AuthPageShell>
       {failure ? (
-        <SsoFailure {...failure} />
+        <SsoFailure {...failure} inviteToken={inviteToken.current} />
       ) : twoFaToken ? (
         <TwoFADialog onSubmit={({ code }) => void submitCode(code)} error={codeError} loading={verifying} />
       ) : (

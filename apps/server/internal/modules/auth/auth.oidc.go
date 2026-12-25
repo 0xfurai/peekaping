@@ -7,7 +7,9 @@ import (
 	"crypto/sha256"
 	"crypto/subtle"
 	"errors"
+	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"time"
@@ -87,7 +89,7 @@ type OIDCClient struct {
 func NewOIDCClient(cfg *config.Config, install *installsettings.Resolver, tokens *TokenMaker, logger *zap.SugaredLogger) *OIDCClient {
 	return &OIDCClient{
 		settings: cfg.OIDC(), install: install, tokens: tokens,
-		logger: logger.Named("[sso]"), http: &http.Client{Timeout: oidcRequestTimeout},
+		logger: logger.Named("[sso]"), http: &http.Client{Timeout: oidcRequestTimeout, CheckRedirect: refuseDowngrade},
 	}
 }
 
@@ -123,8 +125,53 @@ func (c *OIDCClient) discover() (*oidc.Provider, error) {
 		c.logger.Errorw("Failed to read the SSO provider's discovery document. OIDC_ISSUER_URL must be exactly the issuer the provider states, with or without the slash at the end", "error", err)
 		return nil, ErrSSOUnavailable
 	}
+	if err := c.checkTransport(provider); err != nil {
+		c.failedAt = time.Now()
+		c.logger.Errorw("The SSO provider's discovery document can't be used", "error", err)
+		return nil, ErrSSOUnavailable
+	}
 	c.provider = provider
 	return provider, nil
+}
+
+// checkTransport refuses a provider that is reached over https and names an endpoint that is not: the
+// client's secret and the tokens would travel in the clear. An issuer that is http itself is the
+// operator's choice, as for a provider on the same network, and is only warned about.
+func (c *OIDCClient) checkTransport(provider *oidc.Provider) error {
+	if !isHTTPS(c.settings.IssuerURL) {
+		c.logger.Warnw("OIDC_ISSUER_URL is http: the client secret and the tokens of SSO sign-ins travel unencrypted, so use it only on a network you trust")
+		return nil
+	}
+	var document struct {
+		Keys string `json:"jwks_uri"`
+	}
+	if err := provider.Claims(&document); err != nil {
+		return err
+	}
+	endpoint := provider.Endpoint()
+	for _, address := range []string{endpoint.AuthURL, endpoint.TokenURL, document.Keys, provider.UserInfoEndpoint()} {
+		if address != "" && !isHTTPS(address) {
+			return fmt.Errorf("the issuer is https, but its endpoint %s is not", address)
+		}
+	}
+	return nil
+}
+
+func isHTTPS(address string) bool {
+	parsed, err := url.Parse(address)
+	return err == nil && parsed.Scheme == "https"
+}
+
+// refuseDowngrade stops a redirect of the provider from https to http, which would carry the
+// client's secret or a token on in the clear
+func refuseDowngrade(req *http.Request, via []*http.Request) error {
+	if len(via) >= 10 {
+		return errors.New("stopped after 10 redirects")
+	}
+	if via[len(via)-1].URL.Scheme == "https" && req.URL.Scheme != "https" {
+		return errors.New("the provider redirects from https to http")
+	}
+	return nil
 }
 
 func (c *OIDCClient) oauth(provider *oidc.Provider, redirectURL string) *oauth2.Config {

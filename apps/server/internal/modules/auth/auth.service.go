@@ -26,11 +26,11 @@ type Service interface {
 	Register(ctx context.Context, dto RegisterDto) (*LoginResponse, error)
 	Login(ctx context.Context, dto LoginDto) (*LoginResponse, error)
 	// SignInWithSSO signs in a user the SSO provider vouches for. It finds their account by the
-	// provider's identity, else by their verified email address, else makes one if inviteToken, the
+	// provider's identity, else by their verified email address, else makes one if the invite, the
 	// signup mode or OIDC_AUTO_CREATE_USERS lets it. Errors: ErrSSOOff, ErrSSONoEmail,
 	// ErrSSOEmailUnverified, ErrSSONoAccount, ErrSSOAccountUnverified, ErrAccountDisabled, a
 	// limits.ReachedError and those of an invite.
-	SignInWithSSO(ctx context.Context, identity SSOIdentity, inviteToken string) (*SSOResult, error)
+	SignInWithSSO(ctx context.Context, identity SSOIdentity, signup SSOSignup) (*SSOResult, error)
 	// FinishSSOTwoFA signs in an account with 2FA on, with the token SignInWithSSO gave and its
 	// code: ErrSSOExpired, ErrWrongTwoFACode, ErrTooManyTwoFACodes or ErrAccountDisabled
 	FinishSSOTwoFA(ctx context.Context, token, code string) (*LoginResponse, error)
