@@ -60,5 +60,9 @@ At any other name it shows an error instead. A website could otherwise point its
 
 Unset `DISABLE_AUTH` and restart. The sessions that were opened without login end.
 
+With the Helm chart, or several API servers, stop them all before you start one with login on: a rolling update runs old and new servers side by side, and one that still runs with login off keeps letting everyone in, also as the person who just signed up.
+
 - **If the install had an account before**, sign in with it. Its password and two-factor authentication are as you left them.
 - **If the install started without login**, it has no account yet. Open Peekaping right away and sign up: the first person to sign up becomes the owner of everything in it.
+
+Do this before you go back to a version of Peekaping that doesn't have `DISABLE_AUTH`. If the install started without login, sign up first too: an older version has no way to take over its owner, who has no password.

@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
@@ -280,7 +281,19 @@ func (maker *TokenMaker) createToken(user *Model, tokenType string, duration tim
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	return token.SignedString([]byte(secretKey))
+	return token.SignedString(signingKey(secretKey, claims))
+}
+
+// signingKey is the key that signs a token with the claims. An open session has a key of its own,
+// made from the secret: a version from before DISABLE_AUTH doesn't know the open claim and would
+// take the token for a login, so after a downgrade its signature must not match.
+func signingKey(secretKey string, claims *Claims) []byte {
+	if !claims.Open {
+		return []byte(secretKey)
+	}
+	mac := hmac.New(sha256.New, []byte(secretKey))
+	mac.Write([]byte("open-session"))
+	return mac.Sum(nil)
 }
 
 // SessionStart is when the session of the claims began: auth_time, or the issue time of a token
@@ -313,8 +326,9 @@ func (maker *TokenMaker) VerifyToken(ctx context.Context, tokenString string, to
 	}
 
 	// Tokens are signed with HS256 only, so any other algorithm is rejected.
-	token, err := jwt.ParseWithClaims(tokenString, &Claims{}, func(token *jwt.Token) (interface{}, error) {
-		return []byte(secretKey), nil
+	parsed := &Claims{}
+	token, err := jwt.ParseWithClaims(tokenString, parsed, func(*jwt.Token) (interface{}, error) {
+		return signingKey(secretKey, parsed), nil
 	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}), jwt.WithLeeway(clockSkewLeeway))
 
 	if err != nil {
