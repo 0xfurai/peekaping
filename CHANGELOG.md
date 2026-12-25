@@ -28,15 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-<<<<<<< HEAD
 - fix: response times are right on a server with one CPU core. Every monitor with the same check interval was checked at the same instant, so the checks waited for each other's CPU time and recorded the wait: with 1,000 monitors, a site that answers in 20 ms showed 118 ms or more. Each monitor now has its own moment in its interval, which a restart or an edit keeps, and the first checks after a restart start 10 ms apart. Single mode, probes and the push checks of cluster mode all do this. Check intervals are unchanged
   - Upgrade note: a monitor checked every minute is no longer checked as the minute begins, but at some fixed second of it. After a restart, 1,000 monitors take about 10 seconds to get their first check. Response times on a small server can drop with the upgrade. Checks that run one by one cost more CPU time than a burst: 1,000 monitors every 20 seconds took about 9% of one core before and 19% after.
-=======
 - fix: the page of a new monitor, opened before its first check, shows its important notifications and uptime as the checks come in. They stayed empty until a reload (PP-413)
 - fix: the push URL of a monitor that was changed from push to another type answers 404. It still recorded heartbeats when the type was changed through the API (PP-413)
 - fix: a check, push or status that was on its way when a monitor was changed to another type is dropped. It could set the status of the monitor and notify (PP-413)
 - fix: a PagerDuty event names the monitor's URL without its credentials, query and fragment, as the other channels do. It sent the URL as it was typed (PP-413)
->>>>>>> origin/main
 
 ## [0.2.0] - 2026-12-14
 
