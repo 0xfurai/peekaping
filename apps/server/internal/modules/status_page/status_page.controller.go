@@ -53,8 +53,8 @@ func (c *Controller) Create(ctx context.Context, input *CreateInput) (*httpx.Out
 
 	created, err := c.service.Create(ctx, workspaceID, &dto)
 	if err != nil {
-		if errors.Is(err, monitor_status_page.ErrUnknownMonitor) {
-			return nil, unknownMonitorResponse()
+		if refused := refusedMonitors(err); refused != nil {
+			return nil, refused
 		}
 		// Surface domain uniqueness validation errors as 400
 		var reached *limits.ReachedError
@@ -92,7 +92,7 @@ func (c *Controller) FindByID(ctx context.Context, input *FindByIDInput) (*httpx
 	}
 	return httpx.Reply(http.StatusOK, utils.NewSuccessResponse("success", page))
 }
-func (c *Controller) FindBySlug(ctx context.Context, input *FindBySlugInput) (*httpx.Output[utils.ApiResponse[*Model]], error) {
+func (c *Controller) FindBySlug(ctx context.Context, input *FindBySlugInput) (*httpx.Output[utils.ApiResponse[*PublicStatusPageDTO]], error) {
 	r := input.Request
 	slug := r.PathValue("slug")
 	page, err := c.service.FindPublishedBySlugAnyWorkspace(ctx, slug)
@@ -106,9 +106,9 @@ func (c *Controller) FindBySlug(ctx context.Context, input *FindBySlugInput) (*h
 	if page == nil {
 		return nil, httpx.Fail(http.StatusNotFound, utils.NewFailResponse("Status page not found"))
 	}
-	return httpx.Reply(http.StatusOK, utils.NewSuccessResponse("success", page))
+	return c.publicPage(ctx, page)
 }
-func (c *Controller) FindByDomain(ctx context.Context, input *FindByDomainInput) (*httpx.Output[utils.ApiResponse[*Model]], error) {
+func (c *Controller) FindByDomain(ctx context.Context, input *FindByDomainInput) (*httpx.Output[utils.ApiResponse[*PublicStatusPageDTO]], error) {
 	r := input.Request
 	domain := r.PathValue("domain")
 	page, err := c.service.FindPublishedByDomainAnyWorkspace(ctx, domain)
@@ -122,7 +122,21 @@ func (c *Controller) FindByDomain(ctx context.Context, input *FindByDomainInput)
 	if page == nil {
 		return nil, httpx.Fail(http.StatusNotFound, utils.NewFailResponse("Status page not found"))
 	}
-	return httpx.Reply(http.StatusOK, utils.NewSuccessResponse("success", page))
+	return c.publicPage(ctx, page)
+}
+
+// publicPage answers a published page with its sections
+func (c *Controller) publicPage(ctx context.Context, page *Model) (*httpx.Output[utils.ApiResponse[*PublicStatusPageDTO]], error) {
+	sections, err := c.service.GetSectionsForStatusPage(ctx, page.ID)
+	if err != nil {
+		c.logger.Errorw("Failed to get the sections of a status page", "error", err, "statusPageID", page.ID)
+		return nil, httpx.Fail(http.StatusInternalServerError, utils.NewFailResponse("Internal server error"))
+	}
+	public := &PublicStatusPageDTO{Model: page, Sections: make([]*PublicSectionDTO, len(sections))}
+	for i, section := range sections {
+		public.Sections[i] = &PublicSectionDTO{ID: section.ID, Name: section.Name}
+	}
+	return httpx.Reply(http.StatusOK, utils.NewSuccessResponse("success", public))
 }
 
 // TLSAsk answers Caddy's on_demand_tls ask: 200 and no body for a host on the custom domain list,
@@ -183,8 +197,8 @@ func (c *Controller) Update(ctx context.Context, input *UpdateInput) (*httpx.Out
 		if errors.Is(err, ErrNotFound) {
 			return nil, statusPageNotFoundResponse()
 		}
-		if errors.Is(err, monitor_status_page.ErrUnknownMonitor) {
-			return nil, unknownMonitorResponse()
+		if refused := refusedMonitors(err); refused != nil {
+			return nil, refused
 		}
 		// Surface domain uniqueness validation errors as 400
 		var reached *limits.ReachedError
@@ -282,6 +296,19 @@ func statusPageNotFoundResponse() error {
 	return httpx.Fail(http.StatusNotFound, utils.NewFailResponse("Status page not found"))
 }
 
+// refusedMonitors is the 400 for a request whose monitors or sections the page can't have, and nil
+// for any other failure
+func refusedMonitors(err error) error {
+	if errors.Is(err, monitor_status_page.ErrUnknownMonitor) {
+		return unknownMonitorResponse()
+	}
+	var sections *InvalidSectionsError
+	if errors.As(err, &sections) {
+		return httpx.Fail(http.StatusBadRequest, utils.NewFailResponse(sections.Error()))
+	}
+	return nil
+}
+
 // unknownMonitorResponse is the 400 for a request that puts on the page a monitor that isn't in
 // its workspace. The message names the kind and not the ID, so a monitor of another workspace and
 // one that doesn't exist get the same answer (docs/adr/0005 section 8).
@@ -320,6 +347,7 @@ func (c *Controller) publicMonitors(ctx context.Context, slug string, heartbeatL
 			return nil, err
 		}
 		if monitorWithData != nil {
+			monitorWithData.SectionID = msp.SectionID
 			monitorModels = append(monitorModels, monitorWithData)
 		}
 	}

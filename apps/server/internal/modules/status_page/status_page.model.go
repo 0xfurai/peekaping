@@ -35,6 +35,12 @@ type Model struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
+// Section is a named part of a status page. Which monitors are in it is on the page's monitor links.
+type Section struct {
+	ID   string
+	Name string
+}
+
 type UpdateModel struct {
 	Slug                *string `json:"slug,omitempty"`
 	Title               *string `json:"title,omitempty"`

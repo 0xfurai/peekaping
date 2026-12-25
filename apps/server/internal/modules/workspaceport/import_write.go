@@ -217,6 +217,7 @@ func (w *writer) maintenances(ctx context.Context) error {
 func (w *writer) statusPages(ctx context.Context) error {
 	for _, p := range w.plan.pages {
 		p.dto.MonitorIDs = resolve(p.monitorRefs, w.monitorIDs)
+		p.dto.Sections = sectionDtos(p.sections, func(refs []string) []string { return resolve(refs, w.monitorIDs) })
 		if _, err := w.s.deps.StatusPageService.CreateWithLinks(ctx, w.id, p.dto); err != nil {
 			return fmt.Errorf("create status page %s: %w", p.ref, err)
 		}

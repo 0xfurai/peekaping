@@ -11,6 +11,7 @@ import (
 	"peekaping/internal/modules/monitor_status_page"
 	"peekaping/internal/modules/workspace"
 	"peekaping/internal/utils"
+	"slices"
 	"strings"
 
 	"go.uber.org/zap"
@@ -63,8 +64,11 @@ type Service interface {
 	Delete(ctx context.Context, workspaceID workspace.ID, id string) error
 
 	// GetMonitorsForStatusPage lists the links of a page the caller has loaded already: a page of
-	// the request's workspace, or a published page
+	// the request's workspace, or a published page. They are in the order the page shows them:
+	// those in no section first, and then section by section.
 	GetMonitorsForStatusPage(ctx context.Context, statusPageID string) ([]*monitor_status_page.Model, error)
+	// GetSectionsForStatusPage lists such a page's sections in order
+	GetSectionsForStatusPage(ctx context.Context, statusPageID string) ([]*Section, error)
 	// IsMonitorPublishedAnyWorkspace serves the badges, which a visitor asks for
 	IsMonitorPublishedAnyWorkspace(ctx context.Context, monitorID string) (bool, error)
 }
@@ -310,6 +314,10 @@ func (s *ServiceImpl) validateDomains(ctx context.Context, statusPageID string, 
 }
 
 func (s *ServiceImpl) Create(ctx context.Context, workspaceID workspace.ID, dto *CreateStatusPageDTO) (*Model, error) {
+	// A page with sections is written whole or not at all
+	if len(dto.Sections) > 0 {
+		return s.CreateWithLinks(ctx, workspaceID, dto)
+	}
 	created, err := s.createPage(ctx, workspaceID, dto)
 	if err != nil {
 		return nil, err
@@ -329,10 +337,14 @@ func (s *ServiceImpl) CreateWithLinks(ctx context.Context, workspaceID workspace
 		if created, err = s.createPage(ctx, workspaceID, dto); err != nil {
 			return err
 		}
-		for i, monitorID := range dto.MonitorIDs {
-			if _, err := s.monitorStatusPageService.AddMonitorToStatusPage(ctx, created.ID, monitorID, i, true); err != nil {
-				return fmt.Errorf("add monitor %s to the status page: %w", monitorID, err)
+		wanted := keepingSections(dto.MonitorIDs, nil)
+		if len(dto.Sections) > 0 {
+			if wanted, err = s.withSections(ctx, created.ID, dto.Sections, dto.MonitorIDs); err != nil {
+				return err
 			}
+		}
+		if err := s.writeMonitors(ctx, created.ID, nil, wanted); err != nil {
+			return fmt.Errorf("add the monitors to the status page: %w", err)
 		}
 		return nil
 	})
@@ -356,6 +368,10 @@ func (s *ServiceImpl) SlugTaken(ctx context.Context, slug string) (bool, error) 
 // has a transactor. It writes no monitor links.
 func (s *ServiceImpl) createPage(ctx context.Context, workspaceID workspace.ID, dto *CreateStatusPageDTO) (*Model, error) {
 	dto.MonitorIDs = utils.LowerUUIDs(dto.MonitorIDs)
+	dto.Sections = lowerSections(dto.Sections)
+	if err := CheckSections(dto.Sections); err != nil {
+		return nil, err
+	}
 	domains, err := s.checkNewPage(ctx, workspaceID, dto)
 	if err != nil {
 		return nil, err
@@ -384,7 +400,7 @@ func (s *ServiceImpl) createPage(ctx context.Context, workspaceID workspace.ID, 
 // as they are stored
 func (s *ServiceImpl) checkNewPage(ctx context.Context, workspaceID workspace.ID, dto *CreateStatusPageDTO) ([]string, error) {
 	// Every monitor must be in the workspace, and is checked before anything is written
-	if err := s.monitorStatusPageService.RequireMonitors(ctx, workspaceID, dto.MonitorIDs); err != nil {
+	if err := s.monitorStatusPageService.RequireMonitors(ctx, workspaceID, slices.Concat(dto.MonitorIDs, sectionMonitorIDs(dto.Sections))); err != nil {
 		return nil, err
 	}
 
@@ -440,7 +456,7 @@ func (s *ServiceImpl) addDomains(ctx context.Context, statusPageID string, domai
 	return nil
 }
 
-// addMonitors puts the monitors on the new page, in order. One that can't be added is logged and
+// addMonitors puts the monitors on the new page without sections, in order. One that can't be added is logged and
 // left off.
 func (s *ServiceImpl) addMonitors(ctx context.Context, statusPageID string, monitorIDs []string) {
 	s.logger.Debugw("Adding monitors to status page", "statusPageID", statusPageID, "monitorIDs", monitorIDs)
@@ -474,6 +490,12 @@ func (s *ServiceImpl) FindByIDWithMonitors(
 		return nil, nil
 	}
 
+	sections, err := s.repository.FindSections(ctx, id)
+	if err != nil {
+		s.logger.Errorw("Failed to get the sections of a status page", "error", err, "statusPageID", id)
+		return nil, err
+	}
+
 	// Get the monitors for this status page
 	monitors, err := s.monitorStatusPageService.GetMonitorsForStatusPage(ctx, id)
 	if err != nil {
@@ -481,11 +503,7 @@ func (s *ServiceImpl) FindByIDWithMonitors(
 		return nil, err
 	}
 
-	// Extract monitor IDs from the monitor_status_page models
-	monitorIDs := make([]string, len(monitors))
-	for i, monitor := range monitors {
-		monitorIDs[i] = monitor.MonitorID
-	}
+	monitorIDs, sectionsDTO := describeMonitors(monitors, sections)
 
 	domains, err := s.domainStatusPageService.GetDomainsForStatusPage(ctx, id)
 	if err != nil {
@@ -507,6 +525,7 @@ func (s *ServiceImpl) FindByIDWithMonitors(
 
 	// Map the model to the DTO
 	dto := s.mapModelToStatusPageWithMonitorsDTO(model, monitorIDs, domainsDTO)
+	dto.Sections = sectionsDTO
 
 	return dto, nil
 }
@@ -641,7 +660,7 @@ func (s *ServiceImpl) Update(ctx context.Context, workspaceID workspace.ID, id s
 		AutoRefreshInterval: dto.AutoRefreshInterval,
 	}
 
-	// The page, its monitors and its domains are written in one transaction, after the count against
+	// The page, its sections, its monitors and its domains are written in one transaction, after the count against
 	// the workspace's limit in it, so that a refused update stores nothing of the request: the check
 	// above saw no other write that may have come since
 	err = s.inTx(ctx, func(ctx context.Context) error {
@@ -654,8 +673,8 @@ func (s *ServiceImpl) Update(ctx context.Context, workspaceID workspace.ID, id s
 	return s.repository.FindByID(ctx, workspaceID, id)
 }
 
-// requirePageAndMonitors checks that the page is in the workspace, and so is every monitor it is
-// given, before anything is written
+// requirePageAndMonitors checks that the page is in the workspace, that its new sections are ones it
+// can have, and that every monitor it is given is in the workspace, before anything is written
 func (s *ServiceImpl) requirePageAndMonitors(ctx context.Context, workspaceID workspace.ID, id string, dto *UpdateStatusPageDTO) error {
 	found, err := s.repository.FindByID(ctx, workspaceID, id)
 	if err != nil {
@@ -664,14 +683,24 @@ func (s *ServiceImpl) requirePageAndMonitors(ctx context.Context, workspaceID wo
 	if found == nil {
 		return ErrNotFound
 	}
+	var named []string
 	if dto.MonitorIDs != nil {
 		lowered := utils.LowerUUIDs(*dto.MonitorIDs)
 		dto.MonitorIDs = &lowered
-		if err := s.monitorStatusPageService.RequireMonitors(ctx, workspaceID, *dto.MonitorIDs); err != nil {
+		named = lowered
+	}
+	if dto.Sections != nil {
+		lowered := lowerSections(*dto.Sections)
+		dto.Sections = &lowered
+		if err := CheckSections(lowered); err != nil {
 			return err
 		}
+		named = slices.Concat(named, sectionMonitorIDs(lowered))
 	}
-	return nil
+	if dto.MonitorIDs == nil && len(named) == 0 {
+		return nil
+	}
+	return s.monitorStatusPageService.RequireMonitors(ctx, workspaceID, named)
 }
 
 // checkUpdatedDomains checks the domains of an update before anything is written, so that a refused
@@ -729,55 +758,12 @@ func (s *ServiceImpl) writeUpdate(ctx context.Context, workspaceID workspace.ID,
 
 	// A failed write of a monitor or a domain fails the update: in a transaction it can't be
 	// stepped over
-	if err := s.syncMonitors(ctx, id, dto.MonitorIDs); err != nil {
+	if err := s.syncMonitors(ctx, id, dto.MonitorIDs, dto.Sections); err != nil {
 		return err
 	}
 
 	if dto.Domains != nil {
 		return s.syncDomains(ctx, id, domains, currentDomains)
-	}
-	return nil
-}
-
-// syncMonitors puts the page's monitors as the list says, if there is a list: the ones not in it
-// come off, and the ones it adds go on in its order
-func (s *ServiceImpl) syncMonitors(ctx context.Context, id string, desired *[]string) error {
-	if desired == nil {
-		return nil
-	}
-	currentMonitors, err := s.monitorStatusPageService.GetMonitorsForStatusPage(ctx, id)
-	if err != nil {
-		return err
-	}
-	currentMonitorIDs := make(map[string]bool)
-	for _, monitor := range currentMonitors {
-		currentMonitorIDs[monitor.MonitorID] = true
-	}
-	newMonitorIDs := make(map[string]bool)
-	for _, monitorID := range *desired {
-		newMonitorIDs[monitorID] = true
-	}
-
-	// Remove monitors that are no longer in the list
-	for monitorID := range currentMonitorIDs {
-		if !newMonitorIDs[monitorID] {
-			if err := s.monitorStatusPageService.RemoveMonitorFromStatusPage(ctx, id, monitorID); err != nil {
-				return err
-			}
-		}
-	}
-
-	return s.addNewMonitors(ctx, id, *desired, currentMonitorIDs)
-}
-
-// addNewMonitors puts the monitors of the list that the page doesn't have on it, in the list's order
-func (s *ServiceImpl) addNewMonitors(ctx context.Context, id string, desired []string, currentMonitorIDs map[string]bool) error {
-	for i, monitorID := range desired {
-		if !currentMonitorIDs[monitorID] {
-			if _, err := s.monitorStatusPageService.AddMonitorToStatusPage(ctx, id, monitorID, i, true); err != nil {
-				return err
-			}
-		}
 	}
 	return nil
 }
@@ -818,10 +804,6 @@ func (s *ServiceImpl) Delete(ctx context.Context, workspaceID workspace.ID, id s
 	}
 
 	return nil
-}
-
-func (s *ServiceImpl) GetMonitorsForStatusPage(ctx context.Context, statusPageID string) ([]*monitor_status_page.Model, error) {
-	return s.monitorStatusPageService.GetMonitorsForStatusPage(ctx, statusPageID)
 }
 
 // IsMonitorPublishedAnyWorkspace reports whether the monitor is on at least one published

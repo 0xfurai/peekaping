@@ -13,7 +13,6 @@ import (
 	"peekaping/internal/modules/monitor_group"
 	"peekaping/internal/modules/monitor_maintenance"
 	"peekaping/internal/modules/monitor_notification"
-	"peekaping/internal/modules/monitor_status_page"
 	"peekaping/internal/modules/monitor_tag"
 	"peekaping/internal/modules/notification_channel"
 	"peekaping/internal/modules/probe"
@@ -80,7 +79,6 @@ type Dependencies struct {
 	MonitorMaintenances  monitor_maintenance.Repository
 	StatusPages          status_page.Repository
 	Domains              domain_status_page.Repository
-	MonitorStatusPages   monitor_status_page.Repository
 	Heartbeats           heartbeat.Repository
 	Probes               probe.Repository
 }

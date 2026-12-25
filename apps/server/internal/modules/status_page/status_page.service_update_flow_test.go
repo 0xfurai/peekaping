@@ -53,6 +53,7 @@ func TestStatusPageService_Update_Flow(t *testing.T) {
 			"monitors.get page-1",
 			"monitors.remove page-1 drop",
 			"monitors.add page-1 " + lowerMonitor + " 0 true",
+			`monitors.place page-1 keep "" 1`,
 			"monitors.add page-1 new 2 true",
 			"repo.find page-1",
 		}, f.log.calls)
@@ -436,4 +437,54 @@ func TestStatusPageService_Update_ReadsThePageBack(t *testing.T) {
 	assert.Equal(t, errBoom, err)
 	assert.Nil(t, got)
 	assert.Equal(t, []string{"repo.find page-1", "repo.update page-1", "repo.find page-1"}, f.log.calls)
+}
+
+// PP-40: the sections are written with the page's monitors in the update's transaction, so a write
+// that fails keeps nothing of the update
+func TestStatusPageService_Update_Sections(t *testing.T) {
+	dto := status_page.UpdateStatusPageDTO{Sections: &[]status_page.StatusPageSectionDTO{{Name: "Web", MonitorIDs: []string{"m2"}}}}
+	written := []string{
+		"repo.find page-1", "monitors.require m2", "tx begin", "repo.update page-1", "monitors.get page-1",
+		"repo.find sections page-1", "repo.replace sections page-1 Web", "monitors.add page-1 m2 1 true",
+		`monitors.place page-1 m2 "section-Web" 1`,
+	}
+
+	t.Run("in one transaction", func(t *testing.T) {
+		f := newFlow(limitsOf(nil, nil))
+		f.monitors.linked = []string{"m1"}
+
+		_, err := f.update(dto)
+
+		require.NoError(t, err)
+		assert.Equal(t, append(append([]string{}, written...), "tx commit", "repo.find page-1"), f.log.calls)
+	})
+
+	t.Run("a monitor that can't be put in its section", func(t *testing.T) {
+		f := newFlow(limitsOf(nil, nil))
+		f.monitors.linked = []string{"m1"}
+		f.monitors.placeErr = map[string]error{"m2": errBoom}
+
+		_, err := f.update(dto)
+
+		assert.Equal(t, errBoom, err)
+		assert.Equal(t, append(append([]string{}, written...), "tx rollback"), f.log.calls)
+	})
+}
+
+// PP-40: a page created with sections is written whole or not at all
+func TestStatusPageService_Create_SectionsAreWrittenWithThePage(t *testing.T) {
+	f := newFlow(limitsOf(nil, nil))
+	f.monitors.addErr["m2"] = errBoom
+
+	_, err := f.create(status_page.CreateStatusPageDTO{
+		Slug: "shop", MonitorIDs: []string{"m1"},
+		Sections: []status_page.StatusPageSectionDTO{{Name: "Web", MonitorIDs: []string{"m2"}}},
+	})
+
+	require.ErrorIs(t, err, errBoom)
+	// The inner pair is the page and its domains, which join the outer transaction
+	assert.Equal(t, []string{
+		"tx begin", "monitors.require m1,m2", "repo.slug shop", "limits.for", "tx begin", "repo.create shop", "tx commit",
+		"repo.replace sections page-1 Web", "monitors.add page-1 m1 0 true", "monitors.add page-1 m2 1 true", "tx rollback",
+	}, f.log.calls)
 }

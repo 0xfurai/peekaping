@@ -53,7 +53,8 @@ func (c ConfigJSON) String() string {
 
 // Document is a workspace's setup. Every array is ordered by name and then ref, so that two
 // exports of the same data differ in ExportedAt alone. Where a record links to others, the links
-// are refs of records in the same document, sorted.
+// are refs of records in the same document, sorted; a status page's sections and monitors are
+// instead in the order the page shows them.
 type Document struct {
 	Format          string    `json:"format" example:"peekaping-workspace"`
 	Version         int       `json:"version" example:"1"`
@@ -166,8 +167,9 @@ type Maintenance struct {
 	MonitorRefs   []string `json:"monitorRefs"`
 }
 
-// StatusPage lists its custom domains and its monitors. The server stores no order for a page's
-// monitors, so MonitorRefs are sorted as every other link is.
+// StatusPage lists its custom domains, its monitors and its sections. MonitorRefs is every monitor
+// of the page, in the order the page shows them: those in no section first, and then section by
+// section. Sections are in the page's order, and a file from before sections has none.
 type StatusPage struct {
 	Ref                 string   `json:"ref"`
 	Slug                string   `json:"slug"`
@@ -181,6 +183,14 @@ type StatusPage struct {
 	AutoRefreshInterval int      `json:"autoRefreshInterval"`
 	Domains             []string `json:"domains"`
 	MonitorRefs         []string `json:"monitorRefs"`
+	// Sections are the page's sections
+	Sections []StatusPageSection `json:"sections"`
+}
+
+// StatusPageSection is a named part of a status page, with its monitors in order
+type StatusPageSection struct {
+	Name        string   `json:"name"`
+	MonitorRefs []string `json:"monitorRefs"`
 }
 
 // HeartbeatHeader is the first line of a heartbeat file

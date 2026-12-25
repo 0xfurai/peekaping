@@ -85,6 +85,7 @@ func (a *app) seedWorkspace(t *testing.T, name, slug string) seededWorkspace {
 
 	decode[created](t, a.request(t, http.MethodPost, "/api/v1/maintenances", with(maintenanceBody(slug+" window"), "monitor_ids", w.monitors), w.owner), http.StatusCreated)
 	w.pages = []string{a.createStatusPageAs(t, w.owner, statusPage{slug: slug + "-page", published: true, monitors: w.monitors, domains: []string{slug + ".example.com"}})}
+	require.Equal(t, http.StatusOK, a.request(t, http.MethodPatch, statusPagesPath+"/"+w.pages[0], map[string]any{"sections": sections(section(slug+" section", w.monitors[0]))}, w.owner).Code)
 	a.createKey(t, slug+" key", w.owner)
 	a.invite(t, slug+"-invitee@example.com", "member", w.owner)
 	decode[settingResponse](t, a.request(t, http.MethodPut, retentionPath, map[string]any{"value": "33", "type": "int"}, w.owner), http.StatusOK)
@@ -135,7 +136,7 @@ func (a *app) footprint(t *testing.T, w seededWorkspace) map[string]int {
 // everyTableOfAWorkspace are the tables that must hold a row of a seeded workspace
 var everyTableOfAWorkspace = []string{
 	"workspaces", "workspace_members", "workspace_settings", "workspace_invites", "api_keys",
-	"monitors", "monitor_groups", "notification_channels", "proxies", "tags", "maintenances", "status_pages",
+	"monitors", "monitor_groups", "notification_channels", "proxies", "tags", "maintenances", "status_pages", "status_page_sections",
 	"heartbeats", "stat_minutely", "stat_hourly", "stat_daily", "monitor_notifications",
 	"monitor_maintenances", "monitor_status_pages", "monitor_tags", "monitor_probes", "monitor_tls_info",
 	"notification_sent_history", "domain_status_page", "probe_notification_channels",
