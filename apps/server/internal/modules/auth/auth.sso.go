@@ -206,47 +206,63 @@ func (s *ServiceImpl) linkExisting(ctx context.Context, user *Model, identity SS
 	return nil
 }
 
-// createForSSO makes an account without a password for the provider's user, with their place in a
-// workspace, in one transaction. Who gets one follows signup: whom an invite names, the install's
-// first user, anyone in open mode, and anyone the provider signs in when the install says so.
-func (s *ServiceImpl) createForSSO(ctx context.Context, identity SSOIdentity, inviteToken string) (*Model, error) {
-	create := s.repo.Create
-	var place func(ctx context.Context, userID string) error
-	// Counted before the transaction: SQLite's one connection is held by it
+// ssoPlacement is how an account that SSO makes is stored, and what gives it its place in a workspace
+type ssoPlacement struct {
+	create func(ctx context.Context, user *Model) (*Model, error)
+	place  func(ctx context.Context, userID string) error
+}
+
+// ssoPlacementFor says who gets an account, by the rules of signup: whom an invite names, the
+// install's first user, anyone in open mode, and anyone the provider signs in when the install
+// says so. Everyone else gets ErrSSONoAccount.
+func (s *ServiceImpl) ssoPlacementFor(ctx context.Context, email, inviteToken string) (*ssoPlacement, error) {
+	if inviteToken != "" {
+		if err := s.invites.CheckInvite(ctx, inviteToken, email); err != nil {
+			return nil, err
+		}
+		return &ssoPlacement{create: s.repo.Create, place: func(ctx context.Context, userID string) error {
+			_, err := s.invites.AcceptInvite(ctx, inviteToken, userID)
+			return err
+		}}, nil
+	}
 	exists, err := s.repo.AnyUser(ctx)
 	switch {
 	case err != nil:
 		return nil, err
-	case inviteToken != "":
-		if err := s.invites.CheckInvite(ctx, inviteToken, identity.Email); err != nil {
-			return nil, err
-		}
-		place = func(ctx context.Context, userID string) error {
-			_, err := s.invites.AcceptInvite(ctx, inviteToken, userID)
-			return err
-		}
 	case !exists:
-		create = s.repo.CreateFirst
-		place = func(ctx context.Context, userID string) error { return s.joinFirstWorkspace(ctx, userID, false) }
+		return &ssoPlacement{create: s.repo.CreateFirst, place: func(ctx context.Context, userID string) error {
+			return s.joinFirstWorkspace(ctx, userID, false)
+		}}, nil
 	case s.openSignup != nil && s.openSignup(ctx):
-		place = func(ctx context.Context, userID string) error {
-			made, err := s.workspaces.Create(ctx, workspace.FirstWorkspaceName)
-			if err != nil {
-				return err
-			}
-			return s.workspaces.AddMember(ctx, made.ID, userID, workspace.RoleOwner)
-		}
+		return &ssoPlacement{create: s.repo.Create, place: s.ownNewWorkspace}, nil
 	case s.sso.autoCreate:
-		place = s.sso.workspaces.JoinFirstAsMember
-	default:
-		return nil, ErrSSONoAccount
+		return &ssoPlacement{create: s.repo.Create, place: s.sso.workspaces.JoinFirstAsMember}, nil
 	}
+	return nil, ErrSSONoAccount
+}
 
+// ownNewWorkspace gives the user a workspace of their own
+func (s *ServiceImpl) ownNewWorkspace(ctx context.Context, userID string) error {
+	made, err := s.workspaces.Create(ctx, workspace.FirstWorkspaceName)
+	if err != nil {
+		return err
+	}
+	return s.workspaces.AddMember(ctx, made.ID, userID, workspace.RoleOwner)
+}
+
+// createForSSO makes an account without a password for the provider's user, with their place in a
+// workspace, in one transaction
+func (s *ServiceImpl) createForSSO(ctx context.Context, identity SSOIdentity, inviteToken string) (*Model, error) {
+	// Decided before the transaction: SQLite's one connection is held by it
+	placement, err := s.ssoPlacementFor(ctx, identity.Email, inviteToken)
+	if err != nil {
+		return nil, err
+	}
 	now := time.Now().UTC()
 	// No password: nothing hashes to an empty string, so no password signs in to the account
 	user := &Model{Email: identity.Email, Active: true, CreatedAt: now, UpdatedAt: now}
 	err = s.transactor.WithTx(ctx, func(ctx context.Context) error {
-		created, err := create(ctx, user)
+		created, err := placement.create(ctx, user)
 		if err != nil {
 			return err
 		}
@@ -257,7 +273,7 @@ func (s *ServiceImpl) createForSSO(ctx context.Context, identity SSOIdentity, in
 			return err
 		}
 		user.EmailVerifiedAt = &now
-		if err := place(ctx, user.ID); err != nil {
+		if err := placement.place(ctx, user.ID); err != nil {
 			return err
 		}
 		_, err = s.sso.identities.Link(ctx, user.ID, identity.Issuer, identity.Subject)

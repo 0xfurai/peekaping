@@ -51,27 +51,32 @@ func (c *Config) OIDC() OIDC {
 // must not keep Peekaping from monitoring.
 func ValidateOIDC(issuerURL, clientID, clientSecret, scopes string, disablePasswordLogin bool) error {
 	issuerURL, clientID = strings.TrimSpace(issuerURL), strings.TrimSpace(clientID)
-	set := 0
-	for _, value := range []string{issuerURL, clientID, clientSecret} {
-		if value != "" {
-			set++
-		}
-	}
-	if set != 0 && set != 3 {
+	client := []string{issuerURL, clientID, clientSecret}
+	unset := len(slices.DeleteFunc(slices.Clone(client), func(value string) bool { return value != "" }))
+	if unset != 0 && unset != len(client) {
 		return fmt.Errorf("OIDC_ISSUER_URL, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET must be set together, or all left unset")
 	}
-	if set == 0 {
+	if unset != 0 {
 		if disablePasswordLogin {
 			return fmt.Errorf("DISABLE_PASSWORD_LOGIN=true needs SSO, or nobody could sign in: set OIDC_ISSUER_URL, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET")
 		}
 		return nil
 	}
-	parsed, err := url.Parse(issuerURL)
-	if err != nil || (parsed.Scheme != "https" && parsed.Scheme != "http") || parsed.Host == "" || parsed.RawQuery != "" || parsed.Fragment != "" {
+	if !isIssuerURL(issuerURL) {
 		return fmt.Errorf("OIDC_ISSUER_URL must be the provider's issuer, an http:// or https:// address such as https://auth.example.com/realms/home")
 	}
 	if fields := strings.Fields(scopes); len(fields) > 0 && !slices.Contains(fields, "openid") {
 		return fmt.Errorf("OIDC_SCOPES must include openid, got %q", scopes)
 	}
 	return nil
+}
+
+// isIssuerURL is whether the address can be an issuer: http or https, with no query or fragment
+// (OpenID Connect Discovery, 3)
+func isIssuerURL(address string) bool {
+	parsed, err := url.Parse(address)
+	if err != nil || parsed.Host == "" || parsed.RawQuery != "" || parsed.Fragment != "" {
+		return false
+	}
+	return parsed.Scheme == "https" || parsed.Scheme == "http"
 }
