@@ -8,12 +8,15 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"mime"
 	"net/http"
 	"os"
 	"path"
 	"slices"
 	"strings"
 	"time"
+
+	"peekaping/internal/httpx"
 
 	"go.uber.org/zap"
 )
@@ -79,7 +82,8 @@ func checkIndex(files fs.FS, dir string) error {
 // cfg.APIURL. Every other GET or HEAD gets a file of the build: an asset (see assetExtensions)
 // with a year's cache, or a 404
 // when it's missing, and index.html for any other path that isn't a file, so that the web app
-// routes it. Nothing outside cfg.Dir is served, even through a link, and directories aren't
+// routes it. An asset with a gzipped copy beside it, named with .gz after it as the build names
+// them, is sent gzipped to a browser that takes gzip. Nothing outside cfg.Dir is served, even through a link, and directories aren't
 // listed.
 //
 // The gateway reads the build's files from cfg.Dir, which stays open for as long as the
@@ -209,7 +213,34 @@ func (g *gateway) serveFile(w http.ResponseWriter, r *http.Request, name string,
 	case path.Base(name) == "index.html":
 		w.Header().Set("Cache-Control", indexCache)
 	}
+	if gzipped, ok := g.openGzipped(name); ok {
+		defer gzipped.Close()
+		// The reply depends on the request's Accept-Encoding, whichever way it goes
+		w.Header().Add("Vary", "Accept-Encoding")
+		if httpx.AcceptsGzip(r.Header) {
+			w.Header().Set("Content-Encoding", "gzip")
+			w.Header().Set("Content-Type", mime.TypeByExtension(path.Ext(name)))
+			content = gzipped
+		}
+	}
 	http.ServeContent(w, r, name, info.ModTime(), content)
+}
+
+// openGzipped opens the gzipped copy of the build's asset at name, if the build has one
+func (g *gateway) openGzipped(name string) (io.ReadSeekCloser, bool) {
+	if !isAsset(name) {
+		return nil, false
+	}
+	file, info, ok := g.open(name + ".gz")
+	if !ok {
+		return nil, false
+	}
+	gzipped, ok := file.(io.ReadSeekCloser)
+	if !ok || !info.Mode().IsRegular() {
+		_ = file.Close()
+		return nil, false
+	}
+	return gzipped, true
 }
 
 // isAsset reports whether the path ends with an asset's extension, in any case
