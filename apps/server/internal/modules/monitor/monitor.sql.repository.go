@@ -40,6 +40,11 @@ type sqlModel struct {
 	LocationThreshold *int   `bun:"location_threshold"`
 	// DomainExpiryNotification has no Bun default either, as Active
 	DomainExpiryNotification bool                 `bun:"domain_expiry_notification,notnull"`
+	SlowResponseMode         string               `bun:"slow_response_mode,notnull"`
+	SlowResponseThresholdMs  *int                 `bun:"slow_response_threshold_ms"`
+	SlowResponseMultiplier   *float64             `bun:"slow_response_multiplier"`
+	SlowResponseMinMs        *int                 `bun:"slow_response_min_ms"`
+	SlowResponseConsecutive  int                  `bun:"slow_response_consecutive,notnull"`
 	Active                   bool                 `bun:"active,notnull"` // no Bun default: it would replace false with the column default
 	Status                   shared.MonitorStatus `bun:"status,notnull,default:0"`
 	CreatedAt                time.Time            `bun:"created_at,nullzero,notnull,default:current_timestamp"`
@@ -418,6 +423,11 @@ func toDomainModelFromSQL(sm *sqlModel) *Model {
 		LocationRule:             shared.LocationRule(sm.LocationRule),
 		LocationThreshold:        sm.LocationThreshold,
 		DomainExpiryNotification: sm.DomainExpiryNotification,
+		SlowResponseMode:         slowResponseModeOrOff(shared.SlowResponseMode(sm.SlowResponseMode)),
+		SlowResponseThresholdMs:  sm.SlowResponseThresholdMs,
+		SlowResponseMultiplier:   sm.SlowResponseMultiplier,
+		SlowResponseMinMs:        sm.SlowResponseMinMs,
+		SlowResponseConsecutive:  slowResponseConsecutiveOrDefault(sm.SlowResponseConsecutive),
 		Active:                   sm.Active,
 		Status:                   sm.Status,
 		CreatedAt:                sm.CreatedAt,
@@ -460,6 +470,11 @@ func toSQLModel(m *Model) *sqlModel {
 		LocationRule:             string(locationRuleOrAny(m.LocationRule)),
 		LocationThreshold:        m.LocationThreshold,
 		DomainExpiryNotification: m.DomainExpiryNotification,
+		SlowResponseMode:         string(slowResponseModeOrOff(m.SlowResponseMode)),
+		SlowResponseThresholdMs:  m.SlowResponseThresholdMs,
+		SlowResponseMultiplier:   m.SlowResponseMultiplier,
+		SlowResponseMinMs:        m.SlowResponseMinMs,
+		SlowResponseConsecutive:  slowResponseConsecutiveOrDefault(m.SlowResponseConsecutive),
 		Active:                   m.Active,
 		Status:                   m.Status,
 		CreatedAt:                m.CreatedAt,
@@ -906,6 +921,11 @@ func (r *SQLRepositoryImpl) ResetLocations(ctx context.Context, workspaceID work
 		_, err = db.NewUpdate().Model((*sqlProbeLink)(nil)).
 			Set("status = NULL").Set("last_ping = NULL").Set("last_heartbeat_at = NULL").
 			Where("monitor_id = ?", monitorID).Exec(ctx)
+		if err != nil {
+			return err
+		}
+		_, err = db.NewDelete().Table("monitor_slow_response_states").
+			Where("monitor_id = ?", monitorID).Exec(ctx)
 		return err
 	})
 }
@@ -1254,6 +1274,11 @@ func (r *SQLRepositoryImpl) UpdateFull(ctx context.Context, workspaceID workspac
 	sm := toSQLModel(monitor)
 	sm.UpdatedAt = time.Now()
 
+	slowBefore, err := r.slowResponseSettings(ctx, id)
+	if err != nil {
+		return err
+	}
+
 	// The workspace is in the where clause and never in the set: a monitor can't be moved
 	result, err := dbtx.DB(ctx, r.db).NewUpdate().
 		Model(sm).
@@ -1274,6 +1299,10 @@ func (r *SQLRepositoryImpl) UpdateFull(ctx context.Context, workspaceID workspac
 
 	if rowAffected == 0 {
 		return fmt.Errorf("%w: monitor %s", ErrMonitorNotFound, id)
+	}
+
+	if err := r.restartSlowResponseIfChanged(ctx, id, slowBefore); err != nil {
+		return err
 	}
 
 	// A monitor without probes in the update keeps the ones it has
@@ -1311,24 +1340,89 @@ func (r *SQLRepositoryImpl) updatePartial(ctx context.Context, workspaceID *work
 	// Always set updated_at
 	query = query.Set("updated_at = ?", time.Now())
 
+	var slowBefore slowResponseConfig
+	if hasPartialSlowResponseUpdate(monitor) {
+		var err error
+		if slowBefore, err = r.slowResponseSettings(ctx, id); err != nil {
+			return err
+		}
+	}
+
 	// The monitor is written before its probes, so that the probes of a monitor of another
 	// workspace are never touched
 	result, err := query.Exec(ctx)
 	if err != nil {
 		return pushTokenConflict(err)
 	}
-	return r.afterPartialWrite(ctx, workspaceID, id, monitor, result)
+	return r.afterPartialWrite(ctx, workspaceID, id, monitor, result, slowBefore)
+}
+
+// slowResponseSettings returns the slow response settings the monitor has stored, or none when there
+// is no such monitor
+func (r *SQLRepositoryImpl) slowResponseSettings(ctx context.Context, id string) (slowResponseConfig, error) {
+	sm := new(sqlModel)
+	err := dbtx.DB(ctx, r.db).NewSelect().Model(sm).
+		Column("slow_response_mode", "slow_response_threshold_ms", "slow_response_multiplier", "slow_response_min_ms", "slow_response_consecutive").
+		Where("m.id = ?", id).
+		Scan(ctx)
+	if errors.Is(err, sql.ErrNoRows) {
+		return slowResponseConfig{}, nil
+	}
+	if err != nil {
+		return slowResponseConfig{}, err
+	}
+	return slowResponseConfig{
+		mode:        shared.SlowResponseMode(sm.SlowResponseMode),
+		thresholdMs: sm.SlowResponseThresholdMs,
+		multiplier:  sm.SlowResponseMultiplier,
+		minMs:       sm.SlowResponseMinMs,
+		consecutive: sm.SlowResponseConsecutive,
+	}, nil
+}
+
+// restartSlowResponseIfChanged makes changed slow response settings start counting afresh. An alert
+// that is open stays open, so that the first check that is normal under the new settings sends its
+// recovery, unless the settings are now off: then no check would.
+func (r *SQLRepositoryImpl) restartSlowResponseIfChanged(ctx context.Context, id string, before slowResponseConfig) error {
+	after, err := r.slowResponseSettings(ctx, id)
+	if err != nil {
+		return err
+	}
+	if reflect.DeepEqual(before, after) {
+		return nil
+	}
+	if slowResponseModeOrOff(after.mode) == shared.SlowResponseModeOff {
+		_, err = dbtx.DB(ctx, r.db).NewDelete().Table("monitor_slow_response_states").
+			Where("monitor_id = ?", id).Exec(ctx)
+		return err
+	}
+	_, err = dbtx.DB(ctx, r.db).NewUpdate().Table("monitor_slow_response_states").
+		Set("consecutive_count = 0").Where("monitor_id = ?", id).Exec(ctx)
+	return err
+}
+
+func hasPartialSlowResponseUpdate(monitor *UpdateModel) bool {
+	return monitor.SlowResponseMode != nil ||
+		monitor.SlowResponseThresholdMs != nil ||
+		monitor.SlowResponseMultiplier != nil ||
+		monitor.SlowResponseMinMs != nil ||
+		monitor.SlowResponseConsecutive != nil
 }
 
 // afterPartialWrite forgets the count of monitors over their limit when the update changed one's
-// active setting, finds the monitor in the workspace, and replaces its probes when the update gives
-// them
-func (r *SQLRepositoryImpl) afterPartialWrite(ctx context.Context, workspaceID *workspace.ID, id string, monitor *UpdateModel, result sql.Result) error {
+// active setting, finds the monitor in the workspace, restarts slow response counting when its
+// settings changed, and replaces its probes when the update gives them
+func (r *SQLRepositoryImpl) afterPartialWrite(ctx context.Context, workspaceID *workspace.ID, id string, monitor *UpdateModel, result sql.Result, slowBefore slowResponseConfig) error {
 	if monitor.Active != nil {
 		r.overLimitCache.forget()
 	}
 	if workspaceID != nil {
 		if err := requireOneRow(result, nil, id); err != nil {
+			return err
+		}
+	}
+	if hasPartialSlowResponseUpdate(monitor) {
+		if err := r.restartSlowResponseIfChanged(ctx, id, slowBefore); err != nil {
 			return err
 		}
 	}
@@ -1376,6 +1470,17 @@ func partialSets(monitor *UpdateModel) []columnSet {
 		sets = append(sets, columnSet{"location_rule", string(*monitor.LocationRule)}, columnSet{"location_threshold", monitor.LocationThreshold})
 	}
 	sets = setIfGiven(sets, "domain_expiry_notification", monitor.DomainExpiryNotification)
+	if monitor.SlowResponseMode != nil {
+		sets = append(sets,
+			columnSet{"slow_response_mode", string(*monitor.SlowResponseMode)},
+			columnSet{"slow_response_threshold_ms", monitor.SlowResponseThresholdMs},
+			columnSet{"slow_response_multiplier", monitor.SlowResponseMultiplier},
+			columnSet{"slow_response_min_ms", monitor.SlowResponseMinMs},
+		)
+		if monitor.SlowResponseConsecutive != nil {
+			sets = append(sets, columnSet{"slow_response_consecutive", *monitor.SlowResponseConsecutive})
+		}
+	}
 	sets = setIfGiven(sets, "active", monitor.Active)
 	sets = setIfGiven(sets, "status", monitor.Status)
 	sets = setIfGiven(sets, "config", monitor.Config)

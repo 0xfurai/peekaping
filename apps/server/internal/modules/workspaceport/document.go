@@ -128,6 +128,11 @@ type Monitor struct {
 	LocationThreshold *int   `json:"locationThreshold,omitempty"`
 	// DomainExpiryNotification is false in a file from before there was one
 	DomainExpiryNotification bool       `json:"domainExpiryNotification,omitempty"`
+	SlowResponseMode         string     `json:"slowResponseMode,omitempty"`
+	SlowResponseThresholdMs  *int       `json:"slowResponseThresholdMs,omitempty"`
+	SlowResponseMultiplier   *float64   `json:"slowResponseMultiplier,omitempty"`
+	SlowResponseMinMs        *int       `json:"slowResponseMinMs,omitempty"`
+	SlowResponseConsecutive  *int       `json:"slowResponseConsecutive,omitempty"`
 	Config                   ConfigJSON `json:"config"`
 	// PushToken is the monitor's push token, which a push monitor has
 	PushToken               string   `json:"pushToken,omitempty"`

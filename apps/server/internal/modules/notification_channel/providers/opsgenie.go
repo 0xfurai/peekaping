@@ -109,8 +109,12 @@ func (o *OpsgenieSender) Send(
 	}
 }
 
-// sendWithoutHeartbeat sends what isn't about a check: a probe's change, a domain's expiry or a test
+// sendWithoutHeartbeat sends what isn't about an outage: a probe's change, a slow response, a domain's
+// expiry or a test
 func (o *OpsgenieSender) sendWithoutHeartbeat(ctx context.Context, cfg *OpsgenieConfig, baseURL, message string, monitor *monitor.Model, textMsg string) error {
+	if alias, status, ok := monitor.SlowResponseIncident(); ok {
+		return o.sendSlowResponseAlert(ctx, cfg, baseURL, message, monitor.Name, alias, status)
+	}
 	switch {
 	case monitor.IsProbeEvent():
 		// The status of the probe's stand-in monitor says whether it went offline or came back online
@@ -148,6 +152,15 @@ func (o *OpsgenieSender) sendProbeAlert(ctx context.Context, cfg *OpsgenieConfig
 		o.logger.Warnf("Unknown probe status: %d", probe.Status)
 		return nil
 	}
+}
+
+// sendSlowResponseAlert opens the alert with this alias when the monitor's checks became slow, and
+// closes it when the response time is back to normal
+func (o *OpsgenieSender) sendSlowResponseAlert(ctx context.Context, cfg *OpsgenieConfig, baseURL, message, monitorName, alias string, status shared.MonitorStatus) error {
+	if status == shared.MonitorStatusUp {
+		return o.sendUpAlert(ctx, cfg, baseURL, alias)
+	}
+	return o.sendDownAlert(ctx, cfg, baseURL, message, monitorName, alias, "Peekaping Slow Response")
 }
 
 // sendDownAlert sends an alert when monitor is down

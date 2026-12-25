@@ -35,7 +35,15 @@ type CreateUpdateDto struct {
 	// DomainExpiryNotification is off on a create without it, and an update without it keeps the
 	// monitor's setting.
 	DomainExpiryNotification *bool `json:"domain_expiry_notification,omitempty" doc:"Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp and mqtt. Omitted on create, it is off; omitted on update, the monitor keeps its setting." example:"true"`
-	activeSet                bool
+
+	// Slow response alert settings
+	SlowResponseMode        shared.SlowResponseMode `json:"slow_response_mode,omitempty" enum:"off,fixed,baseline" doc:"Slow response notification mode while checks are Up: off (default), fixed (threshold in ms), or baseline (multiplier of 24h average)." example:"off"`
+	SlowResponseThresholdMs *int                    `json:"slow_response_threshold_ms,omitempty" doc:"With fixed slow response mode, response time threshold in milliseconds (>= 1)." example:"500"`
+	SlowResponseMultiplier  *float64                `json:"slow_response_multiplier,omitempty" doc:"With baseline slow response mode, multiplier over 24h average response time (> 1)." example:"2"`
+	SlowResponseMinMs       *int                    `json:"slow_response_min_ms,omitempty" doc:"With baseline slow response mode, minimum response time floor in milliseconds (>= 0)." example:"100"`
+	SlowResponseConsecutive *int                    `json:"slow_response_consecutive,omitempty" doc:"Consecutive slow Up checks before sending a slow response notification (default 3, >= 1)." example:"3"`
+
+	activeSet bool
 }
 
 // UnmarshalJSON records whether active was present so create requests can apply
@@ -157,6 +165,12 @@ type PartialUpdateDto struct {
 	LocationThreshold *int                 `json:"location_threshold,omitempty" doc:"With the at_least rule, how many locations must be Down: from 1 to the number of probes the monitor runs on. Sent with a rule other than at_least it is rejected; a rule sent without it has none." example:"2"`
 	// DomainExpiryNotification replaces the setting. Without it the monitor keeps its own.
 	DomainExpiryNotification *bool `json:"domain_expiry_notification,omitempty" doc:"Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp and mqtt. Omitted, the monitor keeps its setting." example:"true"`
+
+	SlowResponseMode        *shared.SlowResponseMode `json:"slow_response_mode,omitempty" enum:"off,fixed,baseline" doc:"Slow response notification mode: off, fixed or baseline." example:"off"`
+	SlowResponseThresholdMs *int                     `json:"slow_response_threshold_ms,omitempty" doc:"With fixed slow response mode, response time threshold in milliseconds (>= 1)." example:"500"`
+	SlowResponseMultiplier  *float64                 `json:"slow_response_multiplier,omitempty" doc:"With baseline slow response mode, multiplier over 24h average response time (> 1)." example:"2"`
+	SlowResponseMinMs       *int                     `json:"slow_response_min_ms,omitempty" doc:"With baseline slow response mode, minimum response time floor in milliseconds (>= 0)." example:"100"`
+	SlowResponseConsecutive *int                     `json:"slow_response_consecutive,omitempty" doc:"Consecutive slow Up checks before alerting (>= 1)." example:"3"`
 }
 
 // UptimeStatsDto represents uptime percentages for various periods
