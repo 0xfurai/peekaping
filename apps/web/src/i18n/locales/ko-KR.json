@@ -1203,6 +1203,27 @@
       "title": "알림 채널을 찾을 수 없습니다"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Apprise 서버에 구성이 저장된 키입니다.",
+        "config_key_label": "구성 키",
+        "custom_message_description": "사용자 지정 메시지 템플릿. 사용 가능한 변수",
+        "custom_message_description_2": "기본 메시지를 사용하려면 비워 두세요.",
+        "custom_message_label": "사용자 정의 메시지",
+        "custom_title_description": "알림에 대한 사용자 정의 제목. 사용 가능한 변수: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. 비워 두면 기본 \"Peekaping\" 제목이 사용됩니다.",
+        "custom_title_label": "맞춤 제목",
+        "docs_link": "설정 방법",
+        "format_label": "메시지 형식",
+        "format_text": "일반 텍스트",
+        "send_to_config_key": "서버에 저장된 구성",
+        "send_to_label": "보낼 대상",
+        "server_url_description": "Apprise 서버 URL입니다. 이 애플리케이션에서 접근 가능한지 확인하세요.",
+        "server_url_label": "서버 URL",
+        "services_link": "지원되는 서비스와 URL",
+        "tags_description": "이 태그가 있는 서비스에만 알립니다. 쉼표는 태그 중 하나, 공백은 모든 태그를 뜻합니다. 태그가 없는 서비스에 알리려면 비워 두세요.",
+        "tags_label": "태그",
+        "urls_description": "알림을 받을 서비스마다 한 줄에 URL 하나씩 입력하세요.",
+        "urls_label": "Apprise URL"
+      },
       "discord": {
         "bot_display_name_description": "Discord 메시지에서 발신자로 표시될 이름입니다.",
         "bot_display_name_label": "봇 표시 이름",

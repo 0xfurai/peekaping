@@ -1203,6 +1203,27 @@
       "title": "Žádné kanály oznámení nebyly nalezeny."
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Klíč, pod kterým je konfigurace uložena na serveru Apprise.",
+        "config_key_label": "Klíč konfigurace",
+        "custom_message_description": "Vlastní šablona zprávy. Dostupné proměnné",
+        "custom_message_description_2": "Nechte prázdné pro použití výchozí zprávy.",
+        "custom_message_label": "Vlastní zpráva",
+        "custom_title_description": "Vlastní název notifikace. Dostupné proměnné: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Nechte prázdné pro použití výchozího názvu \\\"Peekaping\\\".",
+        "custom_title_label": "Vlastní titulek",
+        "docs_link": "Jak to nastavit",
+        "format_label": "Formát zprávy",
+        "format_text": "Prostý text",
+        "send_to_config_key": "Konfigurace uložená na serveru",
+        "send_to_label": "Odeslat do",
+        "server_url_description": "Adresa serveru Apprise. Ujistěte se, že je z této aplikace dostupná.",
+        "server_url_label": "URL serveru",
+        "services_link": "Podporované služby a jejich URL adresy",
+        "tags_description": "Upozornit pouze služby s těmito štítky. Čárka znamená kterýkoli ze štítků, mezera všechny. Nechte prázdné pro upozornění služeb bez štítků.",
+        "tags_label": "Štítky",
+        "urls_description": "Jedna URL adresa na řádek pro každou službu.",
+        "urls_label": "URL adresy Apprise"
+      },
       "discord": {
         "bot_display_name_description": "Jméno, které se bude zobrazovat jako odesílatel zpráv na Discordu.",
         "bot_display_name_label": "Jméno bota",

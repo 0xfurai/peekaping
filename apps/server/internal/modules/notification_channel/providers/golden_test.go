@@ -191,6 +191,7 @@ func nopLogger() *zap.SugaredLogger {
 var goldenAppConfig = installsettings.Static(&config.Config{ClientURL: "https://peekaping.example.com/"})
 
 var (
+	apprise          = func(c *http.Client) goldenSender { return NewAppriseSender(nopLogger(), c) }
 	discord          = func(c *http.Client) goldenSender { return NewDiscordSender(nopLogger(), c) }
 	googleChat       = func(c *http.Client) goldenSender { return NewGoogleChatSender(nopLogger(), goldenAppConfig, c) }
 	googleChatNoLink = func(c *http.Client) goldenSender { return NewGoogleChatSender(nopLogger(), nil, c) }
@@ -219,6 +220,23 @@ var (
 )
 
 var goldenCases = []goldenCase{
+	{name: "apprise_urls_down", sender: apprise, event: downEvent,
+		config: `{"server_url": "https://apprise.example.com/", "send_to": "urls", "apprise_urls": "tgram://bot-token/42"}`},
+	{name: "apprise_config_key_up", sender: apprise, event: upEvent,
+		config: `{"server_url": "https://user:pass@example.com/apprise", "send_to": "config_key", "config_key": "home_ops-1", "tags": " ops, family ", "format": "markdown", "title": "{{ name }} is {{ status }}", "custom_message": "**{{ msg }}** in {{ ping }} ms"}`},
+	// Tags belong to a saved configuration, so a channel that sends to URLs leaves them out
+	{name: "apprise_pending", sender: apprise, event: pendingEvent,
+		config: `{"server_url": "https://apprise.example.com", "send_to": "urls", "apprise_urls": "tgram://bot-token/42", "tags": "ops"}`},
+	{name: "apprise_certificate_expiry", sender: apprise, event: certExpiryEvent,
+		config: `{"server_url": "https://apprise.example.com", "send_to": "config_key", "config_key": "home"}`},
+	{name: "apprise_probe_offline", sender: apprise, event: probeOfflineEvent,
+		config: `{"server_url": "https://apprise.example.com", "send_to": "config_key", "config_key": "home"}`},
+	{name: "apprise_probe_online", sender: apprise, event: probeOnlineEvent,
+		config: `{"server_url": "https://apprise.example.com", "send_to": "config_key", "config_key": "home"}`},
+	// A template that can't be rendered falls back to the text as it was written
+	{name: "apprise_invalid_templates_down", sender: apprise, event: downEvent,
+		config: `{"server_url": "https://apprise.example.com", "send_to": "config_key", "config_key": "home", "title": "{{ name | nofilter }}", "custom_message": "{{ msg | nofilter }}"}`},
+
 	{name: "discord_down", sender: discord, event: downEvent,
 		config: `{"webhook_url": "https://discord.com/api/webhooks/123/token", "bot_display_name": "Peekaping", "custom_message_prefix": "@here"}`},
 	{name: "discord_thread_up", sender: discord, event: upEvent,

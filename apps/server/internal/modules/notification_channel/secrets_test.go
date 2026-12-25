@@ -45,6 +45,7 @@ func fieldKeys(registry *ProviderRegistry, match func(configField) bool) map[str
 // is a decision somebody made.
 func TestSecretKeysPerProvider(t *testing.T) {
 	want := map[string][]string{
+		"apprise":        {"apprise_urls", "config_key"},
 		"discord":        {"webhook_url"},
 		"gotify":         {"application_token"},
 		"google_chat":    {"webhook_url"},
@@ -80,6 +81,7 @@ func TestSecretKeysPerProvider(t *testing.T) {
 // a field that sends secrets somewhere new has to be added here.
 func TestEndpointKeysPerProvider(t *testing.T) {
 	want := map[string][]string{
+		"apprise":        {"server_url"},
 		"discord":        {"webhook_url"},
 		"gotify":         {"server_url"},
 		"google_chat":    {"webhook_url"},
@@ -139,6 +141,7 @@ func TestEndpointDefaultsPerProvider(t *testing.T) {
 // new type with a URL field that can hold a credential has to be added here.
 func TestURLCredentialKeysPerProvider(t *testing.T) {
 	want := map[string][]string{
+		"apprise":        {"server_url"},
 		"discord":        {},
 		"gotify":         {"server_url"},
 		"google_chat":    {},

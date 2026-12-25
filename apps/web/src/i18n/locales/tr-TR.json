@@ -1203,6 +1203,27 @@
       "title": "Bildirim kanalları bulunamadı"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Yapılandırmanın Apprise sunucusunda kayıtlı olduğu anahtar.",
+        "config_key_label": "Yapılandırma anahtarı",
+        "custom_message_description": "Özel mesaj şablonu. Kullanılabilir değişkenler",
+        "custom_message_description_2": "Varsayılan mesajı kullanmak için boş bırakın.",
+        "custom_message_label": "Özel Mesaj",
+        "custom_title_description": "Bildirim için özel başlık. Kullanılabilir değişkenler: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Boş bırakılırsa varsayılan \"Peekaping\" başlığı kullanılır.",
+        "custom_title_label": "Özel Başlık",
+        "docs_link": "Nasıl kurulur",
+        "format_label": "Mesaj biçimi",
+        "format_text": "Düz metin",
+        "send_to_config_key": "Sunucuda kayıtlı bir yapılandırma",
+        "send_to_label": "Gönderilecek yer",
+        "server_url_description": "Apprise sunucunuzun URL'si. Bu uygulamadan erişilebilir olduğundan emin olun.",
+        "server_url_label": "Sunucu URL'si",
+        "services_link": "Desteklenen hizmetler ve URL'leri",
+        "tags_description": "Yalnızca bu etiketlere sahip hizmetlere bildirim gönderin. Virgül etiketlerden herhangi birini, boşluk ise tümünü ifade eder. Etiketsiz hizmetlere bildirim göndermek için boş bırakın.",
+        "tags_label": "Etiketler",
+        "urls_description": "Her satıra bir URL, bildirim gidecek her hizmet için bir tane.",
+        "urls_label": "Apprise URL'leri"
+      },
       "discord": {
         "bot_display_name_description": "Discord mesajlarının göndereni olarak görünecek isim.",
         "bot_display_name_label": "Bot Görünüm Adı",

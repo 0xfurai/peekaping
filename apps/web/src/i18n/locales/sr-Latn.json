@@ -1203,6 +1203,27 @@
       "title": "Nema kanala obaveštenja"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Ključ pod kojim je konfiguracija sačuvana na Apprise serveru.",
+        "config_key_label": "Ključ konfiguracije",
+        "custom_message_description": "Šablon prilagođene poruke. Dostupne promenljive",
+        "custom_message_description_2": "Ostavite prazno da biste koristili podrazumevanu poruku.",
+        "custom_message_label": "Poruka po meri",
+        "custom_title_description": "Prilagođeni naslov za obaveštenje. Dostupne varijable: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Ostavite prazno da biste koristili podrazumevani naslov \"Peekaping\".",
+        "custom_title_label": "Prilagođeni naslov",
+        "docs_link": "Kako podesiti",
+        "format_label": "Format poruke",
+        "format_text": "Običan tekst",
+        "send_to_config_key": "Konfiguracija sačuvana na serveru",
+        "send_to_label": "Pošalji na",
+        "server_url_description": "URL vašeg Apprise servera. Uverite se da je dostupan iz ove aplikacije.",
+        "server_url_label": "URL servera",
+        "services_link": "Podržane usluge i njihove URL adrese",
+        "tags_description": "Obavesti samo usluge sa ovim tagovima. Zarez znači bilo koji od tagova, razmak znači sve. Ostavite prazno da biste obavestili usluge bez tagova.",
+        "tags_label": "Tagovi",
+        "urls_description": "Jedan URL po redu, po jedan za svaku uslugu.",
+        "urls_label": "Apprise URL adrese"
+      },
       "discord": {
         "bot_display_name_description": "Ime koje će se pojaviti kao pošiljalac Discord poruka.",
         "bot_display_name_label": "Ime prikaza bota",

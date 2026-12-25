@@ -13,6 +13,9 @@
 //                        for every domain under .test
 //   PUT  /domains/<name> {"expiresAt": "2027-01-31T00:00:00Z"} sets when the domain expires
 //   GET  /domain/<name>  the domain as its registry answers it (404 until set)
+//   POST /apprise/<id>/notify[/<key>]
+//                        stands in for an Apprise API server at /apprise/<id>: records the request
+//                        under /webhooks/<id> and answers as Apprise does, with 400 for a nope:// URL
 //
 // Tests pick a random id each, so they don't see each other's state.
 import { createServer } from "node:http";
@@ -41,6 +44,19 @@ const send = (res, status, body) => {
   res.end(JSON.stringify(body));
 };
 
+// Keeps a request for GET /webhooks/<id>
+const record = (id, req, body) => {
+  const received = webhookRequests.get(id) ?? [];
+  received.push({
+    receivedAt: new Date().toISOString(),
+    path: req.url,
+    headers: req.headers,
+    body: parseJSON(body),
+    rawBody: body,
+  });
+  webhookRequests.set(id, received);
+};
+
 const handle = async (req, res) => {
   const [, resource, id, ...rest] = new URL(req.url, "http://localhost").pathname.split("/");
   const body = await readBody(req);
@@ -49,6 +65,15 @@ const handle = async (req, res) => {
   if (resource === "rdap-servers" && !id) {
     return send(res, 200, { services: [[["test"], [`http://${req.headers.host}/`]]] });
   }
+
+  if (resource === "apprise" && rest[0] === "notify" && rest.length <= 2 && req.method === "POST") {
+    record(id, req, body);
+    if (parseJSON(body)?.urls?.startsWith("nope://")) {
+      return send(res, 400, { error: "There was no valid URLs provided to notify" });
+    }
+    return send(res, 200, { error: null, details: [] });
+  }
+
   if (!id || rest.length > 0) return send(res, 404, { error: "not found" });
 
   if (resource === "targets") {
@@ -84,18 +109,11 @@ const handle = async (req, res) => {
   }
 
   if (resource === "webhooks") {
-    const received = webhookRequests.get(id) ?? [];
     if (req.method === "POST") {
-      received.push({
-        receivedAt: new Date().toISOString(),
-        headers: req.headers,
-        body: parseJSON(body),
-        rawBody: body,
-      });
-      webhookRequests.set(id, received);
+      record(id, req, body);
       return send(res, 200, { ok: true });
     }
-    if (req.method === "GET") return send(res, 200, received);
+    if (req.method === "GET") return send(res, 200, webhookRequests.get(id) ?? []);
   }
 
   return send(res, 404, { error: "not found" });
