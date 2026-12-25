@@ -962,6 +962,26 @@
           "selected_proxy": "Proxy selectat",
           "title": "Proxy"
         },
+        "slow_response": {
+          "consecutive_description": "Câte verificări Up lente consecutive sunt necesare înainte de a trimite o notificare. Se trimite un mesaj de revenire când timpul de răspuns revine la normal.",
+          "consecutive_invalid": "Introduceți un număr întreg, 1 sau mai mare",
+          "consecutive_label": "Verificări lente consecutive",
+          "description": "Trimite o notificare când verificările reușesc (Up), dar durează mai mult decât se aștepta. Nu modifică starea monitorului sau procentul de uptime.",
+          "min_ms_description": "Prag minim opțional în milisecunde. Răspunsurile mai rapide decât această valoare nu declanșează alerte (recomandat: 100 ms).",
+          "min_ms_invalid": "Introduceți un număr întreg, 0 sau mai mare",
+          "min_ms_label": "Prag minim (ms)",
+          "mode_baseline": "Mai lent decât de obicei (multiplicator al mediei pe 24h)",
+          "mode_fixed": "Prag fix (ms)",
+          "mode_label": "Mod alertă răspuns lent",
+          "mode_off": "Oprit",
+          "multiplier_description": "Alertează când timpul de răspuns depășește acest multiplicator al mediei pe 24h (necesită cel puțin 10 verificări în 24h).",
+          "multiplier_invalid": "Introduceți un număr mai mare decât 1",
+          "multiplier_label": "Multiplicator medie 24h",
+          "threshold_description": "Alertează când timpul de răspuns depășește această valoare în milisecunde.",
+          "threshold_invalid": "Introduceți un număr întreg, 1 ms sau mai mare",
+          "threshold_label": "Prag timp de răspuns (ms)",
+          "title": "Alertă răspuns lent"
+        },
         "run_from": {
           "default_locations": "Rulează în locațiile implicite",
           "label": "Rulează din"
@@ -1119,6 +1139,7 @@
       "monitor_for": "Monitorizare pentru",
       "no_certificate_data": "Fără date despre certificat",
       "seconds": "secunde",
+      "slow_response_threshold_line": "Prag: {{ms}} ms",
       "stats": {
         "last_24_hours": "Ultimele 24 de ore",
         "last_30_days": "Ultimele 30 de zile",

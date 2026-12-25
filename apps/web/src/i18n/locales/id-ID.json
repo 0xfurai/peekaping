@@ -962,6 +962,26 @@
           "selected_proxy": "Proxy Terpilih",
           "title": "Proksi"
         },
+        "slow_response": {
+          "consecutive_description": "Jumlah pemeriksaan Up lambat berturut-turut sebelum mengirim notifikasi. Pesan pemulihan dikirim setelah waktu respons kembali normal.",
+          "consecutive_invalid": "Masukkan bilangan bulat, 1 atau lebih",
+          "consecutive_label": "Pemeriksaan lambat berturut-turut",
+          "description": "Kirim notifikasi saat pemeriksaan berhasil (Up) tetapi memakan waktu lebih lama dari perkiraan. Tidak mengubah status monitor atau % uptime.",
+          "min_ms_description": "Batas bawah opsional dalam milidetik. Respons lebih cepat dari nilai ini tidak akan memicu peringatan (disarankan: 100 ms).",
+          "min_ms_invalid": "Masukkan bilangan bulat, 0 atau lebih",
+          "min_ms_label": "Ambang batas minimum (ms)",
+          "mode_baseline": "Lebih lambat dari biasanya (kelipatan rata-rata 24 jam)",
+          "mode_fixed": "Ambang batas tetap (ms)",
+          "mode_label": "Mode peringatan respons lambat",
+          "mode_off": "Nonaktif",
+          "multiplier_description": "Beri peringatan saat waktu respons melebihi kelipatan rata-rata 24 jam ini (memerlukan minimal 10 pemeriksaan dalam 24 jam).",
+          "multiplier_invalid": "Masukkan angka lebih besar dari 1",
+          "multiplier_label": "Pengali rata-rata 24 jam",
+          "threshold_description": "Beri peringatan saat waktu respons melebihi nilai ini dalam milidetik.",
+          "threshold_invalid": "Masukkan bilangan bulat, 1 ms atau lebih",
+          "threshold_label": "Ambang batas waktu respons (ms)",
+          "title": "Peringatan Respons Lambat"
+        },
         "run_from": {
           "default_locations": "Berjalan di lokasi bawaan",
           "label": "Jalankan dari"
@@ -1119,6 +1139,7 @@
       "monitor_for": "Pantau untuk",
       "no_certificate_data": "Tidak ada data sertifikat",
       "seconds": "detik",
+      "slow_response_threshold_line": "Ambang batas: {{ms}} ms",
       "stats": {
         "last_24_hours": "24 jam terakhir",
         "last_30_days": "30 hari terakhir",

@@ -55,7 +55,12 @@ func setupTestDB(t *testing.T) *bun.DB {
 			push_token TEXT,
 			locations_status INTEGER,
 			location_rule TEXT NOT NULL DEFAULT 'any',
-			location_threshold INTEGER
+			location_threshold INTEGER,
+			slow_response_mode TEXT NOT NULL DEFAULT 'off',
+			slow_response_threshold_ms INTEGER,
+			slow_response_multiplier DOUBLE PRECISION,
+			slow_response_min_ms INTEGER,
+			slow_response_consecutive INTEGER NOT NULL DEFAULT 3
 		)
 	`)
 	require.NoError(t, err)
@@ -79,6 +84,21 @@ func setupTestDB(t *testing.T) *bun.DB {
 			status INTEGER,
 			last_ping INTEGER,
 			last_heartbeat_at DATETIME,
+			PRIMARY KEY (monitor_id, probe_id)
+		)
+	`)
+	require.NoError(t, err)
+
+	// Create monitor_slow_response_states table for testing monitor update/reset cleanup
+	_, err = db.Exec(`
+		CREATE TABLE monitor_slow_response_states (
+			monitor_id TEXT NOT NULL,
+			probe_id TEXT NOT NULL,
+			consecutive_count INTEGER NOT NULL DEFAULT 0,
+			alerting BOOLEAN NOT NULL DEFAULT FALSE,
+			last_ping_ms INTEGER NOT NULL DEFAULT 0,
+			threshold_ms INTEGER NOT NULL DEFAULT 0,
+			updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			PRIMARY KEY (monitor_id, probe_id)
 		)
 	`)

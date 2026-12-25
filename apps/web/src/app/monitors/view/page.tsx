@@ -759,7 +759,15 @@ const MonitorPageContent = () => {
           </CardContent>
         </Card>
 
-        <Chart id={id!} locations={showLocations ? locations : undefined} />
+        <Chart
+          id={id!}
+          locations={showLocations ? locations : undefined}
+          slowResponseThresholdMs={
+            monitor?.slow_response_mode === "fixed"
+              ? monitor?.slow_response_threshold_ms ?? null
+              : null
+          }
+        />
 
         {id && <ImportantNotificationsList monitorId={id} instanceHostnames={instanceHostnames} />}
       </div>
