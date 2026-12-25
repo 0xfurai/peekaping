@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"hash/fnv"
 	"maps"
 	"runtime/debug"
 	"slices"
@@ -53,6 +54,11 @@ const (
 	// DefaultReconcileInterval is how often the scheduler reconciles its timers with its source
 	DefaultReconcileInterval = 30 * time.Second
 
+	// firstCheckGap is how far apart a reconcile starts the first checks of the monitors it adds,
+	// which at a start is all of them. Started together, they would record each other's CPU time as
+	// response time, as phaseOf explains. It makes 100 checks a second.
+	firstCheckGap = 10 * time.Millisecond
+
 	// pageSize is how many active monitors are read at a time
 	pageSize = 100
 	// ingestTimeout bounds one result's ingest, which a cancelled check doesn't interrupt
@@ -78,6 +84,8 @@ type Scheduler struct {
 	ingester          ingest.Service
 	reconcileInterval time.Duration
 	logger            *zap.SugaredLogger
+	// phase is phaseOf, unless a test sets it
+	phase func(monitorID string, interval time.Duration) time.Duration
 
 	// slots is the check pool: a check holds one of its slots while it runs
 	slots chan struct{}
@@ -107,8 +115,10 @@ type schedule struct {
 	// monitor, or moving it to another probe, drops the schedule and with it the count.
 	failures int
 	// retrying is set while the timer is a retry timer: it is armed for a retry interval after a
-	// failed check, not for the next multiple of the interval
+	// failed check, not for the monitor's next due time
 	retrying bool
+	// unchecked is set while the monitor waits for the first check that a reconcile gave it
+	unchecked bool
 }
 
 // checkRun is a monitor's running check
@@ -137,6 +147,7 @@ func New(cfg Config) *Scheduler {
 		ingester:          ingest.NewInOrderService(cfg.Ingester),
 		reconcileInterval: reconcileInterval,
 		logger:            cfg.Logger.With("component", "scheduler"),
+		phase:             phaseOf,
 		slots:             make(chan struct{}, concurrency),
 		stopping:          make(chan struct{}),
 		schedules:         make(map[string]*schedule),
@@ -144,15 +155,27 @@ func New(cfg Config) *Scheduler {
 	}
 }
 
-// nextAligned is the next multiple of the period after the time, counted from the Unix epoch
-func nextAligned(after time.Time, period time.Duration) time.Time {
-	ms := after.UnixMilli()
+// nextDue is the monitor's next due time after the time: a multiple of the period, counted from
+// the Unix epoch, plus the monitor's phase
+func nextDue(after time.Time, period, phase time.Duration) time.Time {
+	ms := after.UnixMilli() - phase.Milliseconds()
 	p := period.Milliseconds()
-	return time.UnixMilli(((ms / p) + 1) * p).UTC()
+	return time.UnixMilli(((ms/p)+1)*p + phase.Milliseconds()).UTC()
 }
 
-// Start checks every active monitor of its source right away, then on each next multiple of
-// its check interval. It listens to the source for monitors that are created, changed or gone
+// phaseOf is how far into its check interval a monitor falls due, from 0 up to the interval.
+// Monitors with the same interval get different phases, so their checks are spread over it. Due
+// all at once, they would wait for each other's CPU time, and a check would record that wait as
+// the target's response time. The phase comes from the monitor's ID alone, so a restart, an edit
+// or a move to another instance or probe keeps it.
+func phaseOf(monitorID string, interval time.Duration) time.Duration {
+	h := fnv.New64a()
+	_, _ = h.Write([]byte(monitorID))
+	return time.Duration(h.Sum64()%uint64(interval.Milliseconds())) * time.Millisecond
+}
+
+// Start checks every active monitor of its source, one every firstCheckGap, then once each check interval, at
+// the monitor's own phase of it (phaseOf). It listens to the source for monitors that are created, changed or gone
 // from then on, and reads the monitors itself. It reconciles its timers with the source every
 // reconcile interval. ctx ends the scheduler like Stop does.
 func (s *Scheduler) Start(ctx context.Context) error {
@@ -261,8 +284,9 @@ type reconciled struct {
 }
 
 // reconcile compares the timers with the active monitors of the source, so that a missed
-// signal can't leave a monitor unscheduled or a deleted one checked. A monitor without a timer is checked right away. One whose check
-// interval changed is checked next on a multiple of the new interval. One that is no longer
+// signal can't leave a monitor unscheduled or a deleted one checked. A monitor without a timer is checked
+// right away, or a moment later when there are several (firstCheckGap). One whose check
+// interval changed is checked next at its due time on the new interval. One that is no longer
 // active, or has moved to a remote probe, loses its timer, and its running check is cancelled.
 func (s *Scheduler) reconcile(ctx context.Context) error {
 	s.syncMu.Lock()
@@ -337,8 +361,8 @@ func (s *Scheduler) reconcileMissed(ctx context.Context, id string, counts *reco
 	counts.removed++
 }
 
-// reconcileMonitor gives an active monitor a timer and checks it right away if it has none,
-// or a new timer for the next multiple of its check interval if the interval changed. The
+// reconcileMonitor gives an active monitor a timer and its first check if it has none,
+// or a new timer for its next due time if its check interval changed. The
 // caller holds syncMu.
 func (s *Scheduler) reconcileMonitor(mon *shared.Monitor, counts *reconciled) {
 	s.mu.Lock()
@@ -347,7 +371,7 @@ func (s *Scheduler) reconcileMonitor(mon *shared.Monitor, counts *reconciled) {
 
 	switch {
 	case sc == nil:
-		if s.set(mon, true) {
+		if s.add(mon, time.Duration(counts.added)*firstCheckGap) {
 			counts.added++
 		}
 	case sc.interval != checkInterval(mon):
@@ -367,8 +391,27 @@ func schedulable(mon *shared.Monitor) bool {
 	return mon != nil && mon.Active && mon.Interval > 0
 }
 
-// set gives the monitor a timer for its next multiple of its check interval, replacing any
-// it had, and runs a check now if asked. It reports whether the scheduler is running.
+// add schedules a monitor that has no timer, with its first check after the delay, or at its due
+// time if that comes sooner. It reports whether the scheduler is running.
+func (s *Scheduler) add(mon *shared.Monitor, delay time.Duration) bool {
+	if delay <= 0 {
+		return s.set(mon, true)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.running() {
+		return false
+	}
+	sc := &schedule{interval: checkInterval(mon), unchecked: true}
+	s.schedules[mon.ID] = sc
+	now := time.Now()
+	wait := min(delay, s.nextDue(mon.ID, sc, now).Sub(now))
+	sc.timer = time.AfterFunc(wait, func() { s.fire(mon.ID, sc) })
+	return true
+}
+
+// set gives the monitor a timer for its next due time, replacing any
+// it had, and runs a check now if asked, or if the monitor still waits for its first one. It reports whether the scheduler is running.
 func (s *Scheduler) set(mon *shared.Monitor, checkNow bool) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -380,6 +423,7 @@ func (s *Scheduler) set(mon *shared.Monitor, checkNow bool) bool {
 	if old := s.schedules[mon.ID]; old != nil {
 		old.timer.Stop()
 		sc.failures = old.failures
+		checkNow = checkNow || old.unchecked
 	}
 	s.schedules[mon.ID] = sc
 	s.arm(mon.ID, sc, time.Now())
@@ -390,16 +434,21 @@ func (s *Scheduler) set(mon *shared.Monitor, checkNow bool) bool {
 	return true
 }
 
-// arm sets the schedule's timer for the first multiple of its interval after the time.
+// arm sets the schedule's timer for the monitor's first due time after the time.
 // The caller holds mu.
 func (s *Scheduler) arm(monitorID string, sc *schedule, after time.Time) {
-	due := nextAligned(after, sc.interval)
 	sc.retrying = false
-	sc.timer = time.AfterFunc(due.Sub(after), func() { s.fire(monitorID, sc) })
+	sc.unchecked = false
+	sc.timer = time.AfterFunc(s.nextDue(monitorID, sc, after).Sub(after), func() { s.fire(monitorID, sc) })
+}
+
+// nextDue is the monitor's first due time after the time
+func (s *Scheduler) nextDue(monitorID string, sc *schedule, after time.Time) time.Time {
+	return nextDue(after, sc.interval, s.phase(monitorID, sc.interval))
 }
 
 // armRetry replaces the schedule's timer with one for a retry interval from now. When it fires,
-// the next timer is on the grid of the interval again, as after any other timer. The caller holds mu.
+// the next timer is for the monitor's due time again, as after any other timer. The caller holds mu.
 func (s *Scheduler) armRetry(monitorID string, sc *schedule, retryInterval time.Duration) {
 	sc.timer.Stop()
 	sc.retrying = true
@@ -443,7 +492,7 @@ func (s *Scheduler) afterCheck(ctx context.Context, mon *shared.Monitor, status 
 		s.armRetry(mon.ID, sc, retry)
 	case !stored:
 	case sc.retrying:
-		// A retry timer is still set: something else checked the monitor meanwhile. Back on the grid.
+		// A retry timer is still set: something else checked the monitor meanwhile. Back to its due times.
 		sc.timer.Stop()
 		s.arm(mon.ID, sc, time.Now())
 	}
@@ -673,7 +722,7 @@ func (s *Scheduler) onUpdated(monitorID string) {
 	}
 	// Check right away so the change shows up without waiting a full interval. Not a push
 	// monitor: it waits for pushes, and right after a data reset an immediate check would
-	// find none and report DOWN. The next timer is at the next multiple of the (new) interval.
+	// find none and report DOWN. The next timer is for its next due time on the (new) interval.
 	s.set(mon, mon.Type != "push")
 }
 

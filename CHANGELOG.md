@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- fix: response times are right on a server with one CPU core. Every monitor with the same check interval was checked at the same instant, so the checks waited for each other's CPU time and recorded the wait: with 1,000 monitors, a site that answers in 20 ms showed 118 ms or more. Each monitor now has its own moment in its interval, which a restart or an edit keeps, and the first checks after a restart start 10 ms apart. Single mode, probes and the push checks of cluster mode all do this. Check intervals are unchanged
+  - Upgrade note: a monitor checked every minute is no longer checked as the minute begins, but at some fixed second of it. After a restart, 1,000 monitors take about 10 seconds to get their first check. Response times on a small server can drop with the upgrade.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

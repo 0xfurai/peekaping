@@ -230,3 +230,16 @@ The reasons:
 - **It matches the probe.** `peekaping-probe` is the name for the probe, and its variant goes in the tag (`slim`). The single-mode image has no suffix, and its variant, the database, is a setting.
 
 The transition: through release 0.1.0, which took the place of 0.0.49, `peekaping-bundle-sqlite` gets the same tags as `peekaping`, and they point at the same image (the same digest). After 0.1.0 it gets none. Its published tags stay on the registries, so an install that keeps the old name keeps working on its last tag. Release candidates publish the new name only. A follow-up ticket removes the old name from the release workflow.
+
+## Update
+
+Date: 2026-12-25
+
+Each monitor has its own moment in its check interval. The PP-26 item under "Waiting tickets" says every monitor's first check is right away and later ones are on the next multiple of the interval; that no longer holds.
+
+- **Later checks** are on a multiple of the interval plus the monitor's phase, which is worked out from its ID (`phaseOf` in the scheduler). The multiples alone made every monitor with the same interval due at the same instant.
+- **First checks** when the scheduler starts begin 10 ms apart. A monitor that is created or edited is still checked right away.
+
+The reason is wrong response times. On one CPU core, the checks that were due together waited for each other's CPU time and recorded the wait: with 1,000 monitors, a target that answers in 20 ms was recorded at 118 ms or more. Spread out, it is recorded at 21 ms.
+
+The phase comes from the ID and is not stored, so nothing has to be migrated or shared: a restart, an edit, and a move to another instance or probe all keep the monitor's due times, and every probe that runs a monitor checks it at the same moment, as before. The scheduler is the same in `peekaping`, in `peekaping-probe` and for the push checks of the cluster's api, so all three changed together.
