@@ -77,7 +77,7 @@ Prefer a managed host? [![Deploy on RepoCloud](https://d16t0pc4846x52.cloudfront
 - **SVG status badges** for your READMEs and dashboards
 - **Maintenance windows**, once or on a schedule, so planned work doesn't page anyone
 - **Workspaces** with invites and owner, admin and member roles
-- **[Single sign-on](https://docs.peekaping.com/self-hosting/sso)** with any OpenID Connect provider, or [no login at all](https://docs.peekaping.com/self-hosting/disable-login) for one person at home
+- **[Single sign-on](https://docs.peekaping.com/self-hosting/sso)** with any OpenID Connect provider, or [no login at all](https://docs.peekaping.com/self-hosting/disable-login) for one person at home (both from the release after 0.2.0)
 - **Two-factor authentication** and **brute-force login protection**
 - **TLS certificate expiry** notifications
 - **API keys** and a REST API with an OpenAPI spec for everything in the app
