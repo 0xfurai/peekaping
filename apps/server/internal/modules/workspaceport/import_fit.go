@@ -5,7 +5,6 @@ import (
 	"errors"
 	"slices"
 	"strconv"
-	"strings"
 
 	"peekaping/internal/limits"
 	"peekaping/internal/modules/workspace"
@@ -66,28 +65,13 @@ func (f *fitter) fitSettings(ctx context.Context) error {
 		f.plan.settings.retentionDays = *ceiling
 		f.plan.add(Change{Kind: ChangeRetentionCapped, Record: RecordSettings, Name: "dataRetentionDays", From: strconv.Itoa(days), To: strconv.Itoa(*ceiling)})
 	}
-	return f.reportReplacedSettings(ctx)
-}
-
-// reportReplacedSettings names each setting of the workspace that gets another value: what it was is
-// lost, and a shorter period deletes history
-func (f *fitter) reportReplacedSettings(ctx context.Context) error {
 	current, err := f.s.currentSettings(ctx, f.id)
 	if err != nil {
 		return err
 	}
-	planned := f.plan.settings
-	if days := planned.retentionDays; days != 0 && days != current.DataRetentionDays {
-		f.plan.replaced = append(f.plan.replaced, Change{Kind: ChangeRetentionReplaced, Record: RecordSettings, Name: "dataRetentionDays", From: strconv.Itoa(current.DataRetentionDays), To: strconv.Itoa(days)})
-	}
-	if days := planned.certDays; days != nil && !slices.Equal(days, current.CertExpiryNotifyDays) {
-		f.plan.replaced = append(f.plan.replaced, Change{Kind: ChangeCertDaysReplaced, Record: RecordSettings, Name: "certExpiryNotifyDays", From: joinDays(current.CertExpiryNotifyDays), To: joinDays(days)})
-	}
+	f.plan.replaced = f.plan.settings.replaced(current)
 	return nil
 }
-
-// joinDays writes days as "7, 14, 21"
-func joinDays(days []int) string { return strings.Join(each(days, strconv.Itoa), ", ") }
 
 // fitTags reuses the tag of the workspace that has the same name. The comparison is the tag
 // service's own, since tag names are unique within a workspace.
