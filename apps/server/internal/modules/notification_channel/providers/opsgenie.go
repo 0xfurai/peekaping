@@ -85,19 +85,8 @@ func (o *OpsgenieSender) Send(
 	baseURL := o.getOpsgenieURL(cfg.Region)
 	textMsg := "Peekaping Alert"
 
-	// A probe's notification has no heartbeat, so the status of its stand-in monitor says whether
-	// the probe went offline or came back online
-	if heartbeat == nil && monitor.IsProbeEvent() {
-		return o.sendProbeAlert(ctx, cfg, baseURL, message, monitor, textMsg)
-	}
-
-	if heartbeat == nil && monitor.IsDomainExpiry() {
-		return o.sendDownAlert(ctx, cfg, baseURL, message, domainAlertTitle(monitor), domainAlertID(monitor), textMsg)
-	}
-
-	// Handle test notification (when heartbeat is nil)
 	if heartbeat == nil {
-		return o.sendTestNotification(ctx, cfg, baseURL, message)
+		return o.sendWithoutHeartbeat(ctx, cfg, baseURL, message, monitor, textMsg)
 	}
 
 	monitorName := unknownMonitorName
@@ -117,6 +106,19 @@ func (o *OpsgenieSender) Send(
 	default:
 		o.logger.Warnf("Unknown heartbeat status: %d", heartbeat.Status)
 		return nil
+	}
+}
+
+// sendWithoutHeartbeat sends what isn't about a check: a probe's change, a domain's expiry or a test
+func (o *OpsgenieSender) sendWithoutHeartbeat(ctx context.Context, cfg *OpsgenieConfig, baseURL, message string, monitor *monitor.Model, textMsg string) error {
+	switch {
+	case monitor.IsProbeEvent():
+		// The status of the probe's stand-in monitor says whether it went offline or came back online
+		return o.sendProbeAlert(ctx, cfg, baseURL, message, monitor, textMsg)
+	case monitor.IsDomainExpiry():
+		return o.sendDownAlert(ctx, cfg, baseURL, message, domainAlertTitle(monitor), domainAlertID(monitor), textMsg)
+	default:
+		return o.sendTestNotification(ctx, cfg, baseURL, message)
 	}
 }
 

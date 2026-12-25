@@ -108,6 +108,26 @@ func (s *ServiceImpl) Check(ctx context.Context) error {
 		return fmt.Errorf("read the domains' states: %w", err)
 	}
 
+	domains, byDomain := s.groupByDomain(monitors, states)
+	var failures []error
+	lookups := 0
+	for _, domain := range domains {
+		group := byDomain[domain]
+		// Without a domain there is nothing to ask a registry, so it takes none of the pass's lookups
+		due := s.isDue(group) && (domain == "" || lookups < maxLookups)
+		if due && domain != "" {
+			lookups++
+		}
+		failures = append(failures, s.checkDomain(ctx, domain, group, due))
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+	}
+	return errors.Join(failures...)
+}
+
+// groupByDomain gives the domains in the order of their monitors, and the monitors on each
+func (s *ServiceImpl) groupByDomain(monitors []*shared.Monitor, states map[string]*State) ([]string, map[string][]watched) {
 	var domains []string
 	byDomain := map[string][]watched{}
 	for _, m := range monitors {
@@ -122,27 +142,17 @@ func (s *ServiceImpl) Check(ctx context.Context) error {
 		}
 		byDomain[domain] = append(byDomain[domain], watched{m.WorkspaceID, state})
 	}
+	return domains, byDomain
+}
 
-	var failures []error
-	lookups := 0
-	for _, domain := range domains {
-		if s.isDue(byDomain[domain]) && (domain == "" || lookups < maxLookups) {
-			if domain != "" {
-				lookups++
-			}
-			if err := s.refresh(ctx, domain, byDomain[domain]); err != nil {
-				failures = append(failures, err)
-				continue
-			}
-		}
-		if err := s.notifyWorkspaces(ctx, domain, byDomain[domain]); err != nil {
-			failures = append(failures, err)
-		}
-		if err := ctx.Err(); err != nil {
+// checkDomain looks the domain up when it is due, and sends the notifications that are due
+func (s *ServiceImpl) checkDomain(ctx context.Context, domain string, group []watched, due bool) error {
+	if due {
+		if err := s.refresh(ctx, domain, group); err != nil {
 			return err
 		}
 	}
-	return errors.Join(failures...)
+	return s.notifyWorkspaces(ctx, domain, group)
 }
 
 // isDue is whether one of the monitors on a domain is due a lookup
