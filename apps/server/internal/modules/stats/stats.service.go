@@ -20,7 +20,11 @@ type HeartbeatPayload struct {
 
 type Service interface {
 	AggregateHeartbeat(ctx context.Context, hb *HeartbeatPayload) error
+	// RegisterEventHandlers counts the heartbeats published on the bus. They are saved in batches, so
+	// Flush has to be called once the bus is closed, before the database closes.
 	RegisterEventHandlers(eventBus events.EventBus)
+	// Flush saves the heartbeats counted so far
+	Flush(ctx context.Context) error
 	// The Find and Summarize methods take a probeID that narrows them to the checks one probe ran.
 	// An empty probeID covers every probe.
 	FindStatsByMonitorIDAndTimeRange(ctx context.Context, monitorID, probeID string, since, until time.Time, period StatPeriod) ([]*Stat, error)
@@ -32,12 +36,14 @@ type Service interface {
 }
 
 type ServiceImpl struct {
-	repo   Repository
-	logger *zap.SugaredLogger
+	repo    Repository
+	logger  *zap.SugaredLogger
+	pending *pendingStats
 }
 
 func NewService(repo Repository, logger *zap.SugaredLogger) Service {
-	return &ServiceImpl{repo, logger.Named("[stats-service]")}
+	logger = logger.Named("[stats-service]")
+	return &ServiceImpl{repo, logger, newPendingStats(repo, flushInterval, logger)}
 }
 
 func (s *ServiceImpl) flatStatus(status int) int {
@@ -51,17 +57,29 @@ func (s *ServiceImpl) flatStatus(status int) int {
 	}
 }
 
-func (s *ServiceImpl) AggregateHeartbeat(ctx context.Context, hb *HeartbeatPayload) error {
-	periods := []struct {
-		Period StatPeriod
-		Bucket time.Duration
-	}{
-		{StatMinutely, time.Minute},
-		{StatHourly, time.Hour},
-		{StatDaily, 24 * time.Hour},
-	}
+// statPeriods are the periods a heartbeat is counted in, and how wide their buckets are
+var statPeriods = []struct {
+	Period StatPeriod
+	Bucket time.Duration
+}{
+	{StatMinutely, time.Minute},
+	{StatHourly, time.Hour},
+	{StatDaily, 24 * time.Hour},
+}
 
-	// The heartbeat's counts and response time, which the repository adds to each period's stat
+func (s *ServiceImpl) AggregateHeartbeat(ctx context.Context, hb *HeartbeatPayload) error {
+	add := s.statOf(hb)
+	for _, p := range statPeriods {
+		add.Timestamp = time.Unix(hb.Time, 0).Truncate(p.Bucket)
+		if err := s.repo.AddToStat(ctx, &add, p.Period); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// statOf is the heartbeat's counts and response time, which are added to each period's stat
+func (s *ServiceImpl) statOf(hb *HeartbeatPayload) Stat {
 	add := Stat{MonitorID: hb.MonitorID, ProbeID: hb.ProbeID}
 	if add.ProbeID == "" {
 		add.ProbeID = shared.LocalProbeID
@@ -84,18 +102,11 @@ func (s *ServiceImpl) AggregateHeartbeat(ctx context.Context, hb *HeartbeatPaylo
 	if hb.Status == 3 { // MonitorStatusMaintenance
 		add.Maintenance = 1
 	}
-
-	for _, p := range periods {
-		add.Timestamp = time.Unix(hb.Time, 0).Truncate(p.Bucket)
-		if err := s.repo.AddToStat(ctx, &add, p.Period); err != nil {
-			return err
-		}
-	}
-	return nil
+	return add
 }
 
 func (s *ServiceImpl) RegisterEventHandlers(eventBus events.EventBus) {
-	events.Subscribe(events.NewSubscriber(eventBus, "stats"), events.HeartbeatEvent, func(ctx context.Context, payload shared.HeartBeatModel) {
+	events.Subscribe(events.NewSubscriber(eventBus, "stats"), events.HeartbeatEvent, func(_ context.Context, payload shared.HeartBeatModel) {
 		hb := &HeartbeatPayload{
 			MonitorID: payload.MonitorID,
 			ProbeID:   payload.ProbeID,
@@ -103,14 +114,26 @@ func (s *ServiceImpl) RegisterEventHandlers(eventBus events.EventBus) {
 			Ping:      payload.Ping,
 			Time:      payload.Time.Unix(),
 		}
-		if err := s.AggregateHeartbeat(ctx, hb); err != nil {
-			s.logger.Errorw("Failed to aggregate heartbeat into stats", "monitor_id", hb.MonitorID, "error", err)
+		add := s.statOf(hb)
+		for _, p := range statPeriods {
+			add.Timestamp = time.Unix(hb.Time, 0).Truncate(p.Bucket)
+			s.pending.add(p.Period, add)
 		}
 	})
 }
 
-func (s *ServiceImpl) FindStatsByMonitorIDAndTimeRange(ctx context.Context, monitorID, probeID string, since, until time.Time, period StatPeriod) ([]*Stat, error) {
+func (s *ServiceImpl) Flush(ctx context.Context) error {
+	return s.pending.flush(ctx)
+}
+
+// findStats reads the monitor's stats, with every heartbeat this process has counted so far
+func (s *ServiceImpl) findStats(ctx context.Context, monitorID, probeID string, since, until time.Time, period StatPeriod) ([]*Stat, error) {
+	s.pending.flushMonitor(ctx, monitorID)
 	return s.repo.FindStatsByMonitorIDAndTimeRange(ctx, monitorID, probeID, since, until, period)
+}
+
+func (s *ServiceImpl) FindStatsByMonitorIDAndTimeRange(ctx context.Context, monitorID, probeID string, since, until time.Time, period StatPeriod) ([]*Stat, error) {
+	return s.findStats(ctx, monitorID, probeID, since, until, period)
 }
 
 // FindStatsByMonitorIDAndTimeRangeWithInterval returns one point per bucket from the bucket holding
@@ -122,7 +145,7 @@ func (s *ServiceImpl) FindStatsByMonitorIDAndTimeRangeWithInterval(ctx context.C
 	width := bucketWidth(period, monitorInterval)
 	first := alignToEpoch(since, width)
 
-	stats, err := s.repo.FindStatsByMonitorIDAndTimeRange(ctx, monitorID, probeID, first, until, period)
+	stats, err := s.findStats(ctx, monitorID, probeID, first, until, period)
 	if err != nil {
 		return nil, err
 	}
@@ -335,7 +358,7 @@ func summaryPeriod(window time.Duration) StatPeriod {
 // Summarize returns uptime and response times for the monitor's heartbeats from
 // since to until, read from the buckets that suit the window length.
 func (s *ServiceImpl) Summarize(ctx context.Context, monitorID, probeID string, since, until time.Time) (*Stats, error) {
-	statsList, err := s.repo.FindStatsByMonitorIDAndTimeRange(ctx, monitorID, probeID, since, until, summaryPeriod(until.Sub(since)))
+	statsList, err := s.findStats(ctx, monitorID, probeID, since, until, summaryPeriod(until.Sub(since)))
 	if err != nil {
 		return nil, err
 	}
@@ -343,6 +366,7 @@ func (s *ServiceImpl) Summarize(ctx context.Context, monitorID, probeID string, 
 }
 
 func (s *ServiceImpl) DeleteByMonitorID(ctx context.Context, monitorID string) error {
+	s.pending.drop(monitorID)
 	return s.repo.DeleteByMonitorID(ctx, monitorID)
 }
 

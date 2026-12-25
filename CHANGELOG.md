@@ -30,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- perf: checks write about half as much to the disk, and the database grows about 15% slower. The uptime statistics of the latest checks are saved together every 10 seconds instead of one by one, a monitor's row is written only when its status changes, and `heartbeats` has one index fewer. New heartbeats get ids that grow with time. Nothing you see changes: a page that shows statistics has them saved first (PP-349)
+  - Upgrade note: the upgrade replaces two indexes of `heartbeats` with a small one, which takes a moment on a large database. SQLite reuses the space they leave instead of making the file smaller. If the process is killed or the power fails, the uptime statistics miss up to the last 10 seconds of checks; the heartbeats themselves are saved at once, as before.
 - change: a check that succeeds no longer writes a line to the log. Failed checks still do, and `LOG_LEVEL=debug` brings the others back. With 1,000 monitors checked every 20 seconds, that was about 180,000 lines an hour
 
 ### Fixed

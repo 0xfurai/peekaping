@@ -866,7 +866,12 @@ func (r *SQLRepositoryImpl) RecordLocationAnyWorkspace(ctx context.Context, moni
 			return err
 		}
 
-		_, err = db.NewUpdate().Model((*sqlModel)(nil)).Set("locations_status = ?", statusColumn(judge(judgement))).Where("id = ?", monitorID).Exec(ctx)
+		// Most results leave the monitor's status as it was, and then its row isn't rewritten
+		status := judge(judgement)
+		if status != nil && recorded != nil && *status == *recorded {
+			return nil
+		}
+		_, err = db.NewUpdate().Model((*sqlModel)(nil)).Set("locations_status = ?", statusColumn(status)).Where("id = ?", monitorID).Exec(ctx)
 		return err
 	})
 }
