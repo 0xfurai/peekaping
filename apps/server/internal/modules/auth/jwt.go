@@ -329,11 +329,6 @@ func (maker *TokenMaker) VerifyToken(ctx context.Context, tokenString string, to
 		return nil, ErrInvalidToken
 	}
 
-	// Turning login on again ends every session that nobody signed in for
-	if claims.Open && !maker.loginOff {
-		return nil, ErrInvalidToken
-	}
-
 	if err := maker.checkSessionNotEnded(ctx, claims); err != nil {
 		return nil, err
 	}
@@ -397,7 +392,11 @@ func (maker *TokenMaker) CheckSession(ctx context.Context, userID string, start 
 
 // checkSessionNotEnded refuses a token of a session that ended (see CheckSession). A session is
 // judged by when it began, not by when a token of it was minted: a refresh that raced a reset
-// mints its tokens after the cutoff, and they still belong to the ended session.
+// mints its tokens after the cutoff, and they still belong to the ended session. Turning login on
+// again ends every session that nobody signed in for.
 func (maker *TokenMaker) checkSessionNotEnded(ctx context.Context, claims *Claims) error {
+	if claims.Open && !maker.loginOff {
+		return ErrInvalidToken
+	}
 	return maker.CheckSession(ctx, claims.UserID, claims.SessionStart())
 }

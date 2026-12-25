@@ -421,6 +421,12 @@ func (s *ServiceImpl) joinFirstWorkspace(ctx context.Context, userID string, sus
 	return s.workspaces.AddMember(ctx, target.ID, userID, workspace.RoleOwner)
 }
 
+// sendsEmailsTo is whether the install can email the user. The account that an install without login
+// makes has no real address.
+func (s *ServiceImpl) sendsEmailsTo(user *Model) bool {
+	return s.verifier != nil && s.verifier.Enabled() && user.Email != OpenOwnerEmail
+}
+
 func (s *ServiceImpl) Me(ctx context.Context, userId string) (*MeResponse, error) {
 	user, err := s.repo.FindByID(ctx, userId)
 	if err != nil || user == nil {
@@ -434,8 +440,7 @@ func (s *ServiceImpl) Me(ctx context.Context, userId string) (*MeResponse, error
 		User:       &MeUser{ID: user.ID, Email: user.Email, InstanceAdmin: user.InstanceAdmin, EmailVerified: user.EmailVerifiedAt != nil, HasPassword: user.Password != ""},
 		Workspaces: make([]MeWorkspace, len(memberships)),
 
-		// The account that an install without login makes has no real address to send to
-		AccountEmails: s.verifier != nil && s.verifier.Enabled() && user.Email != OpenOwnerEmail,
+		AccountEmails: s.sendsEmailsTo(user),
 		// A list, never null, so that the app can read it without a check
 		DisabledMonitorTypes: append([]string{}, s.disabledMonitorTypes...),
 		MinCheckInterval:     max(s.minCheckInterval, config.AbsoluteMinCheckInterval),
