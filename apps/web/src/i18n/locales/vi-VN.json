@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Hoạt động",
+    "add_monitors_with_tag": "Thêm mọi bộ giám sát có một thẻ",
+    "add_monitors_with_tag_failed": "Không thể thêm các bộ giám sát của thẻ",
     "all": "Tất cả",
     "back": "Quay lại",
     "cancel": "Hủy",

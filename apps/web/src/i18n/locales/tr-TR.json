@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktif",
+    "add_monitors_with_tag": "Bir etiketin tüm izleyicilerini ekle",
+    "add_monitors_with_tag_failed": "Etiketin izleyicileri eklenemedi",
     "all": "Tüm",
     "back": "Geri",
     "cancel": "İptal",

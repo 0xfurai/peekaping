@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Активний",
+    "add_monitors_with_tag": "Додати всі монітори з тегом",
+    "add_monitors_with_tag_failed": "Не вдалося додати монітори тегу",
     "all": "Всі",
     "back": "Назад",
     "cancel": "Скасувати",

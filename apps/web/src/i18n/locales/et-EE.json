@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktiivne",
+    "add_monitors_with_tag": "Lisa kõik sildiga monitoorid",
+    "add_monitors_with_tag_failed": "Sildi monitoore ei õnnestunud lisada",
     "all": "Kõik",
     "back": "Tagasi",
     "cancel": "Tühista",

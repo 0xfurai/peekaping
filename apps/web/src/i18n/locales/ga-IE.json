@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Gníomhach",
+    "add_monitors_with_tag": "Cuir gach monáiteán le clib leis",
+    "add_monitors_with_tag_failed": "Níorbh fhéidir monáiteanna na clibe a chur leis",
     "all": "Gach",
     "back": "Ar ais",
     "cancel": "Cealaigh",

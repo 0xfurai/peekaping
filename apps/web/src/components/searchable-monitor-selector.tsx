@@ -1,9 +1,13 @@
-import { getMonitorsInfiniteOptions } from "@/api/@tanstack/react-query.gen";
+import { getMonitors, type TagModel } from "@/api";
+import { getMonitorsInfiniteOptions, getTagsOptions } from "@/api/@tanstack/react-query.gen";
 import { SearchableMultiSelect, type Option } from "./searchable-multi-select";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useState, useMemo } from "react";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { commonMutationErrorHandler } from "@/lib/utils";
+import { addMonitors, readMonitorsWithTag } from "./monitors-by-tag";
 
 const INITIAL_LOAD_SIZE = 20;
 
@@ -58,6 +62,29 @@ const SearchableMonitorSelector = ({
     onSelect(newSelection);
   };
 
+  // The tags, to add every monitor with one at once (#284)
+  const { data: tagsData } = useQuery({
+    ...getTagsOptions({ query: { limit: 100 } }),
+  });
+  const tags = ((tagsData?.data || []) as TagModel[]).filter((tag) => Boolean(tag.id));
+  const [addingTag, setAddingTag] = useState(false);
+
+  const handleAddTag = async (tagId: string) => {
+    setAddingTag(true);
+    try {
+      const tagged = await readMonitorsWithTag(
+        async (page, limit) =>
+          (await getMonitors({ query: { page, limit, tag_ids: tagId }, throwOnError: true })).data.data ?? [],
+        t("common.unnamed_monitor")
+      );
+      onSelect(addMonitors(value, tagged));
+    } catch (error) {
+      commonMutationErrorHandler(t("common.add_monitors_with_tag_failed"))(error);
+    } finally {
+      setAddingTag(false);
+    }
+  };
+
   // Handle load more (scroll)
   const handleLoadMore = () => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -66,17 +93,39 @@ const SearchableMonitorSelector = ({
   };
 
   return (
-    <SearchableMultiSelect
-      options={allMonitors}
-      selected={value}
-      onSelect={handleSelect}
-      inputValue={searchQuery}
-      setInputValue={setSearchQuery}
-      placeholder={t("common.select_monitors")}
-      onLoadMore={handleLoadMore}
-      isLoading={isLoading || isFetchingNextPage}
-      nextPage={hasNextPage || false}
-    />
+    <div className="space-y-2">
+      <SearchableMultiSelect
+        options={allMonitors}
+        selected={value}
+        onSelect={handleSelect}
+        inputValue={searchQuery}
+        setInputValue={setSearchQuery}
+        placeholder={t("common.select_monitors")}
+        onLoadMore={handleLoadMore}
+        isLoading={isLoading || isFetchingNextPage}
+        nextPage={hasNextPage || false}
+      />
+      {tags.length > 0 && (
+        // A pick adds the tag's monitors and leaves the field empty, ready for another tag
+        <Select value="" onValueChange={handleAddTag} disabled={addingTag}>
+          <SelectTrigger className="w-full sm:w-auto" aria-label={t("common.add_monitors_with_tag")}>
+            <SelectValue placeholder={t("common.add_monitors_with_tag")} />
+          </SelectTrigger>
+          <SelectContent>
+            {tags.map((tag) => (
+              <SelectItem key={tag.id} value={tag.id!}>
+                <span
+                  className="inline-block h-2.5 w-2.5 rounded-full"
+                  style={{ backgroundColor: tag.color }}
+                  aria-hidden
+                />
+                {tag.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+    </div>
   );
 };
 
