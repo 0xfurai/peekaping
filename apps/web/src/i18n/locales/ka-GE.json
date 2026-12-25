@@ -2360,6 +2360,8 @@
     "reached": "ლიმიტზეა"
   },
   "monitor_groups": {
+    "edit": "ჯგუფების რედაქტირება",
+    "edit_done": "მზადაა",
     "new_group": "ახალი ჯგუფი",
     "new_group_inside": "ახალი ქვეჯგუფი",
     "rename": "სახელის შეცვლა",

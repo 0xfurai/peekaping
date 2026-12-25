@@ -2361,6 +2361,8 @@
     "reached": "Limite atteinte"
   },
   "monitor_groups": {
+    "edit": "Modifier les groupes",
+    "edit_done": "Terminé",
     "new_group": "Nouveau groupe",
     "new_group_inside": "Nouveau sous-groupe",
     "rename": "Renommer",

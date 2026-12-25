@@ -2361,6 +2361,8 @@
     "reached": "A korlátnál"
   },
   "monitor_groups": {
+    "edit": "Csoportok szerkesztése",
+    "edit_done": "Kész",
     "new_group": "Új csoport",
     "new_group_inside": "Új alcsoport",
     "rename": "Átnevezés",

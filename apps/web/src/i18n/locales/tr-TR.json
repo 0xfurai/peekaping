@@ -2361,6 +2361,8 @@
     "reached": "Sınırda"
   },
   "monitor_groups": {
+    "edit": "Grupları düzenle",
+    "edit_done": "Bitti",
     "new_group": "Yeni grup",
     "new_group_inside": "İçine yeni grup",
     "rename": "Yeniden adlandır",

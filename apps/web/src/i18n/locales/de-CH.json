@@ -2361,6 +2361,8 @@
     "reached": "Am Limit"
   },
   "monitor_groups": {
+    "edit": "Gruppen bearbeiten",
+    "edit_done": "Fertig",
     "new_group": "Neue Gruppe",
     "new_group_inside": "Neue Untergruppe",
     "rename": "Umbenennen",

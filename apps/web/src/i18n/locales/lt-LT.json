@@ -2361,6 +2361,8 @@
     "reached": "Pasiektas apribojimas"
   },
   "monitor_groups": {
+    "edit": "Redaguoti grupes",
+    "edit_done": "Baigta",
     "new_group": "Nauja grupė",
     "new_group_inside": "Nauja vidinė grupė",
     "rename": "Pervadinti",

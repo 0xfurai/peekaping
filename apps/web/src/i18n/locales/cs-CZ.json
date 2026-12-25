@@ -2361,6 +2361,8 @@
     "reached": "Na limitu"
   },
   "monitor_groups": {
+    "edit": "Upravit skupiny",
+    "edit_done": "Hotovo",
     "new_group": "Nová skupina",
     "new_group_inside": "Nová podskupina",
     "rename": "Přejmenovat",

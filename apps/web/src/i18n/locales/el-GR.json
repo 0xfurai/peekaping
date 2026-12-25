@@ -2361,6 +2361,8 @@
     "reached": "Στο όριο"
   },
   "monitor_groups": {
+    "edit": "Επεξεργασία ομάδων",
+    "edit_done": "Τέλος",
     "new_group": "Νέα ομάδα",
     "new_group_inside": "Νέα υποομάδα",
     "rename": "Μετονομασία",
