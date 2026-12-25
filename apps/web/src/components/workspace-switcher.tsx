@@ -15,6 +15,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { NewWorkspaceDialog } from "@/components/new-workspace-dialog";
+import { useLoginOff } from "@/hooks/useLoginOff";
 import { useMe } from "@/hooks/useMe";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { workspaceIdFromPathname, inWorkspace } from "@/lib/workspace-path";
@@ -28,6 +29,7 @@ export function WorkspaceSwitcher() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { data } = useMe();
+  const loginOff = useLoginOff();
   const [creating, setCreating] = useState(false);
 
   const workspaces = data?.data?.workspaces ?? [];
@@ -67,11 +69,15 @@ export function WorkspaceSwitcher() {
                   )}
                 </DropdownMenuItem>
               ))}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => setCreating(true)}>
-                <PlusIcon />
-                {t("workspaces.new")}
-              </DropdownMenuItem>
+              {!loginOff && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => setCreating(true)}>
+                    <PlusIcon />
+                    {t("workspaces.new")}
+                  </DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </SidebarMenuItem>

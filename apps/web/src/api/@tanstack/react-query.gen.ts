@@ -26,6 +26,7 @@ import {
   postAuthForgotPassword,
   postAuthLogin,
   deleteAuthMe,
+  postAuthOpenSession,
   putAuthPassword,
   postAuthRefresh,
   postAuthRegister,
@@ -215,6 +216,9 @@ import type {
   DeleteAuthMeData,
   DeleteAuthMeError,
   DeleteAuthMeResponse,
+  PostAuthOpenSessionData,
+  PostAuthOpenSessionError,
+  PostAuthOpenSessionResponse,
   PutAuthPasswordData,
   PutAuthPasswordError,
   PutAuthPasswordResponse,
@@ -1497,6 +1501,59 @@ export const deleteAuthMeMutation = (
   > = {
     mutationFn: async (localOptions) => {
       const { data } = await deleteAuthMe({
+        ...options,
+        ...localOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+export const postAuthOpenSessionQueryKey = (
+  options?: Options<PostAuthOpenSessionData>
+) => createQueryKey("postAuthOpenSession", options);
+
+/**
+ * Open a session while login is off
+ * Signs in the install's one user without credentials. Only with DISABLE_AUTH=true: 404 otherwise. A page on a public domain name gets a session only if that is the domain of CLIENT_URL or listed in CORS_ORIGINS (403), so that a website can't reach the install through a visitor's browser. The session ends once login is on again.
+ */
+export const postAuthOpenSessionOptions = (
+  options?: Options<PostAuthOpenSessionData>
+) => {
+  return queryOptions({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await postAuthOpenSession({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: postAuthOpenSessionQueryKey(options),
+  });
+};
+
+/**
+ * Open a session while login is off
+ * Signs in the install's one user without credentials. Only with DISABLE_AUTH=true: 404 otherwise. A page on a public domain name gets a session only if that is the domain of CLIENT_URL or listed in CORS_ORIGINS (403), so that a website can't reach the install through a visitor's browser. The session ends once login is on again.
+ */
+export const postAuthOpenSessionMutation = (
+  options?: Partial<Options<PostAuthOpenSessionData>>
+): UseMutationOptions<
+  PostAuthOpenSessionResponse,
+  AxiosError<PostAuthOpenSessionError>,
+  Options<PostAuthOpenSessionData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    PostAuthOpenSessionResponse,
+    AxiosError<PostAuthOpenSessionError>,
+    Options<PostAuthOpenSessionData>
+  > = {
+    mutationFn: async (localOptions) => {
+      const { data } = await postAuthOpenSession({
         ...options,
         ...localOptions,
         throwOnError: true,

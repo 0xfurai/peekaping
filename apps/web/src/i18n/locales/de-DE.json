@@ -481,6 +481,12 @@
       "unknown": "Diese Einladung kann nicht verwendet werden. Fordern Sie eine neue an."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Die Anmeldung ist ausgeschaltet, daher öffnet sich Peekaping nur unter einer lokalen oder seiner eigenen Adresse. Wenn {{origin}} Ihnen gehört, setzen Sie CLIENT_URL darauf und starten Sie Peekaping neu.",
+    "docs_link": "Mehr zum Betrieb ohne Anmeldung",
+    "title": "Die Anmeldung ist ausgeschaltet",
+    "warning": "Alle, die diese Adresse öffnen können, haben volle Kontrolle über Peekaping, einschließlich gespeicherter Passwörter und Schlüssel. Machen Sie sie nie aus dem Internet erreichbar."
+  },
   "maintenance": {
     "card": {
       "aria": {
@@ -978,6 +984,26 @@
           "selected_proxy": "Ausgewählter Proxy",
           "title": "Proxy-Server"
         },
+        "slow_response": {
+          "consecutive_description": "Anzahl aufeinanderfolgender langsamer Up-Prüfungen vor dem Senden einer Benachrichtigung. Eine Entwarnung wird gesendet, sobald sich die Antwortzeit normalisiert.",
+          "consecutive_invalid": "Geben Sie eine ganze Zahl ab 1 ein",
+          "consecutive_label": "Aufeinanderfolgende langsame Prüfungen",
+          "description": "Sendet eine Benachrichtigung, wenn Prüfungen erfolgreich (Up) sind, aber länger als erwartet dauern. Ändert weder Monitorstatus noch Uptime-%.",
+          "min_ms_description": "Optionale Untergrenze in Millisekunden. Schnellere Antworten lösen keine Warnung aus (empfohlen: 100 ms).",
+          "min_ms_invalid": "Geben Sie eine ganze Zahl ab 0 ein",
+          "min_ms_label": "Minimaler Schwellenwert (ms)",
+          "mode_baseline": "Länger als üblich (Faktor des 24h-Durchschnitts)",
+          "mode_fixed": "Fester Schwellenwert (ms)",
+          "mode_label": "Modus für Langsamkeitswarnung",
+          "mode_off": "Aus",
+          "multiplier_description": "Warnen, wenn die Antwortzeit dieses Vielfache des 24h-Durchschnitts überschreitet (erfordert mindestens 10 Prüfungen in 24h).",
+          "multiplier_invalid": "Geben Sie eine Zahl größer als 1 ein",
+          "multiplier_label": "Multiplikator des 24h-Durchschnitts",
+          "threshold_description": "Warnen, wenn die Antwortzeit diesen Wert in Millisekunden überschreitet.",
+          "threshold_invalid": "Geben Sie eine ganze Zahl ab 1 ms ein",
+          "threshold_label": "Antwortzeit-Schwellenwert (ms)",
+          "title": "Warnung bei langsamer Antwortzeit"
+        },
         "run_from": {
           "default_locations": "Läuft an den Standardstandorten",
           "label": "Ausführen von"
@@ -1135,6 +1161,7 @@
       "monitor_for": "Überwachung auf",
       "no_certificate_data": "Keine Zertifikatsdaten vorhanden",
       "seconds": "Sekunden",
+      "slow_response_threshold_line": "Schwellenwert: {{ms}} ms",
       "stats": {
         "last_24_hours": "Letzte 24 Stunden",
         "last_30_days": "Letzte 30 Tage",
@@ -1183,6 +1210,27 @@
       "title": "Keine Benachrichtigungskanäle gefunden"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Der Schlüssel, unter dem die Konfiguration auf dem Apprise-Server gespeichert ist.",
+        "config_key_label": "Konfigurationsschlüssel",
+        "custom_message_description": "Benutzerdefinierte Nachrichtenvorlage. Verfügbare Variablen",
+        "custom_message_description_2": "Leer lassen, um die Standardnachricht zu verwenden.",
+        "custom_message_label": "Benutzerdefinierte Nachricht",
+        "custom_title_description": "Benutzerdefinierter Titel der Benachrichtigung. Verfügbare Variablen: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Leer lassen, um den Standardtitel 'Peekaping' zu verwenden.",
+        "custom_title_label": "Benutzerdefinierter Titel",
+        "docs_link": "So richten Sie es ein",
+        "format_label": "Nachrichtenformat",
+        "format_text": "Reiner Text",
+        "send_to_config_key": "Eine auf dem Server gespeicherte Konfiguration",
+        "send_to_label": "Senden an",
+        "server_url_description": "Die URL Ihres Apprise-Servers. Stellen Sie sicher, dass sie von dieser Anwendung aus erreichbar ist.",
+        "server_url_label": "Server-URL",
+        "services_link": "Unterstützte Dienste und ihre URLs",
+        "tags_description": "Nur Dienste mit diesen Schlagwörtern benachrichtigen. Ein Komma bedeutet eines der Schlagwörter, ein Leerzeichen alle. Leer lassen, um die Dienste ohne Schlagwörter zu benachrichtigen.",
+        "tags_label": "Schlagwörter",
+        "urls_description": "Eine URL pro Zeile, je eine für jeden Dienst.",
+        "urls_label": "Apprise-URLs"
+      },
       "discord": {
         "bot_display_name_description": "Der Name, der als Absender der Discord-Nachrichten angezeigt wird.",
         "bot_display_name_label": "Bot-Anzeigename",

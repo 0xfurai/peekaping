@@ -38,6 +38,7 @@ func TestValidate_NamesTheSettingThatIsWrong(t *testing.T) {
 		"probe offline too late":  {func(c *Config) { c.ProbeOfflineAfter = 25 * time.Hour }, "PROBE_OFFLINE_AFTER must be at most 24h0m0s"},
 		"sender without from":     {func(c *Config) { c.AccountSMTPHost = "smtp.example.com" }, "ACCOUNT_SMTP_FROM"},
 		"open signup, no sender":  {func(c *Config) { c.SignupMode = "open" }, "SIGNUP_MODE"},
+		"login off, any origin":   {func(c *Config) { c.DisableAuth, c.CORSOrigins = true, "*" }, "DISABLE_AUTH=true can't be combined with CORS_ORIGINS=*"},
 		"unknown monitor type":    {func(c *Config) { c.DisabledMonitorTypes = "nope" }, "nope"},
 	} {
 		t.Run(name, func(t *testing.T) {

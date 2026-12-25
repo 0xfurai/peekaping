@@ -481,6 +481,12 @@
       "unknown": "Denne invitation kan ikke bruges. Bed om en ny."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Login er slået fra, så Peekaping åbner kun på en lokal adresse eller på sin egen. Hvis {{origin}} er din, skal du angive den i CLIENT_URL og genstarte Peekaping.",
+    "docs_link": "Læs mere om at køre uden login",
+    "title": "Login er slået fra",
+    "warning": "Alle, der kan åbne denne adresse, har fuld kontrol over Peekaping, også gemte adgangskoder og nøgler. Gør den aldrig tilgængelig fra internettet."
+  },
   "maintenance": {
     "card": {
       "aria": {
@@ -978,6 +984,26 @@
           "selected_proxy": "Valgt proxy",
           "title": "Proxy"
         },
+        "slow_response": {
+          "consecutive_description": "Hvor mange på hinanden følgende langsomme Up-tjek der kræves før en notifikation sendes. En gendannelsesbesked sendes, når svartiden er normal igen.",
+          "consecutive_invalid": "Indtast et heltal på 1 eller derover",
+          "consecutive_label": "Langsomme tjek i træk",
+          "description": "Send en notifikation, når tjek lykkes (Up), men tager længere tid end forventet. Ændrer ikke monitorstatus eller oppetid-%.",
+          "min_ms_description": "Valgfri nedre grænse i millisekunder. Hurtigere svar udløser ikke en advarsel (anbefalet: 100 ms).",
+          "min_ms_invalid": "Indtast et heltal på 0 eller derover",
+          "min_ms_label": "Minimumsgrænse (ms)",
+          "mode_baseline": "Langsommere end normalt (faktor af 24t gennemsnit)",
+          "mode_fixed": "Fast grænse (ms)",
+          "mode_label": "Tilstand for langsom svartid",
+          "mode_off": "Fra",
+          "multiplier_description": "Advar når svartiden overstiger denne faktor af 24t gennemsnittet (kræver mindst 10 tjek på 24t).",
+          "multiplier_invalid": "Indtast et tal større end 1",
+          "multiplier_label": "Faktor af 24t gennemsnit",
+          "threshold_description": "Advar når svartiden overstiger denne værdi i millisekunder.",
+          "threshold_invalid": "Indtast et heltal på 1 ms eller derover",
+          "threshold_label": "Svartidsgrænse (ms)",
+          "title": "Advarsel om langsom svartid"
+        },
         "run_from": {
           "default_locations": "Kører på standardplaceringerne",
           "label": "Kør fra"
@@ -1135,6 +1161,7 @@
       "monitor_for": "overvåg for",
       "no_certificate_data": "Ingen certifikatdata",
       "seconds": "sekunder",
+      "slow_response_threshold_line": "Grænse: {{ms}} ms",
       "stats": {
         "last_24_hours": "Seneste 24 timer",
         "last_30_days": "Seneste 30 dage",
@@ -1183,6 +1210,27 @@
       "title": "Ingen notifikationskanaler fundet"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Nøglen, som konfigurationen er gemt under på Apprise-serveren.",
+        "config_key_label": "Konfigurationsnøgle",
+        "custom_message_description": "Brugerdefineret beskedskabelon. Tilgængelige variabler",
+        "custom_message_description_2": "Efterlades tomt for at bruge standardbeskeden.",
+        "custom_message_label": "Brugerdefineret besked",
+        "custom_title_description": "Brugerdefineret titel til notifikationen. Tilgængelige variabler: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Lad stå tomt for at bruge standardtitlen \"Peekaping\".",
+        "custom_title_label": "Tilpasset titel",
+        "docs_link": "Sådan sættes det op",
+        "format_label": "Beskedformat",
+        "format_text": "Almindelig tekst",
+        "send_to_config_key": "En konfiguration gemt på serveren",
+        "send_to_label": "Send til",
+        "server_url_description": "URL'en på din Apprise-server. Sørg for, at den er tilgængelig fra denne applikation.",
+        "server_url_label": "Server-URL",
+        "services_link": "Understøttede tjenester og deres URL'er",
+        "tags_description": "Giv kun besked til tjenester med disse mærker. Et komma betyder et hvilket som helst af mærkerne, et mellemrum betyder dem alle. Lad feltet være tomt for at give besked til tjenester uden mærker.",
+        "tags_label": "Mærker",
+        "urls_description": "Én URL pr. linje, en for hver tjeneste der skal have besked.",
+        "urls_label": "Apprise-URL'er"
+      },
       "discord": {
         "bot_display_name_description": "Navnet, der vises som afsender af Discord-beskederne.",
         "bot_display_name_label": "Bot-navn",

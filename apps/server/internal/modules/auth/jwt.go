@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
@@ -32,6 +33,9 @@ type Claims struct {
 	// it into the tokens it makes, so a session is judged by its start and not by the refresh.
 	// Tokens issued before this claim existed lack it, and iat stands in.
 	AuthTime *SessionTime `json:"auth_time,omitempty"`
+	// Open marks the tokens of a session that was given without credentials while login was off
+	// (DISABLE_AUTH). They are refused once login is on again.
+	Open bool `json:"open,omitempty"`
 	jwt.RegisteredClaims
 }
 
@@ -118,6 +122,9 @@ type TokenMaker struct {
 	// cutoffs ends the sessions issued before a user's tokens_valid_after. Nil checks nothing.
 	cutoffs SessionCutoffs
 
+	// loginOff is DISABLE_AUTH: only then do the tokens of open sessions count
+	loginOff bool
+
 	mu      sync.Mutex
 	secrets map[string]cachedSecret
 }
@@ -129,6 +136,13 @@ type TokenMaker struct {
 // cache would keep an ended session alive for as long as it lasts. It returns the maker.
 func (maker *TokenMaker) WithSessionCutoffs(cutoffs SessionCutoffs) *TokenMaker {
 	maker.cutoffs = cutoffs
+	return maker
+}
+
+// WithLoginOff makes VerifyToken accept the tokens of open sessions, as DISABLE_AUTH does. Without
+// it they are refused. It returns the maker.
+func (maker *TokenMaker) WithLoginOff(off bool) *TokenMaker {
+	maker.loginOff = off
 	return maker
 }
 
@@ -185,6 +199,11 @@ func (maker *TokenMaker) CreateAccessToken(ctx context.Context, user *Model) (st
 // CreateAccessTokenForSession makes an access token for a session that began at authTime: now for
 // a login or signup, the refresh token's auth_time for a refresh
 func (maker *TokenMaker) CreateAccessTokenForSession(ctx context.Context, user *Model, authTime time.Time) (string, error) {
+	return maker.accessToken(ctx, user, authTime, false)
+}
+
+// accessToken makes an access token, of an open session when open says so
+func (maker *TokenMaker) accessToken(ctx context.Context, user *Model, authTime time.Time, open bool) (string, error) {
 	// Get access token expiration
 	expirySetting, err := maker.settingService.GetByKey(ctx, "ACCESS_TOKEN_EXPIRED_IN")
 	if err != nil {
@@ -205,7 +224,7 @@ func (maker *TokenMaker) CreateAccessTokenForSession(ctx context.Context, user *
 		return "", err
 	}
 
-	return maker.createToken(user, "access", accessExpiry, secretKey, authTime)
+	return maker.createToken(user, "access", accessExpiry, secretKey, authTime, open)
 }
 
 // CreateRefreshToken makes the refresh token of a session that begins now
@@ -215,6 +234,11 @@ func (maker *TokenMaker) CreateRefreshToken(ctx context.Context, user *Model) (s
 
 // CreateRefreshTokenForSession is CreateAccessTokenForSession for a refresh token
 func (maker *TokenMaker) CreateRefreshTokenForSession(ctx context.Context, user *Model, authTime time.Time) (string, error) {
+	return maker.refreshToken(ctx, user, authTime, false)
+}
+
+// refreshToken makes a refresh token, of an open session when open says so
+func (maker *TokenMaker) refreshToken(ctx context.Context, user *Model, authTime time.Time, open bool) (string, error) {
 	// Get refresh token expiration
 	expirySetting, err := maker.settingService.GetByKey(ctx, "REFRESH_TOKEN_EXPIRED_IN")
 	if err != nil {
@@ -235,15 +259,16 @@ func (maker *TokenMaker) CreateRefreshTokenForSession(ctx context.Context, user 
 		return "", err
 	}
 
-	return maker.createToken(user, "refresh", refreshExpiry, secretKey, authTime)
+	return maker.createToken(user, "refresh", refreshExpiry, secretKey, authTime, open)
 }
 
-func (maker *TokenMaker) createToken(user *Model, tokenType string, duration time.Duration, secretKey string, authTime time.Time) (string, error) {
+func (maker *TokenMaker) createToken(user *Model, tokenType string, duration time.Duration, secretKey string, authTime time.Time, open bool) (string, error) {
 	claims := &Claims{
 		UserID:   user.ID,
 		Email:    user.Email,
 		Type:     tokenType,
 		AuthTime: newSessionTime(authTime),
+		Open:     open,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(time.Now().UTC().Add(duration)),
 			IssuedAt:  jwt.NewNumericDate(time.Now().UTC()),
@@ -256,7 +281,19 @@ func (maker *TokenMaker) createToken(user *Model, tokenType string, duration tim
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	return token.SignedString([]byte(secretKey))
+	return token.SignedString(signingKey(secretKey, claims))
+}
+
+// signingKey is the key that signs a token with the claims. An open session has a key of its own,
+// made from the secret: a version from before DISABLE_AUTH doesn't know the open claim and would
+// take the token for a login, so after a downgrade its signature must not match.
+func signingKey(secretKey string, claims *Claims) []byte {
+	if !claims.Open {
+		return []byte(secretKey)
+	}
+	mac := hmac.New(sha256.New, []byte(secretKey))
+	mac.Write([]byte("open-session"))
+	return mac.Sum(nil)
 }
 
 // SessionStart is when the session of the claims began: auth_time, or the issue time of a token
@@ -289,8 +326,9 @@ func (maker *TokenMaker) VerifyToken(ctx context.Context, tokenString string, to
 	}
 
 	// Tokens are signed with HS256 only, so any other algorithm is rejected.
-	token, err := jwt.ParseWithClaims(tokenString, &Claims{}, func(token *jwt.Token) (interface{}, error) {
-		return []byte(secretKey), nil
+	parsed := &Claims{}
+	token, err := jwt.ParseWithClaims(tokenString, parsed, func(*jwt.Token) (interface{}, error) {
+		return signingKey(secretKey, parsed), nil
 	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}), jwt.WithLeeway(clockSkewLeeway))
 
 	if err != nil {
@@ -368,7 +406,11 @@ func (maker *TokenMaker) CheckSession(ctx context.Context, userID string, start 
 
 // checkSessionNotEnded refuses a token of a session that ended (see CheckSession). A session is
 // judged by when it began, not by when a token of it was minted: a refresh that raced a reset
-// mints its tokens after the cutoff, and they still belong to the ended session.
+// mints its tokens after the cutoff, and they still belong to the ended session. Turning login on
+// again ends every session that nobody signed in for.
 func (maker *TokenMaker) checkSessionNotEnded(ctx context.Context, claims *Claims) error {
+	if claims.Open && !maker.loginOff {
+		return ErrInvalidToken
+	}
 	return maker.CheckSession(ctx, claims.UserID, claims.SessionStart())
 }

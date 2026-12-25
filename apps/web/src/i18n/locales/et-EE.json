@@ -481,6 +481,12 @@
       "unknown": "Seda kutset ei saa kasutada. Palu uut."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Sisselogimine on välja lülitatud, seega avaneb Peekaping ainult kohalikul või oma aadressil. Kui {{origin}} on sinu oma, määra see CLIENT_URL väärtuseks ja taaskäivita Peekaping.",
+    "docs_link": "Loe lähemalt sisselogimiseta kasutamise kohta",
+    "title": "Sisselogimine on välja lülitatud",
+    "warning": "Igaühel, kes saab selle aadressi avada, on Peekapingi üle täielik kontroll, sealhulgas salvestatud paroolide ja võtmete üle. Ära tee seda kunagi internetist kättesaadavaks."
+  },
   "maintenance": {
     "card": {
       "aria": {
@@ -978,6 +984,26 @@
           "selected_proxy": "Valitud proksi",
           "title": "Proksi"
         },
+        "slow_response": {
+          "consecutive_description": "Mitu järjestikust aeglast Up-kontrolli on vaja enne teavituse saatmist. Kui vastuseaeg normaliseerub, saadetakse taastumisteade.",
+          "consecutive_invalid": "Sisesta täisarv, 1 või suurem",
+          "consecutive_label": "Järjestikused aeglased kontrollid",
+          "description": "Saada teavitus, kui kontrollid õnnestuvad (Up), kuid võtavad oodatust kauem aega. Ei muuda monitori olekut ega tööaja %.",
+          "min_ms_description": "Valikuline alampiir millisekundites. Sellest kiiremad vastused hoiatust ei käivita (soovitatav: 100 ms).",
+          "min_ms_invalid": "Sisesta täisarv, 0 või suurem",
+          "min_ms_label": "Minimaalne lävend (ms)",
+          "mode_baseline": "Tavapärasest aeglasem (24h keskmise kordaja)",
+          "mode_fixed": "Kindel lävend (ms)",
+          "mode_label": "Aeglase vastuse hoiatusrežiim",
+          "mode_off": "Väljas",
+          "multiplier_description": "Hoiata, kui vastuseaeg ületab selle 24h keskmise kordaja (nõuab vähemalt 10 kontrolli 24h ajaloos).",
+          "multiplier_invalid": "Sisesta arv, mis on suurem kui 1",
+          "multiplier_label": "24h keskmise kordaja",
+          "threshold_description": "Hoiata, kui vastuseaeg ületab selle väärtuse millisekundites.",
+          "threshold_invalid": "Sisesta täisarv, vähemalt 1 ms",
+          "threshold_label": "Vastuseaja lävend (ms)",
+          "title": "Aeglase vastuse hoiatus"
+        },
         "run_from": {
           "default_locations": "Töötab vaikimisi asukohtades",
           "label": "Käivita asukohtadest"
@@ -1135,6 +1161,7 @@
       "monitor_for": "Monitoorimiseks",
       "no_certificate_data": "Sertifikaatiandmeid pole",
       "seconds": "sekundit",
+      "slow_response_threshold_line": "Lävend: {{ms}} ms",
       "stats": {
         "last_24_hours": "Viimased 24 tundi",
         "last_30_days": "Viimased 30 päeva",
@@ -1183,6 +1210,27 @@
       "title": "Teavituskanaleid ei leitud"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Võti, mille all on konfiguratsioon Apprise'i serverisse salvestatud.",
+        "config_key_label": "Konfiguratsiooni võti",
+        "custom_message_description": "Kohandatud sõnumimall. Saadaval olevad muutujad",
+        "custom_message_description_2": "Jäta tühjaks, et kasutada vaikimisi sõnumit.",
+        "custom_message_label": "Kohandatud sõnum",
+        "custom_title_description": "Teavituse kohandatud pealkiri. Saadaval olevad muutujad: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Jäta tühjaks, et kasutada vaikimisi \"Peekaping\" pealkirja.",
+        "custom_title_label": "Kohandatud pealkiri",
+        "docs_link": "Kuidas seadistada",
+        "format_label": "Sõnumi vorming",
+        "format_text": "Lihttekst",
+        "send_to_config_key": "Serverisse salvestatud konfiguratsioon",
+        "send_to_label": "Saada",
+        "server_url_description": "Teie Apprise-serveri URL. Veenduge, et see oleks selle rakenduse kaudu kättesaadav.",
+        "server_url_label": "Serveri URL",
+        "services_link": "Toetatud teenused ja nende URL-id",
+        "tags_description": "Teavita ainult nende märksõnadega teenuseid. Koma tähendab ükskõik millist märksõna, tühik kõiki. Jäta tühjaks, et teavitada märksõnadeta teenuseid.",
+        "tags_label": "Märksõnad",
+        "urls_description": "Üks URL rea kohta, iga teavitatava teenuse jaoks eraldi.",
+        "urls_label": "Apprise'i URL-id"
+      },
       "discord": {
         "bot_display_name_description": "Nimi, mis kuvatakse Discordi sõnumite saatjana.",
         "bot_display_name_label": "Boti kuvamisnimi",
