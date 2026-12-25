@@ -4779,6 +4779,7 @@
             "type": "string"
           },
           "monitor_ids": {
+            "description": "Every monitor of the page, in order",
             "items": {
               "type": "string"
             },
@@ -4795,6 +4796,16 @@
           },
           "search_engine_index": {
             "type": "boolean"
+          },
+          "sections": {
+            "description": "The page's sections in order",
+            "items": {
+              "$ref": "#/components/schemas/status_page.StatusPageSectionDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
           },
           "show_certificate_expiry": {
             "type": "boolean"
@@ -4968,6 +4979,10 @@
             ],
             "type": "string"
           },
+          "section_id": {
+            "description": "The section of the status page the monitor is in, empty for none",
+            "type": "string"
+          },
           "status": {
             "description": "The monitor's status: 0 Down, 1 Up, 2 Pending, 3 Maintenance",
             "examples": [
@@ -4996,6 +5011,7 @@
           "heartbeats",
           "id",
           "name",
+          "section_id",
           "status",
           "type",
           "uptime_24h"
@@ -5077,6 +5093,92 @@
         ],
         "type": "object"
       },
+      "status_page.PublicSectionDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "examples": [
+              "Website"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "status_page.PublicStatusPageDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "auto_refresh_interval": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "footer_text": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "published": {
+            "type": "boolean"
+          },
+          "sections": {
+            "description": "The page's sections in order",
+            "items": {
+              "$ref": "#/components/schemas/status_page.PublicSectionDTO"
+            },
+            "type": "array"
+          },
+          "show_locations": {
+            "type": "boolean"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "theme": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "auto_refresh_interval",
+          "created_at",
+          "description",
+          "footer_text",
+          "icon",
+          "id",
+          "published",
+          "sections",
+          "show_locations",
+          "slug",
+          "theme",
+          "title",
+          "updated_at"
+        ],
+        "type": "object"
+      },
       "status_page.SlugAlreadyUsedError": {
         "additionalProperties": false,
         "properties": {
@@ -5102,6 +5204,59 @@
         },
         "required": [
           "error"
+        ],
+        "type": "object"
+      },
+      "status_page.StatusPageSectionDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "monitor_ids": {
+            "description": "The section's monitors in order. Each is on the page, whether monitor_ids lists it or not, and in one section only.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "1 to 150 characters, not blank",
+            "examples": [
+              "Website"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "status_page.StatusPageSectionResponseDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "monitor_ids": {
+            "description": "The section's monitors in order",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "examples": [
+              "Website"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "monitor_ids",
+          "name"
         ],
         "type": "object"
       },
@@ -5144,6 +5299,7 @@
             "type": "string"
           },
           "monitor_ids": {
+            "description": "Every monitor of the page in the order it shows them: those in no section first, and then section by section",
             "items": {
               "type": "string"
             },
@@ -5160,6 +5316,13 @@
           },
           "search_engine_index": {
             "type": "boolean"
+          },
+          "sections": {
+            "description": "The page's sections in order",
+            "items": {
+              "$ref": "#/components/schemas/status_page.StatusPageSectionResponseDTO"
+            },
+            "type": "array"
           },
           "show_certificate_expiry": {
             "type": "boolean"
@@ -5200,6 +5363,7 @@
           "monitor_ids",
           "published",
           "search_engine_index",
+          "sections",
           "show_certificate_expiry",
           "show_locations",
           "show_powered_by",
@@ -5299,6 +5463,7 @@
             ]
           },
           "monitor_ids": {
+            "description": "Every monitor of the page, in order. Without sections, those no longer listed leave the page and their section, and new ones are in no section.",
             "items": {
               "type": "string"
             },
@@ -5322,6 +5487,16 @@
           "search_engine_index": {
             "type": [
               "boolean",
+              "null"
+            ]
+          },
+          "sections": {
+            "description": "Replaces the page's sections, in order; an empty list removes them. Without monitor_ids the page keeps its monitors. With monitor_ids the page holds the monitors either one lists.",
+            "items": {
+              "$ref": "#/components/schemas/status_page.StatusPageSectionDTO"
+            },
+            "type": [
+              "array",
               "null"
             ]
           },
@@ -6406,6 +6581,22 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/status_page.Model"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "message"
+        ],
+        "type": "object"
+      },
+      "utils.ApiResponse_status_page.PublicStatusPageDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/status_page.PublicStatusPageDTO"
           },
           "message": {
             "type": "string"
@@ -7559,6 +7750,15 @@
           "ref": {
             "type": "string"
           },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/workspaceport.StatusPageSection"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "showLocations": {
             "type": "boolean"
           },
@@ -7581,10 +7781,33 @@
           "monitorRefs",
           "published",
           "ref",
+          "sections",
           "showLocations",
           "slug",
           "theme",
           "title"
+        ],
+        "type": "object"
+      },
+      "workspaceport.StatusPageSection": {
+        "additionalProperties": false,
+        "properties": {
+          "monitorRefs": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "monitorRefs",
+          "name"
         ],
         "type": "object"
       },
@@ -18016,7 +18239,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/utils.ApiResponse_status_page.Model"
+                  "$ref": "#/components/schemas/utils.ApiResponse_status_page.PublicStatusPageDTO"
                 }
               }
             },
@@ -18288,7 +18511,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/utils.ApiResponse_status_page.Model"
+                  "$ref": "#/components/schemas/utils.ApiResponse_status_page.PublicStatusPageDTO"
                 }
               }
             },
