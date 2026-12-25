@@ -3,7 +3,6 @@ package workspaceport
 import (
 	"encoding/json"
 	"errors"
-	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -137,6 +136,7 @@ func checkGroups(doc *Document, found *problems) {
 	for _, g := range doc.MonitorGroups {
 		parents[g.Ref] = g.ParentRef
 	}
+	looped := insideThemselves(parents)
 	for _, g := range doc.MonitorGroups {
 		if err := validation.Validate.Struct(&monitor_group.CreateDto{Name: g.Name}); err != nil {
 			found.add(RecordMonitorGroup, g.Ref, "%s", describe(err))
@@ -144,32 +144,43 @@ func checkGroups(doc *Document, found *problems) {
 			found.add(RecordMonitorGroup, g.Ref, "name can't be blank")
 		}
 		checkPosition(found, RecordMonitorGroup, g.Ref, g.Position)
-		if insideItself(parents, g.Ref) {
+		if looped[g.Ref] {
 			found.add(RecordMonitorGroup, g.Ref, "is inside itself, through its parentRef")
 		}
 	}
 }
 
-// insideItself tells whether the walk up from the group comes back to it. The walk visits no more
-// groups than there are, so a cycle above the group ends it too.
-func insideItself(parents map[string]string, ref string) bool {
-	above := parents[ref]
-	for range len(parents) {
-		if above == "" {
-			return false
+// insideThemselves are the groups that a walk up from comes back to. A group below such a loop is not
+// in it. Each group is walked through once.
+func insideThemselves(parents map[string]string) map[string]bool {
+	looped := map[string]bool{}
+	walkOf := make(map[string]string, len(parents))
+	for start := range parents {
+		ref := start
+		for ref != "" && walkOf[ref] == "" {
+			walkOf[ref] = start
+			ref = parents[ref]
 		}
-		if above == ref {
-			return true
+		// Stopped at a group this same walk passed: from there up to it again is a loop
+		if ref == "" || walkOf[ref] != start {
+			continue
 		}
-		above = parents[above]
+		for !looped[ref] {
+			looped[ref] = true
+			ref = parents[ref]
+		}
 	}
-	return false
+	return looped
 }
 
-// checkPosition refuses a position that the database can't hold as a place in a list
+// maxPosition is the highest place a file may give a record. It is far past any real list, and far
+// enough below what the database holds (an int32) that records can still be put after it.
+const maxPosition = 1_000_000_000
+
+// checkPosition refuses a position that can't be a place in a list
 func checkPosition(found *problems, record, ref string, position int) {
-	if position < 0 || position > math.MaxInt32 {
-		found.add(record, ref, "position %d is not between 0 and %d", position, math.MaxInt32)
+	if position < 0 || position > maxPosition {
+		found.add(record, ref, "position %d is not between 0 and %d", position, maxPosition)
 	}
 }
 
