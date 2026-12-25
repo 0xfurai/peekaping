@@ -6,13 +6,11 @@ import (
 
 	"peekaping/internal/modules/monitor"
 	"peekaping/internal/modules/probe"
+	"peekaping/internal/modules/shared"
 )
 
-// pushType is the monitor type that runs no checks of its own, so no probe is dealt one
-const pushType = "push"
-
 // Dealable returns the monitors a probe can be dealt, in the order given: the active ones, never
-// a push monitor (it waits for pushes and checks nothing), and, when supportedTypes lists
+// a push or manual monitor (the server judges those itself), and, when supportedTypes lists
 // anything, only the types the probe can run. An empty list of supported types means every type:
 // it is what a probe that has not reported its types, such as the local one, has.
 //
@@ -20,7 +18,7 @@ const pushType = "push"
 func Dealable(monitors []*monitor.Model, supportedTypes []string) []*monitor.Model {
 	dealable := make([]*monitor.Model, 0, len(monitors))
 	for _, m := range monitors {
-		if m == nil || !m.Active || m.Type == pushType || !probe.RunsType(supportedTypes, m.Type) {
+		if m == nil || !m.Active || shared.IsServerType(m.Type) || !probe.RunsType(supportedTypes, m.Type) {
 			continue
 		}
 		dealable = append(dealable, m)
