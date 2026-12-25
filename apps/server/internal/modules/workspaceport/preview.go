@@ -48,7 +48,7 @@ func (s *ServiceImpl) Preview(ctx context.Context, doc *Document) (*ImportPrevie
 		return nil, err
 	}
 	return &ImportPreview{
-		ImportResult: ImportResult{Created: plan.counts(), Changes: append([]Change{}, plan.changes...)},
+		ImportResult: ImportResult{Created: plan.counts(), Changes: append([]Change{}, plan.changes...), ReplacedSettings: plan.replaced},
 		Records:      plan.records(),
 	}, nil
 }

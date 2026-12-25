@@ -30,6 +30,7 @@ type importPlan struct {
 	maintenances []Maintenance
 	pages        []plannedPage
 	changes      []Change
+	replaced     []Change
 }
 
 // settingsPlan holds the settings to store: 0 and nil leave a setting as it is

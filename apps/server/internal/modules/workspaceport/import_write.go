@@ -49,7 +49,7 @@ func (s *ServiceImpl) write(ctx context.Context, id workspace.ID, plan *importPl
 	if err != nil {
 		return nil, nil, err
 	}
-	return &ImportResult{Created: w.created, Changes: append([]Change{}, plan.changes...)}, w.monitors, nil
+	return &ImportResult{Created: w.created, Changes: append([]Change{}, plan.changes...), ReplacedSettings: plan.replaced}, w.monitors, nil
 }
 
 func (w *writer) settings(ctx context.Context) error {

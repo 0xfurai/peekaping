@@ -31,7 +31,7 @@ func (c *converter) leaveOutInvalid(doc *workspaceport.Document, check Check) {
 	if len(bad) == 0 {
 		return
 	}
-	users := c.channelUsers(doc)
+	users := c.channelLinks()
 	leaveOut := func(record, ref, name string) bool {
 		reason, found := bad[recordKey{record, ref}]
 		if !found {
@@ -57,17 +57,6 @@ func (c *converter) leaveOutInvalid(doc *workspaceport.Document, check Check) {
 		return leaveOut(workspaceport.RecordStatusPage, p.Ref, p.Title)
 	})
 	dropLinks(doc, bad)
-}
-
-// channelUsers are the names of the monitors that use each channel
-func (c *converter) channelUsers(doc *workspaceport.Document) map[string][]string {
-	users := map[string][]string{}
-	for _, m := range doc.Monitors {
-		for _, ref := range m.NotificationChannelRefs {
-			users[ref] = append(users[ref], m.Name)
-		}
-	}
-	return users
 }
 
 // dropLinks takes the links to the records left out off the others

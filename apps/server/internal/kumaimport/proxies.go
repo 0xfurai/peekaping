@@ -4,9 +4,13 @@ import (
 	"net"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"peekaping/internal/modules/workspaceport"
 )
+
+// maxProxyText is what the columns of Peekaping hold of a host, a user name and a password
+const maxProxyText = 255
 
 // proxies maps the proxy table. The monitors link to a proxy by its row's id as ref. Kuma's
 // default flag only preselects the proxy in its form for a new monitor, so it says nothing here.
@@ -51,6 +55,8 @@ func proxyRefusal(r row) string {
 		return "Peekaping speaks SOCKS5 to every SOCKS proxy, and this one is SOCKS4"
 	case strings.Contains(r.text("host"), "@"):
 		return "its address holds a user name or password"
+	case max(utf8.RuneCountInString(r.text("host")), utf8.RuneCountInString(r.text("username")), utf8.RuneCountInString(r.text("password"))) > maxProxyText:
+		return "its host, user name or password is longer than " + strconv.Itoa(maxProxyText) + " characters"
 	}
 	return ""
 }
