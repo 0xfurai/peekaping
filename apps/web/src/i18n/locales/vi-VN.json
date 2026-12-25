@@ -481,6 +481,12 @@
       "unknown": "Không thể dùng lời mời này. Hãy yêu cầu lời mời mới."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Đăng nhập đang tắt nên Peekaping chỉ mở tại địa chỉ nội bộ hoặc địa chỉ của chính nó. Nếu {{origin}} là của bạn, hãy đặt CLIENT_URL thành địa chỉ đó rồi khởi động lại Peekaping.",
+    "docs_link": "Đọc thêm về cách chạy không cần đăng nhập",
+    "title": "Đăng nhập đang tắt",
+    "warning": "Bất kỳ ai mở được địa chỉ này đều có toàn quyền kiểm soát Peekaping, kể cả mật khẩu và khóa đã lưu. Đừng bao giờ để lộ địa chỉ này ra internet."
+  },
   "maintenance": {
     "card": {
       "aria": {

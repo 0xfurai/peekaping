@@ -481,6 +481,12 @@
       "unknown": "Este convite não pode ser usado. Peça um novo."
     }
   },
+  "login_off": {
+    "address_not_allowed": "O login está desativado, então o Peekaping só abre em um endereço local ou no seu próprio. Se {{origin}} for seu, defina CLIENT_URL com ele e reinicie o Peekaping.",
+    "docs_link": "Saiba mais sobre o uso sem login",
+    "title": "O login está desativado",
+    "warning": "Qualquer pessoa que consiga abrir este endereço tem controle total do Peekaping, incluindo senhas e chaves salvas. Nunca o exponha à internet."
+  },
   "maintenance": {
     "card": {
       "aria": {

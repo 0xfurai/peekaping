@@ -11,6 +11,12 @@ import { linkIn, waitForMail } from './support/mail';
 // link from the catcher before it skips Get started.
 setup('@critical Sign in as the e2e admin', async ({ page }) => {
   await page.goto('/login');
+  // An install without login (the login-off suite's) has no admin to sign in as
+  if ((await authConfig(page)).loginOff) {
+    await expect(page).toHaveURL(/\/monitors$/);
+    await page.context().storageState({ path: 'storageState.json' });
+    return;
+  }
   const login = await page.request.post(`${await apiBaseURL(page)}/auth/login`, { data: admin });
 
   if (login.ok()) {
@@ -26,17 +32,17 @@ setup('@critical Sign in as the e2e admin', async ({ page }) => {
     // Mail from an earlier database's admin, left in the catcher, has a link that no longer works
     const registeringAt = new Date();
     await register(page);
-    await getStarted(page, (await sendsAccountEmails(page)) ? registeringAt : null);
+    await getStarted(page, (await authConfig(page)).accountEmails ? registeringAt : null);
   }
 
   await expect(page).toHaveURL(/\/monitors$/);
   await page.context().storageState({ path: 'storageState.json' });
 });
 
-async function sendsAccountEmails(page: Page): Promise<boolean> {
+async function authConfig(page: Page): Promise<{ accountEmails: boolean; loginOff: boolean }> {
   const config = await page.request.get(`${await apiBaseURL(page)}/auth/config`);
   expect(config.ok(), `GET auth/config: ${await config.text()}`).toBeTruthy();
-  return (await config.json()).data.accountEmails === true;
+  return (await config.json()).data;
 }
 
 async function logIn(page: Page) {

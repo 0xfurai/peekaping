@@ -481,6 +481,12 @@
       "unknown": "Deze uitnodiging kan niet worden gebruikt. Vraag een nieuwe aan."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Inloggen staat uit, dus Peekaping opent alleen op een lokaal adres of op zijn eigen adres. Als {{origin}} van jou is, stel CLIENT_URL daarop in en herstart Peekaping.",
+    "docs_link": "Lees meer over gebruik zonder inloggen",
+    "title": "Inloggen staat uit",
+    "warning": "Iedereen die dit adres kan openen, heeft volledige controle over Peekaping, inclusief opgeslagen wachtwoorden en sleutels. Stel het nooit bloot aan het internet."
+  },
   "maintenance": {
     "card": {
       "aria": {

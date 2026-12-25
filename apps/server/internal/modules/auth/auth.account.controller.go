@@ -28,11 +28,12 @@ func (c *Controller) AuthConfig(ctx context.Context, _ *AuthConfigInput) (*httpx
 	return httpx.Reply(http.StatusOK, utils.NewSuccessResponse("Auth config retrieved successfully", &AuthConfigResponse{
 		AccountEmails:    c.accounts.Enabled(),
 		SignupMode:       c.signup.Mode(ctx),
-		SignupOpen:       (c.signup.Open(ctx) || first) && !c.signup.PasswordLoginOff(),
+		SignupOpen:       (c.signup.Open(ctx) || first) && !c.signup.PasswordLoginOff() && !c.signup.LoginOff(),
 		FirstSignup:      first,
 		TurnstileSiteKey: c.signup.TurnstileSiteKey(ctx),
 		SSOProviderName:  c.oidc.ProviderName(),
 		PasswordLogin:    !c.signup.PasswordLoginOff(),
+		LoginOff:         c.signup.LoginOff(),
 	}))
 }
 

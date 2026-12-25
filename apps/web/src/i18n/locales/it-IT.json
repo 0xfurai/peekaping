@@ -481,6 +481,12 @@
       "unknown": "Questo invito non può essere usato. Chiedine uno nuovo."
     }
   },
+  "login_off": {
+    "address_not_allowed": "L'accesso è disattivato, quindi Peekaping si apre solo da un indirizzo locale o dal proprio. Se {{origin}} è tuo, impostalo in CLIENT_URL e riavvia Peekaping.",
+    "docs_link": "Scopri di più sull'uso senza accesso",
+    "title": "L'accesso è disattivato",
+    "warning": "Chiunque possa aprire questo indirizzo ha il controllo completo di Peekaping, comprese le password e le chiavi salvate. Non esporlo mai a Internet."
+  },
   "maintenance": {
     "card": {
       "aria": {

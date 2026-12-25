@@ -481,6 +481,12 @@
       "unknown": "Gonbidapen hau ezin da erabili. Eskatu berri bat."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Saio-hasiera desaktibatuta dago, beraz, Peekaping helbide lokal batean edo bere helbidean bakarrik irekitzen da. {{origin}} zurea bada, ezarri CLIENT_URL aldagaian eta berrabiarazi Peekaping.",
+    "docs_link": "Irakurri gehiago saio-hasierarik gabe erabiltzeari buruz",
+    "title": "Saio-hasiera desaktibatuta dago",
+    "warning": "Helbide hau ireki dezakeen edonork Peekaping-en kontrol osoa du, gordetako pasahitzak eta gakoak barne. Ez jarri inoiz Internetera irekita."
+  },
   "maintenance": {
     "card": {
       "aria": {

@@ -481,6 +481,12 @@
       "unknown": "Tätä kutsua ei voi käyttää. Pyydä uusi."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Kirjautuminen on pois käytöstä, joten Peekaping avautuu vain paikallisessa tai omassa osoitteessaan. Jos {{origin}} on sinun, aseta se CLIENT_URL-muuttujaan ja käynnistä Peekaping uudelleen.",
+    "docs_link": "Lue lisää käytöstä ilman kirjautumista",
+    "title": "Kirjautuminen on pois käytöstä",
+    "warning": "Kuka tahansa, joka voi avata tämän osoitteen, hallitsee Peekapingia täysin, myös tallennettuja salasanoja ja avaimia. Älä koskaan avaa sitä internetiin."
+  },
   "maintenance": {
     "card": {
       "aria": {

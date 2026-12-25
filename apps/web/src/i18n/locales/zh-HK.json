@@ -481,6 +481,12 @@
       "unknown": "呢個邀請用唔到。請再問人攞一個新嘅。"
     }
   },
+  "login_off": {
+    "address_not_allowed": "登入已關閉，因此 Peekaping 只能透過本地網址或其自身網址開啟。如果 {{origin}} 是您的網址，請將 CLIENT_URL 設為該網址並重新啟動 Peekaping。",
+    "docs_link": "進一步了解免登入運行",
+    "title": "登入已關閉",
+    "warning": "任何能開啟此網址的人都能完全控制 Peekaping，包括已儲存的密碼和金鑰。切勿將其公開到互聯網。"
+  },
   "maintenance": {
     "card": {
       "aria": {

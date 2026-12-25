@@ -481,6 +481,12 @@
       "unknown": "Bu taklifdan foydalanib bo'lmaydi. Yangisini so'rang."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Kirish oʻchirilgan, shuning uchun Peekaping faqat mahalliy yoki oʻz manzilida ochiladi. Agar {{origin}} sizniki boʻlsa, uni CLIENT_URL ga yozing va Peekapingni qayta ishga tushiring.",
+    "docs_link": "Kirishsiz ishlatish haqida batafsil",
+    "title": "Kirish oʻchirilgan",
+    "warning": "Bu manzilni ocha oladigan har bir kishi Peekapingni, jumladan saqlangan parollar va kalitlarni toʻliq boshqaradi. Uni hech qachon internetga ochmang."
+  },
   "maintenance": {
     "card": {
       "aria": {

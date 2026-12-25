@@ -481,6 +481,12 @@
       "unknown": "Undangan ini tidak dapat digunakan. Minta yang baru."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Login dinonaktifkan, jadi Peekaping hanya terbuka di alamat lokal atau alamatnya sendiri. Jika {{origin}} milik Anda, atur CLIENT_URL ke alamat itu lalu mulai ulang Peekaping.",
+    "docs_link": "Baca selengkapnya tentang penggunaan tanpa login",
+    "title": "Login dinonaktifkan",
+    "warning": "Siapa pun yang dapat membuka alamat ini memiliki kendali penuh atas Peekaping, termasuk kata sandi dan kunci yang tersimpan. Jangan pernah membukanya ke internet."
+  },
   "maintenance": {
     "card": {
       "aria": {

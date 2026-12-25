@@ -481,6 +481,12 @@
       "unknown": "Tega povabila ni mogoče uporabiti. Prosite za novo."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Prijava je izklopljena, zato se Peekaping odpre samo na lokalnem ali svojem naslovu. Če je {{origin}} vaš, ga nastavite v CLIENT_URL in znova zaženite Peekaping.",
+    "docs_link": "Preberite več o uporabi brez prijave",
+    "title": "Prijava je izklopljena",
+    "warning": "Vsak, ki lahko odpre ta naslov, ima popoln nadzor nad Peekapingom, vključno s shranjenimi gesli in ključi. Nikoli ga ne izpostavite internetu."
+  },
   "maintenance": {
     "card": {
       "aria": {

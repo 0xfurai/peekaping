@@ -437,6 +437,7 @@ export type ApiKeyUpdateApiKeyDto = {
 export type AuthAuthConfigResponse = {
   accountEmails: boolean;
   firstSignup: boolean;
+  loginOff: boolean;
   passwordLogin: boolean;
   signupMode: "invite" | "open";
   signupOpen: boolean;
@@ -3208,6 +3209,10 @@ export type PostAuth2FaDisableErrors = {
    * Unauthorized
    */
   401: HttpxErrorBody;
+  /**
+   * Forbidden
+   */
+  403: HttpxErrorBody;
 };
 
 export type PostAuth2FaDisableError =
@@ -3239,6 +3244,10 @@ export type PostAuth2FaSetupErrors = {
    * Unauthorized
    */
   401: HttpxErrorBody;
+  /**
+   * Forbidden
+   */
+  403: HttpxErrorBody;
 };
 
 export type PostAuth2FaSetupError =
@@ -3270,6 +3279,10 @@ export type PostAuth2FaVerifyErrors = {
    * Unauthorized
    */
   401: HttpxErrorBody;
+  /**
+   * Forbidden
+   */
+  403: HttpxErrorBody;
 };
 
 export type PostAuth2FaVerifyError =
@@ -3409,6 +3422,10 @@ export type DeleteAuthMeErrors = {
    */
   401: HttpxErrorBody;
   /**
+   * Forbidden
+   */
+  403: HttpxErrorBody;
+  /**
    * Conflict
    */
   409: AuthLastOwnerErrorResponse | HttpxErrorBody;
@@ -3430,6 +3447,41 @@ export type DeleteAuthMeResponses = {
 export type DeleteAuthMeResponse =
   DeleteAuthMeResponses[keyof DeleteAuthMeResponses];
 
+export type PostAuthOpenSessionData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/api/v1/auth/open-session";
+};
+
+export type PostAuthOpenSessionErrors = {
+  /**
+   * Forbidden
+   */
+  403: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostAuthOpenSessionError =
+  PostAuthOpenSessionErrors[keyof PostAuthOpenSessionErrors];
+
+export type PostAuthOpenSessionResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseAuthLoginResponse;
+};
+
+export type PostAuthOpenSessionResponse =
+  PostAuthOpenSessionResponses[keyof PostAuthOpenSessionResponses];
+
 export type PutAuthPasswordData = {
   body: AuthUpdatePasswordDto;
   path?: never;
@@ -3446,6 +3498,10 @@ export type PutAuthPasswordErrors = {
    * Unauthorized
    */
   401: HttpxErrorBody;
+  /**
+   * Forbidden
+   */
+  403: HttpxErrorBody;
   /**
    * Internal Server Error
    */

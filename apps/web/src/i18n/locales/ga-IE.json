@@ -481,6 +481,12 @@
       "unknown": "Ní féidir an cuireadh seo a úsáid. Iarr ceann nua."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Tá an logáil isteach múchta, mar sin ní osclaíonn Peekaping ach ag seoladh logánta nó ag a sheoladh féin. Más leatsa {{origin}}, socraigh CLIENT_URL chuige agus atosaigh Peekaping.",
+    "docs_link": "Léigh tuilleadh faoi úsáid gan logáil isteach",
+    "title": "Tá an logáil isteach múchta",
+    "warning": "Tá smacht iomlán ar Peekaping ag aon duine atá in ann an seoladh seo a oscailt, na pasfhocail agus na heochracha sábháilte san áireamh. Ná nocht don idirlíon é choíche."
+  },
   "maintenance": {
     "card": {
       "aria": {

@@ -481,6 +481,12 @@
       "unknown": "Diese Einladung kann nicht verwendet werden. Fordern Sie eine neue an."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Die Anmeldung ist ausgeschaltet, daher öffnet sich Peekaping nur unter einer lokalen oder seiner eigenen Adresse. Wenn {{origin}} Ihnen gehört, setzen Sie CLIENT_URL darauf und starten Sie Peekaping neu.",
+    "docs_link": "Mehr zum Betrieb ohne Anmeldung",
+    "title": "Die Anmeldung ist ausgeschaltet",
+    "warning": "Alle, die diese Adresse öffnen können, haben volle Kontrolle über Peekaping, einschließlich gespeicherter Passwörter und Schlüssel. Machen Sie sie nie aus dem Internet erreichbar."
+  },
   "maintenance": {
     "card": {
       "aria": {
