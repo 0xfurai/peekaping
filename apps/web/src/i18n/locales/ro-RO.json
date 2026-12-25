@@ -1202,6 +1202,27 @@
       "title": "Nu există canale de notificare"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Cheia sub care este salvată configurația pe serverul Apprise.",
+        "config_key_label": "Cheia configurației",
+        "custom_message_description": "Șablon de mesaj personalizat. Variabile disponibile",
+        "custom_message_description_2": "Lăsați gol pentru a folosi mesajul implicit.",
+        "custom_message_label": "Mesaj personalizat",
+        "custom_title_description": "Titlu personalizat pentru notificare. Variabile disponibile: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Lăsați necompletat pentru a folosi titlul implicit „Peekaping”.",
+        "custom_title_label": "Titlu personalizat",
+        "docs_link": "Cum se configurează",
+        "format_label": "Formatul mesajului",
+        "format_text": "Text simplu",
+        "send_to_config_key": "O configurație salvată pe server",
+        "send_to_label": "Trimite la",
+        "server_url_description": "URL-ul serverului tău Apprise. Asigură-te că este accesibil de la această aplicație.",
+        "server_url_label": "URL server",
+        "services_link": "Servicii acceptate și URL-urile lor",
+        "tags_description": "Notifică doar serviciile cu aceste etichete. Virgula înseamnă oricare dintre etichete, spațiul înseamnă toate. Lăsați gol pentru a notifica serviciile fără etichete.",
+        "tags_label": "Etichete",
+        "urls_description": "Câte un URL pe linie, unul pentru fiecare serviciu de notificat.",
+        "urls_label": "URL-uri Apprise"
+      },
       "discord": {
         "bot_display_name_description": "Numele care va apărea ca expeditor al mesajelor Discord.",
         "bot_display_name_label": "Nume afișat botului",

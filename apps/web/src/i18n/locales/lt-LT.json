@@ -1202,6 +1202,27 @@
       "title": "Nerasta pranešimų kanalų"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Raktas, kuriuo konfigūracija išsaugota Apprise serveryje.",
+        "config_key_label": "Konfigūracijos raktas",
+        "custom_message_description": "Pasirinktinio pranešimo šablonas. Galimi kintamieji",
+        "custom_message_description_2": "Palikite tuščią, kad būtų naudojama numatytoji žinutė.",
+        "custom_message_label": "Pasirinktinė žinutė",
+        "custom_title_description": "Pasirinktinė pranešimo antraštė. Galimi kintamieji: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Palikite tuščią, kad būtų naudojama numatytoji „Peekaping“ antraštė.",
+        "custom_title_label": "Pasirinktinė antraštė",
+        "docs_link": "Kaip nustatyti",
+        "format_label": "Žinutės formatas",
+        "format_text": "Paprastas tekstas",
+        "send_to_config_key": "Serveryje išsaugota konfigūracija",
+        "send_to_label": "Siųsti į",
+        "server_url_description": "Jūsų Apprise serverio URL. Įsitikinkite, kad jis prieinamas iš šios programos.",
+        "server_url_label": "Serverio URL",
+        "services_link": "Palaikomos paslaugos ir jų URL adresai",
+        "tags_description": "Pranešti tik paslaugoms su šiomis žymomis. Kablelis reiškia bet kurią iš žymų, tarpas – visas. Palikite tuščią, kad būtų pranešta paslaugoms be žymų.",
+        "tags_label": "Žymos",
+        "urls_description": "Po vieną URL eilutėje kiekvienai paslaugai.",
+        "urls_label": "Apprise URL adresai"
+      },
       "discord": {
         "bot_display_name_description": "Vardas, kuris bus rodomas kaip Discord žinučių siuntėjas.",
         "bot_display_name_label": "Bot rodomasis vardas",

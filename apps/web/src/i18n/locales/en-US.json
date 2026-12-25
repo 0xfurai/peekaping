@@ -1202,6 +1202,27 @@
       "title": "No notification channels found"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "The key the configuration is saved under on the Apprise server.",
+        "config_key_label": "Configuration key",
+        "custom_message_description": "Custom message template. Available variables",
+        "custom_message_description_2": "Leave empty to use the default message.",
+        "custom_message_label": "Custom Message",
+        "custom_title_description": "Custom title for the notification. Available variables: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Leave empty to use the default \"Peekaping\" title.",
+        "custom_title_label": "Custom Title",
+        "docs_link": "How to set it up",
+        "format_label": "Message format",
+        "format_text": "Plain text",
+        "send_to_config_key": "A configuration saved on the server",
+        "send_to_label": "Send to",
+        "server_url_description": "The URL of your Apprise server. Make sure it's accessible from this application.",
+        "server_url_label": "Server URL",
+        "services_link": "Supported services and their URLs",
+        "tags_description": "Notify only the services with these tags. A comma means any of the tags, a space means all of them. Leave empty to notify the services without tags.",
+        "tags_label": "Tags",
+        "urls_description": "One URL per line, one for each service to notify.",
+        "urls_label": "Apprise URLs"
+      },
       "discord": {
         "bot_display_name_description": "The name that will appear as the sender of the Discord messages.",
         "bot_display_name_label": "Bot Display Name",

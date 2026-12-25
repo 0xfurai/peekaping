@@ -16,6 +16,9 @@ export const targetWebSocketURL = (id: string) => `ws://${targetHost}:${targetPo
 // A URL a webhook notification channel can post to; receivedWebhooks reads it back.
 export const webhookURL = (id: string) => `http://${targetHost}:${targetPort}/webhooks/${id}`;
 
+// The address of a stand-in for an Apprise API server; receivedWebhooks reads back what it got.
+export const appriseURL = (id: string) => `http://${targetHost}:${targetPort}/apprise/${id}`;
+
 export async function setTargetStatus(
   request: APIRequestContext,
   id: string,
@@ -30,6 +33,7 @@ export async function setTargetStatus(
 
 export type ReceivedWebhook = {
   receivedAt: string;
+  path: string;
   headers: Record<string, string>;
   // Webhook channels with the JSON body send {heartbeat, monitor, msg}.
   // heartbeat.time is an RFC 3339 timestamp with up to nanosecond precision.

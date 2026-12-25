@@ -1202,6 +1202,27 @@
       "title": "通知チャンネルが見つかりません"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Appriseサーバーで設定が保存されているキーです。",
+        "config_key_label": "設定キー",
+        "custom_message_description": "カスタムメッセージテンプレート。利用可能な変数",
+        "custom_message_description_2": "空欄のままにすると、デフォルトのメッセージが使用されます。",
+        "custom_message_label": "カスタムメッセージ",
+        "custom_title_description": "通知のカスタムタイトル。利用可能な変数: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}。空欄にすると、デフォルトの「Peekaping」タイトルが使用されます。",
+        "custom_title_label": "カスタムタイトル",
+        "docs_link": "設定方法",
+        "format_label": "メッセージ形式",
+        "format_text": "プレーンテキスト",
+        "send_to_config_key": "サーバーに保存された設定",
+        "send_to_label": "送信先",
+        "server_url_description": "AppriseサーバーのURLです。このアプリケーションからアクセスできることを確認してください。",
+        "server_url_label": "サーバーURL",
+        "services_link": "対応サービスとURL",
+        "tags_description": "これらのタグを持つサービスにのみ通知します。カンマはいずれかのタグ、スペースはすべてのタグを意味します。空欄のままにすると、タグのないサービスに通知します。",
+        "tags_label": "タグ",
+        "urls_description": "1行に1つずつ、通知するサービスごとのURLを入力します。",
+        "urls_label": "Apprise URL"
+      },
       "discord": {
         "bot_display_name_description": "Discordメッセージの送信者として表示される名前です。",
         "bot_display_name_label": "ボット表示名",

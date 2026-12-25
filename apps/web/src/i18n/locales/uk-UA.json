@@ -1202,6 +1202,27 @@
       "title": "Каналів сповіщень не знайдено"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Ключ, під яким конфігурацію збережено на сервері Apprise.",
+        "config_key_label": "Ключ конфігурації",
+        "custom_message_description": "Користувацький шаблон повідомлення. Доступні змінні",
+        "custom_message_description_2": "Залиште порожнім для використання повідомлення за замовчуванням.",
+        "custom_message_label": "Користувацьке повідомлення",
+        "custom_title_description": "Користувацький заголовок для сповіщення. Доступні змінні: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Залиште порожнім, щоб використовувати типовий заголовок «Peekaping».",
+        "custom_title_label": "Користувацький заголовок",
+        "docs_link": "Як налаштувати",
+        "format_label": "Формат повідомлення",
+        "format_text": "Звичайний текст",
+        "send_to_config_key": "Конфігурація, збережена на сервері",
+        "send_to_label": "Надсилати до",
+        "server_url_description": "URL вашого сервера Apprise. Переконайтеся, що він доступний з цього додатку.",
+        "server_url_label": "URL сервера",
+        "services_link": "Підтримувані сервіси та їхні URL",
+        "tags_description": "Сповіщати лише сервіси з цими тегами. Кома означає будь-який із тегів, пробіл — усі одразу. Залиште порожнім, щоб сповіщати сервіси без тегів.",
+        "tags_label": "Теги",
+        "urls_description": "Один URL на рядок, по одному для кожного сервісу.",
+        "urls_label": "URL-адреси Apprise"
+      },
       "discord": {
         "bot_display_name_description": "Ім'я, яке буде відображатися як відправник повідомлень Discord.",
         "bot_display_name_label": "Відображуване ім'я бота",

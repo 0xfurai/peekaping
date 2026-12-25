@@ -1202,6 +1202,27 @@
       "title": "Ez da jakinarazpen kanalik aurkitu"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Konfigurazioa Apprise zerbitzarian gordetzeko erabilitako gakoa.",
+        "config_key_label": "Konfigurazio-gakoa",
+        "custom_message_description": "Mezu pertsonalizatuaren txantiloia. Eskuragarri dauden aldagaiak.",
+        "custom_message_description_2": "Utzi hutsik lehenetsitako mezua erabiltzeko.",
+        "custom_message_label": "Mezu pertsonalizatua",
+        "custom_title_description": "Mezuaren titulua pertsonalizatua. Eskuragarri dauden aldagaiak: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Utzi hutsik lehenetsitako \"Peekaping\" titulua erabiltzeko.",
+        "custom_title_label": "Izenburua pertsonalizatua",
+        "docs_link": "Nola konfiguratu",
+        "format_label": "Mezuaren formatua",
+        "format_text": "Testu arrunta",
+        "send_to_config_key": "Zerbitzarian gordetako konfigurazio bat",
+        "send_to_label": "Bidali hona",
+        "server_url_description": "Zure Apprise zerbitzariaren URLa. Ziurtatu aplikazio honetatik eskuragarri dagoela.",
+        "server_url_label": "Zerbitzariaren URLa",
+        "services_link": "Onartutako zerbitzuak eta haien URLak",
+        "tags_description": "Jakinarazi etiketa hauek dituzten zerbitzuei soilik. Komak etiketetako edozein esan nahi du, zuriuneak denak. Utzi hutsik etiketarik gabeko zerbitzuei jakinarazteko.",
+        "tags_label": "Etiketak",
+        "urls_description": "URL bat lerro bakoitzeko, jakinarazi beharreko zerbitzu bakoitzeko bat.",
+        "urls_label": "Apprise URLak"
+      },
       "discord": {
         "bot_display_name_description": "Discord mezuen bidaltzaile bezala agertuko den izena.",
         "bot_display_name_label": "Bot-aren izena",
