@@ -134,4 +134,11 @@ describe("GroupedMonitorList", () => {
   it("shows the empty state for a workspace with no monitor and no group", () => {
     expect(render([], { none: [] })).toContain(text("monitors.empty_state.title"));
   });
+
+  it("has a menu on each group's header", () => {
+    const html = render([europe, berlin], loaded);
+
+    expect(html).toContain('aria-label="Actions for Europe"');
+    expect(html).toContain('aria-label="Actions for Berlin"');
+  });
 });

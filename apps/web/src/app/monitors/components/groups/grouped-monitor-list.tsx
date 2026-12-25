@@ -7,11 +7,13 @@ import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { workspaceIdFromPathname } from "@/lib/workspace-path";
 import { MonitorsEmptyState } from "../monitors-empty-state";
+import { GroupListContext } from "./group-list-context";
 import GroupMonitors from "./group-monitors";
 import GroupSection from "./group-section";
 import { useMonitorGroups } from "./queries";
 import { buildGroupTree } from "./tree";
 import { useCollapsedGroups } from "./use-collapsed-groups";
+import { useGroupActions } from "./use-group-actions";
 
 // The monitor list as it is while nothing filters it: the groups first, then the ungrouped
 // monitors (GLOSSARY "Monitor group").
@@ -21,6 +23,9 @@ const GroupedMonitors = ({ workspaceId }: { workspaceId: string }) => {
   const { collapsed, toggle } = useCollapsedGroups(workspaceId);
   const loading = useDelayedLoading(isLoading, 300);
   const groups = data?.data ?? [];
+  const { actions, createTopLevel, dialogs } = useGroupActions((parentId) => {
+    if (collapsed.has(parentId)) toggle(parentId);
+  });
 
   if (isError && !data) return <LoadError onRetry={() => refetch()} />;
   if (!data) {
@@ -34,18 +39,19 @@ const GroupedMonitors = ({ workspaceId }: { workspaceId: string }) => {
   }
 
   return (
-    <div>
+    <GroupListContext.Provider value={{ groups, collapsed, toggle, actions }}>
       <div className="mb-2 flex justify-end">
-        <Button variant="outline" size="sm">
+        <Button variant="outline" size="sm" onClick={createTopLevel}>
           <FolderPlus aria-hidden />
           {t("monitor_groups.new_group")}
         </Button>
       </div>
       {buildGroupTree(groups).map((node) => (
-        <GroupSection key={node.group.id} node={node} collapsed={collapsed} onToggle={toggle} />
+        <GroupSection key={node.group.id} node={node} />
       ))}
       <GroupMonitors groupId="" empty={groups.length === 0 && <MonitorsEmptyState />} />
-    </div>
+      {dialogs}
+    </GroupListContext.Provider>
   );
 };
 

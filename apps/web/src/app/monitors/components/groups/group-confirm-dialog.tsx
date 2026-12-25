@@ -1,0 +1,54 @@
+import { Loader2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { useLocalizedTranslation } from "@/hooks/useTranslation";
+
+interface GroupConfirmDialogProps {
+  title: string;
+  description: string;
+  confirmLabel: string;
+  destructive?: boolean;
+  pending: boolean;
+  onConfirm: () => void;
+  onClose: () => void;
+}
+
+const GroupConfirmDialog = ({
+  title,
+  description,
+  confirmLabel,
+  destructive,
+  pending,
+  onConfirm,
+  onClose,
+}: GroupConfirmDialogProps) => {
+  const { t } = useLocalizedTranslation();
+  return (
+    <AlertDialog open onOpenChange={(open) => !open && onClose()}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle className="break-words">{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+          {/* A plain button: the dialog stays until the answer */}
+          <Button variant={destructive ? "destructive" : "default"} disabled={pending} onClick={onConfirm}>
+            {pending && <Loader2 className="animate-spin" />}
+            {confirmLabel}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+};
+
+export default GroupConfirmDialog;
