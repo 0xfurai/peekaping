@@ -9,6 +9,7 @@ import { useMonitorFormContext } from "../../context/monitor-form-context";
 import { useMinCheckInterval } from "@/hooks/useMinCheckInterval";
 import { withMinimumIntervals } from "./intervals-support";
 import { valuesForNewType } from "./type-change";
+import GroupField from "./group";
 
 const General = () => {
   const { form, mode } = useMonitorFormContext();
@@ -78,6 +79,8 @@ const General = () => {
           </FormItem>
         )}
       />
+
+      <GroupField />
     </>
   );
 };

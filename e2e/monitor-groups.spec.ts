@@ -206,6 +206,48 @@ test('groups nest by menu and by drag, never into themselves, and pause and resu
   }
 });
 
+test('the monitor form sets the group, an edit changes it and a clone keeps it', async ({ page }) => {
+  const id = randomID();
+  const [europe, berlin, website] = [`Europe ${id}`, `Berlin ${id}`, `Website ${id}`];
+  const api = await adminAPI(page);
+  const monitors: string[] = [];
+  const field = page.getByRole('combobox', { name: 'Group', exact: true });
+  const choose = async (option: string) => {
+    await field.click();
+    await page.getByRole('option', { name: option, exact: true }).click();
+    await expect(field).toHaveText(option);
+  };
+  const submit = async (button: 'Create' | 'Update') => {
+    await page.getByRole('button', { name: button, exact: true }).click();
+    await expect(page).toHaveURL(/\/monitors\/(?!new$)[0-9a-f-]+$/);
+    return page.url().split('/').pop()!;
+  };
+  try {
+    await createGroup(api, berlin, await createGroup(api, europe));
+    await page.goto('/monitors/new');
+    await page.locator('input[name="name"]').fill(website);
+    await page.locator('input[name="url"]').fill(targetURL(id));
+    await choose(`${europe} / ${berlin}`);
+    monitors.push(await submit('Create'));
+
+    await page.getByRole('button', { name: 'Clone' }).click();
+    await expect(field).toHaveText(`${europe} / ${berlin}`);
+    monitors.push(await submit('Create'));
+    await page.goto('/monitors');
+    await expect(namesIn(group(page, berlin))).toHaveText([`${website} Copy`, website]);
+
+    await page.goto(`/monitors/${monitors[0]}/edit`);
+    await expect(field).toHaveText(`${europe} / ${berlin}`);
+    await choose('No group');
+    await submit('Update');
+    await page.goto('/monitors');
+    await expect(namesIn(group(page, berlin))).toHaveText([`${website} Copy`]);
+    await expect(ungrouped(page).getByRole('heading', { name: website, exact: true })).toBeVisible();
+  } finally {
+    await cleanUp(api, id, monitors);
+  }
+});
+
 test("a group's status follows live results without a reload", async ({ page, request }) => {
   test.setTimeout(120_000);
   const id = randomID();

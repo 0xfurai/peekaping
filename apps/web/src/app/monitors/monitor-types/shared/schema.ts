@@ -100,10 +100,20 @@ export const locationRuleDefaultValues = {
   location_threshold: null as number | null,
 };
 
-// The fields every monitor type has: the general, intervals, notifications, tags, probe and
+// The monitor group the monitor is in, "" for none
+export const groupSchema = z.object({
+  group_id: z.string().optional(),
+});
+
+export const groupDefaultValues = {
+  group_id: "",
+};
+
+// The fields every monitor type has: the general, group, intervals, notifications, tags, probe and
 // location rule sections. A type's schema merges this and adds its own fields; proxies are added by the types
 // that use one.
 export const monitorBaseSchema = generalSchema
+  .merge(groupSchema)
   .merge(intervalsSchema)
   .merge(notificationsSchema)
   .merge(tagsSchema)
@@ -114,6 +124,7 @@ export type MonitorBaseValues = z.infer<typeof monitorBaseSchema>;
 
 export const monitorBaseDefaultValues: MonitorBaseValues = {
   ...generalDefaultValues,
+  ...groupDefaultValues,
   ...intervalsDefaultValues,
   ...notificationsDefaultValues,
   ...tagsDefaultValues,
