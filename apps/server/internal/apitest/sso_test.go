@@ -477,9 +477,16 @@ func TestSSO_AnAccountWithTwoFactorOnIsAskedForItsCode(t *testing.T) {
 	assert.Equal(t, "u0", subject(), "a sign-in without the code changes no link")
 	login := decode[registered](t, finish(*session.TwoFAToken, code()), http.StatusOK)
 	assert.Equal(t, "u1", subject())
+
+	// Two users of the provider sign in, and the one who came later is linked first
+	older := decode[ssoSession](t, a.ssoAs(t, p, person("u2", adminEmail), ""), http.StatusOK)
+	newer := decode[ssoSession](t, a.ssoAs(t, p, person("u3", adminEmail), ""), http.StatusOK)
+	require.Equal(t, http.StatusOK, finish(*newer.TwoFAToken, code()).Code)
+	requireSSOError(t, finish(*older.TwoFAToken, code()), http.StatusBadRequest, auth.SSOExpired)
+	assert.Equal(t, "u3", subject(), "the older sign-in does not take the newer link's place")
 	assert.Equal(t, adminEmail, a.meOf(t, bearer(login.AccessToken)).User.Email)
 
-	for range 8 {
+	for range 10 {
 		finish(*session.TwoFAToken, "abcdef")
 	}
 	limited := finish(*session.TwoFAToken, code())
