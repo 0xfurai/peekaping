@@ -79,12 +79,12 @@ func (s *ServiceImpl) plan(ctx context.Context, doc *Document) (workspace.ID, *i
 	return id, plan, nil
 }
 
-func (s *ServiceImpl) Import(ctx context.Context, doc *Document) (*ImportResult, error) {
+func (s *ServiceImpl) Import(ctx context.Context, userID string, doc *Document) (*ImportResult, error) {
 	id, plan, err := s.plan(ctx, doc)
 	if err != nil {
 		return nil, err
 	}
-	result, created, err := s.write(ctx, id, plan)
+	result, created, err := s.write(ctx, id, userID, plan)
 	if err != nil {
 		return nil, err
 	}

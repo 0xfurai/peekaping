@@ -3,6 +3,7 @@ package apitest
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -209,6 +210,53 @@ func TestKumaImport_OnlyAnOwnerImports(t *testing.T) {
 		assert.Equal(t, http.StatusUnauthorized, a.importKuma(t, file, preview).Code, "no sign-in")
 	}
 	assert.Len(t, a.exportDocument(t, w.owner).Monitors, 2, "nothing was imported")
+}
+
+// afterUpload runs once the whole body of a request was read
+type afterUpload struct {
+	io.Reader
+	then func()
+}
+
+func (b *afterUpload) Read(p []byte) (int, error) {
+	n, err := b.Reader.Read(p)
+	if err == io.EOF && b.then != nil {
+		b.then()
+		b.then = nil
+	}
+	return n, err
+}
+
+// The upload can take half an hour. An owner who is removed or demoted meanwhile imports nothing.
+func TestKumaImport_RefusesAnOwnerWhoLosesTheRoleMeanwhile(t *testing.T) {
+	parallel(t)
+	forEachDatabase(t, func(t *testing.T, a *app) {
+		target := a.emptyWorkspace(t, "Target", "target-owner@example.com")
+		file := seedKuma(t, "2.5.3")
+		for name, revoke := range map[string]func(members workspace.MemberRepository, userID string) (bool, error){
+			"demoted": func(members workspace.MemberRepository, userID string) (bool, error) {
+				return members.UpdateRole(t.Context(), target.id, userID, workspace.RoleAdmin)
+			},
+			"removed": func(members workspace.MemberRepository, userID string) (bool, error) {
+				return members.RemoveMember(t.Context(), target.id, userID)
+			},
+		} {
+			leaver := a.userIn(t, name+"@example.com", target.id, workspace.RoleOwner)
+			userID := a.userID(t, name+"@example.com")
+			revoked := false
+			res := a.importKuma(t, file, false, leaver, func(req *http.Request) {
+				req.Body = io.NopCloser(&afterUpload{Reader: req.Body, then: func() {
+					require.NoError(t, a.container.Invoke(func(members workspace.MemberRepository) (err error) {
+						revoked, err = revoke(members, userID)
+						return err
+					}))
+				}})
+			})
+			assert.True(t, revoked, name)
+			assert.Equal(t, http.StatusForbidden, res.Code, "%s: %s", name, res.Body.String())
+		}
+		assert.Empty(t, a.exportDocument(t, target.owner).Monitors)
+	})
 }
 
 func TestKumaImport_StaysInItsWorkspace(t *testing.T) {
