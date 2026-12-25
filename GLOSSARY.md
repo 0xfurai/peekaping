@@ -183,6 +183,10 @@ _Avoid_: Schedule type
 A public page showing the status and uptime of a chosen set of monitors. Once published, it's served at its slug and at any custom domains.
 _Avoid_: Dashboard, public page
 
+**Status page section**:
+A named part of a status page that holds some of its monitors. A page lists its sections in order, and each section its monitors in order. A monitor on a page is in one section of it or none, and the page shows those in none first. A section belongs to one page and says nothing about monitor groups.
+_Avoid_: Group (that's a monitor group), category, component
+
 **Custom domain**:
 A domain name that serves a status page, such as `status.example.com`.
 _Avoid_: Domain status page, CNAME

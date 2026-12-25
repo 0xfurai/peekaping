@@ -2045,7 +2045,8 @@
         "notificationChannels": "Notifikační kanály",
         "monitors": "Monitory",
         "maintenances": "Okna údržby",
-        "statusPages": "Stránky stavu"
+        "statusPages": "Stránky stavu",
+        "monitorGroups": "Skupiny monitorů"
       },
       "changes": {
         "tag_reused": "Tag \"{{name}}\" už v tomto pracovním prostoru je, proto ho používají monitory.",
@@ -2158,7 +2159,25 @@
     "show_locations_info": "U monitorů kontrolovaných z více umístění zobrazí stav a historii každého z nich",
     "slug_already_used": "Tuto adresu už používá jiná stavová stránka",
     "update_status_page": "Aktualizovat stránku stavu",
-    "view_page": "Zobrazit stránku"
+    "view_page": "Zobrazit stránku",
+    "sections": {
+      "add": "Přidat sekci",
+      "add_group": "Přidat skupinu jako sekci",
+      "add_group_failed": "Skupinu se nepodařilo přidat jako sekci",
+      "drag_outside": "{{name}} bude vyjmuto ze sekce.",
+      "empty": "V této sekci nejsou žádné monitory. Přetáhněte sem monitor nebo ho přidejte níže.",
+      "move_down": "Posunout sekci {{name}} dolů",
+      "move_up": "Posunout sekci {{name}} nahoru",
+      "name": "Název sekce",
+      "name_required": "Zadejte název této sekce",
+      "name_too_long": "Název sekce může mít nejvýše {{max}} znaků",
+      "outside": "Monitory mimo sekce",
+      "outside_empty": "Přetažením sem vyjmete monitor ze sekce.",
+      "remove": "Odebrat sekci {{name}}",
+      "remove_hint": "Po odebrání sekce zůstanou její monitory na stránce mimo sekce.",
+      "remove_monitor": "Odebrat {{name}}",
+      "unnamed": "Sekce {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Tuto akci nelze vrátit zpět. Tímto trvale smažete štítek \"{{name}}\" ze všech monitorů.",
@@ -2340,5 +2359,42 @@
     "days": "{{value}} d",
     "near": "Blízko limitu",
     "reached": "Na limitu"
+  },
+  "monitor_groups": {
+    "new_group": "Nová skupina",
+    "new_group_inside": "Nová podskupina",
+    "rename": "Přejmenovat",
+    "move_to": "Přesunout do",
+    "top_level": "Nejvyšší úroveň",
+    "pause_all": "Pozastavit vše",
+    "resume_all": "Obnovit vše",
+    "resume_all_hint": "Obnoví se i monitory pozastavené jednotlivě.",
+    "actions": "Akce pro {{name}}",
+    "running_count": "Běží {{running}} z {{total}}",
+    "nothing_running": "Nic neběží",
+    "empty": "V této skupině nejsou žádné monitory",
+    "drop_ungrouped": "Přetažením sem vyjmete ze skupiny",
+    "move_inside": "Přesunout dovnitř",
+    "name": "Název skupiny",
+    "pause_title": "Pozastavit všechny monitory ve skupině {{name}}?",
+    "pause_description": "Žádný monitor v této skupině ani v jejích podskupinách se nekontroluje, dokud ho neobnovíte.",
+    "delete_title": "Smazat skupinu {{name}}?",
+    "delete_description": "Její monitory a podskupiny zůstanou a posunou se o úroveň výš.",
+    "save_failed": "Skupinu se nepodařilo změnit",
+    "move_failed": "Přesun se nepodařil, vše je zpět na svém místě",
+    "reorder": "Změnit pořadí: {{name}}",
+    "drag_instructions": "Položku přesunete stisknutím mezerníku nebo Enter. Šipkami nahoru a dolů vyberte místo a mezerníkem nebo Enter ji pusťte, nebo Escape zrušte.",
+    "drag_picked_up": "Zvednuto: {{name}}.",
+    "drag_no_change": "{{name}} zůstane na místě.",
+    "drag_before": "{{name}} se přesune před {{target}}.",
+    "drag_after": "{{name}} se přesune za {{target}}.",
+    "drag_into": "{{name}} se přesune do {{target}}.",
+    "drag_ungroup": "{{name}} bude vyjmuto ze skupiny.",
+    "drag_top_level": "{{name}} se přesune na nejvyšší úroveň.",
+    "drag_cancelled": "Přesun položky {{name}} byl zrušen.",
+    "group": "Skupina",
+    "none": "Bez skupiny",
+    "add_monitors": "Přidat monitory skupiny",
+    "add_monitors_failed": "Monitory skupiny se nepodařilo přidat"
   }
 }

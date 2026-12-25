@@ -2045,7 +2045,8 @@
         "notificationChannels": "Kanali obaveštenja",
         "monitors": "Monitori",
         "maintenances": "Prozori održavanja",
-        "statusPages": "Statusne stranice"
+        "statusPages": "Statusne stranice",
+        "monitorGroups": "Grupe monitora"
       },
       "changes": {
         "tag_reused": "Tag \"{{name}}\" već postoji u ovom radnom prostoru, pa ga koriste njegovi monitori.",
@@ -2158,7 +2159,25 @@
     "show_locations_info": "Za monitore koji se proveravaju sa više lokacija prikazuje status i istoriju svake lokacije",
     "slug_already_used": "Druga stranica statusa već koristi ovu adresu",
     "update_status_page": "Ažuriraj stranicu statusa",
-    "view_page": "Pogledaj stranicu"
+    "view_page": "Pogledaj stranicu",
+    "sections": {
+      "add": "Dodaj odeljak",
+      "add_group": "Dodaj grupu kao odeljak",
+      "add_group_failed": "Nije moguće dodati grupu kao odeljak",
+      "drag_outside": "{{name}} se vadi iz svog odeljka.",
+      "empty": "U ovom odeljku nema monitora. Prevucite ga ovde ili ga dodajte ispod.",
+      "move_down": "Pomeri odeljak {{name}} dole",
+      "move_up": "Pomeri odeljak {{name}} gore",
+      "name": "Naziv odeljka",
+      "name_required": "Unesite naziv ovog odeljka",
+      "name_too_long": "Naziv odeljka može imati najviše {{max}} znakova",
+      "outside": "Monitori van odeljaka",
+      "outside_empty": "Prevucite monitor ovde da biste ga izvadili iz odeljka.",
+      "remove": "Ukloni odeljak {{name}}",
+      "remove_hint": "Uklanjanjem odeljka njegovi monitori ostaju na stranici, van odeljaka.",
+      "remove_monitor": "Ukloni {{name}}",
+      "unnamed": "Odeljak {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Ova radnja se ne može poništiti. Ovim će se trajno obrisati oznaka \"{{name}}\" i ukloniti je sa svih monitora.",
@@ -2340,5 +2359,42 @@
     "days": "{{value}} d",
     "near": "Blizu ograničenja",
     "reached": "Na ograničenju"
+  },
+  "monitor_groups": {
+    "new_group": "Nova grupa",
+    "new_group_inside": "Nova podgrupa",
+    "rename": "Preimenuj",
+    "move_to": "Premesti u",
+    "top_level": "Najviši nivo",
+    "pause_all": "Pauziraj sve",
+    "resume_all": "Nastavi sve",
+    "resume_all_hint": "Nastavljaju se i monitori pauzirani jedan po jedan.",
+    "actions": "Radnje za {{name}}",
+    "running_count": "Radi {{running}} od {{total}}",
+    "nothing_running": "Ništa ne radi",
+    "empty": "U ovoj grupi nema monitora",
+    "drop_ungrouped": "Pustite ovde da ga izvadite iz grupe",
+    "move_inside": "Premesti unutra",
+    "name": "Naziv grupe",
+    "pause_title": "Pauzirati sve monitore u {{name}}?",
+    "pause_description": "Nijedan monitor u ovoj grupi ni njenim podgrupama ne proverava se dok se ne nastavi.",
+    "delete_title": "Obrisati grupu {{name}}?",
+    "delete_description": "Njeni monitori i podgrupe ostaju i pomeraju se nivo više.",
+    "save_failed": "Nije moguće izmeniti grupu",
+    "move_failed": "Premeštanje nije uspelo, pa je sve vraćeno na mesto",
+    "reorder": "Promeni redosled: {{name}}",
+    "drag_instructions": "Za premeštanje pritisnite razmaknicu ili Enter. Mesto izaberite strelicama gore i dole, zatim pritisnite razmaknicu ili Enter da pustite ili Escape da otkažete.",
+    "drag_picked_up": "Podignuto: {{name}}.",
+    "drag_no_change": "{{name}} ostaje na mestu.",
+    "drag_before": "{{name}} ide ispred {{target}}.",
+    "drag_after": "{{name}} ide iza {{target}}.",
+    "drag_into": "{{name}} ide u {{target}}.",
+    "drag_ungroup": "{{name}} se vadi iz svoje grupe.",
+    "drag_top_level": "{{name}} ide na najviši nivo.",
+    "drag_cancelled": "Premeštanje stavke {{name}} je otkazano.",
+    "group": "Grupa",
+    "none": "Bez grupe",
+    "add_monitors": "Dodaj monitore grupe",
+    "add_monitors_failed": "Nije moguće dodati monitore grupe"
   }
 }

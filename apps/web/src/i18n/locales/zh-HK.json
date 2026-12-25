@@ -2045,7 +2045,8 @@
         "notificationChannels": "通知頻道",
         "monitors": "監控",
         "maintenances": "維護時段",
-        "statusPages": "狀態頁面"
+        "statusPages": "狀態頁面",
+        "monitorGroups": "監控群組"
       },
       "changes": {
         "tag_reused": "標籤「{{name}}」已存在於此工作區，因此其監控會使用它。",
@@ -2158,7 +2159,25 @@
     "show_locations_info": "對於從多個位置檢查的監測項目，顯示每個位置的狀態和歷史記錄",
     "slug_already_used": "另一個狀態頁已在使用此地址",
     "update_status_page": "更新狀態頁面",
-    "view_page": "查看頁面"
+    "view_page": "查看頁面",
+    "sections": {
+      "add": "新增分區",
+      "add_group": "將群組新增為分區",
+      "add_group_failed": "無法將群組新增為分區",
+      "drag_outside": "{{name}} 將移出分區。",
+      "empty": "此分區沒有監控。將監控拖到這裡，或在下方新增。",
+      "move_down": "下移分區 {{name}}",
+      "move_up": "上移分區 {{name}}",
+      "name": "分區名稱",
+      "name_required": "請輸入此分區的名稱",
+      "name_too_long": "分區名稱最多 {{max}} 個字元",
+      "outside": "不屬於任何分區的監控",
+      "outside_empty": "將監控拖到這裡即可移出其分區。",
+      "remove": "移除分區 {{name}}",
+      "remove_hint": "移除分區後，其中的監控仍保留在頁面上，不屬於任何分區。",
+      "remove_monitor": "移除 {{name}}",
+      "unnamed": "分區 {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "此操作無法撤銷。此動作將永久刪除標籤「{{name}}」，並將其從所有監控中移除。",
@@ -2340,5 +2359,42 @@
     "days": "{{value}} 日",
     "near": "接近限額",
     "reached": "已達限額"
+  },
+  "monitor_groups": {
+    "new_group": "新增群組",
+    "new_group_inside": "喺其中新增群組",
+    "rename": "重新命名",
+    "move_to": "移至",
+    "top_level": "最上層",
+    "pause_all": "全部暫停",
+    "resume_all": "全部恢復",
+    "resume_all_hint": "個別暫停的監控亦會恢復。",
+    "actions": "{{name}} 的操作",
+    "running_count": "{{total}} 個中有 {{running}} 個運行中",
+    "nothing_running": "沒有運行中的監控",
+    "empty": "此群組中沒有監控",
+    "drop_ungrouped": "拖到這裏即可移出群組",
+    "move_inside": "移入其中",
+    "name": "群組名稱",
+    "pause_title": "暫停 {{name}} 中的所有監控？",
+    "pause_description": "恢復之前，此群組及其子群組中的監控都不會被檢查。",
+    "delete_title": "刪除群組 {{name}}？",
+    "delete_description": "其中的監控和子群組會保留，並上移一層。",
+    "save_failed": "無法更改群組",
+    "move_failed": "移動失敗，已回復原位",
+    "reorder": "調整 {{name}} 的次序",
+    "drag_instructions": "要移動項目，請按空白鍵或 Enter 鍵。用上下方向鍵選擇位置，再按空白鍵或 Enter 鍵放下，或按 Esc 鍵取消。",
+    "drag_picked_up": "已拿起 {{name}}。",
+    "drag_no_change": "{{name}} 維持原位。",
+    "drag_before": "{{name}} 將移到 {{target}} 之前。",
+    "drag_after": "{{name}} 將移到 {{target}} 之後。",
+    "drag_into": "{{name}} 將移入 {{target}}。",
+    "drag_ungroup": "{{name}} 將移出群組。",
+    "drag_top_level": "{{name}} 將移到最上層。",
+    "drag_cancelled": "已取消移動 {{name}}。",
+    "group": "群組",
+    "none": "沒有群組",
+    "add_monitors": "加入某個群組的監控",
+    "add_monitors_failed": "無法加入該群組的監控"
   }
 }
