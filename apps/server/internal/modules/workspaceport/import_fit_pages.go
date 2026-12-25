@@ -65,7 +65,7 @@ func (f *fitter) fitStatusPage(ctx context.Context, env *pageEnv, p StatusPage) 
 	if dto.Domains, err = f.keptDomains(ctx, env, p); err != nil {
 		return err
 	}
-	f.plan.pages = append(f.plan.pages, plannedPage{ref: p.Ref, dto: dto, monitorRefs: p.MonitorRefs})
+	f.plan.pages = append(f.plan.pages, plannedPage{ref: p.Ref, dto: dto, monitorRefs: p.MonitorRefs, sections: p.Sections})
 	return nil
 }
 

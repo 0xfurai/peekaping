@@ -103,6 +103,9 @@ func checkLinks(doc *Document, refs docRefs, found *problems) {
 	}
 	for _, p := range doc.StatusPages {
 		requireRefs(found, RecordStatusPage, p.Ref, "monitor", refs.monitors, p.MonitorRefs)
+		for _, section := range p.Sections {
+			requireRefs(found, RecordStatusPage, p.Ref, "monitor", refs.monitors, section.MonitorRefs)
+		}
 	}
 	checkKindRefs(found, RecordMaintenance, doc.Maintenances, func(w Maintenance) string { return w.Ref })
 	checkKindRefs(found, RecordStatusPage, doc.StatusPages, func(p StatusPage) string { return p.Ref })
@@ -235,7 +238,20 @@ func checkStatusPages(doc *Document, found *problems) {
 		if err := validation.Validate.Struct(statusPageDto(p)); err != nil {
 			found.add(RecordStatusPage, p.Ref, "%s", describe(err))
 		}
+		if err := status_page.CheckSections(sectionDtos(p.Sections, func(refs []string) []string { return refs })); err != nil {
+			found.add(RecordStatusPage, p.Ref, "%s", err.Error())
+		}
 	}
+}
+
+// sectionDtos are a file's sections as the create route's body takes them, with the monitors that
+// monitorIDs gives for each section's refs
+func sectionDtos(sections []StatusPageSection, monitorIDs func(refs []string) []string) []status_page.StatusPageSectionDTO {
+	dtos := make([]status_page.StatusPageSectionDTO, len(sections))
+	for i, section := range sections {
+		dtos[i] = status_page.StatusPageSectionDTO{Name: section.Name, MonitorIDs: monitorIDs(section.MonitorRefs)}
+	}
+	return dtos
 }
 
 func checkSettings(doc *Document, found *problems) {

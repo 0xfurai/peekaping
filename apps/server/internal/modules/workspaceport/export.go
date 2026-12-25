@@ -11,7 +11,6 @@ import (
 
 	"peekaping/internal/modules/maintenance"
 	"peekaping/internal/modules/monitor"
-	"peekaping/internal/modules/monitor_status_page"
 	"peekaping/internal/modules/notification_channel"
 	"peekaping/internal/modules/proxy"
 	"peekaping/internal/modules/setting"
@@ -333,7 +332,7 @@ func (s *ServiceImpl) addStatusPages(ctx context.Context, id workspace.ID, doc *
 		if exported.Domains, err = s.pageDomains(ctx, p.ID); err != nil {
 			return err
 		}
-		if exported.MonitorRefs, err = s.pageMonitors(ctx, p.ID, monitors); err != nil {
+		if exported.MonitorRefs, exported.Sections, err = s.pageMonitors(ctx, p.ID, monitors); err != nil {
 			return err
 		}
 		doc.StatusPages[i] = exported
@@ -363,21 +362,28 @@ func (s *ServiceImpl) pageDomains(ctx context.Context, pageID string) ([]string,
 	return domains, nil
 }
 
-// pageMonitors returns the refs of the monitors of a status page that the document holds, sorted:
-// the links carry no stored order, so this is by monitor ID
-func (s *ServiceImpl) pageMonitors(ctx context.Context, pageID string, known map[string]bool) ([]string, error) {
-	links, err := s.deps.MonitorStatusPages.GetMonitorsForStatusPage(ctx, pageID)
+// pageMonitors returns the refs of the monitors of a status page that the document holds, in the
+// order the page shows them, and the page's sections with the refs of theirs
+func (s *ServiceImpl) pageMonitors(ctx context.Context, pageID string, known map[string]bool) ([]string, []StatusPageSection, error) {
+	sections, err := s.deps.StatusPageService.GetSectionsForStatusPage(ctx, pageID)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	slices.SortFunc(links, func(a, b *monitor_status_page.Model) int {
-		return cmp.Or(cmp.Compare(a.Order, b.Order), strings.Compare(a.MonitorID, b.MonitorID))
-	})
+	links, err := s.deps.StatusPageService.GetMonitorsForStatusPage(ctx, pageID)
+	if err != nil {
+		return nil, nil, err
+	}
 	refs := make([]string, 0, len(links))
+	inSection := map[string][]string{}
 	for _, link := range links {
 		if known[link.MonitorID] {
 			refs = append(refs, link.MonitorID)
+			inSection[link.SectionID] = append(inSection[link.SectionID], link.MonitorID)
 		}
 	}
-	return refs, nil
+	exported := make([]StatusPageSection, len(sections))
+	for i, section := range sections {
+		exported[i] = StatusPageSection{Name: section.Name, MonitorRefs: append([]string{}, inSection[section.ID]...)}
+	}
+	return refs, exported, nil
 }

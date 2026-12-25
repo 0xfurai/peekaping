@@ -249,7 +249,7 @@ func TestWorkspaceImport_AddsEveryRecordAndLinkItHolds(t *testing.T) {
 		require.Len(t, stored.StatusPages, 1)
 		assert.Equal(t, "target-status", stored.StatusPages[0].Slug)
 		assert.Equal(t, []string{"status.target.example"}, stored.StatusPages[0].Domains, "a domain is normalized")
-		assert.ElementsMatch(t, []string{monitorNamed(t, stored, "Cron").Ref, storedSite.Ref}, stored.StatusPages[0].MonitorRefs, "the server stores no order for a page's monitors")
+		assert.Equal(t, []string{monitorNamed(t, stored, "Cron").Ref, storedSite.Ref}, stored.StatusPages[0].MonitorRefs, "in the page's order")
 	})
 }
 
@@ -791,7 +791,8 @@ func refMapping(t *testing.T, from, to workspaceport.Document) map[string]string
 
 // normalizedForCompare is the document as a test compares two exports of the same setup: the refs of
 // from are the refs of to, the time of the export and the workspace's name (which an import leaves
-// alone) are gone, and the lists of links, which an export sorts by ref, are sorted again
+// alone) are gone, and the lists of links that an export sorts by ref are sorted again. A status
+// page's monitors are in page order, which an import keeps.
 func normalizedForCompare(t *testing.T, doc workspaceport.Document, mapping map[string]string) workspaceport.Document {
 	t.Helper()
 	raw, err := json.Marshal(doc)
@@ -809,9 +810,6 @@ func normalizedForCompare(t *testing.T, doc workspaceport.Document, mapping map[
 	}
 	for i := range changed.Maintenances {
 		slices.Sort(changed.Maintenances[i].MonitorRefs)
-	}
-	for i := range changed.StatusPages {
-		slices.Sort(changed.StatusPages[i].MonitorRefs)
 	}
 	return changed
 }
