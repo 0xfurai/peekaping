@@ -85,6 +85,15 @@ import type {
   PostAuthResetPasswordData,
   PostAuthResetPasswordResponses,
   PostAuthResetPasswordErrors,
+  PostAuthSso2FaData,
+  PostAuthSso2FaResponses,
+  PostAuthSso2FaErrors,
+  PostAuthSsoCallbackData,
+  PostAuthSsoCallbackResponses,
+  PostAuthSsoCallbackErrors,
+  PostAuthSsoStartData,
+  PostAuthSsoStartResponses,
+  PostAuthSsoStartErrors,
   PostAuthVerifyEmailData,
   PostAuthVerifyEmailResponses,
   PostAuthVerifyEmailErrors,
@@ -984,6 +993,7 @@ export const postAuthForgotPassword = <ThrowOnError extends boolean = false>(
 
 /**
  * Login admin
+ * Refused with 403 while passwords are turned off (DISABLE_PASSWORD_LOGIN).
  */
 export const postAuthLogin = <ThrowOnError extends boolean = false>(
   options: Options<PostAuthLoginData, ThrowOnError>
@@ -1120,6 +1130,68 @@ export const postAuthResetPassword = <ThrowOnError extends boolean = false>(
       "Content-Type": "application/json",
       ...options.headers,
     },
+  });
+};
+
+/**
+ * Finish an SSO sign-in with a 2FA code
+ * Signs in an account with 2FA on, with the twoFaToken of /auth/sso/callback and the account's code. An account may be tried with 10 codes in 10 minutes (429).
+ */
+export const postAuthSso2Fa = <ThrowOnError extends boolean = false>(
+  options: Options<PostAuthSso2FaData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).post<
+    PostAuthSso2FaResponses,
+    PostAuthSso2FaErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    url: "/api/v1/auth/sso/2fa",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+};
+
+/**
+ * Finish an SSO sign-in
+ * Spends the code the provider returned with. It signs in the account linked to the provider's user, else links the account with the same email address, which the provider must say is verified (or OIDC_TRUST_EMAIL is on). Someone without an account gets one when inviteToken names them, when they are the install's first user, when signup is open, or with OIDC_AUTO_CREATE_USERS, which makes them a member of the install's first workspace; otherwise they are refused (403 SSO_NO_ACCOUNT). An account with 2FA on gets no session yet: login is null, and twoFaToken goes to /auth/sso/2fa with its code. An invite is refused as at /auth/register.
+ */
+export const postAuthSsoCallback = <ThrowOnError extends boolean = false>(
+  options: Options<PostAuthSsoCallbackData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).post<
+    PostAuthSsoCallbackResponses,
+    PostAuthSsoCallbackErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    url: "/api/v1/auth/sso/callback",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+};
+
+/**
+ * Start an SSO sign-in
+ * Returns the address of the OpenID Connect provider's sign-in page (OIDC_ISSUER_URL) and a flow token that the browser keeps and sends with the code the provider returns to /sso/callback of the web app. 404 when SSO is not set up, and 502 SSO_UNAVAILABLE when the provider can't be reached.
+ */
+export const postAuthSsoStart = <ThrowOnError extends boolean = false>(
+  options?: Options<PostAuthSsoStartData, ThrowOnError>
+) => {
+  return (options?.client ?? _heyApiClient).post<
+    PostAuthSsoStartResponses,
+    PostAuthSsoStartErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    url: "/api/v1/auth/sso/start",
+    ...options,
   });
 };
 

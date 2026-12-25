@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Các monitor của bạn sẽ bắt đầu chạy khi bạn xác minh email.",
       "member_message": "Các monitor của không gian làm việc này sẽ bắt đầu chạy khi chủ sở hữu xác minh email."
+    },
+    "sso": {
+      "or": "hoặc",
+      "continue_with": "Tiếp tục với {{provider}}",
+      "errors": {
+        "unavailable": "Không thể kết nối tới nhà cung cấp đăng nhập. Hãy thử lại sau.",
+        "expired": "Đăng nhập chưa hoàn tất. Hãy thử lại.",
+        "email_unverified": "Nhà cung cấp đăng nhập chưa xác nhận địa chỉ email của bạn. Hãy nhờ quản trị viên trợ giúp.",
+        "no_account": "Không có tài khoản nào cho địa chỉ email của bạn. Hãy xin quản trị viên lời mời.",
+        "account_unverified": "Đã có tài khoản với địa chỉ email của bạn, nhưng địa chỉ chưa được xác minh. Hãy đặt lại mật khẩu của tài khoản đó rồi đăng nhập lại.",
+        "account_disabled": "Tài khoản này đã bị vô hiệu hóa. Hãy nhờ quản trị viên trợ giúp.",
+        "wrong_code": "Mã không đúng. Hãy thử lại."
+      }
     }
   },
   "bars": {
@@ -1878,7 +1891,8 @@
         "copy_success": "Đã sao chép vào clipboard",
         "delete_confirm": "Bạn có chắc chắn muốn xóa khóa API này không? Hành động này không thể hoàn tác."
       }
-    }
+    },
+    "sso_only": "Bạn đăng nhập qua SSO nên tài khoản của bạn không có mật khẩu."
   },
   "sendgrid": {
     "api_key_description": "Chìa khóa API SendGrid của bạn. Bạn có thể tạo một trong tài khoản SendGrid của mình tại Cài đặt → Khóa API. Đảm bảo nó có quyền \"Mail Send\".",

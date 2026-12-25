@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "A monitorai az e-mail-címe megerősítése után indulnak el.",
       "member_message": "A munkaterület monitorai azután indulnak el, hogy a tulajdonosa megerősíti az e-mail-címét."
+    },
+    "sso": {
+      "or": "vagy",
+      "continue_with": "Folytatás ezzel: {{provider}}",
+      "errors": {
+        "unavailable": "A bejelentkezési szolgáltató nem érhető el. Próbálja újra később.",
+        "expired": "A bejelentkezés nem fejeződött be. Próbálja újra.",
+        "email_unverified": "A bejelentkezési szolgáltató nem erősítette meg az e-mail-címét. Kérjen segítséget egy rendszergazdától.",
+        "no_account": "Nincs fiók az Ön e-mail-címéhez. Kérjen meghívót egy rendszergazdától.",
+        "account_unverified": "Létezik fiók az Ön e-mail-címével, de a cím nincs megerősítve. Állítsa vissza a jelszavát, majd jelentkezzen be újra.",
+        "account_disabled": "Ez a fiók le van tiltva. Kérjen segítséget egy rendszergazdától.",
+        "wrong_code": "A kód hibás. Próbálja újra."
+      }
     }
   },
   "bars": {
@@ -1878,7 +1891,8 @@
         "copy_success": "Vágólapra másolva",
         "delete_confirm": "Biztosan törölni szeretné ezt az API kulcsot? Ez a művelet nem vonható vissza."
       }
-    }
+    },
+    "sso_only": "Ön SSO-val jelentkezik be, ezért a fiókjának nincs jelszava."
   },
   "sendgrid": {
     "api_key_description": "A SendGrid API kulcsod. A SendGrid fiókodban a Beállítások → API kulcsok menüpont alatt hozhatsz létre egyet. Győződj meg róla, hogy a „Mail Send” jogosultságokkal rendelkezik.",

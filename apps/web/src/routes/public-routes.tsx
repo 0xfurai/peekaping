@@ -4,6 +4,7 @@ import { StatusPageUnavailable } from "@/app/status/status-page-unavailable";
 import InvitePage from "@/app/invite/page";
 import ResetPasswordPage from "@/app/reset-password/page";
 import VerifyEmailPage from "@/app/verify-email/page";
+import SsoCallbackPage from "@/app/sso-callback/page";
 
 export const publicRoutes = [
   <Route path="/status/:slug" element={<PublicStatusPage />} />,
@@ -12,7 +13,9 @@ export const publicRoutes = [
   // So do the links in the account emails: a reset link opened in a browser that is signed in
   // (the server ends every session when the password changes), and a verification link
   <Route path="/reset-password/:token" element={<ResetPasswordPage />} />,
-  <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
+  <Route path="/verify-email/:token" element={<VerifyEmailPage />} />,
+  // The SSO provider returns here, whoever is signed in
+  <Route path="/sso/callback" element={<SsoCallbackPage />} />
 ];
 
 export const createCustomDomainRoute = (slug: string) => (

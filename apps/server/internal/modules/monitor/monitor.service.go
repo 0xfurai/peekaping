@@ -660,10 +660,7 @@ func newFullUpdateModel(id string, monitor *CreateUpdateDto) *Model {
 // storeFullUpdate checks the update against the monitor as it is stored, then writes it and its
 // links and reads the monitor back, in the caller's transaction
 func (mr *MonitorServiceImpl) storeFullUpdate(ctx context.Context, workspaceID workspace.ID, id string, workspaceLimits limits.Limits, monitor *CreateUpdateDto, model *Model) (*Model, error) {
-	if err := mr.holdForLimits(ctx, workspaceID, workspaceLimits, monitor.Active, monitor.ProbeIDs != nil); err != nil {
-		return nil, err
-	}
-	if err := mr.holdForGroup(ctx, workspaceID, monitor.GroupID); err != nil {
+	if err := mr.holdForFullUpdate(ctx, workspaceID, workspaceLimits, monitor); err != nil {
 		return nil, err
 	}
 	current, err := mr.findInWorkspace(ctx, workspaceID, id)
@@ -692,6 +689,15 @@ func (mr *MonitorServiceImpl) storeFullUpdate(ctx context.Context, workspaceID w
 		return nil, err
 	}
 	return mr.findInWorkspace(ctx, workspaceID, id)
+}
+
+// holdForFullUpdate holds the workspace, before the monitor is read, for an update that can go over
+// one of its limits (holdForLimits) or that names a group (holdForGroup)
+func (mr *MonitorServiceImpl) holdForFullUpdate(ctx context.Context, workspaceID workspace.ID, workspaceLimits limits.Limits, monitor *CreateUpdateDto) error {
+	if err := mr.holdForLimits(ctx, workspaceID, workspaceLimits, monitor.Active, monitor.ProbeIDs != nil); err != nil {
+		return err
+	}
+	return mr.holdForGroup(ctx, workspaceID, monitor.GroupID)
 }
 
 // validateFullShape checks the probes and the location rule against the monitor as it will be, and
@@ -858,12 +864,6 @@ func (mr *MonitorServiceImpl) storePartialUpdate(ctx context.Context, workspaceI
 	// waits for the hold: another update or delete of the monitor, and the recording of a probe's
 	// result. Heartbeats and probe rows that refer to the monitor are written beside it, unless
 	// the update sets the push token (see LockMonitor).
-	// The workspace is held before the monitor, for an update that names a group
-	if workspaceID != nil {
-		if err := mr.holdForGroup(ctx, *workspaceID, monitor.GroupID); err != nil {
-			return nil, err
-		}
-	}
 	if err := repo.lock(ctx, mayChangePushToken(monitor)); err != nil {
 		return nil, fmt.Errorf("lock the monitor: %w", err)
 	}
@@ -914,8 +914,9 @@ func applyPartialPushToken(current *Model, monitor *PartialUpdateDto, model *Upd
 	model.PushToken = &token
 }
 
-// holdForPartialUpdate holds the workspace of an update that can go over one of its limits before
-// the monitor is read (holdForLimits), and returns the workspace it holds with its limits. A
+// holdForPartialUpdate holds the workspace of an update that can go over one of its limits
+// (holdForLimits), or that names a group (holdForGroup), before the monitor is read, and returns
+// the workspace it holds with its limits. A
 // background update knows the monitor alone, so it looks the workspace up first, when it makes the
 // monitor active or sets its probes: a monitor never moves. Without a workspace the limits are none.
 func (mr *MonitorServiceImpl) holdForPartialUpdate(ctx context.Context, workspaceID *workspace.ID, id string, monitor *PartialUpdateDto, repo partialRepository) (*workspace.ID, limits.Limits, error) {
@@ -929,7 +930,10 @@ func (mr *MonitorServiceImpl) holdForPartialUpdate(ctx context.Context, workspac
 	if err != nil {
 		return scope, workspaceLimits, err
 	}
-	return scope, workspaceLimits, mr.holdForLimits(ctx, *scope, workspaceLimits, activates, setsProbes)
+	if err := mr.holdForLimits(ctx, *scope, workspaceLimits, activates, setsProbes); err != nil {
+		return scope, workspaceLimits, err
+	}
+	return scope, workspaceLimits, mr.holdForGroup(ctx, *scope, monitor.GroupID)
 }
 
 // partialScope is the workspace of the update: the request's, or for a background update that needs

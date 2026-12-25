@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Jūsų stebėjimai pradės veikti, kai patvirtinsite el. pašto adresą.",
       "member_message": "Šios darbo erdvės stebėjimai pradės veikti, kai jos savininkas patvirtins el. pašto adresą."
+    },
+    "sso": {
+      "or": "arba",
+      "continue_with": "Tęsti su {{provider}}",
+      "errors": {
+        "unavailable": "Nepavyksta pasiekti prisijungimo teikėjo. Bandykite vėliau.",
+        "expired": "Prisijungimas nebaigtas. Bandykite dar kartą.",
+        "email_unverified": "Prisijungimo teikėjas nepatvirtino jūsų el. pašto adreso. Kreipkitės pagalbos į administratorių.",
+        "no_account": "Jūsų el. pašto adresui paskyros nėra. Paprašykite administratoriaus kvietimo.",
+        "account_unverified": "Paskyra su jūsų el. pašto adresu yra, bet adresas nepatvirtintas. Atkurkite jos slaptažodį ir prisijunkite iš naujo.",
+        "account_disabled": "Ši paskyra išjungta. Kreipkitės pagalbos į administratorių.",
+        "wrong_code": "Kodas neteisingas. Bandykite dar kartą."
+      }
     }
   },
   "bars": {
@@ -1878,7 +1891,8 @@
         "copy_success": "Copied to clipboard",
         "delete_confirm": "Are you sure you want to delete this API key? This action cannot be undone."
       }
-    }
+    },
+    "sso_only": "Prisijungiate per SSO, todėl jūsų paskyra neturi slaptažodžio."
   },
   "sendgrid": {
     "api_key_description": "Jūsų SendGrid API raktas. Galite jį sukurti savo SendGrid paskyroje, eikite į Nustatymai → API raktai. Įsitikinkite, kad jame yra „Mail Send“ leidimai.",

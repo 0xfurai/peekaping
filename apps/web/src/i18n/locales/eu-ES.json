@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Zure monitoreak martxan jarriko dira posta elektronikoa egiaztatzen duzunean.",
       "member_message": "Lan-eremu honen monitoreak martxan jarriko dira bere jabeak posta elektronikoa egiaztatzen duenean."
+    },
+    "sso": {
+      "or": "edo",
+      "continue_with": "Jarraitu {{provider}} bidez",
+      "errors": {
+        "unavailable": "Ezin da saio-hasierako hornitzailearekin konektatu. Saiatu geroago.",
+        "expired": "Saio-hasiera ez da osatu. Saiatu berriro.",
+        "email_unverified": "Saio-hasierako hornitzaileak ez du zure helbide elektronikoa berretsi. Eskatu laguntza administratzaile bati.",
+        "no_account": "Ez dago konturik zure helbide elektronikoarentzat. Eskatu gonbidapena administratzaile bati.",
+        "account_unverified": "Badago kontu bat zure helbide elektronikoarekin, baina helbidea ez dago egiaztatuta. Berrezarri pasahitza eta hasi saioa berriro.",
+        "account_disabled": "Kontu hau desgaituta dago. Eskatu laguntza administratzaile bati.",
+        "wrong_code": "Kodea okerra da. Saiatu berriro."
+      }
     }
   },
   "bars": {
@@ -1878,7 +1891,8 @@
         "copy_success": "Copied to clipboard",
         "delete_confirm": "Are you sure you want to delete this API key? This action cannot be undone."
       }
-    }
+    },
+    "sso_only": "SSO bidez hasten duzu saioa, beraz zure kontuak ez du pasahitzik."
   },
   "sendgrid": {
     "api_key_description": "Zure SendGrid API gakoa. Sortu dezakezu bat zure SendGrid kontuan, Ezarpenak → API gakoak atalean. Ziurtatu 'Mail Send' baimenak dituzula.",

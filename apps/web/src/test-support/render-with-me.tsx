@@ -19,6 +19,8 @@ export type Access = {
   minCheckInterval?: number;
   // Whether the install verifies custom domains, as /me states it. Left out, /me carries false.
   verifyCustomDomains?: boolean;
+  // Whether the account has a password, as /me states it. Left out, it has one.
+  hasPassword?: boolean;
 };
 
 export const USER_EMAIL = "user@example.com";
@@ -47,7 +49,12 @@ export const renderAs = (
   });
   queryClient.setQueryData(getMeQueryKey(), {
     data: {
-      user: { id: "u1", email: USER_EMAIL, instanceAdmin: access.instanceAdmin },
+      user: {
+        id: "u1",
+        email: USER_EMAIL,
+        instanceAdmin: access.instanceAdmin,
+        hasPassword: access.hasPassword ?? true,
+      },
       workspaces: [{ id: WORKSPACE_ID, name: "Main", role: access.role }, ...(access.otherWorkspaces ?? [])],
       defaultWorkspaceId: WORKSPACE_ID,
       disabledMonitorTypes: access.disabledMonitorTypes ?? [],

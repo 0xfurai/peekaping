@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Valvontasi alkavat, kun olet vahvistanut sähköpostiosoitteesi.",
       "member_message": "Tämän työtilan valvonnat alkavat, kun sen omistaja on vahvistanut sähköpostiosoitteensa."
+    },
+    "sso": {
+      "or": "tai",
+      "continue_with": "Jatka palvelulla {{provider}}",
+      "errors": {
+        "unavailable": "Kirjautumispalveluun ei saada yhteyttä. Yritä myöhemmin uudelleen.",
+        "expired": "Kirjautuminen jäi kesken. Yritä uudelleen.",
+        "email_unverified": "Kirjautumispalvelu ei vahvistanut sähköpostiosoitettasi. Pyydä apua ylläpitäjältä.",
+        "no_account": "Sähköpostiosoitteellesi ei ole tiliä. Pyydä kutsu ylläpitäjältä.",
+        "account_unverified": "Sähköpostiosoitteellasi on tili, mutta osoitetta ei ole vahvistettu. Nollaa sen salasana ja kirjaudu uudelleen.",
+        "account_disabled": "Tämä tili on poistettu käytöstä. Pyydä apua ylläpitäjältä.",
+        "wrong_code": "Koodi on väärä. Yritä uudelleen."
+      }
     }
   },
   "bars": {
@@ -1878,7 +1891,8 @@
         "copy_success": "Copied to clipboard",
         "delete_confirm": "Are you sure you want to delete this API key? This action cannot be undone."
       }
-    }
+    },
+    "sso_only": "Kirjaudut SSO:lla, joten tililläsi ei ole salasanaa."
   },
   "sendgrid": {
     "api_key_description": "SendGrid-API-avaimesi. Voit luoda sen SendGrid-tililläsi kohdasta Asetukset → API-avaimet. Varmista, että sillä on oikeudet \"Mail Send\".",

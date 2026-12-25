@@ -245,6 +245,10 @@ _Avoid_: Invitation, join link
 Who may create an account on an install, an install setting (`SIGNUP_MODE`). In `invite`, the default, the first user signs up and everyone after joins a workspace through an invite. In `open` anyone may sign up, and each new user gets a workspace of their own, unless they sign up through an invite: then they join the inviting workspace instead. The cloud runs `open`.
 _Avoid_: Registration mode, signup policy
 
+**SSO provider**:
+The one OpenID Connect provider an install lets people sign in through, set in its environment (`OIDC_*`). The first sign-in links a person at the provider to the account with their verified email address, and the link decides from then on. Someone without an account is refused unless they come with an invite, the signup mode lets them in, or the install makes accounts for everyone the provider signs in. An account that SSO made has no password.
+_Avoid_: Identity provider, IdP, social login
+
 **Suspension**:
 A workspace held back with a reason. Its monitors are kept, listed and editable, but none runs: no checks, no missed-push detection, no notifications, and a push to one of them answers 403. The reason `unverified` is for a workspace made by an open signup, and it ends when an owner of the workspace has a verified email address: when its owner verifies theirs, or when a user with a verified address becomes an owner. The reason `admin` is for a workspace an instance admin suspended, and it ends when an instance admin resumes it. The two are holds of their own, and a workspace under both is told as `admin` (a scheduled deletion is a third hold, told before them): each lifts only itself, so resuming leaves a workspace that still waits for verification waiting. A suspended workspace's public status pages and badges answer "unavailable" without saying why. Nothing is suspended on an install that runs `invite` or was upgraded to workspaces, until an instance admin suspends a workspace.
 _Avoid_: Disabled, frozen, paused (that's a monitor switched off by a person)

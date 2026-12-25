@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Dina övervakningar startar när du har verifierat din e-postadress.",
       "member_message": "Den här arbetsytans övervakningar startar när ägaren har verifierat sin e-postadress."
+    },
+    "sso": {
+      "or": "eller",
+      "continue_with": "Fortsätt med {{provider}}",
+      "errors": {
+        "unavailable": "Det går inte att nå inloggningsleverantören. Försök igen senare.",
+        "expired": "Inloggningen slutfördes inte. Försök igen.",
+        "email_unverified": "Din inloggningsleverantör bekräftade inte din e-postadress. Be en administratör om hjälp.",
+        "no_account": "Det finns inget konto för din e-postadress. Be en administratör om en inbjudan.",
+        "account_unverified": "Det finns ett konto med din e-postadress, men adressen är inte verifierad. Återställ lösenordet och logga sedan in igen.",
+        "account_disabled": "Det här kontot är inaktiverat. Be en administratör om hjälp.",
+        "wrong_code": "Koden är fel. Försök igen."
+      }
     }
   },
   "bars": {
@@ -1878,7 +1891,8 @@
         "copy_success": "Kopierat till urklipp",
         "delete_confirm": "Är du säker på att du vill ta bort denna API-nyckel? Denna åtgärd kan inte ångras."
       }
-    }
+    },
+    "sso_only": "Du loggar in via SSO, så ditt konto har inget lösenord."
   },
   "sendgrid": {
     "api_key_description": "Din SendGrid API‑nyckel. Du kan skapa en i ditt SendGrid‑konto under Inställningar → API‑nycklar. Se till att den har behörighet för \"Mail Send\".",

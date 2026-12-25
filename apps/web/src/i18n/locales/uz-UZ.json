@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Monitorlaringiz elektron pochtangizni tasdiqlaganingizdan so'ng ishga tushadi.",
       "member_message": "Bu ish maydonining monitorlari egasi elektron pochtasini tasdiqlaganidan so'ng ishga tushadi."
+    },
+    "sso": {
+      "or": "yoki",
+      "continue_with": "{{provider}} orqali davom etish",
+      "errors": {
+        "unavailable": "Kirish provayderiga ulanib bo'lmadi. Keyinroq qayta urinib ko'ring.",
+        "expired": "Kirish yakunlanmadi. Qayta urinib ko'ring.",
+        "email_unverified": "Kirish provayderi email manzilingizni tasdiqlamadi. Administratordan yordam so'rang.",
+        "no_account": "Email manzilingiz uchun hisob yo'q. Administratordan taklif so'rang.",
+        "account_unverified": "Email manzilingiz bilan hisob mavjud, lekin manzil tasdiqlanmagan. Uning parolini tiklang, so'ng qayta kiring.",
+        "account_disabled": "Bu hisob o'chirib qo'yilgan. Administratordan yordam so'rang.",
+        "wrong_code": "Kod noto'g'ri. Qayta urinib ko'ring."
+      }
     }
   },
   "bars": {
@@ -1877,7 +1890,8 @@
         "copy_success": "Copied to clipboard",
         "delete_confirm": "Are you sure you want to delete this API key? This action cannot be undone."
       }
-    }
+    },
+    "sso_only": "Siz SSO orqali kirasiz, shuning uchun hisobingizda parol yo'q."
   },
   "sendgrid": {
     "api_key_description": "SendGrid API kalitingiz. SendGrid hisobingizdagi Sozlamalar → API kalitlari bo'limida birini yaratishingiz mumkin. \"Mail Send\" ruxsatiga ega ekanligiga ishonch hosil qiling.",

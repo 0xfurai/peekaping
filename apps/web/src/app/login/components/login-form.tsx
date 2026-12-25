@@ -30,13 +30,15 @@ import React from "react";
 import { useAuthStore } from "@/store/auth";
 import type { AuthModel } from "@/api/types.gen";
 import { TwoFADialog } from "./two-fa-dialog";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 
 import { PasswordInput } from "@/components/ui/password-input";
 import { useAccountEmails } from "@/hooks/useAccountEmails";
 import { useAuthConfig } from "@/hooks/useAuthConfig";
 import { loginSignupOffer } from "@/lib/signup";
+import { inviteTokenOf } from "@/lib/next-path";
+import { SsoSignIn } from "@/components/sso-sign-in";
 
 const loginSchema = z.object({
   email: z.string().email("forms.validation.email_invalid"),
@@ -51,7 +53,11 @@ export function LoginForm({
 }: React.ComponentPropsWithoutRef<"div">) {
   const { t } = useLocalizedTranslation();
   const accountEmails = useAccountEmails();
-  const signupOffer = loginSignupOffer(useAuthConfig().config);
+  const { config } = useAuthConfig();
+  const signupOffer = loginSignupOffer(config);
+  // Off only when the install says so: while the config loads, or when it fails, the form shows
+  const passwordLogin = config?.passwordLogin !== false;
+  const [params] = useSearchParams();
   const [serverError, setServerError] = React.useState<string | null>(null);
 
   const setTokens = useAuthStore(
@@ -119,13 +125,11 @@ export function LoginForm({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       {show2FAPrompt ? (
         <TwoFADialog
-          email={form.getValues("email")}
-          password={form.getValues("password")}
-          onSubmit={({ email, password, code }) => {
+          onSubmit={({ code }) => {
             setServerError(null);
             setVerifying2FA(true);
             loginMutation.mutate({
-              body: { email, password, token: code },
+              body: { ...form.getValues(), token: code },
             });
           }}
           error={serverError}
@@ -135,10 +139,10 @@ export function LoginForm({
         <Card>
           <CardHeader className="text-center">
             <CardTitle className="text-xl">{t("auth.login.title")}</CardTitle>
-            <CardDescription>{t("auth.login.description")}</CardDescription>
+            {passwordLogin && <CardDescription>{t("auth.login.description")}</CardDescription>}
           </CardHeader>
-          <CardContent>
-            <Form {...form}>
+          <CardContent className="grid gap-6">
+            {passwordLogin && <Form {...form}>
               <form
                 onSubmit={form.handleSubmit(onSubmit)}
                 className="grid gap-6"
@@ -218,7 +222,8 @@ export function LoginForm({
                   </div>
                 )}
               </form>
-            </Form>
+            </Form>}
+            <SsoSignIn inviteToken={inviteTokenOf(params.get("next"))} />
           </CardContent>
         </Card>
       )}

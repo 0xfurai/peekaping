@@ -68,6 +68,9 @@ type MeUser struct {
 	// EmailVerified is whether the user followed the link in the verification email. Accounts that
 	// existed before account emails count as verified.
 	EmailVerified bool `json:"emailVerified"`
+	// HasPassword is false for a user who has only ever signed in with SSO. The app hides what
+	// asks for the password from them.
+	HasPassword bool `json:"hasPassword"`
 }
 
 // DeleteAccountDto is the request to delete the signed-in user's own account
@@ -163,6 +166,11 @@ type AuthConfigResponse struct {
 	// TurnstileSiteKey is the public key of the Cloudflare Turnstile widget that open signup shows,
 	// or null when the install does not use it
 	TurnstileSiteKey *string `json:"turnstileSiteKey"`
+	// SSOProviderName is how to name the SSO provider on the sign-in button (OIDC_PROVIDER_NAME), or
+	// null when SSO is not set up
+	SSOProviderName *string `json:"ssoProviderName" nullable:"true" example:"Keycloak"`
+	// PasswordLogin is whether people may sign in with a password: false with DISABLE_PASSWORD_LOGIN
+	PasswordLogin bool `json:"passwordLogin"`
 }
 
 // ForgotPasswordDto asks for a password reset link to be sent to an address
@@ -180,4 +188,39 @@ type ResetPasswordDto struct {
 // VerifyEmailDto verifies an address with the token of a verification link
 type VerifyEmailDto struct {
 	Token string `json:"token" validate:"required"`
+}
+
+// StartSSOResponse is a sign-in at the SSO provider that was started
+type StartSSOResponse struct {
+	// AuthorizationURL is the provider's page to open. The provider returns to /sso/callback of the
+	// web app with a code and a state.
+	AuthorizationURL string `json:"authorizationUrl"`
+	// Flow proves that this browser started the sign-in. Keep it in the browser and send it with
+	// the code. It works for 10 minutes.
+	Flow string `json:"flow"`
+}
+
+// FinishSSODto is what the provider returned with, and the flow the sign-in was started with
+type FinishSSODto struct {
+	Flow  string `json:"flow" validate:"required"`
+	State string `json:"state" validate:"required"`
+	Code  string `json:"code" validate:"required"`
+	// InviteToken is the token of an invite link the sign-in was started from: someone without an
+	// account gets one as a member of the inviting workspace, with the invite's role
+	InviteToken string `json:"inviteToken,omitempty"`
+}
+
+// FinishSSOResponse is the session of an SSO sign-in, or what is missing for one
+type FinishSSOResponse struct {
+	// Login is the session, or null when the account has 2FA on
+	Login *LoginResponse `json:"login" nullable:"true"`
+	// TwoFAToken is what to send with the 2FA code of an account that has 2FA on, or null. It works
+	// for 5 minutes.
+	TwoFAToken *string `json:"twoFaToken" nullable:"true"`
+}
+
+// FinishSSOTwoFADto is the 2FA code of an account that signed in with SSO
+type FinishSSOTwoFADto struct {
+	TwoFAToken string `json:"twoFaToken" validate:"required"`
+	Code       string `json:"code" validate:"required"`
 }
