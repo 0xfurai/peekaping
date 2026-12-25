@@ -37,6 +37,19 @@ describe("changeWithUndo", () => {
     expect(client.getQueryData(lists)).toBeUndefined();
   });
 
+  it("doesn't bring back a refused move when the move after it is refused too", () => {
+    const client = new QueryClient();
+    client.setQueryData(lists, { order: "saved" });
+    const undoFirst = changeWithUndo(client, both, () => client.setQueryData(lists, { order: "first move" }));
+    const undoSecond = changeWithUndo(client, both, () => client.setQueryData(lists, { order: "second move" }));
+
+    undoFirst();
+    expect(client.getQueryData(lists)).toEqual({ order: "second move" });
+    undoSecond();
+
+    expect(client.getQueryData(lists)).toEqual({ order: "saved" });
+  });
+
   it("leaves what was written since, such as the order after another move", () => {
     const client = new QueryClient();
     client.setQueryData(groups, "groups");

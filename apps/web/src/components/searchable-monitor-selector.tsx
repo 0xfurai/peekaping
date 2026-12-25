@@ -84,7 +84,8 @@ const SearchableMonitorSelector = ({
   });
   const tags = ((tagsData?.data || []) as TagModel[]).filter((tag) => Boolean(tag.id));
   // The groups, to add every monitor in one, as it holds them now
-  const groups = useMonitorGroups().data?.data ?? [];
+  const { data: groupsData, refetch: refetchGroups } = useMonitorGroups();
+  const groups = groupsData?.data ?? [];
   const [adding, setAdding] = useState(false);
   // The selection as it is when the monitors arrive: it can change while they load
   const latestValue = useRef(value);
@@ -122,13 +123,17 @@ const SearchableMonitorSelector = ({
 
   const handleAddGroup = (groupId: string) =>
     addAll(
-      () =>
-        readMonitorsInGroup(
-          groups,
+      async () => {
+        // The groups as they are now: one that was moved out of this group since the page read them
+        // must not add its monitors
+        const current = await refetchGroups({ throwOnError: true });
+        return readMonitorsInGroup(
+          current.data?.data ?? [],
           groupId,
           (id, page, limit) => fetchMonitors({ page, limit, group_id: id }),
           t("common.unnamed_monitor")
-        ),
+        );
+      },
       t("monitor_groups.add_monitors_failed")
     );
 
