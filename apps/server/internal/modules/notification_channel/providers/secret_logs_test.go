@@ -167,6 +167,30 @@ func TestSenders_DoNotLogSecretURLs(t *testing.T) {
 			channel:  "gotify",
 			logsHost: true,
 		},
+		{
+			name: "apprise URLs",
+			send: func(logger *zap.SugaredLogger, serverURL string) error {
+				cfg := `{"server_url": "` + withUserinfo(serverURL, "app-user:secret-apprise-pass") + `", "send_to": "urls", "apprise_urls": "tgram://secret-apprise-token/42"}`
+				return NewAppriseSender(logger, NewHTTPClient()).Send(context.Background(), cfg, "Monitor is down", testMonitor(), testHeartbeat())
+			},
+			secrets: func(serverURL string) []string {
+				return []string{"secret-apprise-pass", "secret-apprise-token", serverURL}
+			},
+			channel:  "apprise",
+			logsHost: true,
+		},
+		{
+			name: "apprise configuration key",
+			send: func(logger *zap.SugaredLogger, serverURL string) error {
+				cfg := `{"server_url": "` + serverURL + `", "send_to": "config_key", "config_key": "secret-apprise-key"}`
+				return NewAppriseSender(logger, NewHTTPClient()).Send(context.Background(), cfg, "Monitor is down", testMonitor(), testHeartbeat())
+			},
+			secrets: func(serverURL string) []string {
+				return []string{"secret-apprise-key", serverURL}
+			},
+			channel:  "apprise",
+			logsHost: true,
+		},
 	}
 
 	for _, tc := range cases {

@@ -171,6 +171,9 @@ type AuthConfigResponse struct {
 	SSOProviderName *string `json:"ssoProviderName" nullable:"true" example:"Keycloak"`
 	// PasswordLogin is whether people may sign in with a password: false with DISABLE_PASSWORD_LOGIN
 	PasswordLogin bool `json:"passwordLogin"`
+	// LoginOff is whether login is off (DISABLE_AUTH): the app then gets its session from
+	// /auth/open-session, and shows no sign-in page and nothing about accounts
+	LoginOff bool `json:"loginOff"`
 }
 
 // ForgotPasswordDto asks for a password reset link to be sent to an address
