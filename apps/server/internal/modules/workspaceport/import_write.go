@@ -8,6 +8,7 @@ import (
 	"strconv"
 
 	"peekaping/internal/modules/monitor"
+	"peekaping/internal/modules/monitor_group"
 	"peekaping/internal/modules/notification_channel"
 	"peekaping/internal/modules/proxy"
 	"peekaping/internal/modules/shared"
@@ -23,9 +24,9 @@ type writer struct {
 	id   workspace.ID
 	plan *importPlan
 
-	tagIDs, proxyIDs, channelIDs, monitorIDs map[string]string
-	created                                  Created
-	monitors                                 []*monitor.Model
+	tagIDs, proxyIDs, channelIDs, groupIDs, monitorIDs map[string]string
+	created                                            Created
+	monitors                                           []*monitor.Model
 }
 
 // write makes the plan's records in one transaction. It returns the monitors it made, to be
@@ -33,10 +34,12 @@ type writer struct {
 func (s *ServiceImpl) write(ctx context.Context, id workspace.ID, plan *importPlan) (*ImportResult, []*monitor.Model, error) {
 	w := &writer{
 		s: s, id: id, plan: plan,
-		tagIDs: plan.reusedTags, proxyIDs: map[string]string{}, channelIDs: map[string]string{}, monitorIDs: map[string]string{},
+		tagIDs: plan.reusedTags, proxyIDs: map[string]string{}, channelIDs: map[string]string{},
+		groupIDs: map[string]string{}, monitorIDs: map[string]string{},
 	}
 	err := s.deps.Transactor.WithTx(ctx, func(ctx context.Context) error {
-		for _, step := range []func(context.Context) error{w.settings, w.tags, w.proxies, w.channels, w.monitorRecords, w.maintenances, w.statusPages} {
+		steps := []func(context.Context) error{w.settings, w.tags, w.proxies, w.channels, w.groups, w.monitorRecords, w.maintenances, w.statusPages}
+		for _, step := range steps {
 			if err := step(ctx); err != nil {
 				return err
 			}
@@ -114,6 +117,38 @@ func (w *writer) channels(ctx context.Context) error {
 	return nil
 }
 
+// groups makes the plan's groups, each after its parent. The file's check has seen to it that
+// every parent is in the file and no group is inside itself.
+func (w *writer) groups(ctx context.Context) error {
+	children := map[string][]MonitorGroup{}
+	for _, g := range w.plan.groups {
+		children[g.ParentRef] = append(children[g.ParentRef], g)
+	}
+	// The queue starts with the top level and grows by the children of each group made
+	queue := children[""]
+	for i := 0; i < len(queue); i++ {
+		if err := w.group(ctx, queue[i]); err != nil {
+			return fmt.Errorf("create monitor group %s: %w", queue[i].Ref, err)
+		}
+		queue = append(queue, children[queue[i].Ref]...)
+	}
+	return nil
+}
+
+func (w *writer) group(ctx context.Context, g MonitorGroup) error {
+	parentID := w.groupIDs[g.ParentRef]
+	made, err := w.s.deps.GroupService.Create(ctx, w.id, &monitor_group.CreateDto{Name: g.Name, ParentID: &parentID})
+	if err != nil {
+		return err
+	}
+	w.groupIDs[g.Ref] = made.ID
+	w.created.MonitorGroups++
+	if g.Position == 0 {
+		return nil
+	}
+	return w.s.deps.Groups.Place(ctx, w.id, shared.Placed{ID: made.ID, Container: parentID, Position: g.Position})
+}
+
 // resolve turns the refs of a file into the IDs of the records made, leaving out those that were not
 func resolve(refs []string, ids map[string]string) []string {
 	resolved := make([]string, 0, len(refs))
@@ -130,15 +165,30 @@ func (w *writer) monitorRecords(ctx context.Context) error {
 		m.dto.NotificationIds = resolve(m.channelRefs, w.channelIDs)
 		m.dto.TagIds = resolve(m.tagRefs, w.tagIDs)
 		m.dto.ProxyId = w.proxyIDs[m.proxyRef]
+		groupID := w.groupIDs[m.groupRef]
+		m.dto.GroupID = &groupID
 		made, err := w.s.deps.MonitorService.CreateWithoutEvent(ctx, w.id, m.dto)
 		if err != nil {
 			return refuseMonitor(m.ref, err)
+		}
+		if err := w.placeMonitor(ctx, made, m.position); err != nil {
+			return fmt.Errorf("place monitor %s: %w", m.ref, err)
 		}
 		w.monitorIDs[m.ref] = made.ID
 		w.monitors = append(w.monitors, made)
 		w.created.Monitors++
 	}
 	return nil
+}
+
+// placeMonitor gives a monitor the position the file holds for it. A new monitor is one nobody
+// placed already, so position 0 writes nothing.
+func (w *writer) placeMonitor(ctx context.Context, made *monitor.Model, position int) error {
+	if position == 0 {
+		return nil
+	}
+	made.Position = position
+	return w.s.deps.Monitors.Place(ctx, w.id, shared.Placed{ID: made.ID, Container: made.GroupID, Position: position})
 }
 
 // refuseMonitor turns a refusal of the monitor service that is about the monitor, and not about

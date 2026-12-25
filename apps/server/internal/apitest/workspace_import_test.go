@@ -72,7 +72,7 @@ func docOf() workspaceport.Document {
 		Format: workspaceport.FormatName, Version: workspaceport.Version, ExportedAt: time.Now().UTC(), ContainsSecrets: true,
 		Workspace: workspaceport.Workspace{Name: "Source"},
 		Tags:      []workspaceport.Tag{}, Proxies: []workspaceport.Proxy{}, NotificationChannels: []workspaceport.NotificationChannel{},
-		Monitors: []workspaceport.Monitor{}, Maintenances: []workspaceport.Maintenance{}, StatusPages: []workspaceport.StatusPage{},
+		MonitorGroups: []workspaceport.MonitorGroup{}, Monitors: []workspaceport.Monitor{}, Maintenances: []workspaceport.Maintenance{}, StatusPages: []workspaceport.StatusPage{},
 	}
 }
 

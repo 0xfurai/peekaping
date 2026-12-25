@@ -38,7 +38,7 @@ func (s *ServiceImpl) Export(ctx context.Context) (*Document, error) {
 		AppVersion: version.Version, ContainsSecrets: true,
 	}
 	steps := []func(context.Context, workspace.ID, *Document) error{
-		s.addWorkspace, s.addSettings, s.addTags, s.addProxies, s.addChannels, s.addMonitors, s.addMaintenances, s.addStatusPages,
+		s.addWorkspace, s.addSettings, s.addTags, s.addProxies, s.addChannels, s.addGroups, s.addMonitors, s.addMaintenances, s.addStatusPages,
 	}
 	for _, step := range steps {
 		if err := step(ctx, id, doc); err != nil {
@@ -194,6 +194,19 @@ func objectConfig(config string) ConfigJSON {
 	return ConfigJSON(config)
 }
 
+func (s *ServiceImpl) addGroups(ctx context.Context, id workspace.ID, doc *Document) error {
+	groups, err := s.deps.Groups.FindAll(ctx, id)
+	if err != nil {
+		return err
+	}
+	doc.MonitorGroups = make([]MonitorGroup, len(groups))
+	for i, g := range groups {
+		doc.MonitorGroups[i] = MonitorGroup{Ref: g.ID, Name: g.Name, ParentRef: g.ParentID, Position: g.Position}
+	}
+	byNameThenRef(doc.MonitorGroups, func(g MonitorGroup) string { return g.Name }, func(g MonitorGroup) string { return g.Ref })
+	return nil
+}
+
 func (s *ServiceImpl) addMonitors(ctx context.Context, id workspace.ID, doc *Document) error {
 	monitors, err := readAll(func(page, limit int) ([]*monitor.Model, error) {
 		return s.deps.Monitors.FindAll(ctx, id, page, limit, "", nil, nil, nil, "")
@@ -212,6 +225,7 @@ func (s *ServiceImpl) addMonitors(ctx context.Context, id workspace.ID, doc *Doc
 	proxies := refSet(doc.Proxies, func(p Proxy) string { return p.Ref })
 	channels := refSet(doc.NotificationChannels, func(c NotificationChannel) string { return c.Ref })
 	tags := refSet(doc.Tags, func(t Tag) string { return t.Ref })
+	groups := refSet(doc.MonitorGroups, func(g MonitorGroup) string { return g.Ref })
 	doc.Monitors = make([]Monitor, len(monitors))
 	for i, m := range monitors {
 		doc.Monitors[i] = exportedMonitor(m)
@@ -220,6 +234,9 @@ func (s *ServiceImpl) addMonitors(ctx context.Context, id workspace.ID, doc *Doc
 		}
 		doc.Monitors[i].NotificationChannelRefs = sortedRefs(channelLinks[m.ID], channels)
 		doc.Monitors[i].TagRefs = sortedRefs(tagLinks[m.ID], tags)
+		if groups[m.GroupID] {
+			doc.Monitors[i].GroupRef = m.GroupID
+		}
 	}
 	byNameThenRef(doc.Monitors, func(m Monitor) string { return m.Name }, func(m Monitor) string { return m.Ref })
 	return nil
@@ -230,7 +247,7 @@ func exportedMonitor(m *monitor.Model) Monitor {
 		Ref: m.ID, Name: m.Name, Type: m.Type, Active: m.Active, Interval: m.Interval, Timeout: m.Timeout,
 		MaxRetries: m.MaxRetries, RetryInterval: m.RetryInterval, ResendInterval: m.ResendInterval,
 		LocationRule: string(m.LocationRule), LocationThreshold: m.LocationThreshold,
-		Config: objectConfig(m.Config), PushToken: m.PushToken,
+		Config: objectConfig(m.Config), PushToken: m.PushToken, Position: m.Position,
 	}
 }
 

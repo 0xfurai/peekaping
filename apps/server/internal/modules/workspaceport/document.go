@@ -66,6 +66,7 @@ type Document struct {
 	Tags                 []Tag                 `json:"tags"`
 	Proxies              []Proxy               `json:"proxies"`
 	NotificationChannels []NotificationChannel `json:"notificationChannels"`
+	MonitorGroups        []MonitorGroup        `json:"monitorGroups"`
 	Monitors             []Monitor             `json:"monitors"`
 	Maintenances         []Maintenance         `json:"maintenances"`
 	StatusPages          []StatusPage          `json:"statusPages"`
@@ -114,6 +115,15 @@ type NotificationChannel struct {
 	SensitiveFields []string   `json:"sensitiveFields"`
 }
 
+// MonitorGroup is a group of monitors. A group at the top level has no ParentRef. Position is the
+// place among the groups of the same parent, 0 for a group nobody placed.
+type MonitorGroup struct {
+	Ref       string `json:"ref"`
+	Name      string `json:"name"`
+	ParentRef string `json:"parentRef,omitempty"`
+	Position  int    `json:"position"`
+}
+
 type Monitor struct {
 	Ref               string     `json:"ref"`
 	Name              string     `json:"name"`
@@ -132,6 +142,9 @@ type Monitor struct {
 	ProxyRef                string   `json:"proxyRef,omitempty"`
 	NotificationChannelRefs []string `json:"notificationChannelRefs"`
 	TagRefs                 []string `json:"tagRefs"`
+	// GroupRef is the group the monitor is in, and Position its place there: 0 for a monitor nobody placed
+	GroupRef string `json:"groupRef,omitempty"`
+	Position int    `json:"position"`
 }
 
 type Maintenance struct {

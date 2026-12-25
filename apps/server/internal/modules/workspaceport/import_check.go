@@ -3,12 +3,14 @@ package workspaceport
 import (
 	"encoding/json"
 	"errors"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
 
 	"peekaping/internal/modules/maintenance"
 	"peekaping/internal/modules/monitor"
+	"peekaping/internal/modules/monitor_group"
 	"peekaping/internal/modules/proxy"
 	"peekaping/internal/modules/setting"
 	"peekaping/internal/modules/shared"
@@ -26,7 +28,7 @@ import (
 
 // docRefs are the refs the document holds, by kind
 type docRefs struct {
-	tags, proxies, channels, monitors map[string]bool
+	tags, proxies, channels, groups, monitors map[string]bool
 }
 
 func (s *ServiceImpl) checkFile(doc *Document, found *problems) {
@@ -36,6 +38,7 @@ func (s *ServiceImpl) checkFile(doc *Document, found *problems) {
 	checkTags(doc, found)
 	checkProxies(doc, found)
 	s.checkChannels(doc, found)
+	checkGroups(doc, found)
 	s.checkMonitors(doc, found)
 	s.checkMaintenances(doc, found)
 	checkStatusPages(doc, found)
@@ -56,6 +59,7 @@ func checkRefs(doc *Document, found *problems) docRefs {
 		tags:     checkKindRefs(found, RecordTag, doc.Tags, func(t Tag) string { return t.Ref }),
 		proxies:  checkKindRefs(found, RecordProxy, doc.Proxies, func(p Proxy) string { return p.Ref }),
 		channels: checkKindRefs(found, RecordNotificationChannel, doc.NotificationChannels, func(c NotificationChannel) string { return c.Ref }),
+		groups:   checkKindRefs(found, RecordMonitorGroup, doc.MonitorGroups, func(g MonitorGroup) string { return g.Ref }),
 		monitors: checkKindRefs(found, RecordMonitor, doc.Monitors, func(m Monitor) string { return m.Ref }),
 	}
 }
@@ -85,6 +89,14 @@ func checkLinks(doc *Document, refs docRefs, found *problems) {
 		}
 		requireRefs(found, RecordMonitor, m.Ref, "notification channel", refs.channels, m.NotificationChannelRefs)
 		requireRefs(found, RecordMonitor, m.Ref, "tag", refs.tags, m.TagRefs)
+		if m.GroupRef != "" {
+			requireRefs(found, RecordMonitor, m.Ref, "monitor group", refs.groups, []string{m.GroupRef})
+		}
+	}
+	for _, g := range doc.MonitorGroups {
+		if g.ParentRef != "" {
+			requireRefs(found, RecordMonitorGroup, g.Ref, "monitor group", refs.groups, []string{g.ParentRef})
+		}
 	}
 	for _, w := range doc.Maintenances {
 		requireRefs(found, RecordMaintenance, w.Ref, "monitor", refs.monitors, w.MonitorRefs)
@@ -118,6 +130,49 @@ func checkTags(doc *Document, found *problems) {
 	}
 }
 
+// checkGroups holds each group to the rules of the create route, and the tree to having no group
+// inside itself
+func checkGroups(doc *Document, found *problems) {
+	parents := make(map[string]string, len(doc.MonitorGroups))
+	for _, g := range doc.MonitorGroups {
+		parents[g.Ref] = g.ParentRef
+	}
+	for _, g := range doc.MonitorGroups {
+		if err := validation.Validate.Struct(&monitor_group.CreateDto{Name: g.Name}); err != nil {
+			found.add(RecordMonitorGroup, g.Ref, "%s", describe(err))
+		} else if strings.TrimSpace(g.Name) == "" {
+			found.add(RecordMonitorGroup, g.Ref, "name can't be blank")
+		}
+		checkPosition(found, RecordMonitorGroup, g.Ref, g.Position)
+		if insideItself(parents, g.Ref) {
+			found.add(RecordMonitorGroup, g.Ref, "is inside itself, through its parentRef")
+		}
+	}
+}
+
+// insideItself tells whether the walk up from the group comes back to it. The walk visits no more
+// groups than there are, so a cycle above the group ends it too.
+func insideItself(parents map[string]string, ref string) bool {
+	above := parents[ref]
+	for range len(parents) {
+		if above == "" {
+			return false
+		}
+		if above == ref {
+			return true
+		}
+		above = parents[above]
+	}
+	return false
+}
+
+// checkPosition refuses a position that the database can't hold as a place in a list
+func checkPosition(found *problems, record, ref string, position int) {
+	if position < 0 || position > math.MaxInt32 {
+		found.add(record, ref, "position %d is not between 0 and %d", position, math.MaxInt32)
+	}
+}
+
 func checkProxies(doc *Document, found *problems) {
 	for _, p := range doc.Proxies {
 		dto := &proxy.CreateUpdateDto{Protocol: p.Protocol, Host: p.Host, Port: p.Port, Auth: p.Auth, Username: p.Username, Password: p.Password}
@@ -143,6 +198,7 @@ func (s *ServiceImpl) checkChannels(doc *Document, found *problems) {
 // is not held to them, since it won't be imported.
 func (s *ServiceImpl) checkMonitors(doc *Document, found *problems) {
 	for _, m := range doc.Monitors {
+		checkPosition(found, RecordMonitor, m.Ref, m.Position)
 		if s.deps.MonitorService.TypeDisabled(m.Type) {
 			continue
 		}
