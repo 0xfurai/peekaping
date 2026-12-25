@@ -9,13 +9,7 @@ import {
 } from "@/api/@tanstack/react-query.gen";
 import type { StatusPageIncident } from "@/api/types.gen";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -57,6 +51,8 @@ const IncidentDialog = ({
     },
   });
 
+  const { dirtyFields } = form.formState;
+
   const path = { id: statusPageId };
   const settled = {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: getStatusPagesIncidentsByIdQueryKey({ path }) }),
@@ -66,18 +62,33 @@ const IncidentDialog = ({
   const update = useMutation({ ...patchStatusPagesIncidentsByIdByIncidentIdMutation(), ...settled });
   const isPending = create.isPending || update.isPending;
 
+  // An edit sends only what was changed here, so it keeps what another member changed meanwhile.
   // Given to mutate, onClose isn't called once this dialog is gone, so a save that ends after the
   // member left the dialog doesn't close the next one
   const onSubmit = (body: IncidentFormValues) =>
     incident
-      ? update.mutate({ path: { ...path, incidentId: incident.id }, body }, { onSuccess: onClose })
+      ? update.mutate(
+          {
+            path: { ...path, incidentId: incident.id },
+            body: {
+              title: dirtyFields.title ? body.title : undefined,
+              message: dirtyFields.message ? body.message : undefined,
+              severity: dirtyFields.severity ? body.severity : undefined,
+            },
+          },
+          { onSuccess: onClose }
+        )
       : create.mutate({ path, body }, { onSuccess: onClose });
 
   const action = incident ? t("common.save") : t("status_pages.incidents.post");
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto" onCloseAutoFocus={returnFocus} aria-describedby={undefined}>
+      <DialogContent
+        className="max-h-[90vh] overflow-y-auto"
+        onCloseAutoFocus={returnFocus}
+        aria-describedby={undefined}
+      >
         <DialogHeader>
           <DialogTitle>{incident ? t("status_pages.incidents.edit") : t("status_pages.incidents.post")}</DialogTitle>
         </DialogHeader>
@@ -117,7 +128,7 @@ const IncidentDialog = ({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t("status_pages.incidents.severity")}</FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
+                    <Select value={field.value} onValueChange={field.onChange} disabled={isPending}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue />

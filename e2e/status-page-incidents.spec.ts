@@ -52,12 +52,17 @@ test('a visitor sees an incident from when it is posted until it is resolved', a
 
     await incident.getByRole('button', { name: 'Edit incident' }).click();
     await expect(dialog.getByLabel('Title')).toHaveValue(title);
+    // What another member changes while the dialog is open stays
+    const incidents = `status-pages/incidents/${statusPageID}`;
+    const [{ id: incidentID }] = (await (await api.get(incidents)).json()).data;
+    expect((await api.patch(`${incidents}/${incidentID}`, { data: { severity: 'critical' } })).status()).toBe(200);
     await dialog.getByLabel('Message').fill('Cards work, transfers are slow.');
     await dialog.getByRole('button', { name: 'Save' }).click();
     await expect(dialog).toBeHidden();
     await visitorPage.reload();
     await expect(shown).toContainText('Cards work, transfers are slow.');
     await expect(shown).toContainText('Updated');
+    await expect(shown).toHaveAttribute('data-severity', 'critical');
 
     // A save that ends after its dialog was left keeps the next dialog open
     let release = () => {};
