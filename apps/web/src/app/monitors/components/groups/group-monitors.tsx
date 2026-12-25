@@ -1,11 +1,12 @@
+import { SortableContext } from "@dnd-kit/sortable";
 import { useCallback } from "react";
 import type { MonitorMonitorResponseDto } from "@/api";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
 import { useProbes } from "@/hooks/useProbes";
-import MonitorCard from "../monitor-card";
 import { useGroupMonitors } from "./queries";
+import SortableMonitorCard from "./sortable-monitor-card";
 
 const Loading = ({ rows }: { rows: number }) => (
   <div className="flex flex-col space-y-2 mb-2">
@@ -43,14 +44,17 @@ const GroupMonitors = ({ groupId, empty }: GroupMonitorsProps) => {
     <>
       {loading && <Loading rows={2} />}
       {!isLoading && monitors.length === 0 && empty}
-      {monitors.map((monitor) => (
-        <MonitorCard
-          key={monitor.id}
-          monitor={monitor}
-          probes={hasRemoteProbe ? monitorProbes(monitor.probe_ids) : undefined}
-          unsupportedProbeIds={hasRemoteProbe ? unsupportedProbeIds(monitor) : undefined}
-        />
-      ))}
+      <SortableContext items={monitors.map((monitor) => `monitor:${monitor.id}`)}>
+        {monitors.map((monitor, index) => (
+          <SortableMonitorCard
+            key={monitor.id}
+            monitor={monitor}
+            index={index}
+            probes={hasRemoteProbe ? monitorProbes(monitor.probe_ids) : undefined}
+            unsupportedProbeIds={hasRemoteProbe ? unsupportedProbeIds(monitor) : undefined}
+          />
+        ))}
+      </SortableContext>
       <div ref={sentinelRef} style={{ height: 1 }} />
       {loadingMore && <Loading rows={3} />}
     </>

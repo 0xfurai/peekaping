@@ -9,11 +9,13 @@ import { workspaceIdFromPathname } from "@/lib/workspace-path";
 import { MonitorsEmptyState } from "../monitors-empty-state";
 import { GroupListContext } from "./group-list-context";
 import GroupMonitors from "./group-monitors";
-import GroupSection from "./group-section";
+import { GroupSections } from "./group-section";
+import MonitorDragAndDrop from "./monitor-drag-and-drop";
 import { useMonitorGroups } from "./queries";
 import { buildGroupTree } from "./tree";
 import { useCollapsedGroups } from "./use-collapsed-groups";
 import { useGroupActions } from "./use-group-actions";
+import UngroupedArea from "./ungrouped-area";
 import { useLiveGroupStatus } from "./use-live-group-status";
 
 // The monitor list as it is while nothing filters it: the groups first, then the ungrouped
@@ -48,10 +50,12 @@ const GroupedMonitors = ({ workspaceId }: { workspaceId: string }) => {
           {t("monitor_groups.new_group")}
         </Button>
       </div>
-      {buildGroupTree(groups).map((node) => (
-        <GroupSection key={node.group.id} node={node} />
-      ))}
-      <GroupMonitors groupId="" empty={groups.length === 0 && <MonitorsEmptyState />} />
+      <MonitorDragAndDrop groups={groups}>
+        <GroupSections nodes={buildGroupTree(groups)} />
+        <UngroupedArea hasGroups={groups.length > 0}>
+          <GroupMonitors groupId="" empty={groups.length === 0 && <MonitorsEmptyState />} />
+        </UngroupedArea>
+      </MonitorDragAndDrop>
       {dialogs}
     </GroupListContext.Provider>
   );

@@ -141,4 +141,12 @@ describe("GroupedMonitorList", () => {
     expect(html).toContain('aria-label="Actions for Europe"');
     expect(html).toContain('aria-label="Actions for Berlin"');
   });
+
+  it("gives each monitor and group a handle to reorder it with", () => {
+    const html = render([europe, berlin], loaded);
+
+    for (const name of ["Europe", "Berlin", "Website", "Rack", "Loose monitor"]) {
+      expect(html).toMatch(new RegExp(`<button[^>]*aria-label="Reorder ${name}"`));
+    }
+  });
 });

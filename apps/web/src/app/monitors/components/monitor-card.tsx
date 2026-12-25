@@ -22,9 +22,11 @@ interface MonitorCardProps {
   probes?: { id: string; name: string }[];
   // The ids of those probes that don't run the monitor's type, so that none of them checks it
   unsupportedProbeIds?: string[];
+  // The handle to reorder the card with, in the list that can be reordered
+  dragHandle?: React.ReactNode;
 }
 
-const MonitorCard = ({ monitor, probes, unsupportedProbeIds }: MonitorCardProps) => {
+const MonitorCard = ({ monitor, probes, unsupportedProbeIds, dragHandle }: MonitorCardProps) => {
   const navigate = useNavigate();
   const workspacePath = useWorkspacePath();
   const { t } = useLocalizedTranslation();
@@ -63,6 +65,7 @@ const MonitorCard = ({ monitor, probes, unsupportedProbeIds }: MonitorCardProps)
       <CardContent className="px-2">
         <div className="flex justify-between flex-col md:flex-row">
           <div className="flex items-center mb-4 md:mb-0 md:flex-1">
+            {dragHandle && <div className="mr-2 -ml-1">{dragHandle}</div>}
             <div className="text-sm text-gray-500 mr-4 min-w-[60px] shrink-0">
               {(() => {
                 if (paused) {

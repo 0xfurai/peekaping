@@ -1,0 +1,88 @@
+import { useDroppable } from "@dnd-kit/core";
+import { useSortable } from "@dnd-kit/sortable";
+import { ChevronDown, ChevronRight, CornerDownRight } from "lucide-react";
+import type { MonitorGroupModel } from "@/api/types.gen";
+import { useLocalizedTranslation } from "@/hooks/useTranslation";
+import { cn } from "@/lib/utils";
+import DragHandle from "./drag-handle";
+import { dropsInto, useDragState } from "./drag-state";
+import type { DragItem, DropTarget } from "./drop";
+import GroupMenuButton from "./group-menu-button";
+import GroupStatus from "./group-status";
+
+// Shown on a header while a group is dragged: a drop here nests it, one on the header reorders
+const MoveInside = ({ groupId }: { groupId: string }) => {
+  const { t } = useLocalizedTranslation();
+  const data: DropTarget = { kind: "into", id: groupId };
+  const { setNodeRef } = useDroppable({ id: `into:${groupId}`, data });
+  const drag = useDragState();
+  return (
+    <span
+      ref={setNodeRef}
+      data-testid="move-inside"
+      className={cn(
+        "flex h-8 shrink-0 items-center gap-1 rounded-md border border-dashed px-2 text-xs",
+        dropsInto(drag, groupId) && "border-primary bg-primary text-primary-foreground"
+      )}
+    >
+      <CornerDownRight className="h-3 w-3" aria-hidden />
+      {t("monitor_groups.move_inside")}
+    </span>
+  );
+};
+
+interface GroupHeaderProps {
+  group: MonitorGroupModel;
+  open: boolean;
+  bodyId: string;
+  onToggle: () => void;
+}
+
+const GroupHeader = ({ group, open, bodyId, onToggle }: GroupHeaderProps) => {
+  const { t } = useLocalizedTranslation();
+  const data: DragItem & DropTarget = { kind: "group", id: group.id, name: group.name };
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } = useSortable({
+    id: `group:${group.id}`,
+    data,
+  });
+  const drag = useDragState();
+  const Chevron = open ? ChevronDown : ChevronRight;
+  const draggedGroup = drag.active?.kind === "group" ? drag.active.id : undefined;
+
+  return (
+    <div
+      ref={setNodeRef}
+      data-testid="monitor-group-header"
+      className={cn(
+        "mb-2 flex items-center gap-1 rounded-xl border bg-muted/50 px-2 py-1 sm:gap-2",
+        isDragging && "opacity-40",
+        drag.active?.kind === "monitor" && dropsInto(drag, group.id) && "ring-2 ring-primary"
+      )}
+    >
+      <DragHandle
+        name={group.name}
+        attributes={attributes}
+        listeners={listeners}
+        setActivatorNodeRef={setActivatorNodeRef}
+      />
+      <button
+        type="button"
+        className="flex min-w-0 flex-1 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-md py-1 text-left"
+        aria-expanded={open}
+        aria-controls={open ? bodyId : undefined}
+        onClick={onToggle}
+      >
+        <Chevron className="w-4 h-4 shrink-0" aria-hidden />
+        <span className="min-w-0 flex-1 truncate font-bold">{group.name}</span>
+        <GroupStatus status={group.status} />
+        <span className="text-sm text-muted-foreground">
+          {t("monitor_groups.running_count", { running: group.running_monitor_count, total: group.monitor_count })}
+        </span>
+      </button>
+      {draggedGroup && draggedGroup !== group.id && <MoveInside groupId={group.id} />}
+      <GroupMenuButton group={group} />
+    </div>
+  );
+};
+
+export default GroupHeader;
