@@ -108,13 +108,13 @@ func (c *Controller) run(ctx context.Context, doc *workspaceport.Document, previ
 		if err != nil {
 			return nil, err
 		}
-		return &Report{Preview: true, Created: planned.Created, Records: &planned.Records, Changes: planned.Changes}, nil
+		return &Report{Preview: true, Created: planned.Created, Records: &planned.Records, Changes: append(planned.ReplacedSettings, planned.Changes...)}, nil
 	}
 	result, err := c.service.Import(ctx, doc)
 	if err != nil {
 		return nil, err
 	}
-	return &Report{Created: result.Created, Changes: result.Changes}, nil
+	return &Report{Created: result.Created, Changes: append(result.ReplacedSettings, result.Changes...)}, nil
 }
 
 // fail turns an error into its answer: a 400 for the file, the answer an error already is, and 500

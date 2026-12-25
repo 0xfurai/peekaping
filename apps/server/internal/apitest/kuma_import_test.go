@@ -2,11 +2,13 @@ package apitest
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"peekaping/internal/config"
 	"peekaping/internal/kumaimport"
@@ -230,4 +232,57 @@ func TestKumaImport_TakesAFileUpToTheSetting(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, res.Code, "3 MiB are received, and are no database")
 	res = a.importKuma(t, strings.Repeat("a", 3*oneMiB+1), true, target.owner)
 	assert.Equal(t, http.StatusRequestEntityTooLarge, res.Code, res.Body.String())
+}
+
+// AC3: a setting of the workspace that the import replaces is in the preview
+func TestKumaImport_SaysWhichSettingsItReplaces(t *testing.T) {
+	a := newAppWithAdmin(t)
+	target := a.emptyWorkspace(t, "Target", "target-owner@example.com")
+	db := kumaimporttest.New(t, "2.5.3")
+	db.Insert("setting", kumaimporttest.Row{"key": "keepDataPeriodDays", "value": "90", "type": "general"})
+	db.Insert("setting", kumaimporttest.Row{"key": "tlsExpiryNotifyDays", "value": "[3, 10]", "type": "general"})
+
+	report := a.kumaReport(t, fileContent(t, db.Path), true, target.owner)
+
+	assert.Contains(t, report.Changes, workspaceport.Change{Kind: "retention_replaced", Record: "settings", Name: "dataRetentionDays", From: "180", To: "90"})
+	assert.Contains(t, report.Changes, workspaceport.Change{Kind: "cert_days_replaced", Record: "settings", Name: "certExpiryNotifyDays", From: "7, 14, 21", To: "3, 10"})
+	assert.Equal(t, 180, a.exportDocument(t, target.owner).Settings.DataRetentionDays)
+}
+
+// AC9: a setup of 60 monitors comes over at once, long names among them, and every active monitor
+// is handed to the scheduler
+func TestKumaImport_ALargerSetup(t *testing.T) {
+	parallel(t)
+	forEachDatabase(t, func(t *testing.T, a *app) {
+		target := a.emptyWorkspace(t, "Target", "target-owner@example.com")
+		db := kumaimporttest.New(t, "3.0.0-beta.1")
+		long := strings.Repeat("long name ", 60)
+		group := db.Insert("monitor", kumaimporttest.Row{"name": long, "type": "group"})
+		page := db.Insert("status_page", kumaimporttest.Row{"slug": strings.Repeat("s", 300), "title": long, "icon": "", "theme": "auto"})
+		section := db.Insert("group", kumaimporttest.Row{"name": long, "status_page_id": page, "public": 1, "active": 1})
+		window := db.Insert("maintenance", kumaimporttest.Row{"title": long, "description": long, "strategy": "manual", "active": 0})
+		channel := db.Insert("notification", kumaimporttest.Row{"name": long, "config": `{"type":"webhook","webhookURL":"https://example.com/hook"}`})
+		tag := db.Insert("tag", kumaimporttest.Row{"name": long, "color": "#fff"})
+		for i := range 60 {
+			monitor := db.Insert("monitor", kumaimporttest.Row{"name": fmt.Sprintf("%02d %s", i, long), "type": "http", "url": "https://example.com", "interval": 60, "parent": group})
+			db.Insert("monitor_group", kumaimporttest.Row{"monitor_id": monitor, "group_id": section})
+			db.Insert("monitor_maintenance", kumaimporttest.Row{"monitor_id": monitor, "maintenance_id": window})
+			db.Insert("monitor_notification", kumaimporttest.Row{"monitor_id": monitor, "notification_id": channel})
+			db.Insert("monitor_tag", kumaimporttest.Row{"monitor_id": monitor, "tag_id": tag, "value": long})
+		}
+		published := a.watchMonitors(t, "created", events.MonitorCreated)
+
+		report := a.kumaReport(t, fileContent(t, db.Path), false, target.owner)
+
+		assert.Equal(t, workspaceport.Created{Tags: 1, NotificationChannels: 1, MonitorGroups: 1, Monitors: 60, Maintenances: 1, StatusPages: 1}, report.Created)
+		require.Eventually(t, func() bool { return len(published.names()) == 60 }, 5*time.Second, 10*time.Millisecond)
+		stored := a.exportDocument(t, target.owner)
+		require.Len(t, stored.Monitors, 60)
+		assert.Len(t, stored.StatusPages[0].Sections[0].MonitorRefs, 60)
+		for _, m := range stored.Monitors {
+			assert.True(t, m.Active)
+			assert.Len(t, m.NotificationChannelRefs, 1)
+			assert.Len(t, m.TagRefs, 1)
+		}
+	})
 }

@@ -12,6 +12,10 @@ import (
 type ImportResult struct {
 	Created Created  `json:"created"`
 	Changes []Change `json:"changes"`
+	// ReplacedSettings are the workspace's own settings that got the file's value, From what they
+	// were. They aren't in the answer of the import of a workspace export, whose file is right about
+	// them: the import from Uptime Kuma shows them, since the file is another program's.
+	ReplacedSettings []Change `json:"-"`
 }
 
 // Created counts the records an import made. A tag the workspace had already is reused, not created.
@@ -41,6 +45,9 @@ const (
 	ChangeCustomDomainDropped            = "custom_domain_dropped"
 	ChangeCustomDomainDroppedOverLimit   = "custom_domain_dropped_over_limit"
 	ChangeRetentionCapped                = "retention_capped"
+	// The workspace's own setting is replaced: From is what it was
+	ChangeRetentionReplaced = "retention_replaced"
+	ChangeCertDaysReplaced  = "cert_days_replaced"
 
 	RecordTag                 = "tag"
 	RecordProxy               = "proxy"
