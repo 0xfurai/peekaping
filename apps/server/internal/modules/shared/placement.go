@@ -59,15 +59,20 @@ func placeAmong(others []Placed, beforeID, afterID string) (int, error) {
 }
 
 // Append puts the moving records, in their order, after those the container holds already, and
-// returns the places they get
+// returns the places they get. While nobody has placed any of them, the moving ones stay unplaced
+// too, so that the container keeps listing newest first.
 func Append(existing, moving []Placed, container string) []Placed {
 	last := 0
 	for _, record := range existing {
 		last = max(last, record.Position)
 	}
+	unplaced := last == 0 && !slices.ContainsFunc(moving, func(p Placed) bool { return p.Position != 0 })
 	placed := make([]Placed, len(moving))
 	for i, record := range moving {
-		placed[i] = Placed{ID: record.ID, Container: container, Position: last + i + 1}
+		placed[i] = Placed{ID: record.ID, Container: container}
+		if !unplaced {
+			placed[i].Position = last + i + 1
+		}
 	}
 	return placed
 }
