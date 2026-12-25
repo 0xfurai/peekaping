@@ -30,6 +30,12 @@ type docRefs struct {
 	tags, proxies, channels, groups, monitors map[string]bool
 }
 
+func (s *ServiceImpl) Check(doc *Document) []Problem {
+	var found problems
+	s.checkFile(doc, &found)
+	return found
+}
+
 func (s *ServiceImpl) checkFile(doc *Document, found *problems) {
 	checkHeader(doc, found)
 	refs := checkRefs(doc, found)

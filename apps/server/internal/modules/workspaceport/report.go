@@ -58,12 +58,14 @@ const (
 // Change is one thing an import did differently from what the file says
 type Change struct {
 	Kind   string `json:"kind" doc:"What changed, for example tag_reused or monitor_paused_over_limit" example:"monitor_interval_raised"`
-	Record string `json:"record" enum:"tag,proxy,notificationChannel,monitor,maintenance,statusPage,customDomain,settings" doc:"The kind of record the change is about. A custom domain's ref is its status page's."`
+	Record string `json:"record" enum:"tag,proxy,notificationChannel,monitorGroup,monitor,maintenance,statusPage,customDomain,settings,file" doc:"The kind of record the change is about. A custom domain's ref is its status page's."`
 	Ref    string `json:"ref,omitempty" doc:"The record's ref in the file"`
 	Name   string `json:"name,omitempty" doc:"The record's name, title, slug, domain or address, to tell it by"`
 	From   string `json:"from,omitempty" doc:"The value in the file, when a value changed"`
 	To     string `json:"to,omitempty" doc:"The value the import stored, when a value changed"`
 	Reason string `json:"reason,omitempty" doc:"Why, when the kind doesn't say: the code of the refusal of a skipped channel, or the field whose value was raised (interval or retryInterval)"`
+	// Monitors is set by an import from Uptime Kuma, whose skipped channels name who loses them
+	Monitors []string `json:"monitors,omitempty" doc:"The names of the monitors the change also affects, for example those that used a skipped channel"`
 }
 
 // Problem is something wrong with the file. An import that finds any writes nothing.
