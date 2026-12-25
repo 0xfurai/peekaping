@@ -2373,6 +2373,8 @@
     "reached": "上限に達しています"
   },
   "monitor_groups": {
+    "edit": "グループを編集",
+    "edit_done": "完了",
     "new_group": "新しいグループ",
     "new_group_inside": "中に新しいグループ",
     "rename": "名前を変更",

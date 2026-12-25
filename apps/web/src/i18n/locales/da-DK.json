@@ -2373,6 +2373,8 @@
     "reached": "På grænsen"
   },
   "monitor_groups": {
+    "edit": "Rediger grupper",
+    "edit_done": "Færdig",
     "new_group": "Ny gruppe",
     "new_group_inside": "Ny undergruppe",
     "rename": "Omdøb",

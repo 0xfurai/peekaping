@@ -2373,6 +2373,8 @@
     "reached": "Ліміт дасягнуты"
   },
   "monitor_groups": {
+    "edit": "Рэдагаваць групы",
+    "edit_done": "Гатова",
     "new_group": "Новая група",
     "new_group_inside": "Новая падгрупа",
     "rename": "Перайменаваць",

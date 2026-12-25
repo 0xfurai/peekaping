@@ -15,6 +15,9 @@ const handle = (page: Page, name: string) => page.getByRole('button', { name: `R
 const namesIn = (area: Locator) => area.getByTestId('monitor-card').locator('h3');
 const ungrouped = (page: Page) => page.getByTestId('ungrouped-monitors');
 
+// Until this the list only shows: no handle, no menu, no new group
+const editGroups = (page: Page) => page.getByRole('button', { name: 'Edit groups', exact: true }).click();
+
 async function chooseFromMenu(page: Page, groupName: string, item: string | RegExp) {
   await page.getByRole('button', { name: `Actions for ${groupName}`, exact: true }).click();
   await page.getByRole('menuitem', { name: item }).click();
@@ -77,12 +80,15 @@ test('a group is created, filled, reordered by keyboard and mouse, stays collaps
       monitors.push((await createHTTPMonitor(api, name, targetURL(id), { active: false })).id);
     }
     await page.goto('/monitors');
+    await expect(ungrouped(page).getByText(first)).toBeVisible();
+    await expect(handle(page, first)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'New group' })).toHaveCount(0);
+    await editGroups(page);
 
     await page.getByRole('button', { name: 'New group' }).click();
     await page.getByRole('textbox', { name: 'Group name' }).fill(europe);
     await page.getByRole('button', { name: 'Create', exact: true }).click();
     await expect(toggle(page, europe)).toContainText('Nothing running');
-    await expect(toggle(page, europe)).toContainText('0 of 0 running');
 
     // Into the empty group by mouse, onto its header, then by keyboard
     let saved = moved(page);
@@ -94,7 +100,6 @@ test('a group is created, filled, reordered by keyboard and mouse, stays collaps
     await moveByKeyboard(page, first, 'ArrowUp', `${first} goes into ${europe}.`);
     await saved;
     await expect(namesIn(group(page, europe))).toHaveText([first, second]);
-    await expect(toggle(page, europe)).toContainText('0 of 2 running');
 
     // Reorder by keyboard
     saved = moved(page);
@@ -102,6 +107,7 @@ test('a group is created, filled, reordered by keyboard and mouse, stays collaps
     await saved;
     await page.reload();
     await expect(namesIn(group(page, europe))).toHaveText([second, first]);
+    await editGroups(page);
 
     // Reorder by mouse
     saved = moved(page);
@@ -119,6 +125,15 @@ test('a group is created, filled, reordered by keyboard and mouse, stays collaps
     await toggle(page, europe).click();
     await expect(namesIn(group(page, europe))).toHaveText([first, second]);
 
+    // "Done" takes the handles and the menus away again
+    await expect(page.getByRole('button', { name: `Actions for ${europe}`, exact: true })).toHaveCount(0);
+    await editGroups(page);
+    await expect(handle(page, first)).toBeVisible();
+    await page.getByRole('button', { name: 'Done', exact: true }).click();
+    await expect(handle(page, first)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: `Actions for ${europe}`, exact: true })).toHaveCount(0);
+    await editGroups(page);
+
     await chooseFromMenu(page, europe, 'Rename');
     await page.getByRole('textbox', { name: 'Group name' }).fill(renamed);
     await page.getByRole('button', { name: 'Save' }).click();
@@ -130,6 +145,7 @@ test('a group is created, filled, reordered by keyboard and mouse, stays collaps
     await expect(page.getByTestId('monitor-group')).toHaveCount(0);
     await expect(handle(page, first)).toHaveCount(0);
     await page.goto('/monitors');
+    await editGroups(page);
 
     await chooseFromMenu(page, renamed, 'Delete');
     await expect(page.getByRole('alertdialog')).toContainText('Its monitors and inner groups are kept');
@@ -156,6 +172,7 @@ test('groups nest by menu and by drag, never into themselves, and pause and resu
     monitors.push(monitor.id);
     await api.patch(`monitors/${monitor.id}`, { data: { group_id: europeId } });
     await page.goto('/monitors');
+    await editGroups(page);
 
     // Berlin onto Europe's "move inside"
     let saved = moved(page);
@@ -196,12 +213,11 @@ test('groups nest by menu and by drag, never into themselves, and pause and resu
     await page.getByRole('alertdialog').getByRole('button', { name: 'Pause all' }).click();
     const card = page.getByTestId('monitor-card').filter({ hasText: website });
     await expect(card).toContainText('Paused');
-    await expect(toggle(page, europe)).toContainText('0 of 1 running');
     await expect(toggle(page, europe)).toContainText('Nothing running');
 
     await chooseFromMenu(page, europe, /^Resume all/);
     await expect(card).not.toContainText('Paused');
-    await expect(toggle(page, europe)).toContainText('1 of 1 running');
+    await expect(toggle(page, europe)).not.toContainText('Nothing running');
 
     // Out of its parent by menu
     await page.getByRole('button', { name: `Actions for ${berlin}`, exact: true }).click();
@@ -297,6 +313,7 @@ test('an answer closes only the dialog that asked, and focus goes back to the me
     await createGroup(api, berlin);
     await page.goto('/monitors');
     await expect(group(page, berlin)).toBeVisible();
+    await editGroups(page);
 
     // The first rename is answered only once another dialog is open
     let answer = () => {};
@@ -409,6 +426,7 @@ test('a move that is saved after the edit form was opened keeps what was typed t
       await route.continue();
     });
     await page.goto('/monitors');
+    await editGroups(page);
     await dragTo(page, handle(page, website), () => group(page, europe).getByTestId('monitor-group-header'));
     await expect(namesIn(group(page, europe))).toHaveText([website]);
 

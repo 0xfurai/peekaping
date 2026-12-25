@@ -2372,6 +2372,8 @@
     "reached": "Ag an teorainn"
   },
   "monitor_groups": {
+    "edit": "Cuir grúpaí in eagar",
+    "edit_done": "Déanta",
     "new_group": "Grúpa nua",
     "new_group_inside": "Grúpa nua istigh",
     "rename": "Athainmnigh",

@@ -2373,6 +2373,8 @@
     "reached": "Limit osiągnięty"
   },
   "monitor_groups": {
+    "edit": "Edytuj grupy",
+    "edit_done": "Gotowe",
     "new_group": "Nowa grupa",
     "new_group_inside": "Nowa podgrupa",
     "rename": "Zmień nazwę",

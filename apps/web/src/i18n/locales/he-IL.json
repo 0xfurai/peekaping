@@ -2373,6 +2373,8 @@
     "reached": "במגבלה"
   },
   "monitor_groups": {
+    "edit": "עריכת קבוצות",
+    "edit_done": "סיום",
     "new_group": "קבוצה חדשה",
     "new_group_inside": "קבוצה חדשה בפנים",
     "rename": "שינוי שם",

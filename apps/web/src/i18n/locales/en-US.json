@@ -2373,6 +2373,8 @@
     "reached": "At the limit"
   },
   "monitor_groups": {
+    "edit": "Edit groups",
+    "edit_done": "Done",
     "new_group": "New group",
     "new_group_inside": "New group inside",
     "rename": "Rename",
