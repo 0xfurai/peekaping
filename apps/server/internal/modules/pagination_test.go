@@ -88,7 +88,7 @@ type monitorPaginationService struct {
 	*paginationCall
 }
 
-func (s *monitorPaginationService) FindAll(_ context.Context, _ workspace.ID, page, limit int, _ string, _ *bool, _ *int, _ []string) ([]*monitor.Model, error) {
+func (s *monitorPaginationService) FindAll(_ context.Context, _ workspace.ID, page, limit int, _ string, _ *bool, _ *int, _ []string, _ string) ([]*monitor.Model, error) {
 	s.record(page, limit)
 	return nil, nil
 }

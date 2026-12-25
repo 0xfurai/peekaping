@@ -167,11 +167,11 @@ func TestSQLRepository_LimitsThatCannotBeReadFailTheReadsThatNeedThem(t *testing
 		assert.EqualError(t, err, "read the workspaces' limits: limits unavailable")
 		_, _, err = repo.AddProbeToAllAnyWorkspace(ctx, "local", nil)
 		assert.EqualError(t, err, "read the workspaces' limits: limits unavailable")
-		_, err = repo.FindAll(ctx, testWorkspace, 0, 10, "", nil, nil, nil)
+		_, err = repo.FindAll(ctx, testWorkspace, 0, 10, "", nil, nil, nil, "")
 		assert.EqualError(t, err, "read the workspaces' limits: limits unavailable", "a read of an active monitor asks")
 
 		only := false
-		pausedOnly, err := repo.FindAll(ctx, testWorkspace, 0, 10, "", &only, nil, nil)
+		pausedOnly, err := repo.FindAll(ctx, testWorkspace, 0, 10, "", &only, nil, nil, "")
 		require.NoError(t, err, "a read of paused monitors asks nothing")
 		assert.Equal(t, []string{paused.ID}, idsOf(pausedOnly))
 	})

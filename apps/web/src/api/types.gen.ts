@@ -4900,6 +4900,10 @@ export type GetMonitorsData = {
      * Comma-separated list of tag IDs to filter by
      */
     tag_ids?: string;
+    /**
+     * Monitor type to filter by
+     */
+    type?: string;
   };
   url: "/api/v1/monitors";
 };

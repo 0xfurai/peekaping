@@ -137,7 +137,7 @@ func TestSQLRepositoryImpl_FindAll_JoinAmbiguityFix(t *testing.T) {
 
 	t.Run("FindAll_WithTagsNoAmbiguousColumn", func(t *testing.T) {
 		// This should not fail with "ambiguous column name: created_at" error
-		monitors, err := repo.FindAll(ctx, testWorkspace, 0, 10, "", nil, nil, []string{"test-tag"})
+		monitors, err := repo.FindAll(ctx, testWorkspace, 0, 10, "", nil, nil, []string{"test-tag"}, "")
 
 		require.NoError(t, err)
 		assert.Len(t, monitors, 1)
@@ -157,7 +157,7 @@ func TestSQLRepositoryImpl_FindAll_JoinAmbiguityFix(t *testing.T) {
 			created2.ID, "test-tag", time.Now().Add(-2*time.Hour))
 		require.NoError(t, err)
 
-		monitors, err := repo.FindAll(ctx, testWorkspace, 0, 10, "", nil, nil, []string{"test-tag"})
+		monitors, err := repo.FindAll(ctx, testWorkspace, 0, 10, "", nil, nil, []string{"test-tag"}, "")
 
 		require.NoError(t, err)
 		assert.Len(t, monitors, 2)
@@ -188,7 +188,7 @@ func TestSQLRepositoryImpl_FindAll_PagesMonitorsCreatedAtTheSameTimeByID(t *test
 		t.Run(name, func(t *testing.T) {
 			var paged []string
 			for page := 0; ; page++ {
-				monitors, err := repo.FindAll(ctx, testWorkspace, page, 2, "", nil, nil, tagIds)
+				monitors, err := repo.FindAll(ctx, testWorkspace, page, 2, "", nil, nil, tagIds, "")
 				require.NoError(t, err)
 				for _, m := range monitors {
 					paged = append(paged, m.ID)
@@ -337,7 +337,7 @@ func TestSQLRepository_CreateStoresProbeIDs(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, want, found.ProbeIDs)
 		}
-		all, err := repo.FindAll(ctx, testWorkspace, 0, 10, "", nil, nil, nil)
+		all, err := repo.FindAll(ctx, testWorkspace, 0, 10, "", nil, nil, nil, "")
 		require.NoError(t, err)
 		require.Len(t, all, 2)
 		for _, m := range all {
@@ -551,5 +551,46 @@ func TestSQLRepository_AMonitorWithoutARowRunsOnLocal(t *testing.T) {
 		onRemote, err := repo.FindActiveByProbeAnyWorkspace(ctx, "frankfurt", 0, 10)
 		require.NoError(t, err)
 		assert.Equal(t, []string{remote.ID}, idsOf(onRemote))
+	})
+}
+
+func TestSQLRepository_FindAllFiltersByType(t *testing.T) {
+	forEachSQLBackend(t, func(t *testing.T, db *bun.DB) {
+		repo := NewSQLRepository(db)
+		ctx := context.Background()
+
+		httpOne, err := repo.Create(ctx, testWorkspace, monitorOfType("API", "http", shared.LocalProbeID))
+		require.NoError(t, err)
+		httpTwo, err := repo.Create(ctx, testWorkspace, monitorOfType("Docs", "http", shared.LocalProbeID))
+		require.NoError(t, err)
+		pushOne, err := repo.Create(ctx, testWorkspace, monitorOfType("Cron", "push", shared.LocalProbeID))
+		require.NoError(t, err)
+		tcpOne, err := repo.Create(ctx, testWorkspace, monitorOfType("Redis", "tcp", shared.LocalProbeID))
+		require.NoError(t, err)
+		_, err = repo.Create(ctx, otherWorkspace, monitorOfType("Other HTTP", "http", shared.LocalProbeID))
+		require.NoError(t, err)
+
+		tagID := uuid.NewString()
+		workspacetest.InsertTag(t, db, tagID, "prod")
+		for _, monitorID := range []string{httpOne.ID, pushOne.ID} {
+			_, err = db.Exec("INSERT INTO monitor_tags (id, monitor_id, tag_id) VALUES (?, ?, ?)", uuid.NewString(), monitorID, tagID)
+			require.NoError(t, err)
+		}
+
+		all, err := repo.FindAll(ctx, testWorkspace, 0, 10, "", nil, nil, nil, "")
+		require.NoError(t, err)
+		assert.ElementsMatch(t, []string{httpOne.ID, httpTwo.ID, pushOne.ID, tcpOne.ID}, idsOf(all))
+
+		httpOnly, err := repo.FindAll(ctx, testWorkspace, 0, 10, "", nil, nil, nil, "http")
+		require.NoError(t, err)
+		assert.ElementsMatch(t, []string{httpOne.ID, httpTwo.ID}, idsOf(httpOnly))
+
+		httpTagged, err := repo.FindAll(ctx, testWorkspace, 0, 10, "", nil, nil, []string{tagID}, "http")
+		require.NoError(t, err)
+		assert.Equal(t, []string{httpOne.ID}, idsOf(httpTagged))
+
+		none, err := repo.FindAll(ctx, testWorkspace, 0, 10, "", nil, nil, nil, "dns")
+		require.NoError(t, err)
+		assert.Empty(t, none)
 	})
 }
