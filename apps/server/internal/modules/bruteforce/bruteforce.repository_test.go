@@ -183,6 +183,129 @@ func TestLockout_LockEndsWhenItsTimePasses(t *testing.T) {
 	})
 }
 
+// forEachRepository runs fn against the login state repository on every database backend.
+func forEachRepository(t *testing.T, fn func(t *testing.T, repo bruteforce.Repository)) {
+	sqlBackend := func(open func(*testing.T) *bun.DB) func(*testing.T) {
+		return func(t *testing.T) {
+			db := open(t)
+			ctx := context.Background()
+			migrator := migrate.NewMigrator(db, migrations.Migrations)
+			require.NoError(t, migrator.Init(ctx))
+			_, err := migrator.Migrate(ctx)
+			require.NoError(t, err)
+			fn(t, bruteforce.NewSQLRepository(db))
+		}
+	}
+	t.Run("SQLite", sqlBackend(sqliteDB))
+	t.Run("Postgres", sqlBackend(postgresDB))
+}
+
+// seed stores a row: its failure window started at firstFail, and its lock ends at lockedUntil
+// (nil for none).
+func seed(t *testing.T, repo bruteforce.Repository, k string, firstFail time.Time, lockedUntil *time.Time) {
+	t.Helper()
+	_, err := repo.Create(context.Background(), &bruteforce.Model{Key: k, FailCount: 1, FirstFailAt: firstFail, LockedUntil: lockedUntil})
+	require.NoError(t, err)
+}
+
+func stored(t *testing.T, repo bruteforce.Repository, k string) bool {
+	t.Helper()
+	m, err := repo.FindByKey(context.Background(), k)
+	require.NoError(t, err)
+	return m != nil
+}
+
+func TestDeleteExpired_DeletesRowsWhoseWindowAndLockHaveEnded(t *testing.T) {
+	forEachRepository(t, func(t *testing.T, repo bruteforce.Repository) {
+		now := time.Now()
+		over := now.Add(-window - time.Second)
+		stillLocked := now.Add(time.Minute)
+		lockEnded := now.Add(-time.Second)
+		seed(t, repo, "198.51.100.1:window-over@example.com", over, nil)
+		seed(t, repo, "198.51.100.2:still-locked@example.com", over, &stillLocked)
+		seed(t, repo, "198.51.100.3:inside-window@example.com", now.Add(-window+time.Second), nil)
+		seed(t, repo, "198.51.100.4:lock-ended@example.com", over, &lockEnded)
+
+		deleted, err := repo.DeleteExpired(context.Background(), now, window, 10*window)
+		require.NoError(t, err)
+
+		assert.EqualValues(t, 2, deleted)
+		assert.False(t, stored(t, repo, "198.51.100.1:window-over@example.com"), "window over, no lock")
+		assert.True(t, stored(t, repo, "198.51.100.2:still-locked@example.com"), "window over, still locked")
+		assert.True(t, stored(t, repo, "198.51.100.3:inside-window@example.com"), "inside its window")
+		assert.False(t, stored(t, repo, "198.51.100.4:lock-ended@example.com"), "lock ended, window over")
+	})
+}
+
+func TestDeleteExpired_AnAccountKeyGoesByTheAccountWindow(t *testing.T) {
+	forEachRepository(t, func(t *testing.T, repo bruteforce.Repository) {
+		now := time.Now()
+		ipWindow, accountWindow := time.Minute, 10*time.Minute
+		// older than the address window, younger than the account window
+		seed(t, repo, "account:inside@example.com", now.Add(-5*time.Minute), nil)
+		seed(t, repo, "198.51.100.1:inside@example.com", now.Add(-5*time.Minute), nil)
+		seed(t, repo, "account:over@example.com", now.Add(-11*time.Minute), nil)
+
+		deleted, err := repo.DeleteExpired(context.Background(), now, ipWindow, accountWindow)
+		require.NoError(t, err)
+
+		assert.EqualValues(t, 2, deleted)
+		assert.True(t, stored(t, repo, "account:inside@example.com"), "the account window is longer")
+		assert.False(t, stored(t, repo, "198.51.100.1:inside@example.com"))
+		assert.False(t, stored(t, repo, "account:over@example.com"))
+	})
+}
+
+func TestStateCleaner_GoesByTheWindowsTheGuardsAreConfiguredWith(t *testing.T) {
+	forEachRepository(t, func(t *testing.T, repo bruteforce.Repository) {
+		now := time.Now()
+		cleaner := bruteforce.NewStateCleaner(repo, &config.Config{BruteforceWindow: 2 * time.Minute, BruteforceAccountWindow: 20 * time.Minute})
+		seed(t, repo, "198.51.100.1:old@example.com", now.Add(-3*time.Minute), nil)
+		seed(t, repo, "198.51.100.2:recent@example.com", now.Add(-time.Minute), nil)
+		seed(t, repo, "account:old@example.com", now.Add(-21*time.Minute), nil)
+		seed(t, repo, "account:recent@example.com", now.Add(-10*time.Minute), nil)
+
+		deleted, err := cleaner.DeleteExpired(context.Background(), now)
+		require.NoError(t, err)
+
+		assert.EqualValues(t, 2, deleted)
+		assert.False(t, stored(t, repo, "198.51.100.1:old@example.com"))
+		assert.True(t, stored(t, repo, "198.51.100.2:recent@example.com"))
+		assert.False(t, stored(t, repo, "account:old@example.com"))
+		assert.True(t, stored(t, repo, "account:recent@example.com"))
+	})
+}
+
+// An interface that holds a nil *StateCleaner is not nil, so the cleanup calls it
+func TestStateCleaner_ANilCleanerDeletesNothing(t *testing.T) {
+	var cleaner *bruteforce.StateCleaner
+
+	deleted, err := cleaner.DeleteExpired(context.Background(), time.Now())
+
+	require.NoError(t, err)
+	assert.EqualValues(t, 0, deleted)
+}
+
+func TestDeleteExpired_ADeletedKeyCountsFromOneAgain(t *testing.T) {
+	forEachRepository(t, func(t *testing.T, repo bruteforce.Repository) {
+		ctx := context.Background()
+		svc := bruteforce.NewService(repo, zap.NewNop().Sugar())
+		past := time.Now().Add(-2 * window)
+		fail(t, svc, key, past, maxAttempts-1)
+
+		deleted, err := repo.DeleteExpired(ctx, time.Now(), window, window)
+		require.NoError(t, err)
+		require.EqualValues(t, 1, deleted)
+		assert.False(t, stored(t, repo, key), "the row is gone")
+
+		fail(t, svc, key, time.Now(), 1)
+		m, err := repo.FindByKey(ctx, key)
+		require.NoError(t, err)
+		require.NotNil(t, m)
+		assert.Equal(t, 1, m.FailCount, "a new failure for a deleted key is the first")
+	})
+}
+
 func TestLockout_SimultaneousFirstFailuresForANewKeyAllCount(t *testing.T) {
 	forEachBackend(t, func(t *testing.T, svc bruteforce.Service) {
 		const n = 20
