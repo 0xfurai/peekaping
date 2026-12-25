@@ -856,6 +856,9 @@
         "security_title": "Segurança",
         "topic_description": "O tópico Kafka para publicar mensagens"
       },
+      "manual": {
+        "description": "O Peekaping não verifica nada. O monitor mantém o status que você escolher aqui ou na página dele."
+      },
       "mongodb": {
         "command_description": "Comando MongoDB a ser executado em JSON. O padrão é ping se não for especificado.",
         "command_label": "Comando (Opcional)",
@@ -1067,6 +1070,7 @@
         "http_json_query": "HTTP(s) - Consulta JSON",
         "http_keyword": "HTTP(s) - Palavra-chave",
         "kafka": "Monitor de Produtor Kafka",
+        "manual": "Monitor manual (você mesmo define o status)",
         "mongodb": "Monitor de Banco de Dados MongoDB",
         "mqtt": "Monitor de Broker MQTT",
         "mysql": "Monitor MySQL/MariaDB",
@@ -1078,7 +1082,15 @@
         "snmp": "Monitor SNMP",
         "sqlserver": "Monitor do Microsoft SQL Server",
         "tcp": "Monitor de Porta TCP",
+        "websocket": "Monitor do WebSocket",
         "smtp": "Monitor de servidor de e-mail SMTP"
+      },
+      "websocket": {
+        "ignore_accept": "Ignorar um cabeçalho Sec-WebSocket-Accept incorreto",
+        "ignore_accept_description": "Para um servidor que abre a conexão, mas responde incorretamente ao handshake.",
+        "subprotocols": "Subprotocolos",
+        "subprotocols_description": "Separe vários com vírgulas. O monitor fica offline se o servidor não aceitar nenhum deles.",
+        "title": "Conexão WebSocket"
       },
       "smtp": {
         "authentication_title": "Autenticação (Opcional)",
@@ -1167,6 +1179,7 @@
       "monitor_for": "Monitorar",
       "no_certificate_data": "Sem dados de certificado",
       "seconds": "segundos",
+      "set_status": "Definir status",
       "slow_response_threshold_line": "Limite: {{ms}} ms",
       "stats": {
         "last_24_hours": "Últimas 24 horas",

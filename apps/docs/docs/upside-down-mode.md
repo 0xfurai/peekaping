@@ -10,7 +10,7 @@ An upside-down monitor turns the result of its checks around: a check that fails
 - an old server or page that should be gone
 - a test environment that should be off
 
-Turn on **Upside-down mode** in the monitor form, or send `"upside_down": true` to the API. Any monitor type can use it.
+Turn on **Upside-down mode** in the monitor form, or send `"upside_down": true` to the API. Any monitor type can use it except a manual monitor, which always has the status you set.
 
 ## What it changes
 
