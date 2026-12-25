@@ -6,7 +6,8 @@ import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { cn } from "@/lib/utils";
 import DragHandle from "./drag-handle";
 import { dropsInto, useDragState } from "./drag-state";
-import type { DragItem, DropTarget } from "./drop";
+import { resolveDrop, type DragItem, type DropTarget } from "./drop";
+import { useGroupList } from "./group-list-context";
 import GroupMenuButton from "./group-menu-button";
 import GroupStatus from "./group-status";
 
@@ -48,7 +49,10 @@ const GroupHeader = ({ group, open, bodyId, onToggle }: GroupHeaderProps) => {
   });
   const drag = useDragState();
   const Chevron = open ? ChevronDown : ChevronRight;
-  const draggedGroup = drag.active?.kind === "group" ? drag.active.id : undefined;
+  const { groups } = useGroupList();
+  // Only while a group is dragged that can go into this one: not itself, one inside it or its parent
+  const canTake =
+    drag.active?.kind === "group" && !!resolveDrop(drag.active, { kind: "into", id: group.id }, groups, false);
 
   return (
     <div
@@ -85,7 +89,7 @@ const GroupHeader = ({ group, open, bodyId, onToggle }: GroupHeaderProps) => {
           </span>
         </span>
       </button>
-      {draggedGroup && draggedGroup !== group.id && <MoveInside groupId={group.id} />}
+      {canTake && <MoveInside groupId={group.id} />}
       <GroupMenuButton group={group} />
     </div>
   );

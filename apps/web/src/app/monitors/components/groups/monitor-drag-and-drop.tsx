@@ -109,7 +109,7 @@ const MonitorDragAndDrop = ({ groups, children }: { groups: MonitorGroupModel[];
       <DragOverlay dropAnimation={null}>
         {/* Set off the pointer, so that what it is over stays in sight */}
         {active && (
-          <div className="flex h-12 w-fit max-w-full translate-x-4 translate-y-4 cursor-grabbing items-center gap-2 rounded-xl border bg-card px-3 font-bold shadow-lg">
+          <div data-testid="drag-preview" className="flex h-12 w-fit max-w-full translate-x-4 translate-y-4 cursor-grabbing items-center gap-2 rounded-xl border bg-card px-3 font-bold shadow-lg">
             <GripVertical className="h-4 w-4 shrink-0" aria-hidden />
             <span className="truncate">{active.name}</span>
           </div>

@@ -4,6 +4,7 @@ import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { cn } from "@/lib/utils";
 import { dropsInto, useDragState } from "./drag-state";
 import type { DropTarget } from "./drop";
+import { useGroupList } from "./group-list-context";
 
 // Where the monitors in no group are. Dropping here takes a monitor out of its group, and puts a
 // group at the end of the top level.
@@ -12,8 +13,13 @@ const UngroupedArea = ({ hasGroups, children }: { hasGroups: boolean; children: 
   const drag = useDragState();
   const data: DropTarget = { kind: "ungrouped" };
   const { setNodeRef } = useDroppable({ id: "ungrouped", data });
-  // While a monitor of a group is dragged there is always somewhere to drop it outside the groups
-  const takesOut = drag.active?.kind === "monitor" && !!drag.active.groupId;
+  const { groups } = useGroupList();
+  // While a monitor or group inside a group is dragged, there is always somewhere to drop it outside
+  const { active } = drag;
+  const takesOut =
+    active?.kind === "monitor"
+      ? !!active.groupId
+      : !!groups.find((group) => group.id === active?.id)?.parent_id;
 
   return (
     <div

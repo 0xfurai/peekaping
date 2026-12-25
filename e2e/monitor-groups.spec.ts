@@ -180,6 +180,14 @@ test('groups nest by menu and by drag, never into themselves, and pause and resu
     page.on('request', (request) => {
       if (request.url().endsWith('/move')) moves++;
     });
+    // Nor does a group inside it offer "move inside"
+    await handle(page, europe).hover();
+    await page.mouse.down();
+    await page.mouse.move(0, 0, { steps: 3 });
+    await expect(page.getByTestId('drag-preview')).toBeVisible();
+    await expect(group(page, europe).getByTestId('move-inside')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
     await dragTo(page, handle(page, europe), () => group(page, racks).getByTestId('monitor-group-header'));
     await expect(group(page, europe).getByRole('region', { name: racks })).toBeVisible();
     expect(moves).toBe(0);
@@ -201,6 +209,13 @@ test('groups nest by menu and by drag, never into themselves, and pause and resu
     await page.getByRole('menuitem', { name: 'Top level' }).click();
     await expect(group(page, europe).getByRole('region', { name: berlin })).toHaveCount(0);
     await expect(group(page, berlin).getByRole('region', { name: racks })).toBeVisible();
+
+    // And out of its parent by drag, below the list, even with no monitor there
+    saved = moved(page);
+    await dragTo(page, handle(page, racks), () => ungrouped(page).getByText('Drop here to take it out of its group'));
+    await saved;
+    await expect(group(page, berlin).getByRole('region', { name: racks })).toHaveCount(0);
+    await expect(group(page, racks)).toBeVisible();
   } finally {
     await cleanUp(api, id, monitors);
   }
