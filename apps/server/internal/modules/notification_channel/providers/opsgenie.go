@@ -91,8 +91,8 @@ func (o *OpsgenieSender) Send(
 		return o.sendProbeAlert(ctx, cfg, baseURL, message, monitor, textMsg)
 	}
 
-	if status, send, ok := monitor.SlowResponseIncident(); ok {
-		return o.sendSlowResponseAlert(ctx, cfg, baseURL, message, monitor.Name, status, send)
+	if alias, status, ok := monitor.SlowResponseIncident(); ok {
+		return o.sendSlowResponseAlert(ctx, cfg, baseURL, message, monitor.Name, alias, status)
 	}
 
 	// Handle test notification (when heartbeat is nil)
@@ -148,17 +148,13 @@ func (o *OpsgenieSender) sendProbeAlert(ctx context.Context, cfg *OpsgenieConfig
 	}
 }
 
-// sendSlowResponseAlert opens the monitor's alert when its checks became slow, and closes it when the
-// response time is back to normal
-func (o *OpsgenieSender) sendSlowResponseAlert(ctx context.Context, cfg *OpsgenieConfig, baseURL, message, monitorName string, status shared.MonitorStatus, send bool) error {
-	switch {
-	case !send:
-		return nil
-	case status == shared.MonitorStatusUp:
-		return o.sendUpAlert(ctx, cfg, baseURL, monitorName)
-	default:
-		return o.sendDownAlert(ctx, cfg, baseURL, message, monitorName, monitorName, "Peekaping Slow Response")
+// sendSlowResponseAlert opens the alert with this alias when the monitor's checks became slow, and
+// closes it when the response time is back to normal
+func (o *OpsgenieSender) sendSlowResponseAlert(ctx context.Context, cfg *OpsgenieConfig, baseURL, message, monitorName, alias string, status shared.MonitorStatus) error {
+	if status == shared.MonitorStatusUp {
+		return o.sendUpAlert(ctx, cfg, baseURL, alias)
 	}
+	return o.sendDownAlert(ctx, cfg, baseURL, message, monitorName, alias, "Peekaping Slow Response")
 }
 
 // sendDownAlert sends an alert when monitor is down

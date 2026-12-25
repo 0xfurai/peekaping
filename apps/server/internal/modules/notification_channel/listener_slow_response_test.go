@@ -47,7 +47,7 @@ func TestListener_SlowResponseAndRecoveryNotifications(t *testing.T) {
 	assert.Contains(t, sent.message, "2.5x 24h avg of 120 ms")
 	assert.Contains(t, sent.message, "3 consecutive slow checks")
 	assert.Nil(t, sent.heartbeat)
-	assert.Equal(t, shared.SlowResponseNoticeSlow, sent.monitor.SlowResponseNotice)
+	assert.Equal(t, &shared.SlowResponseNotice{ProbeID: shared.LocalProbeID}, sent.monitor.SlowResponseNotice)
 
 	require.NoError(t, events.Publish(ctx, f.bus, events.SlowResponseRecovered, shared.SlowResponseEvent{
 		MonitorID:   "mon-1",
@@ -66,7 +66,7 @@ func TestListener_SlowResponseAndRecoveryNotifications(t *testing.T) {
 	assert.Contains(t, rec.message, "110 ms")
 	assert.Contains(t, rec.message, "threshold: 300 ms")
 	assert.Nil(t, rec.heartbeat)
-	assert.Equal(t, shared.SlowResponseNoticeRecovered, slack.sent[1].monitor.SlowResponseNotice)
+	assert.Equal(t, &shared.SlowResponseNotice{ProbeID: shared.LocalProbeID, Recovered: true}, slack.sent[1].monitor.SlowResponseNotice)
 }
 
 func TestFormatSlowResponseMessage_IncludesLocationForMultiProbeMonitor(t *testing.T) {

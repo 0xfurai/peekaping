@@ -38,7 +38,6 @@ type SlowResponseState struct {
 type SlowResponseStore interface {
 	Get(ctx context.Context, monitorID, probeID string) (*SlowResponseState, error)
 	Upsert(ctx context.Context, state *SlowResponseState) error
-	Reset(ctx context.Context, monitorID, probeID string) error
 }
 
 // BaselineStatsReader reads historical response time summaries for baseline slow-response alerts.
@@ -126,14 +125,6 @@ func (r *SQLSlowResponseStore) Upsert(ctx context.Context, state *SlowResponseSt
 	return err
 }
 
-func (r *SQLSlowResponseStore) Reset(ctx context.Context, monitorID, probeID string) error {
-	_, err := r.db.NewDelete().
-		Model((*slowResponseSQLModel)(nil)).
-		Where("monitor_id = ? AND probe_id = ?", monitorID, probeID).
-		Exec(ctx)
-	return err
-}
-
 // prepareSlowResponseBaseline reads the 24h baseline summary before the current heartbeat is
 // stored so the current check does not skew its own baseline.
 func (s *ServiceImpl) prepareSlowResponseBaseline(ctx context.Context, r *Result, probeID string, storedStatus shared.MonitorStatus) *stats.Stats {
@@ -175,12 +166,12 @@ func (s *ServiceImpl) evaluateSlowResponse(ctx context.Context, r *Result, probe
 		return
 	}
 
-	// Any non-Up check (Down, Pending, Maintenance) resets slow tracking so a subsequent Up
-	// starts fresh and never emits a spurious latency recovery right after an outage recovery.
-	// Only touch the database on the transition out of Up, when a state row can exist.
+	// Any non-Up check (Down, Pending, Maintenance) breaks a streak of slow checks. An alert that is
+	// open stays open until a normal check: its recovery is what closes its incident. Only touch the
+	// database on the transition out of Up, when there can be a streak.
 	if storedStatus != shared.MonitorStatusUp {
 		if wasPreviousBeatUp(previousBeat) {
-			s.resetSlowResponseState(ctx, r.MonitorID, probeID)
+			s.clearPendingSlowStreak(ctx, r.MonitorID, probeID)
 		}
 		return
 	}
@@ -222,16 +213,6 @@ func (s *ServiceImpl) saveSlowResponseState(ctx context.Context, state *SlowResp
 		s.logger.Warnw(errMsg,
 			"monitor_id", state.MonitorID,
 			"probe_id", state.ProbeID,
-			"error", err,
-		)
-	}
-}
-
-func (s *ServiceImpl) resetSlowResponseState(ctx context.Context, monitorID, probeID string) {
-	if err := s.slowResponseStore.Reset(ctx, monitorID, probeID); err != nil {
-		s.logger.Warnw("Failed to reset slow response state",
-			"monitor_id", monitorID,
-			"probe_id", probeID,
 			"error", err,
 		)
 	}

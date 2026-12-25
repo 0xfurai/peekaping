@@ -19,7 +19,6 @@ type memorySlowResponseStore struct {
 	states      map[string]*SlowResponseState
 	getCalls    int
 	upsertCalls int
-	resetCalls  int
 }
 
 func newMemorySlowResponseStore() *memorySlowResponseStore {
@@ -44,12 +43,6 @@ func (s *memorySlowResponseStore) Upsert(_ context.Context, state *SlowResponseS
 	s.upsertCalls++
 	cp := *state
 	s.states[s.key(state.MonitorID, state.ProbeID)] = &cp
-	return nil
-}
-
-func (s *memorySlowResponseStore) Reset(_ context.Context, monitorID, probeID string) error {
-	s.resetCalls++
-	delete(s.states, s.key(monitorID, probeID))
 	return nil
 }
 
@@ -148,7 +141,7 @@ func TestIngester_SlowResponseFixedModeAlertAndRecovery(t *testing.T) {
 	assert.Len(t, eventstest.Published(bus, events.SlowResponseRecovered), 1)
 }
 
-func TestIngester_SlowResponseDownResetsStateWithoutSpuriousRecovery(t *testing.T) {
+func TestIngester_SlowResponseAlertOpenAcrossAnOutageRecoversOnce(t *testing.T) {
 	svc, _, bus := newSlowTestIngester(nil)
 	ctx := context.Background()
 	now := time.Date(2026, 11, 24, 12, 0, 0, 0, time.UTC)
@@ -171,10 +164,17 @@ func TestIngester_SlowResponseDownResetsStateWithoutSpuriousRecovery(t *testing.
 	send(up, 450, 1)
 	require.Len(t, eventstest.Published(bus, events.SlowResponse), 1)
 
-	// Monitor goes Down, then comes back Up fast -> should NOT fire slow response recovery
+	// Still slow after an outage: the alert is still open, so there is no second one
 	send(down, 0, 2)
-	send(up, 100, 3)
 	assert.Empty(t, eventstest.Published(bus, events.SlowResponseRecovered))
+	send(up, 450, 3)
+	assert.Len(t, eventstest.Published(bus, events.SlowResponse), 1)
+
+	// Back to normal after another outage: the recovery closes the alert
+	send(down, 0, 4)
+	send(up, 100, 5)
+	send(up, 100, 6)
+	assert.Len(t, eventstest.Published(bus, events.SlowResponseRecovered), 1)
 }
 
 func TestIngester_SlowResponseTracksProbesIndependently(t *testing.T) {
@@ -332,7 +332,7 @@ func TestIngester_SlowResponseBaselineModeSafeguards(t *testing.T) {
 	})
 }
 
-func TestIngester_SlowResponseZeroDBWorkWhenOffAndResetOnlyLeavingUp(t *testing.T) {
+func TestIngester_SlowResponseZeroDBWorkWhenOffAndWhileDown(t *testing.T) {
 	ctx := context.Background()
 	now := time.Date(2026, 11, 24, 12, 0, 0, 0, time.UTC)
 
@@ -366,9 +366,8 @@ func TestIngester_SlowResponseZeroDBWorkWhenOffAndResetOnlyLeavingUp(t *testing.
 	}
 	assert.Equal(t, 0, store.getCalls)
 	assert.Equal(t, 0, store.upsertCalls)
-	assert.Equal(t, 0, store.resetCalls)
 
-	// Mode fixed: transition Up -> Down resets once, repeated Down checks do not hit DB
+	// Mode fixed: the Up -> Down transition clears the streak, repeated Down checks do not hit DB
 	require.NoError(t, svc.Ingest(ctx, &Result{
 		MonitorID:                      monitorID,
 		MonitorSlowResponseMode:        shared.SlowResponseModeFixed,
@@ -379,6 +378,7 @@ func TestIngester_SlowResponseZeroDBWorkWhenOffAndResetOnlyLeavingUp(t *testing.
 		StartTime:                      now.Add(4 * time.Minute),
 		EndTime:                        now.Add(4 * time.Minute),
 	}))
+	require.Equal(t, 1, store.upsertCalls)
 	for step := 5; step <= 7; step++ {
 		require.NoError(t, svc.Ingest(ctx, &Result{
 			MonitorID:                      monitorID,
@@ -391,7 +391,8 @@ func TestIngester_SlowResponseZeroDBWorkWhenOffAndResetOnlyLeavingUp(t *testing.
 			EndTime:                        now.Add(time.Duration(step) * time.Minute),
 		}))
 	}
-	assert.Equal(t, 1, store.resetCalls, "reset runs only on the Up -> Down transition")
+	assert.Equal(t, 2, store.getCalls, "only the Up -> Down transition reads the state")
+	assert.Equal(t, 2, store.upsertCalls, "only the Up -> Down transition writes the state")
 }
 
 type failingSlowPublishBus struct {

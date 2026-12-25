@@ -32,8 +32,8 @@ func (s *sentRequests) RoundTrip(req *http.Request) (*http.Response, error) {
 	return &http.Response{StatusCode: http.StatusOK, Header: http.Header{}, Body: io.NopCloser(strings.NewReader("{}")), Request: req}, nil
 }
 
-// A slow response opens the incident that the monitor's outage would, its recovery closes it, and
-// the recovery at one location leaves the incident of a monitor that is Down at another open.
+// A location's slow response opens an incident of its own, not the monitor's outage's or another
+// location's, and its recovery closes that one whatever the monitor's status is.
 func TestIncidentProvidersCloseASlowResponseOnItsRecovery(t *testing.T) {
 	log := zap.NewNop().Sugar()
 	cases := []struct {
@@ -49,11 +49,11 @@ func TestIncidentProvidersCloseASlowResponseOnItsRecovery(t *testing.T) {
 			sender: func(client *http.Client) goldenSender { return NewPagerDutySender(log, nil, client) },
 			opens: func(t *testing.T, _ string, body map[string]any) {
 				assert.Equal(t, "trigger", body["event_action"])
-				assert.Equal(t, "Peekaping/mon-1", body["dedup_key"])
+				assert.Equal(t, "Peekaping/mon-1/slow-response/probe-eu", body["dedup_key"])
 			},
 			closes: func(t *testing.T, _ string, body map[string]any) {
 				assert.Equal(t, "resolve", body["event_action"])
-				assert.Equal(t, "Peekaping/mon-1", body["dedup_key"])
+				assert.Equal(t, "Peekaping/mon-1/slow-response/probe-eu", body["dedup_key"])
 			},
 		},
 		{
@@ -62,11 +62,11 @@ func TestIncidentProvidersCloseASlowResponseOnItsRecovery(t *testing.T) {
 			sender: func(client *http.Client) goldenSender { return NewPagerTreeSender(log, client) },
 			opens: func(t *testing.T, _ string, body map[string]any) {
 				assert.Equal(t, "create", body["event_type"])
-				assert.Equal(t, "monitor-mon-1", body["id"])
+				assert.Equal(t, "Peekaping/mon-1/slow-response/probe-eu", body["id"])
 			},
 			closes: func(t *testing.T, _ string, body map[string]any) {
 				assert.Equal(t, "resolve", body["event_type"])
-				assert.Equal(t, "monitor-mon-1", body["id"])
+				assert.Equal(t, "Peekaping/mon-1/slow-response/probe-eu", body["id"])
 			},
 		},
 		{
@@ -75,11 +75,11 @@ func TestIncidentProvidersCloseASlowResponseOnItsRecovery(t *testing.T) {
 			sender: func(client *http.Client) goldenSender { return NewOpsgenieSender(log, client) },
 			opens: func(t *testing.T, path string, body map[string]any) {
 				assert.Equal(t, "/v2/alerts", path)
-				assert.Equal(t, "Public API", body["alias"])
+				assert.Equal(t, "Peekaping/mon-1/slow-response/probe-eu", body["alias"])
 				assert.Equal(t, "P3", body["priority"])
 			},
 			closes: func(t *testing.T, path string, _ map[string]any) {
-				assert.Equal(t, "/v2/alerts/Public API/close", path)
+				assert.Equal(t, "/v2/alerts/Peekaping/mon-1/slow-response/probe-eu/close", path)
 			},
 		},
 		{
@@ -88,11 +88,11 @@ func TestIncidentProvidersCloseASlowResponseOnItsRecovery(t *testing.T) {
 			sender: func(client *http.Client) goldenSender { return NewGrafanaOncallSender(log, client) },
 			opens: func(t *testing.T, _ string, body map[string]any) {
 				assert.Equal(t, "alerting", body["state"])
-				assert.Equal(t, "Peekaping/mon-1", body["alert_uid"])
+				assert.Equal(t, "Peekaping/mon-1/slow-response/probe-eu", body["alert_uid"])
 			},
 			closes: func(t *testing.T, _ string, body map[string]any) {
 				assert.Equal(t, "ok", body["state"])
-				assert.Equal(t, "Peekaping/mon-1", body["alert_uid"])
+				assert.Equal(t, "Peekaping/mon-1/slow-response/probe-eu", body["alert_uid"])
 			},
 		},
 	}
@@ -100,20 +100,17 @@ func TestIncidentProvidersCloseASlowResponseOnItsRecovery(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			sent := &sentRequests{}
 			sender := tc.sender(&http.Client{Transport: sent})
-			send := func(notice shared.SlowResponseNotice, status shared.MonitorStatus) {
+			send := func(notice shared.SlowResponseNotice) {
 				t.Helper()
-				m := &monitor.Model{ID: "mon-1", Type: "http", Name: "Public API", Status: status, SlowResponseNotice: notice}
+				m := &monitor.Model{ID: "mon-1", Type: "http", Name: "Public API", Status: shared.MonitorStatusDown, SlowResponseNotice: &notice}
 				require.NoError(t, sender.Send(context.Background(), tc.config, "the message", m, nil))
 			}
 
-			send(shared.SlowResponseNoticeSlow, shared.MonitorStatusUp)
+			send(shared.SlowResponseNotice{ProbeID: "probe-eu"})
 			require.Len(t, sent.bodies, 1)
 			tc.opens(t, sent.paths[0], sent.bodies[0])
 
-			send(shared.SlowResponseNoticeRecovered, shared.MonitorStatusDown)
-			require.Len(t, sent.bodies, 1, "the incident of the outage stays open")
-
-			send(shared.SlowResponseNoticeRecovered, shared.MonitorStatusUp)
+			send(shared.SlowResponseNotice{ProbeID: "probe-eu", Recovered: true})
 			require.Len(t, sent.bodies, 2)
 			tc.closes(t, sent.paths[1], sent.bodies[1])
 		})

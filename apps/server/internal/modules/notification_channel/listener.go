@@ -284,10 +284,7 @@ func (l *NotificationEventListener) handleSlowResponseEvent(ctx context.Context,
 
 	message := formatSlowResponseMessage(&slowEvent, monitorModel, recovered)
 	noticed := *monitorModel
-	noticed.SlowResponseNotice = shared.SlowResponseNoticeSlow
-	if recovered {
-		noticed.SlowResponseNotice = shared.SlowResponseNoticeRecovered
-	}
+	noticed.SlowResponseNotice = &shared.SlowResponseNotice{ProbeID: slowEvent.ProbeID, Recovered: recovered}
 	// A slow-response notification carries no heartbeat so it doesn't masquerade as an outage status change
 	l.sendToChannels(ctx, notificationChannels, message, &noticed, nil)
 }

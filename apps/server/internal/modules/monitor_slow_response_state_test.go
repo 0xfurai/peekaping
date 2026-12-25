@@ -16,8 +16,9 @@ import (
 )
 
 // An open slow response alert outlives an edit that leaves its settings as they were, so that its
-// recovery is still sent, and starts fresh when they change.
-func TestMonitorUpdateClearsTheSlowResponseStateOnlyWhenItsSettingsChange(t *testing.T) {
+// recovery is still sent. Changed settings restart the count and leave the alert open, and settings
+// that are off forget it.
+func TestMonitorUpdateRestartsTheSlowResponseStateOnlyWhenItsSettingsChange(t *testing.T) {
 	forEachTxBackend(t, func(t *testing.T, ctx context.Context, db *bun.DB) {
 		repo := monitor.NewSQLRepository(db)
 		store := ingester.NewSQLSlowResponseStore(db)
@@ -43,15 +44,15 @@ func TestMonitorUpdateClearsTheSlowResponseStateOnlyWhenItsSettingsChange(t *tes
 		for _, tc := range []struct {
 			name   string
 			update func() error
-			kept   bool
+			count  int // -1 when the state is gone
 		}{
-			{"a full update of the name", full(func(m *monitor.Model) { m.Name = "Renamed" }), true},
-			{"a partial update to the same threshold", partial(&threshold), true},
-			{"a partial update to another threshold", partial(&other), false},
-			{"a full update to another threshold", full(func(*monitor.Model) {}), false},
+			{"a full update of the name", full(func(m *monitor.Model) { m.Name = "Renamed" }), 3},
+			{"a partial update to the same threshold", partial(&threshold), 3},
+			{"a partial update to another threshold", partial(&other), 0},
+			{"a full update to another threshold", full(func(*monitor.Model) {}), 0},
 			{"a full update that turns it off", full(func(m *monitor.Model) {
 				m.SlowResponseMode, m.SlowResponseThresholdMs = shared.SlowResponseModeOff, nil
-			}), false},
+			}), -1},
 		} {
 			require.NoError(t, store.Upsert(ctx, &ingester.SlowResponseState{MonitorID: created.ID, ProbeID: shared.LocalProbeID, ConsecutiveCount: 3, Alerting: true, UpdatedAt: time.Now()}))
 
@@ -59,7 +60,13 @@ func TestMonitorUpdateClearsTheSlowResponseStateOnlyWhenItsSettingsChange(t *tes
 
 			state, err := store.Get(ctx, created.ID, shared.LocalProbeID)
 			require.NoError(t, err)
-			assert.Equal(t, tc.kept, state != nil, tc.name)
+			if tc.count < 0 {
+				assert.Nil(t, state, tc.name)
+				continue
+			}
+			require.NotNil(t, state, tc.name)
+			assert.True(t, state.Alerting, tc.name)
+			assert.Equal(t, tc.count, state.ConsecutiveCount, tc.name)
 		}
 	})
 }

@@ -2,6 +2,7 @@ package shared
 
 import (
 	"errors"
+	"fmt"
 	"time"
 
 	"peekaping/internal/modules/workspace/workspaceid"
@@ -162,7 +163,7 @@ type Monitor struct {
 
 	// SlowResponseNotice says that the notification the monitor is sent with is about its response
 	// time. Only the notification listener fills it in, for the providers that open incidents.
-	SlowResponseNotice SlowResponseNotice `json:"-"`
+	SlowResponseNotice *SlowResponseNotice `json:"-"`
 
 	// Last heartbeat for push monitors
 	LastHeartbeat *HeartBeatModel `json:"last_heartbeat,omitempty"`
@@ -215,32 +216,26 @@ func (m *Monitor) IsProbeEvent() bool {
 }
 
 // SlowResponseNotice is what a slow response notification, which has no heartbeat, says
-type SlowResponseNotice string
-
-const (
-	// SlowResponseNoticeSlow is a monitor whose checks became slow
-	SlowResponseNoticeSlow SlowResponseNotice = "slow"
-	// SlowResponseNoticeRecovered is a monitor whose response time is back to normal
-	SlowResponseNoticeRecovered SlowResponseNotice = "recovered"
-)
+type SlowResponseNotice struct {
+	// ProbeID is the probe whose checks became slow, or are back to normal
+	ProbeID string
+	// Recovered is whether the response time is back to normal
+	Recovered bool
+}
 
 // SlowResponseIncident is what a provider that opens and closes incidents does with a slow response
-// notification: it treats it as the status. A slow response shares the incident of the monitor's
-// outage, so that the Up after an outage closes both, and a recovered response time leaves the
-// incident of a monitor that is Down (at another location) open: send is false. ok is false for any
-// other notification.
-func (m *Monitor) SlowResponseIncident() (status MonitorStatus, send, ok bool) {
-	if m == nil {
-		return 0, false, false
+// notification: it treats it as the status, on the incident with this key. Each probe's slow
+// response has an incident of its own, apart from the one of the monitor's outage, so that no
+// recovery closes an incident that is still going on. ok is false for any other notification.
+func (m *Monitor) SlowResponseIncident() (key string, status MonitorStatus, ok bool) {
+	if m == nil || m.SlowResponseNotice == nil {
+		return "", 0, false
 	}
-	switch m.SlowResponseNotice {
-	case SlowResponseNoticeSlow:
-		return MonitorStatusDown, true, true
-	case SlowResponseNoticeRecovered:
-		return MonitorStatusUp, m.Status != MonitorStatusDown, true
-	default:
-		return 0, false, false
+	status = MonitorStatusDown
+	if m.SlowResponseNotice.Recovered {
+		status = MonitorStatusUp
 	}
+	return fmt.Sprintf("Peekaping/%s/slow-response/%s", m.ID, m.SlowResponseNotice.ProbeID), status, true
 }
 
 // LocationThresholdValue is the threshold of the monitor's location rule, 0 for a rule that has none
