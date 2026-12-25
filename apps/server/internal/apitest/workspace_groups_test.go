@@ -73,9 +73,9 @@ func monitorPlaces(t *testing.T, doc workspaceport.Document) map[string][2]any {
 	return found
 }
 
-var seededGroups = map[string][2]any{"Zeta": {"", 1}, "Beta": {"", 2}, "Alpha": {"Zeta", 0}}
+var seededGroups = map[string][2]any{"Zeta": {"", 1}, "Beta": {"", 2}, "Alpha": {"Zeta", 1}}
 
-var seededPlaces = map[string][2]any{"First": {"Alpha", 1}, "Second": {"Alpha", 2}, "Loose": {"", 0}}
+var seededPlaces = map[string][2]any{"First": {"Alpha", 1}, "Second": {"Alpha", 2}, "Loose": {"", 1}}
 
 func TestWorkspaceExport_HoldsGroupsAndTheOrder(t *testing.T) {
 	a := newAppWithAdmin(t)
@@ -121,6 +121,28 @@ func TestWorkspaceImport_KeepsGroupsAndTheirOrder(t *testing.T) {
 	})
 }
 
+// The file holds no creation times, so the places say what "newest first" was in the source
+func TestWorkspaceImport_KeepsNewestFirstWhenNobodyPlacedAnything(t *testing.T) {
+	a := newAppWithAdmin(t)
+	a.createGroup(t, "Z oldest", "")
+	a.createGroup(t, "A newest", "")
+	a.createMonitorIn(t, "Z oldest", "")
+	a.createMonitorIn(t, "A newest", "")
+	target := a.emptyWorkspace(t, "Target", "target-owner@example.com")
+
+	a.imported(t, a.exportDocument(t, a.asAdmin), target.owner)
+
+	names := func(path string) []string {
+		var found []string
+		for _, record := range decode[[]struct{ Name string }](t, a.request(t, http.MethodGet, path, nil, target.owner), http.StatusOK) {
+			found = append(found, record.Name)
+		}
+		return found
+	}
+	assert.Equal(t, []string{"A newest", "Z oldest"}, names(groupsPath))
+	assert.Equal(t, []string{"A newest", "Z oldest"}, names(monitorsPath+"?group_id=none"))
+}
+
 // A file written before groups existed has no monitorGroups, groupRef or position
 func TestWorkspaceImport_AFileFromBeforeGroupsImports(t *testing.T) {
 	a := newAppWithAdmin(t)
@@ -139,7 +161,7 @@ func TestWorkspaceImport_AFileFromBeforeGroupsImports(t *testing.T) {
 	assert.Equal(t, workspaceport.Created{Monitors: 1}, result.Created)
 	stored := a.exportDocument(t, target.owner)
 	assert.Empty(t, stored.MonitorGroups)
-	assert.Equal(t, map[string][2]any{"Cron": {"", 0}}, monitorPlaces(t, stored))
+	assert.Equal(t, map[string][2]any{"Cron": {"", 1}}, monitorPlaces(t, stored))
 }
 
 func TestWorkspaceImport_RefusesBrokenGroups(t *testing.T) {

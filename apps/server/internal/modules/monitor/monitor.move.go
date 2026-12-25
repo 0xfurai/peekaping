@@ -2,6 +2,7 @@ package monitor
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"peekaping/internal/modules/shared"
@@ -55,7 +56,9 @@ func (mr *MonitorServiceImpl) placeMoved(ctx context.Context, workspaceID worksp
 		return err
 	}
 	for _, placed := range places {
-		if err := mr.monitorRepository.Place(ctx, workspaceID, placed); err != nil {
+		err := mr.monitorRepository.Place(ctx, workspaceID, placed)
+		// Another monitor of the group that was deleted since it was read needs no place
+		if err != nil && (placed.ID == current.ID || !errors.Is(err, ErrMonitorNotFound)) {
 			return err
 		}
 	}

@@ -1,4 +1,4 @@
-// Package monitor_group holds monitor groups (PP-40): named folders of a workspace that hold
+// Package monitor_group holds monitor groups (PP-40): named collections in a workspace that hold
 // monitors and other groups.
 package monitor_group
 
