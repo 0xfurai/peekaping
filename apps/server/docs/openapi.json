@@ -2522,6 +2522,13 @@
           "config": {
             "type": "string"
           },
+          "group_id": {
+            "description": "The monitor group the monitor is in, empty for none. Omitted on create, it is in none; omitted on update, it stays where it is.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "interval": {
             "examples": [
               60
@@ -2845,6 +2852,10 @@
             "format": "date-time",
             "type": "string"
           },
+          "group_id": {
+            "description": "The monitor group the monitor is in, empty for none",
+            "type": "string"
+          },
           "id": {
             "type": "string"
           },
@@ -2918,6 +2929,11 @@
               false
             ],
             "type": "boolean"
+          },
+          "position": {
+            "description": "The monitor's place among those of its group, or among the ungrouped ones. The list filtered by group_id is ordered by position and then newest first; 0 is a monitor nobody has placed.",
+            "format": "int64",
+            "type": "integer"
           },
           "probe_ids": {
             "description": "The probes that run the monitor's checks, by id: one or more. local is Peekaping itself.",
@@ -2995,6 +3011,7 @@
           "active",
           "config",
           "created_at",
+          "group_id",
           "id",
           "interval",
           "location_rule",
@@ -3004,6 +3021,7 @@
           "name",
           "notification_ids",
           "over_limit",
+          "position",
           "probe_ids",
           "proxy_id",
           "push_token",
@@ -3064,6 +3082,27 @@
         ],
         "type": "object"
       },
+      "monitor.MoveDto": {
+        "additionalProperties": true,
+        "properties": {
+          "after_id": {
+            "description": "Put the monitor directly after this one, a monitor of the same group",
+            "type": "string"
+          },
+          "before_id": {
+            "description": "Put the monitor directly before this one, a monitor of the same group. Without before_id and after_id it goes first.",
+            "type": "string"
+          },
+          "group_id": {
+            "description": "The monitor group to put the monitor in, empty for none",
+            "type": "string"
+          }
+        },
+        "required": [
+          "group_id"
+        ],
+        "type": "object"
+      },
       "monitor.PartialUpdateDto": {
         "additionalProperties": true,
         "properties": {
@@ -3077,6 +3116,13 @@
             ]
           },
           "config": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "group_id": {
+            "description": "The monitor group to move the monitor into, empty for none. Omitted, the monitor stays where it is.",
             "type": [
               "string",
               "null"
@@ -3377,6 +3423,135 @@
           "points",
           "uptime"
         ],
+        "type": "object"
+      },
+      "monitor_group.CreateDto": {
+        "additionalProperties": true,
+        "properties": {
+          "name": {
+            "description": "1 to 150 characters, not blank",
+            "examples": [
+              "Production"
+            ],
+            "maxLength": 150,
+            "minLength": 1,
+            "type": "string"
+          },
+          "parent_id": {
+            "description": "The group to put the new one in. Omitted or empty is the top level.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "monitor_group.Model": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "monitor_count": {
+            "description": "The monitors in the group and the groups inside it",
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parent_id": {
+            "description": "The group this one sits in, empty at the top level",
+            "type": "string"
+          },
+          "position": {
+            "description": "The place among the groups of the same parent. Groups are ordered by position and then newest first; 0 is a group nobody has placed.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "running_monitor_count": {
+            "description": "Those of monitor_count that run: active, of a type that is on and within the workspace's limit",
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "description": "The worst status among the running monitors of the group and the groups inside it: 0 Down, then 2 Pending, 3 Maintenance, 1 Up. Null when no monitor in it is running.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "created_at",
+          "id",
+          "monitor_count",
+          "name",
+          "parent_id",
+          "position",
+          "running_monitor_count",
+          "status",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "monitor_group.MoveDto": {
+        "additionalProperties": true,
+        "properties": {
+          "after_id": {
+            "description": "Put the group directly after this one, a group of the same parent",
+            "type": "string"
+          },
+          "before_id": {
+            "description": "Put the group directly before this one, a group of the same parent. Without before_id and after_id it goes first.",
+            "type": "string"
+          },
+          "parent_id": {
+            "description": "The group to put this one in, empty for the top level",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parent_id"
+        ],
+        "type": "object"
+      },
+      "monitor_group.PartialUpdateDto": {
+        "additionalProperties": true,
+        "properties": {
+          "name": {
+            "description": "1 to 150 characters, not blank",
+            "examples": [
+              "Production"
+            ],
+            "maxLength": 150,
+            "minLength": 1,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "parent_id": {
+            "description": "The group to move this one into; empty is the top level. Omitted, the group stays where it is.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
         "type": "object"
       },
       "netguard.TargetError": {
@@ -5558,6 +5733,28 @@
         ],
         "type": "object"
       },
+      "utils.ApiResponse_Array_monitor_group.Model": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/monitor_group.Model"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "message"
+        ],
+        "type": "object"
+      },
       "utils.ApiResponse_Array_notification_channel.Model": {
         "additionalProperties": false,
         "properties": {
@@ -6033,6 +6230,22 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/monitor.StatPointsSummaryDto"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "message"
+        ],
+        "type": "object"
+      },
+      "utils.ApiResponse_monitor_group.Model": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/monitor_group.Model"
           },
           "message": {
             "type": "string"
@@ -6753,6 +6966,10 @@
             "format": "int64",
             "type": "integer"
           },
+          "monitorGroups": {
+            "format": "int64",
+            "type": "integer"
+          },
           "monitors": {
             "format": "int64",
             "type": "integer"
@@ -6776,6 +6993,7 @@
         },
         "required": [
           "maintenances",
+          "monitorGroups",
           "monitors",
           "notificationChannels",
           "proxies",
@@ -6808,6 +7026,15 @@
           "maintenances": {
             "items": {
               "$ref": "#/components/schemas/workspaceport.Maintenance"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "monitorGroups": {
+            "items": {
+              "$ref": "#/components/schemas/workspaceport.MonitorGroup"
             },
             "type": [
               "array",
@@ -7042,6 +7269,9 @@
             "description": "The config of the record as a JSON object; its keys depend on the record's type",
             "type": "object"
           },
+          "groupRef": {
+            "type": "string"
+          },
           "interval": {
             "format": "int64",
             "type": "integer"
@@ -7068,6 +7298,10 @@
               "array",
               "null"
             ]
+          },
+          "position": {
+            "format": "int64",
+            "type": "integer"
           },
           "proxyRef": {
             "type": "string"
@@ -7111,12 +7345,37 @@
           "maxRetries",
           "name",
           "notificationChannelRefs",
+          "position",
           "ref",
           "resendInterval",
           "retryInterval",
           "tagRefs",
           "timeout",
           "type"
+        ],
+        "type": "object"
+      },
+      "workspaceport.MonitorGroup": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "parentRef": {
+            "type": "string"
+          },
+          "position": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "position",
+          "ref"
         ],
         "type": "object"
       },
@@ -12440,6 +12699,821 @@
         ]
       }
     },
+    "/api/v1/monitor-groups": {
+      "get": {
+        "operationId": "getMonitorGroups",
+        "parameters": [
+          {
+            "description": "The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.",
+            "in": "header",
+            "name": "X-Workspace-ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/utils.ApiResponse_Array_monitor_group.Model"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before sending the request again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get monitor groups",
+        "tags": [
+          "monitor-group"
+        ]
+      },
+      "post": {
+        "operationId": "postMonitorGroups",
+        "parameters": [
+          {
+            "description": "The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.",
+            "in": "header",
+            "name": "X-Workspace-ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/monitor_group.CreateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/utils.ApiResponse_monitor_group.Model"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before sending the request again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Create monitor group",
+        "tags": [
+          "monitor-group"
+        ]
+      }
+    },
+    "/api/v1/monitor-groups/{id}": {
+      "delete": {
+        "operationId": "deleteMonitorGroupsById",
+        "parameters": [
+          {
+            "description": "Monitor group ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Monitor group ID",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.",
+            "in": "header",
+            "name": "X-Workspace-ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/utils.ApiResponse_Any"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before sending the request again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Delete monitor group",
+        "tags": [
+          "monitor-group"
+        ]
+      },
+      "get": {
+        "operationId": "getMonitorGroupsById",
+        "parameters": [
+          {
+            "description": "Monitor group ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Monitor group ID",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.",
+            "in": "header",
+            "name": "X-Workspace-ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/utils.ApiResponse_monitor_group.Model"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before sending the request again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get monitor group by ID",
+        "tags": [
+          "monitor-group"
+        ]
+      },
+      "patch": {
+        "operationId": "patchMonitorGroupsById",
+        "parameters": [
+          {
+            "description": "Monitor group ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Monitor group ID",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.",
+            "in": "header",
+            "name": "X-Workspace-ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/monitor_group.PartialUpdateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/utils.ApiResponse_monitor_group.Model"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before sending the request again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Update monitor group",
+        "tags": [
+          "monitor-group"
+        ]
+      }
+    },
+    "/api/v1/monitor-groups/{id}/move": {
+      "post": {
+        "operationId": "postMonitorGroupsByIdMove",
+        "parameters": [
+          {
+            "description": "Monitor group ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Monitor group ID",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.",
+            "in": "header",
+            "name": "X-Workspace-ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/monitor_group.MoveDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/utils.ApiResponse_monitor_group.Model"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before sending the request again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Move monitor group into a group and order it",
+        "tags": [
+          "monitor-group"
+        ]
+      }
+    },
+    "/api/v1/monitor-groups/{id}/pause": {
+      "post": {
+        "operationId": "postMonitorGroupsByIdPause",
+        "parameters": [
+          {
+            "description": "Monitor group ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Monitor group ID",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.",
+            "in": "header",
+            "name": "X-Workspace-ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/utils.ApiResponse_monitor_group.Model"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before sending the request again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Pause every monitor in a monitor group",
+        "tags": [
+          "monitor-group"
+        ]
+      }
+    },
+    "/api/v1/monitor-groups/{id}/resume": {
+      "post": {
+        "operationId": "postMonitorGroupsByIdResume",
+        "parameters": [
+          {
+            "description": "Monitor group ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Monitor group ID",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.",
+            "in": "header",
+            "name": "X-Workspace-ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/utils.ApiResponse_monitor_group.Model"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/limits.ReachedResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/httpx.ErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before sending the request again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Resume every monitor in a monitor group",
+        "tags": [
+          "monitor-group"
+        ]
+      }
+    },
     "/api/v1/monitors": {
       "get": {
         "operationId": "getMonitors",
@@ -12460,6 +13534,15 @@
             "schema": {
               "description": "Active status",
               "type": "boolean"
+            }
+          },
+          {
+            "description": "A monitor group's ID for the monitors directly in it, or none for the ungrouped ones. With it the monitors are ordered by position and then newest first; without it, newest first.",
+            "in": "query",
+            "name": "group_id",
+            "schema": {
+              "description": "A monitor group's ID for the monitors directly in it, or none for the ungrouped ones. With it the monitors are ordered by position and then newest first; without it, newest first.",
+              "type": "string"
             }
           },
           {
@@ -13476,6 +14559,124 @@
           }
         ],
         "summary": "Get paginated heartbeats for a monitor",
+        "tags": [
+          "monitor"
+        ]
+      }
+    },
+    "/api/v1/monitors/{id}/move": {
+      "post": {
+        "operationId": "postMonitorsByIdMove",
+        "parameters": [
+          {
+            "description": "Monitor ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Monitor ID",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.",
+            "in": "header",
+            "name": "X-Workspace-ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/monitor.MoveDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/utils.ApiResponse_monitor.MonitorResponseDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before sending the request again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Move monitor into a group and order it",
         "tags": [
           "monitor"
         ]

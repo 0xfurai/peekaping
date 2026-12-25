@@ -53,6 +53,14 @@ import {
   patchMaintenancesByIdPause,
   patchMaintenancesByIdResume,
   getMe,
+  getMonitorGroups,
+  postMonitorGroups,
+  deleteMonitorGroupsById,
+  getMonitorGroupsById,
+  patchMonitorGroupsById,
+  postMonitorGroupsByIdMove,
+  postMonitorGroupsByIdPause,
+  postMonitorGroupsByIdResume,
   getMonitors,
   postMonitors,
   getMonitorsBatch,
@@ -61,6 +69,7 @@ import {
   patchMonitorsById,
   putMonitorsById,
   getMonitorsByIdHeartbeats,
+  postMonitorsByIdMove,
   postMonitorsByIdReset,
   getMonitorsByIdStatsPoints,
   getMonitorsByIdStatsUptime,
@@ -260,6 +269,26 @@ import type {
   PatchMaintenancesByIdResumeError,
   PatchMaintenancesByIdResumeResponse,
   GetMeData,
+  GetMonitorGroupsData,
+  PostMonitorGroupsData,
+  PostMonitorGroupsError,
+  PostMonitorGroupsResponse,
+  DeleteMonitorGroupsByIdData,
+  DeleteMonitorGroupsByIdError,
+  DeleteMonitorGroupsByIdResponse,
+  GetMonitorGroupsByIdData,
+  PatchMonitorGroupsByIdData,
+  PatchMonitorGroupsByIdError,
+  PatchMonitorGroupsByIdResponse,
+  PostMonitorGroupsByIdMoveData,
+  PostMonitorGroupsByIdMoveError,
+  PostMonitorGroupsByIdMoveResponse,
+  PostMonitorGroupsByIdPauseData,
+  PostMonitorGroupsByIdPauseError,
+  PostMonitorGroupsByIdPauseResponse,
+  PostMonitorGroupsByIdResumeData,
+  PostMonitorGroupsByIdResumeError,
+  PostMonitorGroupsByIdResumeResponse,
   GetMonitorsData,
   GetMonitorsError,
   GetMonitorsResponse,
@@ -280,6 +309,9 @@ import type {
   GetMonitorsByIdHeartbeatsData,
   GetMonitorsByIdHeartbeatsError,
   GetMonitorsByIdHeartbeatsResponse,
+  PostMonitorsByIdMoveData,
+  PostMonitorsByIdMoveError,
+  PostMonitorsByIdMoveResponse,
   PostMonitorsByIdResetData,
   PostMonitorsByIdResetError,
   PostMonitorsByIdResetResponse,
@@ -2380,6 +2412,312 @@ export const getMeOptions = (options?: Options<GetMeData>) => {
   });
 };
 
+export const getMonitorGroupsQueryKey = (
+  options?: Options<GetMonitorGroupsData>
+) => createQueryKey("getMonitorGroups", options);
+
+/**
+ * Get monitor groups
+ */
+export const getMonitorGroupsOptions = (
+  options?: Options<GetMonitorGroupsData>
+) => {
+  return queryOptions({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await getMonitorGroups({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: getMonitorGroupsQueryKey(options),
+  });
+};
+
+export const postMonitorGroupsQueryKey = (
+  options: Options<PostMonitorGroupsData>
+) => createQueryKey("postMonitorGroups", options);
+
+/**
+ * Create monitor group
+ */
+export const postMonitorGroupsOptions = (
+  options: Options<PostMonitorGroupsData>
+) => {
+  return queryOptions({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await postMonitorGroups({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: postMonitorGroupsQueryKey(options),
+  });
+};
+
+/**
+ * Create monitor group
+ */
+export const postMonitorGroupsMutation = (
+  options?: Partial<Options<PostMonitorGroupsData>>
+): UseMutationOptions<
+  PostMonitorGroupsResponse,
+  AxiosError<PostMonitorGroupsError>,
+  Options<PostMonitorGroupsData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    PostMonitorGroupsResponse,
+    AxiosError<PostMonitorGroupsError>,
+    Options<PostMonitorGroupsData>
+  > = {
+    mutationFn: async (localOptions) => {
+      const { data } = await postMonitorGroups({
+        ...options,
+        ...localOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+/**
+ * Delete monitor group
+ */
+export const deleteMonitorGroupsByIdMutation = (
+  options?: Partial<Options<DeleteMonitorGroupsByIdData>>
+): UseMutationOptions<
+  DeleteMonitorGroupsByIdResponse,
+  AxiosError<DeleteMonitorGroupsByIdError>,
+  Options<DeleteMonitorGroupsByIdData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    DeleteMonitorGroupsByIdResponse,
+    AxiosError<DeleteMonitorGroupsByIdError>,
+    Options<DeleteMonitorGroupsByIdData>
+  > = {
+    mutationFn: async (localOptions) => {
+      const { data } = await deleteMonitorGroupsById({
+        ...options,
+        ...localOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+export const getMonitorGroupsByIdQueryKey = (
+  options: Options<GetMonitorGroupsByIdData>
+) => createQueryKey("getMonitorGroupsById", options);
+
+/**
+ * Get monitor group by ID
+ */
+export const getMonitorGroupsByIdOptions = (
+  options: Options<GetMonitorGroupsByIdData>
+) => {
+  return queryOptions({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await getMonitorGroupsById({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: getMonitorGroupsByIdQueryKey(options),
+  });
+};
+
+/**
+ * Update monitor group
+ */
+export const patchMonitorGroupsByIdMutation = (
+  options?: Partial<Options<PatchMonitorGroupsByIdData>>
+): UseMutationOptions<
+  PatchMonitorGroupsByIdResponse,
+  AxiosError<PatchMonitorGroupsByIdError>,
+  Options<PatchMonitorGroupsByIdData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    PatchMonitorGroupsByIdResponse,
+    AxiosError<PatchMonitorGroupsByIdError>,
+    Options<PatchMonitorGroupsByIdData>
+  > = {
+    mutationFn: async (localOptions) => {
+      const { data } = await patchMonitorGroupsById({
+        ...options,
+        ...localOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+export const postMonitorGroupsByIdMoveQueryKey = (
+  options: Options<PostMonitorGroupsByIdMoveData>
+) => createQueryKey("postMonitorGroupsByIdMove", options);
+
+/**
+ * Move monitor group into a group and order it
+ */
+export const postMonitorGroupsByIdMoveOptions = (
+  options: Options<PostMonitorGroupsByIdMoveData>
+) => {
+  return queryOptions({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await postMonitorGroupsByIdMove({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: postMonitorGroupsByIdMoveQueryKey(options),
+  });
+};
+
+/**
+ * Move monitor group into a group and order it
+ */
+export const postMonitorGroupsByIdMoveMutation = (
+  options?: Partial<Options<PostMonitorGroupsByIdMoveData>>
+): UseMutationOptions<
+  PostMonitorGroupsByIdMoveResponse,
+  AxiosError<PostMonitorGroupsByIdMoveError>,
+  Options<PostMonitorGroupsByIdMoveData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    PostMonitorGroupsByIdMoveResponse,
+    AxiosError<PostMonitorGroupsByIdMoveError>,
+    Options<PostMonitorGroupsByIdMoveData>
+  > = {
+    mutationFn: async (localOptions) => {
+      const { data } = await postMonitorGroupsByIdMove({
+        ...options,
+        ...localOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+export const postMonitorGroupsByIdPauseQueryKey = (
+  options: Options<PostMonitorGroupsByIdPauseData>
+) => createQueryKey("postMonitorGroupsByIdPause", options);
+
+/**
+ * Pause every monitor in a monitor group
+ */
+export const postMonitorGroupsByIdPauseOptions = (
+  options: Options<PostMonitorGroupsByIdPauseData>
+) => {
+  return queryOptions({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await postMonitorGroupsByIdPause({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: postMonitorGroupsByIdPauseQueryKey(options),
+  });
+};
+
+/**
+ * Pause every monitor in a monitor group
+ */
+export const postMonitorGroupsByIdPauseMutation = (
+  options?: Partial<Options<PostMonitorGroupsByIdPauseData>>
+): UseMutationOptions<
+  PostMonitorGroupsByIdPauseResponse,
+  AxiosError<PostMonitorGroupsByIdPauseError>,
+  Options<PostMonitorGroupsByIdPauseData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    PostMonitorGroupsByIdPauseResponse,
+    AxiosError<PostMonitorGroupsByIdPauseError>,
+    Options<PostMonitorGroupsByIdPauseData>
+  > = {
+    mutationFn: async (localOptions) => {
+      const { data } = await postMonitorGroupsByIdPause({
+        ...options,
+        ...localOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+export const postMonitorGroupsByIdResumeQueryKey = (
+  options: Options<PostMonitorGroupsByIdResumeData>
+) => createQueryKey("postMonitorGroupsByIdResume", options);
+
+/**
+ * Resume every monitor in a monitor group
+ */
+export const postMonitorGroupsByIdResumeOptions = (
+  options: Options<PostMonitorGroupsByIdResumeData>
+) => {
+  return queryOptions({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await postMonitorGroupsByIdResume({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: postMonitorGroupsByIdResumeQueryKey(options),
+  });
+};
+
+/**
+ * Resume every monitor in a monitor group
+ */
+export const postMonitorGroupsByIdResumeMutation = (
+  options?: Partial<Options<PostMonitorGroupsByIdResumeData>>
+): UseMutationOptions<
+  PostMonitorGroupsByIdResumeResponse,
+  AxiosError<PostMonitorGroupsByIdResumeError>,
+  Options<PostMonitorGroupsByIdResumeData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    PostMonitorGroupsByIdResumeResponse,
+    AxiosError<PostMonitorGroupsByIdResumeError>,
+    Options<PostMonitorGroupsByIdResumeData>
+  > = {
+    mutationFn: async (localOptions) => {
+      const { data } = await postMonitorGroupsByIdResume({
+        ...options,
+        ...localOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
 export const getMonitorsQueryKey = (options?: Options<GetMonitorsData>) =>
   createQueryKey("getMonitors", options);
 
@@ -2702,6 +3040,57 @@ export const getMonitorsByIdHeartbeatsInfiniteOptions = (
       queryKey: getMonitorsByIdHeartbeatsInfiniteQueryKey(options),
     }
   );
+};
+
+export const postMonitorsByIdMoveQueryKey = (
+  options: Options<PostMonitorsByIdMoveData>
+) => createQueryKey("postMonitorsByIdMove", options);
+
+/**
+ * Move monitor into a group and order it
+ */
+export const postMonitorsByIdMoveOptions = (
+  options: Options<PostMonitorsByIdMoveData>
+) => {
+  return queryOptions({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await postMonitorsByIdMove({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: postMonitorsByIdMoveQueryKey(options),
+  });
+};
+
+/**
+ * Move monitor into a group and order it
+ */
+export const postMonitorsByIdMoveMutation = (
+  options?: Partial<Options<PostMonitorsByIdMoveData>>
+): UseMutationOptions<
+  PostMonitorsByIdMoveResponse,
+  AxiosError<PostMonitorsByIdMoveError>,
+  Options<PostMonitorsByIdMoveData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    PostMonitorsByIdMoveResponse,
+    AxiosError<PostMonitorsByIdMoveError>,
+    Options<PostMonitorsByIdMoveData>
+  > = {
+    mutationFn: async (localOptions) => {
+      const { data } = await postMonitorsByIdMove({
+        ...options,
+        ...localOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
 };
 
 export const postMonitorsByIdResetQueryKey = (

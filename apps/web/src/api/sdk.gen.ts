@@ -153,6 +153,30 @@ import type {
   GetMeData,
   GetMeResponses,
   GetMeErrors,
+  GetMonitorGroupsData,
+  GetMonitorGroupsResponses,
+  GetMonitorGroupsErrors,
+  PostMonitorGroupsData,
+  PostMonitorGroupsResponses,
+  PostMonitorGroupsErrors,
+  DeleteMonitorGroupsByIdData,
+  DeleteMonitorGroupsByIdResponses,
+  DeleteMonitorGroupsByIdErrors,
+  GetMonitorGroupsByIdData,
+  GetMonitorGroupsByIdResponses,
+  GetMonitorGroupsByIdErrors,
+  PatchMonitorGroupsByIdData,
+  PatchMonitorGroupsByIdResponses,
+  PatchMonitorGroupsByIdErrors,
+  PostMonitorGroupsByIdMoveData,
+  PostMonitorGroupsByIdMoveResponses,
+  PostMonitorGroupsByIdMoveErrors,
+  PostMonitorGroupsByIdPauseData,
+  PostMonitorGroupsByIdPauseResponses,
+  PostMonitorGroupsByIdPauseErrors,
+  PostMonitorGroupsByIdResumeData,
+  PostMonitorGroupsByIdResumeResponses,
+  PostMonitorGroupsByIdResumeErrors,
   GetMonitorsData,
   GetMonitorsResponses,
   GetMonitorsErrors,
@@ -177,6 +201,9 @@ import type {
   GetMonitorsByIdHeartbeatsData,
   GetMonitorsByIdHeartbeatsResponses,
   GetMonitorsByIdHeartbeatsErrors,
+  PostMonitorsByIdMoveData,
+  PostMonitorsByIdMoveResponses,
+  PostMonitorsByIdMoveErrors,
   PostMonitorsByIdResetData,
   PostMonitorsByIdResetResponses,
   PostMonitorsByIdResetErrors,
@@ -1641,6 +1668,238 @@ export const getMe = <ThrowOnError extends boolean = false>(
 };
 
 /**
+ * Get monitor groups
+ */
+export const getMonitorGroups = <ThrowOnError extends boolean = false>(
+  options?: Options<GetMonitorGroupsData, ThrowOnError>
+) => {
+  return (options?.client ?? _heyApiClient).get<
+    GetMonitorGroupsResponses,
+    GetMonitorGroupsErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/monitor-groups",
+    ...options,
+  });
+};
+
+/**
+ * Create monitor group
+ */
+export const postMonitorGroups = <ThrowOnError extends boolean = false>(
+  options: Options<PostMonitorGroupsData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).post<
+    PostMonitorGroupsResponses,
+    PostMonitorGroupsErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/monitor-groups",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+};
+
+/**
+ * Delete monitor group
+ */
+export const deleteMonitorGroupsById = <ThrowOnError extends boolean = false>(
+  options: Options<DeleteMonitorGroupsByIdData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).delete<
+    DeleteMonitorGroupsByIdResponses,
+    DeleteMonitorGroupsByIdErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/monitor-groups/{id}",
+    ...options,
+  });
+};
+
+/**
+ * Get monitor group by ID
+ */
+export const getMonitorGroupsById = <ThrowOnError extends boolean = false>(
+  options: Options<GetMonitorGroupsByIdData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).get<
+    GetMonitorGroupsByIdResponses,
+    GetMonitorGroupsByIdErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/monitor-groups/{id}",
+    ...options,
+  });
+};
+
+/**
+ * Update monitor group
+ */
+export const patchMonitorGroupsById = <ThrowOnError extends boolean = false>(
+  options: Options<PatchMonitorGroupsByIdData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).patch<
+    PatchMonitorGroupsByIdResponses,
+    PatchMonitorGroupsByIdErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/monitor-groups/{id}",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+};
+
+/**
+ * Move monitor group into a group and order it
+ */
+export const postMonitorGroupsByIdMove = <ThrowOnError extends boolean = false>(
+  options: Options<PostMonitorGroupsByIdMoveData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).post<
+    PostMonitorGroupsByIdMoveResponses,
+    PostMonitorGroupsByIdMoveErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/monitor-groups/{id}/move",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+};
+
+/**
+ * Pause every monitor in a monitor group
+ */
+export const postMonitorGroupsByIdPause = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<PostMonitorGroupsByIdPauseData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).post<
+    PostMonitorGroupsByIdPauseResponses,
+    PostMonitorGroupsByIdPauseErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/monitor-groups/{id}/pause",
+    ...options,
+  });
+};
+
+/**
+ * Resume every monitor in a monitor group
+ */
+export const postMonitorGroupsByIdResume = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<PostMonitorGroupsByIdResumeData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).post<
+    PostMonitorGroupsByIdResumeResponses,
+    PostMonitorGroupsByIdResumeErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/monitor-groups/{id}/resume",
+    ...options,
+  });
+};
+
+/**
  * Get monitors
  */
 export const getMonitors = <ThrowOnError extends boolean = false>(
@@ -1865,6 +2124,37 @@ export const getMonitorsByIdHeartbeats = <ThrowOnError extends boolean = false>(
     ],
     url: "/api/v1/monitors/{id}/heartbeats",
     ...options,
+  });
+};
+
+/**
+ * Move monitor into a group and order it
+ */
+export const postMonitorsByIdMove = <ThrowOnError extends boolean = false>(
+  options: Options<PostMonitorsByIdMoveData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).post<
+    PostMonitorsByIdMoveResponses,
+    PostMonitorsByIdMoveErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/monitors/{id}/move",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
   });
 };
 
