@@ -27,8 +27,8 @@ export const smtpDefaultValues: SmtpFormValues = {
   password: "password",
   from: "sender@example.com",
   to: "recipient@example.com",
-  cc: "cc@example.com",
-  bcc: "bcc@example.com",
+  cc: "",
+  bcc: "",
   custom_subject: "{{ msg }}",
   custom_body: "{{ msg }}",
 };

@@ -83,7 +83,14 @@ func TestNotificationChannelsAPI_RejectsInvalidInput(t *testing.T) {
 
 	unsupported := with(webhookChannelBody("Carrier pigeon"), "type", "carrier-pigeon")
 	badConfig := with(webhookChannelBody("No URL"), "config", `{"webhook_content_type":"json"}`)
+	// An SMTP channel whose To addresses are not addresses could never send: it is refused now, not at
+	// the first incident
+	badSMTP := with(with(webhookChannelBody("Bad mail"), "type", "smtp"), "config",
+		`{"smtp_host":"127.0.0.1","smtp_port":25,"username":"mailer","password":"secret","from":"alerts@example.com","to":"oncall@example.com, not an address"}`)
 	a.expectStatus(t, http.StatusBadRequest, []call{
+		{"an SMTP channel whose To does not parse", http.MethodPost, "/api/v1/notification-channels", badSMTP},
+		{"test of an SMTP channel whose To does not parse", http.MethodPost, "/api/v1/notification-channels/test", badSMTP},
+		{"full update to an SMTP channel whose To does not parse", http.MethodPut, "/api/v1/notification-channels/" + id, badSMTP},
 		{"malformed JSON", http.MethodPost, "/api/v1/notification-channels", "{"},
 		{"unsupported type", http.MethodPost, "/api/v1/notification-channels", unsupported},
 		{"config fails its type", http.MethodPost, "/api/v1/notification-channels", badConfig},

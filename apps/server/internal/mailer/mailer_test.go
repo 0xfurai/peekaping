@@ -39,6 +39,47 @@ func newMailer(t *testing.T, server *smtptest.Server) *mailer.Mailer {
 	}, zap.NewNop().Sugar())
 }
 
+func TestMail_BuildsTheAccountEmailBytes(t *testing.T) {
+	from := &mail.Address{Name: "Peekaping", Address: "no-reply@example.com"}
+	to := &mail.Address{Address: "alice@example.com"}
+
+	msg, err := mailer.Mail{
+		From: from, To: []*mail.Address{to}, Subject: "Hi", Text: "Hello\nthere", AutoSubmitted: true,
+		Date: time.Date(2026, time.October, 17, 9, 30, 0, 0, time.UTC), ID: "abc",
+	}.Build()
+
+	require.NoError(t, err)
+	assert.Equal(t, "From: \"Peekaping\" <no-reply@example.com>\r\nTo: <alice@example.com>\r\nSubject: Hi\r\n"+
+		"Date: Sat, 17 Oct 2026 09:30:00 +0000\r\nMessage-ID: <abc@example.com>\r\nMIME-Version: 1.0\r\n"+
+		"Auto-Submitted: auto-generated\r\nContent-Type: text/plain; charset=\"utf-8\"\r\n"+
+		"Content-Transfer-Encoding: quoted-printable\r\n\r\nHello\r\nthere", string(msg))
+}
+
+func TestMail_LeavesOutAutoSubmittedUnlessAsked(t *testing.T) {
+	msg, err := mailer.Mail{From: &mail.Address{Address: "a@example.com"}, To: []*mail.Address{{Address: "b@example.com"}}, Subject: "Hi", Text: "Hello"}.Build()
+
+	require.NoError(t, err)
+	assert.NotContains(t, string(msg), "Auto-Submitted")
+}
+
+func TestMail_ReplacesEachRunOfLineBreaksInTheSubjectWithASpace(t *testing.T) {
+	msg, err := mailer.Mail{From: &mail.Address{Address: "a@example.com"}, To: []*mail.Address{{Address: "b@example.com"}},
+		Subject: "Certificate\r\n\r\nexpires\nsoon\r", Text: "Hello"}.Build()
+
+	require.NoError(t, err)
+	parsed, err := mail.ReadMessage(strings.NewReader(string(msg)))
+	require.NoError(t, err)
+	assert.Equal(t, "Certificate expires soon", parsed.Header.Get("Subject"))
+}
+
+func TestMailer_SendsAccountEmailsAsAutoSubmitted(t *testing.T) {
+	server := smtptest.Start(t)
+
+	require.NoError(t, newMailer(t, server).Send(context.Background(), "alice@example.com", "Hi", "Hello", ""))
+
+	assert.Contains(t, server.WaitFor(t, 1)[0].Data, "Auto-Submitted: auto-generated\r\n")
+}
+
 func TestMailer_IsOffWithoutAHost(t *testing.T) {
 	m := mailer.New(&config.Config{}, zap.NewNop().Sugar())
 

@@ -74,7 +74,8 @@ DB_PASS=your-secure-password
 DB_NAME=peekaping
 DB_HOST=localhost
 DB_PORT=5432
-DB_TYPE=postgres # or sqlite
+# postgres or sqlite
+DB_TYPE=postgres
 SERVER_PORT=8034
 CLIENT_URL="http://localhost:5173"
 # Origins that may read the API's responses from another origin. Default: the origin of CLIENT_URL
