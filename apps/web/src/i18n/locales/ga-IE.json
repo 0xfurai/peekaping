@@ -2201,6 +2201,27 @@
       "info": "Ní stílíonn sé ach an leathanach poiblí. Ní féidir leis clónna, íomhánna ná stílbhileoga a lódáil ó sheoltaí eile.",
       "docs_link": "Ainmneacha aicmí agus rialacha",
       "too_long": "Is féidir {{max}} carachtar ar a mhéad a bheith i CSS saincheaptha"
+    },
+    "incidents": {
+      "title": "Teagmhais",
+      "info": "Fógraí ag barr an leathanaigh phoiblí go dtí go réitíonn tú iad. Sábháiltear gach athrú láithreach.",
+      "post": "Foilsigh teagmhas",
+      "edit": "Cuir teagmhas in eagar",
+      "delete": "Scrios teagmhas",
+      "delete_description": "Scriosfar \"{{title}}\" go buan. Chun é a choinneáil, réitigh é ina ionad sin.",
+      "message": "Teachtaireacht",
+      "severity": "Déine",
+      "severity_info": "Eolas",
+      "severity_warning": "Rabhadh",
+      "severity_critical": "Criticiúil",
+      "title_required": "Cuir teideal isteach",
+      "resolve": "Réitigh",
+      "reopen": "Athoscail",
+      "resolved": "Réitithe {{time}}",
+      "posted": "Foilsithe {{time}}",
+      "updated": "Nuashonraithe {{time}}",
+      "none": "Níl aon teagmhais ann fós",
+      "save_failed": "Níorbh fhéidir an teagmhas a shábháil"
     }
   },
   "tags": {

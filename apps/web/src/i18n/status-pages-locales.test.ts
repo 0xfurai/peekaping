@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 type Strings = Record<string, string>;
-const PARTS = ["sections", "custom_css"] as const;
+const PARTS = ["sections", "custom_css", "incidents"] as const;
 const files = import.meta.glob<{ status_pages: Partial<Record<(typeof PARTS)[number], Strings>> }>(
   "./locales/*.json",
   { eager: true, import: "default" }

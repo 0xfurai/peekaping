@@ -2202,6 +2202,27 @@
       "info": "Met en forme uniquement la page publique. Il ne peut pas charger de polices, d'images ni de feuilles de style depuis d'autres adresses.",
       "docs_link": "Noms de classes et règles",
       "too_long": "Le CSS personnalisé peut contenir au maximum {{max}} caractères"
+    },
+    "incidents": {
+      "title": "Incidents",
+      "info": "Avis affichés en haut de la page publique jusqu'à leur résolution. Chaque modification est enregistrée aussitôt.",
+      "post": "Publier un incident",
+      "edit": "Modifier l'incident",
+      "delete": "Supprimer l'incident",
+      "delete_description": "\"{{title}}\" sera supprimé définitivement. Pour le conserver, marquez-le plutôt comme résolu.",
+      "message": "Message",
+      "severity": "Gravité",
+      "severity_info": "Information",
+      "severity_warning": "Avertissement",
+      "severity_critical": "Critique",
+      "title_required": "Saisissez un titre",
+      "resolve": "Résoudre",
+      "reopen": "Rouvrir",
+      "resolved": "Résolu {{time}}",
+      "posted": "Publié {{time}}",
+      "updated": "Mis à jour {{time}}",
+      "none": "Aucun incident pour l'instant",
+      "save_failed": "Impossible d'enregistrer l'incident"
     }
   },
   "tags": {

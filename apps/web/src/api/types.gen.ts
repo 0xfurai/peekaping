@@ -1702,6 +1702,23 @@ export type SharedTlsInfo = {
   valid: boolean;
 };
 
+export type StatusPageCreateIncidentDto = {
+  /**
+   * Plain text of at most 5000 characters, which may have line breaks
+   */
+  message?: string;
+  severity?: "info" | "warning" | "critical";
+  /**
+   * 1 to 150 characters, not blank
+   */
+  title: string;
+  [key: string]:
+    | unknown
+    | string
+    | ("info" | "warning" | "critical")
+    | undefined;
+};
+
 export type StatusPageCreateStatusPageDto = {
   auto_refresh_interval?: number;
   /**
@@ -1759,6 +1776,22 @@ export type StatusPageDomainStatusesDto = {
   verificationRequired: boolean;
 };
 
+export type StatusPageIncident = {
+  created_at: string;
+  id: string;
+  /**
+   * Plain text, which may have line breaks
+   */
+  message: string;
+  /**
+   * When the incident was resolved, null while it is open
+   */
+  resolved_at: string | null;
+  severity: "info" | "warning" | "critical";
+  title: string;
+  updated_at: string;
+};
+
 export type StatusPageModel = {
   auto_refresh_interval: number;
   created_at: string;
@@ -1810,6 +1843,18 @@ export type StatusPagePublicHeartbeatDto = {
   time: string;
 };
 
+export type StatusPagePublicIncidentDto = {
+  created_at: string;
+  id: string;
+  /**
+   * Plain text, which may have line breaks
+   */
+  message: string;
+  severity: "info" | "warning" | "critical";
+  title: string;
+  updated_at: string;
+};
+
 export type StatusPagePublicLocationDto = {
   heartbeats: Array<StatusPagePublicHeartbeatDto> | null;
   name: string;
@@ -1836,6 +1881,10 @@ export type StatusPagePublicStatusPageDto = {
   footer_text: string;
   icon: string;
   id: string;
+  /**
+   * The page's open incidents, newest first
+   */
+  incidents: Array<StatusPagePublicIncidentDto>;
   published: boolean;
   /**
    * The page's sections in order
@@ -1916,6 +1965,29 @@ export type StatusPageUnavailableResponse = {
   data: null;
   error: StatusPageUnavailableErrorBody;
   message: string;
+};
+
+export type StatusPageUpdateIncidentDto = {
+  /**
+   * Plain text of at most 5000 characters, which may have line breaks
+   */
+  message?: string | null;
+  /**
+   * True resolves the incident, which takes it off the public page, and false opens it again. Resolving a resolved incident keeps the time it was resolved.
+   */
+  resolved?: boolean | null;
+  severity?: "info" | "warning" | "critical" | null;
+  /**
+   * 1 to 150 characters, not blank
+   */
+  title?: string | null;
+  [key: string]:
+    | unknown
+    | (string | null)
+    | (boolean | null)
+    | ("info" | "warning" | "critical" | null)
+    | (string | null)
+    | undefined;
 };
 
 export type StatusPageUpdateStatusPageDto = {
@@ -2130,6 +2202,11 @@ export type UtilsApiResponseArrayProxyModel = {
   message: string;
 };
 
+export type UtilsApiResponseArrayStatusPageIncident = {
+  data: Array<StatusPageIncident> | null;
+  message: string;
+};
+
 export type UtilsApiResponseArrayStatusPageModel = {
   data: Array<StatusPageModel> | null;
   message: string;
@@ -2302,6 +2379,11 @@ export type UtilsApiResponseSharedSettingModel = {
 
 export type UtilsApiResponseStatusPageDomainStatusesDto = {
   data: StatusPageDomainStatusesDto;
+  message: string;
+};
+
+export type UtilsApiResponseStatusPageIncident = {
+  data: StatusPageIncident;
   message: string;
 };
 
@@ -8183,6 +8265,222 @@ export type PostStatusPagesDomainsByIdByDomainVerifyResponses = {
 
 export type PostStatusPagesDomainsByIdByDomainVerifyResponse =
   PostStatusPagesDomainsByIdByDomainVerifyResponses[keyof PostStatusPagesDomainsByIdByDomainVerifyResponses];
+
+export type GetStatusPagesIncidentsByIdData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Status Page ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/status-pages/incidents/{id}";
+};
+
+export type GetStatusPagesIncidentsByIdErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type GetStatusPagesIncidentsByIdError =
+  GetStatusPagesIncidentsByIdErrors[keyof GetStatusPagesIncidentsByIdErrors];
+
+export type GetStatusPagesIncidentsByIdResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseArrayStatusPageIncident;
+};
+
+export type GetStatusPagesIncidentsByIdResponse =
+  GetStatusPagesIncidentsByIdResponses[keyof GetStatusPagesIncidentsByIdResponses];
+
+export type PostStatusPagesIncidentsByIdData = {
+  body: StatusPageCreateIncidentDto;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Status Page ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/status-pages/incidents/{id}";
+};
+
+export type PostStatusPagesIncidentsByIdErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpxErrorBody;
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostStatusPagesIncidentsByIdError =
+  PostStatusPagesIncidentsByIdErrors[keyof PostStatusPagesIncidentsByIdErrors];
+
+export type PostStatusPagesIncidentsByIdResponses = {
+  /**
+   * Created
+   */
+  201: UtilsApiResponseStatusPageIncident;
+};
+
+export type PostStatusPagesIncidentsByIdResponse =
+  PostStatusPagesIncidentsByIdResponses[keyof PostStatusPagesIncidentsByIdResponses];
+
+export type DeleteStatusPagesIncidentsByIdByIncidentIdData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Status Page ID
+     */
+    id: string;
+    /**
+     * Incident ID
+     */
+    incidentId: string;
+  };
+  query?: never;
+  url: "/api/v1/status-pages/incidents/{id}/{incidentId}";
+};
+
+export type DeleteStatusPagesIncidentsByIdByIncidentIdErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type DeleteStatusPagesIncidentsByIdByIncidentIdError =
+  DeleteStatusPagesIncidentsByIdByIncidentIdErrors[keyof DeleteStatusPagesIncidentsByIdByIncidentIdErrors];
+
+export type DeleteStatusPagesIncidentsByIdByIncidentIdResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseAny;
+};
+
+export type DeleteStatusPagesIncidentsByIdByIncidentIdResponse =
+  DeleteStatusPagesIncidentsByIdByIncidentIdResponses[keyof DeleteStatusPagesIncidentsByIdByIncidentIdResponses];
+
+export type PatchStatusPagesIncidentsByIdByIncidentIdData = {
+  body: StatusPageUpdateIncidentDto;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Status Page ID
+     */
+    id: string;
+    /**
+     * Incident ID
+     */
+    incidentId: string;
+  };
+  query?: never;
+  url: "/api/v1/status-pages/incidents/{id}/{incidentId}";
+};
+
+export type PatchStatusPagesIncidentsByIdByIncidentIdErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpxErrorBody;
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PatchStatusPagesIncidentsByIdByIncidentIdError =
+  PatchStatusPagesIncidentsByIdByIncidentIdErrors[keyof PatchStatusPagesIncidentsByIdByIncidentIdErrors];
+
+export type PatchStatusPagesIncidentsByIdByIncidentIdResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseStatusPageIncident;
+};
+
+export type PatchStatusPagesIncidentsByIdByIncidentIdResponse =
+  PatchStatusPagesIncidentsByIdByIncidentIdResponses[keyof PatchStatusPagesIncidentsByIdByIncidentIdResponses];
 
 export type GetStatusPagesSlugBySlugData = {
   body?: never;

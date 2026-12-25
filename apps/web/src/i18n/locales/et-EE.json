@@ -2202,6 +2202,27 @@
       "info": "Kujundab ainult avalikku lehte. See ei saa laadida fonte, pilte ega laadilehti teistelt aadressidelt.",
       "docs_link": "Klassinimed ja reeglid",
       "too_long": "Kohandatud CSS-is võib olla kuni {{max}} märki"
+    },
+    "incidents": {
+      "title": "Intsidendid",
+      "info": "Teated avaliku lehe ülaosas, kuni need lahendatuks märgite. Iga muudatus salvestatakse kohe.",
+      "post": "Postita intsident",
+      "edit": "Muuda intsidenti",
+      "delete": "Kustuta intsident",
+      "delete_description": "\"{{title}}\" kustutatakse jäädavalt. Alleshoidmiseks märkige see hoopis lahendatuks.",
+      "message": "Sõnum",
+      "severity": "Raskusaste",
+      "severity_info": "Teave",
+      "severity_warning": "Hoiatus",
+      "severity_critical": "Kriitiline",
+      "title_required": "Sisestage pealkiri",
+      "resolve": "Lahenda",
+      "reopen": "Ava uuesti",
+      "resolved": "Lahendatud {{time}}",
+      "posted": "Postitatud {{time}}",
+      "updated": "Uuendatud {{time}}",
+      "none": "Intsidente veel pole",
+      "save_failed": "Intsidenti ei saanud salvestada"
     }
   },
   "tags": {

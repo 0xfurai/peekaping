@@ -2202,6 +2202,27 @@
       "info": "Muotoilee vain julkisen sivun. Se ei voi ladata fontteja, kuvia tai tyylitiedostoja muista osoitteista.",
       "docs_link": "Luokkien nimet ja säännöt",
       "too_long": "Mukautetussa CSS:ssä voi olla enintään {{max}} merkkiä"
+    },
+    "incidents": {
+      "title": "Häiriöt",
+      "info": "Ilmoitukset julkisen sivun yläosassa, kunnes merkitset ne ratkaistuiksi. Jokainen muutos tallennetaan heti.",
+      "post": "Julkaise häiriö",
+      "edit": "Muokkaa häiriötä",
+      "delete": "Poista häiriö",
+      "delete_description": "\"{{title}}\" poistetaan pysyvästi. Jos haluat säilyttää sen, merkitse se ratkaistuksi.",
+      "message": "Viesti",
+      "severity": "Vakavuus",
+      "severity_info": "Tiedote",
+      "severity_warning": "Varoitus",
+      "severity_critical": "Kriittinen",
+      "title_required": "Anna otsikko",
+      "resolve": "Ratkaise",
+      "reopen": "Avaa uudelleen",
+      "resolved": "Ratkaistu {{time}}",
+      "posted": "Julkaistu {{time}}",
+      "updated": "Päivitetty {{time}}",
+      "none": "Ei vielä häiriöitä",
+      "save_failed": "Häiriön tallennus epäonnistui"
     }
   },
   "tags": {

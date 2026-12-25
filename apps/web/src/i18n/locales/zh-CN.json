@@ -2202,6 +2202,27 @@
       "info": "仅应用于公开页面。不能从其他地址加载字体、图片或样式表。",
       "docs_link": "类名和规则",
       "too_long": "自定义 CSS 最多可包含 {{max}} 个字符"
+    },
+    "incidents": {
+      "title": "事件",
+      "info": "在您解决之前，一直显示在公开页面顶部的通知。每次更改都会立即保存。",
+      "post": "发布事件",
+      "edit": "编辑事件",
+      "delete": "删除事件",
+      "delete_description": "“{{title}}”将被永久删除。如需保留，请改为将其标记为已解决。",
+      "message": "消息",
+      "severity": "严重程度",
+      "severity_info": "信息",
+      "severity_warning": "警告",
+      "severity_critical": "严重",
+      "title_required": "请输入标题",
+      "resolve": "解决",
+      "reopen": "重新打开",
+      "resolved": "已解决 {{time}}",
+      "posted": "发布于 {{time}}",
+      "updated": "更新于 {{time}}",
+      "none": "暂无事件",
+      "save_failed": "无法保存事件"
     }
   },
   "tags": {

@@ -321,6 +321,18 @@ import type {
   PostStatusPagesDomainsByIdByDomainVerifyData,
   PostStatusPagesDomainsByIdByDomainVerifyResponses,
   PostStatusPagesDomainsByIdByDomainVerifyErrors,
+  GetStatusPagesIncidentsByIdData,
+  GetStatusPagesIncidentsByIdResponses,
+  GetStatusPagesIncidentsByIdErrors,
+  PostStatusPagesIncidentsByIdData,
+  PostStatusPagesIncidentsByIdResponses,
+  PostStatusPagesIncidentsByIdErrors,
+  DeleteStatusPagesIncidentsByIdByIncidentIdData,
+  DeleteStatusPagesIncidentsByIdByIncidentIdResponses,
+  DeleteStatusPagesIncidentsByIdByIncidentIdErrors,
+  PatchStatusPagesIncidentsByIdByIncidentIdData,
+  PatchStatusPagesIncidentsByIdByIncidentIdResponses,
+  PatchStatusPagesIncidentsByIdByIncidentIdErrors,
   GetStatusPagesSlugBySlugData,
   GetStatusPagesSlugBySlugResponses,
   GetStatusPagesSlugBySlugErrors,
@@ -3235,6 +3247,134 @@ export const postStatusPagesDomainsByIdByDomainVerify = <
     ],
     url: "/api/v1/status-pages/domains/{id}/{domain}/verify",
     ...options,
+  });
+};
+
+/**
+ * Get the incidents of a status page
+ * Every incident of the page: the open ones first, then the resolved ones, each newest first.
+ */
+export const getStatusPagesIncidentsById = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<GetStatusPagesIncidentsByIdData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).get<
+    GetStatusPagesIncidentsByIdResponses,
+    GetStatusPagesIncidentsByIdErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/status-pages/incidents/{id}",
+    ...options,
+  });
+};
+
+/**
+ * Post an incident on a status page
+ * The public page shows the incident at its top until it is resolved.
+ */
+export const postStatusPagesIncidentsById = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<PostStatusPagesIncidentsByIdData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).post<
+    PostStatusPagesIncidentsByIdResponses,
+    PostStatusPagesIncidentsByIdErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/status-pages/incidents/{id}",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+};
+
+/**
+ * Delete an incident of a status page
+ * Deletes the incident for good. Resolve it instead to keep it.
+ */
+export const deleteStatusPagesIncidentsByIdByIncidentId = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<DeleteStatusPagesIncidentsByIdByIncidentIdData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).delete<
+    DeleteStatusPagesIncidentsByIdByIncidentIdResponses,
+    DeleteStatusPagesIncidentsByIdByIncidentIdErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/status-pages/incidents/{id}/{incidentId}",
+    ...options,
+  });
+};
+
+/**
+ * Update an incident of a status page
+ * Changes the fields it is given. resolved takes the incident off the public page, or puts it back.
+ */
+export const patchStatusPagesIncidentsByIdByIncidentId = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<PatchStatusPagesIncidentsByIdByIncidentIdData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).patch<
+    PatchStatusPagesIncidentsByIdByIncidentIdResponses,
+    PatchStatusPagesIncidentsByIdByIncidentIdErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/status-pages/incidents/{id}/{incidentId}",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
   });
 };
 

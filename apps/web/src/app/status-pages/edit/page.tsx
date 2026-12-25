@@ -1,5 +1,6 @@
 import Layout from "@/layout";
 import CreateEditForm from "../components/create-edit-form";
+import IncidentsCard from "../components/incidents-card";
 import { layoutFromStatusPage } from "../components/section-layout";
 import { useParams } from "react-router-dom";
 import { BackButton } from "@/components/back-button";
@@ -58,6 +59,8 @@ const EditStatusPageContent = () => {
         <p className="text-gray-500">
           {t("status_pages.messages.update_description")}
         </p>
+
+        <IncidentsCard statusPageId={statusPageId!} />
 
         <CreateEditForm
           mode="edit"

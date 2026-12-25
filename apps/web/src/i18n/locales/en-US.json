@@ -2202,6 +2202,27 @@
       "info": "Styles the public page only. It can't load fonts, images or stylesheets from other addresses.",
       "docs_link": "Class names and rules",
       "too_long": "Custom CSS can have at most {{max}} characters"
+    },
+    "incidents": {
+      "title": "Incidents",
+      "info": "Notices at the top of the public page until you resolve them. Each change is saved right away.",
+      "post": "Post incident",
+      "edit": "Edit incident",
+      "delete": "Delete incident",
+      "delete_description": "\"{{title}}\" is deleted for good. To keep it, resolve it instead.",
+      "message": "Message",
+      "severity": "Severity",
+      "severity_info": "Information",
+      "severity_warning": "Warning",
+      "severity_critical": "Critical",
+      "title_required": "Enter a title",
+      "resolve": "Resolve",
+      "reopen": "Reopen",
+      "resolved": "Resolved {{time}}",
+      "posted": "Posted {{time}}",
+      "updated": "Updated {{time}}",
+      "none": "No incidents yet",
+      "save_failed": "Couldn't save the incident"
     }
   },
   "tags": {

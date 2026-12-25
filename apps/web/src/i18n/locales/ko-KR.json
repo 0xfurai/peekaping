@@ -2202,6 +2202,27 @@
       "info": "공개 페이지에만 적용됩니다. 다른 주소에서 글꼴, 이미지 또는 스타일시트를 불러올 수 없습니다.",
       "docs_link": "클래스 이름과 규칙",
       "too_long": "사용자 지정 CSS는 최대 {{max}}자까지 입력할 수 있습니다"
+    },
+    "incidents": {
+      "title": "인시던트",
+      "info": "해결할 때까지 공개 페이지 상단에 표시되는 공지입니다. 변경 사항은 바로 저장됩니다.",
+      "post": "인시던트 게시",
+      "edit": "인시던트 편집",
+      "delete": "인시던트 삭제",
+      "delete_description": "\"{{title}}\"이(가) 영구적으로 삭제됩니다. 보관하려면 대신 해결 처리하세요.",
+      "message": "메시지",
+      "severity": "심각도",
+      "severity_info": "정보",
+      "severity_warning": "경고",
+      "severity_critical": "심각",
+      "title_required": "제목을 입력하세요",
+      "resolve": "해결",
+      "reopen": "다시 열기",
+      "resolved": "해결됨 {{time}}",
+      "posted": "게시됨 {{time}}",
+      "updated": "업데이트됨 {{time}}",
+      "none": "아직 인시던트가 없습니다",
+      "save_failed": "인시던트를 저장할 수 없습니다"
     }
   },
   "tags": {

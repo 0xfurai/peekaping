@@ -2202,6 +2202,27 @@
       "info": "Zmienia wygląd tylko strony publicznej. Nie może wczytywać czcionek, obrazów ani arkuszy stylów z innych adresów.",
       "docs_link": "Nazwy klas i zasady",
       "too_long": "Własny CSS może mieć najwyżej {{max}} znaków"
+    },
+    "incidents": {
+      "title": "Incydenty",
+      "info": "Komunikaty u góry strony publicznej, dopóki ich nie rozwiążesz. Każda zmiana jest zapisywana od razu.",
+      "post": "Opublikuj incydent",
+      "edit": "Edytuj incydent",
+      "delete": "Usuń incydent",
+      "delete_description": "\"{{title}}\" zostanie trwale usunięty. Aby go zachować, oznacz go jako rozwiązany.",
+      "message": "Wiadomość",
+      "severity": "Ważność",
+      "severity_info": "Informacja",
+      "severity_warning": "Ostrzeżenie",
+      "severity_critical": "Krytyczny",
+      "title_required": "Wpisz tytuł",
+      "resolve": "Rozwiąż",
+      "reopen": "Otwórz ponownie",
+      "resolved": "Rozwiązano {{time}}",
+      "posted": "Opublikowano {{time}}",
+      "updated": "Zaktualizowano {{time}}",
+      "none": "Brak incydentów",
+      "save_failed": "Nie udało się zapisać incydentu"
     }
   },
   "tags": {

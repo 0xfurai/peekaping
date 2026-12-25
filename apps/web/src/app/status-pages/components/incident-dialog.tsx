@@ -1,0 +1,150 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import {
+  getStatusPagesIncidentsByIdQueryKey,
+  patchStatusPagesIncidentsByIdByIncidentIdMutation,
+  postStatusPagesIncidentsByIdMutation,
+} from "@/api/@tanstack/react-query.gen";
+import type { StatusPageIncident } from "@/api/types.gen";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { useLocalizedTranslation } from "@/hooks/useTranslation";
+import { commonMutationErrorHandler } from "@/lib/utils";
+
+const SEVERITIES = ["info", "warning", "critical"] as const;
+
+// The lengths are the server's (status_page.incidents.go), which the fields' maxLength keeps to
+const incidentSchema = z.object({
+  title: z.string().trim().min(1, "status_pages.incidents.title_required"),
+  message: z.string(),
+  severity: z.enum(SEVERITIES),
+});
+
+type IncidentFormValues = z.infer<typeof incidentSchema>;
+
+// Posts an incident on the page, or edits the one it is given
+const IncidentDialog = ({
+  statusPageId,
+  incident,
+  onClose,
+}: {
+  statusPageId: string;
+  incident?: StatusPageIncident;
+  onClose: () => void;
+}) => {
+  const { t } = useLocalizedTranslation();
+  const queryClient = useQueryClient();
+  const form = useForm<IncidentFormValues>({
+    resolver: zodResolver(incidentSchema),
+    defaultValues: {
+      title: incident?.title ?? "",
+      message: incident?.message ?? "",
+      severity: incident?.severity ?? "info",
+    },
+  });
+
+  const path = { id: statusPageId };
+  const settled = {
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: getStatusPagesIncidentsByIdQueryKey({ path }) });
+      onClose();
+    },
+    onError: commonMutationErrorHandler(t("status_pages.incidents.save_failed")),
+  };
+  const create = useMutation({ ...postStatusPagesIncidentsByIdMutation(), ...settled });
+  const update = useMutation({ ...patchStatusPagesIncidentsByIdByIncidentIdMutation(), ...settled });
+  const isPending = create.isPending || update.isPending;
+
+  const onSubmit = (body: IncidentFormValues) =>
+    incident ? update.mutate({ path: { ...path, incidentId: incident.id }, body }) : create.mutate({ path, body });
+
+  const action = incident ? t("common.save") : t("status_pages.incidents.post");
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{incident ? t("status_pages.incidents.edit") : t("status_pages.incidents.post")}</DialogTitle>
+          <DialogDescription>{t("status_pages.incidents.info")}</DialogDescription>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="title"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("forms.labels.title")}</FormLabel>
+                  <FormControl>
+                    <Input maxLength={150} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="message"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("status_pages.incidents.message")}</FormLabel>
+                  <FormControl>
+                    <Textarea className="max-h-72" rows={5} maxLength={5000} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="severity"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("status_pages.incidents.severity")}</FormLabel>
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {SEVERITIES.map((severity) => (
+                        <SelectItem key={severity} value={severity}>
+                          {t(`status_pages.incidents.severity_${severity}`)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={onClose}>
+                {t("common.cancel")}
+              </Button>
+              <Button type="submit" disabled={isPending}>
+                {isPending ? t("common.saving") : action}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default IncidentDialog;

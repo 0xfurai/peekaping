@@ -194,6 +194,10 @@ _Avoid_: Dashboard, public page
 A named part of a status page that holds some of its monitors. A page lists its sections in order, and each section its monitors in order. A monitor on a page is in one section of it or none, and the page shows those in none first. A section belongs to one page and says nothing about monitor groups.
 _Avoid_: Group (that's a monitor group), category, component
 
+**Incident**:
+A notice that members write for the visitors of a status page, with a title, a message and a severity (information, warning or critical). The public page shows it while it is open, until someone resolves it. It belongs to one page. Nothing posts one by itself, and it changes no monitor's status and sends no notification.
+_Avoid_: Outage (that's a monitor being Down), announcement, maintenance window
+
 **Custom domain**:
 A domain name that serves a status page, such as `status.example.com`.
 _Avoid_: Domain status page, CNAME

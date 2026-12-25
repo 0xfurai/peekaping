@@ -2202,6 +2202,27 @@
       "info": "Hanya mengatur gaya halaman publik. Tidak dapat memuat font, gambar, atau stylesheet dari alamat lain.",
       "docs_link": "Nama kelas dan aturan",
       "too_long": "CSS kustom maksimal {{max}} karakter"
+    },
+    "incidents": {
+      "title": "Insiden",
+      "info": "Pemberitahuan di bagian atas halaman publik sampai Anda menyelesaikannya. Setiap perubahan langsung disimpan.",
+      "post": "Posting insiden",
+      "edit": "Edit insiden",
+      "delete": "Hapus insiden",
+      "delete_description": "\"{{title}}\" akan dihapus permanen. Untuk menyimpannya, selesaikan saja.",
+      "message": "Pesan",
+      "severity": "Tingkat keparahan",
+      "severity_info": "Informasi",
+      "severity_warning": "Peringatan",
+      "severity_critical": "Kritis",
+      "title_required": "Masukkan judul",
+      "resolve": "Selesaikan",
+      "reopen": "Buka kembali",
+      "resolved": "Diselesaikan {{time}}",
+      "posted": "Diposting {{time}}",
+      "updated": "Diperbarui {{time}}",
+      "none": "Belum ada insiden",
+      "save_failed": "Insiden tidak dapat disimpan"
     }
   },
   "tags": {

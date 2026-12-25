@@ -2202,6 +2202,27 @@
       "info": "僅套用於公開頁面。無法從其他網址載入字型、圖片或樣式表。",
       "docs_link": "類別名稱與規則",
       "too_long": "自訂 CSS 最多可包含 {{max}} 個字元"
+    },
+    "incidents": {
+      "title": "事件",
+      "info": "在您解決之前，一直顯示在公開頁面頂端的通知。每次變更都會立即儲存。",
+      "post": "發布事件",
+      "edit": "編輯事件",
+      "delete": "刪除事件",
+      "delete_description": "「{{title}}」將被永久刪除。如要保留，請改為標示為已解決。",
+      "message": "訊息",
+      "severity": "嚴重程度",
+      "severity_info": "資訊",
+      "severity_warning": "警告",
+      "severity_critical": "嚴重",
+      "title_required": "請輸入標題",
+      "resolve": "解決",
+      "reopen": "重新開啟",
+      "resolved": "已解決 {{time}}",
+      "posted": "發布於 {{time}}",
+      "updated": "更新於 {{time}}",
+      "none": "尚無事件",
+      "save_failed": "無法儲存事件"
     }
   },
   "tags": {

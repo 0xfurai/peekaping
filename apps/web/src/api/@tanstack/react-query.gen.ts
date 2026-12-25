@@ -109,6 +109,10 @@ import {
   getStatusPagesDomainByDomain,
   getStatusPagesDomainsById,
   postStatusPagesDomainsByIdByDomainVerify,
+  getStatusPagesIncidentsById,
+  postStatusPagesIncidentsById,
+  deleteStatusPagesIncidentsByIdByIncidentId,
+  patchStatusPagesIncidentsByIdByIncidentId,
   getStatusPagesSlugBySlug,
   getStatusPagesSlugBySlugMonitors,
   getStatusPagesSlugBySlugMonitorsHomepage,
@@ -408,6 +412,16 @@ import type {
   PostStatusPagesDomainsByIdByDomainVerifyData,
   PostStatusPagesDomainsByIdByDomainVerifyError,
   PostStatusPagesDomainsByIdByDomainVerifyResponse,
+  GetStatusPagesIncidentsByIdData,
+  PostStatusPagesIncidentsByIdData,
+  PostStatusPagesIncidentsByIdError,
+  PostStatusPagesIncidentsByIdResponse,
+  DeleteStatusPagesIncidentsByIdByIncidentIdData,
+  DeleteStatusPagesIncidentsByIdByIncidentIdError,
+  DeleteStatusPagesIncidentsByIdByIncidentIdResponse,
+  PatchStatusPagesIncidentsByIdByIncidentIdData,
+  PatchStatusPagesIncidentsByIdByIncidentIdError,
+  PatchStatusPagesIncidentsByIdByIncidentIdResponse,
   GetStatusPagesSlugBySlugData,
   GetStatusPagesSlugBySlugMonitorsData,
   GetStatusPagesSlugBySlugMonitorsHomepageData,
@@ -4578,6 +4592,140 @@ export const postStatusPagesDomainsByIdByDomainVerifyMutation = (
   > = {
     mutationFn: async (localOptions) => {
       const { data } = await postStatusPagesDomainsByIdByDomainVerify({
+        ...options,
+        ...localOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+export const getStatusPagesIncidentsByIdQueryKey = (
+  options: Options<GetStatusPagesIncidentsByIdData>
+) => createQueryKey("getStatusPagesIncidentsById", options);
+
+/**
+ * Get the incidents of a status page
+ * Every incident of the page: the open ones first, then the resolved ones, each newest first.
+ */
+export const getStatusPagesIncidentsByIdOptions = (
+  options: Options<GetStatusPagesIncidentsByIdData>
+) => {
+  return queryOptions({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await getStatusPagesIncidentsById({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: getStatusPagesIncidentsByIdQueryKey(options),
+  });
+};
+
+export const postStatusPagesIncidentsByIdQueryKey = (
+  options: Options<PostStatusPagesIncidentsByIdData>
+) => createQueryKey("postStatusPagesIncidentsById", options);
+
+/**
+ * Post an incident on a status page
+ * The public page shows the incident at its top until it is resolved.
+ */
+export const postStatusPagesIncidentsByIdOptions = (
+  options: Options<PostStatusPagesIncidentsByIdData>
+) => {
+  return queryOptions({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await postStatusPagesIncidentsById({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: postStatusPagesIncidentsByIdQueryKey(options),
+  });
+};
+
+/**
+ * Post an incident on a status page
+ * The public page shows the incident at its top until it is resolved.
+ */
+export const postStatusPagesIncidentsByIdMutation = (
+  options?: Partial<Options<PostStatusPagesIncidentsByIdData>>
+): UseMutationOptions<
+  PostStatusPagesIncidentsByIdResponse,
+  AxiosError<PostStatusPagesIncidentsByIdError>,
+  Options<PostStatusPagesIncidentsByIdData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    PostStatusPagesIncidentsByIdResponse,
+    AxiosError<PostStatusPagesIncidentsByIdError>,
+    Options<PostStatusPagesIncidentsByIdData>
+  > = {
+    mutationFn: async (localOptions) => {
+      const { data } = await postStatusPagesIncidentsById({
+        ...options,
+        ...localOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+/**
+ * Delete an incident of a status page
+ * Deletes the incident for good. Resolve it instead to keep it.
+ */
+export const deleteStatusPagesIncidentsByIdByIncidentIdMutation = (
+  options?: Partial<Options<DeleteStatusPagesIncidentsByIdByIncidentIdData>>
+): UseMutationOptions<
+  DeleteStatusPagesIncidentsByIdByIncidentIdResponse,
+  AxiosError<DeleteStatusPagesIncidentsByIdByIncidentIdError>,
+  Options<DeleteStatusPagesIncidentsByIdByIncidentIdData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    DeleteStatusPagesIncidentsByIdByIncidentIdResponse,
+    AxiosError<DeleteStatusPagesIncidentsByIdByIncidentIdError>,
+    Options<DeleteStatusPagesIncidentsByIdByIncidentIdData>
+  > = {
+    mutationFn: async (localOptions) => {
+      const { data } = await deleteStatusPagesIncidentsByIdByIncidentId({
+        ...options,
+        ...localOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+/**
+ * Update an incident of a status page
+ * Changes the fields it is given. resolved takes the incident off the public page, or puts it back.
+ */
+export const patchStatusPagesIncidentsByIdByIncidentIdMutation = (
+  options?: Partial<Options<PatchStatusPagesIncidentsByIdByIncidentIdData>>
+): UseMutationOptions<
+  PatchStatusPagesIncidentsByIdByIncidentIdResponse,
+  AxiosError<PatchStatusPagesIncidentsByIdByIncidentIdError>,
+  Options<PatchStatusPagesIncidentsByIdByIncidentIdData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    PatchStatusPagesIncidentsByIdByIncidentIdResponse,
+    AxiosError<PatchStatusPagesIncidentsByIdByIncidentIdError>,
+    Options<PatchStatusPagesIncidentsByIdByIncidentIdData>
+  > = {
+    mutationFn: async (localOptions) => {
+      const { data } = await patchStatusPagesIncidentsByIdByIncidentId({
         ...options,
         ...localOptions,
         throwOnError: true,

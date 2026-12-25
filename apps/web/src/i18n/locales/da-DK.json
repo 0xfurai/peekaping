@@ -2202,6 +2202,27 @@
       "info": "Styler kun den offentlige side. Den kan ikke indlæse skrifttyper, billeder eller stylesheets fra andre adresser.",
       "docs_link": "Klassenavne og regler",
       "too_long": "Brugerdefineret CSS må højst have {{max}} tegn"
+    },
+    "incidents": {
+      "title": "Hændelser",
+      "info": "Meddelelser øverst på den offentlige side, indtil du løser dem. Hver ændring gemmes med det samme.",
+      "post": "Opret hændelse",
+      "edit": "Rediger hændelse",
+      "delete": "Slet hændelse",
+      "delete_description": "\"{{title}}\" slettes permanent. Løs den i stedet, hvis du vil beholde den.",
+      "message": "Besked",
+      "severity": "Alvorlighed",
+      "severity_info": "Information",
+      "severity_warning": "Advarsel",
+      "severity_critical": "Kritisk",
+      "title_required": "Indtast en titel",
+      "resolve": "Løs",
+      "reopen": "Genåbn",
+      "resolved": "Løst {{time}}",
+      "posted": "Oprettet {{time}}",
+      "updated": "Opdateret {{time}}",
+      "none": "Ingen hændelser endnu",
+      "save_failed": "Hændelsen kunne ikke gemmes"
     }
   },
   "tags": {

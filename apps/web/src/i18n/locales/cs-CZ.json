@@ -2202,6 +2202,27 @@
       "info": "Upravuje vzhled pouze veřejné stránky. Nemůže načítat písma, obrázky ani styly z jiných adres.",
       "docs_link": "Názvy tříd a pravidla",
       "too_long": "Vlastní CSS může mít nejvýše {{max}} znaků"
+    },
+    "incidents": {
+      "title": "Incidenty",
+      "info": "Oznámení v horní části veřejné stránky, dokud je nevyřešíte. Každá změna se uloží hned.",
+      "post": "Zveřejnit incident",
+      "edit": "Upravit incident",
+      "delete": "Smazat incident",
+      "delete_description": "\"{{title}}\" bude trvale smazán. Chcete-li ho zachovat, místo toho ho vyřešte.",
+      "message": "Zpráva",
+      "severity": "Závažnost",
+      "severity_info": "Informace",
+      "severity_warning": "Varování",
+      "severity_critical": "Kritický",
+      "title_required": "Zadejte název",
+      "resolve": "Vyřešit",
+      "reopen": "Znovu otevřít",
+      "resolved": "Vyřešeno {{time}}",
+      "posted": "Zveřejněno {{time}}",
+      "updated": "Aktualizováno {{time}}",
+      "none": "Zatím žádné incidenty",
+      "save_failed": "Incident se nepodařilo uložit"
     }
   },
   "tags": {

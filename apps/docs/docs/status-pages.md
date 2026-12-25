@@ -6,6 +6,16 @@ sidebar_position: 5
 
 A status page shows the public the status and uptime of the monitors you choose. Create one under **Status Pages**. Once published, it is served at `/status/<slug>` and at its [custom domains](./self-hosting/docker-with-sqlite.md#custom-domains-and-https).
 
+## Incidents
+
+An incident is a notice you write for the visitors of a status page, such as "Payments are delayed". Post one from the **Incidents** card at the top of the page's edit page. It has a title, an optional message and a severity: information, warning or critical. The message is plain text and keeps its line breaks.
+
+Open incidents show at the top of the public page, newest first, with when each was posted and last changed. **Resolve** takes an incident off the public page and keeps it in the list, where you can reopen it. Each change is saved right away, without saving the page's form, and an open page picks it up at its next refresh.
+
+An incident is only what you write. A monitor going down doesn't post one, and an incident changes no monitor's status and sends no notification.
+
+In the API, `GET` and `POST /api/v1/status-pages/incidents/{id}` list and post the incidents of the status page with that ID, and `PATCH` and `DELETE /api/v1/status-pages/incidents/{id}/{incidentId}` change and delete one. The public page answers its open ones as `incidents`. The workspace export leaves incidents out.
+
 ## Custom CSS
 
 **Customization → Custom CSS** in the status page form holds CSS that the public page applies, on its slug and on its custom domains. The dashboard never applies it. In the API it is the `custom_css` field of a status page.
@@ -35,6 +45,7 @@ Your rules win over the page's own without `!important`. Use these class names, 
 | `status-page-title` | The title |
 | `status-page-description` | The description |
 | `status-page-overall` | The overall status line |
+| `status-page-incident` | An open incident |
 | `status-page-section` | A section, with its heading and monitors |
 | `status-page-monitor` | A monitor's card |
 | `status-page-footer` | The footer text |

@@ -2202,6 +2202,27 @@
       "info": "Csak a nyilvános oldalt formázza. Nem tölthet be betűtípusokat, képeket vagy stíluslapokat más címekről.",
       "docs_link": "Osztálynevek és szabályok",
       "too_long": "Az egyéni CSS legfeljebb {{max}} karakter lehet"
+    },
+    "incidents": {
+      "title": "Incidensek",
+      "info": "Közlemények a nyilvános oldal tetején, amíg meg nem oldja őket. Minden módosítás azonnal mentésre kerül.",
+      "post": "Incidens közzététele",
+      "edit": "Incidens szerkesztése",
+      "delete": "Incidens törlése",
+      "delete_description": "A(z) \"{{title}}\" véglegesen törlődik. Ha meg szeretné tartani, inkább jelölje megoldottnak.",
+      "message": "Üzenet",
+      "severity": "Súlyosság",
+      "severity_info": "Információ",
+      "severity_warning": "Figyelmeztetés",
+      "severity_critical": "Kritikus",
+      "title_required": "Adjon meg egy címet",
+      "resolve": "Megoldás",
+      "reopen": "Újranyitás",
+      "resolved": "Megoldva: {{time}}",
+      "posted": "Közzétéve: {{time}}",
+      "updated": "Frissítve: {{time}}",
+      "none": "Még nincsenek incidensek",
+      "save_failed": "Az incidenst nem sikerült menteni"
     }
   },
   "tags": {
