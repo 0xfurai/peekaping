@@ -53,10 +53,12 @@ const EditMonitorForm = () => {
               queryClient.invalidateQueries({
                 queryKey: getNotificationChannelsQueryKey(),
               });
-              form.setValue("notification_ids", [
-                ...(form.getValues("notification_ids") || []),
-                newNotifier.id!,
-              ]);
+              // Dirty, so that a later read of the monitor keeps it
+              form.setValue(
+                "notification_ids",
+                [...(form.getValues("notification_ids") || []), newNotifier.id!],
+                { shouldDirty: true }
+              );
             }}
           />
         </SheetContent>
@@ -71,7 +73,7 @@ const EditMonitorForm = () => {
             onSuccess={(newProxy: ProxyModel) => {
               setProxySheetOpen(false);
               queryClient.invalidateQueries({ queryKey: getProxiesQueryKey() });
-              form.setValue("proxy_id", newProxy.id);
+              form.setValue("proxy_id", newProxy.id, { shouldDirty: true });
             }}
           />
         </SheetContent>
