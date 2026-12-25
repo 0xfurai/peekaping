@@ -248,6 +248,31 @@ test('the monitor form sets the group, an edit changes it and a clone keeps it',
   }
 });
 
+test("a maintenance window takes a group's monitors, inner groups included", async ({ page }) => {
+  const id = randomID();
+  const [europe, berlin, website, rack] = [`Europe ${id}`, `Berlin ${id}`, `Website ${id}`, `Rack ${id}`];
+  const api = await adminAPI(page);
+  const monitors: string[] = [];
+  try {
+    const europeId = await createGroup(api, europe);
+    const berlinId = await createGroup(api, berlin, europeId);
+    for (const [name, groupId] of [[website, europeId], [rack, berlinId]]) {
+      const monitor = await createHTTPMonitor(api, name, targetURL(id), { active: false });
+      monitors.push(monitor.id);
+      await api.patch(`monitors/${monitor.id}`, { data: { group_id: groupId } });
+    }
+
+    await page.goto('/maintenances/new');
+    await expect(page.getByText(website)).toHaveCount(0);
+    await page.getByRole('combobox', { name: "Add a group's monitors" }).click();
+    await page.getByRole('option', { name: europe, exact: true }).click();
+    await expect(page.getByText(website)).toBeVisible();
+    await expect(page.getByText(rack)).toBeVisible();
+  } finally {
+    await cleanUp(api, id, monitors);
+  }
+});
+
 test("a group's status follows live results without a reload", async ({ page, request }) => {
   test.setTimeout(120_000);
   const id = randomID();

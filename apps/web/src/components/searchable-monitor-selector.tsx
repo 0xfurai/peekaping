@@ -8,6 +8,9 @@ import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { commonMutationErrorHandler } from "@/lib/utils";
 import { addMonitors, readMonitorsWithTag } from "./monitors-by-tag";
+import { readMonitorsInGroup } from "./monitors-by-group";
+import { useMonitorGroups } from "@/app/monitors/components/groups/queries";
+import { groupOptions } from "@/app/monitors/components/groups/tree";
 
 const INITIAL_LOAD_SIZE = 20;
 
@@ -18,7 +21,8 @@ const SearchableMonitorSelector = ({
 }: {
   value: Option[];
   onSelect: (value: Option[]) => void;
-  // Told when a tag's monitors start and finish loading, so the form can hold its save until then
+  // Told when a tag's or group's monitors start and finish loading, so the form can hold its save
+  // until then
   onAddingChange?: (adding: boolean) => void;
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -70,30 +74,53 @@ const SearchableMonitorSelector = ({
     ...getTagsOptions({ query: { limit: 100 } }),
   });
   const tags = ((tagsData?.data || []) as TagModel[]).filter((tag) => Boolean(tag.id));
-  const [addingTag, setAddingTag] = useState(false);
-  // The selection as it is when the tag's monitors arrive: it can change while they load
+  // The groups, to add every monitor in one, as it holds them now
+  const groups = useMonitorGroups().data?.data ?? [];
+  const [adding, setAdding] = useState(false);
+  // The selection as it is when the monitors arrive: it can change while they load
   const latestValue = useRef(value);
   useEffect(() => {
     latestValue.current = value;
   }, [value]);
 
-  const handleAddTag = async (tagId: string) => {
-    setAddingTag(true);
+  const addAll = async (read: () => Promise<Option[]>, failed: string) => {
+    setAdding(true);
     onAddingChange?.(true);
     try {
-      const tagged = await readMonitorsWithTag(
-        async (page, limit) =>
-          (await getMonitors({ query: { page, limit, tag_ids: tagId }, throwOnError: true })).data.data ?? [],
-        t("common.unnamed_monitor")
-      );
-      onSelect(addMonitors(latestValue.current, tagged));
+      const found = await read();
+      onSelect(addMonitors(latestValue.current, found));
     } catch (error) {
-      commonMutationErrorHandler(t("common.add_monitors_with_tag_failed"))(error);
+      commonMutationErrorHandler(failed)(error);
     } finally {
-      setAddingTag(false);
+      setAdding(false);
       onAddingChange?.(false);
     }
   };
+
+  const fetchMonitors = async (query: { page: number; limit: number; tag_ids?: string; group_id?: string }) =>
+    (await getMonitors({ query, throwOnError: true })).data.data ?? [];
+
+  const handleAddTag = (tagId: string) =>
+    addAll(
+      () =>
+        readMonitorsWithTag(
+          (page, limit) => fetchMonitors({ page, limit, tag_ids: tagId }),
+          t("common.unnamed_monitor")
+        ),
+      t("common.add_monitors_with_tag_failed")
+    );
+
+  const handleAddGroup = (groupId: string) =>
+    addAll(
+      () =>
+        readMonitorsInGroup(
+          groups,
+          groupId,
+          (id, page, limit) => fetchMonitors({ page, limit, group_id: id }),
+          t("common.unnamed_monitor")
+        ),
+      t("monitor_groups.add_monitors_failed")
+    );
 
   // Handle load more (scroll)
   const handleLoadMore = () => {
@@ -117,7 +144,7 @@ const SearchableMonitorSelector = ({
       />
       {tags.length > 0 && (
         // A pick adds the tag's monitors and leaves the field empty, ready for another tag
-        <Select value="" onValueChange={handleAddTag} disabled={addingTag}>
+        <Select value="" onValueChange={handleAddTag} disabled={adding}>
           <SelectTrigger className="w-full sm:w-auto" aria-label={t("common.add_monitors_with_tag")}>
             <SelectValue placeholder={t("common.add_monitors_with_tag")} />
           </SelectTrigger>
@@ -130,6 +157,21 @@ const SearchableMonitorSelector = ({
                   aria-hidden
                 />
                 {tag.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+      {groups.length > 0 && (
+        // As the tags' field: a pick adds the monitors and leaves the field empty
+        <Select value="" onValueChange={handleAddGroup} disabled={adding}>
+          <SelectTrigger className="w-full sm:w-auto" aria-label={t("monitor_groups.add_monitors")}>
+            <SelectValue placeholder={t("monitor_groups.add_monitors")} />
+          </SelectTrigger>
+          <SelectContent>
+            {groupOptions(groups).map((group) => (
+              <SelectItem key={group.id} value={group.id}>
+                {group.label}
               </SelectItem>
             ))}
           </SelectContent>
