@@ -27,7 +27,7 @@ const GroupedMonitors = ({ workspaceId }: { workspaceId: string }) => {
   const { collapsed, toggle } = useCollapsedGroups(workspaceId);
   const loading = useDelayedLoading(isLoading, 300);
   const groups = data?.data ?? [];
-  const { actions, createTopLevel, dialogs } = useGroupActions((parentId) => {
+  const { actions, createTopLevel, newGroupButton, dialogs } = useGroupActions((parentId) => {
     if (collapsed.has(parentId)) toggle(parentId);
   });
 
@@ -45,7 +45,7 @@ const GroupedMonitors = ({ workspaceId }: { workspaceId: string }) => {
   return (
     <GroupListContext.Provider value={{ groups, collapsed, toggle, actions }}>
       <div className="mb-2 flex justify-end">
-        <Button variant="outline" size="sm" onClick={createTopLevel}>
+        <Button ref={newGroupButton} variant="outline" size="sm" onClick={createTopLevel}>
           <FolderPlus aria-hidden />
           {t("monitor_groups.new_group")}
         </Button>

@@ -1,21 +1,23 @@
 import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it } from "vitest";
 import { dropCachedData } from "@/lib/workspace-cache";
-import { takeSnapshot } from "./snapshot";
+import { changeWithUndo } from "./snapshot";
 
 const groups = [{ _id: "getMonitorGroups" }];
 const lists = [{ _id: "getMonitors" }];
+const both = [{ queryKey: groups }, { queryKey: lists }];
 
-describe("takeSnapshot", () => {
+describe("changeWithUndo", () => {
   it("puts back what the queries held", () => {
     const client = new QueryClient();
     client.setQueryData(groups, "groups");
     client.setQueryData(lists, "lists");
-    const restore = takeSnapshot(client, { queryKey: groups }, { queryKey: lists });
-
-    client.setQueryData(groups, "moved");
-    client.setQueryData(lists, "moved");
-    restore();
+    const undo = changeWithUndo(client, both, () => {
+      client.setQueryData(groups, "moved");
+      client.setQueryData(lists, "moved");
+    });
+    expect(client.getQueryData(groups)).toBe("moved");
+    undo();
 
     expect(client.getQueryData(groups)).toBe("groups");
     expect(client.getQueryData(lists)).toBe("lists");
@@ -25,13 +27,29 @@ describe("takeSnapshot", () => {
     const client = new QueryClient();
     client.setQueryData(groups, "the first workspace's groups");
     client.setQueryData(lists, "the first workspace's lists");
-    const restore = takeSnapshot(client, { queryKey: groups }, { queryKey: lists });
+    const undo = changeWithUndo(client, both, () => client.setQueryData(groups, "moved"));
 
     dropCachedData(client, { keepMe: true });
     client.setQueryData(groups, "the second workspace's groups");
-    restore();
+    undo();
 
     expect(client.getQueryData(groups)).toBe("the second workspace's groups");
     expect(client.getQueryData(lists)).toBeUndefined();
+  });
+
+  it("leaves what was written since, such as the order after another move", () => {
+    const client = new QueryClient();
+    client.setQueryData(groups, "groups");
+    client.setQueryData(lists, "lists");
+    const undo = changeWithUndo(client, both, () => {
+      client.setQueryData(groups, "moved");
+      client.setQueryData(lists, "moved");
+    });
+
+    client.setQueryData(lists, "saved by another move");
+    undo();
+
+    expect(client.getQueryData(groups)).toBe("groups");
+    expect(client.getQueryData(lists)).toBe("saved by another move");
   });
 });
