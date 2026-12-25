@@ -174,3 +174,156 @@ func TestMonitorGroups_RefusedWrites(t *testing.T) {
 		}
 	})
 }
+
+// groupedMonitor is the part of a monitor the group tests read
+type groupedMonitor struct {
+	ID        string    `json:"id"`
+	Name      string    `json:"name"`
+	GroupID   string    `json:"group_id"`
+	Position  int       `json:"position"`
+	Active    bool      `json:"active"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// createMonitorIn creates an active push monitor in the group, none when it is empty. It waits a
+// moment first, so that two monitors never share a creation time.
+func (a *app) createMonitorIn(t *testing.T, name, groupID string) string {
+	t.Helper()
+	time.Sleep(2 * time.Millisecond)
+	body := pushMonitorBody(name, "token-"+name)
+	if groupID != "" {
+		body["group_id"] = groupID
+	}
+	return decode[created](t, a.request(t, http.MethodPost, monitorsPath, body, a.asAdmin), http.StatusCreated).ID
+}
+
+func (a *app) groupedMonitor(t *testing.T, id string) groupedMonitor {
+	t.Helper()
+	return decode[groupedMonitor](t, a.request(t, http.MethodGet, monitorsPath+"/"+id, nil, a.asAdmin), http.StatusOK)
+}
+
+// monitorNames are the names of the monitors the list answers for the query, in its order
+func (a *app) monitorNames(t *testing.T, query string) []string {
+	t.Helper()
+	listed := decode[[]groupedMonitor](t, a.request(t, http.MethodGet, monitorsPath+query, nil, a.asAdmin), http.StatusOK)
+	names := make([]string, len(listed))
+	for i, m := range listed {
+		names[i] = m.Name
+	}
+	return names
+}
+
+// AC2: a monitor is in one group or none, and the list can be narrowed to either
+func TestMonitorGroups_AMonitorIsInOneGroupOrNone(t *testing.T) {
+	parallel(t)
+	forEachDatabase(t, func(t *testing.T, a *app) {
+		prod := a.createGroup(t, "Prod", "")
+		web := a.createGroup(t, "Web", prod.ID)
+
+		loose := a.createMonitorIn(t, "Loose", "")
+		api := a.createMonitorIn(t, "Api", prod.ID)
+		a.createMonitorIn(t, "Site", web.ID)
+
+		assert.Empty(t, a.groupedMonitor(t, loose).GroupID)
+		assert.Zero(t, a.groupedMonitor(t, loose).Position)
+		assert.Equal(t, prod.ID, a.groupedMonitor(t, api).GroupID)
+		assert.Equal(t, []string{"Api"}, a.monitorNames(t, "?group_id="+prod.ID), "direct members only")
+		assert.Equal(t, []string{"Loose"}, a.monitorNames(t, "?group_id=none"))
+		assert.Equal(t, []string{"Site", "Api", "Loose"}, a.monitorNames(t, ""), "without the filter the list is newest first")
+		assert.Empty(t, a.monitorNames(t, "?group_id="+uuid.NewString()))
+		assert.Empty(t, a.monitorNames(t, "?group_id=nope"))
+
+		decode[groupedMonitor](t, a.request(t, http.MethodPatch, monitorsPath+"/"+api, map[string]any{"group_id": web.ID}, a.asAdmin), http.StatusOK)
+		assert.Equal(t, web.ID, a.groupedMonitor(t, api).GroupID)
+		assert.Empty(t, a.monitorNames(t, "?group_id="+prod.ID))
+		decode[groupedMonitor](t, a.request(t, http.MethodPatch, monitorsPath+"/"+api, map[string]any{"group_id": ""}, a.asAdmin), http.StatusOK)
+		assert.Empty(t, a.groupedMonitor(t, api).GroupID, `"" is no group`)
+	})
+}
+
+// AC10: an update that doesn't name a group leaves the monitor where it is
+func TestMonitorGroups_AnUpdateThatNamesNoGroupLeavesTheMonitorWhereItIs(t *testing.T) {
+	parallel(t)
+	forEachDatabase(t, func(t *testing.T, a *app) {
+		prod := a.createGroup(t, "Prod", "")
+		web := a.createGroup(t, "Web", "")
+		id := a.createMonitorIn(t, "Api", prod.ID)
+
+		put := decode[groupedMonitor](t, a.request(t, http.MethodPut, monitorsPath+"/"+id, pushMonitorBody("Renamed", "token-Api"), a.asAdmin), http.StatusOK)
+		assert.Equal(t, prod.ID, put.GroupID, "a full update without group_id")
+		assert.Equal(t, "Renamed", put.Name)
+		patched := decode[groupedMonitor](t, a.request(t, http.MethodPatch, monitorsPath+"/"+id, map[string]any{"name": "Api"}, a.asAdmin), http.StatusOK)
+		assert.Equal(t, prod.ID, patched.GroupID, "a partial update without group_id")
+
+		moved := decode[groupedMonitor](t, a.request(t, http.MethodPut, monitorsPath+"/"+id, with(pushMonitorBody("Api", "token-Api"), "group_id", web.ID), a.asAdmin), http.StatusOK)
+		assert.Equal(t, web.ID, moved.GroupID)
+		out := decode[groupedMonitor](t, a.request(t, http.MethodPut, monitorsPath+"/"+id, with(pushMonitorBody("Api", "token-Api"), "group_id", ""), a.asAdmin), http.StatusOK)
+		assert.Empty(t, out.GroupID)
+		assert.Empty(t, a.groupedMonitor(t, id).GroupID)
+	})
+}
+
+// A monitor's group is one of its workspace's, and a refused write changes nothing
+func TestMonitorGroups_AMonitorTakesNoUnknownGroup(t *testing.T) {
+	parallel(t)
+	forEachDatabase(t, func(t *testing.T, a *app) {
+		prod := a.createGroup(t, "Prod", "")
+		id := a.createMonitorIn(t, "Api", prod.ID)
+		second := a.createWorkspace(t, "Second")
+		other := a.userIn(t, "other@example.com", second, "owner")
+		theirs := decode[group](t, a.request(t, http.MethodPost, groupsPath, map[string]any{"name": "Theirs"}, other), http.StatusCreated)
+
+		for _, unknown := range []string{uuid.NewString(), "nope", theirs.ID} {
+			for _, c := range []call{
+				{"create", http.MethodPost, monitorsPath, with(pushMonitorBody("Doomed", "doomed"), "group_id", unknown)},
+				{"put", http.MethodPut, monitorsPath + "/" + id, with(pushMonitorBody("Doomed", "token-Api"), "group_id", unknown)},
+				{"patch", http.MethodPatch, monitorsPath + "/" + id, map[string]any{"name": "Doomed", "group_id": unknown}},
+			} {
+				w := a.request(t, c.method, c.path, c.body, a.asAdmin)
+
+				require.Equal(t, http.StatusBadRequest, w.Code, c.name+" "+w.Body.String())
+				assert.Contains(t, w.Body.String(), "Monitor group not found", c.name)
+			}
+		}
+		assert.Equal(t, []string{"Api"}, a.monitorNames(t, ""))
+		assert.Equal(t, prod.ID, a.groupedMonitor(t, id).GroupID)
+	})
+}
+
+// AC2: deleting a group deletes no monitor: its monitors and inner groups move up one level
+func TestMonitorGroups_DeletingAGroupMovesItsContentUpOneLevel(t *testing.T) {
+	parallel(t)
+	forEachDatabase(t, func(t *testing.T, a *app) {
+		top := a.createGroup(t, "Top", "")
+		gone := a.createGroup(t, "Gone", top.ID)
+		a.createGroup(t, "Stays", top.ID)
+		older := a.createGroup(t, "Older inner", gone.ID)
+		a.createGroup(t, "Newer inner", gone.ID)
+		deepest := a.createGroup(t, "Deepest", older.ID)
+		a.createMonitorIn(t, "Sibling", top.ID)
+		first := a.createMonitorIn(t, "First", gone.ID)
+		a.createMonitorIn(t, "Second", gone.ID)
+
+		w := a.request(t, http.MethodDelete, groupsPath+"/"+gone.ID, nil, a.asAdmin)
+
+		require.Equal(t, http.StatusOK, w.Code, w.Body.String())
+		assert.Equal(t, map[string]string{"Top": "", "Stays": "Top", "Older inner": "Top", "Newer inner": "Top", "Deepest": "Older inner"}, a.groupTree(t))
+		assert.Equal(t, older.ID, a.group(t, deepest.ID).ParentID)
+		assert.Equal(t, top.ID, a.groupedMonitor(t, first).GroupID)
+		assert.Equal(t, []string{"Sibling", "Second", "First"}, a.monitorNames(t, "?group_id="+top.ID), "after the parent's own, in their order")
+		var inTop []string
+		for _, g := range a.groups(t) {
+			if g.ParentID == top.ID {
+				inTop = append(inTop, g.Name)
+			}
+		}
+		assert.Equal(t, []string{"Stays", "Newer inner", "Older inner"}, inTop, "after the parent's own, in their order")
+
+		// at the top level the content becomes ungrouped
+		w = a.request(t, http.MethodDelete, groupsPath+"/"+top.ID, nil, a.asAdmin)
+		require.Equal(t, http.StatusOK, w.Code, w.Body.String())
+		assert.Empty(t, a.groupedMonitor(t, first).GroupID)
+		assert.Len(t, a.monitorNames(t, "?group_id=none"), 3)
+		assert.Equal(t, "", a.groupTree(t)["Older inner"])
+	})
+}

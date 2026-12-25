@@ -127,7 +127,7 @@ func (ic *MonitorController) FindAll(ctx context.Context, input *FindAllInput) (
 		return nil, err
 	}
 
-	response, err := ic.monitorService.FindAll(ctx, workspaceID, query.page, query.limit, query.q, query.active, query.status, query.tagIds, query.monitorType)
+	response, err := ic.findListed(ctx, workspaceID, query)
 	if err != nil {
 		ic.logger.Errorw("Failed to fetch monitors", "error", err)
 		return nil, httpx.Fail(http.StatusInternalServerError, utils.NewFailResponse("Internal server error"))
@@ -149,6 +149,14 @@ func (ic *MonitorController) FindAll(ctx context.Context, input *FindAllInput) (
 	return httpx.Reply(http.StatusOK, utils.NewSuccessResponse("success", monitors))
 }
 
+// findListed is the page of monitors the query asks for: every monitor, or those of one group
+func (ic *MonitorController) findListed(ctx context.Context, workspaceID workspace.ID, query findAllQuery) ([]*Model, error) {
+	if query.groupID != nil {
+		return ic.monitorService.FindAllInGroup(ctx, workspaceID, *query.groupID, query.page, query.limit, query.q, query.active, query.status, query.tagIds, query.monitorType)
+	}
+	return ic.monitorService.FindAll(ctx, workspaceID, query.page, query.limit, query.q, query.active, query.status, query.tagIds, query.monitorType)
+}
+
 // findAllQuery is the query of a monitor listing, as the service takes it.
 type findAllQuery struct {
 	page, limit int
@@ -157,6 +165,8 @@ type findAllQuery struct {
 	status      *int
 	tagIds      []string
 	monitorType string
+	// groupID is the group to list, "" for the ungrouped monitors and nil for every monitor
+	groupID *string
 }
 
 // parseFindAllQuery reads the query of a listing, and answers 400 for the first parameter it can't
@@ -179,7 +189,21 @@ func parseFindAllQuery(r *http.Request) (findAllQuery, error) {
 	}
 	query.tagIds = splitTagIDs(r.URL.Query().Get("tag_ids"))
 	query.monitorType = strings.TrimSpace(r.URL.Query().Get("type"))
+	query.groupID = groupFilter(r.URL.Query().Get("group_id"))
 	return query, nil
+}
+
+// groupFilter reads the group_id parameter: none is the ungrouped monitors, and an absent one no
+// filter
+func groupFilter(value string) *string {
+	if value = strings.TrimSpace(value); value == "" {
+		return nil
+	}
+	if value == "none" {
+		value = ""
+	}
+	value = utils.LowerUUID(value)
+	return &value
 }
 
 // badRequest is the 400 with the usual message
@@ -512,6 +536,8 @@ func linkNotFoundResponse(err error) error {
 		return httpx.Fail(http.StatusBadRequest, utils.NewFailResponse("Tag not found"))
 	case errors.Is(err, ErrProxyNotFound):
 		return httpx.Fail(http.StatusBadRequest, utils.NewFailResponse("Proxy not found"))
+	case errors.Is(err, ErrGroupNotFound):
+		return httpx.Fail(http.StatusBadRequest, utils.NewFailResponse("Monitor group not found"))
 	}
 	return nil
 }

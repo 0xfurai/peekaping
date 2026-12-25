@@ -129,7 +129,10 @@ func monitorNaming(name, field string, kind string, list bool) func(isolationIDs
 // workspace, by method and path. A new route of that kind needs a case here (docs/adr/0005 section 8):
 // B calls it with A's IDs and gets what it gets for an ID that no record has.
 var isolationCases = map[string]isolationCase{
-	"GET /api/v1/monitors": byID("", listOf()),
+	"GET /api/v1/monitors": byID("", func(ids isolationIDs) []isolationRequest {
+		// A's group holds nothing that B can see
+		return append(listOf()(ids), isolationRequest{name: "in A's group", query: "?group_id=" + ids["monitor group"], own: true, status: http.StatusOK})
+	}),
 	"GET /api/v1/monitors/batch": byID("", func(ids isolationIDs) []isolationRequest {
 		return []isolationRequest{{query: "?ids=" + ids["monitor"], status: http.StatusOK}}
 	}),
@@ -138,7 +141,7 @@ var isolationCases = map[string]isolationCase{
 		for _, link := range []struct {
 			name, field, kind string
 			list              bool
-		}{{"naming a channel", "notification_ids", "channel", true}, {"naming a tag", "tag_ids", "tag", true}, {"naming a proxy", "proxy_id", "proxy", false}} {
+		}{{"naming a channel", "notification_ids", "channel", true}, {"naming a tag", "tag_ids", "tag", true}, {"naming a proxy", "proxy_id", "proxy", false}, {"naming a group", "group_id", "monitor group", false}} {
 			requests = append(requests, monitorNaming(link.name, link.field, link.kind, link.list)(ids)...)
 		}
 		return requests
@@ -473,6 +476,8 @@ func newIsolationWorld(t *testing.T, a *app) *isolationWorld {
 	proxy := decode[created](t, a.request(t, http.MethodPost, "/api/v1/proxies", proxyBody(aliceOnly+".example"), a.asAdmin), http.StatusCreated).ID
 	tag := decode[created](t, a.request(t, http.MethodPost, "/api/v1/tags", tagBody(aliceOnly+"-tag"), a.asAdmin), http.StatusCreated).ID
 	monitor := a.createMonitorWithHistory(t, aliceOnly+" monitor", channel, tag)
+	group := a.createGroup(t, aliceOnly+" group", "").ID
+	require.Equal(t, http.StatusOK, a.request(t, http.MethodPatch, "/api/v1/monitors/"+monitor, map[string]any{"group_id": group}, a.asAdmin).Code)
 	require.NoError(t, a.container.Invoke(func(tls monitor_tls_info.Repository) error {
 		_, err := tls.Upsert(context.Background(), monitor, `{"valid":true}`)
 		return err
@@ -485,7 +490,6 @@ func newIsolationWorld(t *testing.T, a *app) *isolationWorld {
 	for _, k := range decode[[]apiKeyResponse](t, a.request(t, http.MethodGet, "/api/v1/api-keys", nil, a.asAdmin), http.StatusOK) {
 		w.aliceKeys = append(w.aliceKeys, k.ID)
 	}
-	group := a.createGroup(t, aliceOnly+" group", "").ID
 	for kind, id := range map[string]string{"monitor group": group, "monitor": monitor, "channel": channel, "proxy": proxy, "tag": tag, "maintenance": maintenance, "status page": page, "API key": key, "member": a.userID(t, adminEmail), "invite": invited.ID, "invite token": invited.Token} {
 		w.ids[kind] = id
 		w.missing[kind] = uuid.NewString()

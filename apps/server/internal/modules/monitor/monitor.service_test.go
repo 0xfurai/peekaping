@@ -148,6 +148,25 @@ func (m *MockMonitorRepository) RemoveProxyReference(ctx context.Context, worksp
 }
 
 // ProxyInWorkspace finds every proxy unless a test says what it finds
+func (m *MockMonitorRepository) FindAllInGroup(ctx context.Context, workspaceID workspace.ID, groupID string, page int, limit int, q string, active *bool, status *int, tagIds []string, monitorType string) ([]*Model, error) {
+	args := m.Called(ctx, workspaceID, groupID, page, limit, q, active, status, tagIds, monitorType)
+	return args.Get(0).([]*Model), args.Error(1)
+}
+
+func (m *MockMonitorRepository) GroupInWorkspace(ctx context.Context, workspaceID workspace.ID, groupID string) (bool, error) {
+	args := m.Called(ctx, workspaceID, groupID)
+	return args.Bool(0), args.Error(1)
+}
+
+func (m *MockMonitorRepository) FindPlaced(ctx context.Context, workspaceID workspace.ID, groupID string) ([]shared.Placed, error) {
+	args := m.Called(ctx, workspaceID, groupID)
+	return args.Get(0).([]shared.Placed), args.Error(1)
+}
+
+func (m *MockMonitorRepository) Place(ctx context.Context, workspaceID workspace.ID, placed shared.Placed) error {
+	return m.Called(ctx, workspaceID, placed).Error(0)
+}
+
 func (m *MockMonitorRepository) ProxyInWorkspace(ctx context.Context, workspaceID workspace.ID, proxyID string) (bool, error) {
 	for _, call := range m.ExpectedCalls {
 		if call.Method == "ProxyInWorkspace" {

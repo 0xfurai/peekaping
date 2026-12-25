@@ -21,6 +21,10 @@ var (
 // The controller answers 400 with "Proxy not found", the same for both.
 var ErrProxyNotFound = errors.New("proxy not found")
 
+// ErrGroupNotFound is returned, wrapped with the id, when a monitor is given a monitor group that
+// isn't in its workspace. The controller answers 400 with "Monitor group not found".
+var ErrGroupNotFound = errors.New("monitor group not found")
+
 // LookupError is a read of the monitor that failed, as opposed to one that found nothing. A route
 // that loads the monitor before it reads its heartbeats or stats answers it with a 500.
 type LookupError struct {

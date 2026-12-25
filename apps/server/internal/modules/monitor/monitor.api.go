@@ -5,13 +5,14 @@ import (
 )
 
 type FindAllParams struct {
-	Q      string `query:"q" doc:"Search query"`
-	Page   int    `query:"page" doc:"Page number" default:"0" minimum:"0"`
-	Limit  int    `query:"limit" doc:"Items per page" default:"10" minimum:"1" maximum:"1000"`
-	Active bool   `query:"active" doc:"Active status"`
-	Status int    `query:"status" doc:"Status"`
-	TagIds string `query:"tag_ids" doc:"Comma-separated list of tag IDs to filter by"`
-	Type   string `query:"type" doc:"Monitor type to filter by"`
+	Q       string `query:"q" doc:"Search query"`
+	Page    int    `query:"page" doc:"Page number" default:"0" minimum:"0"`
+	Limit   int    `query:"limit" doc:"Items per page" default:"10" minimum:"1" maximum:"1000"`
+	Active  bool   `query:"active" doc:"Active status"`
+	Status  int    `query:"status" doc:"Status"`
+	TagIds  string `query:"tag_ids" doc:"Comma-separated list of tag IDs to filter by"`
+	Type    string `query:"type" doc:"Monitor type to filter by"`
+	GroupID string `query:"group_id" doc:"A monitor group's ID for the monitors directly in it, or none for the ungrouped ones. With it the monitors are ordered by position and then newest first; without it, newest first."`
 }
 type FindAllInput = httpx.Input[httpx.NoBody, FindAllParams]
 

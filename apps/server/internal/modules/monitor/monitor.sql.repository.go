@@ -427,11 +427,29 @@ func toDomainModelFromSQL(sm *sqlModel) *Model {
 		Config:            sm.Config,
 		ProxyId:           proxyId,
 		PushToken:         sm.PushToken,
+		GroupID:           deref(sm.GroupID),
+		Position:          sm.Position,
 
 		WorkspaceSuspended:        sm.WorkspaceSuspended,
 		WorkspaceSuspendedByAdmin: sm.WorkspaceSuspendedByAdmin,
 		WorkspaceDeleting:         sm.WorkspaceDeleting,
 	}
+}
+
+// deref is the string, "" for none
+func deref(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}
+
+// orNull is the string, or NULL for an empty one
+func orNull(s string) *string {
+	if s == "" {
+		return nil
+	}
+	return &s
 }
 
 // locationRuleOrAny is the rule, or any for a monitor that has none
@@ -468,6 +486,8 @@ func toSQLModel(m *Model) *sqlModel {
 		Config:            m.Config,
 		ProxyId:           proxyId,
 		PushToken:         m.PushToken,
+		GroupID:           orNull(m.GroupID),
+		Position:          m.Position,
 	}
 }
 
@@ -1065,16 +1085,32 @@ func (r *SQLRepositoryImpl) FindAll(
 	tagIds []string,
 	monitorType string,
 ) ([]*Model, error) {
-	return r.findAll(ctx, &workspaceID, page, limit, q, active, status, tagIds, monitorType)
+	return r.findAll(ctx, &workspaceID, nil, page, limit, q, active, status, tagIds, monitorType)
+}
+
+func (r *SQLRepositoryImpl) FindAllInGroup(
+	ctx context.Context,
+	workspaceID workspace.ID,
+	groupID string,
+	page int,
+	limit int,
+	q string,
+	active *bool,
+	status *int,
+	tagIds []string,
+	monitorType string,
+) ([]*Model, error) {
+	return r.findAll(ctx, &workspaceID, &groupID, page, limit, q, active, status, tagIds, monitorType)
 }
 
 func (r *SQLRepositoryImpl) FindAllAnyWorkspace(ctx context.Context, page int, limit int) ([]*Model, error) {
-	return r.findAll(ctx, nil, page, limit, "", nil, nil, nil, "")
+	return r.findAll(ctx, nil, nil, page, limit, "", nil, nil, nil, "")
 }
 
 func (r *SQLRepositoryImpl) findAll(
 	ctx context.Context,
 	workspaceID *workspace.ID,
+	groupID *string,
 	page int,
 	limit int,
 	q string,
@@ -1113,6 +1149,11 @@ func (r *SQLRepositoryImpl) findAll(
 
 	if monitorType != "" {
 		query = query.Where("m.type = ?", monitorType)
+	}
+
+	// The monitors of a group, or the ungrouped ones, come in the order a person gave them
+	if groupID != nil {
+		query = inGroup(query, *groupID).Order("m.position ASC")
 	}
 
 	// id breaks ties, so offset paging neither skips nor repeats monitors created at the same time
@@ -1240,7 +1281,8 @@ func (r *SQLRepositoryImpl) UpdateFull(ctx context.Context, workspaceID workspac
 		Model(sm).
 		Where("id = ?", id).
 		Where("workspace_id = ?", string(workspaceID)).
-		ExcludeColumn("id", "workspace_id", "created_at", "status").
+		// group_id and position are Place's: an update that names no group leaves them alone (PP-40)
+		ExcludeColumn("id", "workspace_id", "created_at", "status", "group_id", "position").
 		Exec(ctx)
 
 	if err != nil {
@@ -1399,6 +1441,51 @@ func (r *SQLRepositoryImpl) Delete(ctx context.Context, workspaceID workspace.ID
 		Where("id = ?", id).Where("workspace_id = ?", string(workspaceID)).Exec(ctx)
 	r.overLimitCache.forget()
 	return requireOneRow(result, err, id)
+}
+
+// inGroup keeps the monitors of the group, or the ungrouped ones when groupID is empty
+func inGroup(q *bun.SelectQuery, groupID string) *bun.SelectQuery {
+	switch {
+	case groupID == "":
+		return q.Where("m.group_id IS NULL")
+	case uuid.Validate(groupID) != nil:
+		// No group has such an ID, and PostgreSQL fails the query on it
+		return q.Where("1 = 0")
+	}
+	return q.Where("m.group_id = ?", groupID)
+}
+
+func (r *SQLRepositoryImpl) GroupInWorkspace(ctx context.Context, workspaceID workspace.ID, groupID string) (bool, error) {
+	if uuid.Validate(groupID) != nil {
+		return false, nil
+	}
+	return dbtx.DB(ctx, r.db).NewSelect().Table("monitor_groups").
+		Where("id = ?", groupID).Where("workspace_id = ?", string(workspaceID)).Exists(ctx)
+}
+
+func (r *SQLRepositoryImpl) FindPlaced(ctx context.Context, workspaceID workspace.ID, groupID string) ([]shared.Placed, error) {
+	var sms []*sqlModel
+	query := dbtx.DB(ctx, r.db).NewSelect().Model(&sms).Column("id", "group_id", "position").
+		Where("m.workspace_id = ?", string(workspaceID))
+	if err := inGroup(query, groupID).Order("m.position ASC", "m.created_at DESC", "m.id DESC").Scan(ctx); err != nil {
+		return nil, err
+	}
+	placed := make([]shared.Placed, len(sms))
+	for i, sm := range sms {
+		placed[i] = shared.Placed{ID: sm.ID, Container: deref(sm.GroupID), Position: sm.Position}
+	}
+	return placed, nil
+}
+
+// Place writes the monitor's group and position, and nothing else: updated_at stays, since the
+// stale watchdog reads it (PP-40)
+func (r *SQLRepositoryImpl) Place(ctx context.Context, workspaceID workspace.ID, placed shared.Placed) error {
+	result, err := dbtx.DB(ctx, r.db).NewUpdate().Model((*sqlModel)(nil)).
+		Set("group_id = ?", orNull(placed.Container)).
+		Set("position = ?", placed.Position).
+		Where("id = ?", placed.ID).Where("workspace_id = ?", string(workspaceID)).
+		Exec(ctx)
+	return requireOneRow(result, err, placed.ID)
 }
 
 func (r *SQLRepositoryImpl) RemoveProxyReference(ctx context.Context, workspaceID workspace.ID, proxyId string) error {

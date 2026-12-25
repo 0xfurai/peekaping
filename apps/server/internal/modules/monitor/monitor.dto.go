@@ -32,7 +32,9 @@ type CreateUpdateDto struct {
 	// it to be Down. Without a rule a create is any and an update keeps the monitor's rule.
 	LocationRule      shared.LocationRule `json:"location_rule,omitempty" enum:"any,all,at_least" doc:"How many of the monitor's locations must be Down for the monitor to be Down: any (one is enough), all (every location that counts) or at_least (location_threshold of them). Omitted on create, the rule is any; omitted on update, the monitor keeps its rule. Locations whose probe is offline, or that haven't reported, don't count." example:"any"`
 	LocationThreshold *int                `json:"location_threshold,omitempty" doc:"With the at_least rule, how many locations must be Down: from 1 to the number of probes the monitor runs on. Required with at_least and not allowed with any other rule." example:"2"`
-	activeSet         bool
+	// GroupID is the monitor group the monitor goes in
+	GroupID   *string `json:"group_id,omitempty" doc:"The monitor group the monitor is in, empty for none. Omitted on create, it is in none; omitted on update, it stays where it is."`
+	activeSet bool
 }
 
 // UnmarshalJSON records whether active was present so create requests can apply
@@ -141,6 +143,7 @@ type PartialUpdateDto struct {
 	NotificationIds []string                 `json:"notification_ids,omitempty" example:"6830ad485361f19c598d6d90"`
 	TagIds          []string                 `json:"tag_ids,omitempty" example:"6830ad485361f19c598d6d90,6830ad485361f19c598d6d91"`
 	ProxyId         *string                  `json:"proxy_id,omitempty" example:"6830ad485361f19c598d6d90"`
+	GroupID         *string                  `json:"group_id,omitempty" doc:"The monitor group to move the monitor into, empty for none. Omitted, the monitor stays where it is."`
 	Status          *heartbeat.MonitorStatus `json:"status,omitempty" example:"1"`
 	Config          *string                  `json:"config,omitempty"`
 	PushToken       *string                  `json:"push_token,omitempty"`

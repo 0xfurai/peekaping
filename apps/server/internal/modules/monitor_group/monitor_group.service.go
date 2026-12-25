@@ -5,6 +5,8 @@ import (
 	"slices"
 
 	"peekaping/internal/dbtx"
+	"peekaping/internal/modules/monitor"
+	"peekaping/internal/modules/shared"
 	"peekaping/internal/modules/workspace"
 	"peekaping/internal/utils"
 
@@ -25,13 +27,15 @@ type Service interface {
 
 type ServiceImpl struct {
 	repository Repository
+	monitors   monitor.MonitorRepository
 	transactor dbtx.Transactor
 	logger     *zap.SugaredLogger
 }
 
-func NewService(repository Repository, transactor dbtx.Transactor, logger *zap.SugaredLogger) Service {
+func NewService(repository Repository, monitors monitor.MonitorRepository, transactor dbtx.Transactor, logger *zap.SugaredLogger) Service {
 	return &ServiceImpl{
 		repository: repository,
+		monitors:   monitors,
 		transactor: transactor,
 		logger:     logger.Named("[monitor-group-service]"),
 	}
@@ -169,6 +173,62 @@ func (s *ServiceImpl) Delete(ctx context.Context, workspaceID workspace.ID, id s
 		if err != nil {
 			return err
 		}
+		if err := s.moveGroupsUp(ctx, workspaceID, groups, group); err != nil {
+			return err
+		}
+		if err := s.moveMonitorsUp(ctx, workspaceID, group); err != nil {
+			return err
+		}
 		return s.repository.Delete(ctx, workspaceID, group.ID)
 	})
+}
+
+// moveGroupsUp puts the groups inside the group into its parent, after those the parent has
+func (s *ServiceImpl) moveGroupsUp(ctx context.Context, workspaceID workspace.ID, groups []*Model, group *Model) error {
+	var siblings, inside []shared.Placed
+	byID := make(map[string]*Model, len(groups))
+	for _, g := range groups {
+		byID[g.ID] = g
+		switch {
+		case g.ID == group.ID:
+		case g.ParentID == group.ParentID:
+			siblings = append(siblings, placedGroup(g))
+		case g.ParentID == group.ID:
+			inside = append(inside, placedGroup(g))
+		}
+	}
+	for _, placed := range shared.Append(siblings, inside, group.ParentID) {
+		moved := byID[placed.ID]
+		moved.ParentID, moved.Position = placed.Container, placed.Position
+		if err := s.repository.Update(ctx, workspaceID, moved); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// moveMonitorsUp puts the group's monitors into its parent, or makes them ungrouped, after those
+// there already
+func (s *ServiceImpl) moveMonitorsUp(ctx context.Context, workspaceID workspace.ID, group *Model) error {
+	inside, err := s.monitors.FindPlaced(ctx, workspaceID, group.ID)
+	if err != nil {
+		return err
+	}
+	if len(inside) == 0 {
+		return nil
+	}
+	existing, err := s.monitors.FindPlaced(ctx, workspaceID, group.ParentID)
+	if err != nil {
+		return err
+	}
+	for _, placed := range shared.Append(existing, inside, group.ParentID) {
+		if err := s.monitors.Place(ctx, workspaceID, placed); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func placedGroup(g *Model) shared.Placed {
+	return shared.Placed{ID: g.ID, Container: g.ParentID, Position: g.Position}
 }

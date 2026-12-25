@@ -110,6 +110,12 @@ type Monitor struct {
 	ProxyId   string `json:"proxy_id"`
 	PushToken string `json:"push_token"`
 
+	// GroupID is the monitor group the monitor is in, "" for none (PP-40)
+	GroupID string `json:"group_id" doc:"The monitor group the monitor is in, empty for none"`
+
+	// Position is the monitor's place among those of its group, or among the ungrouped ones
+	Position int `json:"position" doc:"The monitor's place among those of its group, or among the ungrouped ones. The list filtered by group_id is ordered by position and then newest first; 0 is a monitor nobody has placed."`
+
 	// ProbeIDs are the probes that run the monitor's checks: one or more, in id order.
 	ProbeIDs []string `json:"probe_ids" nullable:"false" doc:"The probes that run the monitor's checks, by id: one or more. local is Peekaping itself."`
 
