@@ -60,7 +60,8 @@ func monitorsOfEveryType(pushes, others int) []*shared.Monitor {
 	return monitors
 }
 
-// A scheduler on this source has one job: the check of a push monitor that finds no push in time
+// A scheduler on this source checks the monitors no probe can: here the push monitors, whose check
+// finds that no push came in time
 func TestPushSource_ListsOnlyThePushMonitorsInPages(t *testing.T) {
 	inner := &everyMonitorSource{monitors: monitorsOfEveryType(250, 400)}
 	source := NewPushSource(inner)
@@ -83,13 +84,18 @@ func TestPushSource_ListsOnlyThePushMonitorsInPages(t *testing.T) {
 	assert.Equal(t, "push-249", listed[249])
 }
 
-func TestPushSource_FindAnswersNilForAMonitorThatIsNotAPushMonitor(t *testing.T) {
+func TestPushSource_FindAnswersNilForAMonitorOfAProbe(t *testing.T) {
 	inner := &everyMonitorSource{monitors: monitorsOfEveryType(1, 1)}
 	source := NewPushSource(inner)
 
 	push, err := source.Find(context.Background(), "push-000")
 	require.NoError(t, err)
 	require.NotNil(t, push)
+
+	inner.monitors = append(inner.monitors, &shared.Monitor{ID: "manual-000", Type: "manual", Active: true, Interval: 60})
+	manual, err := source.Find(context.Background(), "manual-000")
+	require.NoError(t, err)
+	require.NotNil(t, manual, "the server alone knows the status a person set")
 
 	other, err := source.Find(context.Background(), "http-000")
 	require.NoError(t, err)

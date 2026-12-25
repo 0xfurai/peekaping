@@ -32,7 +32,7 @@ Because the `peekaping` process checks the local probe's monitors, a `peekaping-
 
 In cluster mode, the API and the probe are separate processes:
 
-- The **API replicas** share the database and talk to each other through Redis. The API stores the results, and one replica, the leader, runs the stale-monitor watchdog, the probe offline sweep and the push monitors' checks.
+- The **API replicas** share the database and talk to each other through Redis. The API stores the results, and one replica, the leader, runs the stale-monitor watchdog, the probe offline sweep and the push and manual monitors' checks.
 - The **probe instances** (`peekaping-probe`) check the local probe's monitors. They connect to the API, get their monitors, run the checks and send the results back, as a [remote probe](./remote-probes.md) does. They need no database and no Redis.
 
 You can run several of each, for scale and high availability. To check more monitors, add probe replicas. Use cluster mode when one process isn't enough.
