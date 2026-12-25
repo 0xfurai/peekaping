@@ -1189,6 +1189,27 @@
       "title": "Ingen notifikationskanaler fundet"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Nøglen, som konfigurationen er gemt under på Apprise-serveren.",
+        "config_key_label": "Konfigurationsnøgle",
+        "custom_message_description": "Brugerdefineret beskedskabelon. Tilgængelige variabler",
+        "custom_message_description_2": "Efterlades tomt for at bruge standardbeskeden.",
+        "custom_message_label": "Brugerdefineret besked",
+        "custom_title_description": "Brugerdefineret titel til notifikationen. Tilgængelige variabler: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Lad stå tomt for at bruge standardtitlen \"Peekaping\".",
+        "custom_title_label": "Tilpasset titel",
+        "docs_link": "Sådan sættes det op",
+        "format_label": "Beskedformat",
+        "format_text": "Almindelig tekst",
+        "send_to_config_key": "En konfiguration gemt på serveren",
+        "send_to_label": "Send til",
+        "server_url_description": "URL'en på din Apprise-server. Sørg for, at den er tilgængelig fra denne applikation.",
+        "server_url_label": "Server-URL",
+        "services_link": "Understøttede tjenester og deres URL'er",
+        "tags_description": "Giv kun besked til tjenester med disse mærker. Et komma betyder et hvilket som helst af mærkerne, et mellemrum betyder dem alle. Lad feltet være tomt for at give besked til tjenester uden mærker.",
+        "tags_label": "Mærker",
+        "urls_description": "Én URL pr. linje, en for hver tjeneste der skal have besked.",
+        "urls_label": "Apprise-URL'er"
+      },
       "discord": {
         "bot_display_name_description": "Navnet, der vises som afsender af Discord-beskederne.",
         "bot_display_name_label": "Bot-navn",

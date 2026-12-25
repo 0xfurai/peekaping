@@ -1189,6 +1189,27 @@
       "title": "Ilmoituskanavia ei löytynyt"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Avain, jolla määritys on tallennettu Apprise-palvelimelle.",
+        "config_key_label": "Määrityksen avain",
+        "custom_message_description": "Mukautettu viestimalli. Saatavilla olevat muuttujat.",
+        "custom_message_description_2": "Jätä tyhjäksi, jolloin käytetään oletusviestiä.",
+        "custom_message_label": "Mukautettu viesti",
+        "custom_title_description": "Mukautettu otsikko ilmoitukselle. Saatavilla olevat muuttujat: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Jätä tyhjäksi, jotta käytetään oletusotsikkoa \"Peekaping\".",
+        "custom_title_label": "Mukautettu otsikko",
+        "docs_link": "Käyttöönotto-ohje",
+        "format_label": "Viestin muoto",
+        "format_text": "Pelkkä teksti",
+        "send_to_config_key": "Palvelimelle tallennettu määritys",
+        "send_to_label": "Lähetä kohteeseen",
+        "server_url_description": "Apprise-palvelimesi URL-osoite. Varmista, että se on saavutettavissa tästä sovelluksesta.",
+        "server_url_label": "Palvelimen URL",
+        "services_link": "Tuetut palvelut ja niiden URL-osoitteet",
+        "tags_description": "Ilmoita vain palveluille, joilla on nämä tagit. Pilkku tarkoittaa mitä tahansa tageista, välilyönti kaikkia. Jätä tyhjäksi, jos haluat ilmoittaa palveluille, joilla ei ole tageja.",
+        "tags_label": "Tagit",
+        "urls_description": "Yksi URL-osoite riviä kohden, yksi kullekin palvelulle.",
+        "urls_label": "Apprise-URL-osoitteet"
+      },
       "discord": {
         "bot_display_name_description": "Nimi, joka näkyy Discord-viestien lähettäjänä.",
         "bot_display_name_label": "Botin näyttönimi",

@@ -1,0 +1,11 @@
+POST https://apprise.example.com/notify/home
+Accept: application/json
+Content-Type: application/json
+User-Agent: Peekaping-Apprise/<version>
+
+{
+  "title": "Peekaping",
+  "body": "Probe Frankfurt has been offline since 2026-10-22 08:30:00 UTC",
+  "type": "failure",
+  "format": "text"
+}

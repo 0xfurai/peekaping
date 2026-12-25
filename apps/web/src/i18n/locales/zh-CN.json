@@ -1189,6 +1189,27 @@
       "title": "未找到通知渠道"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "配置在 Apprise 服务器上保存时使用的键。",
+        "config_key_label": "配置键",
+        "custom_message_description": "自定义消息模板。可用变量",
+        "custom_message_description_2": "留空以使用默认消息。",
+        "custom_message_label": "自定义消息",
+        "custom_title_description": "自定义通知标题。可用变量：{{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}。留空则使用默认“Peekaping”标题。",
+        "custom_title_label": "自定义标题",
+        "docs_link": "如何设置",
+        "format_label": "消息格式",
+        "format_text": "纯文本",
+        "send_to_config_key": "保存在服务器上的配置",
+        "send_to_label": "发送到",
+        "server_url_description": "您的 Apprise 服务器的 URL。请确保它可从此应用程序访问。",
+        "server_url_label": "服务器 URL",
+        "services_link": "支持的服务及其 URL",
+        "tags_description": "仅通知带有这些标签的服务。逗号表示任意一个标签，空格表示所有标签。留空则通知没有标签的服务。",
+        "tags_label": "标签",
+        "urls_description": "每行一个 URL，每个要通知的服务对应一个。",
+        "urls_label": "Apprise URL"
+      },
       "discord": {
         "bot_display_name_description": "此名称将作为 Discord 消息的发送者显示。",
         "bot_display_name_label": "机器人显示名称",
