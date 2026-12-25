@@ -15,6 +15,7 @@ import (
 	"peekaping/internal/modules/notification_channel"
 	"peekaping/internal/modules/proxy"
 	"peekaping/internal/modules/setting"
+	"peekaping/internal/modules/shared"
 	"peekaping/internal/modules/status_page"
 	"peekaping/internal/modules/tag"
 	"peekaping/internal/modules/workspace"
@@ -110,25 +111,30 @@ func (s *ServiceImpl) addSettings(ctx context.Context, id workspace.ID, doc *Doc
 
 // currentSettings are the workspace's settings, the default for one that isn't stored
 func (s *ServiceImpl) currentSettings(ctx context.Context, id workspace.ID) (Settings, error) {
-	current := Settings{DataRetentionDays: setting.DefaultDataRetentionDays, CertExpiryNotifyDays: slices.Clone(defaultCertExpiryNotifyDays)}
 	retention, err := s.deps.Settings.GetByKey(ctx, id, workspace.DataRetentionPeriodKey)
 	if err != nil {
 		return Settings{}, err
-	}
-	if retention != nil {
-		if days, err := setting.ParseDataRetentionPeriod(retention.Value); err == nil {
-			current.DataRetentionDays = days
-		}
 	}
 	notify, err := s.deps.Settings.GetByKey(ctx, id, workspace.CertExpiryNotifyDaysKey)
 	if err != nil {
 		return Settings{}, err
 	}
+	return settingsOf(retention, notify), nil
+}
+
+// settingsOf reads the stored settings, with the default for one that is nil or can't be read
+func settingsOf(retention, notify *shared.SettingModel) Settings {
+	current := Settings{DataRetentionDays: setting.DefaultDataRetentionDays, CertExpiryNotifyDays: slices.Clone(defaultCertExpiryNotifyDays)}
+	if retention != nil {
+		if days, err := setting.ParseDataRetentionPeriod(retention.Value); err == nil {
+			current.DataRetentionDays = days
+		}
+	}
 	var days []int
 	if notify != nil && json.Unmarshal([]byte(notify.Value), &days) == nil && days != nil {
 		current.CertExpiryNotifyDays = days
 	}
-	return current, nil
+	return current
 }
 
 func (s *ServiceImpl) addTags(ctx context.Context, id workspace.ID, doc *Document) error {

@@ -46,7 +46,7 @@ Nothing has changed at this point. The server deletes the uploaded file as soon 
 
 ## 3. Import
 
-Choose **Import**. Peekaping adds everything in one step: if something fails, nothing is added. The records come in beside the ones already in the workspace, and importing the same file twice adds them twice.
+Choose **Import**. Peekaping adds everything in one step: if something fails, nothing is added. The records come in beside the ones already in the workspace, and importing the same file twice adds them twice. If the connection breaks before the answer arrives, look at your monitors before you try again, since the import may have finished.
 
 Active monitors start running at once, so for as long as Uptime Kuma runs too, both of them send alerts. Pause the monitors in one of them, or stop Uptime Kuma when you are happy with the result.
 
@@ -59,7 +59,7 @@ The address of a push monitor changes. Open the imported monitor in Peekaping, c
 | Uptime Kuma | `https://kuma.example.com/api/push/<token>` |
 | Peekaping | `https://peekaping.example.com/api/v1/push/<token>` |
 
-The parameters `status`, `msg` and `ping` stay the same. The token stays too, unless another monitor in Peekaping already has it, for example after a second import. Then the imported monitor gets a new one, so check that the monitor receives the next call.
+The parameters `status`, `msg` and `ping` stay the same. The token usually stays too. The imported monitor gets a new one if it had none, if it is longer than 255 characters, or if another monitor in Peekaping already has it, for example after a second import. So check that the monitor receives the next call.
 
 ## What comes over
 
@@ -72,7 +72,7 @@ The parameters `status`, `msg` and `ping` stay the same. The token stays too, un
 | Proxies | Proxies |
 | Maintenance | Maintenance windows |
 | Status pages | Status pages, with their groups as sections, in the same order |
-| Data retention and certificate warnings | The workspace's settings |
+| Data retention and certificate warnings | The workspace's settings, in place of its own. They apply to all of its monitors, so a shorter retention period also deletes the older history of the monitors that were there before |
 
 ## What doesn't come over
 

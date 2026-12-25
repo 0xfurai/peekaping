@@ -42,7 +42,7 @@ func (s *ServiceImpl) write(ctx context.Context, id workspace.ID, userID string,
 		groupIDs: map[string]string{}, monitorIDs: map[string]string{},
 	}
 	err := s.deps.Transactor.WithTx(ctx, func(ctx context.Context) error {
-		steps := []func(context.Context) error{w.stillOwner, w.stillReplaces, w.settings, w.tags, w.proxies, w.channels, w.groups, w.monitorRecords, w.maintenances, w.statusPages}
+		steps := []func(context.Context) error{w.stillOwner, w.settings, w.tags, w.proxies, w.channels, w.groups, w.monitorRecords, w.maintenances, w.statusPages}
 		for _, step := range steps {
 			if err := step(ctx); err != nil {
 				return err
@@ -69,35 +69,31 @@ func (w *writer) stillOwner(ctx context.Context) error {
 	return nil
 }
 
-// stillReplaces finds which settings the import replaces now, and refuses if the caller agreed to
-// something else in the preview
-func (w *writer) stillReplaces(ctx context.Context) error {
-	current, err := w.s.currentSettings(ctx, w.id)
-	if err != nil {
-		return fmt.Errorf("read the settings of the workspace: %w", err)
-	}
-	w.replaced = w.plan.settings.replaced(current)
-	if w.seen != nil && *w.seen != summary(w.replaced) {
-		return ErrSettingsChanged
-	}
-	return nil
-}
-
+// settings stores the plan's settings. What it replaces is what each write found, so that a change
+// made meanwhile is either seen here or waits for the import. It refuses if the caller agreed to
+// something else in the preview.
 func (w *writer) settings(ctx context.Context) error {
+	var retention, notify *shared.SettingModel
+	var err error
 	if days := w.plan.settings.retentionDays; days != 0 {
 		model := &shared.SettingModel{Value: strconv.Itoa(days), Type: "int"}
-		if _, err := w.s.deps.Settings.SetByKey(ctx, w.id, workspace.DataRetentionPeriodKey, model); err != nil {
+		if retention, err = w.s.deps.Settings.ReplaceByKey(ctx, w.id, workspace.DataRetentionPeriodKey, model); err != nil {
 			return fmt.Errorf("store the data retention period: %w", err)
 		}
 	}
-	if notify := w.plan.settings.certDays; notify != nil {
-		encoded, err := json.Marshal(notify)
+	if days := w.plan.settings.certDays; days != nil {
+		encoded, err := json.Marshal(days)
 		if err != nil {
 			return err
 		}
-		if _, err := w.s.deps.Settings.SetByKey(ctx, w.id, workspace.CertExpiryNotifyDaysKey, &shared.SettingModel{Value: string(encoded), Type: "json"}); err != nil {
+		model := &shared.SettingModel{Value: string(encoded), Type: "json"}
+		if notify, err = w.s.deps.Settings.ReplaceByKey(ctx, w.id, workspace.CertExpiryNotifyDaysKey, model); err != nil {
 			return fmt.Errorf("store the certificate expiry days: %w", err)
 		}
+	}
+	w.replaced = w.plan.settings.replaced(settingsOf(retention, notify))
+	if w.seen != nil && *w.seen != summary(w.replaced) {
+		return ErrSettingsChanged
 	}
 	return nil
 }
