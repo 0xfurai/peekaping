@@ -16,9 +16,12 @@ const ManualStatus = ({ monitor }: { monitor: MonitorMonitorResponseDto }) => {
 
   const mutation = useMutation({
     ...patchMonitorsByIdMutation(),
-    onSuccess: (response) => {
+    onSuccess: async (response) => {
+      const queryKey = getMonitorsByIdQueryKey({ path: { id: monitor.id } });
+      // A read that started before the change would put the old status back
+      await queryClient.cancelQueries({ queryKey });
       queryClient.setQueryData(
-        getMonitorsByIdQueryKey({ path: { id: monitor.id } }),
+        queryKey,
         (old: UtilsApiResponseMonitorMonitorResponseDto | undefined) =>
           old && { ...old, data: { ...old.data, config: response.data.config } }
       );
