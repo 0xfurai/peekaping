@@ -37,10 +37,12 @@ type SignupGate struct {
 	siteKey        string
 	// passwordLoginOff is DISABLE_PASSWORD_LOGIN
 	passwordLoginOff bool
-	perClient        *ratelimit.Limiter
-	turnstile        *turnstile.Verifier
-	users            Repository
-	logger           *zap.SugaredLogger
+	// loginOff is DISABLE_AUTH
+	loginOff  bool
+	perClient *ratelimit.Limiter
+	turnstile *turnstile.Verifier
+	users     Repository
+	logger    *zap.SugaredLogger
 }
 
 // NewSignupGate builds the gate from the install's settings. The signup mode is read on each
@@ -49,6 +51,7 @@ func NewSignupGate(cfg *config.Config, settings *installsettings.Resolver, users
 	g := &SignupGate{
 		settings:         settings,
 		passwordLoginOff: cfg.DisablePasswordLogin,
+		loginOff:         cfg.DisableAuth,
 		trustedProxies:   strings.TrimSpace(cfg.TrustedProxies) != "",
 		perClient:        ratelimit.New(maxOpenSignupsPerClient, time.Hour),
 		users:            users,
@@ -81,6 +84,9 @@ func (g *SignupGate) Open(ctx context.Context) bool {
 
 // PasswordLoginOff is whether nobody may sign in or up with a password. A nil gate lets them.
 func (g *SignupGate) PasswordLoginOff() bool { return g != nil && g.passwordLoginOff }
+
+// LoginOff is whether login is off (DISABLE_AUTH). A nil gate has it on.
+func (g *SignupGate) LoginOff() bool { return g != nil && g.loginOff }
 
 // Mode is the install's signup mode now
 func (g *SignupGate) Mode(ctx context.Context) string {

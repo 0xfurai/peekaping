@@ -1,5 +1,6 @@
-import { Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { useAuthStore } from "@/store/auth";
+import { useAuthConfig } from "@/hooks/useAuthConfig";
 import { useCheckCustomDomain } from "@/hooks/useCheckCustomDomain";
 import {
   publicRoutes,
@@ -8,12 +9,16 @@ import {
 } from "@/routes/public-routes";
 import { authRoutes } from "@/routes/auth-routes";
 import { protectedRoutes } from "@/routes/protected-routes";
+import { Loading } from "@/components/loading";
+import { OpenSession } from "@/components/open-session";
 
 export const AppRouter = () => {
   const accessToken = useAuthStore((state) => state.accessToken);
   const { customDomain, isFetched, unavailable } = useCheckCustomDomain(
     window.location.hostname
   );
+  // Whether to ask for a login at all. When that can't be fetched, the login page shows.
+  const { config, failed } = useAuthConfig();
 
   // Routing rules:
   // - If the user has an accessToken: render the main app (ignore custom-domain logic).
@@ -52,7 +57,10 @@ export const AppRouter = () => {
 
       {/* Auth-dependent routes - prioritize authenticated users over custom domain */}
       {shouldRenderAuthRoutes && (
-        !accessToken ? authRoutes : protectedRoutes
+        accessToken ? protectedRoutes
+          : config?.loginOff ? <Route path="*" element={<OpenSession />} />
+          : config || failed ? authRoutes
+          : <Route path="*" element={<Loading />} />
       )}
     </Routes>
   );

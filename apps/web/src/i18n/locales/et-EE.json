@@ -481,6 +481,12 @@
       "unknown": "Seda kutset ei saa kasutada. Palu uut."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Sisselogimine on välja lülitatud, seega avaneb Peekaping ainult kohalikul või oma aadressil. Kui {{origin}} on sinu oma, määra see CLIENT_URL väärtuseks ja taaskäivita Peekaping.",
+    "docs_link": "Loe lähemalt sisselogimiseta kasutamise kohta",
+    "title": "Sisselogimine on välja lülitatud",
+    "warning": "Igaühel, kes saab selle aadressi avada, on Peekapingi üle täielik kontroll, sealhulgas salvestatud paroolide ja võtmete üle. Ära tee seda kunagi internetist kättesaadavaks."
+  },
   "maintenance": {
     "card": {
       "aria": {

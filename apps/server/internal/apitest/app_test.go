@@ -18,6 +18,7 @@ import (
 	wiring "peekaping/internal/app" // app is this package's server under test
 	"peekaping/internal/config"
 	"peekaping/internal/httpx"
+	"peekaping/internal/modules/auth"
 	"peekaping/internal/modules/events"
 	"peekaping/internal/modules/metrics"
 	"peekaping/internal/modules/notification_channel"
@@ -135,6 +136,8 @@ func newAppDecorated(t *testing.T, decorate func(*dig.Container) error, options 
 	require.NoError(t, container.Invoke(func(settings setting.Service) error {
 		return settings.InitializeSettings(ctx)
 	}))
+	// DISABLE_AUTH is applied at startup too
+	require.NoError(t, container.Invoke(func(accounts auth.Service) error { return accounts.ApplyLoginMode(ctx) }))
 	// PROBE_BOOTSTRAP_TOKEN is applied after the settings initialise, as cmd/api does at startup.
 	require.NoError(t, wiring.BootstrapLocalProbe(ctx, container))
 	// Notification channel providers register when the listener is built, as cmd/api does at startup.

@@ -481,6 +481,12 @@
       "unknown": "Tego zaproszenia nie można użyć. Poproś o nowe."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Logowanie jest wyłączone, więc Peekaping otwiera się tylko pod adresem lokalnym lub własnym. Jeśli {{origin}} należy do Ciebie, ustaw go w CLIENT_URL i uruchom Peekaping ponownie.",
+    "docs_link": "Dowiedz się więcej o działaniu bez logowania",
+    "title": "Logowanie jest wyłączone",
+    "warning": "Każdy, kto może otworzyć ten adres, ma pełną kontrolę nad Peekaping, w tym nad zapisanymi hasłami i kluczami. Nigdy nie udostępniaj go w internecie."
+  },
   "maintenance": {
     "card": {
       "aria": {

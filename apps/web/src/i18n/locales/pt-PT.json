@@ -481,6 +481,12 @@
       "unknown": "Este convite não pode ser utilizado. Peça um novo."
     }
   },
+  "login_off": {
+    "address_not_allowed": "O início de sessão está desativado, por isso o Peekaping só abre num endereço local ou no seu próprio. Se {{origin}} for seu, defina-o em CLIENT_URL e reinicie o Peekaping.",
+    "docs_link": "Saiba mais sobre a utilização sem início de sessão",
+    "title": "O início de sessão está desativado",
+    "warning": "Qualquer pessoa que consiga abrir este endereço tem controlo total do Peekaping, incluindo palavras-passe e chaves guardadas. Nunca o exponha à Internet."
+  },
   "maintenance": {
     "card": {
       "aria": {

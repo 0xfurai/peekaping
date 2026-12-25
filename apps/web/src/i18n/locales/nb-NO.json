@@ -481,6 +481,12 @@
       "unknown": "Denne invitasjonen kan ikke brukes. Be om en ny."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Innlogging er slått av, så Peekaping åpnes bare på en lokal adresse eller på sin egen. Hvis {{origin}} er din, setter du CLIENT_URL til den og starter Peekaping på nytt.",
+    "docs_link": "Les mer om å kjøre uten innlogging",
+    "title": "Innlogging er slått av",
+    "warning": "Alle som kan åpne denne adressen, har full kontroll over Peekaping, også lagrede passord og nøkler. Gjør den aldri tilgjengelig fra internett."
+  },
   "maintenance": {
     "card": {
       "aria": {

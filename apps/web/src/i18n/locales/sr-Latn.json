@@ -481,6 +481,12 @@
       "unknown": "Ova pozivnica se ne može koristiti. Zatražite novu."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Prijava je isključena, pa se Peekaping otvara samo na lokalnoj ili sopstvenoj adresi. Ako je {{origin}} vaša, postavite je u CLIENT_URL i ponovo pokrenite Peekaping.",
+    "docs_link": "Pročitajte više o radu bez prijave",
+    "title": "Prijava je isključena",
+    "warning": "Svako ko može da otvori ovu adresu ima potpunu kontrolu nad Peekaping-om, uključujući sačuvane lozinke i ključeve. Nikada je ne izlažite internetu."
+  },
   "maintenance": {
     "card": {
       "aria": {

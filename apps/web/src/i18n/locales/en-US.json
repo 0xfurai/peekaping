@@ -481,6 +481,12 @@
       "unknown": "This invite can't be used. Ask for a new one."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Login is off, so Peekaping opens only at a local address or at its own address. If {{origin}} is yours, set CLIENT_URL to it and restart Peekaping.",
+    "docs_link": "Read more about running without login",
+    "title": "Login is off",
+    "warning": "Anyone who can open this address has full control of Peekaping, including its saved passwords and keys. Never expose it to the internet."
+  },
   "maintenance": {
     "card": {
       "aria": {

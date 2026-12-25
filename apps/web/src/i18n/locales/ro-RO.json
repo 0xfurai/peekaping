@@ -481,6 +481,12 @@
       "unknown": "Această invitație nu poate fi folosită. Cere una nouă."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Autentificarea este dezactivată, așa că Peekaping se deschide doar la o adresă locală sau la propria adresă. Dacă {{origin}} vă aparține, setați-o în CLIENT_URL și reporniți Peekaping.",
+    "docs_link": "Aflați mai multe despre utilizarea fără autentificare",
+    "title": "Autentificarea este dezactivată",
+    "warning": "Oricine poate deschide această adresă are control deplin asupra Peekaping, inclusiv asupra parolelor și cheilor salvate. Nu o expuneți niciodată pe internet."
+  },
   "maintenance": {
     "card": {
       "aria": {

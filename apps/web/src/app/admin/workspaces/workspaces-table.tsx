@@ -18,6 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useTimezone } from "@/context/timezone-context";
+import { useLoginOff } from "@/hooks/useLoginOff";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { limitsSummary, workspaceActions } from "@/lib/admin-workspaces";
 import { formatDateToTimezone } from "@/lib/formatDateToTimezone";
@@ -73,6 +74,10 @@ export function WorkspacesTable({ workspaces }: { workspaces: AdminWorkspaceResp
   const { t } = useLocalizedTranslation();
   const { timezone } = useTimezone();
   const [confirming, setConfirming] = useState<WorkspaceConfirmTarget | null>(null);
+  // Without login the install needs its workspace, and the server refuses to delete one
+  const loginOff = useLoginOff();
+  const actionsOf = (workspace: AdminWorkspaceResponse) =>
+    workspaceActions(workspace).filter((action) => !loginOff || action !== "delete");
   const [limitsOf, setLimitsOf] = useState<AdminWorkspaceResponse | null>(null);
 
   return (
@@ -136,7 +141,7 @@ export function WorkspacesTable({ workspaces }: { workspaces: AdminWorkspaceResp
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    {workspaceActions(workspace).map((action) => (
+                    {actionsOf(workspace).map((action) => (
                       <DropdownMenuItem
                         key={action}
                         variant={action === "delete" ? "destructive" : "default"}

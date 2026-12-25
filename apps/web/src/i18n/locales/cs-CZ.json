@@ -481,6 +481,12 @@
       "unknown": "Tuto pozvánku nelze použít. Požádejte o novou."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Přihlašování je vypnuté, proto se Peekaping otevře jen na místní nebo na své vlastní adrese. Pokud je {{origin}} vaše, nastavte ji v CLIENT_URL a restartujte Peekaping.",
+    "docs_link": "Další informace o provozu bez přihlašování",
+    "title": "Přihlašování je vypnuté",
+    "warning": "Každý, kdo může otevřít tuto adresu, má plnou kontrolu nad Peekapingem včetně uložených hesel a klíčů. Nikdy ji nezpřístupňujte z internetu."
+  },
   "maintenance": {
     "card": {
       "aria": {

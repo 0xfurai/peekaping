@@ -481,6 +481,12 @@
       "unknown": "Ez a meghívó nem használható. Kérjen újat."
     }
   },
+  "login_off": {
+    "address_not_allowed": "A bejelentkezés ki van kapcsolva, ezért a Peekaping csak helyi címen vagy a saját címén nyílik meg. Ha a(z) {{origin}} az Öné, állítsa be a CLIENT_URL értékeként, és indítsa újra a Peekapinget.",
+    "docs_link": "További információ a bejelentkezés nélküli használatról",
+    "title": "A bejelentkezés ki van kapcsolva",
+    "warning": "Bárki, aki meg tudja nyitni ezt a címet, teljes hozzáféréssel rendelkezik a Peekapinghez, a mentett jelszavakat és kulcsokat is beleértve. Soha ne tegye elérhetővé az internetről."
+  },
   "maintenance": {
     "card": {
       "aria": {

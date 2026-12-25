@@ -25,6 +25,7 @@ type Controller struct {
 	signup   *SignupGate
 	oidc     *OIDCClient
 	proxies  *httpx.TrustedProxies
+	origins  *httpx.CORSOrigins
 	logger   *zap.SugaredLogger
 
 	// The limits on the routes that send an email, per email address and per client address. They
@@ -53,6 +54,7 @@ func NewController(
 	signup *SignupGate,
 	oidc *OIDCClient,
 	proxies *httpx.TrustedProxies,
+	origins *httpx.CORSOrigins,
 	logger *zap.SugaredLogger,
 ) *Controller {
 	return &Controller{
@@ -61,6 +63,7 @@ func NewController(
 		signup:   signup,
 		oidc:     oidc,
 		proxies:  proxies,
+		origins:  origins,
 		logger:   logger,
 
 		forgotByEmail: ratelimit.New(maxAccountEmailsPerAddress, time.Hour),
@@ -144,7 +147,7 @@ func (c *Controller) admitSignup(ctx context.Context, request *http.Request, dto
 
 // registerFailure answers the error of the service
 func (c *Controller) registerFailure(err error, dto RegisterDto) error {
-	if errors.Is(err, ErrPasswordLoginOff) {
+	if errors.Is(err, ErrPasswordLoginOff) || errors.Is(err, ErrLoginOff) {
 		return httpx.Fail(http.StatusForbidden, utils.NewFailResponse(err.Error()))
 	}
 	// Signing up with an address that has an account is for the visitor to fix, with a way out
