@@ -1,6 +1,7 @@
 import { SortableContext } from "@dnd-kit/sortable";
 import { useCallback } from "react";
 import type { MonitorMonitorResponseDto } from "@/api";
+import { LoadError } from "@/components/load-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
@@ -25,7 +26,7 @@ interface GroupMonitorsProps {
 
 // The cards of the monitors directly in one group, or in none. More load as the end comes into view.
 const GroupMonitors = ({ groupId, empty }: GroupMonitorsProps) => {
-  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useGroupMonitors(groupId);
+  const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useGroupMonitors(groupId);
   const { hasRemoteProbe, monitorProbes, unsupportedProbeIds } = useProbes();
   const monitors = (data?.pages.flatMap((page) => page.data || []) || []) as MonitorMonitorResponseDto[];
 
@@ -39,6 +40,14 @@ const GroupMonitors = ({ groupId, empty }: GroupMonitorsProps) => {
 
   const loading = useDelayedLoading(isLoading, 300);
   const loadingMore = useDelayedLoading(isFetchingNextPage, 300);
+
+  if (isError && !data) {
+    return (
+      <div className="mb-2 px-3 py-3">
+        <LoadError onRetry={() => refetch()} />
+      </div>
+    );
+  }
 
   return (
     <>

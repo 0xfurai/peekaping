@@ -30,7 +30,10 @@ export const useGroupActions = (onCreatedInside: (parentId: string) => void) => 
   const close = () => setAsking(null);
 
   const done = {
-    onSuccess: close,
+    // The dialog that asked. By the time the answer comes, it can be closed and another one open.
+    onMutate: () => ({ asked: asking }),
+    onSuccess: (_data: unknown, _variables: unknown, { asked }: { asked: Asking | null }) =>
+      setAsking((open) => (open === asked ? null : open)),
     onError: commonMutationErrorHandler(t("monitor_groups.save_failed")),
     onSettled: () => refreshAfterGroupChange(queryClient),
   };
