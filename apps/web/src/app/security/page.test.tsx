@@ -19,4 +19,13 @@ describe("SecurityPage", () => {
   it.each(["admin", "owner"] as const)("shows the API keys to an %s", (role) => {
     expect(security(role)).toContain(text("security.api_keys.title"));
   });
+
+  it("shows an account without a password none of what asks for it, and says why", () => {
+    const html = renderAs({ instanceAdmin: false, role: "owner", hasPassword: false }, <SecurityPage />);
+    expect(html).toContain(text("security.sso_only"));
+    expect(html).not.toContain('type="password"');
+    expect(html).not.toContain(text("security.delete_account.title"));
+    expect(security("owner")).toContain('type="password"');
+    expect(security("owner")).not.toContain(text("security.sso_only"));
+  });
 });

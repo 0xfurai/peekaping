@@ -437,13 +437,34 @@ export type ApiKeyUpdateApiKeyDto = {
 export type AuthAuthConfigResponse = {
   accountEmails: boolean;
   firstSignup: boolean;
+  passwordLogin: boolean;
   signupMode: "invite" | "open";
   signupOpen: boolean;
+  ssoProviderName: string | null;
   turnstileSiteKey: string | null;
 };
 
 export type AuthDeleteAccountDto = {
   password: string;
+  [key: string]: unknown | string;
+};
+
+export type AuthFinishSsoDto = {
+  code: string;
+  flow: string;
+  inviteToken?: string;
+  state: string;
+  [key: string]: unknown | string | undefined;
+};
+
+export type AuthFinishSsoResponse = {
+  login: AuthLoginResponse | null;
+  twoFaToken: string | null;
+};
+
+export type AuthFinishSsoTwoFaDto = {
+  code: string;
+  twoFaToken: string;
   [key: string]: unknown | string;
 };
 
@@ -494,6 +515,7 @@ export type AuthMeResponse = {
 export type AuthMeUser = {
   email: string;
   emailVerified: boolean;
+  hasPassword: boolean;
   id: string;
   instanceAdmin: boolean;
 };
@@ -533,6 +555,30 @@ export type AuthResetPasswordDto = {
   password: string;
   token: string;
   [key: string]: unknown | string;
+};
+
+export type AuthSsoErrorBody = {
+  code:
+    | "SSO_UNAVAILABLE"
+    | "SSO_EXPIRED"
+    | "SSO_REFUSED"
+    | "SSO_NO_EMAIL"
+    | "SSO_EMAIL_UNVERIFIED"
+    | "SSO_NO_ACCOUNT"
+    | "SSO_ACCOUNT_UNVERIFIED"
+    | "SSO_ACCOUNT_DISABLED"
+    | "SSO_WRONG_CODE";
+};
+
+export type AuthSsoErrorResponse = {
+  data: null;
+  error: AuthSsoErrorBody;
+  message: string;
+};
+
+export type AuthStartSsoResponse = {
+  authorizationUrl: string;
+  flow: string;
 };
 
 export type AuthTwoFaDisableRequestDto = {
@@ -1872,6 +1918,11 @@ export type UtilsApiResponseAuthAuthConfigResponse = {
   message: string;
 };
 
+export type UtilsApiResponseAuthFinishSsoResponse = {
+  data: AuthFinishSsoResponse;
+  message: string;
+};
+
 export type UtilsApiResponseAuthLoginResponse = {
   data: AuthLoginResponse;
   message: string;
@@ -1879,6 +1930,11 @@ export type UtilsApiResponseAuthLoginResponse = {
 
 export type UtilsApiResponseAuthMeResponse = {
   data: AuthMeResponse;
+  message: string;
+};
+
+export type UtilsApiResponseAuthStartSsoResponse = {
+  data: AuthStartSsoResponse;
   message: string;
 };
 
@@ -3236,6 +3292,10 @@ export type PostAuthLoginErrors = {
    */
   401: HttpxErrorBody;
   /**
+   * Forbidden
+   */
+  403: HttpxErrorBody;
+  /**
    * Request Entity Too Large
    */
   413: HttpxErrorBody;
@@ -3450,6 +3510,151 @@ export type PostAuthResetPasswordResponses = {
 
 export type PostAuthResetPasswordResponse =
   PostAuthResetPasswordResponses[keyof PostAuthResetPasswordResponses];
+
+export type PostAuthSso2FaData = {
+  body: AuthFinishSsoTwoFaDto;
+  path?: never;
+  query?: never;
+  url: "/api/v1/auth/sso/2fa";
+};
+
+export type PostAuthSso2FaErrors = {
+  /**
+   * Bad Request
+   */
+  400: AuthSsoErrorResponse | HttpxErrorBody;
+  /**
+   * Forbidden
+   */
+  403: AuthSsoErrorResponse;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Request Entity Too Large
+   */
+  413: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostAuthSso2FaError =
+  PostAuthSso2FaErrors[keyof PostAuthSso2FaErrors];
+
+export type PostAuthSso2FaResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseAuthLoginResponse;
+};
+
+export type PostAuthSso2FaResponse =
+  PostAuthSso2FaResponses[keyof PostAuthSso2FaResponses];
+
+export type PostAuthSsoCallbackData = {
+  body: AuthFinishSsoDto;
+  path?: never;
+  query?: never;
+  url: "/api/v1/auth/sso/callback";
+};
+
+export type PostAuthSsoCallbackErrors = {
+  /**
+   * Bad Request
+   */
+  400: AuthSsoErrorResponse | HttpxErrorBody;
+  /**
+   * Forbidden
+   */
+  403: AuthSsoErrorResponse | LimitsReachedResponse | HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Conflict
+   */
+  409: HttpxErrorBody;
+  /**
+   * Gone
+   */
+  410: HttpxErrorBody;
+  /**
+   * Request Entity Too Large
+   */
+  413: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+  /**
+   * Bad Gateway
+   */
+  502: AuthSsoErrorResponse;
+};
+
+export type PostAuthSsoCallbackError =
+  PostAuthSsoCallbackErrors[keyof PostAuthSsoCallbackErrors];
+
+export type PostAuthSsoCallbackResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseAuthFinishSsoResponse;
+};
+
+export type PostAuthSsoCallbackResponse =
+  PostAuthSsoCallbackResponses[keyof PostAuthSsoCallbackResponses];
+
+export type PostAuthSsoStartData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/api/v1/auth/sso/start";
+};
+
+export type PostAuthSsoStartErrors = {
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+  /**
+   * Bad Gateway
+   */
+  502: AuthSsoErrorResponse;
+};
+
+export type PostAuthSsoStartError =
+  PostAuthSsoStartErrors[keyof PostAuthSsoStartErrors];
+
+export type PostAuthSsoStartResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseAuthStartSsoResponse;
+};
+
+export type PostAuthSsoStartResponse =
+  PostAuthSsoStartResponses[keyof PostAuthSsoStartResponses];
 
 export type PostAuthVerifyEmailData = {
   body: AuthVerifyEmailDto;

@@ -35,21 +35,24 @@ type SignupGate struct {
 	settings       *installsettings.Resolver
 	trustedProxies bool
 	siteKey        string
-	perClient      *ratelimit.Limiter
-	turnstile      *turnstile.Verifier
-	users          Repository
-	logger         *zap.SugaredLogger
+	// passwordLoginOff is DISABLE_PASSWORD_LOGIN
+	passwordLoginOff bool
+	perClient        *ratelimit.Limiter
+	turnstile        *turnstile.Verifier
+	users            Repository
+	logger           *zap.SugaredLogger
 }
 
 // NewSignupGate builds the gate from the install's settings. The signup mode is read on each
 // request, so a mode an instance admin saves takes effect without a restart.
 func NewSignupGate(cfg *config.Config, settings *installsettings.Resolver, users Repository, logger *zap.SugaredLogger) *SignupGate {
 	g := &SignupGate{
-		settings:       settings,
-		trustedProxies: strings.TrimSpace(cfg.TrustedProxies) != "",
-		perClient:      ratelimit.New(maxOpenSignupsPerClient, time.Hour),
-		users:          users,
-		logger:         logger.Named("[signup]"),
+		settings:         settings,
+		passwordLoginOff: cfg.DisablePasswordLogin,
+		trustedProxies:   strings.TrimSpace(cfg.TrustedProxies) != "",
+		perClient:        ratelimit.New(maxOpenSignupsPerClient, time.Hour),
+		users:            users,
+		logger:           logger.Named("[signup]"),
 	}
 	g.WarnIfProxiesUntrusted(context.Background())
 	if cfg.SignupTurnstileEnabled() {
@@ -75,6 +78,9 @@ func (g *SignupGate) WarnIfProxiesUntrusted(ctx context.Context) {
 func (g *SignupGate) Open(ctx context.Context) bool {
 	return g != nil && g.settings != nil && g.settings.SignupOpen(ctx)
 }
+
+// PasswordLoginOff is whether nobody may sign in or up with a password. A nil gate lets them.
+func (g *SignupGate) PasswordLoginOff() bool { return g != nil && g.passwordLoginOff }
 
 // Mode is the install's signup mode now
 func (g *SignupGate) Mode(ctx context.Context) string {
@@ -127,4 +133,17 @@ func (g *SignupGate) Admit(ctx context.Context, client, remoteIP, answer string)
 		return 0, ErrTurnstileRefused
 	}
 	return 0, nil
+}
+
+// AdmitSSO counts an open signup through SSO under the same limit per client address. It asks for no
+// Turnstile answer: the provider signed the visitor in and vouches for their address.
+func (g *SignupGate) AdmitSSO(client string) (allowed bool, retryAfter time.Duration) {
+	if g == nil {
+		return true, 0
+	}
+	allowed, retryAfter = g.perClient.Allow(client)
+	if !allowed {
+		g.logger.Infow("An open signup through SSO was refused: the client address signed up too often")
+	}
+	return allowed, retryAfter
 }

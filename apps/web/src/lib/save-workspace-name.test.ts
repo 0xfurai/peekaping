@@ -81,7 +81,7 @@ describe("meWithWorkspaceName", () => {
       disabledMonitorTypes: [],
       minCheckInterval: 20,
       supportContact: null,
-      user: { id: "u1", email: "user@example.com", emailVerified: true, instanceAdmin: false },
+      user: { id: "u1", email: "user@example.com", emailVerified: true, hasPassword: true, instanceAdmin: false },
       verifyCustomDomains: false,
       workspaces: [
         { id: "w1", name: "Main", role: "owner", suspended: false, suspendedReason: null, deletionScheduledAt: null },

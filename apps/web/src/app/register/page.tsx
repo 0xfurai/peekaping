@@ -3,6 +3,7 @@ import { Navigate } from "react-router-dom";
 import { RegisterForm } from "./components/register-form";
 import { useAuthConfig } from "@/hooks/useAuthConfig";
 import { registerPageView } from "@/lib/signup";
+import { SsoSignIn } from "@/components/sso-sign-in";
 
 const SHRegisterPage = () => {
   const { config, failed } = useAuthConfig();
@@ -21,11 +22,14 @@ const SHRegisterPage = () => {
         </a>
 
         {view === "form" && (
-          <RegisterForm
-            turnstileSiteKey={config?.turnstileSiteKey}
-            signupMode={config?.signupMode}
-            firstSignup={config?.firstSignup}
-          />
+          <>
+            <RegisterForm
+              turnstileSiteKey={config?.turnstileSiteKey}
+              signupMode={config?.signupMode}
+              firstSignup={config?.firstSignup}
+            />
+            <SsoSignIn />
+          </>
         )}
       </div>
     </div>

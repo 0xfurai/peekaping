@@ -30,6 +30,9 @@ import {
   postAuthRefresh,
   postAuthRegister,
   postAuthResetPassword,
+  postAuthSso2Fa,
+  postAuthSsoCallback,
+  postAuthSsoStart,
   postAuthVerifyEmail,
   postAuthVerifyEmailResend,
   getBadgeByMonitorIdCertExp,
@@ -215,6 +218,15 @@ import type {
   PostAuthResetPasswordData,
   PostAuthResetPasswordError,
   PostAuthResetPasswordResponse,
+  PostAuthSso2FaData,
+  PostAuthSso2FaError,
+  PostAuthSso2FaResponse,
+  PostAuthSsoCallbackData,
+  PostAuthSsoCallbackError,
+  PostAuthSsoCallbackResponse,
+  PostAuthSsoStartData,
+  PostAuthSsoStartError,
+  PostAuthSsoStartResponse,
   PostAuthVerifyEmailData,
   PostAuthVerifyEmailError,
   PostAuthVerifyEmailResponse,
@@ -1390,6 +1402,7 @@ export const postAuthLoginQueryKey = (options: Options<PostAuthLoginData>) =>
 
 /**
  * Login admin
+ * Refused with 403 while passwords are turned off (DISABLE_PASSWORD_LOGIN).
  */
 export const postAuthLoginOptions = (options: Options<PostAuthLoginData>) => {
   return queryOptions({
@@ -1408,6 +1421,7 @@ export const postAuthLoginOptions = (options: Options<PostAuthLoginData>) => {
 
 /**
  * Login admin
+ * Refused with 403 while passwords are turned off (DISABLE_PASSWORD_LOGIN).
  */
 export const postAuthLoginMutation = (
   options?: Partial<Options<PostAuthLoginData>>
@@ -1637,6 +1651,162 @@ export const postAuthResetPasswordMutation = (
   > = {
     mutationFn: async (localOptions) => {
       const { data } = await postAuthResetPassword({
+        ...options,
+        ...localOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+export const postAuthSso2FaQueryKey = (options: Options<PostAuthSso2FaData>) =>
+  createQueryKey("postAuthSso2Fa", options);
+
+/**
+ * Finish an SSO sign-in with a 2FA code
+ * Signs in an account with 2FA on, with the twoFaToken of /auth/sso/callback and the account's code. An account may be tried with 10 codes in 10 minutes (429).
+ */
+export const postAuthSso2FaOptions = (options: Options<PostAuthSso2FaData>) => {
+  return queryOptions({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await postAuthSso2Fa({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: postAuthSso2FaQueryKey(options),
+  });
+};
+
+/**
+ * Finish an SSO sign-in with a 2FA code
+ * Signs in an account with 2FA on, with the twoFaToken of /auth/sso/callback and the account's code. An account may be tried with 10 codes in 10 minutes (429).
+ */
+export const postAuthSso2FaMutation = (
+  options?: Partial<Options<PostAuthSso2FaData>>
+): UseMutationOptions<
+  PostAuthSso2FaResponse,
+  AxiosError<PostAuthSso2FaError>,
+  Options<PostAuthSso2FaData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    PostAuthSso2FaResponse,
+    AxiosError<PostAuthSso2FaError>,
+    Options<PostAuthSso2FaData>
+  > = {
+    mutationFn: async (localOptions) => {
+      const { data } = await postAuthSso2Fa({
+        ...options,
+        ...localOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+export const postAuthSsoCallbackQueryKey = (
+  options: Options<PostAuthSsoCallbackData>
+) => createQueryKey("postAuthSsoCallback", options);
+
+/**
+ * Finish an SSO sign-in
+ * Spends the code the provider returned with. It signs in the account linked to the provider's user, else links the account with the same email address, which the provider must say is verified (or OIDC_TRUST_EMAIL is on). Someone without an account gets one when inviteToken names them, when they are the install's first user, when signup is open, or with OIDC_AUTO_CREATE_USERS, which makes them a member of the install's first workspace; otherwise they are refused (403 SSO_NO_ACCOUNT). An account with 2FA on gets no session yet: login is null, and twoFaToken goes to /auth/sso/2fa with its code. An invite is refused as at /auth/register.
+ */
+export const postAuthSsoCallbackOptions = (
+  options: Options<PostAuthSsoCallbackData>
+) => {
+  return queryOptions({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await postAuthSsoCallback({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: postAuthSsoCallbackQueryKey(options),
+  });
+};
+
+/**
+ * Finish an SSO sign-in
+ * Spends the code the provider returned with. It signs in the account linked to the provider's user, else links the account with the same email address, which the provider must say is verified (or OIDC_TRUST_EMAIL is on). Someone without an account gets one when inviteToken names them, when they are the install's first user, when signup is open, or with OIDC_AUTO_CREATE_USERS, which makes them a member of the install's first workspace; otherwise they are refused (403 SSO_NO_ACCOUNT). An account with 2FA on gets no session yet: login is null, and twoFaToken goes to /auth/sso/2fa with its code. An invite is refused as at /auth/register.
+ */
+export const postAuthSsoCallbackMutation = (
+  options?: Partial<Options<PostAuthSsoCallbackData>>
+): UseMutationOptions<
+  PostAuthSsoCallbackResponse,
+  AxiosError<PostAuthSsoCallbackError>,
+  Options<PostAuthSsoCallbackData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    PostAuthSsoCallbackResponse,
+    AxiosError<PostAuthSsoCallbackError>,
+    Options<PostAuthSsoCallbackData>
+  > = {
+    mutationFn: async (localOptions) => {
+      const { data } = await postAuthSsoCallback({
+        ...options,
+        ...localOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+export const postAuthSsoStartQueryKey = (
+  options?: Options<PostAuthSsoStartData>
+) => createQueryKey("postAuthSsoStart", options);
+
+/**
+ * Start an SSO sign-in
+ * Returns the address of the OpenID Connect provider's sign-in page (OIDC_ISSUER_URL) and a flow token that the browser keeps and sends with the code the provider returns to /sso/callback of the web app. 404 when SSO is not set up, and 502 SSO_UNAVAILABLE when the provider can't be reached.
+ */
+export const postAuthSsoStartOptions = (
+  options?: Options<PostAuthSsoStartData>
+) => {
+  return queryOptions({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await postAuthSsoStart({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: postAuthSsoStartQueryKey(options),
+  });
+};
+
+/**
+ * Start an SSO sign-in
+ * Returns the address of the OpenID Connect provider's sign-in page (OIDC_ISSUER_URL) and a flow token that the browser keeps and sends with the code the provider returns to /sso/callback of the web app. 404 when SSO is not set up, and 502 SSO_UNAVAILABLE when the provider can't be reached.
+ */
+export const postAuthSsoStartMutation = (
+  options?: Partial<Options<PostAuthSsoStartData>>
+): UseMutationOptions<
+  PostAuthSsoStartResponse,
+  AxiosError<PostAuthSsoStartError>,
+  Options<PostAuthSsoStartData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    PostAuthSsoStartResponse,
+    AxiosError<PostAuthSsoStartError>,
+    Options<PostAuthSsoStartData>
+  > = {
+    mutationFn: async (localOptions) => {
+      const { data } = await postAuthSsoStart({
         ...options,
         ...localOptions,
         throwOnError: true,

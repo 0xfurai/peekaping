@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "I tuoi monitor partiranno dopo che avrai verificato la tua e-mail.",
       "member_message": "I monitor di questo spazio di lavoro partiranno dopo che il suo proprietario avrà verificato la propria e-mail."
+    },
+    "sso": {
+      "or": "oppure",
+      "continue_with": "Continua con {{provider}}",
+      "errors": {
+        "unavailable": "Il provider di accesso non è raggiungibile. Riprova più tardi.",
+        "expired": "L'accesso non è stato completato. Riprova.",
+        "email_unverified": "Il provider di accesso non ha confermato il tuo indirizzo email. Chiedi aiuto a un amministratore.",
+        "no_account": "Non esiste un account per il tuo indirizzo email. Chiedi un invito a un amministratore.",
+        "account_unverified": "Esiste un account con il tuo indirizzo email, ma l'indirizzo non è verificato. Reimposta la password, poi accedi di nuovo.",
+        "account_disabled": "Questo account è disattivato. Chiedi aiuto a un amministratore.",
+        "wrong_code": "Il codice è errato. Riprova."
+      }
     }
   },
   "bars": {
@@ -1878,7 +1891,8 @@
         "copy_success": "Copiato negli appunti",
         "delete_confirm": "Sei sicuro di voler eliminare questa chiave API? Questa azione non può essere annullata."
       }
-    }
+    },
+    "sso_only": "Accedi tramite SSO, quindi il tuo account non ha una password."
   },
   "sendgrid": {
     "api_key_description": "La tua chiave API di SendGrid. Puoi crearne una nel tuo account SendGrid sotto Impostazioni → Chiavi API. Assicurati che abbia i permessi \"Mail Send\".",

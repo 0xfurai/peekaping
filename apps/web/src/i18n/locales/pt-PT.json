@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Os seus monitores começam assim que verificar o seu e-mail.",
       "member_message": "Os monitores deste espaço de trabalho começam assim que o proprietário verificar o seu e-mail."
+    },
+    "sso": {
+      "or": "ou",
+      "continue_with": "Continuar com {{provider}}",
+      "errors": {
+        "unavailable": "Não é possível contactar o fornecedor de início de sessão. Tente novamente mais tarde.",
+        "expired": "O início de sessão não foi concluído. Tente novamente.",
+        "email_unverified": "O fornecedor de início de sessão não confirmou o seu endereço de e-mail. Peça ajuda a um administrador.",
+        "no_account": "Não existe uma conta para o seu endereço de e-mail. Peça um convite a um administrador.",
+        "account_unverified": "Existe uma conta com o seu endereço de e-mail, mas o endereço não está verificado. Reponha a palavra-passe e inicie sessão novamente.",
+        "account_disabled": "Esta conta está desativada. Peça ajuda a um administrador.",
+        "wrong_code": "O código está errado. Tente novamente."
+      }
     }
   },
   "bars": {
@@ -1878,7 +1891,8 @@
         "copy_success": "Copied to clipboard",
         "delete_confirm": "Are you sure you want to delete this API key? This action cannot be undone."
       }
-    }
+    },
+    "sso_only": "Inicia sessão através de SSO, por isso a sua conta não tem palavra-passe."
   },
   "sendgrid": {
     "api_key_description": "A sua chave API do SendGrid. Pode criar uma na sua conta SendGrid em Configurações → Chaves API. Certifique‑se de que tem permissões de \"Mail Send\".",

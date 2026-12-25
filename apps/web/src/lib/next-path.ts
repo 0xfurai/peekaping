@@ -9,3 +9,7 @@ export const safeNextPath = (next: string | null | undefined): string | undefine
 /** The login address that returns to the invite after signing in. */
 export const inviteNextPath = (token: string): string =>
   `/login?next=${encodeURIComponent(`/invite/${token}`)}`;
+
+/** The token of the invite the login address returns to, if it names one. */
+export const inviteTokenOf = (next: string | null | undefined): string | undefined =>
+  safeNextPath(next)?.slice("/invite/".length);
