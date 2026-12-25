@@ -118,7 +118,9 @@ func (w *writer) channels(ctx context.Context) error {
 }
 
 // groups makes the plan's groups, each after its parent. The file's check has seen to it that
-// every parent is in the file and no group is inside itself.
+// every parent is in the file, no group is inside itself, and each name is one the create route
+// takes. So they are stored directly, with the workspace held once: the service reads every group of
+// the workspace for each one it makes.
 func (w *writer) groups(ctx context.Context) error {
 	children := map[string][]MonitorGroup{}
 	for _, g := range w.plan.groups {
@@ -126,6 +128,12 @@ func (w *writer) groups(ctx context.Context) error {
 	}
 	// The queue starts with the top level and grows by the children of each group made
 	queue := children[""]
+	if len(queue) == 0 {
+		return nil
+	}
+	if err := w.s.deps.Groups.LockWorkspace(ctx, w.id); err != nil {
+		return err
+	}
 	for i := 0; i < len(queue); i++ {
 		if err := w.group(ctx, queue[i]); err != nil {
 			return fmt.Errorf("create monitor group %s: %w", queue[i].Ref, err)
@@ -136,17 +144,13 @@ func (w *writer) groups(ctx context.Context) error {
 }
 
 func (w *writer) group(ctx context.Context, g MonitorGroup) error {
-	parentID := w.groupIDs[g.ParentRef]
-	made, err := w.s.deps.GroupService.Create(ctx, w.id, &monitor_group.CreateDto{Name: g.Name, ParentID: &parentID})
+	made, err := w.s.deps.Groups.Create(ctx, w.id, &monitor_group.Model{Name: g.Name, ParentID: w.groupIDs[g.ParentRef], Position: g.Position})
 	if err != nil {
 		return err
 	}
 	w.groupIDs[g.Ref] = made.ID
 	w.created.MonitorGroups++
-	if g.Position == 0 {
-		return nil
-	}
-	return w.s.deps.Groups.Place(ctx, w.id, shared.Placed{ID: made.ID, Container: parentID, Position: g.Position})
+	return nil
 }
 
 // resolve turns the refs of a file into the IDs of the records made, leaving out those that were not

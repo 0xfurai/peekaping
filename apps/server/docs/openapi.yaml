@@ -5512,7 +5512,6 @@ components:
         - maxRetries
         - name
         - notificationChannelRefs
-        - position
         - ref
         - resendInterval
         - retryInterval

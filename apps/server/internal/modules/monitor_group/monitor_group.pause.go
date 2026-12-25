@@ -42,8 +42,9 @@ func (s *ServiceImpl) toSwitch(ctx context.Context, workspaceID workspace.ID, gr
 	if err != nil {
 		return nil, err
 	}
+	within := groupsWithin(groups, groupID)
 	members = slices.DeleteFunc(members, func(m *monitor.Model) bool {
-		return m.Active == active || !inside(groups, m.GroupID, groupID)
+		return m.Active == active || !within[m.GroupID]
 	})
 	slices.SortFunc(members, func(a, b *monitor.Model) int { return strings.Compare(a.ID, b.ID) })
 	ids := make([]string, len(members))
@@ -70,18 +71,21 @@ func (s *ServiceImpl) switchMonitors(ctx context.Context, workspaceID workspace.
 	return changed, nil
 }
 
-// inside is whether the group with the ID is the group, or one inside it
-func inside(groups []*Model, id, groupID string) bool {
-	parents := make(map[string]string, len(groups))
+// groupsWithin are the IDs of the group and of every group inside it
+func groupsWithin(groups []*Model, groupID string) map[string]bool {
+	children := map[string][]string{}
 	for _, g := range groups {
-		parents[g.ID] = g.ParentID
+		children[g.ParentID] = append(children[g.ParentID], g.ID)
 	}
-	// The walk up visits no more groups than there are, whatever is stored
-	for range groups {
-		if id == groupID {
-			return true
+	within := map[string]bool{groupID: true}
+	queue := []string{groupID}
+	for i := 0; i < len(queue); i++ {
+		for _, child := range children[queue[i]] {
+			if !within[child] {
+				within[child] = true
+				queue = append(queue, child)
+			}
 		}
-		id = parents[id]
 	}
-	return false
+	return within
 }

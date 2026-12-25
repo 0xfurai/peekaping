@@ -60,7 +60,6 @@ type Dependencies struct {
 	TagService         tag.Service
 	ProxyService       proxy.Service
 	ChannelService     notification_channel.Service
-	GroupService       monitor_group.Service
 	MonitorService     monitor.Service
 	MaintenanceService maintenance.Service
 	StatusPageService  status_page.Service
