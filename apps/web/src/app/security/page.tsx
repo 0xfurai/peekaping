@@ -23,7 +23,9 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useCurrentAccess } from "@/hooks/useCurrentAccess";
 import { useAuthConfig } from "@/hooks/useAuthConfig";
+import { useLoginOff } from "@/hooks/useLoginOff";
 import { useMe } from "@/hooks/useMe";
+import { LoginOffWarning } from "@/components/login-off-banner";
 
 const SecurityPage = () => {
   const { t } = useLocalizedTranslation();
@@ -31,6 +33,9 @@ const SecurityPage = () => {
   const { canManageWorkspace } = useCurrentAccess();
   // An account that SSO made has no password, and what asks for it is no use to them
   const hasPassword = useMe().data?.data?.user.hasPassword !== false;
+  // Without login there is no account to protect: only the API keys are left to manage
+  const loginOff = useLoginOff();
+  const managesAccount = hasPassword && !loginOff;
   const passwordLogin = useAuthConfig().config?.passwordLogin !== false;
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
@@ -70,16 +75,22 @@ const SecurityPage = () => {
 
   return (
     <Layout pageName={t("security.page_name")}>
-      {!hasPassword && (
+      {loginOff && (
+        <div className="mb-6">
+          <LoginOffWarning />
+        </div>
+      )}
+
+      {!hasPassword && !loginOff && (
         <Alert className="mb-6">
           <AlertCircle className="h-4 w-4" />
           <AlertDescription>{t("security.sso_only")}</AlertDescription>
         </Alert>
       )}
 
-      {hasPassword && passwordLogin && <UpdatePassword />}
+      {managesAccount && passwordLogin && <UpdatePassword />}
 
-      {!hasPassword ? null : user?.twofa_status ? (
+      {!managesAccount ? null : user?.twofa_status ? (
         <Card className="mb-6 mt-6">
           <CardHeader>
             <CardTitle>
@@ -151,7 +162,7 @@ const SecurityPage = () => {
 
       {canManageWorkspace && <APIKeys />}
 
-      {hasPassword && <DeleteAccount />}
+      {managesAccount && <DeleteAccount />}
     </Layout>
   );
 };

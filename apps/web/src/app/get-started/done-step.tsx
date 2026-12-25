@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useCurrentAccess } from "@/hooks/useCurrentAccess";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
+import { useLoginOff } from "@/hooks/useLoginOff";
 import { useMe } from "@/hooks/useMe";
 import { useWorkspacePath } from "@/hooks/useWorkspacePath";
 import { isSuspendedUnverified } from "@/lib/account-email";
@@ -16,10 +17,11 @@ export function DoneStep({ monitorId }: { monitorId: string | null }) {
   const { t } = useLocalizedTranslation();
   const workspacePath = useWorkspacePath();
   const { instanceAdmin } = useCurrentAccess();
+  const loginOff = useLoginOff();
   const { pathname } = useLocation();
   const workspaces = useMe().data?.data?.workspaces;
   const waitingForVerification = isSuspendedUnverified(workspaces, workspaceIdFromPathname(pathname));
-  const [first, ...others] = nextStepLinks({ monitorId, instanceAdmin });
+  const [first, ...others] = nextStepLinks({ monitorId, instanceAdmin, loginOff });
   const href = (link: { path: string; outsideWorkspace?: true }) =>
     link.outsideWorkspace ? link.path : workspacePath(link.path);
 

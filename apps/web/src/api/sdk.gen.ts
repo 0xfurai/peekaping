@@ -73,6 +73,9 @@ import type {
   DeleteAuthMeData,
   DeleteAuthMeResponses,
   DeleteAuthMeErrors,
+  PostAuthOpenSessionData,
+  PostAuthOpenSessionResponses,
+  PostAuthOpenSessionErrors,
   PutAuthPasswordData,
   PutAuthPasswordResponses,
   PutAuthPasswordErrors,
@@ -1037,6 +1040,24 @@ export const deleteAuthMe = <ThrowOnError extends boolean = false>(
       "Content-Type": "application/json",
       ...options.headers,
     },
+  });
+};
+
+/**
+ * Open a session while login is off
+ * Signs in the install's one user without credentials. Only with DISABLE_AUTH=true: 404 otherwise. A page on a public domain name gets a session only if that is the domain of CLIENT_URL or listed in CORS_ORIGINS (403), so that a website can't reach the install through a visitor's browser. The session ends once login is on again.
+ */
+export const postAuthOpenSession = <ThrowOnError extends boolean = false>(
+  options?: Options<PostAuthOpenSessionData, ThrowOnError>
+) => {
+  return (options?.client ?? _heyApiClient).post<
+    PostAuthOpenSessionResponses,
+    PostAuthOpenSessionErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    url: "/api/v1/auth/open-session",
+    ...options,
   });
 };
 
