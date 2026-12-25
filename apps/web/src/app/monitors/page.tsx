@@ -29,12 +29,11 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
 import { MonitorsEmptyState } from "./components/monitors-empty-state";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
-import { X } from "lucide-react";
+import { ChevronDown, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -77,6 +76,8 @@ const MonitorsPage = () => {
   );
 
   const [tagPopoverOpen, setTagPopoverOpen] = useState(false);
+  // Where the grouped list puts its buttons, so that they share the filters' line
+  const [toolbar, setToolbar] = useState<HTMLElement | null>(null);
 
   // Update URL when search changes
   useEffect(() => {
@@ -240,94 +241,63 @@ const MonitorsPage = () => {
       }}
     >
       <div>
-        <div className="mb-4 space-y-4">
-          <div className="flex flex-col gap-4 md:flex-row md:flex-wrap sm:justify-end sm:gap-4 items-end">
-            {hasParams() && (
-              <div className="flex justify-start">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={clearAllFilters}
-                  className="w-fit h-[36px]"
-                >
-                  {t("common.clear_all_filters")}
-                </Button>
-              </div>
-            )}
-
-            <div className="flex flex-col gap-1 w-full sm:w-auto">
-              <Label htmlFor="active-filter">{t("common.active")}</Label>
-              <Select
-                value={activeFilter}
-                onValueChange={(v) =>
-                  setActiveFilter(v as "all" | "active" | "inactive")
-                }
-              >
-                <SelectTrigger className="w-full sm:w-[140px]">
-                  <SelectValue placeholder={t("monitors.filters.status_placeholder")} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{t("common.all")}</SelectItem>
-                  <SelectItem value="active">{t("common.active")}</SelectItem>
-                  <SelectItem value="inactive">
-                    {t("common.inactive")}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="flex flex-col gap-1 w-full sm:w-auto">
-              <Label htmlFor="status-filter">
-                {t("monitors.filters.monitor_status")}
-              </Label>
-              <Select
-                value={statusFilter}
-                onValueChange={(v) =>
-                  setStatusFilter(v as "all" | "up" | "down" | "maintenance")
-                }
-              >
-                <SelectTrigger className="w-full md:w-[160px]">
-                  <SelectValue placeholder={t("monitors.filters.monitor_status_placeholder")} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{t("common.all")}</SelectItem>
-                  <SelectItem value="up">{t("common.up")}</SelectItem>
-                  <SelectItem value="down">{t("common.down")}</SelectItem>
-                  <SelectItem value="maintenance">
-                    {t("common.maintenance")}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="flex flex-col gap-1 w-full sm:w-auto">
-              <Label htmlFor="type-filter">
-                {t("forms.labels.monitor_type")}
-              </Label>
-              <Select value={typeFilter} onValueChange={setTypeFilter}>
-                <SelectTrigger id="type-filter" className="w-full md:w-[180px]">
-                  <SelectValue placeholder={t("forms.labels.monitor_type")} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{t("common.all")}</SelectItem>
-                  {monitorTypes.map((definition) => (
-                    <SelectItem key={definition.type} value={definition.type}>
-                      {t(definition.labelKey)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="flex flex-col gap-1 w-full sm:w-auto">
-              <Label htmlFor="tag-filter">{t("common.tags")}</Label>
-              <Popover open={tagPopoverOpen} onOpenChange={setTagPopoverOpen}>
-                <PopoverTrigger asChild>
-                  <Button variant="outline" className="px-3 font-normal">
-                    <span className="text-muted-foreground">{t("common.select_tags")}</span>
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="end">
+        <div className="mb-5 flex flex-wrap items-center gap-2">
+          <div className="relative w-full sm:w-auto sm:min-w-52 sm:flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input
+              id="search-monitors"
+              aria-label={t("common.search")}
+              placeholder={t("monitors.filters.search_placeholder")}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+          <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as "all" | "up" | "down" | "maintenance")}>
+            <SelectTrigger id="status-filter" aria-label={t("monitors.filters.monitor_status")} className="w-[calc(50%-0.25rem)] sm:w-fit">
+              <span className="text-muted-foreground">{t("monitors.filters.monitor_status")}</span>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("common.all")}</SelectItem>
+              <SelectItem value="up">{t("common.up")}</SelectItem>
+              <SelectItem value="down">{t("common.down")}</SelectItem>
+              <SelectItem value="maintenance">{t("common.maintenance")}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={activeFilter} onValueChange={(v) => setActiveFilter(v as "all" | "active" | "inactive")}>
+            <SelectTrigger id="active-filter" aria-label={t("common.active")} className="w-[calc(50%-0.25rem)] sm:w-fit">
+              <span className="text-muted-foreground">{t("common.active")}</span>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("common.all")}</SelectItem>
+              <SelectItem value="active">{t("common.active")}</SelectItem>
+              <SelectItem value="inactive">{t("common.inactive")}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={typeFilter} onValueChange={setTypeFilter}>
+            <SelectTrigger id="type-filter" aria-label={t("forms.labels.monitor_type")} className="w-[calc(50%-0.25rem)] sm:w-fit">
+              <span className="text-muted-foreground">{t("forms.labels.monitor_type")}</span>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("common.all")}</SelectItem>
+              {monitorTypes.map((definition) => (
+                <SelectItem key={definition.type} value={definition.type}>
+                  {t(definition.labelKey)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Popover open={tagPopoverOpen} onOpenChange={setTagPopoverOpen}>
+            <PopoverTrigger asChild>
+              <Button variant="outline" className="w-[calc(50%-0.25rem)] justify-between px-3 font-normal text-muted-foreground sm:w-fit">
+                {t("common.tags")}
+                <ChevronDown className="size-4 opacity-50" aria-hidden />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="end">
                   <div className="max-h-60 overflow-y-auto">
                     <div className="">
                       {availableTags.map((tag) => (
@@ -361,19 +331,12 @@ const MonitorsPage = () => {
                   </div>
                 </PopoverContent>
               </Popover>
-            </div>
-
-            <div className="flex flex-col gap-1 w-full sm:w-auto">
-              <Label htmlFor="search-maintenances">{t("common.search")}</Label>
-              <Input
-                id="search-maintenances"
-                placeholder={t("monitors.filters.search_placeholder")}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full lg:w-[400px]"
-              />
-            </div>
-          </div>
+          {hasParams() && (
+            <Button variant="ghost" onClick={clearAllFilters}>
+              {t("common.clear_all_filters")}
+            </Button>
+          )}
+          <div ref={setToolbar} className="flex gap-2 empty:hidden" />
         </div>
 
         {/* Show selected tags */}
@@ -413,12 +376,12 @@ const MonitorsPage = () => {
         {monitors.length === 0 && delayedLoader && (
           <div className="flex flex-col space-y-2 mb-2">
             {Array.from({ length: 7 }, (_, id) => (
-              <Skeleton className="h-[68px] w-full rounded-xl" key={id} />
+              <Skeleton className="h-16 w-full rounded-xl" key={id} />
             ))}
           </div>
         )}
 
-        {grouped && <GroupedMonitorList />}
+        {grouped && <GroupedMonitorList toolbar={toolbar} />}
 
         {/* No monitors state */}
         {!grouped && monitors.length === 0 && !isLoading && (
@@ -426,21 +389,25 @@ const MonitorsPage = () => {
         )}
 
         {/* Monitors list */}
-        {monitors.map((monitor) => (
-          <MonitorCard
-            key={monitor.id}
-            monitor={monitor}
-            probes={hasRemoteProbe ? monitorProbes(monitor.probe_ids) : undefined}
-            unsupportedProbeIds={hasRemoteProbe ? unsupportedProbeIds(monitor) : undefined}
-          />
-        ))}
+        {monitors.length > 0 && (
+          <div className="overflow-hidden rounded-xl border bg-card shadow-xs [&>[data-testid=monitor-card]:first-child]:border-t-0">
+          {monitors.map((monitor) => (
+            <MonitorCard
+              key={monitor.id}
+              monitor={monitor}
+              probes={hasRemoteProbe ? monitorProbes(monitor.probe_ids) : undefined}
+              unsupportedProbeIds={hasRemoteProbe ? unsupportedProbeIds(monitor) : undefined}
+            />
+          ))}
+          </div>
+        )}
 
         {/* Sentinel for infinite scroll */}
         <div ref={sentinelRef} style={{ height: 1 }} />
         {delayedLoaderNextPage && (
           <div className="flex flex-col space-y-2 mb-2">
             {Array.from({ length: 3 }, (_, i) => (
-              <Skeleton key={i} className="h-[68px] w-full rounded-xl" />
+              <Skeleton key={i} className="h-16 w-full rounded-xl" />
             ))}
           </div>
         )}

@@ -35,31 +35,31 @@ export default function Layout({
   return (
     <SidebarProvider>
       {isAdminPath(pathname) ? (
-        <AdminSidebar variant="inset" />
+        <AdminSidebar />
       ) : (
-        <AppSidebar variant="inset" />
+        <AppSidebar />
       )}
       <SidebarInset>
         <SiteHeader pageName={pageName} onCreate={onCreate} />
-        <div className="empty:hidden px-4 pt-4">
+        <div className="empty:hidden mx-auto w-full max-w-6xl px-4 pt-4 lg:px-8">
           <LoginOffBanner />
         </div>
-        <div className="empty:hidden px-4 pt-4">
+        <div className="empty:hidden mx-auto w-full max-w-6xl px-4 pt-4 lg:px-8">
           <SuspendedWorkspaceBanner />
         </div>
-        <div className="empty:hidden px-4 pt-4">
+        <div className="empty:hidden mx-auto w-full max-w-6xl px-4 pt-4 lg:px-8">
           <WorkspaceDeletionBanner />
         </div>
-        <div className="empty:hidden px-4 pt-4">
+        <div className="empty:hidden mx-auto w-full max-w-6xl px-4 pt-4 lg:px-8">
           <VerificationBanner />
         </div>
-        <div className="empty:hidden px-4 pt-4">
+        <div className="empty:hidden mx-auto w-full max-w-6xl px-4 pt-4 lg:px-8">
           <TelemetryNotice />
         </div>
         {isLoading ? (
-          <div className="p-4 w-full">{t("common.loading")}</div>
+          <div className="mx-auto w-full max-w-6xl px-4 pt-2 lg:px-8">{t("common.loading")}</div>
         ) : (
-          error || <main className="p-4 w-full">{children}</main>
+          error || <main className="mx-auto w-full max-w-6xl px-4 pt-2 pb-10 lg:px-8">{children}</main>
         )}
       </SidebarInset>
     </SidebarProvider>

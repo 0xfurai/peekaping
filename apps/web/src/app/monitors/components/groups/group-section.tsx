@@ -20,8 +20,8 @@ const EmptyGroup = ({ groupId }: { groupId: string }) => {
     <p
       ref={setNodeRef}
       className={cn(
-        "mb-2 rounded-xl border border-dashed border-transparent px-3 py-3 text-sm text-muted-foreground",
-        editing && "border-border"
+        "border-t px-4 py-3 text-sm text-muted-foreground",
+        editing && "border-dashed"
       )}
     >
       {t("monitor_groups.empty")}
@@ -30,17 +30,17 @@ const EmptyGroup = ({ groupId }: { groupId: string }) => {
 };
 
 // The groups of one parent, or of the top level
-export const GroupSections = ({ nodes }: { nodes: GroupNode[] }) => (
+export const GroupSections = ({ nodes, nested = false }: { nodes: GroupNode[]; nested?: boolean }) => (
   <SortableContext items={nodes.map((node) => `group:${node.group.id}`)}>
     {nodes.map((node) => (
-      <GroupSection key={node.group.id} node={node} />
+      <GroupSection key={node.group.id} node={node} nested={nested} />
     ))}
   </SortableContext>
 );
 
-// A group: its header, and while open the groups inside it and then its own monitors. A closed
+// A group is a panel, and one inside it a part of that panel: its header, and while open the groups inside it and then its own monitors. A closed
 // group loads no monitors.
-const GroupSection = ({ node }: { node: GroupNode }) => {
+const GroupSection = ({ node, nested }: { node: GroupNode; nested: boolean }) => {
   const { group, children } = node;
   const { collapsed, toggle } = useGroupList();
   const drag = useDragState();
@@ -48,13 +48,13 @@ const GroupSection = ({ node }: { node: GroupNode }) => {
   const open = !collapsed.has(group.id);
 
   return (
-    <section data-testid="monitor-group" aria-label={group.name} className="relative flow-root">
+    <section data-testid="monitor-group" aria-label={group.name} className={cn("relative", nested ? "border-t pl-4 sm:pl-6" : "mb-4 rounded-xl border bg-card shadow-xs")}>
       <DropLine side={dropSide(drag, "group", group.id)} />
       <GroupHeader group={group} open={open} bodyId={bodyId} onToggle={() => toggle(group.id)} />
 
       {open && (
-        <div id={bodyId} className="ml-2 border-l pl-2 sm:ml-4 sm:pl-3">
-          <GroupSections nodes={children} />
+        <div id={bodyId}>
+          <GroupSections nodes={children} nested />
           <GroupMonitors groupId={group.id} empty={children.length === 0 && <EmptyGroup groupId={group.id} />} />
         </div>
       )}

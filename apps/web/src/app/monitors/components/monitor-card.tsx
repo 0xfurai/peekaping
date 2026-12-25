@@ -1,8 +1,8 @@
 import type { MonitorMonitorResponseDto } from "@/api";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { StatusDot } from "@/components/status-dot";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, Pause } from "lucide-react";
+import { AlertTriangle, RefreshCw } from "lucide-react";
 import BarHistory from "@/components/bars";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
@@ -55,120 +55,111 @@ const MonitorCard = ({ monitor, probes, unsupportedProbeIds, dragHandle }: Monit
     enabled: !!monitor.id,
   });
 
+  const lastHeartbeat = heartbeats?.data?.[heartbeats.data.length - 1];
+  const statusView = getMonitorStatusView(lastHeartbeat?.status);
+  const statusColor = paused ? "text-status-paused" : statusView?.cardColor;
+
   return (
-    <Card
-      key={monitor.id}
-      className="mb-2 p-2 hover:cursor-pointer light:hover:bg-gray-100 dark:hover:bg-zinc-800"
+    // A row of the panel its list draws around it; the rule above it separates it from the last one
+    <div
+      className="cursor-pointer border-t px-4 py-3 transition-colors hover:bg-accent/50"
       onClick={() => navigate(workspacePath(`/monitors/${monitor.id}`))}
       data-testid="monitor-card"
     >
-      <CardContent className="px-2">
-        <div className="flex justify-between flex-col md:flex-row">
-          <div className="flex items-center mb-4 md:mb-0 md:flex-1">
-            {dragHandle && <div className="mr-2 -ml-1">{dragHandle}</div>}
-            <div className="text-sm text-gray-500 mr-4 min-w-[60px] shrink-0">
-              {(() => {
-                if (paused) {
-                  return (
-                    <span className="flex items-center text-yellow-500 font-semibold">
-                      <Pause className="w-5 h-5 mr-1" />{" "}
-                      {t("monitors.view.status.paused")}
-                    </span>
-                  );
-                }
-                const lastHeartbeat =
-                  heartbeats?.data?.[heartbeats.data.length - 1];
-                const statusView = getMonitorStatusView(lastHeartbeat?.status);
-                if (!statusView) return null;
-                const StatusIcon = statusView.icon;
+      <div className="flex flex-col gap-x-6 gap-y-2 md:flex-row md:items-center">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          {dragHandle && <div className="-mx-1">{dragHandle}</div>}
+          <StatusDot className={statusColor ?? "text-muted-foreground"} />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <h3 className="min-w-0 truncate font-medium">{monitor.name}</h3>
+              <Badge variant="outline" className="px-1.5 py-0 text-[11px] font-normal text-muted-foreground">
+                {monitor.type}
+              </Badge>
+              {probes?.map(({ id, name }) => {
+                const unsupported = !!unsupportedProbeIds?.includes(id);
+                const unsupportedText = t("probes.monitor_probe_unsupported", { name, type: monitor.type });
                 return (
-                  <span
+                  <Badge
+                    key={id}
+                    variant="outline"
                     className={cn(
-                      "flex items-center font-semibold",
-                      statusView.cardColor
+                      "px-1.5 py-0 text-[11px] font-normal text-muted-foreground",
+                      unsupported && "border-amber-500 text-amber-500"
                     )}
+                    title={unsupported ? unsupportedText : t("probes.monitor_probe", { name })}
+                    data-testid="monitor-probe-badge"
+                    data-unsupported={unsupported || undefined}
                   >
-                    <StatusIcon className="w-5 h-5 mr-1" />{" "}
-                    {statusView.name(t)}
-                  </span>
+                    {unsupported && <AlertTriangle className="w-3 h-3" aria-hidden />}
+                    {name}
+                    {/* The tooltip needs a pointer: screen readers, and keyboard users on the card's link, read this */}
+                    {unsupported && <span className="sr-only">{unsupportedText}</span>}
+                  </Badge>
                 );
-              })()}
+              })}
             </div>
-
-            <div className="flex flex-col flex-1 min-w-[100px]">
-              <h3 className="font-bold mb-1">{monitor.name}</h3>
+            <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
+              {(paused || statusView) && (
+                <span className={cn("shrink-0 font-medium", statusColor)}>
+                  {paused ? t("monitors.view.status.paused") : statusView?.name(t)}
+                </span>
+              )}
+              {(paused || statusView) && target && <span aria-hidden>·</span>}
               {/* Plain text, not a link: a click anywhere on the card opens the monitor.
                   contain-inline-size keeps a long target from widening the card, so it is cut short instead */}
               {target && (
                 <p
-                  className="text-xs text-muted-foreground mb-1 truncate contain-inline-size"
+                  className="flex-1 truncate contain-inline-size"
                   title={target.label}
                   data-testid="monitor-target"
                 >
                   {target.label}
                 </p>
               )}
-              {typeDisabled && (
-                <p className="text-xs text-amber-500 mb-1" data-testid="monitor-type-disabled">
-                  {monitorTypeDisabledReason(t, monitor.type ?? "")}
-                </p>
-              )}
-              {overLimit && (
-                <p className="text-xs text-amber-500 mb-1" data-testid="monitor-over-limit">
-                  {t("monitors.over_limit")}
-                </p>
-              )}
-              <div className="flex flex-wrap gap-1">
-                <Badge variant={"outline"}>{monitor.type}</Badge>
-                {probes?.map(({ id, name }) => {
-                  const unsupported = !!unsupportedProbeIds?.includes(id);
-                  const unsupportedText = t("probes.monitor_probe_unsupported", { name, type: monitor.type });
-                  return (
-                    <Badge
-                      key={id}
-                      variant={"outline"}
-                      className={cn(unsupported && "border-amber-500 text-amber-500")}
-                      title={unsupported ? unsupportedText : t("probes.monitor_probe", { name })}
-                      data-testid="monitor-probe-badge"
-                      data-unsupported={unsupported || undefined}
-                    >
-                      {unsupported && <AlertTriangle className="w-3 h-3" aria-hidden />}
-                      {name}
-                      {/* The tooltip needs a pointer: screen readers, and keyboard users on the card's link, read this */}
-                      {unsupported && <span className="sr-only">{unsupportedText}</span>}
-                    </Badge>
-                  );
-                })}
-              </div>
             </div>
-          </div>
-
-          <div className="flex flex-col w-full md:w-[400px] justify-center mb-2 md:mb-0">
-            <div className="text-sm text-gray-500 mb-1">
-              {t("monitors.card.check_interval")} {monitor.interval}s
-            </div>
+            {typeDisabled && (
+              <p className="mt-1 text-xs text-amber-500" data-testid="monitor-type-disabled">
+                {monitorTypeDisabledReason(t, monitor.type ?? "")}
+              </p>
+            )}
+            {overLimit && (
+              <p className="mt-1 text-xs text-amber-500" data-testid="monitor-over-limit">
+                {t("monitors.over_limit")}
+              </p>
+            )}
             {!paused && (
               <StaleMarker
-                className="mb-1"
+                className="mt-1"
                 staleSince={monitor.stale_since}
-                lastHeartbeatTime={
-                  heartbeats?.data?.[heartbeats.data.length - 1]?.time
-                }
+                lastHeartbeatTime={lastHeartbeat?.time}
               />
             )}
+          </div>
+        </div>
 
+        <div className="flex shrink-0 items-center gap-4 pl-7 md:pl-0">
+          <div className={cn("min-w-0 flex-1 md:w-60 md:flex-none lg:w-72", paused && "opacity-40")}>
             <BarHistory
-              segmentWidth={6}
+              segmentWidth={4}
               gap={2}
-              barHeight={16}
+              barHeight={20}
               borderRadius={2}
               data={heartbeats?.data || []}
               tooltip={false}
             />
           </div>
+          <span
+            className="flex w-14 items-center justify-end gap-1 text-sm tabular-nums text-muted-foreground"
+            title={`${t("monitors.card.check_interval")} ${monitor.interval}s`}
+          >
+            <RefreshCw className="size-3" aria-hidden />
+            <span className="sr-only">{t("monitors.card.check_interval")}</span>
+            {monitor.interval}s
+          </span>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 };
 

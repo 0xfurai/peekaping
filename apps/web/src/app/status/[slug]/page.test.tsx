@@ -307,8 +307,9 @@ describe("PublicStatusPage, sections", () => {
     const html = markupOf([monitor("site", UP), monitor("api", UP)]);
     expect(headings(html)).toEqual(["h3 site", "h3 api"]);
     expect(html).not.toContain("<section");
-    // The cards are still the direct children of the monitor list
-    expect(html).toContain('<div class="space-y-4"><div data-slot="card"');
+    // The monitors share the one panel of the list
+    expect(html.match(/rounded-xl border bg-card/g)).toHaveLength(1);
+    expect(html).toMatch(/<div class="space-y-4"><div class="[^"]*bg-card[^"]*"><div class="status-page-monitor/);
   });
 });
 

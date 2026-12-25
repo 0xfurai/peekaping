@@ -430,6 +430,8 @@ test('a move that is saved after the edit form was opened keeps what was typed t
     await dragTo(page, handle(page, website), () => group(page, europe).getByTestId('monitor-group-header'));
     await expect(namesIn(group(page, europe))).toHaveText([website]);
 
+    // dnd-kit swallows clicks for 50 ms after a drop
+    await page.waitForTimeout(100);
     await namesIn(group(page, europe)).click();
     await page.getByRole('button', { name: 'Edit' }).click();
     const name = page.locator('input[name="name"]');

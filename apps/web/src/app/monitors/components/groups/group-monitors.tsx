@@ -5,14 +5,15 @@ import { LoadError } from "@/components/load-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
+import { cn } from "@/lib/utils";
 import { useProbes } from "@/hooks/useProbes";
 import { useGroupMonitors } from "./queries";
 import SortableMonitorCard from "./sortable-monitor-card";
 
 const Loading = ({ rows }: { rows: number }) => (
-  <div className="flex flex-col space-y-2 mb-2">
+  <div className="flex flex-col gap-2 border-t p-4">
     {Array.from({ length: rows }, (_, i) => (
-      <Skeleton key={i} className="h-[68px] w-full rounded-xl" />
+      <Skeleton key={i} className="h-11 w-full rounded-md" />
     ))}
   </div>
 );
@@ -64,15 +65,18 @@ const GroupMonitors = ({ groupId, empty }: GroupMonitorsProps) => {
       {loading && <Loading rows={2} />}
       {!isLoading && monitors.length === 0 && empty}
       <SortableContext items={monitors.map((monitor) => `monitor:${monitor.id}`)}>
-        {monitors.map((monitor, index) => (
-          <SortableMonitorCard
-            key={monitor.id}
-            monitor={monitor}
-            index={index}
-            probes={hasRemoteProbe ? monitorProbes(monitor.probe_ids) : undefined}
-            unsupportedProbeIds={hasRemoteProbe ? unsupportedProbeIds(monitor) : undefined}
-          />
-        ))}
+        {/* A group draws its own panel. The first row's rule is under the ungrouped panel's edge. */}
+        <div className={cn(!groupId && monitors.length > 0 && "mb-4 rounded-xl border bg-card shadow-xs [&>*:first-child_[data-testid=monitor-card]]:border-t-0")}>
+          {monitors.map((monitor, index) => (
+            <SortableMonitorCard
+              key={monitor.id}
+              monitor={monitor}
+              index={index}
+              probes={hasRemoteProbe ? monitorProbes(monitor.probe_ids) : undefined}
+              unsupportedProbeIds={hasRemoteProbe ? unsupportedProbeIds(monitor) : undefined}
+            />
+          ))}
+        </div>
       </SortableContext>
       <div ref={sentinelRef} style={{ height: 1 }} />
       {loadingMore && <Loading rows={3} />}

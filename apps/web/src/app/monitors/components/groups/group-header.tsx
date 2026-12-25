@@ -62,10 +62,10 @@ const GroupHeader = ({ group, open, bodyId, onToggle }: GroupHeaderProps) => {
       ref={setNodeRef}
       data-testid="monitor-group-header"
       className={cn(
-        "mb-1 flex items-center gap-1 rounded-xl border border-transparent px-2 sm:gap-2",
-        editing && "border-border bg-muted/50",
+        "flex min-h-11 items-center gap-1 rounded-xl px-4 sm:gap-2",
+        editing && "bg-muted/50",
         isDragging && "opacity-40",
-        drag.active?.kind === "monitor" && dropsInto(drag, group.id) && "ring-2 ring-primary"
+        drag.active?.kind === "monitor" && dropsInto(drag, group.id) && "ring-2 ring-inset ring-primary"
       )}
     >
       {editing && (
@@ -83,10 +83,10 @@ const GroupHeader = ({ group, open, bodyId, onToggle }: GroupHeaderProps) => {
         aria-controls={open ? bodyId : undefined}
         onClick={onToggle}
       >
-        <Chevron className="w-4 h-4 shrink-0" aria-hidden />
+        <Chevron className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         {/* On a narrow screen the status goes under the name, which keeps the whole line */}
         <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-3">
-          <span className="min-w-0 truncate font-bold sm:flex-1">{group.name}</span>
+          <span className="min-w-0 truncate text-sm font-semibold sm:flex-1">{group.name}</span>
           <span className="flex flex-wrap items-center gap-x-3 text-sm">
             <GroupStatus status={group.status} />
             {someStopped && (

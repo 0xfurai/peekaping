@@ -37,8 +37,7 @@ const SortableMonitorCard = ({ monitor, index, ...probes }: SortableMonitorCardP
   const drag = useDragState();
 
   return (
-    // flow-root keeps the card's margin inside, so that there is no gap between two drop areas
-    <div ref={setNodeRef} className={cn("relative flow-root", isDragging && "opacity-40")}>
+    <div ref={setNodeRef} className={cn("relative", isDragging && "opacity-40")}>
       <DropLine side={dropSide(drag, "monitor", monitor.id)} />
       <MonitorCard
         monitor={monitor}

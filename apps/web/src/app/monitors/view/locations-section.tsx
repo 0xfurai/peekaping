@@ -90,11 +90,11 @@ const LocationRow = ({
         >
           {statusView ? statusView.name(t) : t("monitors.view.locations.no_result")}
         </span>
-        <span className="text-sm text-gray-400" data-testid="monitor-location-ping">
+        <span className="text-sm text-muted-foreground" data-testid="monitor-location-ping">
           {t("monitors.view.locations.response_time")}:{" "}
           {ping == null ? <NoData /> : `${ping} ${t("timezone.ms")}`}
         </span>
-        <span className="text-sm text-gray-400" data-testid="monitor-location-uptime">
+        <span className="text-sm text-muted-foreground" data-testid="monitor-location-uptime">
           {t("monitors.view.stats.last_24_hours")}:{" "}
           {uptime === undefined ? null : uptime24h == null ? (
             <NoData />
@@ -103,7 +103,7 @@ const LocationRow = ({
           )}
         </span>
         {!location.online && (
-          <span className="text-sm text-orange-400" data-testid="monitor-location-offline">
+          <span className="text-sm text-status-pending" data-testid="monitor-location-offline">
             {t("monitors.view.locations.probe_offline")}
           </span>
         )}
@@ -149,7 +149,7 @@ const LocationsSection = ({
 
   return (
     <div className="space-y-4" data-testid="monitor-locations">
-      <div className="text-white font-semibold">{t("monitors.view.locations.title")}</div>
+      <div className="text-sm text-muted-foreground">{t("monitors.view.locations.title")}</div>
       {locations.map((location) => (
         <LocationRow
           key={location.probe_id}

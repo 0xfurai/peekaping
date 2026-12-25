@@ -71,8 +71,7 @@ describe("MonitorsPage", () => {
       [monitor({ id: "m1", name: "Checkout HTTP", type: "http" })]
     );
 
-    expect(html).toContain(`for="type-filter"`);
-    expect(html).toContain(`id="type-filter"`);
+    expect(html).toMatch(new RegExp(`id="type-filter"[^>]*aria-label="${text("forms.labels.monitor_type")}"`));
     expect(html).toContain(text("forms.labels.monitor_type"));
     expect(html).toContain("Checkout HTTP");
     expect(html).not.toContain(text("common.clear_all_filters"));
