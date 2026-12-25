@@ -13,6 +13,7 @@ import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { announceDrop } from "./announce";
 import DragPreview from "./drag-preview";
 import { DragStateContext } from "./drag-state";
+import DropAreas from "./drop-areas";
 import { resolveDrop, type DragItem, type DropTarget, type Move } from "./drop";
 import { collisionDetectionFor, coordinateGetterFor } from "./keyboard";
 import { useDragSensors } from "./sensors";
@@ -99,7 +100,9 @@ const MonitorDragAndDrop = ({ groups, children }: { groups: MonitorGroupModel[];
       onDragEnd={drop}
       onDragCancel={finish}
     >
-      <DragStateContext.Provider value={{ active, move }}>{children}</DragStateContext.Provider>
+      <DragStateContext.Provider value={{ active, move }}>
+        <DropAreas groups={groups}>{children}</DropAreas>
+      </DragStateContext.Provider>
       <DragOverlay dropAnimation={null}>
         {active && <DragPreview name={active.name} />}
       </DragOverlay>
