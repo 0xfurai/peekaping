@@ -856,6 +856,9 @@
         "security_title": "אבטחה",
         "topic_description": "הנושא של Kafka לשליחת הודעות אליו"
       },
+      "manual": {
+        "description": "Peekaping לא בודק דבר. המוניטור שומר על הסטטוס שנבחר כאן או בעמוד שלו."
+      },
       "mongodb": {
         "command_description": "פקודת MongoDB לביצוע כ‑JSON. ברירת המחדל היא ping אם לא צויינה.",
         "command_label": "פקודה (אופציונלי)",
@@ -1067,6 +1070,7 @@
         "http_json_query": "HTTP(s) - שאילתת JSON",
         "http_keyword": "HTTP(s) - מילת מפתח",
         "kafka": "מעקב מפיק Kafka",
+        "manual": "מוניטור ידני (הסטטוס נקבע על ידך)",
         "mongodb": "מעקב מסד נתונים MongoDB",
         "mqtt": "מעקב בורקר MQTT",
         "mysql": "מעקב MySQL/MariaDB",
@@ -1078,7 +1082,15 @@
         "snmp": "מוניטור SNMP",
         "sqlserver": "מעקב Microsoft SQL Server",
         "tcp": "מעקב פורט TCP",
+        "websocket": "מוניטור WebSocket",
         "smtp": "ניטור שרת דוא\"ל SMTP"
+      },
+      "websocket": {
+        "ignore_accept": "התעלמות מכותרת Sec-WebSocket-Accept שגויה",
+        "ignore_accept_description": "עבור שרת שפותח את החיבור אך משיב באופן שגוי ללחיצת היד.",
+        "subprotocols": "תת-פרוטוקולים",
+        "subprotocols_description": "הפרידו בין כמה בפסיקים. המוניטור ייחשב לא זמין אם השרת לא מקבל אף אחד מהם.",
+        "title": "חיבור WebSocket"
       },
       "smtp": {
         "authentication_title": "אימות (אופציונלי)",
@@ -1167,6 +1179,7 @@
       "monitor_for": "מעקב אחר",
       "no_certificate_data": "אין נתוני תעודה",
       "seconds": "שניות",
+      "set_status": "קביעת סטטוס",
       "slow_response_threshold_line": "סף: {{ms}} מ״ש",
       "stats": {
         "last_24_hours": "24 השעות האחרונות",

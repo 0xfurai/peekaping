@@ -11,7 +11,7 @@ A target Peekaping watches (a URL, host, container or other service), with the s
 _Avoid_: Check (that's one run), probe, service
 
 **Monitor type**:
-The kind of check a monitor runs, such as HTTP, TCP, ping, DNS, Docker or push.
+The kind of check a monitor runs, such as HTTP, TCP, ping, DNS, Docker, push or manual.
 _Avoid_: Connection type, check type
 
 **Disabled monitor type**:
@@ -33,6 +33,9 @@ _Avoid_: Beat, ping, health check result
 **Push monitor**:
 A monitor that runs no checks of its own. The monitored service sends heartbeats to the monitor's push URL, and a push that doesn't arrive in time counts as Down.
 _Avoid_: Passive monitor, heartbeat monitor
+
+**Manual monitor**:
+A monitor that checks nothing. A person sets its status, Up or Down, in the monitor's form or on its page, and it keeps that status until someone changes it.
 
 **Push URL**:
 The unique URL a push monitor receives heartbeats on. Its secret part is the push token.
@@ -113,7 +116,7 @@ The monitor's checks are failing and its max retries are used up.
 _Avoid_: Offline, failed
 
 **Upside-down monitor**:
-A monitor whose results are turned around: a check that fails counts as Up, and one that passes as Down. A push takes an upside-down push monitor Down, and an interval without one brings it back Up. Retries, the location rule and notifications follow the turned-around status, and Maintenance is never turned. It has no slow response alerts, since it is Up when its check fails. A probe reports what its check found, and the server turns it around.
+A monitor whose results are turned around: a check that fails counts as Up, and one that passes as Down. A push takes an upside-down push monitor Down, and an interval without one brings it back Up. Retries, the location rule and notifications follow the turned-around status, and neither Maintenance nor a manual monitor's status is ever turned. It has no slow response alerts, since it is Up when its check fails. A probe reports what its check found, and the server turns it around.
 _Avoid_: Inverted, reversed, negated
 
 **Pending**:

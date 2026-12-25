@@ -408,9 +408,10 @@ func (s *Scheduler) armRetry(monitorID string, sc *schedule, retryInterval time.
 
 // retryInterval is how long after a failed check the monitor is checked again, or zero when it
 // is checked on its interval. It is checked sooner while its retries last, as the ingester keeps
-// it Pending: after a failed check, when no more than max retries checks in a row have failed.
+// it Pending: after a failed check, when no more than max retries checks in a row have failed. A
+// manual monitor has no retries.
 func retryInterval(mon *shared.Monitor, failures int) time.Duration {
-	if failures <= 0 || mon.MaxRetries <= 0 || mon.RetryInterval <= 0 || failures > mon.MaxRetries {
+	if failures <= 0 || mon.Type == shared.MonitorTypeManual || mon.MaxRetries <= 0 || mon.RetryInterval <= 0 || failures > mon.MaxRetries {
 		return 0
 	}
 	return time.Duration(mon.RetryInterval) * time.Second

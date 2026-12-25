@@ -856,6 +856,9 @@
         "security_title": "Безбедност",
         "topic_description": "Kafka тема за слање порука"
       },
+      "manual": {
+        "description": "Peekaping ништа не проверава. Монитор задржава статус који изаберете овде или на његовој страници."
+      },
       "mongodb": {
         "command_description": "MongoDB команда за извршење као JSON. Подразумева ping ако није наведено.",
         "command_label": "Команда (необавезно)",
@@ -1067,6 +1070,7 @@
         "http_json_query": "HTTP(s) - JSON упит",
         "http_keyword": "HTTP(s) - Кључна реч",
         "kafka": "Монитор Kafka производитеља",
+        "manual": "Ручни монитор (сами постављате статус)",
         "mongodb": "Монитор MongoDB базе података",
         "mqtt": "Монитор MQTT брокера",
         "mysql": "MySQL/MariaDB Монитор",
@@ -1078,7 +1082,15 @@
         "snmp": "SNMP монитор",
         "sqlserver": "Microsoft SQL Server монитор",
         "tcp": "Монитор TCP порта",
+        "websocket": "WebSocket Монитор",
         "smtp": "SMTP монитор сервера електронске поште"
+      },
+      "websocket": {
+        "ignore_accept": "Занемари погрешно заглавље Sec-WebSocket-Accept",
+        "ignore_accept_description": "За сервер који отвара везу, али неисправно одговара на руковање.",
+        "subprotocols": "Потпротоколи",
+        "subprotocols_description": "Више њих раздвојите зарезима. Монитор је недоступан ако сервер не прихвати ниједан од њих.",
+        "title": "WebSocket веза"
       },
       "smtp": {
         "authentication_title": "Аутентификација (Опционо)",
@@ -1167,6 +1179,7 @@
       "monitor_for": "Монитор за",
       "no_certificate_data": "Нема података о сертификату",
       "seconds": "секунде",
+      "set_status": "Постави статус",
       "slow_response_threshold_line": "Праг: {{ms}} ms",
       "stats": {
         "last_24_hours": "Последњих 24 часа",
