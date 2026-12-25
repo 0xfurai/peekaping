@@ -92,6 +92,22 @@ func TestStatusPageWorkspaces_APageCannotShowAnotherWorkspacesMonitor(t *testing
 		assert.JSONEq(t, unknown.Body.String(), w.Body.String())
 		assert.JSONEq(t, before, a.request(t, http.MethodGet, path, nil, bob).Body.String(), "the page is as it was, title and monitors")
 	})
+	t.Run("in a section", func(t *testing.T) {
+		body := func(id string) map[string]any {
+			return map[string]any{"slug": "doomed", "title": "Doomed", "sections": sections(section("Web", bobs, id))}
+		}
+		for _, call := range []struct{ method, path string }{{http.MethodPost, statusPagesPath}, {http.MethodPatch, path}} {
+			w := a.request(t, call.method, call.path, body(alices), bob)
+			unknown := a.request(t, call.method, call.path, body(missingRecordID), bob)
+
+			assert.Equal(t, http.StatusBadRequest, w.Code, w.Body.String())
+			assert.Contains(t, w.Body.String(), "Monitor not found")
+			assert.Equal(t, unknown.Code, w.Code)
+			assert.JSONEq(t, unknown.Body.String(), w.Body.String())
+		}
+		assert.Equal(t, []string{page}, idsOfList(t, a.request(t, http.MethodGet, statusPagesPath, nil, bob)), "no page is stored")
+		assert.JSONEq(t, before, a.request(t, http.MethodGet, path, nil, bob).Body.String(), "the page is as it was")
+	})
 	t.Run("the other way round", func(t *testing.T) {
 		w := a.request(t, http.MethodPost, statusPagesPath, map[string]any{"slug": "alices-page", "title": "Alices", "monitor_ids": []string{bobs}}, a.asAdmin)
 

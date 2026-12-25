@@ -8,6 +8,7 @@ import {
   serializeMonitor,
   type MonitorFormValues,
 } from "../monitor-types/registry";
+import { chosenGroupId } from "../monitor-types/shared/group-id";
 
 // The monitor form: the form element, the submit button and the chosen type's fields. The type's
 // definition supplies the fields and the codec; the general section's Type select switches type.
@@ -32,7 +33,11 @@ const CreateEditForm = () => {
     } else {
       editMonitorMutation.mutate({
         path: { id: monitorId! },
-        body: { ...payload, active: monitor?.data?.active },
+        body: {
+          ...payload,
+          group_id: chosenGroupId(values.group_id, monitor?.data?.group_id),
+          active: monitor?.data?.active,
+        },
       });
     }
   };

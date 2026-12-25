@@ -13,7 +13,6 @@ import (
 	"peekaping/internal/modules/monitor_group"
 	"peekaping/internal/modules/monitor_maintenance"
 	"peekaping/internal/modules/monitor_notification"
-	"peekaping/internal/modules/monitor_status_page"
 	"peekaping/internal/modules/monitor_tag"
 	"peekaping/internal/modules/notification_channel"
 	"peekaping/internal/modules/probe"
@@ -44,6 +43,9 @@ type Service interface {
 	// and listed in the result. The monitors are published as created once the transaction has
 	// committed, so that none is scheduled before its row exists.
 	Import(ctx context.Context, doc *Document) (*ImportResult, error)
+	// Check returns everything that is wrong with the document in itself, whatever workspace it goes
+	// to: what Import refuses it for before it looks at the workspace. It reads no database.
+	Check(doc *Document) []Problem
 }
 
 // Dependencies are the repositories that the export reads, and the services that the import
@@ -79,7 +81,6 @@ type Dependencies struct {
 	MonitorMaintenances  monitor_maintenance.Repository
 	StatusPages          status_page.Repository
 	Domains              domain_status_page.Repository
-	MonitorStatusPages   monitor_status_page.Repository
 	Heartbeats           heartbeat.Repository
 	Probes               probe.Repository
 }

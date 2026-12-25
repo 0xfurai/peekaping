@@ -2045,7 +2045,8 @@
         "notificationChannels": "Benachrichtigungskanäle",
         "monitors": "Monitore",
         "maintenances": "Wartungsfenster",
-        "statusPages": "Statusseiten"
+        "statusPages": "Statusseiten",
+        "monitorGroups": "Monitorgruppen"
       },
       "changes": {
         "tag_reused": "Das Schlagwort \"{{name}}\" gibt es in diesem Arbeitsbereich schon, daher verwenden die Monitore es.",
@@ -2158,7 +2159,25 @@
     "show_locations_info": "Bei Monitoren, die von mehreren Standorten aus geprüft werden, Status und Verlauf jedes Standorts anzeigen",
     "slug_already_used": "Eine andere Statusseite verwendet diese Adresse bereits",
     "update_status_page": "Statusseite aktualisieren",
-    "view_page": "Seite anzeigen"
+    "view_page": "Seite anzeigen",
+    "sections": {
+      "add": "Abschnitt hinzufügen",
+      "add_group": "Gruppe als Abschnitt hinzufügen",
+      "add_group_failed": "Die Gruppe konnte nicht als Abschnitt hinzugefügt werden",
+      "drag_outside": "{{name}} wird aus dem Abschnitt genommen.",
+      "empty": "Keine Monitore in diesem Abschnitt. Ziehen Sie einen hierher oder fügen Sie unten einen hinzu.",
+      "move_down": "Abschnitt {{name}} nach unten verschieben",
+      "move_up": "Abschnitt {{name}} nach oben verschieben",
+      "name": "Abschnittsname",
+      "name_required": "Geben Sie diesem Abschnitt einen Namen",
+      "name_too_long": "Ein Abschnittsname darf höchstens {{max}} Zeichen haben",
+      "outside": "Monitore ohne Abschnitt",
+      "outside_empty": "Ziehen Sie einen Monitor hierher, um ihn aus seinem Abschnitt zu nehmen.",
+      "remove": "Abschnitt {{name}} entfernen",
+      "remove_hint": "Wird ein Abschnitt entfernt, bleiben seine Monitore ausserhalb der Abschnitte auf der Seite.",
+      "remove_monitor": "{{name}} entfernen",
+      "unnamed": "Abschnitt {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Diese Aktion kann nicht rückgängig gemacht werden. Dadurch wird das Tag \"{{name}}\" dauerhaft gelöscht und von allen Monitoren entfernt.",
@@ -2340,5 +2359,42 @@
     "days": "{{value}} Tage",
     "near": "Nahe am Limit",
     "reached": "Am Limit"
+  },
+  "monitor_groups": {
+    "new_group": "Neue Gruppe",
+    "new_group_inside": "Neue Untergruppe",
+    "rename": "Umbenennen",
+    "move_to": "Verschieben nach",
+    "top_level": "Oberste Ebene",
+    "pause_all": "Alle pausieren",
+    "resume_all": "Alle fortsetzen",
+    "resume_all_hint": "Auch einzeln pausierte Monitore werden fortgesetzt.",
+    "actions": "Aktionen für {{name}}",
+    "running_count": "{{running}} von {{total}} aktiv",
+    "nothing_running": "Nichts aktiv",
+    "empty": "Keine Monitore in dieser Gruppe",
+    "drop_ungrouped": "Hier ablegen, um es aus der Gruppe zu nehmen",
+    "move_inside": "Hinein verschieben",
+    "name": "Gruppenname",
+    "pause_title": "Alle Monitore in {{name}} pausieren?",
+    "pause_description": "Kein Monitor in dieser Gruppe und ihren Untergruppen wird geprüft, bis er fortgesetzt wird.",
+    "delete_title": "Gruppe {{name}} löschen?",
+    "delete_description": "Ihre Monitore und Untergruppen bleiben erhalten und rücken eine Ebene nach oben.",
+    "save_failed": "Die Gruppe konnte nicht geändert werden",
+    "move_failed": "Verschieben fehlgeschlagen, darum ist alles wieder an seinem Platz",
+    "reorder": "{{name}} neu anordnen",
+    "drag_instructions": "Zum Verschieben Leertaste oder Eingabetaste drücken. Mit den Pfeiltasten nach oben und unten das Ziel wählen, dann mit Leertaste oder Eingabetaste ablegen oder mit Escape abbrechen.",
+    "drag_picked_up": "{{name}} aufgenommen.",
+    "drag_no_change": "{{name}} bleibt, wo es ist.",
+    "drag_before": "{{name}} kommt vor {{target}}.",
+    "drag_after": "{{name}} kommt nach {{target}}.",
+    "drag_into": "{{name}} kommt in {{target}}.",
+    "drag_ungroup": "{{name}} wird aus der Gruppe genommen.",
+    "drag_top_level": "{{name}} kommt auf die oberste Ebene.",
+    "drag_cancelled": "Verschieben von {{name}} abgebrochen.",
+    "group": "Gruppe",
+    "none": "Keine Gruppe",
+    "add_monitors": "Monitore einer Gruppe hinzufügen",
+    "add_monitors_failed": "Die Monitore der Gruppe konnten nicht hinzugefügt werden"
   }
 }
