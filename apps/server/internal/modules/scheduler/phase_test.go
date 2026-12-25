@@ -37,18 +37,28 @@ func TestScheduler_SpreadsMonitorsWithTheSameIntervalOverIt(t *testing.T) {
 		h.db.put(monitorWith("mon-"+strconv.Itoa(i), withInterval(2)))
 	}
 	h.start()
-	eventually(t, 2*time.Second, func() bool { return h.exec.count() >= monitors }, "the checks at the start")
+	// Some monitors are checked for the second time before others are for the first
+	eventually(t, 5*time.Second, func() bool {
+		h.exec.mu.Lock()
+		defer h.exec.mu.Unlock()
+		checked := map[string]bool{}
+		for _, call := range h.exec.calls {
+			checked[call.monitorID] = true
+		}
+		return len(checked) == monitors
+	}, "the checks at the start")
 	from := time.Now()
+	until := from.Add(4 * time.Second) // a busy machine can sleep longer than this
 
-	time.Sleep(4 * time.Second)
+	time.Sleep(time.Until(until))
 
-	// The checks after the start, by the tenth of the interval they ran in
+	// The checks in the two intervals after the start, by the tenth of the interval they ran in
 	tenths := make([]int, 10)
 	h.exec.mu.Lock()
 	defer h.exec.mu.Unlock()
 	total := 0
 	for _, call := range h.exec.calls {
-		if call.at.After(from) {
+		if call.at.After(from) && call.at.Before(until) {
 			tenths[call.at.UnixMilli()%2000/200]++
 			total++
 		}
