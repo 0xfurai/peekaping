@@ -29,6 +29,14 @@ import (
 // own when PEE_TEST_POSTGRES_DSN names a server
 func onEachDatabase(t *testing.T, test func(t *testing.T, repo status_page.Repository, workspaceID, otherWorkspaceID workspace.ID)) {
 	t.Helper()
+	withEachDatabase(t, func(t *testing.T, db *bun.DB, workspaceID, otherWorkspaceID workspace.ID) {
+		test(t, status_page.NewSQLRepository(db), workspaceID, otherWorkspaceID)
+	})
+}
+
+// withEachDatabase is onEachDatabase for a test that builds more than the repository on the database
+func withEachDatabase(t *testing.T, test func(t *testing.T, db *bun.DB, workspaceID, otherWorkspaceID workspace.ID)) {
+	t.Helper()
 	run := func(t *testing.T, db *bun.DB) {
 		ctx := context.Background()
 		t.Cleanup(func() { require.NoError(t, db.Close()) })
@@ -38,7 +46,7 @@ func onEachDatabase(t *testing.T, test func(t *testing.T, repo status_page.Repos
 		require.NoError(t, err)
 		workspaceID := workspace.ID(workspacetest.OldestOrAdd(t, db))
 		workspacetest.Add(t, db, workspacetest.Other, "Other")
-		test(t, status_page.NewSQLRepository(db), workspaceID, workspacetest.Other)
+		test(t, db, workspaceID, workspacetest.Other)
 	}
 
 	t.Run("SQLite", func(t *testing.T) {
