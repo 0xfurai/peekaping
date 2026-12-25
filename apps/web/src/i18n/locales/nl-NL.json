@@ -1121,6 +1121,12 @@
         "use_direct_tls": "Gebruik Direct TLS (SMTPS)",
         "use_direct_tls_description": "Gebruik een directe TLS-verbinding (SMTPS) in plaats van STARTTLS. Vereist voor poort 465. Als dit niet is aangevinkt, wordt STARTTLS gebruikt (voor poorten 587/25).",
         "port_465_warning": "Poort 465 vereist doorgaans directe TLS (SMTPS). Schakel 'Gebruik directe TLS (SMTPS)' in voor veilige verbindingen."
+      },
+      "sections": {
+        "general": "Wat er gecontroleerd wordt en onder welke naam je het ziet.",
+        "intervals": "Hoe vaak er gecontroleerd wordt en hoeveel fouten als uitval tellen.",
+        "notifications": "Wie bericht krijgt als de status verandert.",
+        "organize_title": "Tags en locatie"
       }
     },
     "page": {
@@ -1193,10 +1199,15 @@
         "paused": "Gepauzeerd",
         "pending": "In afwachting",
         "up": "Online"
-      }
+      },
+      "last_check": "Laatste controle"
     },
     "stale": {
       "not_checked_since": "Niet gecontroleerd sinds {{time}}"
+    },
+    "overview": {
+      "down": "Uitgevallen monitoren: {{number}}",
+      "none_down": "Er zijn geen monitoren uitgevallen"
     }
   },
   "navigation": {

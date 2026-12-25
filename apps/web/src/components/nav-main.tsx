@@ -26,9 +26,9 @@ export function NavMain({
   const workspacePath = useWorkspacePath();
   const { pathname } = useLocation();
   return (
-    <SidebarGroup>
+    <SidebarGroup className="py-1.5">
       <SidebarGroupContent className="flex flex-col gap-2">
-        <SidebarMenu>
+        <SidebarMenu className="gap-0.5">
           {items.map((item) => {
             const to = item.absolute ? item.url : workspacePath(item.url);
             const active = pathname === to || pathname.startsWith(`${to}/`);
@@ -37,6 +37,7 @@ export function NavMain({
                 <SidebarMenuButton
                   tooltip={item.title}
                   isActive={active}
+                  className="data-[active=true]:shadow-panel data-[active=true]:[&>svg]:text-primary"
                   asChild
                 >
                   <Link to={to} aria-current={active ? "page" : undefined}>

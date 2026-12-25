@@ -5,7 +5,7 @@ const ProbeStatusBadge = ({ status }: { status: string }) => {
   const { t } = useLocalizedTranslation();
 
   return status === "online" ? (
-    <Badge className="border-transparent bg-green-600 text-white">
+    <Badge className="border-transparent bg-status-up/15 text-status-up">
       {t("probes.table.status.online")}
     </Badge>
   ) : (

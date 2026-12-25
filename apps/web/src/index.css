@@ -26,6 +26,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-link: var(--link);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -36,6 +37,8 @@
   --color-status-pending: var(--status-pending);
   --color-status-maintenance: var(--status-maintenance);
   --color-status-paused: var(--status-paused);
+  --shadow-panel: var(--panel-shadow);
+  --shadow-control: var(--control-shadow);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -67,6 +70,7 @@
   --border: oklch(0.91 0.01 275);
   --input: oklch(0.89 0.012 275);
   --ring: oklch(0.553 0.205 288);
+  --link: oklch(0.52 0.205 288);
 
   /* What a monitor's status looks like, everywhere: dot, word, bar and chart */
   --status-up: oklch(0.56 0.14 157);
@@ -74,6 +78,11 @@
   --status-pending: oklch(0.6 0.14 60);
   --status-maintenance: oklch(0.56 0.17 255);
   --status-paused: oklch(0.55 0.025 277);
+
+  /* The light every panel and button catches along its top edge, and the glow over the page */
+  --panel-shadow: 0 1px 2px oklch(0.3 0.05 277 / 6%), 0 4px 16px -6px oklch(0.3 0.05 277 / 8%);
+  --control-shadow: inset 0 1px 0 oklch(1 0 0 / 22%), 0 1px 2px oklch(0.3 0.08 285 / 18%);
+  --page-glow: oklch(0.553 0.205 288 / 9%);
 
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
@@ -99,7 +108,7 @@
   --popover: oklch(0.225 0.024 277);
   --popover-foreground: oklch(0.955 0.006 275);
 
-  --primary: oklch(0.58 0.2 288);
+  --primary: oklch(0.545 0.205 288);
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.27 0.026 277);
   --secondary-foreground: oklch(0.955 0.006 275);
@@ -111,12 +120,17 @@
   --border: oklch(0.75 0.05 277 / 13%);
   --input: oklch(0.75 0.05 277 / 20%);
   --ring: oklch(0.66 0.17 288);
+  --link: oklch(0.76 0.12 288);
 
   --status-up: oklch(0.76 0.16 160);
   --status-down: oklch(0.67 0.2 22);
   --status-pending: oklch(0.79 0.15 70);
   --status-maintenance: oklch(0.7 0.14 255);
   --status-paused: oklch(0.65 0.03 277);
+
+  --panel-shadow: inset 0 1px 0 oklch(1 0 0 / 5%), 0 8px 24px -12px oklch(0 0 0 / 55%);
+  --control-shadow: inset 0 1px 0 oklch(1 0 0 / 18%), 0 1px 2px oklch(0 0 0 / 40%);
+  --page-glow: oklch(0.55 0.19 285 / 20%);
 
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
@@ -141,4 +155,11 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* A soft light at the top of a page, behind its content. Pages that have a status colour set
+   --page-glow to it. */
+@utility page-glow {
+  background-image: radial-gradient(60rem 22rem at 50% -8rem, var(--page-glow), transparent);
+  background-repeat: no-repeat;
 }

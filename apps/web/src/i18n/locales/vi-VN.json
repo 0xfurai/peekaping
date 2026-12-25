@@ -1121,6 +1121,12 @@
         "use_direct_tls": "Sử dụng TLS trực tiếp (SMTPS)",
         "use_direct_tls_description": "Sử dụng kết nối TLS trực tiếp (SMTPS) thay vì STARTTLS. Cần thiết cho cổng 465. Nếu không được chọn, sử dụng STARTTLS (cho cổng 587/25).",
         "port_465_warning": "Cổng 465 thường yêu cầu TLS trực tiếp (SMTPS). Vui lòng bật 'Sử dụng TLS trực tiếp (SMTPS)' để kết nối an toàn."
+      },
+      "sections": {
+        "general": "Cần kiểm tra gì và tên sẽ hiển thị.",
+        "intervals": "Tần suất kiểm tra và số lần lỗi để coi là ngừng hoạt động.",
+        "notifications": "Ai được báo khi trạng thái thay đổi.",
+        "organize_title": "Thẻ và vị trí"
       }
     },
     "page": {
@@ -1193,10 +1199,15 @@
         "paused": "Tạm dừng",
         "pending": "Đang chờ",
         "up": "Hoạt động"
-      }
+      },
+      "last_check": "Lần kiểm tra cuối"
     },
     "stale": {
       "not_checked_since": "Chưa được kiểm tra kể từ {{time}}"
+    },
+    "overview": {
+      "down": "Giám sát ngừng hoạt động: {{number}}",
+      "none_down": "Không có giám sát nào ngừng hoạt động"
     }
   },
   "navigation": {

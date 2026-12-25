@@ -7,7 +7,7 @@ export const StatusDot = ({ className, large = false }: { className?: string; la
     aria-hidden
     className={cn(
       "flex shrink-0 items-center justify-center rounded-full bg-current/20",
-      large ? "size-7" : "size-4",
+      large ? "size-10" : "size-4",
       className
     )}
   >

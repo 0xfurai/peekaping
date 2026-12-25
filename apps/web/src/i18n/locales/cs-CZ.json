@@ -1121,6 +1121,12 @@
         "use_direct_tls": "Použít přímý TLS (SMTPS)",
         "use_direct_tls_description": "Použít přímé TLS spojení (SMTPS) místo STARTTLS. Požadováno pro port 465. Pokud není zaškrtnuto, použije se STARTTLS (pro porty 587/25).",
         "port_465_warning": "Port 465 obvykle vyžaduje přímý TLS (SMTPS). Prosím povolte „Použít přímý TLS (SMTPS)“ pro zabezpečené připojení."
+      },
+      "sections": {
+        "general": "Co se má kontrolovat a pod jakým názvem to uvidíte.",
+        "intervals": "Jak často kontrolovat a kolik selhání znamená nedostupnost.",
+        "notifications": "Kdo se dozví o změně stavu.",
+        "organize_title": "Tagy a umístění"
       }
     },
     "page": {
@@ -1193,10 +1199,15 @@
         "paused": "Pozastaveno",
         "pending": "Čekající",
         "up": "V provozu"
-      }
+      },
+      "last_check": "Poslední kontrola"
     },
     "stale": {
       "not_checked_since": "Nekontrolováno od {{time}}"
+    },
+    "overview": {
+      "down": "Nedostupné monitory: {{number}}",
+      "none_down": "Žádný monitor není nedostupný"
     }
   },
   "navigation": {

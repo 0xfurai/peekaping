@@ -1121,6 +1121,12 @@
         "use_direct_tls": "Erabili Direct TLS (SMTPS)",
         "use_direct_tls_description": "Erabili zuzena TLS konexioa (SMTPS), STARTTLSen ordez. Porta 465-reko beharrezkoa. Markatu gabe badago, STARTTLS erabiltzen du (587/25 portetarako).",
         "port_465_warning": "Port 465-k arrunta zuzenean TLS (SMTPS) eskatzen du. Mesedez, gaitu 'Erabili zuzenean TLS (SMTPS)' aukera seguruko konexioentzako."
+      },
+      "sections": {
+        "general": "Zer egiaztatu, eta zein izenekin ikusiko duzun.",
+        "intervals": "Zenbatero egiaztatu, eta zenbat hutsegitek esan nahi duten behera dagoela.",
+        "notifications": "Nori jakinarazten zaion egoera aldatzean.",
+        "organize_title": "Etiketak eta kokalekua"
       }
     },
     "page": {
@@ -1193,10 +1199,15 @@
         "paused": "Pausatuta",
         "pending": "Zain",
         "up": "Alaba"
-      }
+      },
+      "last_check": "Azken egiaztapena"
     },
     "stale": {
       "not_checked_since": "Egiaztatu gabe {{time}}(e)tik"
+    },
+    "overview": {
+      "down": "Behera dauden monitoreak: {{number}}",
+      "none_down": "Ez dago monitorerik behera"
     }
   },
   "navigation": {

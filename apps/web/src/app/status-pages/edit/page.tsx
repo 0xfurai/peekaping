@@ -3,7 +3,6 @@ import CreateEditForm from "../components/create-edit-form";
 import IncidentsCard from "../components/incidents-card";
 import { layoutFromStatusPage } from "../components/section-layout";
 import { useParams } from "react-router-dom";
-import { BackButton } from "@/components/back-button";
 import { useQuery } from "@tanstack/react-query";
 import { getStatusPagesByIdOptions } from "@/api/@tanstack/react-query.gen";
 import { LoadError } from "@/components/load-error";
@@ -53,12 +52,8 @@ const EditStatusPageContent = () => {
   const statusPageData = statusPage?.data;
 
   return (
-    <Layout pageName={`${t("status_pages.edit_page_name")}: ${statusPageData.title}`}>
-      <BackButton to="/status-pages" />
-      <div className="flex flex-col gap-4">
-        <p className="text-gray-500">
-          {t("status_pages.messages.update_description")}
-        </p>
+    <Layout description={t("status_pages.messages.update_description")} parent={{ title: t("navigation.status_pages"), to: "/status-pages" }} pageName={`${t("status_pages.edit_page_name")}: ${statusPageData.title}`}>
+      <div className="flex flex-col gap-10">
 
         <IncidentsCard statusPageId={statusPageId!} />
 

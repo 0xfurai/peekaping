@@ -4,7 +4,8 @@ import { toast } from "sonner";
 import { getWorkspaceExport, getWorkspaceExportHeartbeats } from "@/api/sdk.gen";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { useCurrentAccess } from "@/hooks/useCurrentAccess";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { asDownload, downloadName, saveDownload } from "@/lib/save-blob";
@@ -67,7 +68,7 @@ export function ExportCard() {
   if (role !== "owner") return null;
 
   return (
-    <Card>
+    <SectionCard>
       <CardHeader>
         <CardTitle>{t("settings.workspace_export.title")}</CardTitle>
         <CardDescription>{t("settings.workspace_export.description")}</CardDescription>
@@ -94,6 +95,6 @@ export function ExportCard() {
           <p className="text-sm text-muted-foreground">{t("settings.workspace_export.heartbeats_note")}</p>
         </div>
       </CardContent>
-    </Card>
+    </SectionCard>
   );
 }

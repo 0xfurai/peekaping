@@ -1121,6 +1121,12 @@
         "use_direct_tls": "Gunakan TLS Langsung (SMTPS)",
         "use_direct_tls_description": "Gunakan koneksi TLS langsung (SMTPS) alih-alih STARTTLS. Diperlukan untuk port 465. Jika tidak dicentang, menggunakan STARTTLS (untuk port 587/25).",
         "port_465_warning": "Port 465 biasanya memerlukan TLS langsung (SMTPS). Harap aktifkan “Gunakan TLS Langsung (SMTPS)” untuk koneksi aman."
+      },
+      "sections": {
+        "general": "Apa yang diperiksa, dan nama yang akan ditampilkan.",
+        "intervals": "Seberapa sering diperiksa, dan berapa kegagalan yang membuatnya dianggap offline.",
+        "notifications": "Siapa yang diberi tahu saat status berubah.",
+        "organize_title": "Tag dan lokasi"
       }
     },
     "page": {
@@ -1193,10 +1199,15 @@
         "paused": "Berhenti",
         "pending": "Menunggu",
         "up": "Berjalan"
-      }
+      },
+      "last_check": "Pemeriksaan terakhir"
     },
     "stale": {
       "not_checked_since": "Tidak diperiksa sejak {{time}}"
+    },
+    "overview": {
+      "down": "Pengawasan offline: {{number}}",
+      "none_down": "Tidak ada pengawasan yang offline"
     }
   },
   "navigation": {

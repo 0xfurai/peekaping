@@ -1121,6 +1121,12 @@
         "use_direct_tls": "השתמש ב־TLS ישיר (SMTPS)",
         "use_direct_tls_description": "השתמש בחיבור TLS ישיר (SMTPS) במקום STARTTLS. נדרש עבור פורט 465. אם לא מסומן, משתמש ב‑STARTTLS (לפורט 587/25).",
         "port_465_warning": "הפורט 465 דורש בדרך כלל TLS ישיר (SMTPS). אנא אפשר 'השתמש ב־TLS ישיר (SMTPS)' לחיבורים מאובטחים."
+      },
+      "sections": {
+        "general": "מה לבדוק, ובאיזה שם זה יוצג.",
+        "intervals": "באיזו תדירות לבדוק, וכמה כשלים נחשבים לאי-זמינות.",
+        "notifications": "מי מקבל הודעה כשהמצב משתנה.",
+        "organize_title": "תגיות ומיקום"
       }
     },
     "page": {
@@ -1193,10 +1199,15 @@
         "paused": "השהיה",
         "pending": "ממתין",
         "up": "מופעל"
-      }
+      },
+      "last_check": "בדיקה אחרונה"
     },
     "stale": {
       "not_checked_since": "לא נבדק מאז {{time}}"
+    },
+    "overview": {
+      "down": "מוניטורים לא זמינים: {{number}}",
+      "none_down": "אין מוניטורים שאינם זמינים"
     }
   },
   "navigation": {

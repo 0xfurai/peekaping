@@ -1121,6 +1121,12 @@
         "use_direct_tls": "Használja a közvetlen TLS-t (SMTPS)",
         "use_direct_tls_description": "Használjon közvetlen TLS kapcsolatot (SMTPS) a STARTTLS helyett. Kötelező a 465-ös porton. Ha nincs bejelölve, STARTTLS kerül használatba (587/25 portok esetén).",
         "port_465_warning": "A 465-es port általában közvetlen TLS-t (SMTPS) igényel. Kérjük, engedélyezze a „Közvetlen TLS (SMTPS)” opciót a biztonságos kapcsolatokhoz."
+      },
+      "sections": {
+        "general": "Mit kell ellenőrizni, és milyen néven jelenik meg.",
+        "intervals": "Milyen gyakran történjen ellenőrzés, és hány hiba jelent leállást.",
+        "notifications": "Ki kap értesítést, ha az állapot változik.",
+        "organize_title": "Címkék és helyszín"
       }
     },
     "page": {
@@ -1193,10 +1199,15 @@
         "paused": "Szünetelve",
         "pending": "Függőben",
         "up": "Elérhető"
-      }
+      },
+      "last_check": "Utolsó ellenőrzés"
     },
     "stale": {
       "not_checked_since": "Nincs ellenőrizve {{time}} óta"
+    },
+    "overview": {
+      "down": "Leállt monitorok: {{number}}",
+      "none_down": "Egyetlen monitor sem állt le"
     }
   },
   "navigation": {

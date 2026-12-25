@@ -1,7 +1,6 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { TypographyH4 } from "@/components/ui/typography";
 import { Select } from "@radix-ui/react-select";
 import { useFormContext } from "react-hook-form";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
@@ -74,7 +73,6 @@ key1=value1&key2=value2
 
   return (
     <>
-      <TypographyH4>{t("monitors.form.http.options.title")}</TypographyH4>
       <FormField
         control={form.control}
         name="httpOptions.method"

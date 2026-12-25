@@ -1121,6 +1121,12 @@
         "use_direct_tls": "Doğrudan TLS kullanın (SMTPS)",
         "use_direct_tls_description": "STARTTLS yerine doğrudan TLS bağlantısı (SMTPS) kullanın. Port 465 için gereklidir. İşaretlenmezse STARTTLS kullanılır (587/25 portları için).",
         "port_465_warning": "Port 465 genellikle doğrudan TLS (SMTPS) gerektirir. Güvenli bağlantılar için “Doğrudan TLS (SMTPS) Kullan”ı etkinleştirin."
+      },
+      "sections": {
+        "general": "Neyin kontrol edileceği ve hangi adla görüneceği.",
+        "intervals": "Ne sıklıkla kontrol edileceği ve kaç hatanın çalışmıyor sayılacağı.",
+        "notifications": "Durum değiştiğinde kimin haberdar edileceği.",
+        "organize_title": "Etiketler ve konum"
       }
     },
     "page": {
@@ -1193,10 +1199,15 @@
         "paused": "Duraklatıldı",
         "pending": "Beklemede",
         "up": "Çalışıyor"
-      }
+      },
+      "last_check": "Son kontrol"
     },
     "stale": {
       "not_checked_since": "{{time}} tarihinden beri kontrol edilmedi"
+    },
+    "overview": {
+      "down": "Çalışmayan izleyiciler: {{number}}",
+      "none_down": "Çalışmayan izleyici yok"
     }
   },
   "navigation": {

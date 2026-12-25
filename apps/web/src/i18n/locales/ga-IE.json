@@ -1121,6 +1121,12 @@
         "use_direct_tls": "Úsáid TLS díreach (SMTPS)",
         "use_direct_tls_description": "Bain úsáid as nasc TLS díreach (SMTPS) in ionad STARTTLS. Riachtanach don phort 465. Mura bhfuil sé marcáilte, bain úsáid as STARTTLS (do phortaí 587/25).",
         "port_465_warning": "Is minic a éilíonn poirt 465 TLS díreach (SMTPS). Cuir 'Úsáid TLS Díreach (SMTPS)' ar siúl le haghaidh ceangal sábháilte."
+      },
+      "sections": {
+        "general": "Cad atá le seiceáil, agus an t-ainm a fheicfidh tú air.",
+        "intervals": "Cé chomh minic is a sheiceáiltear é, agus cé mhéad teip a chiallaíonn go bhfuil sé síos.",
+        "notifications": "Cé a chuirtear ar an eolas nuair a athraíonn an stádas.",
+        "organize_title": "Clibeanna agus suíomh"
       }
     },
     "page": {
@@ -1193,10 +1199,15 @@
         "paused": "Sosadh",
         "pending": "Ar feitheamh",
         "up": "Ar Fáil"
-      }
+      },
+      "last_check": "Seiceáil dheireanach"
     },
     "stale": {
       "not_checked_since": "Gan seiceáil ó {{time}}"
+    },
+    "overview": {
+      "down": "Monaiteoirí síos: {{number}}",
+      "none_down": "Níl aon mhonaiteoir síos"
     }
   },
   "navigation": {

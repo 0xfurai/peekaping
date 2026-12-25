@@ -1121,6 +1121,12 @@
         "use_direct_tls": "Uporabi neposredno TLS (SMTPS)",
         "use_direct_tls_description": "Uporabi neposredno TLS povezavo (SMTPS) namesto STARTTLS. Zahtevano za vrata 465. Če ni izbrano, se uporablja STARTTLS (za vrata 587/25).",
         "port_465_warning": "Vrata 465 običajno zahteva neposredno TLS (SMTPS). Prosimo, omogočite 'Uporaba neposrednega TLS (SMTPS)' za varne povezave."
+      },
+      "sections": {
+        "general": "Kaj preverjati in pod katerim imenom bo prikazano.",
+        "intervals": "Kako pogosto preverjati in koliko napak pomeni, da ne deluje.",
+        "notifications": "Kdo izve, ko se stanje spremeni.",
+        "organize_title": "Oznake in lokacija"
       }
     },
     "page": {
@@ -1193,10 +1199,15 @@
         "paused": "Ustavljeno",
         "pending": "Na čakanju",
         "up": "Dostupno"
-      }
+      },
+      "last_check": "Zadnje preverjanje"
     },
     "stale": {
       "not_checked_since": "Ni preverjeno od {{time}}"
+    },
+    "overview": {
+      "down": "Monitorji, ki ne delujejo: {{number}}",
+      "none_down": "Vsi monitorji delujejo"
     }
   },
   "navigation": {

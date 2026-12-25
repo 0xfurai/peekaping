@@ -1121,6 +1121,12 @@
         "use_direct_tls": "Direct TLS (SMTPS) ni ishlatish",
         "use_direct_tls_description": "Direct TLS bog‘lanishini (SMTPS) STARTTLS o‘rniga ishlating. Port 465 uchun majburiy. Agar belgilangan bo‘lmasa, STARTTLS (587/25 portlari uchun) ishlatiladi.",
         "port_465_warning": "Port 465 odatda to'g'ridan-to'g'ri TLS (SMTPS) talab qiladi. Xavfsiz ulanishlar uchun 'Direct TLS (SMTPS) ni ishlatish' ni yoqing."
+      },
+      "sections": {
+        "general": "Nima tekshirilishi va qanday nom bilan ko‘rinishi.",
+        "intervals": "Qanchalik tez-tez tekshirilishi va nechta xato o‘chirilgan deb hisoblanishi.",
+        "notifications": "Holat o‘zgarganda kim xabar oladi.",
+        "organize_title": "Teglar va joylashuv"
       }
     },
     "page": {
@@ -1193,10 +1199,15 @@
         "paused": "To'xtatildi",
         "pending": "Kutilmoqda",
         "up": "Onlayn"
-      }
+      },
+      "last_check": "Oxirgi tekshiruv"
     },
     "stale": {
       "not_checked_since": "{{time}} dan beri tekshirilmagan"
+    },
+    "overview": {
+      "down": "O‘chirilgan kuzatishlar: {{number}}",
+      "none_down": "O‘chirilgan kuzatish yo‘q"
     }
   },
   "navigation": {

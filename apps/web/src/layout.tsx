@@ -7,7 +7,7 @@ import { useLocation } from "react-router-dom";
 import { AdminSidebar } from "@/components/admin-sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { isAdminPath } from "@/lib/workspace-path";
-import { SiteHeader } from "./components/app-header";
+import { SiteHeader, type ParentPage } from "./components/app-header";
 import { LoginOffBanner } from "./components/login-off-banner";
 import { SuspendedWorkspaceBanner } from "./components/suspended-workspace-banner";
 import { TelemetryNotice } from "./components/telemetry-notice";
@@ -18,12 +18,18 @@ import { useLocalizedTranslation } from "./hooks/useTranslation";
 export default function Layout({
   children,
   pageName,
+  description,
+  parent,
+  ownHeading,
   error,
   isLoading,
   onCreate,
 }: {
   children: React.ReactNode;
   pageName: string;
+  description?: React.ReactNode;
+  parent?: ParentPage;
+  ownHeading?: boolean;
   onCreate?: () => void;
   error?: React.ReactNode;
   isLoading?: boolean;
@@ -39,8 +45,14 @@ export default function Layout({
       ) : (
         <AppSidebar />
       )}
-      <SidebarInset>
-        <SiteHeader pageName={pageName} onCreate={onCreate} />
+      <SidebarInset className="page-glow">
+        <SiteHeader
+          pageName={pageName}
+          description={description}
+          parent={parent}
+          ownHeading={ownHeading}
+          onCreate={onCreate}
+        />
         <div className="empty:hidden mx-auto w-full max-w-6xl px-4 pt-4 lg:px-8">
           <LoginOffBanner />
         </div>
@@ -59,7 +71,7 @@ export default function Layout({
         {isLoading ? (
           <div className="mx-auto w-full max-w-6xl px-4 pt-2 lg:px-8">{t("common.loading")}</div>
         ) : (
-          error || <main className="mx-auto w-full max-w-6xl px-4 pt-2 pb-10 lg:px-8">{children}</main>
+          error || <main className="mx-auto w-full max-w-6xl px-4 pt-3 pb-16 lg:px-8">{children}</main>
         )}
       </SidebarInset>
     </SidebarProvider>

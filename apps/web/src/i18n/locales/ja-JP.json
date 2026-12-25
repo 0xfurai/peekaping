@@ -1121,6 +1121,12 @@
         "use_direct_tls": "直接TLS（SMTPS）を使用",
         "use_direct_tls_description": "STARTTLS の代わりに直接 TLS 接続（SMTPS）を使用します。ポート 465 で必須です。チェックを外すと STARTTLS（ポート 587/25）を使用します。",
         "port_465_warning": "ポート465は通常、直接TLS（SMTPS）が必要です。安全な接続のために「直接TLS（SMTPS）を使用」を有効にしてください。"
+      },
+      "sections": {
+        "general": "チェックする対象と、表示する名前です。",
+        "intervals": "チェックの間隔と、停止と判断するまでの失敗回数です。",
+        "notifications": "ステータスが変わったときの通知先です。",
+        "organize_title": "タグと場所"
       }
     },
     "page": {
@@ -1193,10 +1199,15 @@
         "paused": "停止中",
         "pending": "保留中",
         "up": "稼働中"
-      }
+      },
+      "last_check": "最終チェック"
     },
     "stale": {
       "not_checked_since": "{{time}} 以降チェックされていません"
+    },
+    "overview": {
+      "down": "停止中のモニター: {{number}}",
+      "none_down": "停止中のモニターはありません"
     }
   },
   "navigation": {

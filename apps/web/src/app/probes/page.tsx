@@ -88,14 +88,10 @@ const ProbesPage = () => {
 
   return (
     <Layout
-      pageName={t("probes.page_name")}
+      pageName={t("probes.page_name")} description={t("probes.description")}
       onCreate={() => setShowCreateDialog(true)}
     >
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-muted-foreground">
-          {t("probes.description")}
-        </p>
-
         {issued && (
           <ProbeTokenAlert issued={issued} onDismiss={() => setIssued(null)} />
         )}
@@ -115,8 +111,8 @@ const ProbesPage = () => {
         )}
 
         {probes.length > 0 && (
-          <Card>
-            <CardContent>
+          <Card className="py-2">
+            <CardContent className="px-3">
               <ProbesTable
                 probes={probes}
                 availability={availability}

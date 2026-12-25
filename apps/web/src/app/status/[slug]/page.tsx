@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { type CSSProperties, useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -8,7 +8,7 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle, Clock, RefreshCw } from "lucide-react";
+import { AlertCircle, RefreshCw } from "lucide-react";
 import type { StatusPageMonitorWithHeartbeatsAndUptimeDto } from "@/api/types.gen";
 import { bySection, isPublicMonitorChecked, publicMonitorStatus } from "../public-status";
 import { StatusIcon, StatusPageMonitorCard } from "../status-page-monitor-card";
@@ -18,7 +18,14 @@ import { isStatusPageUnavailable } from "@/lib/admin-workspaces";
 import { ThemeToggle } from "../../../components/theme-toggle";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 
-const PANEL = "divide-y overflow-hidden rounded-xl border bg-card shadow-xs";
+const PANEL = "divide-y overflow-hidden rounded-2xl border bg-card shadow-panel";
+
+// The light over the page, in the colour of its overall status
+const GLOW: Record<number, string> = {
+  0: "color-mix(in oklab, var(--status-down) 20%, transparent)",
+  1: "color-mix(in oklab, var(--status-up) 16%, transparent)",
+  3: "color-mix(in oklab, var(--status-maintenance) 20%, transparent)",
+};
 
 const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
   const params = useParams<{ slug: string }>();
@@ -213,7 +220,10 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
 
   return (
     // The status-page-* classes are for the page's custom CSS (apps/docs/docs/status-pages.md)
-    <div className="status-page min-h-screen bg-background text-foreground">
+    <div
+      className="status-page page-glow min-h-screen bg-background text-foreground"
+      style={{ "--page-glow": GLOW[overallStatus.status] } as CSSProperties}
+    >
       {/* The server refuses CSS that loads anything. The element leaves with the page. */}
       {statusPage.custom_css && <style data-testid="status-page-custom-css">{statusPage.custom_css}</style>}
       <div className="mx-auto max-w-4xl px-4 pt-6 pb-8">
@@ -243,14 +253,36 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
           </header>
 
           {/* Overall Status */}
-          <div className="status-page-overall flex flex-col items-center gap-3 py-12 text-center">
+          <div className="status-page-overall flex flex-col items-center gap-4 pt-14 pb-12 text-center">
             <StatusIcon status={overallStatus.status} />
             <span
-              className="text-3xl font-semibold tracking-tight"
+              className="text-4xl font-semibold tracking-tight text-balance"
               data-testid="status-page-overall-status"
             >
               {overallStatus.text}
             </span>
+            {/* When the page was last read, and when it reads itself again */}
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground tabular-nums">
+              <span>
+                {t("status.messages.last_updated")}: {formatLastUpdated(lastUpdated)}
+              </span>
+              <span>
+                {t("status.messages.refresh_in")}: {formatCountdown(countdown)}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  refetchStatusPage();
+                  refetchMonitors();
+                  setLastUpdated(new Date());
+                  setCountdown(refreshInterval);
+                }}
+                className="flex cursor-pointer items-center gap-1.5 text-foreground transition-colors hover:text-link"
+              >
+                <RefreshCw className="size-3.5" aria-hidden />
+                {t("status.messages.refresh_now")}
+              </button>
+            </div>
           </div>
 
           {incidents.length > 0 && (
@@ -313,32 +345,6 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
               </p>
             </div>
           )}
-
-          {/* Auto-refresh info */}
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground mb-4 mt-6">
-            <div className="flex items-center gap-1">
-              <RefreshCw className="h-4 w-4" />
-              <span>{t("status.messages.last_updated")}: {formatLastUpdated(lastUpdated)}</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <Clock className="h-4 w-4" />
-              <span className="w-[150px]">
-                {t("status.messages.refresh_in")}: {formatCountdown(countdown)}
-              </span>
-            </div>
-            <button
-              onClick={() => {
-                refetchStatusPage();
-                refetchMonitors();
-                setLastUpdated(new Date());
-                setCountdown(refreshInterval);
-              }}
-              className="flex items-center gap-1 text-primary hover:text-primary/80 transition-colors"
-            >
-              <RefreshCw className="h-4 w-4" />
-              <span>{t("status.messages.refresh_now")}</span>
-            </button>
-          </div>
         </div>
 
         <div className="text-center">

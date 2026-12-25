@@ -31,7 +31,7 @@ import {
 import { StatusDot } from "@/components/status-dot";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useSocketRoom } from "@/context/websocket-context";
 import { heartbeatEvent, monitorRoom } from "@/lib/socket-rooms";
 import Layout from "@/layout";
@@ -53,11 +53,9 @@ import { toast } from "sonner";
 import { cn, commonMutationErrorHandler } from "@/lib/utils";
 import { showLimitReached } from "@/lib/limit-errors";
 import ImportantNotificationsList from "../components/important-notifications-list";
-import { BackButton } from "@/components/back-button";
 import dayjs from "dayjs";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useProbes } from "@/hooks/useProbes";
-import clsx from "clsx";
 import { formatMonitorTarget } from "../monitor-types/registry";
 import { monitorTypeDisabledReason } from "../monitor-types/disabled";
 import { parseMonitorConfig } from "../monitor-types/monitor-target";
@@ -67,6 +65,8 @@ import { currentStatus, hasLocations, heartbeatsOfProbe, instanceToLookUp, monit
 import LocationsSection from "./locations-section";
 import ManualStatus from "./manual-status";
 import { NoData } from "@/components/no-data";
+import { useTimezone } from "@/context/timezone-context";
+import { formatDateToTimezone } from "@/lib/formatDateToTimezone";
 import { useWorkspacePath } from "@/hooks/useWorkspacePath";
 
 function formatDuration(ms: number, t: (key: string) => string): string {
@@ -118,6 +118,7 @@ const MonitorPageContent = () => {
   const navigate = useNavigate();
   const workspacePath = useWorkspacePath();
   const { t } = useLocalizedTranslation();
+  const { timezone } = useTimezone();
   const queryClient = useQueryClient();
   const { probeNames, unsupportedProbeIds, instanceHostnames, isPending: probesPending } = useProbes();
 
@@ -471,19 +472,20 @@ const MonitorPageContent = () => {
 
   return (
     <Layout
+      parent={{ title: t("navigation.monitors"), to: "/monitors" }}
+      ownHeading
       pageName={t("monitors.title")}
       isLoading={isLoading}
       error={error && <div>Error: {error.message}</div>}
     >
       <div>
-        <BackButton to="/monitors" className="-ml-3 mb-2 text-muted-foreground" />
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-4">
           <StatusDot
             large
-            className={cn("mt-0.5", running ? lastStatusView?.pageColor ?? "text-muted-foreground" : "text-status-paused")}
+            className={cn("mt-1", running ? lastStatusView?.pageColor ?? "text-muted-foreground" : "text-status-paused")}
           />
           <div className="min-w-0">
-            <h2 className="text-2xl font-semibold tracking-tight break-words">{monitor?.name}</h2>
+            <h1 className="text-3xl font-semibold tracking-tight break-words">{monitor?.name}</h1>
             <div className="mt-1 text-sm">
               <span className="text-sm text-muted-foreground mr-2">
                 {monitor?.type}
@@ -524,7 +526,7 @@ const MonitorPageContent = () => {
           </div>
         </div>
 
-        <div className="mt-4 mb-5 -ml-2.5 flex flex-wrap items-center gap-1">
+        <div className="mt-5 mb-6 flex flex-wrap items-center gap-1 border-b pb-3 [&>button:first-child]:-ml-2.5">
           <Button
             variant="ghost"
             size="sm"
@@ -631,14 +633,9 @@ const MonitorPageContent = () => {
 
         {monitor?.type === "manual" && <ManualStatus monitor={monitor} />}
 
-        <div className="mt-4">
-          <div className="grid grid-cols-4 gap-4 mb-4">
-            <Card
-              className={clsx(
-                "p-4 rounded-xl gap-1 col-span-4",
-                hasCertCheckExpire ? "lg:col-span-1" : "lg:col-span-1"
-              )}
-            >
+        <div className="space-y-4">
+          <div className={cn("grid grid-cols-2 gap-4 max-sm:*:first:col-span-2 sm:grid-cols-3", hasCertCheckExpire && "sm:grid-cols-2 lg:grid-cols-4")}>
+            <Card className="gap-1 px-5 py-4">
               <div className="text-sm text-muted-foreground">{t("monitors.view.current_status")}</div>
               {running ? (
                 <div
@@ -672,9 +669,35 @@ const MonitorPageContent = () => {
               )}
             </Card>
 
+            <Card className="gap-1 px-4 sm:px-5 py-4">
+              <div className="text-sm text-muted-foreground">{t("monitors.view.last_check")}</div>
+              <div className="text-xl font-semibold sm:text-2xl tabular-nums">
+                {lastHeartbeat?.time
+                  ? formatDateToTimezone(lastHeartbeat.time, timezone, {
+                      year: undefined,
+                      month: undefined,
+                      day: undefined,
+                    })
+                  : <NoData />}
+              </div>
+              {lastHeartbeat?.status === 1 && (
+                <div className="text-sm text-muted-foreground tabular-nums">
+                  {lastHeartbeat.ping} {t("timezone.ms")}
+                </div>
+              )}
+            </Card>
+
+            <Card className="gap-1 px-5 py-4">
+              <div className="text-sm text-muted-foreground">{t("monitors.view.check_every")}</div>
+              <div className="text-2xl font-semibold tabular-nums">
+                {monitor?.interval}{" "}
+                <span className="text-base font-normal text-muted-foreground">{t("monitors.view.seconds")}</span>
+              </div>
+            </Card>
+
             {/* Certificate Information Card - Show for HTTPS and SMTP monitors */}
             {hasCertCheckExpire && (
-              <Card className="p-4 rounded-xl gap-1 col-span-4 lg:col-span-1">
+              <Card className="gap-1 px-5 py-4">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Shield className="w-4 h-4" />
                   {t("monitors.view.certificate")}
@@ -731,74 +754,70 @@ const MonitorPageContent = () => {
               </Card>
             )}
 
-            <Card
-              className={clsx(
-                "p-4 rounded-xl gap-2 col-span-4",
-                hasCertCheckExpire ? "lg:col-span-2" : "lg:col-span-3"
-              )}
-            >
-              {showLocations && id ? (
-                <LocationsSection
-                  monitorId={id}
-                  monitorType={monitor?.type ?? ""}
-                  locations={locations}
-                  unsupportedProbeIds={monitor ? unsupportedProbeIds(monitor) : []}
-                  liveHeartbeats={liveHeartbeats}
-                  instanceHostnames={instanceHostnames}
-                />
-              ) : (
-                <>
-                  <div className="text-sm text-muted-foreground">{t("monitors.view.live_status")}</div>
-                  <BarHistory data={heartbeatData} instanceHostnames={instanceHostnames} />
-                </>
-              )}
-              <div className="text-sm text-muted-foreground">
-                {t("monitors.view.check_every")} {monitor?.interval} {t("monitors.view.seconds")}
-              </div>
-            </Card>
           </div>
+
+          <Card className="gap-3 px-5 py-4">
+            {showLocations && id ? (
+              <LocationsSection
+                monitorId={id}
+                monitorType={monitor?.type ?? ""}
+                locations={locations}
+                unsupportedProbeIds={monitor ? unsupportedProbeIds(monitor) : []}
+                liveHeartbeats={liveHeartbeats}
+                instanceHostnames={instanceHostnames}
+              />
+            ) : (
+              <>
+                <div className="text-sm text-muted-foreground">{t("monitors.view.live_status")}</div>
+                <BarHistory barHeight={32} data={heartbeatData} instanceHostnames={instanceHostnames} />
+              </>
+            )}
+          </Card>
+
+          <Chart
+            id={id!}
+            locations={showLocations ? locations : undefined}
+            slowResponseThresholdMs={
+              monitor?.slow_response_mode === "fixed"
+                ? monitor?.slow_response_threshold_ms ?? null
+                : null
+            }
+          />
+
+          <Card className="gap-4 pt-4 pb-5">
+            <CardHeader className="px-5">
+              <CardTitle>{t("probes.availability.title")}</CardTitle>
+            </CardHeader>
+            <CardContent className="px-0">
+              <div className="grid grid-cols-2 gap-y-4 lg:grid-cols-4">
+                {dataStats.map((item) => {
+                  return (
+                    <div
+                      key={item.label}
+                      className="flex flex-col gap-1.5 border-l px-5 first:border-l-0 max-lg:odd:border-l-0"
+                    >
+                      <span className="text-xs text-muted-foreground">
+                        {item.label}
+                      </span>
+                      <span className="text-xl font-semibold leading-none tabular-nums sm:text-2xl">
+                        {item.value == null ? (
+                          <NoData />
+                        ) : (
+                          <>
+                            {item.value.toLocaleString()}{" "}
+                            <span className="text-sm font-normal text-muted-foreground">
+                              %
+                            </span>
+                          </>
+                        )}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
         </div>
-
-        <Card className="mb-4 py-4">
-          <CardContent className="px-0">
-            <div className="grid grid-cols-2 gap-y-4 lg:grid-cols-4">
-              {dataStats.map((item) => {
-                return (
-                  <div
-                    key={item.label}
-                    className="flex flex-col gap-1.5 border-l px-5 first:border-l-0 max-lg:odd:border-l-0"
-                  >
-                    <span className="text-xs text-muted-foreground">
-                      {item.label}
-                    </span>
-                    <span className="text-xl font-semibold leading-none tabular-nums sm:text-2xl">
-                      {item.value == null ? (
-                        <NoData />
-                      ) : (
-                        <>
-                          {item.value.toLocaleString()}{" "}
-                          <span className="text-sm font-normal text-muted-foreground">
-                            %
-                          </span>
-                        </>
-                      )}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Chart
-          id={id!}
-          locations={showLocations ? locations : undefined}
-          slowResponseThresholdMs={
-            monitor?.slow_response_mode === "fixed"
-              ? monitor?.slow_response_threshold_ms ?? null
-              : null
-          }
-        />
 
         {id && (
           <ImportantNotificationsList

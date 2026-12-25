@@ -139,6 +139,7 @@ const ProbeFormFields = ({
       )}
       {showNotifications && (
         <div className="flex flex-col gap-2">
+          <h3 className="font-semibold">{t("monitors.form.shared.notifications.title")}</h3>
           <Notifications />
           <p className="text-muted-foreground text-sm">
             {t("probes.form.notifications_hint")}

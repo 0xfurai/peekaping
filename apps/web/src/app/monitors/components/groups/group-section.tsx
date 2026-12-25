@@ -48,7 +48,7 @@ const GroupSection = ({ node, nested }: { node: GroupNode; nested: boolean }) =>
   const open = !collapsed.has(group.id);
 
   return (
-    <section data-testid="monitor-group" aria-label={group.name} className={cn("relative", nested ? "border-t pl-4 sm:pl-6" : "mb-4 rounded-xl border bg-card shadow-xs")}>
+    <section data-testid="monitor-group" aria-label={group.name} className={cn("relative", nested ? "border-t pl-4 sm:pl-6" : "mb-5 rounded-2xl border bg-card shadow-panel")}>
       <DropLine side={dropSide(drag, "group", group.id)} />
       <GroupHeader group={group} open={open} bodyId={bodyId} onToggle={() => toggle(group.id)} />
 

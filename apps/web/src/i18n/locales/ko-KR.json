@@ -1121,6 +1121,12 @@
         "use_direct_tls": "직접 TLS 사용 (SMTPS)",
         "use_direct_tls_description": "STARTTLS 대신 직접 TLS 연결(SMTPS)을 사용합니다. 포트 465에 필요합니다. 선택 해제 시 STARTTLS(포트 587/25)를 사용합니다.",
         "port_465_warning": "포트 465는 일반적으로 직접 TLS (SMTPS)를 필요로 합니다. 안전한 연결을 위해 '직접 TLS 사용 (SMTPS)'를 활성화하십시오."
+      },
+      "sections": {
+        "general": "확인할 대상과 표시할 이름입니다.",
+        "intervals": "확인 주기와 다운으로 판단하는 실패 횟수입니다.",
+        "notifications": "상태가 바뀌면 알림을 받을 대상입니다.",
+        "organize_title": "태그 및 위치"
       }
     },
     "page": {
@@ -1193,10 +1199,15 @@
         "paused": "일시 중지됨",
         "pending": "대기 중",
         "up": "가동 중"
-      }
+      },
+      "last_check": "마지막 확인"
     },
     "stale": {
       "not_checked_since": "{{time}} 이후 확인되지 않음"
+    },
+    "overview": {
+      "down": "다운된 모니터: {{number}}",
+      "none_down": "다운된 모니터가 없습니다"
     }
   },
   "navigation": {

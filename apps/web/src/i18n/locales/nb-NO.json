@@ -1121,6 +1121,12 @@
         "use_direct_tls": "Bruk direkte TLS (SMTPS)",
         "use_direct_tls_description": "Bruk direkte TLS-tilkobling (SMTPS) i stedet for STARTTLS. Påkrevd for port 465. Hvis avkrysset, brukes STARTTLS (for porter 587/25).",
         "port_465_warning": "Port 465 krever vanligvis direkte TLS (SMTPS). Vennligst aktiver 'Bruk direkte TLS (SMTPS)' for sikre tilkoblinger."
+      },
+      "sections": {
+        "general": "Hva som skal sjekkes, og navnet du ser det under.",
+        "intervals": "Hvor ofte det sjekkes, og hvor mange feil som betyr at det er nede.",
+        "notifications": "Hvem som får beskjed når statusen endres.",
+        "organize_title": "Tagger og plassering"
       }
     },
     "page": {
@@ -1193,10 +1199,15 @@
         "paused": "Pauset",
         "pending": "Venter",
         "up": "Opp"
-      }
+      },
+      "last_check": "Siste sjekk"
     },
     "stale": {
       "not_checked_since": "Ikke sjekket siden {{time}}"
+    },
+    "overview": {
+      "down": "Overvåkninger nede: {{number}}",
+      "none_down": "Ingen overvåkninger er nede"
     }
   },
   "navigation": {

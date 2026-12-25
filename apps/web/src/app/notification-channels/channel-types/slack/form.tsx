@@ -32,7 +32,7 @@ export default function SlackForm() {
                 href="https://api.slack.com/messaging/webhooks"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline text-blue-600"
+                className="underline text-link"
               >
                 https://api.slack.com/messaging/webhooks
               </a>
@@ -63,7 +63,7 @@ export default function SlackForm() {
                 href="https://api.slack.com/authentication/token-types#bot"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline text-blue-600"
+                className="underline text-link"
               >
                 https://api.slack.com/authentication/token-types#bot
               </a>
@@ -114,7 +114,7 @@ export default function SlackForm() {
                   href="https://www.webfx.com/tools/emoji-cheat-sheet/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline text-blue-600"
+                  className="underline text-link"
                 >
                   https://www.webfx.com/tools/emoji-cheat-sheet/
                 </a>

@@ -1121,6 +1121,12 @@
         "use_direct_tls": "Folosește TLS direct (SMTPS)",
         "use_direct_tls_description": "Utilizați conexiune TLS directă (SMTPS) în loc de STARTTLS. Necesara pentru portul 465. Dacă nu este bifat, se utilizează STARTTLS (pentru porturile 587/25).",
         "port_465_warning": "Portul 465 necesită de obicei TLS direct (SMTPS). Vă rugăm să activați „Folosește TLS direct (SMTPS)” pentru conexiuni securizate."
+      },
+      "sections": {
+        "general": "Ce se verifică și sub ce nume îl veți vedea.",
+        "intervals": "Cât de des se verifică și câte eșecuri înseamnă că este nefuncțional.",
+        "notifications": "Cine află când se schimbă starea.",
+        "organize_title": "Etichete și locație"
       }
     },
     "page": {
@@ -1193,10 +1199,15 @@
         "paused": "Pauză",
         "pending": "În așteptare",
         "up": "Funcționează"
-      }
+      },
+      "last_check": "Ultima verificare"
     },
     "stale": {
       "not_checked_since": "Neverificat din {{time}}"
+    },
+    "overview": {
+      "down": "Monitoare nefuncționale: {{number}}",
+      "none_down": "Niciun monitor nu este nefuncțional"
     }
   },
   "navigation": {

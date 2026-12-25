@@ -20,7 +20,7 @@ export function TelemetryDocsLink({
       href={section ? `${TELEMETRY_DOCS_URL}#${section}` : TELEMETRY_DOCS_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className="underline text-blue-600"
+      className="underline text-link"
     >
       {children ?? t("telemetry.docs_link")}
     </a>

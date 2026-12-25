@@ -1121,6 +1121,12 @@
         "subprotocols": "Subprotocols",
         "subprotocols_description": "Separate several with commas. The monitor is Down if the server accepts none of them.",
         "title": "WebSocket Connection"
+      },
+      "sections": {
+        "general": "What to check, and the name you'll see it under.",
+        "intervals": "How often to check, and how many failures make it Down.",
+        "notifications": "Who hears about it when the status changes.",
+        "organize_title": "Tags and location"
       }
     },
     "page": {
@@ -1193,10 +1199,15 @@
         "paused": "Paused",
         "pending": "Pending",
         "up": "Up"
-      }
+      },
+      "last_check": "Last check"
     },
     "stale": {
       "not_checked_since": "Not checked since {{time}}"
+    },
+    "overview": {
+      "down": "Monitors down: {{number}}",
+      "none_down": "No monitors are down"
     }
   },
   "navigation": {

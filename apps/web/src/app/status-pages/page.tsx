@@ -6,12 +6,10 @@ import type { StatusPageModel } from "@/api";
 import { useState, useCallback, useEffect } from "react";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useSearchParams } from "@/hooks/useSearchParams";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import StatusPageCard from "./components/status-page-card";
-import { Label } from "@/components/ui/label";
 import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
 import { useDelayedLoading } from "@/hooks/useDelayedLoading";
+import { ListPanel, ListSkeleton, ListToolbar } from "@/components/list-panel";
 import EmptyList from "@/components/empty-list";
 import { Button } from "@/components/ui/button";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
@@ -81,58 +79,41 @@ const StatusPagesPage = () => {
       }}
     >
       <div>
-        <div className="mb-4 space-y-4">
-          <div className="flex flex-col gap-4 sm:flex-row sm:justify-end sm:gap-4 items-end">
-            {hasParams() && (
-              <div className="flex justify-start">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={clearAllFilters}
-                  className="w-fit h-[36px]"
-                >
-                  {t("common.clear_all_filters")}
-                </Button>
-              </div>
-            )}
-            <div className="flex flex-col gap-1 w-full sm:w-auto">
-              <Label htmlFor="search-status-pages">{t("status_pages.search_label")}</Label>
-              <Input
-                id="search-status-pages"
-                placeholder={t("status_pages.search_placeholder")}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full sm:w-[400px]"
-              />
-            </div>
-          </div>
-        </div>
+        <ListToolbar
+          id="search-status-pages"
+          label={t("status_pages.search_label")}
+          placeholder={t("status_pages.search_placeholder")}
+          value={search}
+          onChange={setSearch}
+        >
+          {hasParams() && (
+            <Button variant="ghost" onClick={clearAllFilters}>
+              {t("common.clear_all_filters")}
+            </Button>
+          )}
+        </ListToolbar>
 
         {statusPages.length === 0 && shouldShowSkeleton && (
-          <div className="flex flex-col space-y-2 mb-2">
-            {Array.from({ length: 7 }, (_, id) => (
-              <Skeleton className="h-[68px] w-full rounded-xl" key={id} />
-            ))}
-          </div>
+          <ListSkeleton rows={7} />
         )}
 
         {/* Status pages list */}
-        {statusPages.map((statusPage) => (
-          <StatusPageCard
-            key={statusPage.id}
-            statusPage={statusPage}
-            onClick={() => navigate(workspacePath(`/status-pages/${statusPage.id}/edit`))}
-          />
-        ))}
+        {statusPages.length > 0 && (
+          <ListPanel>
+            {statusPages.map((statusPage) => (
+              <StatusPageCard
+                key={statusPage.id}
+                statusPage={statusPage}
+                onClick={() => navigate(workspacePath(`/status-pages/${statusPage.id}/edit`))}
+              />
+            ))}
+          </ListPanel>
+        )}
 
         {/* Sentinel for infinite scroll */}
         <div ref={sentinelRef} style={{ height: 1 }} />
         {isFetchingNextPage && (
-          <div className="flex flex-col space-y-2 mb-2">
-            {Array.from({ length: 3 }, (_, i) => (
-              <Skeleton key={i} className="h-[68px] w-full rounded-xl" />
-            ))}
-          </div>
+          <ListSkeleton rows={3} />
         )}
 
         {/* Empty state */}

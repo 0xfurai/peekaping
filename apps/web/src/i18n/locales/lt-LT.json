@@ -1121,6 +1121,12 @@
         "use_direct_tls": "Naudoti tiesioginį TLS (SMTPS)",
         "use_direct_tls_description": "Naudoti tiesioginį TLS ryšį (SMTPS) vietoj STARTTLS. Reikalingas prievadui 465. Jei nepažymėta, naudojamas STARTTLS (prievadams 587/25).",
         "port_465_warning": "Portas 465 paprastai reikalauja tiesioginio TLS (SMTPS). Prašome įjungti „Naudoti tiesioginį TLS (SMTPS)“ saugiems ryšiams."
+      },
+      "sections": {
+        "general": "Ką tikrinti ir kokiu pavadinimu tai matysite.",
+        "intervals": "Kaip dažnai tikrinti ir kiek nesėkmių reiškia, kad neveikia.",
+        "notifications": "Kas sužino, kai pasikeičia būsena.",
+        "organize_title": "Žymės ir vieta"
       }
     },
     "page": {
@@ -1193,10 +1199,15 @@
         "paused": "Pristabdytas",
         "pending": "Laukiama",
         "up": "Veikia"
-      }
+      },
+      "last_check": "Paskutinis patikrinimas"
     },
     "stale": {
       "not_checked_since": "Netikrinta nuo {{time}}"
+    },
+    "overview": {
+      "down": "Neveikiantys stebėjimo įrenginiai: {{number}}",
+      "none_down": "Visi stebėjimo įrenginiai veikia"
     }
   },
   "navigation": {

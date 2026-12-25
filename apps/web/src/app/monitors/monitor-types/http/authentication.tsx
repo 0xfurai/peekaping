@@ -1,6 +1,5 @@
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { TypographyH4 } from "@/components/ui/typography";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useFormContext, useWatch } from "react-hook-form";
 import { Textarea } from "@/components/ui/textarea";
@@ -310,10 +309,6 @@ const Authentication = () => {
 
   return (
     <>
-      <TypographyH4>
-        {t("monitors.form.http.authentication.title")}
-      </TypographyH4>
-
       <FormField
         control={form.control}
         name="authentication.authMethod"

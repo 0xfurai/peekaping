@@ -1121,6 +1121,12 @@
         "use_direct_tls": "使用直接 TLS (SMTPS)",
         "use_direct_tls_description": "使用直接 TLS 連線（SMTPS）而非 STARTTLS。連接埠 465 必須使用此選項。如未勾選，則使用 STARTTLS（適用於連接埠 587/25）。",
         "port_465_warning": "連接埠 465 通常需要直接 TLS（SMTPS）。請啟用「使用直接 TLS (SMTPS)」以建立安全連線。"
+      },
+      "sections": {
+        "general": "要檢查的內容，以及顯示的名稱。",
+        "intervals": "檢查的頻率，以及失敗多少次才算宕機。",
+        "notifications": "狀態改變時通知誰。",
+        "organize_title": "標籤和位置"
       }
     },
     "page": {
@@ -1193,10 +1199,15 @@
         "paused": "暫停中",
         "pending": "等待中",
         "up": "上線"
-      }
+      },
+      "last_check": "上次檢查"
     },
     "stale": {
       "not_checked_since": "自 {{time}} 起未有檢查"
+    },
+    "overview": {
+      "down": "宕機的監控：{{number}}",
+      "none_down": "沒有宕機的監控"
     }
   },
   "navigation": {

@@ -1121,6 +1121,12 @@
         "use_direct_tls": "Usar TLS directo (SMTPS)",
         "use_direct_tls_description": "Conexión TLS directa (SMTPS) en lugar de STARTTLS. Requerido para el puerto 465. Si no está marcado, usa STARTTLS (para los puertos 587/25).",
         "port_465_warning": "El puerto 465 normalmente requiere TLS directo (SMTPS). Por favor, active “Usar TLS directo (SMTPS)” para conexiones seguras."
+      },
+      "sections": {
+        "general": "Qué se comprueba y con qué nombre lo verás.",
+        "intervals": "Con qué frecuencia se comprueba y cuántos fallos lo dan por caído.",
+        "notifications": "Quién se entera cuando cambia el estado.",
+        "organize_title": "Etiquetas y ubicación"
       }
     },
     "page": {
@@ -1193,10 +1199,15 @@
         "paused": "Pausado",
         "pending": "Pendiente",
         "up": "En línea"
-      }
+      },
+      "last_check": "Última comprobación"
     },
     "stale": {
       "not_checked_since": "Sin comprobar desde {{time}}"
+    },
+    "overview": {
+      "down": "Monitores caídos: {{number}}",
+      "none_down": "Ningún monitor está caído"
     }
   },
   "navigation": {

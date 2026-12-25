@@ -17,8 +17,8 @@ import { useEffect, useState, useCallback } from "react";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useSearchParams } from "@/hooks/useSearchParams";
 import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ListSkeleton, SearchInput } from "@/components/list-panel";
+import MonitorsOverview from "./components/monitors-overview";
 import MonitorCard from "./components/monitor-card";
 import GroupedMonitorList from "./components/groups/grouped-monitor-list";
 import { monitorTypes } from "./monitor-types/registry";
@@ -33,7 +33,7 @@ import { MonitorsEmptyState } from "./components/monitors-empty-state";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
-import { ChevronDown, Search, X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -241,18 +241,15 @@ const MonitorsPage = () => {
       }}
     >
       <div>
+        {grouped && <MonitorsOverview onShowDown={() => setStatusFilter("down")} />}
         <div className="mb-5 flex flex-wrap items-center gap-2">
-          <div className="relative w-full sm:w-auto sm:min-w-52 sm:flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input
-              id="search-monitors"
-              aria-label={t("common.search")}
-              placeholder={t("monitors.filters.search_placeholder")}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-9"
-            />
-          </div>
+          <SearchInput
+            id="search-monitors"
+            label={t("common.search")}
+            placeholder={t("monitors.filters.search_placeholder")}
+            value={search}
+            onChange={setSearch}
+          />
           <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as "all" | "up" | "down" | "maintenance")}>
             <SelectTrigger id="status-filter" aria-label={t("monitors.filters.monitor_status")} className="w-[calc(50%-0.25rem)] sm:w-fit">
               <span className="text-muted-foreground">{t("monitors.filters.monitor_status")}</span>
@@ -374,11 +371,7 @@ const MonitorsPage = () => {
 
         {/* Monitors list */}
         {monitors.length === 0 && delayedLoader && (
-          <div className="flex flex-col space-y-2 mb-2">
-            {Array.from({ length: 7 }, (_, id) => (
-              <Skeleton className="h-16 w-full rounded-xl" key={id} />
-            ))}
-          </div>
+          <ListSkeleton rows={7} />
         )}
 
         {grouped && <GroupedMonitorList toolbar={toolbar} />}
@@ -390,7 +383,7 @@ const MonitorsPage = () => {
 
         {/* Monitors list */}
         {monitors.length > 0 && (
-          <div className="overflow-hidden rounded-xl border bg-card shadow-xs [&>[data-testid=monitor-card]:first-child]:border-t-0">
+          <div className="overflow-hidden rounded-2xl border bg-card shadow-panel [&>[data-testid=monitor-card]:first-child]:border-t-0">
           {monitors.map((monitor) => (
             <MonitorCard
               key={monitor.id}
@@ -405,11 +398,7 @@ const MonitorsPage = () => {
         {/* Sentinel for infinite scroll */}
         <div ref={sentinelRef} style={{ height: 1 }} />
         {delayedLoaderNextPage && (
-          <div className="flex flex-col space-y-2 mb-2">
-            {Array.from({ length: 3 }, (_, i) => (
-              <Skeleton key={i} className="h-16 w-full rounded-xl" />
-            ))}
-          </div>
+          <ListSkeleton rows={3} />
         )}
       </div>
     </Layout>

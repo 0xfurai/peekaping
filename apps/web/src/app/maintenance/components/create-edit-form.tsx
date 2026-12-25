@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { CardTitle } from "@/components/ui/card";
+import { FormActions, FormSection } from "@/components/section-card";
 import { Button } from "@/components/ui/button";
 import SingleMaintenanceWindowForm from "./single-maintenance-window-form";
 import CronExpressionForm from "./cron-expression-form";
@@ -182,12 +182,10 @@ const maintenanceDefaultValues: MaintenanceFormValues = {
 export default function CreateEditMaintenance({
   initialValues = maintenanceDefaultValues,
   isLoading = false,
-  mode = "create",
   onSubmit,
 }: {
   initialValues?: MaintenanceFormValues;
   isLoading?: boolean;
-  mode?: "create" | "edit";
   onSubmit: (data: MaintenanceFormValues) => void;
 }) {
   const { t } = useLocalizedTranslation();
@@ -214,13 +212,9 @@ export default function CreateEditMaintenance({
   };
 
   return (
-    <div className="flex flex-col gap-6 max-w-[800px]">
-      <CardTitle className="text-xl">
-        {mode === "edit" ? t("maintenance.edit_title") : t("maintenance.schedule_title")}
-      </CardTitle>
-
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
+        <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-10">
+          <FormSection title={t("ui.general")}>
           <FormField
             control={form.control}
             name="title"
@@ -255,13 +249,12 @@ export default function CreateEditMaintenance({
             )}
           />
 
-          <div className="space-y-4">
-            <h2 className="text-lg font-semibold">{t("maintenance.form.affected_monitors_title")}</h2>
-            <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">
-                {t("maintenance.form.affected_monitors_description")}
-              </p>
+          </FormSection>
 
+          <FormSection
+            title={t("maintenance.form.affected_monitors_title")}
+            description={t("maintenance.form.affected_monitors_description")}
+          >
               <SearchableMonitorSelector
                 value={form.watch("monitors")}
                 onSelect={(value) => {
@@ -269,12 +262,10 @@ export default function CreateEditMaintenance({
                 }}
                 onAddingChange={setAddingMonitors}
               />
-            </div>
-          </div>
+          </FormSection>
 
           {/* Date and Time */}
-          <div className="space-y-4">
-            <h2 className="text-lg font-semibold">{t("maintenance.form.date_time_title")}</h2>
+          <FormSection title={t("maintenance.form.date_time_title")}>
 
             {/* Strategy */}
             <FormField
@@ -309,15 +300,14 @@ export default function CreateEditMaintenance({
             {strategy === "recurring-day-of-month" && (
               <RecurringDayOfMonthForm />
             )}
-          </div>
+          </FormSection>
 
-          <div className="flex gap-2 pt-4">
+          <FormActions>
             <Button type="submit" disabled={isLoading || addingMonitors}>
               {isLoading ? t("common.saving") : t("common.save")}
             </Button>
-          </div>
+          </FormActions>
         </form>
       </Form>
-    </div>
   );
 }

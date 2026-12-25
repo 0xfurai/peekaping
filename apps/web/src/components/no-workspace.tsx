@@ -28,7 +28,7 @@ export function NoWorkspace() {
   };
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">
+    <div className="flex min-h-svh flex-col items-center justify-center bg-background page-glow p-6 md:p-10">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <CardTitle className="text-xl">{t("workspaces.none_title")}</CardTitle>

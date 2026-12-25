@@ -34,7 +34,7 @@ export default function GoogleChatForm() {
                   href="https://developers.google.com/chat/how-tos/webhooks"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline text-blue-600"
+                  className="underline text-link"
                 >
                   https://developers.google.com/chat/how-tos/webhooks
                 </a>

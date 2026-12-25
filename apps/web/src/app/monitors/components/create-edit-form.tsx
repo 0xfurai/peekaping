@@ -1,5 +1,6 @@
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FormActions } from "@/components/section-card";
 import { Form } from "@/components/ui/form";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useMonitorFormContext } from "../context/monitor-form-context";
@@ -55,16 +56,18 @@ const CreateEditForm = () => {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="space-y-6 max-w-[600px]"
+        className="space-y-10"
       >
         <definition.Form />
 
+        <FormActions>
         <Button type="submit" disabled={isPending}>
           {isPending && <Loader2 className="animate-spin" />}
           {mode === "create"
             ? t("monitors.form.buttons.create")
             : t("monitors.form.buttons.update")}
         </Button>
+        </FormActions>
       </form>
     </Form>
   );

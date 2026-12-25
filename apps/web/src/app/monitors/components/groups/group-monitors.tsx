@@ -66,7 +66,7 @@ const GroupMonitors = ({ groupId, empty }: GroupMonitorsProps) => {
       {!isLoading && monitors.length === 0 && empty}
       <SortableContext items={monitors.map((monitor) => `monitor:${monitor.id}`)}>
         {/* A group draws its own panel. The first row's rule is under the ungrouped panel's edge. */}
-        <div className={cn(!groupId && monitors.length > 0 && "mb-4 rounded-xl border bg-card shadow-xs [&>*:first-child_[data-testid=monitor-card]]:border-t-0")}>
+        <div className={cn(!groupId && monitors.length > 0 && "mb-5 rounded-2xl border bg-card shadow-panel [&>*:first-child_[data-testid=monitor-card]]:border-t-0")}>
           {monitors.map((monitor, index) => (
             <SortableMonitorCard
               key={monitor.id}

@@ -308,7 +308,7 @@ describe("PublicStatusPage, sections", () => {
     expect(headings(html)).toEqual(["h3 site", "h3 api"]);
     expect(html).not.toContain("<section");
     // The monitors share the one panel of the list
-    expect(html.match(/rounded-xl border bg-card/g)).toHaveLength(1);
+    expect(html.match(/rounded-2xl border bg-card/g)).toHaveLength(1);
     expect(html).toMatch(/<div class="space-y-4"><div class="[^"]*bg-card[^"]*"><div class="status-page-monitor/);
   });
 });

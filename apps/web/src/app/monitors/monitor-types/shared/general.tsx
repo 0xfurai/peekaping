@@ -1,7 +1,6 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { TypographyH4 } from "@/components/ui/typography";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { getMonitorType, type MonitorFormValues } from "../registry";
 import { useMonitorTypeOptions } from "./type-options";
@@ -19,7 +18,6 @@ const General = () => {
 
   return (
     <>
-      <TypographyH4>{t('ui.general')}</TypographyH4>
       <FormField
         control={form.control}
         name="name"

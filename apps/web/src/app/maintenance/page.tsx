@@ -1,5 +1,4 @@
 import { useState, useCallback, useEffect } from "react";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -28,13 +27,12 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import type { MaintenanceModel } from "@/api/types.gen";
 import Layout from "@/layout";
-import { Label } from "@/components/ui/label";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useSearchParams } from "@/hooks/useSearchParams";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
 import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import { commonMutationErrorHandler } from "@/lib/utils";
+import { ListPanel, ListSkeleton, ListToolbar } from "@/components/list-panel";
 import EmptyList from "@/components/empty-list";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useWorkspacePath } from "@/hooks/useWorkspacePath";
@@ -250,65 +248,46 @@ export default function MaintenancePage() {
   return (
     <Layout pageName={t("maintenance.page_title")} onCreate={handleCreateClick}>
       <div>
-        <div className="mb-4 space-y-4">
-          <div className="flex flex-col gap-4 sm:flex-row sm:justify-end sm:gap-4 items-end">
-            {hasParams() && (
-              <div className="flex justify-start">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={clearAllFilters}
-                  className="w-fit h-[36px]"
-                >
-                  {t("maintenance.page.clear_filters")}
-                </Button>
-              </div>
-            )}
-            <div className="flex flex-col gap-1 w-full sm:w-auto">
-              <Label htmlFor="search-maintenances">{t("common.search")}</Label>
-              <Input
-                id="search-maintenances"
-                placeholder={t("maintenance.page.search_placeholder")}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full sm:w-[400px]"
-              />
-            </div>
-          </div>
-        </div>
+        <ListToolbar
+          id="search-maintenances"
+          label={t("common.search")}
+          placeholder={t("maintenance.page.search_placeholder")}
+          value={search}
+          onChange={setSearch}
+        >
+          {hasParams() && (
+            <Button variant="ghost" onClick={clearAllFilters}>
+              {t("maintenance.page.clear_filters")}
+            </Button>
+          )}
+        </ListToolbar>
 
         {isLoading ? (
           shouldShowSkeleton && (
-            <div className="flex flex-col space-y-2 mb-2">
-              {Array.from({ length: 7 }, (_, id) => (
-                <Skeleton className="h-[68px] w-full rounded-xl" key={id} />
-              ))}
-            </div>
+            <ListSkeleton rows={7} />
           )
         ) : maintenances.length > 0 ? (
           <div>
-            {maintenances.map((maintenance: MaintenanceModel) => (
-              <MaintenanceCard
-                key={maintenance.id}
-                maintenance={maintenance}
-                onClick={() =>
-                  maintenance.id && handleEditClick(maintenance.id)
-                }
-                onDelete={() =>
-                  maintenance.id && handleDeleteClick(maintenance.id)
-                }
-                onToggleActive={() => handleToggleActive(maintenance)}
-                isPending={pauseMutation.isPending || resumeMutation.isPending}
-              />
-            ))}
+            <ListPanel>
+              {maintenances.map((maintenance: MaintenanceModel) => (
+                <MaintenanceCard
+                  key={maintenance.id}
+                  maintenance={maintenance}
+                  onClick={() =>
+                    maintenance.id && handleEditClick(maintenance.id)
+                  }
+                  onDelete={() =>
+                    maintenance.id && handleDeleteClick(maintenance.id)
+                  }
+                  onToggleActive={() => handleToggleActive(maintenance)}
+                  isPending={pauseMutation.isPending || resumeMutation.isPending}
+                />
+              ))}
+            </ListPanel>
             {/* Sentinel for infinite scroll */}
             <div ref={sentinelRef} style={{ height: 1 }} />
             {isFetchingNextPage && (
-              <div className="flex flex-col space-y-2 mb-2">
-                {Array.from({ length: 3 }, (_, i) => (
-                  <Skeleton key={i} className="h-[68px] w-full rounded-xl" />
-                ))}
-              </div>
+              <ListSkeleton rows={3} />
             )}
           </div>
         ) : (

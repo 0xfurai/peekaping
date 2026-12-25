@@ -1121,6 +1121,12 @@
         "use_direct_tls": "使用直連 TLS (SMTPS)",
         "use_direct_tls_description": "使用直接 TLS 連線（SMTPS）而非 STARTTLS。此設定為 465 端口所必須。若未勾選，將使用 STARTTLS（適用於 587/25 端口）。",
         "port_465_warning": "465 端口通常需要直接 TLS（SMTPS）。請啟用「使用直接 TLS（SMTPS）」以進行安全連線。"
+      },
+      "sections": {
+        "general": "要檢查乜嘢，同埋顯示嘅名稱。",
+        "intervals": "幾耐檢查一次，同埋失敗幾多次先當係停機。",
+        "notifications": "狀態改變嗰陣通知邊個。",
+        "organize_title": "標籤同位置"
       }
     },
     "page": {
@@ -1193,10 +1199,15 @@
         "paused": "暫停",
         "pending": "等待中",
         "up": "正常"
-      }
+      },
+      "last_check": "上次檢查"
     },
     "stale": {
       "not_checked_since": "自 {{time}} 起未有檢查"
+    },
+    "overview": {
+      "down": "停機嘅監控：{{number}}",
+      "none_down": "冇監控停機"
     }
   },
   "navigation": {

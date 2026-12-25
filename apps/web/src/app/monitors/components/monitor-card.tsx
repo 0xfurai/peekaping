@@ -2,7 +2,7 @@ import type { MonitorMonitorResponseDto } from "@/api";
 import { Badge } from "@/components/ui/badge";
 import { StatusDot } from "@/components/status-dot";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { AlertTriangle, ChevronRight } from "lucide-react";
 import BarHistory from "@/components/bars";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
@@ -62,7 +62,7 @@ const MonitorCard = ({ monitor, probes, unsupportedProbeIds, dragHandle }: Monit
   return (
     // A row of the panel its list draws around it; the rule above it separates it from the last one
     <div
-      className="cursor-pointer border-t px-4 py-3 transition-colors hover:bg-accent/50"
+      className="group/row cursor-pointer border-t px-5 py-3.5 transition-colors hover:bg-accent/50"
       onClick={() => navigate(workspacePath(`/monitors/${monitor.id}`))}
       data-testid="monitor-card"
     >
@@ -73,9 +73,6 @@ const MonitorCard = ({ monitor, probes, unsupportedProbeIds, dragHandle }: Monit
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <h3 className="min-w-0 truncate font-medium">{monitor.name}</h3>
-              <Badge variant="outline" className="px-1.5 py-0 text-[11px] font-normal text-muted-foreground">
-                {monitor.type}
-              </Badge>
               {probes?.map(({ id, name }) => {
                 const unsupported = !!unsupportedProbeIds?.includes(id);
                 const unsupportedText = t("probes.monitor_probe_unsupported", { name, type: monitor.type });
@@ -105,7 +102,9 @@ const MonitorCard = ({ monitor, probes, unsupportedProbeIds, dragHandle }: Monit
                   {paused ? t("monitors.view.status.paused") : statusView?.name(t)}
                 </span>
               )}
-              {(paused || statusView) && target && <span aria-hidden>·</span>}
+              {(paused || statusView) && <span aria-hidden>·</span>}
+              <span className="shrink-0">{monitor.type}</span>
+              {target && <span aria-hidden>·</span>}
               {/* Plain text, not a link: a click anywhere on the card opens the monitor.
                   contain-inline-size keeps a long target from widening the card, so it is cut short instead */}
               {target && (
@@ -139,24 +138,35 @@ const MonitorCard = ({ monitor, probes, unsupportedProbeIds, dragHandle }: Monit
         </div>
 
         <div className="flex shrink-0 items-center gap-4 pl-7 md:pl-0">
-          <div className={cn("min-w-0 flex-1 md:w-60 md:flex-none lg:w-72", paused && "opacity-40")}>
+          <div className={cn("min-w-0 flex-1 md:w-52 md:flex-none lg:w-64", paused && "opacity-40")}>
             <BarHistory
-              segmentWidth={4}
-              gap={2}
-              barHeight={20}
-              borderRadius={2}
+              segmentWidth={3}
+              gap={3}
+              barHeight={24}
+              borderRadius={3}
               data={heartbeats?.data || []}
               tooltip={false}
             />
           </div>
-          <span
-            className="flex w-14 items-center justify-end gap-1 text-sm tabular-nums text-muted-foreground"
-            title={`${t("monitors.card.check_interval")} ${monitor.interval}s`}
-          >
-            <RefreshCw className="size-3" aria-hidden />
-            <span className="sr-only">{t("monitors.card.check_interval")}</span>
-            {monitor.interval}s
+          <span className="flex w-20 flex-col items-end text-sm leading-tight tabular-nums">
+            {/* A check that failed has no response time to show */}
+            {!paused && lastHeartbeat?.status === 1 && (
+              <span title={t("monitors.view.locations.response_time")}>
+                {lastHeartbeat.ping} {t("timezone.ms")}
+              </span>
+            )}
+            <span
+              className="text-xs text-muted-foreground"
+              title={`${t("monitors.card.check_interval")} ${monitor.interval}s`}
+            >
+              <span className="sr-only">{t("monitors.card.check_interval")}</span>
+              {monitor.interval}s
+            </span>
           </span>
+          <ChevronRight
+            className="-mr-1 hidden size-4 text-muted-foreground/50 transition-transform group-hover/row:translate-x-0.5 group-hover/row:text-foreground md:block"
+            aria-hidden
+          />
         </div>
       </div>
     </div>

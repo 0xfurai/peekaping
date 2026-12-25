@@ -14,13 +14,8 @@ import {
   putAdminSettingsMutation,
 } from "@/api/@tanstack/react-query.gen";
 import type { AdminInstallSettingsResponse } from "@/api/types.gen";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -200,9 +195,9 @@ function InstallSettingsForm({ settings }: { settings: AdminInstallSettingsRespo
   const passwordGoes = clearsSavedPassword(settings, pendingChange);
 
   return (
-    <form onSubmit={form.handleSubmit(submit)} className="flex flex-col gap-6" noValidate>
-      <fieldset disabled={saving} className="flex min-w-0 flex-col gap-6">
-        <Card>
+    <form onSubmit={form.handleSubmit(submit)} className="flex flex-col gap-10" noValidate>
+      <fieldset disabled={saving} className="flex min-w-0 flex-col gap-10">
+        <SectionCard>
           <CardHeader>
             <CardTitle>{t("admin.settings.signup.title")}</CardTitle>
             <CardDescription>{t("admin.settings.signup.description")}</CardDescription>
@@ -220,9 +215,9 @@ function InstallSettingsForm({ settings }: { settings: AdminInstallSettingsRespo
               </p>
             </SettingField>
           </CardContent>
-        </Card>
+        </SectionCard>
 
-        <Card>
+        <SectionCard>
           <CardHeader>
             <CardTitle>{t("admin.settings.sender.title")}</CardTitle>
             <CardDescription>{t("admin.settings.sender.description")}</CardDescription>
@@ -288,9 +283,9 @@ function InstallSettingsForm({ settings }: { settings: AdminInstallSettingsRespo
               <Input id="install-smtp-from" {...describedBy("install-smtp-from", smtp.from)} dir="ltr" placeholder="Peekaping <no-reply@example.com>" readOnly={smtp.from.locked} {...bind("from")} />
             </SettingField>
           </CardContent>
-        </Card>
+        </SectionCard>
 
-        <Card>
+        <SectionCard>
           <CardHeader>
             <CardTitle>{t("admin.settings.public_url.title")}</CardTitle>
             <CardDescription>{t("admin.settings.public_url.description")}</CardDescription>
@@ -300,9 +295,9 @@ function InstallSettingsForm({ settings }: { settings: AdminInstallSettingsRespo
               <Input id="install-public-url" {...describedBy("install-public-url", settings.publicUrl)} dir="ltr" type="url" placeholder="https://peekaping.example.com" readOnly={settings.publicUrl.locked} {...bind("publicUrl")} />
             </SettingField>
           </CardContent>
-        </Card>
+        </SectionCard>
 
-        <Card>
+        <SectionCard>
           <CardHeader>
             <CardTitle>{t("admin.settings.limits.title")}</CardTitle>
             <CardDescription>{t("admin.settings.limits.description")}</CardDescription>
@@ -349,7 +344,7 @@ function InstallSettingsForm({ settings }: { settings: AdminInstallSettingsRespo
               );
             })}
           </CardContent>
-        </Card>
+        </SectionCard>
       </fieldset>
 
       {saveError && (
@@ -394,7 +389,7 @@ function TestEmailCard({ unsaved }: { unsaved: boolean }) {
   };
 
   return (
-    <Card>
+    <SectionCard>
       <CardHeader>
         <CardTitle>{t("admin.settings.test_email.title")}</CardTitle>
         <CardDescription>{t("admin.settings.test_email.description")}</CardDescription>
@@ -431,7 +426,7 @@ function TestEmailCard({ unsaved }: { unsaved: boolean }) {
           </Alert>
         )}
       </CardContent>
-    </Card>
+    </SectionCard>
   );
 }
 
@@ -478,9 +473,8 @@ const InstallSettingsPage = () => {
   }, [hash, settled]);
 
   return (
-    <Layout pageName={t("admin.settings.page_name")}>
-      <div className="max-w-xl flex flex-col gap-6">
-        <p className="text-sm text-muted-foreground">{t("admin.settings.description")}</p>
+    <Layout pageName={t("admin.settings.page_name")} description={t("admin.settings.description")}>
+      <div className="flex flex-col gap-10">
         {isError ? (
           <p className="text-sm text-destructive">{t("admin.settings.load_failed")}</p>
         ) : isLoading || !settings ? (

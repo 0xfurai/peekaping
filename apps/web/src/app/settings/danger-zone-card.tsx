@@ -4,7 +4,8 @@ import { Loader2 } from "lucide-react";
 import { getMeQueryKey, postWorkspaceDeletionMutation } from "@/api/@tanstack/react-query.gen";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -36,7 +37,7 @@ function ScheduledDeletionCard({ scheduledAt }: { scheduledAt: string }) {
   const { timezone } = useTimezone();
   const { cancel, pending } = useCancelWorkspaceDeletion();
   return (
-    <Card className="border-destructive/50">
+    <SectionCard danger>
       <CardHeader>
         <CardTitle>{t("settings.danger_zone.title")}</CardTitle>
         <CardDescription>
@@ -49,7 +50,7 @@ function ScheduledDeletionCard({ scheduledAt }: { scheduledAt: string }) {
           {t("workspaces.deletion.cancel")}
         </Button>
       </CardContent>
-    </Card>
+    </SectionCard>
   );
 }
 
@@ -57,7 +58,7 @@ function DeleteWorkspaceCard({ name }: { name: string }) {
   const { t } = useLocalizedTranslation();
   const [open, setOpen] = useState(false);
   return (
-    <Card className="border-destructive/50">
+    <SectionCard danger>
       <CardHeader>
         <CardTitle>{t("settings.danger_zone.title")}</CardTitle>
         <CardDescription>{t("settings.danger_zone.description")}</CardDescription>
@@ -68,7 +69,7 @@ function DeleteWorkspaceCard({ name }: { name: string }) {
         </Button>
       </CardContent>
       <DeleteWorkspaceDialog name={name} open={open} onClose={() => setOpen(false)} />
-    </Card>
+    </SectionCard>
   );
 }
 

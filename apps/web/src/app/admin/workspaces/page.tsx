@@ -37,10 +37,8 @@ const WorkspacesPage = () => {
   if (within !== page) setPage(within);
 
   return (
-    <Layout pageName={t("admin.workspaces.page_name")} isLoading={isLoading}>
+    <Layout pageName={t("admin.workspaces.page_name")} description={t("admin.workspaces.description")} isLoading={isLoading}>
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-muted-foreground">{t("admin.workspaces.description")}</p>
-
         <div className="flex flex-wrap items-center gap-3">
           <Input
             type="search"
@@ -67,8 +65,8 @@ const WorkspacesPage = () => {
         )}
 
         {workspaces.length > 0 && (
-          <Card>
-            <CardContent>
+          <Card className="py-2">
+            <CardContent className="px-3">
               <WorkspacesTable workspaces={workspaces} />
             </CardContent>
           </Card>

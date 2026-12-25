@@ -1121,6 +1121,12 @@
         "use_direct_tls": "Kasuta otsest TLS (SMTPS)",
         "use_direct_tls_description": "Kasuta otse TLS-ühendust (SMTPS) STARTTLS-i asemel. See on vajalik pordi 465 puhul. Kui valikut ei märgi, kasutatakse STARTTLS-i (portidel 587/25).",
         "port_465_warning": "Port 465 nõuab tavaliselt otse TLS (SMTPS). Palun aktiveerige 'Kasutage otse TLS (SMTPS)' turvaliste ühenduste jaoks."
+      },
+      "sections": {
+        "general": "Mida kontrollida ja millise nime all seda näed.",
+        "intervals": "Kui tihti kontrollida ja mitu tõrget tähendab, et see on maas.",
+        "notifications": "Kes saab teada, kui olek muutub.",
+        "organize_title": "Märgid ja asukoht"
       }
     },
     "page": {
@@ -1193,10 +1199,15 @@
         "paused": "Peatatud",
         "pending": "Ootel",
         "up": "Ülal"
-      }
+      },
+      "last_check": "Viimane kontroll"
     },
     "stale": {
       "not_checked_since": "Pole kontrollitud alates {{time}}"
+    },
+    "overview": {
+      "down": "Maas olevad monitoorid: {{number}}",
+      "none_down": "Ükski monitoor pole maas"
     }
   },
   "navigation": {
