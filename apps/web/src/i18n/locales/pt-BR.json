@@ -1012,6 +1012,12 @@
           "label": "Etiquetas",
           "no_tags": "Nenhuma tag disponível",
           "placeholder": "Selecione tags"
+        },
+        "upside_down": {
+          "description": "Uma verificação que falha conta como \"{{up}}\", e uma que tem sucesso como \"{{down}}\". Por exemplo, para uma porta que deve permanecer fechada.",
+          "label": "Modo invertido",
+          "push_description": "Um push coloca o monitor em \"{{down}}\", e um intervalo sem push o traz de volta para \"{{up}}\".",
+          "slow_response_off": "No modo invertido, os alertas de resposta lenta ficam desativados: o monitor está em \"{{up}}\" quando a verificação falha."
         }
       },
       "snmp": {

@@ -14,6 +14,18 @@ import (
 func slowFloatPtr(v float64) *float64                                { return &v }
 func slowModePtr(v shared.SlowResponseMode) *shared.SlowResponseMode { return &v }
 
+func TestSlowResponse_IsRefusedOnAnUpsideDownMonitor(t *testing.T) {
+	yes := true
+	_, err := resolveCreateSlowResponse(&CreateUpdateDto{
+		UpsideDown: &yes, SlowResponseMode: shared.SlowResponseModeFixed, SlowResponseThresholdMs: intPtr(500),
+	})
+	var invalid *InvalidSlowResponseError
+	require.ErrorAs(t, err, &invalid)
+
+	_, err = resolveCreateSlowResponse(&CreateUpdateDto{UpsideDown: &yes})
+	require.NoError(t, err, "with the alerts off there is nothing to refuse")
+}
+
 func TestSlowResponseValidation_Create(t *testing.T) {
 	t.Run("defaults to off with 3 consecutive checks", func(t *testing.T) {
 		cfg, err := resolveCreateSlowResponse(&CreateUpdateDto{})

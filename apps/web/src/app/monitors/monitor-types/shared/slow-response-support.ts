@@ -19,13 +19,15 @@ export interface SlowResponseError {
 }
 
 export const slowResponseErrors = (values: {
+  upside_down: boolean;
   slow_response_mode: SlowResponseMode;
   slow_response_threshold_ms: number | null;
   slow_response_multiplier: number | null;
   slow_response_min_ms: number | null;
   slow_response_consecutive: number | null;
 }): SlowResponseError[] => {
-  if (values.slow_response_mode === "off") return [];
+  // An upside-down monitor sends no alerts, so what the hidden fields hold is not checked
+  if (values.upside_down || values.slow_response_mode === "off") return [];
 
   const issues: SlowResponseError[] = [];
 

@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - feat: an Apprise notification channel sends through an [Apprise API](https://github.com/caronc/apprise-api) server you run, which reaches many services Peekaping has no channel type for. It sends to Apprise URLs typed in the channel, or to a configuration saved on the server, limited by tags if you like. See [Apprise](apps/docs/docs/notifications/apprise.md) (PP-415)
 - feat: custom CSS for a status page, in the status page form and as `custom_css` in the API, which accepted the field before and dropped it. The public page applies it, on its slug and its custom domains, and has [class names that stay the same](apps/docs/docs/status-pages.md) to style. The CSS can't load anything from another address: `@import`, `image-set()`, `image()`, `src()` and a `url()` that is not a `data:` URL or a `#fragment` answer 400, and so does CSS of more than 50,000 characters. The workspace export and import keep it, and files exported earlier still import (#233, PP-419)
   - Upgrade note: the upgrade adds the column `status_pages.custom_css`.
+- feat: upside-down mode turns a monitor's results around: a check that fails counts as Up, and one that passes as Down, for a port that must stay closed, for example. An upside-down push monitor goes Down when a push arrives and is Up again after an interval without one. It is a switch in the monitor form and `upside_down` in the API, webhook payloads and the workspace export, and it can't be combined with slow response alerts. See [Upside-down mode](apps/docs/docs/upside-down-mode.md) (#275, PP-418)
+  - Upgrade note: the upgrade adds the column `monitors.upside_down`.
 
 ### Changed
 

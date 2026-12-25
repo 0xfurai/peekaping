@@ -1012,6 +1012,12 @@
           "label": "Tag",
           "no_tags": "Tidak ada tag yang tersedia",
           "placeholder": "Pilih tag"
+        },
+        "upside_down": {
+          "description": "Pemeriksaan yang gagal dihitung sebagai \"{{up}}\", dan yang berhasil sebagai \"{{down}}\". Misalnya untuk port yang harus tetap tertutup.",
+          "label": "Mode terbalik",
+          "push_description": "Sebuah push mengubah monitor menjadi \"{{down}}\", dan satu interval tanpa push mengembalikannya ke \"{{up}}\".",
+          "slow_response_off": "Dalam mode terbalik, peringatan respons lambat nonaktif: monitor berstatus \"{{up}}\" saat pemeriksaannya gagal."
         }
       },
       "snmp": {
