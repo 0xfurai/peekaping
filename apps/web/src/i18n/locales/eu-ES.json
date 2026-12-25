@@ -1012,6 +1012,12 @@
           "label": "Etiketak",
           "no_tags": "Etiketarik ez",
           "placeholder": "Hautatu etiketak"
+        },
+        "upside_down": {
+          "description": "Huts egiten duen egiaztapena \"{{up}}\" gisa zenbatzen da, eta arrakasta duena \"{{down}}\" gisa. Adibidez, itxita egon behar duen ataka baterako.",
+          "label": "Alderantzizko modua",
+          "push_description": "Push batek monitorea \"{{down}}\" egoeran jartzen du, eta pushik gabeko tarte batek \"{{up}}\" egoerara itzultzen du.",
+          "slow_response_off": "Alderantzizko moduan erantzun motelaren alertak desaktibatuta daude: monitorea \"{{up}}\" dago bere egiaztapenak huts egiten duenean."
         }
       },
       "snmp": {
@@ -2361,6 +2367,8 @@
     "reached": "Mugan"
   },
   "monitor_groups": {
+    "edit": "Editatu taldeak",
+    "edit_done": "Eginda",
     "new_group": "Talde berria",
     "new_group_inside": "Azpitalde berria",
     "rename": "Aldatu izena",

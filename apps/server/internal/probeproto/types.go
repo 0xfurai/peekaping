@@ -94,17 +94,21 @@ type Proxy struct {
 }
 
 type Monitor struct {
-	ID             string    `json:"id"`
-	Name           string    `json:"name"`
-	Type           string    `json:"type"`
-	Interval       int       `json:"interval"`
-	Timeout        int       `json:"timeout"`
-	MaxRetries     int       `json:"max_retries"`
-	RetryInterval  int       `json:"retry_interval"`
-	ResendInterval int       `json:"resend_interval"`
-	Config         string    `json:"config"`
-	UpdatedAt      time.Time `json:"updated_at"`
-	Proxy          *Proxy    `json:"proxy,omitempty"`
+	ID             string `json:"id"`
+	Name           string `json:"name"`
+	Type           string `json:"type"`
+	Interval       int    `json:"interval"`
+	Timeout        int    `json:"timeout"`
+	MaxRetries     int    `json:"max_retries"`
+	RetryInterval  int    `json:"retry_interval"`
+	ResendInterval int    `json:"resend_interval"`
+	// UpsideDown is whether the server turns the monitor's results around. A probe sends what its
+	// check found either way, and reads this only to know when the monitor's retries apply: one that
+	// doesn't know it ignores it, so the protocol version stays the same.
+	UpsideDown bool      `json:"upside_down,omitempty"`
+	Config     string    `json:"config"`
+	UpdatedAt  time.Time `json:"updated_at"`
+	Proxy      *Proxy    `json:"proxy,omitempty"`
 }
 
 type AssignmentsResponse struct {

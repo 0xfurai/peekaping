@@ -1012,6 +1012,12 @@
           "label": "Tagi",
           "no_tags": "Brak dostępnych tagów",
           "placeholder": "Wybierz tagi"
+        },
+        "upside_down": {
+          "description": "Nieudane sprawdzenie liczy się jako „{{up}}”, a udane jako „{{down}}”. Na przykład dla portu, który ma pozostać zamknięty.",
+          "label": "Tryb odwrócony",
+          "push_description": "Push przełącza monitor w stan „{{down}}”, a interwał bez pusha przywraca go do stanu „{{up}}”.",
+          "slow_response_off": "W trybie odwróconym alerty wolnej odpowiedzi są wyłączone: monitor ma stan „{{up}}”, gdy jego sprawdzenie się nie powiedzie."
         }
       },
       "snmp": {
@@ -2361,6 +2367,8 @@
     "reached": "Limit osiągnięty"
   },
   "monitor_groups": {
+    "edit": "Edytuj grupy",
+    "edit_done": "Gotowe",
     "new_group": "Nowa grupa",
     "new_group_inside": "Nowa podgrupa",
     "rename": "Zmień nazwę",

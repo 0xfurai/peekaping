@@ -1012,6 +1012,12 @@
           "label": "Étiquettes",
           "no_tags": "Aucun tag disponible",
           "placeholder": "Sélectionner des étiquettes"
+        },
+        "upside_down": {
+          "description": "Une vérification qui échoue compte comme « {{up}} », et une qui réussit comme « {{down}} ». Par exemple, pour un port qui doit rester fermé.",
+          "label": "Mode inversé",
+          "push_description": "Un push fait passer le moniteur à « {{down}} », et un intervalle sans push le ramène à « {{up}} ».",
+          "slow_response_off": "En mode inversé, les alertes de réponse lente sont désactivées : le moniteur est « {{up}} » quand sa vérification échoue."
         }
       },
       "snmp": {
@@ -2361,6 +2367,8 @@
     "reached": "Limite atteinte"
   },
   "monitor_groups": {
+    "edit": "Modifier les groupes",
+    "edit_done": "Terminé",
     "new_group": "Nouveau groupe",
     "new_group_inside": "Nouveau sous-groupe",
     "rename": "Renommer",

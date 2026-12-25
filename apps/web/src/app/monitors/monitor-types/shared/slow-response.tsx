@@ -24,6 +24,17 @@ const SlowResponse = () => {
   const form = useFormContext();
   const mode: SlowResponseMode = form.watch("slow_response_mode") ?? "off";
 
+  if (form.watch("upside_down")) {
+    return (
+      <div className="space-y-4">
+        <TypographyH4>{t("monitors.form.shared.slow_response.title")}</TypographyH4>
+        <p className="text-muted-foreground text-sm">
+          {t("monitors.form.shared.upside_down.slow_response_off", { up: t("common.up") })}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       <TypographyH4>
