@@ -30,7 +30,7 @@ type fitter struct {
 func (s *ServiceImpl) fit(ctx context.Context, id workspace.ID, doc *Document, found *problems) (*importPlan, error) {
 	f := &fitter{
 		s: s, id: id, doc: doc, found: found,
-		plan:           &importPlan{reusedTags: map[string]string{}, maintenances: doc.Maintenances},
+		plan:           &importPlan{reusedTags: map[string]string{}, groups: doc.MonitorGroups, maintenances: doc.Maintenances},
 		skippedProxies: map[string]string{},
 	}
 	var err error

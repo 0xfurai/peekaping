@@ -71,7 +71,7 @@ describe("changeMessage", () => {
 describe("createdLines", () => {
   it("lists what was created, leaving out what wasn't", () => {
     expect(
-      createdLines({ tags: 1, proxies: 0, notificationChannels: 2, monitors: 3, maintenances: 0, statusPages: 1 }, t)
+      createdLines({ tags: 1, proxies: 0, notificationChannels: 2, monitorGroups: 0, monitors: 3, maintenances: 0, statusPages: 1 }, t)
     ).toEqual([
       { key: "tags", label: "Tags", count: 1 },
       { key: "notificationChannels", label: "Notification channels", count: 2 },
@@ -81,7 +81,7 @@ describe("createdLines", () => {
   });
 
   it("is empty when nothing was created", () => {
-    expect(createdLines({ tags: 0, proxies: 0, notificationChannels: 0, monitors: 0, maintenances: 0, statusPages: 0 }, t)).toEqual([]);
+    expect(createdLines({ tags: 0, proxies: 0, notificationChannels: 0, monitorGroups: 0, monitors: 0, maintenances: 0, statusPages: 0 }, t)).toEqual([]);
   });
 });
 

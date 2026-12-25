@@ -24,6 +24,7 @@ type importPlan struct {
 	tags         []Tag
 	proxies      []Proxy
 	channels     []NotificationChannel
+	groups       []MonitorGroup
 	monitors     []plannedMonitor
 	maintenances []Maintenance
 	pages        []plannedPage
@@ -44,6 +45,8 @@ type plannedMonitor struct {
 	proxyRef    string
 	channelRefs []string
 	tagRefs     []string
+	groupRef    string
+	position    int
 }
 
 type plannedPage struct {

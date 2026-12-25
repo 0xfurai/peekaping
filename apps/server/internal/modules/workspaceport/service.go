@@ -10,6 +10,7 @@ import (
 	"peekaping/internal/modules/heartbeat"
 	"peekaping/internal/modules/maintenance"
 	"peekaping/internal/modules/monitor"
+	"peekaping/internal/modules/monitor_group"
 	"peekaping/internal/modules/monitor_maintenance"
 	"peekaping/internal/modules/monitor_notification"
 	"peekaping/internal/modules/monitor_status_page"
@@ -70,6 +71,7 @@ type Dependencies struct {
 	Proxies              proxy.Repository
 	Channels             notification_channel.Repository
 	Providers            *notification_channel.ProviderRegistry
+	Groups               monitor_group.Repository
 	Monitors             monitor.MonitorRepository
 	MonitorNotifications monitor_notification.Repository
 	MonitorTags          monitor_tag.Repository
