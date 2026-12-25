@@ -481,6 +481,12 @@
       "unknown": "Den här inbjudan kan inte användas. Be om en ny."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Inloggningen är avstängd, så Peekaping öppnas bara på en lokal adress eller på sin egen. Om {{origin}} är din anger du den i CLIENT_URL och startar om Peekaping.",
+    "docs_link": "Läs mer om att köra utan inloggning",
+    "title": "Inloggningen är avstängd",
+    "warning": "Alla som kan öppna den här adressen har full kontroll över Peekaping, även sparade lösenord och nycklar. Exponera den aldrig mot internet."
+  },
   "maintenance": {
     "card": {
       "aria": {

@@ -136,6 +136,7 @@ type parts struct {
 	NotificationHistory  notification_sent_history.Service
 	TLSInfo              monitor_tls_info.Service
 	AccountTokens        auth.AccountRepository
+	Accounts             auth.Service
 	LoginState           *bruteforce.StateCleaner
 	CleanupLock          cleanup.RunLock
 	Monitors             monitor.Service
@@ -297,6 +298,11 @@ func startJobs(ctx context.Context, p parts, cfg *config.Config, logger *zap.Sug
 
 	if err := p.Settings.InitializeSettings(ctx); err != nil {
 		return j, fmt.Errorf("failed to initialize JWT settings: %w", err)
+	}
+
+	// DISABLE_AUTH needs an install with one user. One with more stops startup.
+	if err := p.Accounts.ApplyLoginMode(ctx); err != nil {
+		return j, err
 	}
 
 	// PROBE_BOOTSTRAP_TOKEN becomes the local probe's token, so that a stack comes up with a probe

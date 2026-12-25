@@ -34,6 +34,11 @@ type Service interface {
 	// FinishSSOTwoFA signs in an account with 2FA on, with the token SignInWithSSO gave and its
 	// code: ErrSSOExpired, ErrWrongTwoFACode, ErrTooManyTwoFACodes or ErrAccountDisabled
 	FinishSSOTwoFA(ctx context.Context, token, code string) (*LoginResponse, error)
+	// OpenSession signs in the install's one user without credentials while login is off, and
+	// returns ErrLoginOn while it is on
+	OpenSession(ctx context.Context) (*LoginResponse, error)
+	// ApplyLoginMode prepares the install for login being off or on. It runs once at startup.
+	ApplyLoginMode(ctx context.Context) error
 	RefreshToken(ctx context.Context, refreshToken string) (*LoginResponse, error)
 	UpdatePassword(ctx context.Context, userId string, dto UpdatePasswordDto) error
 	// DeleteAccount deletes the user's own account after they enter their password: ErrWrongPassword,
@@ -99,6 +104,8 @@ type ServiceImpl struct {
 	sso *sso
 	// passwordLoginOff is DISABLE_PASSWORD_LOGIN: nobody signs in or up with a password
 	passwordLoginOff bool
+	// loginOff is DISABLE_AUTH: the install has one user, and nobody signs in or up
+	loginOff bool
 }
 
 // ServiceOption changes how the service behaves
@@ -172,6 +179,9 @@ func NewService(
 }
 
 func (s *ServiceImpl) Register(ctx context.Context, dto RegisterDto) (*LoginResponse, error) {
+	if s.loginOff {
+		return nil, ErrLoginOff
+	}
 	if s.passwordLoginOff {
 		return nil, ErrPasswordLoginOff
 	}
@@ -424,7 +434,8 @@ func (s *ServiceImpl) Me(ctx context.Context, userId string) (*MeResponse, error
 		User:       &MeUser{ID: user.ID, Email: user.Email, InstanceAdmin: user.InstanceAdmin, EmailVerified: user.EmailVerifiedAt != nil, HasPassword: user.Password != ""},
 		Workspaces: make([]MeWorkspace, len(memberships)),
 
-		AccountEmails: s.verifier != nil && s.verifier.Enabled(),
+		// The account that an install without login makes has no real address to send to
+		AccountEmails: s.verifier != nil && s.verifier.Enabled() && user.Email != OpenOwnerEmail,
 		// A list, never null, so that the app can read it without a check
 		DisabledMonitorTypes: append([]string{}, s.disabledMonitorTypes...),
 		MinCheckInterval:     max(s.minCheckInterval, config.AbsoluteMinCheckInterval),
@@ -534,13 +545,13 @@ func (s *ServiceImpl) RefreshToken(ctx context.Context, refreshToken string) (*L
 	}
 
 	// Generate new access token
-	accessToken, err := s.tokenMaker.CreateAccessTokenForSession(ctx, user, began)
+	accessToken, err := s.tokenMaker.accessToken(ctx, user, began, claims.Open)
 	if err != nil {
 		return nil, err
 	}
 
 	// Generate new refresh token
-	newRefreshToken, err := s.tokenMaker.CreateRefreshTokenForSession(ctx, user, began)
+	newRefreshToken, err := s.tokenMaker.refreshToken(ctx, user, began, claims.Open)
 	if err != nil {
 		return nil, err
 	}

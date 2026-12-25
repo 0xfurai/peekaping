@@ -481,6 +481,12 @@
       "unknown": "Bu davet kullanılamıyor. Yenisini isteyin."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Oturum açma kapalı olduğundan Peekaping yalnızca yerel bir adreste veya kendi adresinde açılır. {{origin}} size aitse CLIENT_URL değerini bu adrese ayarlayın ve Peekaping'i yeniden başlatın.",
+    "docs_link": "Oturum açmadan kullanım hakkında daha fazla bilgi",
+    "title": "Oturum açma kapalı",
+    "warning": "Bu adresi açabilen herkes, kayıtlı parolalar ve anahtarlar dahil Peekaping üzerinde tam denetime sahiptir. Adresi asla internete açmayın."
+  },
   "maintenance": {
     "card": {
       "aria": {

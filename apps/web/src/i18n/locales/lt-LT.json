@@ -481,6 +481,12 @@
       "unknown": "Šio kvietimo naudoti negalima. Paprašykite naujo."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Prisijungimas išjungtas, todėl Peekaping atsidaro tik vietiniu arba savo adresu. Jei {{origin}} yra jūsų, nurodykite jį CLIENT_URL ir paleiskite Peekaping iš naujo.",
+    "docs_link": "Skaitykite daugiau apie naudojimą be prisijungimo",
+    "title": "Prisijungimas išjungtas",
+    "warning": "Kiekvienas, galintis atverti šį adresą, visiškai valdo Peekaping, įskaitant išsaugotus slaptažodžius ir raktus. Niekada neatverkite jo internetui."
+  },
   "maintenance": {
     "card": {
       "aria": {

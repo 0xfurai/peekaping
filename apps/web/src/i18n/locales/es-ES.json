@@ -481,6 +481,12 @@
       "unknown": "Esta invitación no se puede usar. Pide una nueva."
     }
   },
+  "login_off": {
+    "address_not_allowed": "El inicio de sesión está desactivado, así que Peekaping solo se abre en una dirección local o en la suya propia. Si {{origin}} es tuya, ponla en CLIENT_URL y reinicia Peekaping.",
+    "docs_link": "Más información sobre el uso sin inicio de sesión",
+    "title": "El inicio de sesión está desactivado",
+    "warning": "Cualquiera que pueda abrir esta dirección tiene control total de Peekaping, incluidas las contraseñas y claves guardadas. No la expongas nunca a internet."
+  },
   "maintenance": {
     "card": {
       "aria": {

@@ -39,6 +39,9 @@ type AuthChain struct {
 	trustedProxies   *httpx.TrustedProxies
 	logger           *zap.SugaredLogger
 
+	// loginOff is DISABLE_AUTH. See WithLoginOff.
+	loginOff bool
+
 	// The API rate limits (PP-159), nil when off. See WithAPIRateLimits.
 	workspaceLimit, apiKeyLimit *ratelimit.Limiter
 }
@@ -59,6 +62,28 @@ func NewAuthChain(
 		users:            users,
 		trustedProxies:   trustedProxies,
 		logger:           logger.Named("[auth_chain]"),
+	}
+}
+
+// WithLoginOff tells the chain that login is off, as DISABLE_AUTH does. It returns the chain for
+// chaining.
+func (ac *AuthChain) WithLoginOff(off bool) *AuthChain {
+	ac.loginOff = off
+	return ac
+}
+
+// WithLogin is for a route that makes no sense, or is not safe, while login is off: one that changes
+// an account, brings a second person in, or makes or deletes a workspace. It answers 403 then,
+// whatever the credentials.
+func (ac *AuthChain) WithLogin() httpx.Middleware {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if ac.loginOff {
+				httpx.JSON(w, http.StatusForbidden, utils.NewFailResponse(auth.ErrLoginOff.Error()))
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
 	}
 }
 

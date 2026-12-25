@@ -481,6 +481,12 @@
       "unknown": "Denne invitation kan ikke bruges. Bed om en ny."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Login er slået fra, så Peekaping åbner kun på en lokal adresse eller på sin egen. Hvis {{origin}} er din, skal du angive den i CLIENT_URL og genstarte Peekaping.",
+    "docs_link": "Læs mere om at køre uden login",
+    "title": "Login er slået fra",
+    "warning": "Alle, der kan åbne denne adresse, har fuld kontrol over Peekaping, også gemte adgangskoder og nøgler. Gør den aldrig tilgængelig fra internettet."
+  },
   "maintenance": {
     "card": {
       "aria": {

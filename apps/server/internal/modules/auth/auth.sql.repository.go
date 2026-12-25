@@ -227,6 +227,30 @@ func (r *SQLRepositoryImpl) AnyUser(ctx context.Context) (bool, error) {
 	return r.db.NewSelect().Model((*sqlModel)(nil)).Exists(ctx)
 }
 
+func (r *SQLRepositoryImpl) FindOnly(ctx context.Context) (*Model, error) {
+	var users []*sqlModel
+	if err := r.db.NewSelect().Model(&users).Limit(2).Scan(ctx); err != nil {
+		return nil, err
+	}
+	switch len(users) {
+	case 0:
+		return nil, nil
+	case 1:
+		return toDomainModelFromSQL(users[0]), nil
+	}
+	return nil, ErrSeveralUsers
+}
+
+func (r *SQLRepositoryImpl) DeleteOpenOwner(ctx context.Context) (bool, error) {
+	res, err := dbtx.DB(ctx, r.db).NewDelete().Model((*sqlModel)(nil)).
+		Where("email = ?", OpenOwnerEmail).Where("password = ''").Exec(ctx)
+	if err != nil {
+		return false, err
+	}
+	deleted, err := res.RowsAffected()
+	return deleted > 0, err
+}
+
 func (r *SQLRepositoryImpl) RecordLogin(ctx context.Context, id string, at time.Time) error {
 	// updated_at stays: signing in doesn't change the account. Two sign-ins can overlap and the
 	// earlier one commit last, so the time only moves forward.

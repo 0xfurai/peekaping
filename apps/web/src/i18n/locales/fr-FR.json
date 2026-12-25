@@ -481,6 +481,12 @@
       "unknown": "Cette invitation ne peut pas être utilisée. Demandez-en une nouvelle."
     }
   },
+  "login_off": {
+    "address_not_allowed": "La connexion est désactivée, Peekaping ne s'ouvre donc qu'à une adresse locale ou à la sienne. Si {{origin}} est à vous, indiquez-la dans CLIENT_URL et redémarrez Peekaping.",
+    "docs_link": "En savoir plus sur l'utilisation sans connexion",
+    "title": "La connexion est désactivée",
+    "warning": "Toute personne qui peut ouvrir cette adresse a le contrôle total de Peekaping, y compris des mots de passe et des clés enregistrés. Ne l'exposez jamais à Internet."
+  },
   "maintenance": {
     "card": {
       "aria": {

@@ -198,6 +198,16 @@ People can sign in through one OpenID Connect provider. These apply to the api a
 | `OIDC_TRUST_EMAIL` | bool | No | `false` | Take the provider's email addresses as verified when it doesn't say so |
 | `DISABLE_PASSWORD_LOGIN` | bool | No | `false` | Refuse sign-in and signup with a password. Needs the provider to be set up, or startup stops |
 
+### Login off configuration
+
+For one person at home: see [Run without login](../self-hosting/disable-login.md).
+
+| Variable | Type | Required | Default | Description |
+|----------|------|----------|---------|-------------|
+| `DISABLE_AUTH` | bool | No | `false` | Open the web app without a login page. Anyone who can reach the server has full control of it. Startup stops when the install has more than one user, or with `SIGNUP_MODE=open`, `OIDC_ISSUER_URL` or `CORS_ORIGINS=*` |
+
+The web app gets its session from `POST /api/v1/auth/open-session`, which needs no credentials and answers 404 while login is on. The rest of the API needs that session or an API key, as always.
+
 ### Suspended workspaces
 
 An instance admin lists the install's workspaces with `GET /api/v1/admin/workspaces` and suspends or resumes one with `PATCH /api/v1/admin/workspaces/{id}` and `{"suspended": true}` or `false`. Both are for an instance admin signed in as a user: anyone else, and any API key, gets 403. The list shows counts and metadata only (name, owners' emails, members, active and paused monitors, status pages, custom domains, and whether, why and since when the workspace is suspended), never a monitor's target, a channel or anything else inside a workspace. Each suspend and resume is logged with who did it.

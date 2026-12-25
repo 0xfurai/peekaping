@@ -481,6 +481,12 @@
       "unknown": "此邀请无法使用，请重新索取。"
     }
   },
+  "login_off": {
+    "address_not_allowed": "登录已关闭，因此 Peekaping 只能通过本地地址或其自身地址打开。如果 {{origin}} 是您的地址，请将 CLIENT_URL 设为该地址并重启 Peekaping。",
+    "docs_link": "详细了解免登录运行",
+    "title": "登录已关闭",
+    "warning": "任何能打开此地址的人都能完全控制 Peekaping，包括已保存的密码和密钥。切勿将其暴露到互联网。"
+  },
   "maintenance": {
     "card": {
       "aria": {

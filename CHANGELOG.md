@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - feat: an "All checks" switch on the monitor page's list of important notifications shows every heartbeat with its message (#235, #761)
 - feat: people sign in through an OpenID Connect provider (Authentik, Authelia, Keycloak, Google, Entra ID) with `OIDC_ISSUER_URL`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET`. The first sign-in links the account with the same verified email address. Someone without an account needs an invite, unless `OIDC_AUTO_CREATE_USERS` is on. `DISABLE_PASSWORD_LOGIN` leaves SSO as the only way in. Without these variables nothing changes. See [Single sign-on](apps/docs/docs/self-hosting/sso.md) (PP-38)
   - Upgrade note: the upgrade adds a `user_identities` table.
+- feat: `DISABLE_AUTH=true` turns login off, for one person at home: the web app opens straight to the monitors, without an account, and hides what is about accounts and other people. Anyone who can reach the server then has full control of it, so never expose it to the internet. It needs an install with one user or none, and unsetting it brings back the account and its password. See [Run without login](apps/docs/docs/self-hosting/disable-login.md) (#177, PP-412)
 
 ### Changed
 

@@ -3,6 +3,7 @@ package httpx
 import (
 	"errors"
 	"fmt"
+	"net"
 	"net/url"
 	"strconv"
 	"strings"
@@ -150,4 +151,34 @@ func (o *CORSOrigins) AllowOrigin(origin string) string {
 // listed reports whether the set is a list of origins, rather than any origin or none.
 func (o *CORSOrigins) listed() bool {
 	return o != nil && !o.any && len(o.origins) > 0
+}
+
+// localSuffixes end the names that public DNS doesn't serve, so no website can own one: mDNS
+// (RFC 6762), home networks (RFC 8375), ICANN's private-use name, "localhost" and what routers use
+var localSuffixes = []string{".localhost", ".local", ".home.arpa", ".internal", ".lan"}
+
+// AllowsLocalOrListed is whether origin is in the set, or its host is one that no website can take:
+// an IP address, a name without a dot, or a name under one of localSuffixes. It tells a page of the
+// install, opened by a home network's address, from a website whose domain points at that address.
+func (o *CORSOrigins) AllowsLocalOrListed(origin string) bool {
+	if o.AllowOrigin(origin) != "" {
+		return true
+	}
+	u, err := url.Parse(origin)
+	if err != nil {
+		return false
+	}
+	if _, web := originOf(u); !web {
+		return false
+	}
+	host := strings.TrimSuffix(strings.ToLower(u.Hostname()), ".")
+	if net.ParseIP(host) != nil || !strings.Contains(host, ".") {
+		return true
+	}
+	for _, suffix := range localSuffixes {
+		if strings.HasSuffix(host, suffix) {
+			return true
+		}
+	}
+	return false
 }

@@ -9,14 +9,17 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { useLoginOff } from "@/hooks/useLoginOff";
 import { useAuthStore } from "@/store/auth";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 
-// What a signed-in user sees when they are a member of no workspace: they can make one, or sign out.
+// What a signed-in user sees when they are a member of no workspace: they can make one, or sign out
+// (not on an install without login).
 export function NoWorkspace() {
   const { t } = useLocalizedTranslation();
   const clearTokens = useAuthStore((state) => state.clearTokens);
   const navigate = useNavigate();
+  const loginOff = useLoginOff();
   const [creating, setCreating] = useState(false);
 
   const handleLogout = () => {
@@ -35,9 +38,11 @@ export function NoWorkspace() {
           <Button className="w-full" onClick={() => setCreating(true)}>
             {t("workspaces.create_first")}
           </Button>
-          <Button variant="outline" className="w-full" onClick={handleLogout}>
-            {t("common.logout")}
-          </Button>
+          {!loginOff && (
+            <Button variant="outline" className="w-full" onClick={handleLogout}>
+              {t("common.logout")}
+            </Button>
+          )}
         </CardContent>
       </Card>
       <NewWorkspaceDialog open={creating} onOpenChange={setCreating} />
