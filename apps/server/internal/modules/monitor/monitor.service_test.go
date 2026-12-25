@@ -167,6 +167,11 @@ func (m *MockMonitorRepository) Place(ctx context.Context, workspaceID workspace
 	return m.Called(ctx, workspaceID, placed).Error(0)
 }
 
+func (m *MockMonitorRepository) FindGroupMembers(ctx context.Context, workspaceID workspace.ID) ([]*Model, error) {
+	args := m.Called(ctx, workspaceID)
+	return args.Get(0).([]*Model), args.Error(1)
+}
+
 func (m *MockMonitorRepository) ProxyInWorkspace(ctx context.Context, workspaceID workspace.ID, proxyID string) (bool, error) {
 	for _, call := range m.ExpectedCalls {
 		if call.Method == "ProxyInWorkspace" {

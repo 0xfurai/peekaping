@@ -1477,6 +1477,28 @@ func (r *SQLRepositoryImpl) FindPlaced(ctx context.Context, workspaceID workspac
 	return placed, nil
 }
 
+func (r *SQLRepositoryImpl) FindGroupMembers(ctx context.Context, workspaceID workspace.ID) ([]*Model, error) {
+	var sms []*sqlModel
+	err := dbtx.DB(ctx, r.db).NewSelect().Model(&sms).
+		Column("id", "workspace_id", "group_id", "type", "active", "status").
+		Where("m.workspace_id = ?", string(workspaceID)).Where("m.group_id IS NOT NULL").
+		Scan(ctx)
+	if err != nil {
+		return nil, err
+	}
+	models := make([]*Model, len(sms))
+	for i, sm := range sms {
+		models[i] = &Model{
+			ID: sm.ID, WorkspaceID: workspace.ID(sm.WorkspaceID), GroupID: deref(sm.GroupID), Type: sm.Type,
+			Active: sm.Active, Status: sm.Status, TypeDisabled: r.typeDisabled(sm.Type),
+		}
+	}
+	if err := r.markOverLimit(ctx, models); err != nil {
+		return nil, err
+	}
+	return models, nil
+}
+
 // Place writes the monitor's group and position, and nothing else: updated_at stays, since the
 // stale watchdog reads it (PP-40)
 func (r *SQLRepositoryImpl) Place(ctx context.Context, workspaceID workspace.ID, placed shared.Placed) error {

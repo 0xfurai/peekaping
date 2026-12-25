@@ -42,7 +42,16 @@ func NewService(repository Repository, monitors monitor.MonitorRepository, trans
 }
 
 func (s *ServiceImpl) FindAll(ctx context.Context, workspaceID workspace.ID) ([]*Model, error) {
-	return s.repository.FindAll(ctx, workspaceID)
+	groups, err := s.repository.FindAll(ctx, workspaceID)
+	if err != nil || len(groups) == 0 {
+		return groups, err
+	}
+	members, err := s.monitors.FindGroupMembers(ctx, workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	summarize(groups, members)
+	return groups, nil
 }
 
 func (s *ServiceImpl) FindByID(ctx context.Context, workspaceID workspace.ID, id string) (*Model, error) {

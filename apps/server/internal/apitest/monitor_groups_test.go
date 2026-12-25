@@ -5,6 +5,9 @@ import (
 	"testing"
 	"time"
 
+	"peekaping/internal/config"
+	"peekaping/internal/limits"
+
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -325,5 +328,93 @@ func TestMonitorGroups_DeletingAGroupMovesItsContentUpOneLevel(t *testing.T) {
 		assert.Empty(t, a.groupedMonitor(t, first).GroupID)
 		assert.Len(t, a.monitorNames(t, "?group_id=none"), 3)
 		assert.Equal(t, "", a.groupTree(t)["Older inner"])
+	})
+}
+
+// The statuses, as the API numbers them
+const (
+	statusDown        = 0
+	statusUp          = 1
+	statusPending     = 2
+	statusMaintenance = 3
+)
+
+func (a *app) setStatus(t *testing.T, monitorID string, status int) {
+	t.Helper()
+	w := a.request(t, http.MethodPatch, monitorsPath+"/"+monitorID, map[string]any{"status": status}, a.asAdmin)
+	require.Equal(t, http.StatusOK, w.Code, w.Body.String())
+}
+
+// assertGroup checks what a group shows, read by its ID and in the list
+func (a *app) assertGroup(t *testing.T, id string, status *int, monitors, running int, msg string) {
+	t.Helper()
+	got := []group{a.group(t, id)}
+	for _, g := range a.groups(t) {
+		if g.ID == id {
+			got = append(got, g)
+		}
+	}
+	require.Len(t, got, 2, msg)
+	for _, g := range got {
+		assert.Equal(t, status, g.Status, "status: "+msg)
+		assert.Equal(t, monitors, g.MonitorCount, "monitor_count: "+msg)
+		assert.Equal(t, running, g.RunningMonitorCount, "running_monitor_count: "+msg)
+	}
+}
+
+func shows(status int) *int { return &status }
+
+// AC3: a group shows the worst status among its running monitors, inner groups included
+func TestMonitorGroups_AGroupShowsTheWorstStatusOfItsRunningMonitors(t *testing.T) {
+	parallel(t)
+	forEachDatabase(t, func(t *testing.T, a *app) {
+		prod := a.createGroup(t, "Prod", "")
+		web := a.createGroup(t, "Web", prod.ID)
+		empty := a.createGroup(t, "Empty", "")
+		a.assertGroup(t, prod.ID, nil, 0, 0, "no monitor")
+
+		up := a.createMonitorIn(t, "Fine", prod.ID)
+		a.setStatus(t, up, statusUp)
+		a.assertGroup(t, prod.ID, shows(statusUp), 1, 1, "Up")
+
+		maintained := a.createMonitorIn(t, "Maintained", web.ID)
+		a.setStatus(t, maintained, statusMaintenance)
+		a.assertGroup(t, prod.ID, shows(statusMaintenance), 2, 2, "Maintenance is worse than Up")
+		a.assertGroup(t, web.ID, shows(statusMaintenance), 1, 1, "the inner group's own")
+
+		pending := a.createMonitorIn(t, "Pending", web.ID)
+		a.assertGroup(t, prod.ID, shows(statusPending), 3, 3, "Pending is worse than Maintenance")
+
+		down := a.createMonitorIn(t, "Broken", web.ID)
+		a.setStatus(t, down, statusDown)
+		a.assertGroup(t, prod.ID, shows(statusDown), 4, 4, "Down is worse than Pending")
+
+		a.pauseMonitor(t, down)
+		a.assertGroup(t, prod.ID, shows(statusPending), 4, 3, "a paused monitor doesn't count")
+		a.pauseMonitor(t, up)
+		a.pauseMonitor(t, maintained)
+		a.pauseMonitor(t, pending)
+		a.assertGroup(t, prod.ID, nil, 4, 0, "no running monitor")
+		a.assertGroup(t, empty.ID, nil, 0, 0, "an empty group")
+	})
+}
+
+// AC3: a monitor of a type that is off, or past the workspace's limit, doesn't run
+func TestMonitorGroups_AMonitorThatDoesNotRunDoesNotCount(t *testing.T) {
+	parallel(t)
+	forEachDatabaseWith(t, []func(*config.Config){withDisabledMonitorTypes("docker")}, func(t *testing.T, a *app) {
+		prod := a.createGroup(t, "Prod", "")
+		older := a.createMonitorIn(t, "Older", prod.ID)
+		a.setStatus(t, older, statusUp)
+		time.Sleep(2 * time.Millisecond)
+		newer := a.createMonitorIn(t, "Newer", prod.ID)
+		a.setStatus(t, newer, statusDown)
+		docker := a.storeMonitor(t, "Containers", "docker", dockerMonitorConfig, "")
+		decode[groupedMonitor](t, a.request(t, http.MethodPatch, monitorsPath+"/"+docker, map[string]any{"group_id": prod.ID}, a.asAdmin), http.StatusOK)
+		a.assertGroup(t, prod.ID, shows(statusDown), 3, 2, "the docker monitor is Pending and off")
+
+		a.setOwnLimits(t, a.firstWorkspace(t), &limits.Limits{Monitors: limitOf(1)})
+
+		a.assertGroup(t, prod.ID, shows(statusUp), 3, 1, "the newer monitor is past the limit")
 	})
 }
