@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Condición",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Valor esperado",
         "json_query_label": "Expresión de consulta JSON",
         "title": "Expresión de consulta JSON"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Busca que la palabra clave esté ausente en lugar de presente.",
         "invert_keyword_label": "Invertir palabra clave",
+        "keyword_is_regex_description": "Tratar la palabra clave como una expresión regular (sintaxis RE2) que debe coincidir en alguna parte de la respuesta.",
+        "keyword_is_regex_label": "Expresión regular",
         "keyword_label": "Palabra clave",
         "keyword_validation_title": "Validación de palabras clave"
       },

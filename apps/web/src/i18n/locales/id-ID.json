@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Kondisi",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Nilai Diharapkan",
         "json_query_label": "Ekspresi Query JSON",
         "title": "Ekspresi Query JSON"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Cari ketidakhadiran kata kunci, bukan kehadirannya.",
         "invert_keyword_label": "Balik Kata Kunci",
+        "keyword_is_regex_description": "Perlakukan kata kunci sebagai ekspresi reguler (sintaks RE2) yang harus cocok di suatu bagian respons.",
+        "keyword_is_regex_label": "Ekspresi Reguler",
         "keyword_label": "Kata Kunci",
         "keyword_validation_title": "Validasi Kata Kunci"
       },

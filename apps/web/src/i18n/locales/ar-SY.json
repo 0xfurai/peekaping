@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "الشرط",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "القيمة المتوقعة",
         "json_query_label": "تعبير استعلام JSON",
         "title": "تعبير استعلام JSON"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "ابحث عن غياب الكلمة المفتاحية بدلاً من وجودها.",
         "invert_keyword_label": "عكس الكلمة المفتاحية",
+        "keyword_is_regex_description": "اعتبار الكلمة المفتاحية تعبيرًا نمطيًا (صيغة RE2) يجب أن يطابق جزءًا من الاستجابة.",
+        "keyword_is_regex_label": "تعبير نمطي",
         "keyword_label": "الكلمة المفتاحية",
         "keyword_validation_title": "التحقق من صحة الكلمة المفتاحية"
       },

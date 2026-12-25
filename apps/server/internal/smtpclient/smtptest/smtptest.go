@@ -36,6 +36,8 @@ type Server struct {
 	rejectData string
 	// rejectRcpt, when set, is the reply to RCPT instead of accepting the recipient
 	rejectRcpt string
+	// rejectAddress maps an address to the reply to its RCPT
+	rejectAddress map[string]string
 }
 
 // Start runs a server until the test ends
@@ -70,6 +72,21 @@ func (s *Server) RejectRecipients(reply string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.rejectRcpt = reply
+}
+
+// RejectRecipient makes the server answer the RCPT for one address with the SMTP reply, and accept
+// the others. An empty reply accepts the address again.
+func (s *Server) RejectRecipient(address, reply string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if reply == "" {
+		delete(s.rejectAddress, address)
+		return
+	}
+	if s.rejectAddress == nil {
+		s.rejectAddress = map[string]string{}
+	}
+	s.rejectAddress[address] = reply
 }
 
 // Messages returns the messages taken so far, oldest first
@@ -170,14 +187,18 @@ func (c *session) handle(verb, rest string) bool {
 
 // recipient takes the recipient of the message, or answers with the rejection the test set
 func (c *session) recipient(rest string) {
+	to := address(rest)
 	c.server.mu.Lock()
 	rejected := c.server.rejectRcpt
+	if rejected == "" {
+		rejected = c.server.rejectAddress[to]
+	}
 	c.server.mu.Unlock()
 	if rejected != "" {
 		c.reply(rejected)
 		return
 	}
-	c.current.To = append(c.current.To, address(rest))
+	c.current.To = append(c.current.To, to)
 	c.reply("250 2.1.5 OK")
 }
 

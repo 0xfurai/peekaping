@@ -7,7 +7,7 @@ export const httpJsonQuerySchema = z
     type: z.literal("http-json-query"),
     url: z.string().url({ message: "Invalid URL" }),
     json_query: z.string().optional(),
-    json_condition: z.enum(["==", "!=", ">", "<", ">=", "<="]).optional(),
+    json_condition: z.enum(["==", "!=", ">", "<", ">=", "<=", "=~"]).optional(),
     expected_value: z.string().optional(),
   })
   .merge(monitorBaseSchema)

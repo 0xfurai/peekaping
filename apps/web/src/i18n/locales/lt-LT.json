@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Sąlyga",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Numatyta reikšmė",
         "json_query_label": "JSON užklausos išraiška",
         "title": "JSON užklausos išraiška"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Ieškokite, kad raktinis žodis nebūtų, o ne būtų.",
         "invert_keyword_label": "Apversti raktą",
+        "keyword_is_regex_description": "Raktažodį laikyti reguliariąja išraiška (RE2 sintaksė), kuri turi atitikti kurią nors atsakymo dalį.",
+        "keyword_is_regex_label": "Reguliarioji išraiška",
         "keyword_label": "Raktažodis",
         "keyword_validation_title": "Raktinių žodžių patvirtinimas"
       },

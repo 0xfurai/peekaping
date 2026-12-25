@@ -16,6 +16,8 @@ import (
 	"peekaping/internal/netguard"
 	"peekaping/internal/validation"
 	"peekaping/internal/version"
+	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -28,6 +30,7 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/tidwall/gjson"
 	"go.uber.org/zap"
+	"golang.org/x/net/idna"
 	"golang.org/x/net/proxy"
 )
 
@@ -35,6 +38,7 @@ func HTTPConfigStructLevelValidation(sl validator.StructLevel) {
 	cfg := sl.Current().Interface().(HTTPConfig)
 
 	validateHTTPBody(sl, cfg)
+	validateHTTPPatterns(sl, cfg)
 
 	// Authentication validation
 	if validate, ok := httpAuthValidators[cfg.AuthMethod]; ok {
@@ -66,6 +70,21 @@ func validateHTTPBody(sl validator.StructLevel, cfg HTTPConfig) {
 	}
 	if err := parse(cfg.Body); err != nil {
 		sl.ReportError(cfg.Body, "Body", "body", cfg.Encoding, "")
+	}
+}
+
+// validateHTTPPatterns reports a keyword or expected value that should be a regular expression but
+// doesn't compile
+func validateHTTPPatterns(sl validator.StructLevel, cfg HTTPConfig) {
+	if cfg.KeywordIsRegex {
+		if _, err := regexp.Compile(cfg.Keyword); err != nil {
+			sl.ReportError(cfg.Keyword, "Keyword", "keyword", "regexp", "")
+		}
+	}
+	if cfg.JsonCondition == "=~" {
+		if _, err := regexp.Compile(cfg.ExpectedValue); err != nil {
+			sl.ReportError(cfg.ExpectedValue, "ExpectedValue", "expected_value", "regexp", "")
+		}
 	}
 }
 
@@ -133,11 +152,12 @@ type HTTPConfig struct {
 	CheckCertExpiry     bool     `json:"check_cert_expiry"`
 
 	// Response validation fields
-	Keyword       string `json:"keyword,omitempty"`
-	InvertKeyword bool   `json:"invert_keyword,omitempty"`
-	JsonQuery     string `json:"json_query,omitempty"`
-	JsonCondition string `json:"json_condition,omitempty" validate:"omitempty,oneof='==' '!=' '>' '<' '>=' '<='"`
-	ExpectedValue string `json:"expected_value,omitempty"`
+	Keyword        string `json:"keyword,omitempty"`
+	KeywordIsRegex bool   `json:"keyword_is_regex,omitempty"`
+	InvertKeyword  bool   `json:"invert_keyword,omitempty"`
+	JsonQuery      string `json:"json_query,omitempty"`
+	JsonCondition  string `json:"json_condition,omitempty" validate:"omitempty,oneof='==' '!=' '>' '<' '>=' '<=' '=~'"`
+	ExpectedValue  string `json:"expected_value,omitempty"`
 
 	// Authentication fields
 	AuthMethod        string `json:"authMethod" validate:"required,oneof=none basic oauth2-cc ntlm mtls"`
@@ -328,17 +348,35 @@ func isStatusAccepted(statusCode int, accepted []string) bool {
 	return false
 }
 
-// Helper to check keyword in response body
-func checkKeyword(responseBody, keyword string, invert bool) bool {
+// Helper to check keyword in response body. With isRegex, the keyword is a regular expression that
+// must match somewhere in the body.
+func checkKeyword(responseBody, keyword string, invert, isRegex bool) (bool, error) {
 	if keyword == "" {
-		return true // No keyword check needed
+		return true, nil // No keyword check needed
 	}
 
-	found := strings.Contains(responseBody, keyword)
-	if invert {
-		return !found
+	var found bool
+	if isRegex {
+		var err error
+		if found, err = matchRegex(responseBody, keyword); err != nil {
+			return false, err
+		}
+	} else {
+		found = strings.Contains(responseBody, keyword)
 	}
-	return found
+	if invert {
+		return !found, nil
+	}
+	return found, nil
+}
+
+// matchRegex reports whether the regular expression pattern matches somewhere in value
+func matchRegex(value, pattern string) (bool, error) {
+	re, err := regexp.Compile(pattern)
+	if err != nil {
+		return false, fmt.Errorf("invalid regular expression: %w", err)
+	}
+	return re.MatchString(value), nil
 }
 
 // Helper to check JSON query and expected value
@@ -372,8 +410,13 @@ func checkJsonQuery(responseBody, jsonQuery, condition, expectedValue string) (b
 }
 
 // compareFullResponse compares the whole response to the expected value: as JSON when both are
-// JSON, and as text otherwise. Only equality is supported for either.
+// JSON, and as text otherwise. Only equality is supported for either, besides =~, which matches
+// the regular expression against the raw body.
 func compareFullResponse(responseBody, condition, expectedValue string) (bool, error) {
+	if condition == "=~" {
+		return matchRegex(responseBody, expectedValue)
+	}
+
 	var responseJson, expectedJson interface{}
 
 	// Try to parse both as JSON first
@@ -441,7 +484,8 @@ var orderedComparisons = map[string]orderedComparison{
 }
 
 // compareQueryResult applies the condition to the value a JSON query found. The condition is ==
-// when empty. Numbers compare as numbers, and anything else as strings.
+// when empty. Numbers compare as numbers, and anything else as strings; =~ matches the expected
+// value as a regular expression.
 func compareQueryResult(actualValue, condition, expectedValue string) (bool, error) {
 	if condition == "" {
 		condition = "=="
@@ -452,6 +496,8 @@ func compareQueryResult(actualValue, condition, expectedValue string) (bool, err
 		return actualValue == expectedValue, nil
 	case "!=":
 		return actualValue != expectedValue, nil
+	case "=~":
+		return matchRegex(actualValue, expectedValue)
 	}
 
 	comparison, ok := orderedComparisons[condition]
@@ -711,6 +757,7 @@ func (cfg *HTTPConfig) maxRedirects() int {
 // redirectPolicy is the client's CheckRedirect: it follows up to maxRedirects redirects. With 0 it
 // follows none and returns the redirect response itself, which the accepted status codes judge.
 func (h *HTTPExecutor) redirectPolicy(maxRedirects int) func(req *http.Request, via []*http.Request) error {
+	logged := false
 	return func(req *http.Request, via []*http.Request) error {
 		h.logger.Debugf("checkRedirect: %d redirects followed, max allowed: %d", len(via), maxRedirects)
 		if maxRedirects == 0 {
@@ -719,8 +766,98 @@ func (h *HTTPExecutor) redirectPolicy(maxRedirects int) func(req *http.Request, 
 		if len(via) > maxRedirects {
 			return fmt.Errorf("too many redirects: followed %d redirects, maximum allowed is %d", len(via), maxRedirects)
 		}
+		if chainLeftOrigin(via, req) {
+			dropped := dropRedirectSecrets(req.Header)
+			if len(dropped) > 0 && !logged {
+				logged = true
+				h.logger.Infof("redirect from %s left the origin: the check's request no longer carries the headers %s",
+					via[0].URL.Hostname(), strings.Join(dropped, ", "))
+			}
+		}
 		return nil
 	}
+}
+
+// redirectSafeHeaders are the headers a redirect keeps when it leaves the origin: they carry no
+// credential. Content-Type stays so that a body resent on a 307 or 308 keeps its type.
+var redirectSafeHeaders = map[string]bool{
+	"Accept":          true,
+	"Accept-Language": true,
+	"Content-Type":    true,
+	"User-Agent":      true,
+	"Cache-Control":   true,
+	"Pragma":          true,
+}
+
+// dropRedirectSecrets removes from h every header the monitor adds that can carry a secret:
+// the credentials and the custom headers, such as an API key. Only redirectSafeHeaders stay. It
+// returns the names of the headers it removed, sorted, without the Referer Go sets itself.
+func dropRedirectSecrets(h http.Header) []string {
+	var dropped []string
+	for name := range h {
+		canonical := http.CanonicalHeaderKey(name)
+		if redirectSafeHeaders[canonical] {
+			continue
+		}
+		delete(h, name)
+		if canonical != "Referer" {
+			dropped = append(dropped, canonical)
+		}
+	}
+	sort.Strings(dropped)
+	return dropped
+}
+
+// chainLeftOrigin reports whether any hop of the redirect chain up to req went to another host or
+// port, or from https to http. It looks at the whole chain, not the last hop: Go copies the first
+// request's headers onto each redirect, so a hop back to the first host must not get them again.
+func chainLeftOrigin(via []*http.Request, req *http.Request) bool {
+	for i := 1; i < len(via); i++ {
+		if hopLeavesOrigin(via[i-1].URL, via[i].URL) {
+			return true
+		}
+	}
+	return hopLeavesOrigin(via[len(via)-1].URL, req.URL)
+}
+
+// hopLeavesOrigin reports whether a redirect from one URL to another goes to another host or
+// effective port, or from https to http. An upgrade from http to https keeps the origin when the
+// port is the same, or the default 80 becomes the default 443.
+func hopLeavesOrigin(from, to *url.URL) bool {
+	if asciiHost(from) != asciiHost(to) {
+		return true
+	}
+	if from.Scheme == "https" && to.Scheme != "https" {
+		return true
+	}
+	fromPort, toPort := effectivePort(from), effectivePort(to)
+	if fromPort == toPort {
+		return false
+	}
+	return !(from.Scheme == "http" && to.Scheme == "https" && fromPort == "80" && toPort == "443")
+}
+
+// asciiHost is the host name of u in its ASCII form, in lower case: a Unicode host name of the
+// monitor and the punycode one in the server's Location are the same host. A trailing dot stays,
+// as Go's own header rule treats example.test. as another host. A name that does not convert is
+// compared as it is.
+func asciiHost(u *url.URL) string {
+	host := u.Hostname()
+	if ascii, err := idna.Lookup.ToASCII(host); err == nil {
+		return ascii
+	}
+	return strings.ToLower(host)
+}
+
+// effectivePort is the port of u, or the default port of its scheme
+func effectivePort(u *url.URL) string {
+	if port := u.Port(); port != "" {
+		return port
+	}
+	if u.Scheme == "https" {
+		return "443"
+	}
+	return "80"
 }
 
 // httpSender is what sends a check's request: the client, the TLS interceptor that captures the
@@ -915,13 +1052,21 @@ func (h *HTTPExecutor) evaluateResponse(m *Monitor, cfg *HTTPConfig, resp *http.
 
 // httpKeywordFailure describes how the body fails the keyword check, or is empty when it passes
 func httpKeywordFailure(cfg *HTTPConfig, responseBody string) string {
-	if cfg.Keyword == "" || checkKeyword(responseBody, cfg.Keyword, cfg.InvertKeyword) {
+	passed, err := checkKeyword(responseBody, cfg.Keyword, cfg.InvertKeyword, cfg.KeywordIsRegex)
+	if err != nil {
+		return fmt.Sprintf("Keyword check failed: %v", err)
+	}
+	if passed {
 		return ""
 	}
-	if cfg.InvertKeyword {
-		return fmt.Sprintf("Keyword check failed: keyword '%s' found in response (expected absent)", cfg.Keyword)
+	kind := "keyword"
+	if cfg.KeywordIsRegex {
+		kind = "pattern"
 	}
-	return fmt.Sprintf("Keyword check failed: keyword '%s' not found in response", cfg.Keyword)
+	if cfg.InvertKeyword {
+		return fmt.Sprintf("Keyword check failed: %s '%s' found in response (expected absent)", kind, cfg.Keyword)
+	}
+	return fmt.Sprintf("Keyword check failed: %s '%s' not found in response", kind, cfg.Keyword)
 }
 
 // httpJSONQueryFailure describes how the body fails the JSON query check, or is empty when it passes

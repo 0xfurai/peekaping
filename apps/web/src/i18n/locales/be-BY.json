@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Умова",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Чаканае значэнне",
         "json_query_label": "Выражэнне JSON-запыту",
         "title": "Выраз JSON-запыту"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Шукайце ключавое слова, якога няма, а не таго, што існуе.",
         "invert_keyword_label": "Інвертаваць ключавое слова",
+        "keyword_is_regex_description": "Лічыць ключавое слова рэгулярным выразам (сінтаксіс RE2), які павінен супадаць з часткай адказу.",
+        "keyword_is_regex_label": "Рэгулярны выраз",
         "keyword_label": "Ключавое слова",
         "keyword_validation_title": "Праверка ключавога слова"
       },

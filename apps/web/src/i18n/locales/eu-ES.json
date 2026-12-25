@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Baldintza",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Itxarritako balioa",
         "json_query_label": "JSON kontsulta adierazpena",
         "title": "JSON kontsulta adierazpena"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Bilatu gakoa ez dagoena, agertu dena baino.",
         "invert_keyword_label": "Aldatu gakoa",
+        "keyword_is_regex_description": "Tratatu gako-hitza adierazpen erregular gisa (RE2 sintaxia); erantzunaren zatiren batekin bat etorri behar du.",
+        "keyword_is_regex_label": "Adierazpen erregularra",
         "keyword_label": "Giltza",
         "keyword_validation_title": "Hitz gakoen balioztatzea"
       },

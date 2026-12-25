@@ -16,6 +16,7 @@ export interface HttpKeywordConfig {
   // Keyword validation fields
   keyword: string;
   invert_keyword?: boolean;
+  keyword_is_regex?: boolean;
 
   // Authentication fields
   authMethod: "none" | "basic" | "oauth2-cc" | "ntlm" | "mtls";
@@ -108,6 +109,7 @@ export const deserialize = (data: MonitorMonitorResponseDto): HttpKeywordFormVal
     check_cert_expiry: config.check_cert_expiry ?? false,
     keyword: config.keyword || "",
     invert_keyword: config.invert_keyword || false,
+    keyword_is_regex: config.keyword_is_regex || false,
   };
 };
 
@@ -127,6 +129,7 @@ export const serialize = (values: HttpKeywordFormValues): MonitorCreateUpdateDto
     // Keyword validation fields
     keyword: values.keyword,
     invert_keyword: values.invert_keyword,
+    keyword_is_regex: values.keyword_is_regex,
 
     // Include authentication fields based on method
     ...(values.authentication.authMethod === "basic" && {

@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Điều kiện",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Giá trị mong đợi",
         "json_query_label": "Biểu thức truy vấn JSON",
         "title": "Biểu thức truy vấn JSON"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Tìm kiếm khi từ khóa không xuất hiện thay vì xuất hiện.",
         "invert_keyword_label": "Đảo ngược từ khóa",
+        "keyword_is_regex_description": "Coi từ khóa là một biểu thức chính quy (cú pháp RE2) phải khớp với một phần nào đó trong phản hồi.",
+        "keyword_is_regex_label": "Biểu thức chính quy",
         "keyword_label": "Từ khóa",
         "keyword_validation_title": "Xác thực từ khóa"
       },

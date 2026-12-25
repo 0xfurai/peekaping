@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Villkor",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Förväntat värde",
         "json_query_label": "JSON-frågeuttryck",
         "title": "JSON-frågeuttryck"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Sök efter att nyckelordet saknas snarare än närvarande.",
         "invert_keyword_label": "Invertera nyckelord",
+        "keyword_is_regex_description": "Behandla nyckelordet som ett reguljärt uttryck (RE2-syntax) som måste matcha någonstans i svaret.",
+        "keyword_is_regex_label": "Reguljärt uttryck",
         "keyword_label": "Nyckelord",
         "keyword_validation_title": "Nyckelordsvalidering"
       },

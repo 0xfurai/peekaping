@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Condiție",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Valoare așteptată",
         "json_query_label": "Expresie de interogare JSON",
         "title": "Expresie de interogare JSON"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Căutați ca cuvântul cheie să fie absent în loc de prezent.",
         "invert_keyword_label": "Inversează cuvântul cheie",
+        "keyword_is_regex_description": "Tratează cuvântul cheie ca expresie regulată (sintaxă RE2) care trebuie să se potrivească undeva în răspuns.",
+        "keyword_is_regex_label": "Expresie regulată",
         "keyword_label": "Cuvânt cheie",
         "keyword_validation_title": "Validare cuvânt cheie"
       },

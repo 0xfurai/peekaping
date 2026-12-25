@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Shart",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Kutilgan Qiymat",
         "json_query_label": "JSON So‘rov ifodasi",
         "title": "JSON So'rov Ifodasi"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Kalit soʻzni mavjud emasligiga e’tibor bering, mavjudligiga emas.",
         "invert_keyword_label": "Teskari Kalit soʻz",
+        "keyword_is_regex_description": "Kalit so'zni javobning biror qismiga mos kelishi kerak bo'lgan muntazam ifoda (RE2 sintaksisi) sifatida qabul qilish.",
+        "keyword_is_regex_label": "Muntazam ifoda",
         "keyword_label": "Kalit soʻz",
         "keyword_validation_title": "Kalit Soʻz Tekshiruvi"
       },

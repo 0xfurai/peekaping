@@ -56,6 +56,8 @@ const HttpJsonQueryForm = () => {
             <br /><br />
             <strong>With query:</strong> Extract specific values and compare as strings using the specified condition.
             <br /><br />
+            <strong>Regex (=~):</strong> The expected value is a regular expression (RE2 syntax) that must match the extracted value, or the raw response when no query is specified.
+            <br /><br />
             See <a href="https://github.com/tidwall/gjson/blob/master/SYNTAX.md" target="_blank" rel="noopener noreferrer" className="underline">GJSON syntax documentation</a> for path examples and supported features.
           </div>
 
@@ -96,6 +98,7 @@ const HttpJsonQueryForm = () => {
                       <SelectItem value="<">&lt;</SelectItem>
                       <SelectItem value=">=">&gt;=</SelectItem>
                       <SelectItem value="<=">&lt;=</SelectItem>
+                      <SelectItem value="=~">{t("monitors.form.http_json_query.condition_regex")}</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />

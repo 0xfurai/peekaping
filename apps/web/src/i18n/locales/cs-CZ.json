@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Podmínka",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Očekávaná hodnota",
         "json_query_label": "JSON dotazový výraz",
         "title": "JSON dotazový výraz"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Hledejte, zda klíčové slovo chybí, spíše než že je přítomné.",
         "invert_keyword_label": "Invertovat klíčové slovo",
+        "keyword_is_regex_description": "Považovat klíčové slovo za regulární výraz (syntaxe RE2), který se musí shodovat s některou částí odpovědi.",
+        "keyword_is_regex_label": "Regulární výraz",
         "keyword_label": "Klíčové slovo",
         "keyword_validation_title": "Validace klíčového slova"
       },

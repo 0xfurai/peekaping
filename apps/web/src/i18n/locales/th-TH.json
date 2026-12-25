@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "เงื่อนไข",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "ค่าที่คาดหวัง",
         "json_query_label": "นิพจน์ค้นหา JSON",
         "title": "นิพจน์ค้นหา JSON"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "ค้นหาให้คีย์เวิร์ดหายไปแทนที่จะมีอยู่",
         "invert_keyword_label": "กลับคีย์เวิร์ด",
+        "keyword_is_regex_description": "ใช้คำสำคัญเป็นนิพจน์ทั่วไป (ไวยากรณ์ RE2) ซึ่งต้องตรงกับส่วนใดส่วนหนึ่งของการตอบกลับ",
+        "keyword_is_regex_label": "นิพจน์ทั่วไป",
         "keyword_label": "คีย์เวิร์ด",
         "keyword_validation_title": "ตรวจสอบคำหลัก"
       },

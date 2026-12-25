@@ -799,6 +799,7 @@
       },
       "http_json_query": {
         "condition_label": "Condition",
+        "condition_regex": "=~ (regex)",
         "expected_value_label": "Expected Value",
         "json_query_label": "JSON Query Expression",
         "title": "JSON Query Expression"
@@ -806,6 +807,8 @@
       "http_keyword": {
         "invert_keyword_description": "Look for the keyword to be absent rather than present.",
         "invert_keyword_label": "Invert Keyword",
+        "keyword_is_regex_description": "Treat the keyword as a regular expression (RE2 syntax) that must match somewhere in the response.",
+        "keyword_is_regex_label": "Regular Expression",
         "keyword_label": "Keyword",
         "keyword_validation_title": "Keyword Validation"
       },
