@@ -1,6 +1,7 @@
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test';
 import { adminAPI, createHTTPMonitor, deleteCreated, randomID } from './support/api';
 import { targetURL } from './support/fake-target';
+import { waitForMonitors } from './support/monitor-list';
 
 // The web app's addresses are /w/<workspaceId>/..., and every request it sends
 // to a workspace's data names that workspace in X-Workspace-ID (PP-147).
@@ -98,9 +99,10 @@ test('the monitor list is requested in the workspace of the address', async ({ p
   const workspace = await defaultWorkspaceOf(api);
   const monitorHeaders = recordWorkspaceHeaders(page, '/api/v1/monitors');
 
+  const monitorsLoaded = waitForMonitors(page);
   await page.goto(`/w/${workspace}/monitors`);
   await expect(page.getByTestId('create-entity')).toBeVisible();
-  await page.waitForLoadState('networkidle');
+  await monitorsLoaded;
 
   expect(monitorHeaders.length).toBeGreaterThan(0);
   expect(monitorHeaders).toEqual(monitorHeaders.map(() => workspace));
@@ -109,10 +111,11 @@ test('the monitor list is requested in the workspace of the address', async ({ p
   // there are, goes out from that address and so names none.
   monitorHeaders.length = 0;
   const meHeaders = recordWorkspaceHeaders(page, '/api/v1/me');
+  const monitorsLoadedAgain = waitForMonitors(page);
   await page.goto('/monitors');
   await expect(page).toHaveURL(new RegExp(`/w/${workspace}/monitors$`));
   await expect(page.getByTestId('create-entity')).toBeVisible();
-  await page.waitForLoadState('networkidle');
+  await monitorsLoadedAgain;
   expect(monitorHeaders.length).toBeGreaterThan(0);
   expect(monitorHeaders).toEqual(monitorHeaders.map(() => workspace));
   expect(meHeaders).toEqual([undefined]);

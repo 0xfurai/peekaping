@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { admin } from './support/admin';
+import { waitForMonitors } from './support/monitor-list';
 
 // Logging out only clears the browser's session; the tokens are stateless, so signing in
 // again in a fresh context leaves the saved session the other specs share untouched.
@@ -32,12 +33,16 @@ test('@critical After a logout the API client sends no Authorization header, and
 
   try {
     await page.goto('/login');
+    // The list asks for its monitors only once it has the groups. That request belongs to the
+    // signed-in page, so it has to be out before the recording starts.
+    const monitorsLoaded = waitForMonitors(page);
     await logIn();
+    await monitorsLoaded;
     await expect(page.getByTestId('create-entity')).toBeVisible();
 
     // Logging out does not reload the page, so whatever the API client holds stays in memory.
-    requests.length = 0;
     await page.getByRole('button', { name: admin.email }).click();
+    requests.length = 0;
     await page.getByRole('menuitem', { name: 'Log out' }).click();
     await expect(page).toHaveURL(/\/login$/);
 
