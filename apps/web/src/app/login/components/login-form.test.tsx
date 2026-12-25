@@ -64,3 +64,30 @@ describe("LoginForm sign up", () => {
     expect(html).not.toContain(text("auth.login.ask_admin"));
   });
 });
+
+// The same form on an install with an SSO provider
+const loginWithSso = (passwordLogin: boolean) =>
+  renderAs({ instanceAdmin: false, role: "owner" }, <LoginForm />, "/login", (queryClient) => {
+    queryClient.setQueryData(getAuthConfigQueryKey(), {
+      data: { accountEmails: true, signupOpen: false, ssoProviderName: "Authentik", passwordLogin },
+    });
+  });
+
+describe("LoginForm SSO", () => {
+  it("offers the provider beside the password form", () => {
+    const html = loginWithSso(true);
+    expect(html).toContain("Continue with Authentik");
+    expect(html).toContain('type="password"');
+  });
+
+  it("offers only the provider when passwords are off", () => {
+    const html = loginWithSso(false);
+    expect(html).toContain("Continue with Authentik");
+    expect(html).not.toContain('type="password"');
+    expect(html).not.toContain("/forgot-password");
+  });
+
+  it("has no provider button without one", () => {
+    expect(login(true)).not.toContain("Continue with");
+  });
+});

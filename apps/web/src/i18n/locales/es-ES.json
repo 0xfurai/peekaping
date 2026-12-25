@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Tus monitores empezarán cuando verifiques tu correo electrónico.",
       "member_message": "Los monitores de este espacio de trabajo empezarán cuando su propietario verifique su correo electrónico."
+    },
+    "sso": {
+      "or": "o",
+      "continue_with": "Continuar con {{provider}}",
+      "errors": {
+        "unavailable": "No se puede acceder al proveedor de inicio de sesión. Inténtalo más tarde.",
+        "expired": "El inicio de sesión no se completó. Inténtalo de nuevo.",
+        "email_unverified": "Tu proveedor de inicio de sesión no confirmó tu correo electrónico. Pide ayuda a un administrador.",
+        "no_account": "No hay ninguna cuenta para tu correo electrónico. Pide una invitación a un administrador.",
+        "account_unverified": "Existe una cuenta con tu correo electrónico, pero la dirección no está verificada. Restablece su contraseña y vuelve a iniciar sesión.",
+        "account_disabled": "Esta cuenta está desactivada. Pide ayuda a un administrador.",
+        "wrong_code": "El código es incorrecto. Inténtalo de nuevo."
+      }
     }
   },
   "bars": {
@@ -1878,7 +1891,8 @@
         "copy_success": "Copiado al portapapeles",
         "delete_confirm": "¿Estás seguro de que quieres eliminar esta clave API? Esta acción no se puede deshacer."
       }
-    }
+    },
+    "sso_only": "Inicias sesión mediante SSO, así que tu cuenta no tiene contraseña."
   },
   "sendgrid": {
     "api_key_description": "Su clave de API de SendGrid. Puede crear una en su cuenta de SendGrid bajo Configuración → Claves API. Asegúrese de que tenga los permisos 'Mail Send'.",

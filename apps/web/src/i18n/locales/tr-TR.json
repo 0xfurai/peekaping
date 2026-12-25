@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "E-postanızı doğruladığınızda monitörleriniz başlar.",
       "member_message": "Bu çalışma alanının monitörleri, sahibi e-postasını doğruladığında başlar."
+    },
+    "sso": {
+      "or": "veya",
+      "continue_with": "{{provider}} ile devam et",
+      "errors": {
+        "unavailable": "Oturum açma sağlayıcısına ulaşılamıyor. Daha sonra tekrar deneyin.",
+        "expired": "Oturum açma tamamlanmadı. Tekrar deneyin.",
+        "email_unverified": "Oturum açma sağlayıcınız e-posta adresinizi doğrulamadı. Bir yöneticiden yardım isteyin.",
+        "no_account": "E-posta adresiniz için bir hesap yok. Bir yöneticiden davet isteyin.",
+        "account_unverified": "E-posta adresinizle bir hesap var, ancak adres doğrulanmamış. Parolasını sıfırlayın, ardından tekrar oturum açın.",
+        "account_disabled": "Bu hesap devre dışı. Bir yöneticiden yardım isteyin.",
+        "wrong_code": "Kod yanlış. Tekrar deneyin."
+      }
     }
   },
   "bars": {
@@ -1878,7 +1891,8 @@
         "copy_success": "Panoya kopyalandı",
         "delete_confirm": "Bu API anahtarını silmek istediğinizden emin misiniz? Bu işlem geri alınamaz."
       }
-    }
+    },
+    "sso_only": "SSO ile oturum açıyorsunuz, bu nedenle hesabınızın parolası yok."
   },
   "sendgrid": {
     "api_key_description": "SendGrid API anahtarınız. SendGrid hesabınızda Ayarlar → API Anahtarları altında bir tane oluşturabilirsiniz. \"Mail Send\" izinlerine sahip olduğundan emin olun.",
