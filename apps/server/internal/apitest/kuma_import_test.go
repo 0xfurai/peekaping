@@ -86,6 +86,7 @@ func seedKuma(t *testing.T, version string) string {
 		db.Insert("monitor_notification", row{"monitor_id": api, "notification_id": id})
 	}
 	page := db.Insert("status_page", row{"slug": "status", "title": "Status", "icon": "", "theme": "auto", "published": 1})
+	db.Insert("incident", row{"title": "Slow checkout", "content": "We are on it", "style": "danger", "status_page_id": page, "created_date": "2026-03-01 10:00:00"})
 	section := db.Insert("group", row{"name": "Services", "status_page_id": page, "public": 1, "active": 1, "weight": 1})
 	db.Insert("monitor_group", row{"monitor_id": worker, "group_id": section, "weight": 1})
 	return fileContent(t, db.Path)
@@ -147,6 +148,10 @@ func TestKumaImport_PreviewsAndThenImports(t *testing.T) {
 			require.Len(t, after.StatusPages, 1)
 			require.Len(t, after.StatusPages[0].Sections, 1)
 			assert.Equal(t, "Services", after.StatusPages[0].Sections[0].Name)
+			posted := time.Date(2026, 3, 1, 10, 0, 0, 0, time.UTC)
+			assert.Equal(t, []workspaceport.StatusPageIncident{
+				{Title: "Slow checkout", Message: "We are on it", Severity: "critical", CreatedAt: posted, UpdatedAt: posted},
+			}, after.StatusPages[0].Incidents)
 			published.waitForMonitor(t, "api")
 			assert.Empty(t, uploadsLeft(t), "the uploads are deleted")
 		})

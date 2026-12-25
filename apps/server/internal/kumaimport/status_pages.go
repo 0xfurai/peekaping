@@ -29,6 +29,7 @@ func (c *converter) statusPages() []workspaceport.StatusPage {
 	pages := []workspaceport.StatusPage{}
 	domains := groupRows(c.data.rows("status_page_cname"), "status_page_id")
 	sections := groupRows(c.data.rows("group"), "status_page_id")
+	incidents := groupRows(c.data.rows("incident"), "status_page_id")
 	links := groupRows(c.data.rows("monitor_group"), "group_id")
 	for _, r := range c.data.rows("status_page") {
 		ref := r.ref()
@@ -45,6 +46,7 @@ func (c *converter) statusPages() []workspaceport.StatusPage {
 		page.Domains = c.pageDomains(ref, domains[ref])
 		page.Sections = c.pageSections(about, sections[ref], links)
 		delete(sections, ref)
+		page.Incidents = c.pageIncidents(about, incidents[ref])
 		page.MonitorRefs = []string{}
 		for _, section := range page.Sections {
 			page.MonitorRefs = append(page.MonitorRefs, section.MonitorRefs...)

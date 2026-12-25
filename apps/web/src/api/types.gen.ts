@@ -2792,6 +2792,7 @@ export type WorkspaceportStatusPage = {
   domains: Array<string> | null;
   footerText: string;
   icon: string;
+  incidents?: Array<WorkspaceportStatusPageIncident> | null;
   monitorRefs: Array<string> | null;
   published: boolean;
   ref: string;
@@ -2800,6 +2801,15 @@ export type WorkspaceportStatusPage = {
   slug: string;
   theme: string;
   title: string;
+};
+
+export type WorkspaceportStatusPageIncident = {
+  createdAt: string;
+  message: string;
+  resolvedAt?: string;
+  severity: "info" | "warning" | "critical";
+  title: string;
+  updatedAt: string;
 };
 
 export type WorkspaceportStatusPageSection = {

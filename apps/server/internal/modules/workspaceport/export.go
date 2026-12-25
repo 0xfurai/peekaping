@@ -384,6 +384,9 @@ func (s *ServiceImpl) addStatusPages(ctx context.Context, id workspace.ID, doc *
 		if exported.MonitorRefs, exported.Sections, err = s.pageMonitors(ctx, p.ID, monitors); err != nil {
 			return err
 		}
+		if exported.Incidents, err = s.pageIncidents(ctx, p.ID); err != nil {
+			return err
+		}
 		doc.StatusPages[i] = exported
 	}
 	byNameThenRef(doc.StatusPages, func(p StatusPage) string { return p.Title }, func(p StatusPage) string { return p.Ref })
@@ -409,6 +412,19 @@ func (s *ServiceImpl) pageDomains(ctx context.Context, pageID string) ([]string,
 	}
 	slices.Sort(domains)
 	return domains, nil
+}
+
+// pageIncidents returns the incidents of a status page, open and resolved
+func (s *ServiceImpl) pageIncidents(ctx context.Context, pageID string) ([]StatusPageIncident, error) {
+	incidents, err := s.deps.Incidents.List(ctx, pageID)
+	if err != nil {
+		return nil, err
+	}
+	return each(incidents, func(i *status_page.Incident) StatusPageIncident {
+		return StatusPageIncident{
+			Title: i.Title, Message: i.Message, Severity: i.Severity, ResolvedAt: i.ResolvedAt, CreatedAt: i.CreatedAt, UpdatedAt: i.UpdatedAt,
+		}
+	}), nil
 }
 
 // pageMonitors returns the refs of the monitors of a status page that the document holds, in the
