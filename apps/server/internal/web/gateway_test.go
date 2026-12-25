@@ -201,6 +201,61 @@ func TestGateway_CachesAssetsForAYear(t *testing.T) {
 	}
 }
 
+func TestGateway_SendsTheGzippedCopyOfAnAssetToABrowserThatTakesGzip(t *testing.T) {
+	dir := webBuild(t)
+	for _, name := range []string{"assets/index-a1.js", "assets/index-b2.css", "robots.txt"} {
+		require.NoError(t, os.WriteFile(filepath.Join(dir, filepath.FromSlash(name)+".gz"), []byte("gzipped "+name), 0o644))
+	}
+	require.NoError(t, os.Mkdir(filepath.Join(dir, "assets", "file.js.gz"), 0o755))
+	gateway := newGateway(t, web.Config{Dir: dir})
+	request := func(target, acceptEncoding string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(http.MethodGet, target, nil)
+		if acceptEncoding != "" {
+			r.Header.Set("Accept-Encoding", acceptEncoding)
+		}
+		w := httptest.NewRecorder()
+		gateway.ServeHTTP(w, r)
+		require.Equal(t, http.StatusOK, w.Code)
+		return w
+	}
+
+	for target, contentType := range map[string]string{
+		"/assets/index-a1.js":  "text/javascript; charset=utf-8",
+		"/assets/index-b2.css": "text/css; charset=utf-8",
+	} {
+		t.Run(target, func(t *testing.T) {
+			w := request(target, "gzip, deflate, br")
+			assert.Equal(t, "gzipped "+strings.TrimPrefix(target, "/"), w.Body.String())
+			assert.Equal(t, "gzip", w.Header().Get("Content-Encoding"))
+			assert.Equal(t, contentType, w.Header().Get("Content-Type"), "the asset's type, not gzip's")
+			assert.Equal(t, immutable, w.Header().Get("Cache-Control"))
+			assert.Equal(t, "Accept-Encoding", w.Header().Get("Vary"))
+		})
+	}
+
+	t.Run("a browser that doesn't take gzip", func(t *testing.T) {
+		for _, accept := range []string{"", "br", "gzip;q=0"} {
+			w := request("/assets/index-a1.js", accept)
+			assert.Equal(t, "console.log('app')", w.Body.String(), accept)
+			assert.Empty(t, w.Header().Get("Content-Encoding"), accept)
+			assert.Equal(t, "Accept-Encoding", w.Header().Get("Vary"), "a cache has to know the reply depends on the header")
+		}
+	})
+
+	t.Run("without a gzipped copy", func(t *testing.T) {
+		for target, body := range map[string]string{
+			"/assets/file.css": "asset.css",
+			"/assets/file.js":  "asset.js",      // its copy's name is a directory's
+			"/robots.txt":      "User-agent: *", // not an asset
+		} {
+			w := request(target, "gzip")
+			assert.Equal(t, body, w.Body.String(), target)
+			assert.Empty(t, w.Header().Get("Content-Encoding"), target)
+			assert.Empty(t, w.Header().Get("Vary"), target)
+		}
+	})
+}
+
 func TestGateway_AnswersAMissingAssetWith404(t *testing.T) {
 	gateway := newGateway(t, web.Config{})
 

@@ -80,36 +80,39 @@ const BarHistory: React.FC<BarHistoryProps> = ({
       >
         <TooltipProvider>
           {paddedData.map((value, idx) => {
+            const bar = (
+              <div
+                key={idx}
+                data-testid="heartbeat-bar-segment"
+                className={cn("flex-shrink-0 h-full bg-gray-300", {
+                  "bg-green-500": value?.status === 1,
+                  "bg-red-500": value?.status === 0 || value?.status === 2,
+                  "bg-blue-500": value?.status === 3,
+                })}
+                style={{
+                  width: `${segmentWidth}px`,
+                  // marginRight: `${idx < paddedData.length - 1 ? gap : 0}px`,
+                  borderRadius,
+                }}
+              />
+            );
+            // A bar without a tooltip goes without the tooltip's components: a page of the monitor
+            // list has a thousand bars
+            if (!value?.time || !tooltip) return bar;
+
             const prev = idx > 0 ? paddedData[idx - 1] : null;
             return (
               <Tooltip key={idx}>
-                <TooltipTrigger asChild>
-                  <div
-                    data-testid="heartbeat-bar-segment"
-                    className={cn("flex-shrink-0 h-full bg-gray-300", {
-                      "bg-green-500": value?.status === 1,
-                      "bg-red-500": value?.status === 0 || value?.status === 2,
-                      "bg-blue-500": value?.status === 3,
-                    })}
-                    style={{
-                      width: `${segmentWidth}px`,
-                      // marginRight: `${idx < paddedData.length - 1 ? gap : 0}px`,
-                      borderRadius,
-                    }}
+                <TooltipTrigger asChild>{bar}</TooltipTrigger>
+                <TooltipContent className="max-w-xs">
+                  <HeartbeatTooltipBody
+                    value={value}
+                    prev={prev}
+                    timeText={formatDateToTimezone(value.time, timezone)}
+                    instance={instanceLabel(value.instance_id, instanceHostnames)}
+                    t={(key) => t(key)}
                   />
-                </TooltipTrigger>
-
-                {value && value.time && tooltip && (
-                  <TooltipContent className="max-w-xs">
-                    <HeartbeatTooltipBody
-                      value={value}
-                      prev={prev}
-                      timeText={formatDateToTimezone(value.time, timezone)}
-                      instance={instanceLabel(value.instance_id, instanceHostnames)}
-                      t={(key) => t(key)}
-                    />
-                  </TooltipContent>
-                )}
+                </TooltipContent>
               </Tooltip>
             );
           })}
