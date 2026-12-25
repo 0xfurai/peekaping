@@ -70,6 +70,11 @@ describe("the monitor page", () => {
     expect(page(monitor({}))).not.toContain('data-testid="manual-status"');
   });
 
+  it("marks an upside-down monitor, but not a manual one, whose status is never turned around", () => {
+    expect(page(monitor({ upside_down: true }))).toContain('data-testid="monitor-upside-down"');
+    expect(page(monitor({ type: "manual", config: '{"status":"up"}', upside_down: true }))).not.toContain('data-testid="monitor-upside-down"');
+  });
+
   it("shows a monitor of a turned-off type as paused, with the reason, and turns Resume off", () => {
     const html = page(monitor({ active: true, type_disabled: true }));
 

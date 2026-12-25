@@ -1015,6 +1015,12 @@
           "label": "Etiquetas",
           "no_tags": "No hay etiquetas disponibles",
           "placeholder": "Seleccionar etiquetas"
+        },
+        "upside_down": {
+          "description": "Una comprobación que falla cuenta como «{{up}}» y una que tiene éxito como «{{down}}». Por ejemplo, para un puerto que debe permanecer cerrado.",
+          "label": "Modo invertido",
+          "push_description": "Un push pone el monitor en «{{down}}» y un intervalo sin push lo devuelve a «{{up}}».",
+          "slow_response_off": "En el modo invertido las alertas de respuesta lenta están desactivadas: el monitor está en «{{up}}» cuando su comprobación falla."
         }
       },
       "snmp": {

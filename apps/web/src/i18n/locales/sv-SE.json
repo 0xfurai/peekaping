@@ -1015,6 +1015,12 @@
           "label": "Taggar",
           "no_tags": "Inga taggar tillgängliga",
           "placeholder": "Välj taggar"
+        },
+        "upside_down": {
+          "description": "En kontroll som misslyckas räknas som \"{{up}}\" och en som lyckas som \"{{down}}\". Till exempel för en port som måste förbli stängd.",
+          "label": "Omvänt läge",
+          "push_description": "En push sätter monitorn till \"{{down}}\", och ett intervall utan push återställer den till \"{{up}}\".",
+          "slow_response_off": "I omvänt läge är varningar för långsam svarstid av: monitorn är \"{{up}}\" när dess kontroll misslyckas."
         }
       },
       "snmp": {

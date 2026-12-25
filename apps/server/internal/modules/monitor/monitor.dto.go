@@ -42,6 +42,9 @@ type CreateUpdateDto struct {
 	SlowResponseMinMs       *int                    `json:"slow_response_min_ms,omitempty" doc:"With baseline slow response mode, minimum response time floor in milliseconds (>= 0)." example:"100"`
 	SlowResponseConsecutive *int                    `json:"slow_response_consecutive,omitempty" doc:"Consecutive slow Up checks before sending a slow response notification (default 3, >= 1)." example:"3"`
 
+	// UpsideDown turns the monitor's results around
+	UpsideDown *bool `json:"upside_down,omitempty" doc:"Whether a check that fails counts as Up and one that passes as Down. Omitted on create, it is false; omitted on update, the monitor keeps its setting. It can't be combined with slow response alerts." example:"false"`
+
 	activeSet bool
 }
 
@@ -169,6 +172,8 @@ type PartialUpdateDto struct {
 	SlowResponseMultiplier  *float64                 `json:"slow_response_multiplier,omitempty" doc:"With baseline slow response mode, multiplier over 24h average response time (> 1)." example:"2"`
 	SlowResponseMinMs       *int                     `json:"slow_response_min_ms,omitempty" doc:"With baseline slow response mode, minimum response time floor in milliseconds (>= 0)." example:"100"`
 	SlowResponseConsecutive *int                     `json:"slow_response_consecutive,omitempty" doc:"Consecutive slow Up checks before alerting (>= 1)." example:"3"`
+
+	UpsideDown *bool `json:"upside_down,omitempty" doc:"Whether a check that fails counts as Up and one that passes as Down. Omitted, the monitor keeps its setting. It can't be combined with slow response alerts." example:"false"`
 }
 
 // UptimeStatsDto represents uptime percentages for various periods

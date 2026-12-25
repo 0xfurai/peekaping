@@ -23,6 +23,7 @@ const savedMonitor = (body: ReturnType<typeof serializeMonitor>): MonitorMonitor
   resend_interval: body.resend_interval ?? 0,
   location_rule: body.location_rule ?? "any",
   location_threshold: body.location_threshold ?? null,
+  upside_down: body.upside_down ?? false,
   slow_response_mode: body.slow_response_mode ?? "off",
   slow_response_threshold_ms: body.slow_response_threshold_ms ?? null,
   slow_response_multiplier: body.slow_response_multiplier ?? null,
@@ -119,6 +120,23 @@ describe("monitor type registry", () => {
           expect(body.location_rule).toBe(location_rule);
           expect(body.location_threshold).toBeNull();
         }
+      });
+
+      it("reads back upside-down mode, which turns slow response alerts off", () => {
+        // The alert settings typed before the switch stay in the form, hidden, even a wrong one
+        const values = {
+          ...definition.defaultValues,
+          upside_down: true,
+          slow_response_mode: "fixed",
+          slow_response_threshold_ms: 0,
+        };
+        const body = definition.serialize(values as never);
+        expect(body.upside_down).toBe(true);
+        expect(body.slow_response_mode).toBe("off");
+        expect(body.slow_response_threshold_ms).toBeNull();
+        expect(deserializeMonitor(savedMonitor(body)).upside_down).toBe(true);
+        const issues = checkedMonitorFormSchema.safeParse(values).error?.issues ?? [];
+        expect(issues.filter((issue) => issue.path[0] === "slow_response_threshold_ms")).toEqual([]);
       });
 
       it("starts on the any rule", () => {

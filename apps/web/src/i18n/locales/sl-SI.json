@@ -1015,6 +1015,12 @@
           "label": "Oznake",
           "no_tags": "Nobene oznake ni na voljo",
           "placeholder": "Izberi oznake"
+        },
+        "upside_down": {
+          "description": "Neuspešno preverjanje šteje kot »{{up}}«, uspešno pa kot »{{down}}«. Na primer za vrata, ki morajo ostati zaprta.",
+          "label": "Obrnjeni način",
+          "push_description": "Push preklopi monitor v »{{down}}«, interval brez pusha pa ga vrne v »{{up}}«.",
+          "slow_response_off": "V obrnjenem načinu so opozorila za počasen odziv izklopljena: monitor je »{{up}}«, ko njegovo preverjanje ne uspe."
         }
       },
       "snmp": {

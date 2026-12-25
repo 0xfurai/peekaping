@@ -460,6 +460,7 @@ func newCreateModel(workspaceID workspace.ID, monitorCreateDto *CreateUpdateDto,
 		GroupID:        groupNamed(monitorCreateDto.GroupID),
 		ProbeIDs:       monitorCreateDto.ProbeIDs,
 
+		UpsideDown:              isTrue(monitorCreateDto.UpsideDown),
 		LocationRule:            locationRuleOrAny(monitorCreateDto.LocationRule),
 		LocationThreshold:       monitorCreateDto.LocationThreshold,
 		SlowResponseMode:        slowCfg.mode,
@@ -726,6 +727,10 @@ func (mr *MonitorServiceImpl) validateFullShape(ctx context.Context, current *Mo
 	if err != nil {
 		return err
 	}
+	model.UpsideDown = upsideDownAfter(current, monitor.UpsideDown)
+	if err := requireNoSlowResponseUpsideDown(model.UpsideDown, slowCfg.mode); err != nil {
+		return err
+	}
 	model.SlowResponseMode = slowCfg.mode
 	model.SlowResponseThresholdMs = slowCfg.thresholdMs
 	model.SlowResponseMultiplier = slowCfg.multiplier
@@ -863,6 +868,7 @@ func newPartialUpdateModel(id string, monitor *PartialUpdateDto) *UpdateModel {
 		MaxRetries:     monitor.MaxRetries,
 		RetryInterval:  monitor.RetryInterval,
 		ResendInterval: monitor.ResendInterval,
+		UpsideDown:     monitor.UpsideDown,
 		Active:         monitor.Active,
 		Status:         monitor.Status,
 		Config:         monitor.Config,
@@ -1030,6 +1036,13 @@ func (mr *MonitorServiceImpl) validatePartialShape(ctx context.Context, current 
 	}
 	slowCfg, slowSet, err := resolvePartialSlowResponse(current, monitor)
 	if err != nil {
+		return err
+	}
+	slowMode := current.SlowResponseMode
+	if slowSet {
+		slowMode = slowCfg.mode
+	}
+	if err := requireNoSlowResponseUpsideDown(upsideDownAfter(current, monitor.UpsideDown), slowMode); err != nil {
 		return err
 	}
 	if slowSet {

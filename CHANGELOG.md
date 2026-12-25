@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - feat: a WebSocket monitor connects to a `ws://` or `wss://` URL and is Up when the server accepts the upgrade. It can send headers and subprotocols, ignore TLS errors, and ignore a wrong `Sec-WebSocket-Accept` header (PP-413)
   - Upgrade note: update your remote probes as well before you run a WebSocket monitor from them. An older probe can't check one.
 - feat: a manual monitor has the status a person sets, for something Peekaping can't check. Set it to Up or Down in the form, or with the buttons on the monitor's page: it is recorded at once and sends notifications like any other status change (#199, PP-413)
+- feat: upside-down mode turns a monitor's results around: a check that fails counts as Up, and one that passes as Down, for a port that must stay closed, for example. An upside-down push monitor goes Down when a push arrives and is Up again after an interval without one. It is a switch in the monitor form and `upside_down` in the API, webhook payloads and the workspace export, and it can't be combined with slow response alerts. See [Upside-down mode](apps/docs/docs/upside-down-mode.md) (#275, PP-418)
+  - Upgrade note: the upgrade adds the column `monitors.upside_down`.
 
 ### Changed
 

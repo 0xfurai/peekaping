@@ -6,8 +6,9 @@ import { useFormContext } from "react-hook-form";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useMinCheckInterval } from "@/hooks/useMinCheckInterval";
 import SlowResponse from "./slow-response";
+import UpsideDown from "./upside-down";
 
-// noChecks leaves out the retries, the timeout and the slow response alert, for a type that checks nothing
+// noChecks leaves out the retries, the timeout, upside-down mode and the slow response alert, for a type that checks nothing
 const Intervals = ({ noChecks = false }: { noChecks?: boolean }) => {
   const { t } = useLocalizedTranslation();
   const form = useFormContext();
@@ -116,6 +117,8 @@ const Intervals = ({ noChecks = false }: { noChecks?: boolean }) => {
 
       {!noChecks && (
         <>
+          <UpsideDown />
+
           <Separator className="my-4" />
 
           <SlowResponse />

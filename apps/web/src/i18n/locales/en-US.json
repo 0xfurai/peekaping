@@ -1015,6 +1015,12 @@
           "label": "Tags",
           "no_tags": "No tags available",
           "placeholder": "Select tags"
+        },
+        "upside_down": {
+          "description": "A check that fails counts as \"{{up}}\", and one that passes as \"{{down}}\". For a port that must stay closed, for example.",
+          "label": "Upside-down mode",
+          "push_description": "A push takes the monitor to \"{{down}}\", and an interval without a push brings it back to \"{{up}}\".",
+          "slow_response_off": "Slow response alerts are off in upside-down mode: the monitor is \"{{up}}\" when its check fails."
         }
       },
       "snmp": {

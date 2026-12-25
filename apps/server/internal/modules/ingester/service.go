@@ -245,10 +245,12 @@ func countsTowardResend(stored, monitorStatus shared.MonitorStatus) bool {
 // result is Down or Pending, is stored as Down and counted, whatever max retries has become. The
 // monitor's own status follows from its locations (see monitorStatus), and whether the heartbeat
 // is important, whether to notify and whether the monitor changed status follow from the monitor's
-// status before the result and after it. A monitor on one probe is judged exactly as it was when a
+// status before the result and after it. An upside-down monitor is judged on its result turned around
+// (see ingest.Result.Judged). A monitor on one probe is judged exactly as it was when a
 // monitor had no locations. A result changes the monitor's status only when it can carry the change
 // (see carriesChange); otherwise the monitor keeps the status last recorded for it.
 func (s *ServiceImpl) Ingest(ctx context.Context, r *Result) error {
+	r = r.Judged()
 	probeID := r.ProbeID
 	if probeID == "" {
 		probeID = shared.LocalProbeID

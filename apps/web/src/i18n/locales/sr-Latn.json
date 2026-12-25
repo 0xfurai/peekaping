@@ -1015,6 +1015,12 @@
           "label": "Oznake",
           "no_tags": "Nema dostupnih oznaka",
           "placeholder": "Izaberi oznake"
+        },
+        "upside_down": {
+          "description": "Neuspešna provera se računa kao „{{up}}“, a uspešna kao „{{down}}“. Na primer, za port koji mora da ostane zatvoren.",
+          "label": "Obrnuti režim",
+          "push_description": "Push prebacuje monitor u „{{down}}“, a interval bez push zahteva vraća ga u „{{up}}“.",
+          "slow_response_off": "U obrnutom režimu upozorenja za spor odziv su isključena: monitor je „{{up}}“ kada njegova provera ne uspe."
         }
       },
       "snmp": {

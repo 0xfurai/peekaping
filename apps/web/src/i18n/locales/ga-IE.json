@@ -1015,6 +1015,12 @@
           "label": "Clibeanna",
           "no_tags": "Níl aon clibeanna ar fáil",
           "placeholder": "Roghnaigh taganna"
+        },
+        "upside_down": {
+          "description": "Áirítear seiceáil a theipeann mar \"{{up}}\", agus ceann a éiríonn léi mar \"{{down}}\". Mar shampla, do phort a chaithfidh fanacht dúnta.",
+          "label": "Mód bunoscionn",
+          "push_description": "Cuireann push an monatóir go \"{{down}}\", agus tugann eatramh gan push ar ais go \"{{up}}\" é.",
+          "slow_response_off": "Tá foláirimh freagartha mhaill as sa mhód bunoscionn: bíonn an monatóir \"{{up}}\" nuair a theipeann ar a sheiceáil."
         }
       },
       "snmp": {

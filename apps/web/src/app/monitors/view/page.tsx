@@ -28,6 +28,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useSocketRoom } from "@/context/websocket-context";
@@ -494,6 +495,11 @@ const MonitorPageContent = () => {
               {monitorTarget.label}
             </span>
           ) : null}
+          {monitor?.upside_down && monitor.type !== "manual" && (
+            <Badge variant="outline" className="ml-2" data-testid="monitor-upside-down">
+              {t("monitors.form.shared.upside_down.label")}
+            </Badge>
+          )}
           {/* A monitor on several probes lists them as locations below */}
           {monitor && !probesPending && !showLocations && (
             <div className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground" data-testid="monitor-probe">

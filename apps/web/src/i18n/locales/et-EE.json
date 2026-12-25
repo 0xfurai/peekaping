@@ -1015,6 +1015,12 @@
           "label": "Märgid",
           "no_tags": "Silte pole saadaval",
           "placeholder": "Vali sildid"
+        },
+        "upside_down": {
+          "description": "Ebaõnnestunud kontroll loetakse olekuks „{{up}}“ ja õnnestunud olekuks „{{down}}“. Näiteks pordi puhul, mis peab suletuks jääma.",
+          "label": "Pööratud režiim",
+          "push_description": "Push-päring viib monitori olekusse „{{down}}“ ja intervall ilma päringuta toob selle tagasi olekusse „{{up}}“.",
+          "slow_response_off": "Pööratud režiimis on aeglase vastuse hoiatused väljas: monitor on olekus „{{up}}“, kui selle kontroll ebaõnnestub."
         }
       },
       "snmp": {

@@ -15,8 +15,8 @@ import (
 func manualMonitorBody(name, status string) map[string]any {
 	return map[string]any{
 		"type": "manual", "name": name, "interval": 60, "retry_interval": 60, "timeout": 16, "active": true,
-		// A manual monitor ignores its retries: Down is what a person said it is
-		"max_retries": 3, "notification_ids": []string{}, "config": `{"status":"` + status + `"}`,
+		// A manual monitor ignores its retries and upside-down mode: its status is what a person said it is
+		"max_retries": 3, "upside_down": true, "notification_ids": []string{}, "config": `{"status":"` + status + `"}`,
 	}
 }
 

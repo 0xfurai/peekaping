@@ -87,7 +87,7 @@ describe("checkMonitorValues, with the install's minimum check interval", () => 
 });
 
 describe("checkMonitorValues, for a manual monitor", () => {
-  it("ignores the retries, the timeout and the slow response alert, which its form doesn't show", async () => {
+  it("ignores the retries, the timeout, upside-down mode and the slow response alert, which its form doesn't show", async () => {
     const manual = monitorTypes.find((definition) => definition.type === "manual")!.defaultValues;
     // What a switch from another type can leave behind: a timeout too long for the new interval
     const leftovers = {
@@ -96,11 +96,12 @@ describe("checkMonitorValues, for a manual monitor", () => {
       retry_interval: 5,
       max_retries: 3,
       timeout: 400,
+      upside_down: true,
       slow_response_mode: "fixed",
       slow_response_threshold_ms: null,
     } as MonitorFormValues;
     const result = await check(leftovers, false, 60);
     expect(result.errors).toEqual({});
-    expect(result.values).toMatchObject({ interval: 60, retry_interval: 60, max_retries: 0, timeout: 16, slow_response_mode: "off" });
+    expect(result.values).toMatchObject({ interval: 60, retry_interval: 60, max_retries: 0, timeout: 16, upside_down: false, slow_response_mode: "off" });
   });
 });

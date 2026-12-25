@@ -82,6 +82,7 @@ func TestVersion_ChangesOn(t *testing.T) {
 		{"a monitor's max retries changed", func(a *assignment) { a.monitors[1].MaxRetries = 1 }},
 		{"a monitor's retry interval changed", func(a *assignment) { a.monitors[1].RetryInterval = 45 }},
 		{"a monitor's resend interval changed", func(a *assignment) { a.monitors[1].ResendInterval = 5 }},
+		{"a monitor is turned upside down", func(a *assignment) { a.monitors[1].UpsideDown = true }},
 		{"a monitor's name changed", func(a *assignment) { a.monitors[1].Name = "Database" }},
 		{"a monitor is paused", func(a *assignment) { a.monitors[1].Active = false }},
 		{"a monitor is resumed", func(a *assignment) { a.monitors[3].Active = true }},

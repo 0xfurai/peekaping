@@ -115,6 +115,10 @@ _Avoid_: Online, healthy
 The monitor's checks are failing and its max retries are used up.
 _Avoid_: Offline, failed
 
+**Upside-down monitor**:
+A monitor whose results are turned around: a check that fails counts as Up, and one that passes as Down. A push takes an upside-down push monitor Down, and an interval without one brings it back Up. Retries, the location rule and notifications follow the turned-around status, and neither Maintenance nor a manual monitor's status is ever turned. It has no slow response alerts, since it is Up when its check fails. A probe reports what its check found, and the server turns it around.
+_Avoid_: Inverted, reversed, negated
+
 **Pending**:
 The monitor's latest check failed, but it still has retries left before it counts as Down. Pending is also the status of a new monitor before its first check.
 _Avoid_: Degraded, warning, retrying
