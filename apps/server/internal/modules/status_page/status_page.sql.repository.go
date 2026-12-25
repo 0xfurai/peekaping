@@ -31,6 +31,7 @@ type sqlModel struct {
 	CreatedAt           time.Time `bun:"created_at,nullzero,notnull,default:current_timestamp"`
 	UpdatedAt           time.Time `bun:"updated_at,nullzero,notnull,default:current_timestamp"`
 	FooterText          string    `bun:"footer_text"`
+	CustomCSS           string    `bun:"custom_css,notnull"`
 	AutoRefreshInterval int       `bun:"auto_refresh_interval,notnull,default:30"`
 }
 
@@ -48,6 +49,7 @@ func toDomainModelFromSQL(sm *sqlModel) *Model {
 		CreatedAt:           sm.CreatedAt,
 		UpdatedAt:           sm.UpdatedAt,
 		FooterText:          sm.FooterText,
+		CustomCSS:           sm.CustomCSS,
 		AutoRefreshInterval: sm.AutoRefreshInterval,
 	}
 }
@@ -66,6 +68,7 @@ func toSQLModel(m *Model) *sqlModel {
 		CreatedAt:           m.CreatedAt,
 		UpdatedAt:           m.UpdatedAt,
 		FooterText:          m.FooterText,
+		CustomCSS:           m.CustomCSS,
 		AutoRefreshInterval: m.AutoRefreshInterval,
 	}
 }
@@ -214,6 +217,7 @@ func updatedColumns(statusPage *UpdateModel) []columnValue {
 		{"published", given(statusPage.Published)},
 		{"show_locations", given(statusPage.ShowLocations)},
 		{"footer_text", given(statusPage.FooterText)},
+		{"custom_css", given(statusPage.CustomCSS)},
 		{"auto_refresh_interval", given(statusPage.AutoRefreshInterval)},
 	}
 }

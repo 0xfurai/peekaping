@@ -2195,6 +2195,12 @@
       "remove_hint": "La eliminarea unei secțiuni, monitoarele ei rămân pe pagină, în afara secțiunilor.",
       "remove_monitor": "Elimină {{name}}",
       "unnamed": "Secțiunea {{number}}"
+    },
+    "custom_css": {
+      "label": "CSS personalizat",
+      "info": "Stilizează doar pagina publică. Nu poate încărca fonturi, imagini sau foi de stil de la alte adrese.",
+      "docs_link": "Numele claselor și reguli",
+      "too_long": "CSS-ul personalizat poate avea cel mult {{max}} caractere"
     }
   },
   "tags": {

@@ -2196,6 +2196,12 @@
       "remove_hint": "Uklanjanjem odeljka njegovi monitori ostaju na stranici, van odeljaka.",
       "remove_monitor": "Ukloni {{name}}",
       "unnamed": "Odeljak {{number}}"
+    },
+    "custom_css": {
+      "label": "Prilagođeni CSS",
+      "info": "Oblikuje samo javnu stranicu. Ne može da učitava fontove, slike ni stilove sa drugih adresa.",
+      "docs_link": "Nazivi klasa i pravila",
+      "too_long": "Prilagođeni CSS može imati najviše {{max}} znakova"
     }
   },
   "tags": {

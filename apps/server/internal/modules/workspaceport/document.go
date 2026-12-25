@@ -192,6 +192,8 @@ type StatusPage struct {
 	MonitorRefs         []string `json:"monitorRefs"`
 	// Sections are the page's sections. Files exported before there were any don't have them.
 	Sections []StatusPageSection `json:"sections" required:"false"`
+	// CustomCSS is left out for a page that has none, as a file from before there was any does
+	CustomCSS string `json:"customCss,omitempty"`
 }
 
 // StatusPageSection is a named part of a status page, with its monitors in order

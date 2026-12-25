@@ -2196,6 +2196,12 @@
       "remove_hint": "Khi xóa một mục, các bộ giám sát của mục vẫn ở trên trang, ngoài các mục.",
       "remove_monitor": "Gỡ {{name}}",
       "unnamed": "Mục {{number}}"
+    },
+    "custom_css": {
+      "label": "CSS tùy chỉnh",
+      "info": "Chỉ định kiểu cho trang công khai. Không thể tải phông chữ, hình ảnh hoặc biểu định kiểu từ địa chỉ khác.",
+      "docs_link": "Tên lớp và quy tắc",
+      "too_long": "CSS tùy chỉnh có thể có tối đa {{max}} ký tự"
     }
   },
   "tags": {

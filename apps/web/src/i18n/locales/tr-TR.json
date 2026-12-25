@@ -2196,6 +2196,12 @@
       "remove_hint": "Bir bölüm kaldırıldığında izleyicileri sayfada, bölümlerin dışında kalır.",
       "remove_monitor": "{{name}} kaldır",
       "unnamed": "Bölüm {{number}}"
+    },
+    "custom_css": {
+      "label": "Özel CSS",
+      "info": "Yalnızca herkese açık sayfayı biçimlendirir. Başka adreslerden yazı tipi, resim veya stil sayfası yükleyemez.",
+      "docs_link": "Sınıf adları ve kurallar",
+      "too_long": "Özel CSS en fazla {{max}} karakter olabilir"
     }
   },
   "tags": {

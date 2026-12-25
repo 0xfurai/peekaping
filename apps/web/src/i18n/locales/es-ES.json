@@ -2196,6 +2196,12 @@
       "remove_hint": "Al quitar una sección, sus monitores siguen en la página, fuera de las secciones.",
       "remove_monitor": "Quitar {{name}}",
       "unnamed": "Sección {{number}}"
+    },
+    "custom_css": {
+      "label": "CSS personalizado",
+      "info": "Solo da estilo a la página pública. No puede cargar fuentes, imágenes ni hojas de estilo de otras direcciones.",
+      "docs_link": "Nombres de clases y reglas",
+      "too_long": "El CSS personalizado puede tener como máximo {{max}} caracteres"
     }
   },
   "tags": {

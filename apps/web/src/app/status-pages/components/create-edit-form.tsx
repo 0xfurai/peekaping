@@ -6,6 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -41,6 +42,9 @@ import { useVerifyCustomDomains } from "@/hooks/useVerifyCustomDomains";
 const DOMAINS_DOCS_URL =
   "https://docs.peekaping.com/self-hosting/docker-with-sqlite#custom-domains-and-https";
 
+// The class names to style, and what the server refuses
+const CUSTOM_CSS_DOCS_URL = "https://docs.peekaping.com/status-pages#custom-css";
+
 const monitorsSchema = z.array(
   z.object({
     label: z.string(),
@@ -59,6 +63,9 @@ const sectionSchema = z.object({
   monitors: monitorsSchema,
 });
 
+// As the server takes it (status_page.css.go)
+const MAX_CUSTOM_CSS_LENGTH = 50_000;
+
 const statusPageSchema = z.object({
   title: z.string().min(1, "Title is required"),
   slug: z
@@ -71,6 +78,10 @@ const statusPageSchema = z.object({
   description: z.string().optional(),
   icon: z.string().optional(),
   footer_text: z.string().optional(),
+  custom_css: z
+    .string()
+    .refine((css) => [...css].length <= MAX_CUSTOM_CSS_LENGTH, "status_pages.custom_css.too_long")
+    .optional(),
   auto_refresh_interval: z.number().min(0).optional(),
   published: z.boolean(),
   show_locations: z.boolean(),
@@ -98,6 +109,7 @@ const statusPageDefaultValues: StatusPageFormValues = {
   description: "",
   icon: "",
   footer_text: "",
+  custom_css: "",
   auto_refresh_interval: 300,
   published: true,
   show_locations: false,
@@ -311,6 +323,37 @@ const CreateEditForm = ({
                     <Input placeholder={t("forms.placeholders.footer_text")} {...field} />
                   </FormControl>
                   <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="custom_css"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("status_pages.custom_css.label")}</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      className="max-h-96 font-mono text-sm"
+                      rows={6}
+                      spellCheck={false}
+                      placeholder=".status-page-title { color: rebeccapurple; }"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    {t("status_pages.custom_css.info")}{" "}
+                    <a
+                      href={CUSTOM_CSS_DOCS_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline text-blue-600"
+                    >
+                      {t("status_pages.custom_css.docs_link")}
+                    </a>
+                  </FormDescription>
+                  <FormMessage values={{ max: MAX_CUSTOM_CSS_LENGTH }} />
                 </FormItem>
               )}
             />

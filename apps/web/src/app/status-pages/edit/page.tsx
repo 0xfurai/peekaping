@@ -68,6 +68,7 @@ const EditStatusPageContent = () => {
             description: statusPageData.description || "",
             icon: statusPageData.icon || "",
             footer_text: statusPageData.footer_text || "",
+            custom_css: statusPageData.custom_css || "",
             auto_refresh_interval: statusPageData?.auto_refresh_interval || 0,
             published: Boolean(statusPageData?.published),
             show_locations: Boolean(statusPageData?.show_locations),

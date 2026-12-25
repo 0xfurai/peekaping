@@ -2196,6 +2196,12 @@
       "remove_hint": "섹션을 삭제해도 그 모니터는 섹션 밖에서 페이지에 남습니다.",
       "remove_monitor": "{{name}} 제거",
       "unnamed": "섹션 {{number}}"
+    },
+    "custom_css": {
+      "label": "사용자 지정 CSS",
+      "info": "공개 페이지에만 적용됩니다. 다른 주소에서 글꼴, 이미지 또는 스타일시트를 불러올 수 없습니다.",
+      "docs_link": "클래스 이름과 규칙",
+      "too_long": "사용자 지정 CSS는 최대 {{max}}자까지 입력할 수 있습니다"
     }
   },
   "tags": {

@@ -2196,6 +2196,12 @@
       "remove_hint": "Removing a section keeps its monitors on the page, outside any section.",
       "remove_monitor": "Remove {{name}}",
       "unnamed": "Section {{number}}"
+    },
+    "custom_css": {
+      "label": "Custom CSS",
+      "info": "Styles the public page only. It can't load fonts, images or stylesheets from other addresses.",
+      "docs_link": "Class names and rules",
+      "too_long": "Custom CSS can have at most {{max}} characters"
     }
   },
   "tags": {
