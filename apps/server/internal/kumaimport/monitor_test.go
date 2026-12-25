@@ -148,6 +148,9 @@ var plainMonitors = []struct {
 	{"smtp", "smtp", 48, kumaimporttest.Row{"hostname": "mail.example.com", "port": 25},
 		`{"host":"mail.example.com","port":25,"use_tls":false,"use_direct_tls":false,"ignore_tls_errors":false,` +
 			`"check_cert_expiry":false,"test_open_relay":false,"expect_secure_relay":true}`},
+	{"websocket-upgrade", "websocket", 48, kumaimporttest.Row{"url": "wss://live.example.com/feed", "accepted_statuscodes_json": `["1000"]`},
+		`{"url":"wss://live.example.com/feed","headers":"","subprotocols":"","ignore_tls_errors":false,"ignore_accept_header":false}`},
+	{"manual", "manual", 48, kumaimporttest.Row{"manual_status": 1}, `{"status":"up"}`},
 }
 
 // AC3, AC8: a new monitor of each type Peekaping has comes over as it is, from both versions, with
@@ -180,8 +183,8 @@ func TestMonitor_EachTypeComesOver(t *testing.T) {
 
 // AC3: a type Peekaping doesn't have is left out and named
 func TestMonitor_LeavesOutTheTypesPeekapingLacks(t *testing.T) {
-	for _, kumaType := range []string{"real-browser", "websocket-upgrade", "sftp", "ntp", "sip-options", "radius", "oracledb",
-		"tailscale-ping", "system-service", "pm2", "gamedig", "steam", "manual", "globalping", "something-new", ""} {
+	for _, kumaType := range []string{"real-browser", "sftp", "ntp", "sip-options", "radius", "oracledb",
+		"tailscale-ping", "system-service", "pm2", "gamedig", "steam", "globalping", "something-new", ""} {
 		t.Run(kumaType, func(t *testing.T) {
 			note := leftOut(t, kumaRow(kumaType, nil))
 
@@ -193,11 +196,15 @@ func TestMonitor_LeavesOutTheTypesPeekapingLacks(t *testing.T) {
 	}
 }
 
-// AC6: an upside down monitor of every type stays one, and never becomes a normal one
+// AC6: an upside down monitor of every type stays one, and never becomes a normal one. A manual one
+// has its status turned instead (TestMonitor_ManualStatus).
 func TestMonitor_KeepsUpsideDown(t *testing.T) {
 	db := kumaimporttest.New(t, "2.5.3")
 	db.Insert("docker_host", kumaimporttest.Row{"user_id": 1, "name": "local", "docker_type": "socket", "docker_daemon": "/var/run/docker.sock"})
 	for _, plain := range plainMonitors {
+		if plain.kuma == "manual" {
+			continue
+		}
 		for _, upsideDown := range []bool{false, true} {
 			row := kumaRow(plain.kuma, plain.row)
 			row["upside_down"] = upsideDown

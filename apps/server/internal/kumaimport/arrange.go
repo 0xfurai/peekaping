@@ -204,7 +204,7 @@ func (c *converter) monitors() []workspaceport.Monitor {
 		}
 		c.imported[ref] = true
 		c.names[ref] = m.Name
-		m.Active = c.active(ref)
+		m.Active = c.active(ref) && !pendingManual(c.monitorRows[ref])
 		if group := c.pausingGroup(ref); group != "" && c.monitorRows[ref].flag("active") {
 			c.about(workspaceport.RecordMonitor, ref, m.Name).add(NotePausedByGroup, c.names[group], "", "")
 		}
