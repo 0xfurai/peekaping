@@ -47,6 +47,9 @@ var channelProviders = map[string]channelProvider{
 	"twilio":        {kind: "twilio", config: twilioChannel},
 }
 
+// maxChannelName is what the column of Peekaping holds
+const maxChannelName = 255
+
 // channel maps one row of the notification table. For a channel of a provider Peekaping doesn't
 // have it says false and gives a note with no Monitors, which the caller fills in and adds. Every
 // other note it adds itself. IsDefault, Active and Ref come over too.
@@ -72,7 +75,7 @@ func (c *converter) channel(r row) (channel workspaceport.NotificationChannel, s
 			return channel, leftOut(NoteSkippedInvalid, cmp.Or(name, provider), reason)
 		}
 	}
-	name = c.fitName(workspaceport.RecordNotificationChannel, ref, r.text("name"), provider, 1, 0)
+	name = c.fitName(workspaceport.RecordNotificationChannel, ref, r.text("name"), provider, 1, maxChannelName)
 	config, err := json.Marshal(mapping.config(kumaChannel{values: values, about: c.about(workspaceport.RecordNotificationChannel, ref, name)}))
 	if err != nil {
 		return channel, leftOut(NoteSkippedInvalid, name, "the config can't be written")

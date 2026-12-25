@@ -31,6 +31,8 @@ type converter struct {
 	imported map[string]bool
 	// names are the names the imported monitors and groups come over with, and Kuma's for the others
 	names map[string]string
+	// paused is what pausingGroup found for each ref
+	paused map[string]string
 }
 
 // groupType is the type of the monitor rows that are groups
@@ -39,7 +41,7 @@ const groupType = "group"
 func newConverter(d *data) *converter {
 	c := &converter{
 		data: d, monitorRows: map[string]row{}, children: map[string][]string{}, parents: map[string]string{},
-		imported: map[string]bool{}, names: map[string]string{},
+		imported: map[string]bool{}, names: map[string]string{}, paused: map[string]string{},
 	}
 	for _, r := range d.rows("monitor") {
 		c.monitorRows[r.ref()] = r
@@ -100,12 +102,15 @@ func (c *converter) active(ref string) bool {
 
 // pausingGroup is the nearest group above the monitor that is paused, or ""
 func (c *converter) pausingGroup(ref string) string {
-	for group := c.parents[ref]; group != ""; group = c.parents[group] {
-		if !c.monitorRows[group].flag("active") {
-			return group
-		}
+	if group, known := c.paused[ref]; known {
+		return group
 	}
-	return ""
+	group := c.parents[ref]
+	if group != "" && c.monitorRows[group].flag("active") {
+		group = c.pausingGroup(group)
+	}
+	c.paused[ref] = group
+	return group
 }
 
 // monitorsOf are the refs of the imported monitors that a link of Kuma's to ref covers: the monitor
@@ -152,9 +157,22 @@ func (c *converter) groups() []workspaceport.MonitorGroup {
 		parent := c.parents[ref]
 		position[parent]++
 		c.names[ref] = c.fitName(workspaceport.RecordMonitorGroup, ref, c.names[ref], "Group", 1, maxGroupName)
+		c.noteGroup(ref)
 		groups = append(groups, workspaceport.MonitorGroup{Ref: ref, Name: c.names[ref], ParentRef: parent, Position: position[parent]})
 	}
 	return groups
+}
+
+// noteGroup names what a group has in Kuma and not in Peekaping, besides its channels and tags
+// (linkChannels, linkTags). Its intervals and retries are only about its own state.
+func (c *converter) noteGroup(ref string) {
+	about := c.about(workspaceport.RecordMonitorGroup, ref, c.names[ref])
+	if c.monitorRows[ref].text("description") != "" {
+		about.dropped("description", "")
+	}
+	if c.monitorRows[ref].flag("upside_down") {
+		about.dropped("upside_down", "true")
+	}
 }
 
 // inOrder walks the tree from the top level down and returns the refs that keep passes, each

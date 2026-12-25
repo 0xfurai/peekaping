@@ -3,6 +3,7 @@ package kumaimport
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"peekaping/internal/kumaimport/kumaimporttest"
@@ -195,6 +196,77 @@ func TestConvert_RefusesOtherFiles(t *testing.T) {
 			assert.ErrorIs(t, err, tc.want)
 		})
 	}
+}
+
+// A file made to keep the server busy: ids that Kuma's schema would refuse, and groups nested as deep
+// as there are rows
+func TestConvert_EndsOnACraftedFile(t *testing.T) {
+	crafted := func(t *testing.T, rows string) string {
+		db := kumaimporttest.New(t, "2.5.3")
+		db.Exec(`DROP TABLE monitor; CREATE TABLE monitor (id, name, type, parent, active, weight); ` + rows)
+		return db.Path
+	}
+	for name, rows := range map[string]string{
+		"a group without an id":    `INSERT INTO monitor VALUES (NULL, 'loop', 'group', NULL, 1, 1)`,
+		"a group with an empty id": `INSERT INTO monitor VALUES ('', 'loop', 'group', NULL, 1, 1)`,
+		"an id used twice": `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 60)
+			INSERT INTO monitor SELECT i, 'g', 'group', i - 1, 1, 1 FROM n UNION ALL SELECT i, 'g', 'group', i - 1, 1, 1 FROM n`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := Convert(t.Context(), crafted(t, rows), serverCheck())
+			assert.ErrorIs(t, err, ErrDamaged)
+		})
+	}
+	t.Run("too many rows", func(t *testing.T) {
+		_, err := Convert(t.Context(), crafted(t, `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i <= 20000)
+			INSERT INTO monitor SELECT i, 'm', 'push', NULL, 1, 1 FROM n`), serverCheck())
+		assert.ErrorIs(t, err, ErrTooLarge)
+	})
+	t.Run("deep groups", func(t *testing.T) {
+		_, err := Convert(t.Context(), crafted(t, `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 3000)
+			INSERT INTO monitor SELECT i, 'g', 'group', i - 1, 1, 1 FROM n UNION ALL SELECT i + 3000, 'm', 'push', 3000, 1, 1 FROM n`), serverCheck())
+		require.NoError(t, err)
+	})
+}
+
+// A name longer than the column of PostgreSQL would fail the whole import
+func TestConvert_CutsNamesToWhatTheDatabaseHolds(t *testing.T) {
+	db := kumaimporttest.New(t, "2.5.3")
+	long := strings.Repeat("я", 400)
+	db.Insert("monitor", httpMonitor(long, nil))
+	db.Insert("notification", kumaimporttest.Row{"name": long, "config": `{"type":"webhook","webhookURL":"https://example.com"}`, "user_id": 1})
+	db.Insert("proxy", kumaimporttest.Row{"user_id": 1, "protocol": "http", "host": long, "port": 80, "auth": 0, "active": 1})
+
+	result := convert(t, db)
+
+	assert.Equal(t, long[:150*len("я")], result.Document.Monitors[0].Name)
+	assert.Equal(t, long[:255*len("я")], result.Document.NotificationChannels[0].Name)
+	assert.Empty(t, result.Document.Proxies)
+	assert.Len(t, notesOf(result, NoteNameChanged), 2)
+	assert.Len(t, notesOf(result, NoteSkippedInvalid), 1)
+}
+
+func TestConvert_NamesWhatAGroupLoses(t *testing.T) {
+	db := kumaimporttest.New(t, "2.5.3")
+	db.Insert("monitor", kumaimporttest.Row{"name": "Backend", "type": "group", "description": "the backend", "upside_down": 1})
+	db.Insert("monitor", kumaimporttest.Row{"name": "Plain", "type": "group"})
+	var lost []string
+	for _, note := range notesOf(convert(t, db), NoteSettingDropped) {
+		lost = append(lost, note.Name+" "+note.Reason)
+	}
+	assert.Equal(t, []string{"Backend description", "Backend upside_down"}, lost)
+}
+
+// A channel Peekaping refuses names every monitor that used it, one that stays behind itself too
+func TestConvert_NamesAllMonitorsOfAnInvalidChannel(t *testing.T) {
+	db := kumaimporttest.New(t, "2.5.3")
+	channel := db.Insert("notification", kumaimporttest.Row{"name": "Hook", "config": `{"type":"webhook","webhookURL":"not a url"}`, "user_id": 1})
+	for _, monitor := range []kumaimporttest.Row{httpMonitor("kept", nil), httpMonitor("inverted", kumaimporttest.Row{"upside_down": 1})} {
+		db.Insert("monitor_notification", kumaimporttest.Row{"monitor_id": db.Insert("monitor", monitor), "notification_id": channel})
+	}
+	notes := notesOf(convert(t, db), NoteSkippedInvalid)
+	require.Len(t, notes, 1)
+	assert.Equal(t, []string{"inverted", "kept"}, notes[0].Monitors)
 }
 
 // A database whose rows, or one value, are more than a setup ever is must not fill the memory
