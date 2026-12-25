@@ -81,6 +81,9 @@ type userSocket struct {
 	userID string
 	// sessionStart is when the session of the socket's token began, nil when the token says not
 	sessionStart *time.Time
+	// expiry closes the socket when its token expires, nil until the socket is connected. It is set
+	// and stopped under socketsMu.
+	expiry *time.Timer
 	// mu is held while a join checks the membership and enters the room, and while the socket
 	// leaves a workspace's rooms. A removal commits before MemberLeft is published, so a join that
 	// passed its check before the removal is finished, and then left, before the leave returns.
@@ -92,6 +95,9 @@ type SocketData struct {
 	// SessionStart is when the session of the token the socket connected with began (its
 	// auth_time, else its iat), which the later checks of the socket's session judge it by
 	SessionStart *time.Time
+	// ExpiresAt is when the token the socket connected with expires, nil when the token says not.
+	// The server closes the socket then.
+	ExpiresAt *time.Time
 }
 
 func NewServer(
@@ -143,7 +149,7 @@ func NewServer(
 }
 
 // authenticate is the middleware that lets a socket in when its CONNECT packet carries an access
-// token, and keeps the user and the start of the session with the socket
+// token, and keeps the user, the start of the session and the expiry of the token with the socket
 func (s *Server) authenticate(client *socket.Socket, next func(*socket.ExtendedError)) {
 	// The token comes in the auth payload of the socket.io CONNECT packet, not
 	// in the query string, which proxies write to their access logs.
@@ -162,11 +168,26 @@ func (s *Server) authenticate(client *socket.Socket, next func(*socket.ExtendedE
 		return
 	}
 
-	data := SocketData{UserId: fmt.Sprint(claims.UserID), SessionStart: claims.SessionStart()}
+	data := SocketData{UserId: fmt.Sprint(claims.UserID), SessionStart: claims.SessionStart(), ExpiresAt: expiryOf(claims)}
+	// The verifier allows for clock skew, so it accepts a token that expired a few seconds ago. A
+	// socket is not let in with one: the client gets the Unauthorized that makes it refresh its token,
+	// where a socket let in would be closed at once.
+	if data.ExpiresAt != nil && !data.ExpiresAt.After(time.Now()) {
+		next(socket.NewExtendedError("Unauthorized", nil))
+		return
+	}
 
 	client.SetData(data)
 
 	next(nil)
+}
+
+// expiryOf is when the token of the claims expires, nil when it says not
+func expiryOf(claims *auth.Claims) *time.Time {
+	if claims.ExpiresAt == nil {
+		return nil
+	}
+	return &claims.ExpiresAt.Time
 }
 
 // handleRooms is the middleware that registers an authenticated socket and gives it the handlers
@@ -253,8 +274,38 @@ func (s *Server) handleConnection(clients ...interface{}) {
 	if !s.sessionOpen(client, data) {
 		return
 	}
+	s.closeAtExpiry(client, data)
 
 	s.logger.Debugf("[WS]connection: %s", data.UserId)
+}
+
+// closeAtExpiry closes the socket when the token it connected with expires: the token was verified
+// once, at connect, and a socket outlives it. One timer serves the socket, and unregister stops it
+// when the socket disconnects first. The client sees its transport close and connects again with
+// the token it holds, which the server now refuses as Unauthorized, so it refreshes its token (see
+// websocket-context.tsx in the web app). The timer starts here, once the socket has connected and
+// its session was checked, and not in the middleware that registers it.
+func (s *Server) closeAtExpiry(client *socket.Socket, data SocketData) {
+	if data.ExpiresAt == nil {
+		return
+	}
+	s.socketsMu.Lock()
+	defer s.socketsMu.Unlock()
+	us := s.sockets[data.UserId][client.Id()]
+	if us == nil {
+		// it disconnected already
+		return
+	}
+	expire := safe(s.logger, "token expiry", func(...interface{}) {
+		s.logger.Debugf("[WS]connection: closing a socket of user %s, whose token expired", data.UserId)
+		// Not client.Disconnect(true): it sends the socket.io DISCONNECT packet before the close, and a
+		// client that reads that first reports "io server disconnect" and does not reconnect. The
+		// transport's close alone is "transport close", which socket.io-client answers by connecting
+		// again. The engine closes it with the "forced close" that ends the socket as a disconnect
+		// would, and unregister runs.
+		client.Conn().Close(true)
+	})
+	us.expiry = time.AfterFunc(time.Until(*data.ExpiresAt), func() { expire() })
 }
 
 // sessionOpen checks the session of a socket that has just connected, and closes the socket when it
@@ -327,6 +378,9 @@ func (s *Server) register(client *socket.Socket, data SocketData) *userSocket {
 func (s *Server) unregister(us *userSocket) {
 	s.socketsMu.Lock()
 	defer s.socketsMu.Unlock()
+	if us.expiry != nil {
+		us.expiry.Stop()
+	}
 	delete(s.sockets[us.userID], us.client.Id())
 	if len(s.sockets[us.userID]) == 0 {
 		delete(s.sockets, us.userID)

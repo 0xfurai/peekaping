@@ -222,6 +222,19 @@ func TestServer_RejectionsAnswerInPlaceOfTheCommand(t *testing.T) {
 	assert.Empty(t, server.Messages()[1:], "and the rejected data left nothing")
 }
 
+func TestServer_RejectRecipientRefusesOneAddress(t *testing.T) {
+	server := smtptest.Start(t)
+	c := dial(t, server)
+	c.line()
+	c.ask("MAIL FROM:<a@example.com>")
+
+	server.RejectRecipient("b@example.com", "550 no")
+	assert.Equal(t, "550 no", c.ask("RCPT TO:<b@example.com>"))
+	assert.Equal(t, "250 2.1.5 OK", c.ask("RCPT TO:<c@example.com>"))
+	server.RejectRecipient("b@example.com", "")
+	assert.Equal(t, "250 2.1.5 OK", c.ask("RCPT TO:<b@example.com>"))
+}
+
 func TestServer_AConnectionThatDropsMidDataLeavesNoMessage(t *testing.T) {
 	server := smtptest.Start(t)
 	c := dial(t, server)

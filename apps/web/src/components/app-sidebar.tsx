@@ -60,7 +60,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
         icon: ListCheckIcon,
       },
       {
-        title: "Tags",
+        title: t("navigation.tags"),
         url: "/tags",
         icon: Tag,
       },

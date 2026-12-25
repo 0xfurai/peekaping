@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"testing"
 
+	"peekaping/internal/config"
 	"peekaping/internal/modules/monitor_tls_info"
 	"peekaping/internal/modules/shared"
 
@@ -145,6 +146,38 @@ func TestBadges_HideMonitorsOffPublishedPages(t *testing.T) {
 				assert.NotContains(t, w.Body.String(), "<svg")
 			})
 		}
+	}
+}
+
+// A monitor of a type the install turns off (DISABLED_MONITOR_TYPES) is not checked, so its badges
+// are as hidden as a paused monitor's (PP-401). Turn the type back on and they show again.
+func TestBadges_HideMonitorsOfATurnedOffType(t *testing.T) {
+	tests := []struct {
+		name     string
+		options  []func(*config.Config)
+		wantShow bool
+	}{
+		{"type turned off", []func(*config.Config){withDisabledMonitorTypes("docker")}, false},
+		{"type left on", nil, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			a := newAppWithAdmin(t, tt.options...)
+			monitorID := a.storeMonitor(t, "Containers", "docker", dockerMonitorConfig, "")
+			a.createStatusPage(t, statusPage{slug: "shop", published: true, monitors: []string{monitorID}})
+
+			for path, title := range badgePaths(monitorID) {
+				t.Run(path, func(t *testing.T) {
+					w := a.request(t, http.MethodGet, path, nil)
+					if tt.wantShow {
+						assertBadge(t, w, title)
+						return
+					}
+					assert.Equal(t, http.StatusNotFound, w.Code, w.Body.String())
+					assert.NotContains(t, w.Body.String(), "<svg")
+				})
+			}
+		})
 	}
 }
 
