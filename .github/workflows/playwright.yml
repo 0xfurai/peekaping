@@ -90,9 +90,10 @@ jobs:
     # Every PR runs the dev SQLite stack, with the critical specs (@critical: sign-in, a monitor's
     # create, edit and delete, the status page, logout, API keys, members, 2FA and SSO) and the cloud suite
     # (the open-signup install of e2e/onboarding.spec.ts: SIGNUP_MODE=open and Mailpit as its mail
-    # server, running only the @cloud specs). The whole suite and the dev PostgreSQL stack run after
-    # the merge, nightly and by hand; the single stacks also run, with the critical specs, on a PR
-    # that changes them.
+    # server, running only the @cloud specs) and the login-off suite (an install with
+    # DISABLE_AUTH=true, running only the @login-off specs). The whole suite and the dev PostgreSQL
+    # stack run after the merge, nightly and by hand; the single stacks also run, with the critical
+    # specs, on a PR that changes them.
     - name: Pick the e2e combinations
       id: e2e
       env:
@@ -103,7 +104,7 @@ jobs:
         if [ "$EVENT" = pull_request ]; then
           suite=critical
         fi
-        include='{"config":"dev","database":"sqlite","suite":"'"$suite"'"},{"config":"dev","database":"sqlite","suite":"cloud"}'
+        include='{"config":"dev","database":"sqlite","suite":"'"$suite"'"},{"config":"dev","database":"sqlite","suite":"cloud"},{"config":"dev","database":"sqlite","suite":"login-off"}'
         if [ "$EVENT" != pull_request ]; then
           include="$include"',{"config":"dev","database":"postgres","suite":"default"}'
         fi
@@ -199,7 +200,7 @@ jobs:
       run: scripts/test-single-user.sh peekaping-peekaping
 
   playwright-tests:
-    name: E2E ${{ matrix.config }} ${{ matrix.database }}${{ matrix.suite == 'cloud' && ' cloud' || matrix.suite == 'critical' && ' critical' || '' }}
+    name: E2E ${{ matrix.config }} ${{ matrix.database }}${{ matrix.suite != 'default' && format(' {0}', matrix.suite) || '' }}
     needs: [changes, build-images, build-single-images]
     # Run every combination whose images built, even if another image failed or the single images
     # were skipped.
@@ -217,10 +218,11 @@ jobs:
       COMPOSE_FILE: docker-compose.${{ matrix.config }}.${{ matrix.database }}.yml:docker-compose.e2e.yml
       # Where the specs read the mail the install sent
       E2E_MAILPIT_URL: http://localhost:8025
-      # Every suite but the cloud one signs in through Keycloak (e2e/sso.spec.ts): with open signup
-      # nobody is refused. Compose starts it for the `sso` profile only
-      COMPOSE_PROFILES: ${{ matrix.suite != 'cloud' && 'sso' || '' }}
-      E2E_KEYCLOAK_URL: ${{ matrix.suite != 'cloud' && 'http://localhost:8180' || '' }}
+      # The default and critical suites sign in through Keycloak (e2e/sso.spec.ts): with open signup
+      # nobody is refused, and without login nobody signs in. Compose starts it for the `sso`
+      # profile only
+      COMPOSE_PROFILES: ${{ contains(fromJSON('["default","critical"]'), matrix.suite) && 'sso' || '' }}
+      E2E_KEYCLOAK_URL: ${{ contains(fromJSON('["default","critical"]'), matrix.suite) && 'http://localhost:8180' || '' }}
     steps:
     # Prepare environment and dependencies
     - uses: actions/checkout@v4
@@ -305,7 +307,7 @@ jobs:
 
     # The realm and its client come from e2e/keycloak/realm.json
     - name: Add the SSO settings to .env
-      if: ${{ matrix.suite != 'cloud' }}
+      if: ${{ contains(fromJSON('["default","critical"]'), matrix.suite) }}
       run: |
         cat >> .env << EOF
 
@@ -332,6 +334,10 @@ jobs:
         ACCOUNT_SMTP_FROM=peekaping@e2e.test
         ACCOUNT_SMTP_TLS=none
         EOF
+
+    - name: Turn login off in .env
+      if: ${{ matrix.suite == 'login-off' }}
+      run: echo "DISABLE_AUTH=true" >> .env
 
     # Create and prepare data directories with proper permissions
     - name: Prepare data directories
@@ -376,7 +382,7 @@ jobs:
         echo "Mailpit is ready"
 
     - name: Wait for the SSO provider
-      if: ${{ matrix.suite != 'cloud' }}
+      if: ${{ contains(fromJSON('["default","critical"]'), matrix.suite) }}
       run: |
         if ! timeout 120 bash -c "until curl -sf $E2E_KEYCLOAK_URL/realms/e2e; do sleep 2; done" >/dev/null; then
           echo "::error::Keycloak wasn't ready after 120 seconds"
@@ -387,14 +393,14 @@ jobs:
         echo "Keycloak is ready"
 
     - name: Run Playwright tests
-      run: bunx playwright test ${{ matrix.suite == 'cloud' && '--grep @cloud' || matrix.suite == 'critical' && '--grep @critical' || '' }}
+      run: bunx playwright test ${{ matrix.suite != 'default' && format('--grep @{0}', matrix.suite) || '' }}
 
     # The suite must also pass on the database the first run left behind. It
     # doubles the run time, so PRs skip it and main checks it after the merge, nightly and in a
     # run started by hand.
     - name: Run Playwright tests again on the same database
       if: ${{ github.event_name != 'pull_request' }}
-      run: bunx playwright test ${{ matrix.suite == 'cloud' && '--grep @cloud' || matrix.suite == 'critical' && '--grep @critical' || '' }}
+      run: bunx playwright test ${{ matrix.suite != 'default' && format('--grep @{0}', matrix.suite) || '' }}
       env:
         PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-rerun
 
@@ -411,7 +417,7 @@ jobs:
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:
-        name: playwright-report-${{ matrix.config }}-${{ matrix.database }}${{ matrix.suite == 'cloud' && '-cloud' || matrix.suite == 'critical' && '-critical' || '' }}
+        name: playwright-report-${{ matrix.config }}-${{ matrix.database }}${{ matrix.suite != 'default' && format('-{0}', matrix.suite) || '' }}
         path: |
           playwright-report/
           playwright-report-rerun/

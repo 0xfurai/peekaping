@@ -34,6 +34,7 @@ import { Link } from "react-router-dom";
 import { commonMutationErrorHandler } from "@/lib/utils";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useCurrentAccess } from "@/hooks/useCurrentAccess";
+import { useLoginOff } from "@/hooks/useLoginOff";
 import { useWorkspacePath } from "@/hooks/useWorkspacePath";
 import { Label } from "@/components/ui/label";
 import { WorkspaceNameForm } from "@/components/workspace-name-form";
@@ -226,6 +227,8 @@ const SettingsPage = () => {
   const { t } = useLocalizedTranslation();
   const { canManageWorkspace } = useCurrentAccess();
   const workspacePath = useWorkspacePath();
+  // Without login there is nobody to share the workspace with
+  const loginOff = useLoginOff();
   return (
     <Layout pageName={t("navigation.settings")}>
       <div className="max-w-xl flex flex-col gap-6">
@@ -242,21 +245,23 @@ const SettingsPage = () => {
           </CardContent>
         </Card>
         <KeepDataPeriodSetting />
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("members.settings_card.title")}</CardTitle>
-            <CardDescription>
-              {t("members.settings_card.description")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild variant="outline">
-              <Link to={workspacePath("/settings/members")}>
-                {t("members.settings_card.open")}
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
+        {!loginOff && (
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("members.settings_card.title")}</CardTitle>
+              <CardDescription>
+                {t("members.settings_card.description")}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline">
+                <Link to={workspacePath("/settings/members")}>
+                  {t("members.settings_card.open")}
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        )}
         <UsageEntry />
         <ExportCard />
         <ImportCard />

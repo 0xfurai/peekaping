@@ -481,6 +481,12 @@
       "unknown": "Denne invitasjonen kan ikke brukes. Be om en ny."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Innlogging er slått av, så Peekaping åpnes bare på en lokal adresse eller på sin egen. Hvis {{origin}} er din, setter du CLIENT_URL til den og starter Peekaping på nytt.",
+    "docs_link": "Les mer om å kjøre uten innlogging",
+    "title": "Innlogging er slått av",
+    "warning": "Alle som kan åpne denne adressen, har full kontroll over Peekaping, også lagrede passord og nøkler. Gjør den aldri tilgjengelig fra internett."
+  },
   "maintenance": {
     "card": {
       "aria": {
@@ -978,6 +984,26 @@
           "selected_proxy": "Valgt proxy",
           "title": "Mellomtjener"
         },
+        "slow_response": {
+          "consecutive_description": "Hvor mange påfølgende trege Up-sjekker som kreves før varsel sendes. Gjenopprettingsmelding sendes når svartiden er normal igjen.",
+          "consecutive_invalid": "Skriv inn et heltall på 1 eller mer",
+          "consecutive_label": "Trege sjekker på rad",
+          "description": "Send varsel når sjekker lykkes (Up), men tar lengre tid enn forventet. Endrer ikke monitorstatus eller oppetid-%.",
+          "min_ms_description": "Valgfri nedre grense i millisekunder. Raskere svar utløser ikke varsel (anbefalt: 100 ms).",
+          "min_ms_invalid": "Skriv inn et heltall på 0 eller mer",
+          "min_ms_label": "Minimumsgrense (ms)",
+          "mode_baseline": "Tregere enn vanlig (multiplikator av 24t snitt)",
+          "mode_fixed": "Fast grense (ms)",
+          "mode_label": "Modus for treg svartid-varsel",
+          "mode_off": "Av",
+          "multiplier_description": "Varsle når svartiden overstiger denne faktoren av 24t gjennomsnittet (krever minst 10 sjekker på 24t).",
+          "multiplier_invalid": "Skriv inn et tall større enn 1",
+          "multiplier_label": "Multiplikator av 24t snitt",
+          "threshold_description": "Varsle når svartiden overstiger denne verdien i millisekunder.",
+          "threshold_invalid": "Skriv inn et heltall på 1 ms eller mer",
+          "threshold_label": "Svartidsgrense (ms)",
+          "title": "Varsel om treg svartid"
+        },
         "run_from": {
           "default_locations": "Kjører på standardplasseringene",
           "label": "Kjør fra"
@@ -1135,6 +1161,7 @@
       "monitor_for": "overvåk for",
       "no_certificate_data": "Ingen sertifikatdata",
       "seconds": "sekunder",
+      "slow_response_threshold_line": "Grense: {{ms}} ms",
       "stats": {
         "last_24_hours": "Siste 24 timer",
         "last_30_days": "Siste 30 dager",
@@ -1183,6 +1210,27 @@
       "title": "Ingen varslingkanaler funnet"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Nøkkelen konfigurasjonen er lagret under på Apprise-serveren.",
+        "config_key_label": "Konfigurasjonsnøkkel",
+        "custom_message_description": "Egendefinert meldingsmal. Tilgjengelige variabler",
+        "custom_message_description_2": "La stå tomt for å bruke standardmeldingen.",
+        "custom_message_label": "Tilpasset melding",
+        "custom_title_description": "Egendefinert tittel for varselet. Tilgjengelige variabler: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. La stå tomt for å bruke standard \"Peekaping\"-tittel.",
+        "custom_title_label": "Tilpasset tittel",
+        "docs_link": "Slik setter du det opp",
+        "format_label": "Meldingsformat",
+        "format_text": "Ren tekst",
+        "send_to_config_key": "En konfigurasjon lagret på serveren",
+        "send_to_label": "Send til",
+        "server_url_description": "URL-en til Apprise-serveren din. Sørg for at den er tilgjengelig fra denne applikasjonen.",
+        "server_url_label": "Server-URL",
+        "services_link": "Støttede tjenester og URL-ene deres",
+        "tags_description": "Varsle bare tjenester med disse taggene. Komma betyr en hvilken som helst av taggene, mellomrom betyr alle. La stå tomt for å varsle tjenester uten tagger.",
+        "tags_label": "Tagger",
+        "urls_description": "Én URL per linje, en for hver tjeneste som skal varsles.",
+        "urls_label": "Apprise-URL-er"
+      },
       "discord": {
         "bot_display_name_description": "Navnet som vises som avsender i Discord-meldingene.",
         "bot_display_name_label": "Bot-visningsnavn",

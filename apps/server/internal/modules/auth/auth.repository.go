@@ -31,6 +31,15 @@ type Repository interface {
 	// AnyUser is whether the install has a user. It reads at most one row, where FindAllCount
 	// counts them all.
 	AnyUser(ctx context.Context) (bool, error)
+	// FindOnly finds the install's one user: nil when it has none, and ErrSeveralUsers when it has
+	// more than one
+	FindOnly(ctx context.Context) (*Model, error)
+	// LockFirst makes PostgreSQL transactions that set up the install's first user or workspace take
+	// turns, until the caller's ends. SQLite serialises its writes and needs none.
+	LockFirst(ctx context.Context) error
+	// DeleteOpenOwner deletes the account that ApplyLoginMode made while login was off (it has
+	// OpenOwnerEmail and no password), and says whether there was one
+	DeleteOpenOwner(ctx context.Context) (bool, error)
 	Update(ctx context.Context, id string, entity *UpdateModel) error
 	// RecordLogin sets when the user last signed in
 	RecordLogin(ctx context.Context, id string, at time.Time) error

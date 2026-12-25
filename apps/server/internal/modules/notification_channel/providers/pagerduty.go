@@ -59,8 +59,12 @@ func (p *PagerDutySender) getMonitorURL(monitor *monitor.Model) string {
 
 // getEventAction determines the PagerDuty event action based on heartbeat status and config. A
 // probe's notification has no heartbeat, so the status of its stand-in monitor says whether the
-// probe went offline or came back online. Any other notification without a heartbeat triggers.
+// probe went offline or came back online. A slow response notification says what to do itself (see
+// SlowResponseIncident). Any other notification without a heartbeat triggers.
 func (p *PagerDutySender) getEventAction(monitor *monitor.Model, heartbeat *heartbeat.Model, cfg *PagerDutyConfig) string {
+	if _, status, ok := monitor.SlowResponseIncident(); ok {
+		return eventActionForStatus(status, cfg)
+	}
 	switch {
 	case heartbeat != nil:
 		return eventActionForStatus(heartbeat.Status, cfg)
@@ -145,9 +149,12 @@ func (p *PagerDutySender) buildPayload(message string, monitor *monitor.Model, t
 		"event_action": eventAction,
 	}
 	// Alerts of one monitor, or one probe, are one incident. With no monitor, PagerDuty makes up a
-	// key for a trigger, so each is an incident of its own.
+	// key for a trigger, so each is an incident of its own. A slow response has its own incident.
 	if monitor != nil {
 		payload["dedup_key"] = fmt.Sprintf("Peekaping/%s", monitor.ID)
+	}
+	if key, _, ok := monitor.SlowResponseIncident(); ok {
+		payload["dedup_key"] = key
 	}
 	return payload
 }

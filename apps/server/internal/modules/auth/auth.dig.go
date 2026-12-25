@@ -44,7 +44,7 @@ func ProvideService(
 	settings *installsettings.Resolver,
 	logger *zap.SugaredLogger,
 ) Service {
-	opts := []ServiceOption{WithoutPasswordLogin(cfg.DisablePasswordLogin)}
+	opts := []ServiceOption{WithoutPasswordLogin(cfg.DisablePasswordLogin), WithLoginOff(cfg.DisableAuth)}
 	if sso := cfg.OIDC(); sso.Enabled() {
 		opts = append(opts, WithSSO(identities, accounts, ssoWorkspaces, sso.AutoCreateUsers))
 	}
@@ -55,7 +55,7 @@ func ProvideService(
 }
 
 // ProvideTokenMaker is the token maker of the app: it refuses the tokens of sessions that a
-// password reset ended
-func ProvideTokenMaker(settings shared.SettingService, logger *zap.SugaredLogger, accounts AccountRepository) *TokenMaker {
-	return NewTokenMaker(settings, logger).WithSessionCutoffs(accounts)
+// password reset ended, and those of open sessions unless login is off
+func ProvideTokenMaker(cfg *config.Config, settings shared.SettingService, logger *zap.SugaredLogger, accounts AccountRepository) *TokenMaker {
+	return NewTokenMaker(settings, logger).WithSessionCutoffs(accounts).WithLoginOff(cfg.DisableAuth)
 }

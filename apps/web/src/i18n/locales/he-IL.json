@@ -481,6 +481,12 @@
       "unknown": "אי אפשר להשתמש בהזמנה הזו. בקש הזמנה חדשה."
     }
   },
+  "login_off": {
+    "address_not_allowed": "ההתחברות כבויה, ולכן Peekaping נפתח רק בכתובת מקומית או בכתובת שלו. אם {{origin}} שייכת לך, יש להגדיר אותה ב-CLIENT_URL ולהפעיל מחדש את Peekaping.",
+    "docs_link": "מידע נוסף על הפעלה ללא התחברות",
+    "title": "ההתחברות כבויה",
+    "warning": "לכל מי שיכול לפתוח את הכתובת הזו יש שליטה מלאה ב-Peekaping, כולל הסיסמאות והמפתחות השמורים. לעולם אין לחשוף אותה לאינטרנט."
+  },
   "maintenance": {
     "card": {
       "aria": {
@@ -978,6 +984,26 @@
           "selected_proxy": "פרוקסי נבחר",
           "title": "פרוקסי"
         },
+        "slow_response": {
+          "consecutive_description": "כמה בדיקות Up איטיות ברצף נדרשות לפני שליחת התראה. הודעת התאוששות נשלחת כשזמן התגובה חוזר לתקין.",
+          "consecutive_invalid": "הזן מספר שלם, 1 ומעלה",
+          "consecutive_label": "בדיקות איטיות ברצף",
+          "description": "שליחת התראה כאשר הבדיקות מצליחות (Up) אך נמשכות יותר מהצפוי. אינו משנה את סטטוס המוניטור או אחוז הזמינות.",
+          "min_ms_description": "רצפה אופציונלית במילישניות. התראות לא יופעלו עבור תגובות מהירות מערך זה (מומלץ: 100 מ״ש).",
+          "min_ms_invalid": "הזן מספר שלם, 0 ומעלה",
+          "min_ms_label": "סף מינימלי (מ״ש)",
+          "mode_baseline": "איטי מהרגיל (מכפיל ממוצע 24 שעות)",
+          "mode_fixed": "סף קבוע (מ״ש)",
+          "mode_label": "מצב התראת תגובה איטית",
+          "mode_off": "כבוי",
+          "multiplier_description": "התראה כאשר זמן התגובה חורג ממכפיל זה של ממוצע 24 השעות (דורש לפחות 10 בדיקות ב-24 שעות).",
+          "multiplier_invalid": "הזן מספר גדול מ-1",
+          "multiplier_label": "מכפיל ממוצע 24 שעות",
+          "threshold_description": "התראה כאשר זמן התגובה חורג מערך זה במילישניות.",
+          "threshold_invalid": "הזן מספר שלם, 1 מ״ש ומעלה",
+          "threshold_label": "סף זמן תגובה (מ״ש)",
+          "title": "התראת תגובה איטית"
+        },
         "run_from": {
           "default_locations": "רץ במיקומי ברירת המחדל",
           "label": "הרצה מ"
@@ -1135,6 +1161,7 @@
       "monitor_for": "מעקב אחר",
       "no_certificate_data": "אין נתוני תעודה",
       "seconds": "שניות",
+      "slow_response_threshold_line": "סף: {{ms}} מ״ש",
       "stats": {
         "last_24_hours": "24 השעות האחרונות",
         "last_30_days": "30 הימים האחרונים",
@@ -1183,6 +1210,27 @@
       "title": "לא נמצאו ערוצי התראות"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "המפתח שתחתיו נשמרה התצורה בשרת Apprise.",
+        "config_key_label": "מפתח תצורה",
+        "custom_message_description": "תבנית הודעה מותאמת אישית. משתנים זמינים",
+        "custom_message_description_2": "השאר ריק כדי להשתמש במסר ברירת המחדל.",
+        "custom_message_label": "הודעה מותאמת",
+        "custom_title_description": "שם מותאם אישית להודעה. משתנים זמינים: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. השאר ריק כדי להשתמש בשם ברירת המחדל \"Peekaping\".",
+        "custom_title_label": "כותרת מותאמת",
+        "docs_link": "איך להגדיר",
+        "format_label": "פורמט ההודעה",
+        "format_text": "טקסט רגיל",
+        "send_to_config_key": "תצורה שנשמרה בשרת",
+        "send_to_label": "שליחה אל",
+        "server_url_description": "כתובת ה-URL של שרת Apprise שלך. ודא שהיא ניתנת לגישה מהיישום הזה.",
+        "server_url_label": "כתובת שרת",
+        "services_link": "שירותים נתמכים וכתובות ה-URL שלהם",
+        "tags_description": "שליחת התראה רק לשירותים עם התגיות האלה. פסיק פירושו כל אחת מהתגיות, רווח פירושו כולן. השאר ריק כדי לשלוח לשירותים ללא תגיות.",
+        "tags_label": "תגיות",
+        "urls_description": "כתובת URL אחת בכל שורה, אחת לכל שירות שיקבל התראה.",
+        "urls_label": "כתובות URL של Apprise"
+      },
       "discord": {
         "bot_display_name_description": "השם שיופיע כשולח הודעות ב‑Discord.",
         "bot_display_name_label": "שם תצוגה של הבוט",

@@ -1,0 +1,12 @@
+POST https://apprise.example.com/notify
+Accept: application/json
+Content-Type: application/json
+User-Agent: Peekaping-Apprise/<version>
+
+{
+  "urls": "tgram://bot-token/42",
+  "title": "Peekaping",
+  "body": "connection refused",
+  "type": "failure",
+  "format": "text"
+}

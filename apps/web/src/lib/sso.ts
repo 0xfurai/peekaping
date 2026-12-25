@@ -1,4 +1,5 @@
 import { isAxiosError } from "axios";
+import { getInvitesByToken } from "@/api/sdk.gen";
 import type { AuthSsoErrorBody } from "@/api/types.gen";
 
 // A sign-in at the SSO provider that this tab started: the server's proof of it, which goes back
@@ -23,6 +24,19 @@ export const takeSsoFlow = (storage: Storage = sessionStorage): SsoFlow | null =
   } catch {
     return null;
   }
+};
+
+const INVITE_CHECK_TIMEOUT_MS = 5000;
+
+/**
+ * Where a finished sign-in leads. Someone who had an account still has to accept the invite they came
+ * from. A new account joined with it, which spent it. The session waits for this, so an invite check
+ * that doesn't answer in time counts as no invite to accept.
+ */
+export const pathAfterSso = async (inviteToken?: string, timeoutMs = INVITE_CHECK_TIMEOUT_MS): Promise<string> => {
+  if (!inviteToken) return "/";
+  const { data } = await getInvitesByToken({ path: { token: inviteToken }, signal: AbortSignal.timeout(timeoutMs) });
+  return data?.data.valid ? `/invite/${encodeURIComponent(inviteToken)}` : "/";
 };
 
 const ERROR_KEYS: Record<AuthSsoErrorBody["code"], string> = {

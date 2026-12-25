@@ -133,6 +133,7 @@ type parts struct {
 	NotificationHistory  notification_sent_history.Service
 	TLSInfo              monitor_tls_info.Service
 	AccountTokens        auth.AccountRepository
+	Accounts             auth.Service
 	LoginState           *bruteforce.StateCleaner
 	CleanupLock          cleanup.RunLock
 	Monitors             monitor.Service
@@ -325,6 +326,11 @@ type jobs struct {
 func startJobs(ctx context.Context, p parts, cfg *Config, logger *zap.SugaredLogger) (*jobs, error) {
 	if err := p.Settings.InitializeSettings(ctx); err != nil {
 		return nil, fmt.Errorf("failed to initialize JWT settings: %w", err)
+	}
+
+	// DISABLE_AUTH needs an install with one user. One with more stops startup.
+	if err := p.Accounts.ApplyLoginMode(ctx); err != nil {
+		return nil, err
 	}
 
 	// The admin's choice from before the restart. A failure leaves error reports off.

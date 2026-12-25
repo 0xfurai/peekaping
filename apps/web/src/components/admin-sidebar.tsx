@@ -13,6 +13,7 @@ import { NavMain } from "./nav-main";
 import { NavSecondary } from "./nav-secondary";
 import { NavUser } from "./nav-user";
 import { useAuthStore } from "@/store/auth";
+import { useLoginOff } from "@/hooks/useLoginOff";
 import { useMe } from "@/hooks/useMe";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { inWorkspace } from "@/lib/workspace-path";
@@ -27,8 +28,11 @@ export function AdminSidebar(props: React.ComponentProps<typeof Sidebar>) {
   // The user's default workspace, which is where /w-less addresses lead
   const workspace = me?.workspaces?.find((w) => w.id === me.defaultWorkspaceId);
 
+  const loginOff = useLoginOff();
+
   const navMain = [
-    { title: t("admin.nav.users"), url: "/admin/users", icon: UsersIcon, absolute: true },
+    // Without login the install has one user and no way to add or change any
+    ...(loginOff ? [] : [{ title: t("admin.nav.users"), url: "/admin/users", icon: UsersIcon, absolute: true }]),
     { title: t("admin.nav.workspaces"), url: "/admin/workspaces", icon: Building2Icon, absolute: true },
     { title: t("admin.nav.probes"), url: "/admin/probes", icon: Radar, absolute: true },
     { title: t("admin.nav.settings"), url: "/admin/settings", icon: SettingsIcon, absolute: true },

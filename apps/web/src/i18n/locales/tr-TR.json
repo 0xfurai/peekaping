@@ -481,6 +481,12 @@
       "unknown": "Bu davet kullanılamıyor. Yenisini isteyin."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Oturum açma kapalı olduğundan Peekaping yalnızca yerel bir adreste veya kendi adresinde açılır. {{origin}} size aitse CLIENT_URL değerini bu adrese ayarlayın ve Peekaping'i yeniden başlatın.",
+    "docs_link": "Oturum açmadan kullanım hakkında daha fazla bilgi",
+    "title": "Oturum açma kapalı",
+    "warning": "Bu adresi açabilen herkes, kayıtlı parolalar ve anahtarlar dahil Peekaping üzerinde tam denetime sahiptir. Adresi asla internete açmayın."
+  },
   "maintenance": {
     "card": {
       "aria": {
@@ -978,6 +984,26 @@
           "selected_proxy": "Seçilen Proxy",
           "title": "Vekil"
         },
+        "slow_response": {
+          "consecutive_description": "Bildirim gönderilmeden önce kaç ardışık yavaş Up kontrolü gerektiği. Yanıt süresi normale döndüğünde kurtarma mesajı gönderilir.",
+          "consecutive_invalid": "1 veya daha büyük bir tam sayı girin",
+          "consecutive_label": "Ardışık yavaş kontroller",
+          "description": "Kontroller başarılı (Up) ancak beklenenden uzun sürdüğünde bildirim gönderir. Monitör durumunu veya çalışma süresi yüzdesini değiştirmez.",
+          "min_ms_description": "Milisaniye cinsinden isteğe bağlı alt sınır. Bundan daha hızlı yanıtlar uyarı tetiklemez (önerilen: 100 ms).",
+          "min_ms_invalid": "0 veya daha büyük bir tam sayı girin",
+          "min_ms_label": "Minimum eşik alt sınırı (ms)",
+          "mode_baseline": "Normalden daha yavaş (24 saatlik ortalamanın katı)",
+          "mode_fixed": "Sabit eşik (ms)",
+          "mode_label": "Yavaş yanıt uyarı modu",
+          "mode_off": "Kapalı",
+          "multiplier_description": "Yanıt süresi 24 saatlik ortalamanın bu katını aştığında uyar (24 saatlik geçmişte en az 10 kontrol gerekir).",
+          "multiplier_invalid": "1'den büyük bir sayı girin",
+          "multiplier_label": "24 saatlik ortalama çarpanı",
+          "threshold_description": "Yanıt süresi milisaniye cinsinden bu değeri aştığında uyar.",
+          "threshold_invalid": "1 ms veya daha büyük bir tam sayı girin",
+          "threshold_label": "Yanıt süresi eşiği (ms)",
+          "title": "Yavaş Yanıt Uyarısı"
+        },
         "run_from": {
           "default_locations": "Varsayılan konumlarda çalışır",
           "label": "Şuradan çalıştır"
@@ -1135,6 +1161,7 @@
       "monitor_for": "İzlenecek",
       "no_certificate_data": "Sertifika verisi yok",
       "seconds": "saniye",
+      "slow_response_threshold_line": "Eşik: {{ms}} ms",
       "stats": {
         "last_24_hours": "Son 24 saat",
         "last_30_days": "Son 30 gün",
@@ -1183,6 +1210,27 @@
       "title": "Bildirim kanalları bulunamadı"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Yapılandırmanın Apprise sunucusunda kayıtlı olduğu anahtar.",
+        "config_key_label": "Yapılandırma anahtarı",
+        "custom_message_description": "Özel mesaj şablonu. Kullanılabilir değişkenler",
+        "custom_message_description_2": "Varsayılan mesajı kullanmak için boş bırakın.",
+        "custom_message_label": "Özel Mesaj",
+        "custom_title_description": "Bildirim için özel başlık. Kullanılabilir değişkenler: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Boş bırakılırsa varsayılan \"Peekaping\" başlığı kullanılır.",
+        "custom_title_label": "Özel Başlık",
+        "docs_link": "Nasıl kurulur",
+        "format_label": "Mesaj biçimi",
+        "format_text": "Düz metin",
+        "send_to_config_key": "Sunucuda kayıtlı bir yapılandırma",
+        "send_to_label": "Gönderilecek yer",
+        "server_url_description": "Apprise sunucunuzun URL'si. Bu uygulamadan erişilebilir olduğundan emin olun.",
+        "server_url_label": "Sunucu URL'si",
+        "services_link": "Desteklenen hizmetler ve URL'leri",
+        "tags_description": "Yalnızca bu etiketlere sahip hizmetlere bildirim gönderin. Virgül etiketlerden herhangi birini, boşluk ise tümünü ifade eder. Etiketsiz hizmetlere bildirim göndermek için boş bırakın.",
+        "tags_label": "Etiketler",
+        "urls_description": "Her satıra bir URL, bildirim gidecek her hizmet için bir tane.",
+        "urls_label": "Apprise URL'leri"
+      },
       "discord": {
         "bot_display_name_description": "Discord mesajlarının göndereni olarak görünecek isim.",
         "bot_display_name_label": "Bot Görünüm Adı",

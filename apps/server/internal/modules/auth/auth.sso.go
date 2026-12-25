@@ -86,6 +86,8 @@ type ssoTwoFAClaims struct {
 	// Link is set when the account is not linked to the provider's user yet: it is once the code is
 	// right, so that a sign-in without the code changes nothing about the account
 	Link bool `json:"link"`
+	// Replaces is the ID of the account's link that this one takes the place of, or empty
+	Replaces string `json:"replaces,omitempty"`
 	jwt.RegisteredClaims
 }
 
@@ -127,10 +129,16 @@ func (s *ServiceImpl) SignInWithSSO(ctx context.Context, identity SSOIdentity, s
 		return nil, err
 	}
 	if asksForTwoFA(user) {
-		token, err := s.tokenMaker.signFor(ctx, ssoTwoFAPurpose, ssoTwoFAClaims{
+		claims := ssoTwoFAClaims{
 			UserID: user.ID, Issuer: identity.Issuer, Subject: identity.Subject, Link: !linked,
 			RegisteredClaims: jwt.RegisteredClaims{ExpiresAt: jwt.NewNumericDate(time.Now().Add(ssoTwoFALifetime))},
-		})
+		}
+		if claims.Link {
+			if claims.Replaces, err = s.sso.identities.FindLink(ctx, user.ID, identity.Issuer); err != nil {
+				return nil, err
+			}
+		}
+		token, err := s.tokenMaker.signFor(ctx, ssoTwoFAPurpose, claims)
 		if err != nil {
 			return nil, err
 		}
@@ -174,7 +182,7 @@ func (s *ServiceImpl) FinishSSOTwoFA(ctx context.Context, token, code string) (*
 }
 
 // settleLink makes the link that waited for the 2FA code, or checks that the one the sign-in went
-// by still stands
+// by still stands. A link that another sign-in made meanwhile is newer and stays.
 func (s *ServiceImpl) settleLink(ctx context.Context, user *Model, claims ssoTwoFAClaims) error {
 	linked, err := s.sso.identities.FindUserID(ctx, claims.Issuer, claims.Subject)
 	switch {
@@ -183,7 +191,10 @@ func (s *ServiceImpl) settleLink(ctx context.Context, user *Model, claims ssoTwo
 	case linked == user.ID:
 		return nil
 	case linked == "" && claims.Link:
-		return s.linkAccount(ctx, user, SSOIdentity{Issuer: claims.Issuer, Subject: claims.Subject})
+		err := s.linkAccount(ctx, user, SSOIdentity{Issuer: claims.Issuer, Subject: claims.Subject}, claims.Replaces)
+		if !dbtx.IsUniqueViolation(err) {
+			return err
+		}
 	}
 	return ErrSSOExpired
 }
@@ -210,7 +221,11 @@ func (s *ServiceImpl) linkedAccountOf(ctx context.Context, identity SSOIdentity,
 	if asksForTwoFA(user) {
 		return user, false, nil
 	}
-	return user, true, s.linkAccount(ctx, user, identity)
+	replaces, err := s.sso.identities.FindLink(ctx, user.ID, identity.Issuer)
+	if err != nil {
+		return nil, false, err
+	}
+	return user, true, s.linkAccount(ctx, user, identity, replaces)
 }
 
 // accountOf finds the account of the provider's user: the one linked to them, else the one with
@@ -242,13 +257,12 @@ func (s *ServiceImpl) accountOf(ctx context.Context, identity SSOIdentity, signu
 	return created, true, err
 }
 
-// linkAccount links an account to the provider's user who owns its address, which is verified by it
-func (s *ServiceImpl) linkAccount(ctx context.Context, user *Model, identity SSOIdentity) error {
-	replaced := false
+// linkAccount links an account to the provider's user who owns its address, which is verified by it.
+// The link takes the place of the one named by replaces, if any.
+func (s *ServiceImpl) linkAccount(ctx context.Context, user *Model, identity SSOIdentity, replaces string) error {
 	var lifted []workspace.ID
 	err := s.transactor.WithTx(ctx, func(ctx context.Context) error {
-		var err error
-		replaced, err = s.sso.identities.Link(ctx, user.ID, identity.Issuer, identity.Subject)
+		err := s.sso.identities.Link(ctx, user.ID, identity.Issuer, identity.Subject, replaces)
 		if err != nil || user.EmailVerifiedAt != nil {
 			return err
 		}
@@ -259,7 +273,7 @@ func (s *ServiceImpl) linkAccount(ctx context.Context, user *Model, identity SSO
 		return err
 	}
 	s.sso.accounts.wake(ctx, lifted)
-	if replaced {
+	if replaces != "" {
 		// As a password reset by email would, the verified address gives the account to whoever
 		// holds it now. It happens when the provider's user was made anew.
 		s.logger.Warnw("An account was linked to another user of the SSO provider with the same verified email address", "userId", user.ID)
@@ -354,8 +368,7 @@ func (s *ServiceImpl) createForSSO(ctx context.Context, identity SSOIdentity, si
 			return err
 		}
 		user.EmailVerifiedAt = &now
-		_, err = s.sso.identities.Link(ctx, user.ID, identity.Issuer, identity.Subject)
-		return err
+		return s.sso.identities.Link(ctx, user.ID, identity.Issuer, identity.Subject, "")
 	})
 	if err != nil {
 		return nil, err

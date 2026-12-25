@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
-import { AxiosError, type AxiosResponse } from "axios";
-import { saveSsoFlow, ssoErrorKey, takeSsoFlow } from "./sso";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from "axios";
+import { client } from "@/api/client.gen";
+import { pathAfterSso, saveSsoFlow, ssoErrorKey, takeSsoFlow } from "./sso";
 
 const memoryStorage = () => {
   const items = new Map<string, string>();
@@ -42,5 +43,36 @@ describe("ssoErrorKey", () => {
     expect(ssoErrorKey(failure(403, { error: { code: "LIMIT_REACHED" } }))).toBeUndefined();
     expect(ssoErrorKey(failure(500, null))).toBeUndefined();
     expect(ssoErrorKey(new Error("x"))).toBeUndefined();
+  });
+});
+
+describe("where a finished sign-in leads", () => {
+  const adapter = client.instance.defaults.adapter;
+  afterEach(() => {
+    client.instance.defaults.adapter = adapter;
+  });
+  const answer = (valid: boolean) => {
+    client.instance.defaults.adapter = async (config) =>
+      ({ status: 200, statusText: "OK", headers: {}, config, data: { data: { valid } } }) as AxiosResponse;
+  };
+
+  it("is the invite while it can still be accepted, else the start page", async () => {
+    answer(true);
+    expect(await pathAfterSso("pki_1")).toBe("/invite/pki_1");
+    answer(false);
+    expect(await pathAfterSso("pki_1")).toBe("/");
+    expect(await pathAfterSso()).toBe("/");
+  });
+
+  it("is the start page when the invite check never answers", async () => {
+    const stalled = vi.fn(
+      (config: InternalAxiosRequestConfig) =>
+        new Promise<never>((_, reject) => {
+          config.signal?.addEventListener?.("abort", () => reject(new AxiosError("canceled", AxiosError.ERR_CANCELED)));
+        })
+    );
+    client.instance.defaults.adapter = stalled;
+    expect(await pathAfterSso("pki_1", 20)).toBe("/");
+    expect(stalled).toHaveBeenCalledOnce();
   });
 });

@@ -112,6 +112,7 @@ describe("configFieldKeys urls", () => {
     );
     expect(fromWeb).toEqual(serverUrlFields());
     expect(fromWeb).toEqual({
+      apprise: ["server_url"],
       gotify: ["server_url"],
       matrix: ["homeserver_url"],
       ntfy: ["server_url"],

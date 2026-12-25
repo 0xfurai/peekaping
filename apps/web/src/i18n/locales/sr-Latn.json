@@ -481,6 +481,12 @@
       "unknown": "Ova pozivnica se ne može koristiti. Zatražite novu."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Prijava je isključena, pa se Peekaping otvara samo na lokalnoj ili sopstvenoj adresi. Ako je {{origin}} vaša, postavite je u CLIENT_URL i ponovo pokrenite Peekaping.",
+    "docs_link": "Pročitajte više o radu bez prijave",
+    "title": "Prijava je isključena",
+    "warning": "Svako ko može da otvori ovu adresu ima potpunu kontrolu nad Peekaping-om, uključujući sačuvane lozinke i ključeve. Nikada je ne izlažite internetu."
+  },
   "maintenance": {
     "card": {
       "aria": {
@@ -978,6 +984,26 @@
           "selected_proxy": "Izabrani proksi",
           "title": "Proksi"
         },
+        "slow_response": {
+          "consecutive_description": "Koliko uzastopnih sporih Up provera je potrebno pre slanja obaveštenja. Poruka o oporavku se šalje kada se odziv vrati u normalu.",
+          "consecutive_invalid": "Unesite ceo broj, 1 ili više",
+          "consecutive_label": "Uzastopne spore provere",
+          "description": "Šalje obaveštenje kada provere uspeju (Up), ali traju duže od očekivanog. Ne menja status monitora niti % dostupnosti.",
+          "min_ms_description": "Opciona donja granica u milisekundama. Brži odzivi neće pokrenuti upozorenje (preporučeno: 100 ms).",
+          "min_ms_invalid": "Unesite ceo broj, 0 ili više",
+          "min_ms_label": "Minimalni prag (ms)",
+          "mode_baseline": "Sporije nego obično (množilac 24h proseka)",
+          "mode_fixed": "Fiksni prag (ms)",
+          "mode_label": "Režim upozorenja za spor odziv",
+          "mode_off": "Isključeno",
+          "multiplier_description": "Upozori kada vreme odziva premaši ovaj množilac 24h proseka (zahteva najmanje 10 provera u 24h).",
+          "multiplier_invalid": "Unesite broj veći od 1",
+          "multiplier_label": "Množilac 24h proseka",
+          "threshold_description": "Upozori kada vreme odziva premaši ovu vrednost u milisekundama.",
+          "threshold_invalid": "Unesite ceo broj, 1 ms ili više",
+          "threshold_label": "Prag vremena odziva (ms)",
+          "title": "Upozorenje za spor odziv"
+        },
         "run_from": {
           "default_locations": "Pokreće se na podrazumevanim lokacijama",
           "label": "Pokreni sa"
@@ -1135,6 +1161,7 @@
       "monitor_for": "monitoruj za",
       "no_certificate_data": "Nema podataka o sertifikatu",
       "seconds": "sekunde",
+      "slow_response_threshold_line": "Prag: {{ms}} ms",
       "stats": {
         "last_24_hours": "Poslednjih 24 sata",
         "last_30_days": "Poslednja 30 dana",
@@ -1183,6 +1210,27 @@
       "title": "Nema kanala obaveštenja"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Ključ pod kojim je konfiguracija sačuvana na Apprise serveru.",
+        "config_key_label": "Ključ konfiguracije",
+        "custom_message_description": "Šablon prilagođene poruke. Dostupne promenljive",
+        "custom_message_description_2": "Ostavite prazno da biste koristili podrazumevanu poruku.",
+        "custom_message_label": "Poruka po meri",
+        "custom_title_description": "Prilagođeni naslov za obaveštenje. Dostupne varijable: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Ostavite prazno da biste koristili podrazumevani naslov \"Peekaping\".",
+        "custom_title_label": "Prilagođeni naslov",
+        "docs_link": "Kako podesiti",
+        "format_label": "Format poruke",
+        "format_text": "Običan tekst",
+        "send_to_config_key": "Konfiguracija sačuvana na serveru",
+        "send_to_label": "Pošalji na",
+        "server_url_description": "URL vašeg Apprise servera. Uverite se da je dostupan iz ove aplikacije.",
+        "server_url_label": "URL servera",
+        "services_link": "Podržane usluge i njihove URL adrese",
+        "tags_description": "Obavesti samo usluge sa ovim tagovima. Zarez znači bilo koji od tagova, razmak znači sve. Ostavite prazno da biste obavestili usluge bez tagova.",
+        "tags_label": "Tagovi",
+        "urls_description": "Jedan URL po redu, po jedan za svaku uslugu.",
+        "urls_label": "Apprise URL adrese"
+      },
       "discord": {
         "bot_display_name_description": "Ime koje će se pojaviti kao pošiljalac Discord poruka.",
         "bot_display_name_label": "Ime prikaza bota",

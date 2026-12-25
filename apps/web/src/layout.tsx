@@ -8,6 +8,7 @@ import { AdminSidebar } from "@/components/admin-sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { isAdminPath } from "@/lib/workspace-path";
 import { SiteHeader } from "./components/app-header";
+import { LoginOffBanner } from "./components/login-off-banner";
 import { SuspendedWorkspaceBanner } from "./components/suspended-workspace-banner";
 import { TelemetryNotice } from "./components/telemetry-notice";
 import { VerificationBanner } from "./components/verification-banner";
@@ -40,6 +41,9 @@ export default function Layout({
       )}
       <SidebarInset>
         <SiteHeader pageName={pageName} onCreate={onCreate} />
+        <div className="empty:hidden px-4 pt-4">
+          <LoginOffBanner />
+        </div>
         <div className="empty:hidden px-4 pt-4">
           <SuspendedWorkspaceBanner />
         </div>

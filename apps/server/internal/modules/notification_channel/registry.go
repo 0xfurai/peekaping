@@ -45,6 +45,7 @@ func NewProviderRegistry(logger *zap.SugaredLogger, settings *installsettings.Re
 		"grafana_oncall": providers.NewGrafanaOncallSender(logger, client),
 		"signal":         providers.NewSignalSender(logger, client),
 		"gotify":         providers.NewGotifySender(logger, client),
+		"apprise":        providers.NewAppriseSender(logger, client),
 		"pushover":       providers.NewPushoverSender(logger, client),
 		"mattermost":     providers.NewMattermostSender(logger, client),
 		"matrix":         providers.NewMatrixSender(logger, client),

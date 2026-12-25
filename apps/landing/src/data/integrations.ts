@@ -83,6 +83,7 @@ export const channelGroups: IntegrationGroup[] = [
       { name: "SendGrid", description: "Email through the SendGrid API" },
       { name: "Twilio", description: "SMS to any phone" },
       { name: "Webhook", description: "JSON to any HTTP endpoint" },
+      { name: "Apprise", description: "Many more services, through your Apprise server" },
     ],
   },
   {

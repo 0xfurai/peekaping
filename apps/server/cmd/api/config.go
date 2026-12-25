@@ -199,6 +199,10 @@ type Config struct {
 	// DisablePasswordLogin refuses sign-in and signup with a password, so that SSO is the only way
 	// in. It needs SSO to be set up.
 	DisablePasswordLogin bool `env:"DISABLE_PASSWORD_LOGIN" default:"false"`
+
+	// DisableAuth turns login off (PP-412): whoever can reach the address controls Peekaping. For an
+	// install one person uses at home. Checked by config.ValidateDisableAuth.
+	DisableAuth bool `env:"DISABLE_AUTH" default:"false"`
 }
 
 // LoadAndValidate loads and validates the API service configuration
@@ -346,6 +350,11 @@ func validateAccountsAndMonitors(cfg *Config) error {
 		return err
 	}
 
+	// Login off beside a setting that contradicts it stops startup
+	if err := config.ValidateDisableAuth(cfg.DisableAuth, cfg.SignupMode, cfg.OIDCIssuerURL, cfg.CORSOrigins); err != nil {
+		return err
+	}
+
 	// A mistyped monitor type stops startup, with the types that exist
 	if err := config.ValidateDisabledMonitorTypes(cfg.DisabledMonitorTypes, executor.KnownTypes()); err != nil {
 		return err
@@ -428,6 +437,7 @@ func (c *Config) ToInternalConfig() *config.Config {
 		OIDCAutoCreateUsers:            c.OIDCAutoCreateUsers,
 		OIDCTrustEmail:                 c.OIDCTrustEmail,
 		DisablePasswordLogin:           c.DisablePasswordLogin,
+		DisableAuth:                    c.DisableAuth,
 		WorkspaceLimitMonitors:         c.WorkspaceLimitMonitors,
 		WorkspaceLimitMinCheckInterval: c.WorkspaceLimitMinCheckInterval,
 		WorkspaceLimitStatusPages:      c.WorkspaceLimitStatusPages,

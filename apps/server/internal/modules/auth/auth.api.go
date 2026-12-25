@@ -57,6 +57,8 @@ type ResendVerificationParams struct {
 }
 type ResendVerificationInput = httpx.Input[httpx.NoBody, ResendVerificationParams]
 
+type OpenSessionInput = httpx.Input[httpx.NoBody, struct{}]
+
 type StartSSOInput = httpx.Input[httpx.NoBody, struct{}]
 type FinishSSOInput = httpx.Input[FinishSSODto, struct{}]
 type FinishSSOTwoFAInput = httpx.Input[FinishSSOTwoFADto, struct{}]

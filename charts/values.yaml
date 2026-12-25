@@ -103,6 +103,9 @@ config:
     # OIDC_ISSUER_URL: "https://auth.example.com/realms/home"
     # OIDC_CLIENT_ID: "peekaping"
     # OIDC_PROVIDER_NAME: "Keycloak"
+    # No login page at all, for one person at home. Anyone who can reach the app has full control of
+    # it, so never expose it to the internet: see https://docs.peekaping.com/self-hosting/disable-login
+    # DISABLE_AUTH: "true"
     # Monitor types to turn off, comma-separated (empty by default). A monitor of one can't be
     # created, and existing ones are kept but not checked. "docker" keeps the Docker monitor from
     # reading the Docker socket of the node.

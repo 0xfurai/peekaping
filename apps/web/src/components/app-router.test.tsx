@@ -3,8 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter, Route } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AxiosError, AxiosHeaders } from "axios";
-import { getStatusPagesDomainByDomainQueryKey } from "@/api/@tanstack/react-query.gen";
-import { text } from "@/test-support/render-with-me";
+import { getAuthConfigQueryKey, getStatusPagesDomainByDomainQueryKey } from "@/api/@tanstack/react-query.gen";
+import { authConfig, text } from "@/test-support/render-with-me";
 import { AppRouter } from "./app-router";
 
 vi.mock("@/lib/config", () => ({ getConfig: () => ({ API_URL: "" }) }));
@@ -20,6 +20,7 @@ vi.mock("@/app/status/[slug]/page", () => ({
 vi.mock("@/routes/auth-routes", () => ({
   authRoutes: [<Route key="auth" path="*" element={<p>auth routes</p>} />],
 }));
+vi.mock("@/components/open-session", () => ({ OpenSession: () => <p>open session</p> }));
 vi.mock("@/routes/protected-routes", () => ({
   protectedRoutes: [<Route key="app" path="*" element={<p>protected routes</p>} />],
 }));
@@ -48,7 +49,16 @@ const ACME = { data: { slug: "acme" } };
 // The app at / on DOMAIN once its custom-domain lookup has settled: with the data of a lookup that
 // found a status page, the error of one that failed, or both when a refetch failed after a success
 // (TanStack Query keeps the data then). Static markup runs no effects, so nothing is fetched.
-const appAfter = ({ data, error }: { data?: unknown; error?: AxiosError }) => {
+// `login` is what /auth/config said: login on or off, not answered yet, or failed.
+const appAfter = ({
+  data,
+  error,
+  login = "on",
+}: {
+  data?: unknown;
+  error?: AxiosError;
+  login?: "on" | "off" | "loading" | "failed";
+}) => {
   vi.stubGlobal("window", { location: { hostname: DOMAIN } });
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, retryOnMount: false } },
@@ -64,6 +74,14 @@ const appAfter = ({ data, error }: { data?: unknown; error?: AxiosError }) => {
     errorUpdateCount: error ? 1 : 0,
     fetchStatus: "idle",
   });
+  if (login === "on" || login === "off") {
+    queryClient.setQueryData(getAuthConfigQueryKey(), { data: authConfig(login === "off"), message: "" });
+  } else if (login === "failed") {
+    queryClient
+      .getQueryCache()
+      .build(queryClient, { queryKey: getAuthConfigQueryKey() })
+      .setState({ status: "error", error: answer(500, {}), errorUpdateCount: 1, fetchStatus: "idle" });
+  }
   return renderToStaticMarkup(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={["/"]}>
@@ -109,5 +127,24 @@ describe("AppRouter", () => {
     auth.accessToken = "token";
     expect(appAfter({ data: ACME })).toContain("protected routes");
     expect(appAfter({ error: UNAVAILABLE })).toContain("protected routes");
+  });
+
+  it("opens a session in place of the sign-in routes on an install without login", () => {
+    const html = appAfter({ error: NOT_FOUND, login: "off" });
+    expect(html).toContain("open session");
+    expect(html).not.toContain("auth routes");
+  });
+
+  it("shows a status page's own domain the status page alone, without login too", () => {
+    const html = appAfter({ data: ACME, login: "off" });
+    expect(html).toContain("status page acme");
+    expect(html).not.toContain("open session");
+  });
+
+  it("waits to know whether login is off, and asks for a login when that can't be known", () => {
+    const loading = appAfter({ error: NOT_FOUND, login: "loading" });
+    expect(loading).toContain(text("common.loading"));
+    expect(loading).not.toContain("auth routes");
+    expect(appAfter({ error: NOT_FOUND, login: "failed" })).toContain("auth routes");
   });
 });

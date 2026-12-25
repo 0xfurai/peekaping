@@ -1119,6 +1119,9 @@
           "firstSignup": {
             "type": "boolean"
           },
+          "loginOff": {
+            "type": "boolean"
+          },
           "passwordLogin": {
             "type": "boolean"
           },
@@ -1151,6 +1154,7 @@
         "required": [
           "accountEmails",
           "firstSignup",
+          "loginOff",
           "passwordLogin",
           "signupMode",
           "signupOpen",
@@ -2809,6 +2813,62 @@
             "minimum": 20,
             "type": "integer"
           },
+          "slow_response_consecutive": {
+            "description": "Consecutive slow Up checks before sending a slow response notification (default 3, \u003e= 1).",
+            "examples": [
+              3
+            ],
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "slow_response_min_ms": {
+            "description": "With baseline slow response mode, minimum response time floor in milliseconds (\u003e= 0).",
+            "examples": [
+              100
+            ],
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "slow_response_mode": {
+            "description": "Slow response notification mode while checks are Up: off (default), fixed (threshold in ms), or baseline (multiplier of 24h average).",
+            "enum": [
+              "off",
+              "fixed",
+              "baseline"
+            ],
+            "examples": [
+              "off"
+            ],
+            "type": "string"
+          },
+          "slow_response_multiplier": {
+            "description": "With baseline slow response mode, multiplier over 24h average response time (\u003e 1).",
+            "examples": [
+              2
+            ],
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "slow_response_threshold_ms": {
+            "description": "With fixed slow response mode, response time threshold in milliseconds (\u003e= 1).",
+            "examples": [
+              500
+            ],
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "tag_ids": {
             "examples": [
               [
@@ -3141,6 +3201,59 @@
             "format": "int64",
             "type": "integer"
           },
+          "slow_response_consecutive": {
+            "description": "How many consecutive slow Up checks are required before a slow response notification is sent.",
+            "examples": [
+              3
+            ],
+            "format": "int64",
+            "type": "integer"
+          },
+          "slow_response_min_ms": {
+            "description": "With baseline slow response mode, the minimum response time floor in milliseconds below which no slow response alert is sent. Null with any other mode.",
+            "examples": [
+              100
+            ],
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "slow_response_mode": {
+            "description": "When to send a slow response notification while checks are still Up: off (default), fixed (response time above slow_response_threshold_ms), or baseline (response time above slow_response_multiplier times the 24h average).",
+            "enum": [
+              "off",
+              "fixed",
+              "baseline"
+            ],
+            "examples": [
+              "off"
+            ],
+            "type": "string"
+          },
+          "slow_response_multiplier": {
+            "description": "With baseline slow response mode, the multiplier applied to the 24h average response time (must be greater than 1). Null with any other mode.",
+            "examples": [
+              2
+            ],
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "slow_response_threshold_ms": {
+            "description": "With fixed slow response mode, the response time threshold in milliseconds. Null with any other mode.",
+            "examples": [
+              500
+            ],
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "stale_since": {
             "format": "date-time",
             "type": "string"
@@ -3206,6 +3319,11 @@
           "push_token",
           "resend_interval",
           "retry_interval",
+          "slow_response_consecutive",
+          "slow_response_min_ms",
+          "slow_response_mode",
+          "slow_response_multiplier",
+          "slow_response_threshold_ms",
           "status",
           "tag_ids",
           "timeout",
@@ -3424,6 +3542,66 @@
             ],
             "format": "int64",
             "minimum": 20,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "slow_response_consecutive": {
+            "description": "Consecutive slow Up checks before alerting (\u003e= 1).",
+            "examples": [
+              3
+            ],
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "slow_response_min_ms": {
+            "description": "With baseline slow response mode, minimum response time floor in milliseconds (\u003e= 0).",
+            "examples": [
+              100
+            ],
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "slow_response_mode": {
+            "description": "Slow response notification mode: off, fixed or baseline.",
+            "enum": [
+              "off",
+              "fixed",
+              "baseline",
+              null
+            ],
+            "examples": [
+              "off"
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slow_response_multiplier": {
+            "description": "With baseline slow response mode, multiplier over 24h average response time (\u003e 1).",
+            "examples": [
+              2
+            ],
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "slow_response_threshold_ms": {
+            "description": "With fixed slow response mode, response time threshold in milliseconds (\u003e= 1).",
+            "examples": [
+              500
+            ],
+            "format": "int64",
             "type": [
               "integer",
               "null"
@@ -7734,6 +7912,25 @@
             "format": "int64",
             "type": "integer"
           },
+          "slowResponseConsecutive": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "slowResponseMinMs": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "slowResponseMode": {
+            "type": "string"
+          },
+          "slowResponseMultiplier": {
+            "format": "double",
+            "type": "number"
+          },
+          "slowResponseThresholdMs": {
+            "format": "int64",
+            "type": "integer"
+          },
           "tagRefs": {
             "items": {
               "type": "string"
@@ -9753,6 +9950,16 @@
               }
             },
             "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
           }
         },
         "security": [
@@ -9809,6 +10016,16 @@
               }
             },
             "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
           }
         },
         "security": [
@@ -9872,6 +10089,16 @@
               }
             },
             "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
           }
         },
         "security": [
@@ -10125,6 +10352,16 @@
             },
             "description": "Unauthorized"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
           "409": {
             "content": {
               "application/json": {
@@ -10159,6 +10396,58 @@
           }
         ],
         "summary": "Delete the signed-in user's own account",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/open-session": {
+      "post": {
+        "description": "Signs in the install's one user without credentials. Only with DISABLE_AUTH=true: 404 otherwise. A page on a public domain name gets a session only if that is the domain of CLIENT_URL or listed in CORS_ORIGINS (403), so that a website can't reach the install through a visitor's browser. The session ends once login is on again.",
+        "operationId": "postAuthOpenSession",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/utils.ApiResponse_auth.LoginResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Open a session while login is off",
         "tags": [
           "auth"
         ]
@@ -10207,6 +10496,16 @@
               }
             },
             "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
           },
           "500": {
             "content": {

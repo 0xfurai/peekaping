@@ -136,6 +136,7 @@ type parts struct {
 	NotificationHistory  notification_sent_history.Service
 	TLSInfo              monitor_tls_info.Service
 	AccountTokens        auth.AccountRepository
+	Accounts             auth.Service
 	LoginState           *bruteforce.StateCleaner
 	CleanupLock          cleanup.RunLock
 	Monitors             monitor.Service
@@ -277,6 +278,26 @@ type jobs struct {
 	usagePingDone      <-chan struct{}
 }
 
+// prepareInstall stores what the install needs before it serves requests: the settings, the user of
+// an install without login and the local probe's token.
+func prepareInstall(ctx context.Context, p parts, cfg *config.Config, logger *zap.SugaredLogger) error {
+	if err := p.Settings.InitializeSettings(ctx); err != nil {
+		return fmt.Errorf("failed to initialize JWT settings: %w", err)
+	}
+
+	// DISABLE_AUTH needs an install with one user. One with more stops startup.
+	if err := p.Accounts.ApplyLoginMode(ctx); err != nil {
+		return err
+	}
+
+	// PROBE_BOOTSTRAP_TOKEN becomes the local probe's token, so that a stack comes up with a probe
+	// token and no UI step. A token that can't be stored stops startup.
+	if err := app.BootstrapLocalProbeToken(ctx, p.Probes, cfg.ProbeBootstrapToken, logger); err != nil {
+		return fmt.Errorf("failed to bootstrap the local probe: %w", err)
+	}
+	return nil
+}
+
 // startJobs starts the cleanup cron, the settings, the local probe's token, the error reporting
 // choice, the listeners, the notification queue, the status repair, the metrics collector and the
 // usage ping. The notification listener subscribes before the queue consumer starts. When one fails, it returns
@@ -295,14 +316,8 @@ func startJobs(ctx context.Context, p parts, cfg *config.Config, logger *zap.Sug
 	}
 	j.cleanup = hourly
 
-	if err := p.Settings.InitializeSettings(ctx); err != nil {
-		return j, fmt.Errorf("failed to initialize JWT settings: %w", err)
-	}
-
-	// PROBE_BOOTSTRAP_TOKEN becomes the local probe's token, so that a stack comes up with a probe
-	// token and no UI step. A token that can't be stored stops startup.
-	if err := app.BootstrapLocalProbeToken(ctx, p.Probes, cfg.ProbeBootstrapToken, logger); err != nil {
-		return j, fmt.Errorf("failed to bootstrap the local probe: %w", err)
+	if err := prepareInstall(ctx, p, cfg, logger); err != nil {
+		return j, err
 	}
 
 	// A cluster that was upgraded without deploying probes has monitors and nothing that checks

@@ -122,6 +122,14 @@ E2E_MAILPIT_URL=http://localhost:8025 PW_TEST_HTML_REPORT_OPEN=never bunx playwr
 
 `--grep` leaves the setup project running. Remove the sender lines from `.env` before the next default run: they lock the sender in Admin → Settings, so `e2e/admin-settings.spec.ts` skips, and with no `E2E_MAILPIT_URL` a new database's first user can't verify their email. Open signup allows 5 signups an hour per client address, which the suite stays under (the setup and one spec per run).
 
+The login-off suite (`e2e/login-off.spec.ts`, tagged `@login-off`) needs an install without a login page, so a default run skips it. Add `DISABLE_AUTH=true` to `.env` (without the cloud suite's or the SSO lines: the api refuses to start with them), start the stack, and run only the tagged specs. A database with the e2e admin works too, if that is its only user:
+
+```sh
+echo "DISABLE_AUTH=true" >> .env
+docker compose up -d --build --wait --wait-timeout 120
+PW_TEST_HTML_REPORT_OPEN=never bunx playwright test --grep @login-off
+```
+
 `e2e/sso.spec.ts` signs in through a real Keycloak, which is large, so it only starts with the `sso` compose profile, and the spec skips without `E2E_KEYCLOAK_URL`. Before `docker compose up`, add the provider to `.env`:
 
 ```sh

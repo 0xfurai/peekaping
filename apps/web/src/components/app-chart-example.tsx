@@ -6,6 +6,7 @@ import {
   Line,
   LineChart,
   ReferenceArea,
+  ReferenceLine,
   XAxis,
   YAxis,
 } from "recharts";
@@ -114,9 +115,11 @@ const ALL_LOCATIONS = "all-locations";
 export function Chart({
   id,
   locations,
+  slowResponseThresholdMs,
 }: {
   id: string;
   locations?: MonitorModelLocation[];
+  slowResponseThresholdMs?: number | null;
 }) {
   const [timeRange, setTimeRange] = React.useState<
     "30m" | "3h" | "6h" | "24h" | "1week"
@@ -383,6 +386,23 @@ export function Chart({
               connectNulls={false}
               isAnimationActive={false}
             />
+            {slowResponseThresholdMs != null && slowResponseThresholdMs > 0 && (
+              <ReferenceLine
+                y={slowResponseThresholdMs}
+                ifOverflow="extendDomain"
+                stroke="#f59e0b"
+                strokeDasharray="4 4"
+                strokeWidth={1.5}
+                label={{
+                  value: t("monitors.view.slow_response_threshold_line", {
+                    ms: slowResponseThresholdMs,
+                  }),
+                  position: "insideTopRight",
+                  fill: "#f59e0b",
+                  fontSize: 12,
+                }}
+              />
+            )}
             {statusRanges
               .filter((e: { color: string | null }) => e.color !== "none")
               .map(

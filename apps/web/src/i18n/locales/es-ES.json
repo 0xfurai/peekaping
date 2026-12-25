@@ -481,6 +481,12 @@
       "unknown": "Esta invitación no se puede usar. Pide una nueva."
     }
   },
+  "login_off": {
+    "address_not_allowed": "El inicio de sesión está desactivado, así que Peekaping solo se abre en una dirección local o en la suya propia. Si {{origin}} es tuya, ponla en CLIENT_URL y reinicia Peekaping.",
+    "docs_link": "Más información sobre el uso sin inicio de sesión",
+    "title": "El inicio de sesión está desactivado",
+    "warning": "Cualquiera que pueda abrir esta dirección tiene control total de Peekaping, incluidas las contraseñas y claves guardadas. No la expongas nunca a internet."
+  },
   "maintenance": {
     "card": {
       "aria": {
@@ -978,6 +984,26 @@
           "selected_proxy": "Proxy seleccionado",
           "title": "Proxy"
         },
+        "slow_response": {
+          "consecutive_description": "Número de comprobaciones Up lentas consecutivas necesarias antes de enviar una notificación. Se envía un aviso de recuperación al volver a la normalidad.",
+          "consecutive_invalid": "Introduce un número entero igual o mayor que 1",
+          "consecutive_label": "Comprobaciones lentas consecutivas",
+          "description": "Envía una notificación cuando las comprobaciones tienen éxito (Up) pero tardan más de lo esperado. No cambia el estado ni el % de disponibilidad.",
+          "min_ms_description": "Mínimo opcional en milisegundos. No se enviarán alertas por respuestas más rápidas que este valor (recomendado: 100 ms).",
+          "min_ms_invalid": "Introduce un número entero igual o mayor que 0",
+          "min_ms_label": "Umbral mínimo (ms)",
+          "mode_baseline": "Más lento de lo habitual (multiplicador del promedio de 24 h)",
+          "mode_fixed": "Umbral fijo (ms)",
+          "mode_label": "Modo de alerta por respuesta lenta",
+          "mode_off": "Desactivado",
+          "multiplier_description": "Alertar cuando el tiempo de respuesta supere este multiplicador del promedio de 24 h (requiere al menos 10 comprobaciones en 24 h).",
+          "multiplier_invalid": "Introduce un número mayor que 1",
+          "multiplier_label": "Multiplicador del promedio de 24 h",
+          "threshold_description": "Alertar cuando el tiempo de respuesta supere este valor en milisegundos.",
+          "threshold_invalid": "Introduce un número entero de 1 ms o más",
+          "threshold_label": "Umbral de tiempo de respuesta (ms)",
+          "title": "Alerta de respuesta lenta"
+        },
         "run_from": {
           "default_locations": "Se ejecuta en las ubicaciones predeterminadas",
           "label": "Ejecutar desde"
@@ -1135,6 +1161,7 @@
       "monitor_for": "monitorizar por",
       "no_certificate_data": "Sin datos de certificado",
       "seconds": "segundos",
+      "slow_response_threshold_line": "Umbral: {{ms}} ms",
       "stats": {
         "last_24_hours": "Últimas 24 horas",
         "last_30_days": "Últimos 30 días",
@@ -1183,6 +1210,27 @@
       "title": "No se encontraron canales de notificación"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "La clave con la que está guardada la configuración en el servidor de Apprise.",
+        "config_key_label": "Clave de configuración",
+        "custom_message_description": "Plantilla de mensaje personalizada. Variables disponibles",
+        "custom_message_description_2": "Déjalo vacío para usar el mensaje predeterminado.",
+        "custom_message_label": "Mensaje personalizado",
+        "custom_title_description": "Título personalizado para la notificación. Variables disponibles: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Dejarlo vacío para usar el título por defecto \"Peekaping\".",
+        "custom_title_label": "Título personalizado",
+        "docs_link": "Cómo configurarlo",
+        "format_label": "Formato del mensaje",
+        "format_text": "Texto sin formato",
+        "send_to_config_key": "Una configuración guardada en el servidor",
+        "send_to_label": "Enviar a",
+        "server_url_description": "La URL de su servidor Apprise. Asegúrese de que esté accesible desde esta aplicación.",
+        "server_url_label": "URL del servidor",
+        "services_link": "Servicios compatibles y sus URL",
+        "tags_description": "Notificar solo a los servicios con estas etiquetas. Una coma significa cualquiera de las etiquetas, un espacio significa todas. Déjalo vacío para notificar a los servicios sin etiquetas.",
+        "tags_label": "Etiquetas",
+        "urls_description": "Una URL por línea, una para cada servicio que se notificará.",
+        "urls_label": "URL de Apprise"
+      },
       "discord": {
         "bot_display_name_description": "El nombre que aparecerá como remitente de los mensajes de Discord.",
         "bot_display_name_label": "Nombre de visualización del bot",

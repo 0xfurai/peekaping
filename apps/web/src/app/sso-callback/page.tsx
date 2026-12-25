@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AlertCircle } from "lucide-react";
-import { getInvitesByToken, postAuthSso2Fa, postAuthSsoCallback } from "@/api/sdk.gen";
+import { postAuthSso2Fa, postAuthSsoCallback } from "@/api/sdk.gen";
 import type { AuthLoginResponse } from "@/api/types.gen";
 import { TwoFADialog } from "@/app/login/components/two-fa-dialog";
 import { AuthPageShell } from "@/components/auth-page-shell";
@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { useAccountEmails } from "@/hooks/useAccountEmails";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { inviteNextPath } from "@/lib/next-path";
-import { ssoErrorCode, ssoErrorKey, takeSsoFlow } from "@/lib/sso";
+import { pathAfterSso, ssoErrorCode, ssoErrorKey, takeSsoFlow } from "@/lib/sso";
 import { workspaceErrorMessage } from "@/lib/workspace-errors";
 import { useAuthStore } from "@/store/auth";
 
@@ -61,14 +61,7 @@ export default function SsoCallbackPage() {
   };
 
   const enter = async (login: AuthLoginResponse) => {
-    // Someone who had an account still has to accept the invite they came from. A new account
-    // joined with it, which spent it.
-    let next = "/";
-    const token = inviteToken.current;
-    if (token) {
-      const { data } = await getInvitesByToken({ path: { token } });
-      if (data?.data.valid) next = `/invite/${encodeURIComponent(token)}`;
-    }
+    const next = await pathAfterSso(inviteToken.current);
     setTokens(login.accessToken, login.refreshToken);
     setUser(login.user);
     navigate(next, { replace: true });
