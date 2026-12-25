@@ -44,6 +44,21 @@ export async function createHTTPMonitor(
   return (await response.json()).data;
 }
 
+// Creates a monitor of any type, checked every 20 seconds, whose failed check is Down at once.
+export async function createTypedMonitor(
+  api: APIRequestContext,
+  name: string,
+  type: string,
+  config: Record<string, unknown>,
+  notificationIds: string[] = [],
+): Promise<{ id: string }> {
+  const response = await api.post('monitors', {
+    data: { ...httpMonitorBody(name, '', 0), type, notification_ids: notificationIds, config: JSON.stringify(config) },
+  });
+  expect(response.status(), await response.text()).toBe(201);
+  return (await response.json()).data;
+}
+
 // Creates an active webhook notification channel that posts JSON to url (see webhookURL in
 // fake-target.ts, which reads back what it received). Delete it with
 // deleteCreated(api, `notification-channels/${id}`).
