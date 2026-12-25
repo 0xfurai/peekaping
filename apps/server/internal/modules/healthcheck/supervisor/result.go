@@ -46,6 +46,7 @@ func (r *TickResult) IngestResult(checkCertExpiry bool) *ingest.Result {
 		MonitorSlowResponseMultiplier:  m.SlowResponseMultiplier,
 		MonitorSlowResponseMinMs:       m.SlowResponseMinMs,
 		MonitorSlowResponseConsecutive: m.SlowResponseConsecutive,
+		MonitorUpsideDown:              m.UpsideDown,
 		MonitorConfig:                  m.Config,
 		Status:                         r.ExecutionResult.Status,
 		Message:                        r.ExecutionResult.Message,

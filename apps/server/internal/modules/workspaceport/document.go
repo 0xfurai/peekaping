@@ -142,6 +142,7 @@ type Monitor struct {
 	SlowResponseMultiplier  *float64   `json:"slowResponseMultiplier,omitempty"`
 	SlowResponseMinMs       *int       `json:"slowResponseMinMs,omitempty"`
 	SlowResponseConsecutive *int       `json:"slowResponseConsecutive,omitempty"`
+	UpsideDown              bool       `json:"upsideDown,omitempty"`
 	Config                  ConfigJSON `json:"config"`
 	// PushToken is the monitor's push token, which a push monitor has
 	PushToken               string   `json:"pushToken,omitempty"`

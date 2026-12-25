@@ -87,7 +87,30 @@ func resolveCreateSlowResponse(dto *CreateUpdateDto) (slowResponseConfig, error)
 		minMs:       dto.SlowResponseMinMs,
 		consecutive: consecutive,
 	}
+	if err := requireNoSlowResponseUpsideDown(isTrue(dto.UpsideDown), cfg.mode); err != nil {
+		return cfg, err
+	}
 	return validateSlowResponse(cfg)
+}
+
+func isTrue(b *bool) bool { return b != nil && *b }
+
+// upsideDownAfter is whether the monitor is upside down after an update, which keeps the setting it
+// doesn't send
+func upsideDownAfter(current *Model, update *bool) bool {
+	if update == nil {
+		return current.UpsideDown
+	}
+	return *update
+}
+
+// requireNoSlowResponseUpsideDown refuses slow response alerts on an upside-down monitor: it is Up
+// when its check fails, which leaves no response time to judge
+func requireNoSlowResponseUpsideDown(upsideDown bool, mode shared.SlowResponseMode) error {
+	if upsideDown && slowResponseModeOrOff(mode) != shared.SlowResponseModeOff {
+		return &InvalidSlowResponseError{Err: errors.New("slow response alerts don't work on an upside-down monitor, which is Up when its check fails: turn one of them off")}
+	}
+	return nil
 }
 
 // CheckSlowResponseShape validates slow response settings from a CreateUpdateDto (e.g. on import).
