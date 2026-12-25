@@ -1,7 +1,5 @@
 import { pointerWithin, type CollisionDetection, type KeyboardCoordinateGetter } from "@dnd-kit/core";
 import type { MutableRefObject } from "react";
-import type { MonitorGroupModel } from "@/api/types.gen";
-import { resolveDrop, type DragItem, type DropTarget } from "./drop";
 
 // The drop area the keyboard has moved to, or null while it hasn't left where it started
 export type KeyboardTarget = MutableRefObject<string | number | null>;
@@ -23,13 +21,15 @@ export const collisionDetectionFor =
     return pointerWithin(args).sort((a, b) => area(a.id) - area(b.id));
   };
 
-// The up and down arrows step through the places a drop can go, from the top of the list down
+// The up and down arrows step through the places a drop can go, from the top of the list down.
+// accepts says whether dropping the dragged one there would do anything; both are the data that the
+// draggable and the drop area carry.
 export const coordinateGetterFor =
-  (target: KeyboardTarget, groups: () => MonitorGroupModel[]): KeyboardCoordinateGetter =>
+  <Item, Target>(target: KeyboardTarget, accepts: (item: Item, over: Target) => boolean): KeyboardCoordinateGetter =>
   (event, { context }) => {
     const step = event.code === "ArrowDown" ? 1 : event.code === "ArrowUp" ? -1 : 0;
     const { active, droppableContainers, droppableRects } = context;
-    const item = active?.data.current as DragItem | undefined;
+    const item = active?.data.current as Item | undefined;
     if (!step || !active || !item) return undefined;
     event.preventDefault();
 
@@ -37,9 +37,7 @@ export const coordinateGetterFor =
       .getEnabled()
       .filter((area) => droppableRects.has(area.id))
       .filter(
-        (area) =>
-          area.id === active.id ||
-          (area.data.current && resolveDrop(item, area.data.current as DropTarget, groups(), false))
+        (area) => area.id === active.id || (area.data.current && accepts(item, area.data.current as Target))
       )
       .map((area) => ({ id: area.id, rect: droppableRects.get(area.id)! }))
       .sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left);

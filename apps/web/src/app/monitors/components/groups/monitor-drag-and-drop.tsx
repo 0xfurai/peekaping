@@ -1,25 +1,21 @@
 import {
   DndContext,
   DragOverlay,
-  KeyboardSensor,
   MeasuringStrategy,
-  MouseSensor,
-  TouchSensor,
-  useSensor,
-  useSensors,
   type Active,
   type DragEndEvent,
   type DragMoveEvent,
   type Over,
 } from "@dnd-kit/core";
-import { GripVertical } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import type { MonitorGroupModel } from "@/api/types.gen";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { announceDrop } from "./announce";
+import DragPreview from "./drag-preview";
 import { DragStateContext } from "./drag-state";
 import { resolveDrop, type DragItem, type DropTarget, type Move } from "./drop";
 import { collisionDetectionFor, coordinateGetterFor } from "./keyboard";
+import { useDragSensors } from "./sensors";
 import type { MonitorDragData } from "./sortable-monitor-card";
 import { useMove } from "./use-move";
 
@@ -37,13 +33,11 @@ const MonitorDragAndDrop = ({ groups, children }: { groups: MonitorGroupModel[];
   const latestGroups = useRef(groups);
   latestGroups.current = groups;
 
-  const sensors = useSensors(
-    // A few pixels and a short press first, so that a click and a scroll stay what they are
-    useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 8 } }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: coordinateGetterFor(keyboardTarget, () => latestGroups.current),
-    })
+  const sensors = useDragSensors(
+    coordinateGetterFor(
+      keyboardTarget,
+      (item: DragItem, over: DropTarget) => resolveDrop(item, over, latestGroups.current, false) !== null
+    )
   );
 
   const read = (dragged: Active, over: Over | null) => {
@@ -107,13 +101,7 @@ const MonitorDragAndDrop = ({ groups, children }: { groups: MonitorGroupModel[];
     >
       <DragStateContext.Provider value={{ active, move }}>{children}</DragStateContext.Provider>
       <DragOverlay dropAnimation={null}>
-        {/* Set off the pointer, so that what it is over stays in sight */}
-        {active && (
-          <div data-testid="drag-preview" className="flex h-12 w-fit max-w-full translate-x-4 translate-y-4 cursor-grabbing items-center gap-2 rounded-xl border bg-card px-3 font-bold shadow-lg">
-            <GripVertical className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="truncate">{active.name}</span>
-          </div>
-        )}
+        {active && <DragPreview name={active.name} />}
       </DragOverlay>
     </DndContext>
   );

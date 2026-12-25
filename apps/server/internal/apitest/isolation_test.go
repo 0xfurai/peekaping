@@ -217,13 +217,17 @@ var isolationCases = map[string]isolationCase{
 
 	"GET /api/v1/status-pages": byID("", listOf()),
 	"POST /api/v1/status-pages": byID("", func(ids isolationIDs) []isolationRequest {
-		return []isolationRequest{{name: "showing A's monitor", body: with(statusPageBody("Doomed"), "monitor_ids", []string{ids["monitor"]}), status: http.StatusBadRequest}}
+		return []isolationRequest{
+			{name: "showing A's monitor", body: with(statusPageBody("Doomed"), "monitor_ids", []string{ids["monitor"]}), status: http.StatusBadRequest},
+			{name: "with A's monitor in a section", body: with(statusPageBody("Doomed"), "sections", sections(section("Doomed", ids["monitor"]))), status: http.StatusBadRequest},
+		}
 	}),
 	"GET /api/v1/status-pages/{id}": byID("status page", plain),
 	"PATCH /api/v1/status-pages/{id}": byID("status page", func(isolationIDs) []isolationRequest {
 		return []isolationRequest{
 			notFound("title", map[string]any{"title": "Hijacked", "published": false}),
 			notFound("monitors", map[string]any{"monitor_ids": []string{}}),
+			notFound("sections", map[string]any{"sections": sections(section("Hijacked"))}),
 			notFound("domains", map[string]any{"domains": []string{"hijacked.example"}}),
 		}
 	}),
