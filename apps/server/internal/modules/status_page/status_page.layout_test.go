@@ -20,18 +20,23 @@ import (
 	"go.uber.org/zap"
 )
 
-// monitorsReadDuringSaves calls save before each read of a page's links, as a request that comes in
-// between does
+// monitorsReadDuringSaves calls save before each read of a page's links, and undo after it, as
+// requests that come in between do
 type monitorsReadDuringSaves struct {
 	monitor_status_page.Service
 	save func(read int)
+	undo func(read int)
 	read int
 }
 
 func (m *monitorsReadDuringSaves) GetMonitorsForStatusPage(ctx context.Context, id string) ([]*monitor_status_page.Model, error) {
 	m.read++
 	m.save(m.read)
-	return m.Service.GetMonitorsForStatusPage(ctx, id)
+	links, err := m.Service.GetMonitorsForStatusPage(ctx, id)
+	if m.undo != nil {
+		m.undo(m.read)
+	}
+	return links, err
 }
 
 // PP-40: a page that is saved while it is read is answered as one of the saves left it, never with
@@ -61,6 +66,34 @@ func TestStatusPageService_ReadsALayoutFromOneSave(t *testing.T) {
 
 	_, err = reader(saveUntil(100)).FindByIDWithMonitors(ctx, h.ws, page.ID)
 	assert.ErrorContains(t, err, "keep changing", "a page that never holds still is an error and not a wrong layout")
+}
+
+// PP-40: a page without sections before and after its monitors are read can still have had some then
+func TestStatusPageService_ReadsNoMonitorsOfASaveThatWasUndone(t *testing.T) {
+	h := newHarness(t)
+	ctx := context.Background()
+	kept, passing := h.monitor(t), h.monitor(t)
+	page := h.create(t, status_page.CreateStatusPageDTO{Slug: "public", MonitorIDs: []string{kept}})
+	saveOnce := func(monitorIDs []string, sections []status_page.StatusPageSectionDTO) func(int) {
+		return func(read int) {
+			if read == 1 {
+				_, err := h.svc.Update(ctx, h.ws, page.ID, &status_page.UpdateStatusPageDTO{MonitorIDs: &monitorIDs, Sections: &sections})
+				require.NoError(t, err)
+			}
+		}
+	}
+	monitors := &monitorsReadDuringSaves{
+		Service: h.monitors,
+		save:    saveOnce([]string{}, []status_page.StatusPageSectionDTO{{Name: "Web", MonitorIDs: []string{passing, kept}}}),
+		undo:    saveOnce([]string{kept}, []status_page.StatusPageSectionDTO{}),
+	}
+	reader := status_page.NewService(status_page.NewSQLRepository(h.db), nil, monitors, h.domains, zap.NewNop().Sugar())
+
+	read, err := reader.FindByIDWithMonitors(ctx, h.ws, page.ID)
+	require.NoError(t, err)
+	assert.Empty(t, read.Sections)
+	assert.Equal(t, []string{kept}, read.MonitorIDs)
+	assert.Equal(t, 2, monitors.read)
 }
 
 // PP-40: saves of one page's sections at the same time leave the sections of one of them

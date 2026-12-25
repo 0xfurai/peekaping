@@ -228,7 +228,8 @@ var errLayoutChanging = errors.New("the sections of the status page keep changin
 
 // GetLayoutForStatusPage reads the sections and the links of a page the caller has loaded already,
 // both from the same save, the links in the order the page shows them. A save gives every section a
-// new ID, so sections that are the same before and after the links were read go with the links.
+// new ID, so sections that are the same before and after the links were read go with the links. A
+// link in a section that isn't among them is of a save in between, which the next one undid.
 func (s *ServiceImpl) GetLayoutForStatusPage(ctx context.Context, statusPageID string) ([]*Section, []*monitor_status_page.Model, error) {
 	sections, err := s.repository.FindSections(ctx, statusPageID)
 	if err != nil {
@@ -243,12 +244,23 @@ func (s *ServiceImpl) GetLayoutForStatusPage(ctx context.Context, statusPageID s
 		if err != nil {
 			return nil, nil, fmt.Errorf("find the sections: %w", err)
 		}
-		if slices.EqualFunc(sections, after, func(a, b *Section) bool { return a.ID == b.ID }) {
+		if sameSections(sections, after) && holdEveryLink(sections, links) {
 			return sections, inDisplayOrder(links, sections), nil
 		}
 		sections = after
 	}
 	return nil, nil, errLayoutChanging
+}
+
+func sameSections(a, b []*Section) bool {
+	return slices.EqualFunc(a, b, func(a, b *Section) bool { return a.ID == b.ID })
+}
+
+// holdEveryLink is whether each link is in one of the sections, or in none
+func holdEveryLink(sections []*Section, links []*monitor_status_page.Model) bool {
+	return !slices.ContainsFunc(links, func(link *monitor_status_page.Model) bool {
+		return link.SectionID != "" && !slices.ContainsFunc(sections, func(s *Section) bool { return s.ID == link.SectionID })
+	})
 }
 
 // GetSectionsForStatusPage lists the sections of a page the caller has loaded already, as
