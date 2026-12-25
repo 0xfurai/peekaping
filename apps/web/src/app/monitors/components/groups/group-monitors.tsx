@@ -1,0 +1,60 @@
+import { useCallback } from "react";
+import type { MonitorMonitorResponseDto } from "@/api";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useDelayedLoading } from "@/hooks/useDelayedLoading";
+import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
+import { useProbes } from "@/hooks/useProbes";
+import MonitorCard from "../monitor-card";
+import { useGroupMonitors } from "./queries";
+
+const Loading = ({ rows }: { rows: number }) => (
+  <div className="flex flex-col space-y-2 mb-2">
+    {Array.from({ length: rows }, (_, i) => (
+      <Skeleton key={i} className="h-[68px] w-full rounded-xl" />
+    ))}
+  </div>
+);
+
+interface GroupMonitorsProps {
+  // "" for the monitors in no group
+  groupId: string;
+  // Shown once the group is known to hold no monitor
+  empty?: React.ReactNode;
+}
+
+// The cards of the monitors directly in one group, or in none. More load as the end comes into view.
+const GroupMonitors = ({ groupId, empty }: GroupMonitorsProps) => {
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useGroupMonitors(groupId);
+  const { hasRemoteProbe, monitorProbes, unsupportedProbeIds } = useProbes();
+  const monitors = (data?.pages.flatMap((page) => page.data || []) || []) as MonitorMonitorResponseDto[];
+
+  const handleObserver = useCallback(
+    ([entry]: IntersectionObserverEntry[]) => {
+      if (entry.isIntersecting && hasNextPage && !isFetchingNextPage) fetchNextPage();
+    },
+    [fetchNextPage, hasNextPage, isFetchingNextPage]
+  );
+  const { ref: sentinelRef } = useIntersectionObserver<HTMLDivElement>(handleObserver);
+
+  const loading = useDelayedLoading(isLoading, 300);
+  const loadingMore = useDelayedLoading(isFetchingNextPage, 300);
+
+  return (
+    <>
+      {loading && <Loading rows={2} />}
+      {!isLoading && monitors.length === 0 && empty}
+      {monitors.map((monitor) => (
+        <MonitorCard
+          key={monitor.id}
+          monitor={monitor}
+          probes={hasRemoteProbe ? monitorProbes(monitor.probe_ids) : undefined}
+          unsupportedProbeIds={hasRemoteProbe ? unsupportedProbeIds(monitor) : undefined}
+        />
+      ))}
+      <div ref={sentinelRef} style={{ height: 1 }} />
+      {loadingMore && <Loading rows={3} />}
+    </>
+  );
+};
+
+export default GroupMonitors;

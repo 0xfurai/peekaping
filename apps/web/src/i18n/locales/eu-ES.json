@@ -1983,7 +1983,8 @@
         "notificationChannels": "Jakinarazpen kanalak",
         "monitors": "Monitoreak",
         "maintenances": "Mantentze-ordutegiak",
-        "statusPages": "Egoera orriak"
+        "statusPages": "Egoera orriak",
+        "monitorGroups": "Monitore taldeak"
       },
       "changes": {
         "tag_reused": "\"{{name}}\" etiketa dagoeneko lan-eremu honetan dago, beraz monitoreek hura erabiltzen dute.",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} egun",
     "near": "Mugatik gertu",
     "reached": "Mugan"
+  },
+  "monitor_groups": {
+    "new_group": "Talde berria",
+    "new_group_inside": "Azpitalde berria",
+    "rename": "Aldatu izena",
+    "move_to": "Eraman hona",
+    "top_level": "Goiko maila",
+    "pause_all": "Pausatu guztiak",
+    "resume_all": "Berrekin guztiak",
+    "resume_all_hint": "Banan-banan pausatutako monitoreak ere berrekingo dira.",
+    "actions": "{{name}}-(r)en ekintzak",
+    "running_count": "{{total}}tik {{running}} martxan",
+    "nothing_running": "Ezer ez dago martxan",
+    "empty": "Talde honetan ez dago monitorerik",
+    "drop_ungrouped": "Askatu hemen taldetik ateratzeko",
+    "move_inside": "Eraman barrura",
+    "name": "Taldearen izena",
+    "pause_title": "{{name}} taldeko monitore guztiak pausatu?",
+    "pause_description": "Talde honetako eta bere azpitaldeetako monitorerik ez da egiaztatzen berrekin arte.",
+    "delete_title": "{{name}} taldea ezabatu?",
+    "delete_description": "Bere monitoreak eta azpitaldeak mantendu eta maila bat gora igoko dira.",
+    "save_failed": "Ezin izan da taldea aldatu",
+    "move_failed": "Ezin izan da mugitu, beraz, lehengo lekura itzuli da",
+    "reorder": "Berrantolatu {{name}}",
+    "drag_instructions": "Elementu bat mugitzeko, sakatu Zuriunea edo Sartu. Aukeratu lekua gora eta behera gezi-teklekin, eta sakatu Zuriunea edo Sartu askatzeko, edo Escape bertan behera uzteko.",
+    "drag_picked_up": "{{name}} hartuta.",
+    "drag_no_change": "{{name}} bere lekuan geratuko da.",
+    "drag_before": "{{name}} {{target}} baino lehen joango da.",
+    "drag_after": "{{name}} {{target}} ondoren joango da.",
+    "drag_into": "{{name}} {{target}} barrura joango da.",
+    "drag_ungroup": "{{name}} bere taldetik aterako da.",
+    "drag_top_level": "{{name}} goiko mailara joango da.",
+    "drag_cancelled": "{{name}} mugitzea bertan behera utzi da.",
+    "group": "Taldea",
+    "none": "Talderik ez",
+    "add_monitors": "Gehitu talde baten monitoreak",
+    "add_monitors_failed": "Ezin izan dira taldearen monitoreak gehitu"
   }
 }

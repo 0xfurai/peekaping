@@ -1983,7 +1983,8 @@
         "notificationChannels": "通知チャンネル",
         "monitors": "モニター",
         "maintenances": "メンテナンス時間帯",
-        "statusPages": "ステータスページ"
+        "statusPages": "ステータスページ",
+        "monitorGroups": "モニターグループ"
       },
       "changes": {
         "tag_reused": "タグ「{{name}}」はすでにこのワークスペースにあるため、そのモニターはこのタグを使います。",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} 日",
     "near": "上限に近づいています",
     "reached": "上限に達しています"
+  },
+  "monitor_groups": {
+    "new_group": "新しいグループ",
+    "new_group_inside": "中に新しいグループ",
+    "rename": "名前を変更",
+    "move_to": "移動先",
+    "top_level": "最上位",
+    "pause_all": "すべて一時停止",
+    "resume_all": "すべて再開",
+    "resume_all_hint": "個別に一時停止した監視対象も再開されます。",
+    "actions": "{{name}} の操作",
+    "running_count": "{{total}} 件中 {{running}} 件が稼働中",
+    "nothing_running": "稼働中なし",
+    "empty": "このグループに監視対象はありません",
+    "drop_ungrouped": "ここにドロップするとグループから外れます",
+    "move_inside": "中へ移動",
+    "name": "グループ名",
+    "pause_title": "{{name}} の監視対象をすべて一時停止しますか？",
+    "pause_description": "このグループと内側のグループの監視対象は、再開するまでチェックされません。",
+    "delete_title": "グループ {{name}} を削除しますか？",
+    "delete_description": "監視対象と内側のグループは残り、1 つ上の階層に移動します。",
+    "save_failed": "グループを変更できませんでした",
+    "move_failed": "移動できなかったため、元の位置に戻しました",
+    "reorder": "{{name}} を並べ替え",
+    "drag_instructions": "項目を移動するには、スペースキーか Enter キーを押します。上下の矢印キーで移動先を選び、スペースキーか Enter キーでドロップするか、Escape キーでキャンセルします。",
+    "drag_picked_up": "{{name}} を持ち上げました。",
+    "drag_no_change": "{{name}} はそのままです。",
+    "drag_before": "{{name}} は {{target}} の前に移動します。",
+    "drag_after": "{{name}} は {{target}} の後に移動します。",
+    "drag_into": "{{name}} は {{target}} の中に移動します。",
+    "drag_ungroup": "{{name}} はグループから外れます。",
+    "drag_top_level": "{{name}} は最上位に移動します。",
+    "drag_cancelled": "{{name}} の移動をキャンセルしました。",
+    "group": "グループ",
+    "none": "グループなし",
+    "add_monitors": "グループの監視対象を追加",
+    "add_monitors_failed": "グループの監視対象を追加できませんでした"
   }
 }

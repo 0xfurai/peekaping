@@ -20,6 +20,7 @@ import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import MonitorCard from "./components/monitor-card";
+import GroupedMonitorList from "./components/groups/grouped-monitor-list";
 import { monitorTypes } from "./monitor-types/registry";
 import {
   Select,
@@ -115,6 +116,10 @@ const MonitorsPage = () => {
 
   const availableTags = (tagsData?.data || []) as TagModel[];
 
+  // While nothing filters the list it shows the monitor groups; filtered or searched, it's flat
+  const grouped =
+    !debouncedSearch && !selectedTagIds.length && [activeFilter, statusFilter, typeFilter].every((f) => f === "all");
+
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery({
       ...getMonitorsInfiniteOptions({
@@ -148,14 +153,14 @@ const MonitorsPage = () => {
         return pages.length;
       },
       initialPageParam: 0,
-      enabled: true,
+      enabled: !grouped,
     });
 
   const allMonitors = (data?.pages.flatMap((page) => page.data || []) ||
     []) as MonitorMonitorResponseDto[];
 
   // No more client-side filtering needed since API now supports tag filtering
-  const monitors = allMonitors;
+  const monitors = grouped ? [] : allMonitors;
 
   // Joined again after a reconnect (PP-205), and not left while the list stays mounted
   const handleHeartbeat = (newHeartbeat: HeartbeatModel) => {
@@ -185,11 +190,11 @@ const MonitorsPage = () => {
   const handleObserver = useCallback(
     (entries: IntersectionObserverEntry[]) => {
       const [entry] = entries;
-      if (entry.isIntersecting && hasNextPage && !isFetchingNextPage) {
+      if (entry.isIntersecting && !grouped && hasNextPage && !isFetchingNextPage) {
         fetchNextPage();
       }
     },
-    [fetchNextPage, hasNextPage, isFetchingNextPage]
+    [fetchNextPage, grouped, hasNextPage, isFetchingNextPage]
   );
 
   const { ref: sentinelRef } =
@@ -413,8 +418,10 @@ const MonitorsPage = () => {
           </div>
         )}
 
+        {grouped && <GroupedMonitorList />}
+
         {/* No monitors state */}
-        {monitors.length === 0 && !isLoading && (
+        {!grouped && monitors.length === 0 && !isLoading && (
           <MonitorsEmptyState />
         )}
 

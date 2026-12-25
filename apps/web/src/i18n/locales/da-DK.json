@@ -1983,7 +1983,8 @@
         "notificationChannels": "Notifikationskanaler",
         "monitors": "Monitorer",
         "maintenances": "Vedligeholdelsesvinduer",
-        "statusPages": "Statussider"
+        "statusPages": "Statussider",
+        "monitorGroups": "Monitorgrupper"
       },
       "changes": {
         "tag_reused": "Tagget \"{{name}}\" findes allerede i dette arbejdsområde, så monitorerne bruger det.",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} dage",
     "near": "Tæt på grænsen",
     "reached": "På grænsen"
+  },
+  "monitor_groups": {
+    "new_group": "Ny gruppe",
+    "new_group_inside": "Ny undergruppe",
+    "rename": "Omdøb",
+    "move_to": "Flyt til",
+    "top_level": "Øverste niveau",
+    "pause_all": "Sæt alle på pause",
+    "resume_all": "Genoptag alle",
+    "resume_all_hint": "Monitorer, der er sat på pause enkeltvis, genoptages også.",
+    "actions": "Handlinger for {{name}}",
+    "running_count": "{{running}} af {{total}} kører",
+    "nothing_running": "Intet kører",
+    "empty": "Ingen monitorer i denne gruppe",
+    "drop_ungrouped": "Slip her for at tage den ud af gruppen",
+    "move_inside": "Flyt ind i",
+    "name": "Gruppenavn",
+    "pause_title": "Sæt alle monitorer i {{name}} på pause?",
+    "pause_description": "Ingen monitor i denne gruppe eller dens undergrupper tjekkes, før den genoptages.",
+    "delete_title": "Slet gruppen {{name}}?",
+    "delete_description": "Dens monitorer og undergrupper beholdes og rykker et niveau op.",
+    "save_failed": "Gruppen kunne ikke ændres",
+    "move_failed": "Flytningen mislykkedes, så alt er tilbage på plads",
+    "reorder": "Omarranger {{name}}",
+    "drag_instructions": "Tryk på mellemrum eller Enter for at flytte. Vælg placeringen med pil op og pil ned, og tryk på mellemrum eller Enter for at slippe, eller Escape for at annullere.",
+    "drag_picked_up": "{{name}} er taget op.",
+    "drag_no_change": "{{name}} bliver, hvor den er.",
+    "drag_before": "{{name}} flyttes før {{target}}.",
+    "drag_after": "{{name}} flyttes efter {{target}}.",
+    "drag_into": "{{name}} flyttes ind i {{target}}.",
+    "drag_ungroup": "{{name}} tages ud af sin gruppe.",
+    "drag_top_level": "{{name}} flyttes til øverste niveau.",
+    "drag_cancelled": "Flytningen af {{name}} blev annulleret.",
+    "group": "Gruppe",
+    "none": "Ingen gruppe",
+    "add_monitors": "Tilføj en gruppes monitorer",
+    "add_monitors_failed": "Gruppens monitorer kunne ikke tilføjes"
   }
 }

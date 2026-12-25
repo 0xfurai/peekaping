@@ -1983,7 +1983,8 @@
         "notificationChannels": "Varslingskanaler",
         "monitors": "Monitorer",
         "maintenances": "Vedlikeholdsvinduer",
-        "statusPages": "Statussider"
+        "statusPages": "Statussider",
+        "monitorGroups": "Monitorgrupper"
       },
       "changes": {
         "tag_reused": "Taggen \"{{name}}\" finnes allerede i dette arbeidsområdet, så monitorene bruker den.",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} dager",
     "near": "Nær grensen",
     "reached": "På grensen"
+  },
+  "monitor_groups": {
+    "new_group": "Ny gruppe",
+    "new_group_inside": "Ny undergruppe",
+    "rename": "Gi nytt navn",
+    "move_to": "Flytt til",
+    "top_level": "Øverste nivå",
+    "pause_all": "Sett alle på pause",
+    "resume_all": "Gjenoppta alle",
+    "resume_all_hint": "Monitorer som er satt på pause én og én, gjenopptas også.",
+    "actions": "Handlinger for {{name}}",
+    "running_count": "{{running}} av {{total}} kjører",
+    "nothing_running": "Ingenting kjører",
+    "empty": "Ingen monitorer i denne gruppen",
+    "drop_ungrouped": "Slipp her for å ta den ut av gruppen",
+    "move_inside": "Flytt inn i",
+    "name": "Gruppenavn",
+    "pause_title": "Sette alle monitorer i {{name}} på pause?",
+    "pause_description": "Ingen monitor i denne gruppen eller undergruppene sjekkes før den gjenopptas.",
+    "delete_title": "Slette gruppen {{name}}?",
+    "delete_description": "Monitorene og undergruppene beholdes og flyttes ett nivå opp.",
+    "save_failed": "Kunne ikke endre gruppen",
+    "move_failed": "Kunne ikke flytte, så alt er tilbake på plass",
+    "reorder": "Endre rekkefølge på {{name}}",
+    "drag_instructions": "Trykk mellomrom eller Enter for å flytte. Velg plassering med pil opp og pil ned, og trykk mellomrom eller Enter for å slippe, eller Escape for å avbryte.",
+    "drag_picked_up": "{{name}} er plukket opp.",
+    "drag_no_change": "{{name}} blir der den er.",
+    "drag_before": "{{name}} flyttes foran {{target}}.",
+    "drag_after": "{{name}} flyttes etter {{target}}.",
+    "drag_into": "{{name}} flyttes inn i {{target}}.",
+    "drag_ungroup": "{{name}} tas ut av gruppen.",
+    "drag_top_level": "{{name}} flyttes til øverste nivå.",
+    "drag_cancelled": "Flyttingen av {{name}} ble avbrutt.",
+    "group": "Gruppe",
+    "none": "Ingen gruppe",
+    "add_monitors": "Legg til monitorene i en gruppe",
+    "add_monitors_failed": "Kunne ikke legge til gruppens monitorer"
   }
 }

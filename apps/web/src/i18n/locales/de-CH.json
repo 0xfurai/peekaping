@@ -1983,7 +1983,8 @@
         "notificationChannels": "Benachrichtigungskanäle",
         "monitors": "Monitore",
         "maintenances": "Wartungsfenster",
-        "statusPages": "Statusseiten"
+        "statusPages": "Statusseiten",
+        "monitorGroups": "Monitorgruppen"
       },
       "changes": {
         "tag_reused": "Das Schlagwort \"{{name}}\" gibt es in diesem Arbeitsbereich schon, daher verwenden die Monitore es.",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} Tage",
     "near": "Nahe am Limit",
     "reached": "Am Limit"
+  },
+  "monitor_groups": {
+    "new_group": "Neue Gruppe",
+    "new_group_inside": "Neue Untergruppe",
+    "rename": "Umbenennen",
+    "move_to": "Verschieben nach",
+    "top_level": "Oberste Ebene",
+    "pause_all": "Alle pausieren",
+    "resume_all": "Alle fortsetzen",
+    "resume_all_hint": "Auch einzeln pausierte Monitore werden fortgesetzt.",
+    "actions": "Aktionen für {{name}}",
+    "running_count": "{{running}} von {{total}} aktiv",
+    "nothing_running": "Nichts aktiv",
+    "empty": "Keine Monitore in dieser Gruppe",
+    "drop_ungrouped": "Hier ablegen, um es aus der Gruppe zu nehmen",
+    "move_inside": "Hinein verschieben",
+    "name": "Gruppenname",
+    "pause_title": "Alle Monitore in {{name}} pausieren?",
+    "pause_description": "Kein Monitor in dieser Gruppe und ihren Untergruppen wird geprüft, bis er fortgesetzt wird.",
+    "delete_title": "Gruppe {{name}} löschen?",
+    "delete_description": "Ihre Monitore und Untergruppen bleiben erhalten und rücken eine Ebene nach oben.",
+    "save_failed": "Die Gruppe konnte nicht geändert werden",
+    "move_failed": "Verschieben fehlgeschlagen, darum ist alles wieder an seinem Platz",
+    "reorder": "{{name}} neu anordnen",
+    "drag_instructions": "Zum Verschieben Leertaste oder Eingabetaste drücken. Mit den Pfeiltasten nach oben und unten das Ziel wählen, dann mit Leertaste oder Eingabetaste ablegen oder mit Escape abbrechen.",
+    "drag_picked_up": "{{name}} aufgenommen.",
+    "drag_no_change": "{{name}} bleibt, wo es ist.",
+    "drag_before": "{{name}} kommt vor {{target}}.",
+    "drag_after": "{{name}} kommt nach {{target}}.",
+    "drag_into": "{{name}} kommt in {{target}}.",
+    "drag_ungroup": "{{name}} wird aus der Gruppe genommen.",
+    "drag_top_level": "{{name}} kommt auf die oberste Ebene.",
+    "drag_cancelled": "Verschieben von {{name}} abgebrochen.",
+    "group": "Gruppe",
+    "none": "Keine Gruppe",
+    "add_monitors": "Monitore einer Gruppe hinzufügen",
+    "add_monitors_failed": "Die Monitore der Gruppe konnten nicht hinzugefügt werden"
   }
 }

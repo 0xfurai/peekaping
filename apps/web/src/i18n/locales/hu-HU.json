@@ -1983,7 +1983,8 @@
         "notificationChannels": "Értesítési csatornák",
         "monitors": "Monitorok",
         "maintenances": "Karbantartási ablakok",
-        "statusPages": "Állapotlapok"
+        "statusPages": "Állapotlapok",
+        "monitorGroups": "Monitorcsoportok"
       },
       "changes": {
         "tag_reused": "A(z) \"{{name}}\" címke már megvan ezen a munkaterületen, ezért a monitorai azt használják.",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} nap",
     "near": "Közel a korláthoz",
     "reached": "A korlátnál"
+  },
+  "monitor_groups": {
+    "new_group": "Új csoport",
+    "new_group_inside": "Új alcsoport",
+    "rename": "Átnevezés",
+    "move_to": "Áthelyezés ide",
+    "top_level": "Legfelső szint",
+    "pause_all": "Összes szüneteltetése",
+    "resume_all": "Összes folytatása",
+    "resume_all_hint": "Az egyenként szüneteltetett monitorok is folytatódnak.",
+    "actions": "Műveletek: {{name}}",
+    "running_count": "{{total}} monitorból {{running}} fut",
+    "nothing_running": "Semmi sem fut",
+    "empty": "Ebben a csoportban nincs monitor",
+    "drop_ungrouped": "Ejtsd ide, hogy kikerüljön a csoportból",
+    "move_inside": "Áthelyezés bele",
+    "name": "Csoport neve",
+    "pause_title": "Szünetelteted a(z) {{name}} összes monitorát?",
+    "pause_description": "A csoport és alcsoportjai egyik monitorát sem ellenőrzi semmi, amíg nem folytatod.",
+    "delete_title": "Törlöd a(z) {{name}} csoportot?",
+    "delete_description": "A monitorai és alcsoportjai megmaradnak, és egy szinttel feljebb kerülnek.",
+    "save_failed": "A csoportot nem sikerült módosítani",
+    "move_failed": "Az áthelyezés nem sikerült, minden visszakerült a helyére",
+    "reorder": "{{name}} átrendezése",
+    "drag_instructions": "Áthelyezéshez nyomd meg a szóközt vagy az Entert. A helyet a fel és le nyilakkal választhatod ki, majd szóközzel vagy Enterrel ejtheted le, az Escape megszakítja.",
+    "drag_picked_up": "{{name}} felvéve.",
+    "drag_no_change": "{{name}} a helyén marad.",
+    "drag_before": "{{name}} ez elé kerül: {{target}}.",
+    "drag_after": "{{name}} ez mögé kerül: {{target}}.",
+    "drag_into": "{{name}} ebbe kerül: {{target}}.",
+    "drag_ungroup": "{{name}} kikerül a csoportjából.",
+    "drag_top_level": "{{name}} a legfelső szintre kerül.",
+    "drag_cancelled": "{{name}} áthelyezése megszakítva.",
+    "group": "Csoport",
+    "none": "Nincs csoport",
+    "add_monitors": "Egy csoport monitorainak hozzáadása",
+    "add_monitors_failed": "A csoport monitorait nem sikerült hozzáadni"
   }
 }

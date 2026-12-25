@@ -1983,7 +1983,8 @@
         "notificationChannels": "通知渠道",
         "monitors": "监控",
         "maintenances": "维护窗口",
-        "statusPages": "状态页面"
+        "statusPages": "状态页面",
+        "monitorGroups": "监控分组"
       },
       "changes": {
         "tag_reused": "标签“{{name}}”已存在于此工作区，因此其监控会使用它。",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} 天",
     "near": "接近限额",
     "reached": "已达限额"
+  },
+  "monitor_groups": {
+    "new_group": "新建分组",
+    "new_group_inside": "在其中新建分组",
+    "rename": "重命名",
+    "move_to": "移动到",
+    "top_level": "顶层",
+    "pause_all": "全部暂停",
+    "resume_all": "全部恢复",
+    "resume_all_hint": "单独暂停的监控也会恢复。",
+    "actions": "{{name}} 的操作",
+    "running_count": "{{total}} 个中 {{running}} 个运行中",
+    "nothing_running": "没有运行中的监控",
+    "empty": "此分组中没有监控",
+    "drop_ungrouped": "拖到此处以移出分组",
+    "move_inside": "移入其中",
+    "name": "分组名称",
+    "pause_title": "暂停 {{name}} 中的所有监控？",
+    "pause_description": "在恢复之前，此分组及其子分组中的监控都不会被检查。",
+    "delete_title": "删除分组 {{name}}？",
+    "delete_description": "其中的监控和子分组会保留，并上移一层。",
+    "save_failed": "无法修改分组",
+    "move_failed": "移动失败，已恢复原位",
+    "reorder": "调整 {{name}} 的顺序",
+    "drag_instructions": "要移动项目，请按空格键或回车键。用上下方向键选择位置，再按空格键或回车键放下，或按 Esc 键取消。",
+    "drag_picked_up": "已拿起 {{name}}。",
+    "drag_no_change": "{{name}} 保持原位。",
+    "drag_before": "{{name}} 将移到 {{target}} 之前。",
+    "drag_after": "{{name}} 将移到 {{target}} 之后。",
+    "drag_into": "{{name}} 将移入 {{target}}。",
+    "drag_ungroup": "{{name}} 将移出分组。",
+    "drag_top_level": "{{name}} 将移到顶层。",
+    "drag_cancelled": "已取消移动 {{name}}。",
+    "group": "分组",
+    "none": "无分组",
+    "add_monitors": "添加某个分组的监控",
+    "add_monitors_failed": "无法添加该分组的监控"
   }
 }

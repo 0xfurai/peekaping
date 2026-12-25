@@ -1982,7 +1982,8 @@
         "notificationChannels": "Cainéil fógra",
         "monitors": "Monatóirí",
         "maintenances": "Fuinneoga cothromaíochta",
-        "statusPages": "Leathanaigh stádais"
+        "statusPages": "Leathanaigh stádais",
+        "monitorGroups": "Grúpaí monatóirí"
       },
       "changes": {
         "tag_reused": "Tá an chlib \"{{name}}\" sa spás oibre seo cheana, mar sin úsáideann a monatóirí í.",
@@ -2277,5 +2278,42 @@
     "days": "{{value}} lá",
     "near": "In aice leis an teorainn",
     "reached": "Ag an teorainn"
+  },
+  "monitor_groups": {
+    "new_group": "Grúpa nua",
+    "new_group_inside": "Grúpa nua istigh",
+    "rename": "Athainmnigh",
+    "move_to": "Bog go",
+    "top_level": "An leibhéal is airde",
+    "pause_all": "Cuir gach ceann ar sos",
+    "resume_all": "Atosaigh gach ceann",
+    "resume_all_hint": "Atosófar freisin na monatóirí a cuireadh ar sos ceann ar cheann.",
+    "actions": "Gníomhartha do {{name}}",
+    "running_count": "{{running}} as {{total}} ag rith",
+    "nothing_running": "Níl aon rud ag rith",
+    "empty": "Níl aon mhonatóir sa ghrúpa seo",
+    "drop_ungrouped": "Scaoil anseo lena bhaint as a ghrúpa",
+    "move_inside": "Bog isteach",
+    "name": "Ainm an ghrúpa",
+    "pause_title": "Cuir gach monatóir in {{name}} ar sos?",
+    "pause_description": "Ní sheiceálfar aon mhonatóir sa ghrúpa seo ná sna foghrúpaí go dtí go n-atosófar é.",
+    "delete_title": "Scrios an grúpa {{name}}?",
+    "delete_description": "Coinnítear a mhonatóirí agus a fhoghrúpaí agus bogann siad leibhéal amháin suas.",
+    "save_failed": "Níorbh fhéidir an grúpa a athrú",
+    "move_failed": "Níorbh fhéidir é a bhogadh, mar sin tá sé ar ais san áit a raibh sé",
+    "reorder": "Athordaigh {{name}}",
+    "drag_instructions": "Chun mír a bhogadh, brúigh Spás nó Enter. Roghnaigh an áit leis na saigheada suas agus síos, ansin brúigh Spás nó Enter lena scaoileadh, nó Escape le cealú.",
+    "drag_picked_up": "Tógadh {{name}}.",
+    "drag_no_change": "Fanann {{name}} san áit a bhfuil sé.",
+    "drag_before": "Rachaidh {{name}} roimh {{target}}.",
+    "drag_after": "Rachaidh {{name}} i ndiaidh {{target}}.",
+    "drag_into": "Rachaidh {{name}} isteach in {{target}}.",
+    "drag_ungroup": "Bainfear {{name}} as a ghrúpa.",
+    "drag_top_level": "Rachaidh {{name}} go dtí an leibhéal is airde.",
+    "drag_cancelled": "Cealaíodh bogadh {{name}}.",
+    "group": "Grúpa",
+    "none": "Gan ghrúpa",
+    "add_monitors": "Cuir monatóirí grúpa leis",
+    "add_monitors_failed": "Níorbh fhéidir monatóirí an ghrúpa a chur leis"
   }
 }

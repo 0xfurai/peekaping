@@ -1983,7 +1983,8 @@
         "notificationChannels": "Meldingskanalen",
         "monitors": "Monitors",
         "maintenances": "Onderhoudsvensters",
-        "statusPages": "Statuspagina's"
+        "statusPages": "Statuspagina's",
+        "monitorGroups": "Monitorgroepen"
       },
       "changes": {
         "tag_reused": "De tag \"{{name}}\" staat al in deze werkruimte, dus de monitors gebruiken die.",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} dagen",
     "near": "Dicht bij de limiet",
     "reached": "Op de limiet"
+  },
+  "monitor_groups": {
+    "new_group": "Nieuwe groep",
+    "new_group_inside": "Nieuwe subgroep",
+    "rename": "Naam wijzigen",
+    "move_to": "Verplaatsen naar",
+    "top_level": "Bovenste niveau",
+    "pause_all": "Alles pauzeren",
+    "resume_all": "Alles hervatten",
+    "resume_all_hint": "Monitoren die je één voor één hebt gepauzeerd, worden ook hervat.",
+    "actions": "Acties voor {{name}}",
+    "running_count": "{{running}} van {{total}} actief",
+    "nothing_running": "Niets actief",
+    "empty": "Geen monitoren in deze groep",
+    "drop_ungrouped": "Hier neerzetten om het uit de groep te halen",
+    "move_inside": "Erin plaatsen",
+    "name": "Groepsnaam",
+    "pause_title": "Alle monitoren in {{name}} pauzeren?",
+    "pause_description": "Geen enkele monitor in deze groep of de subgroepen wordt gecontroleerd totdat hij wordt hervat.",
+    "delete_title": "Groep {{name}} verwijderen?",
+    "delete_description": "De monitoren en subgroepen blijven bestaan en gaan een niveau omhoog.",
+    "save_failed": "De groep kon niet worden gewijzigd",
+    "move_failed": "Verplaatsen is niet gelukt, dus alles staat weer op zijn plek",
+    "reorder": "{{name}} herschikken",
+    "drag_instructions": "Druk op spatie of Enter om te verplaatsen. Kies de plek met de pijltoetsen omhoog en omlaag en druk op spatie of Enter om neer te zetten, of op Escape om te annuleren.",
+    "drag_picked_up": "{{name}} opgepakt.",
+    "drag_no_change": "{{name}} blijft waar het is.",
+    "drag_before": "{{name}} komt vóór {{target}}.",
+    "drag_after": "{{name}} komt na {{target}}.",
+    "drag_into": "{{name}} gaat in {{target}}.",
+    "drag_ungroup": "{{name}} wordt uit de groep gehaald.",
+    "drag_top_level": "{{name}} gaat naar het bovenste niveau.",
+    "drag_cancelled": "Verplaatsen van {{name}} geannuleerd.",
+    "group": "Groep",
+    "none": "Geen groep",
+    "add_monitors": "Monitoren van een groep toevoegen",
+    "add_monitors_failed": "Kon de monitoren van de groep niet toevoegen"
   }
 }

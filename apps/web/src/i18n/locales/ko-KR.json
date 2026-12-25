@@ -1983,7 +1983,8 @@
         "notificationChannels": "알림 채널",
         "monitors": "모니터",
         "maintenances": "유지보수 창",
-        "statusPages": "상태 페이지"
+        "statusPages": "상태 페이지",
+        "monitorGroups": "모니터 그룹"
       },
       "changes": {
         "tag_reused": "태그 \"{{name}}\"이(가) 이 워크스페이스에 이미 있으므로 해당 모니터가 기존 태그를 사용합니다.",
@@ -2278,5 +2279,42 @@
     "days": "{{value}}일",
     "near": "한도에 가까움",
     "reached": "한도에 도달함"
+  },
+  "monitor_groups": {
+    "new_group": "새 그룹",
+    "new_group_inside": "안에 새 그룹",
+    "rename": "이름 변경",
+    "move_to": "이동 위치",
+    "top_level": "최상위",
+    "pause_all": "모두 일시 중지",
+    "resume_all": "모두 재개",
+    "resume_all_hint": "하나씩 일시 중지한 모니터도 다시 시작됩니다.",
+    "actions": "{{name}} 작업",
+    "running_count": "{{total}}개 중 {{running}}개 실행 중",
+    "nothing_running": "실행 중인 항목 없음",
+    "empty": "이 그룹에 모니터가 없습니다",
+    "drop_ungrouped": "그룹에서 빼려면 여기에 놓으세요",
+    "move_inside": "안으로 이동",
+    "name": "그룹 이름",
+    "pause_title": "{{name}}의 모든 모니터를 일시 중지할까요?",
+    "pause_description": "재개할 때까지 이 그룹과 하위 그룹의 어떤 모니터도 확인하지 않습니다.",
+    "delete_title": "{{name}} 그룹을 삭제할까요?",
+    "delete_description": "모니터와 하위 그룹은 유지되며 한 단계 위로 이동합니다.",
+    "save_failed": "그룹을 변경하지 못했습니다",
+    "move_failed": "이동하지 못해 원래 위치로 되돌렸습니다",
+    "reorder": "{{name}} 순서 변경",
+    "drag_instructions": "항목을 옮기려면 스페이스바나 Enter를 누르세요. 위아래 화살표 키로 위치를 고른 뒤 스페이스바나 Enter로 놓거나 Escape로 취소하세요.",
+    "drag_picked_up": "{{name}}을(를) 집었습니다.",
+    "drag_no_change": "{{name}}은(는) 그대로 있습니다.",
+    "drag_before": "{{name}}은(는) {{target}} 앞으로 이동합니다.",
+    "drag_after": "{{name}}은(는) {{target}} 뒤로 이동합니다.",
+    "drag_into": "{{name}}은(는) {{target}} 안으로 이동합니다.",
+    "drag_ungroup": "{{name}}은(는) 그룹에서 빠집니다.",
+    "drag_top_level": "{{name}}은(는) 최상위로 이동합니다.",
+    "drag_cancelled": "{{name}} 이동을 취소했습니다.",
+    "group": "그룹",
+    "none": "그룹 없음",
+    "add_monitors": "그룹의 모니터 추가",
+    "add_monitors_failed": "그룹의 모니터를 추가하지 못했습니다"
   }
 }

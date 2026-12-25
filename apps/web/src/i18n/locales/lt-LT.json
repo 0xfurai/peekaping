@@ -1983,7 +1983,8 @@
         "notificationChannels": "Pranešimų kanalai",
         "monitors": "Monitoriai",
         "maintenances": "Priežiūros laikotarpiai",
-        "statusPages": "Būsenos puslapiai"
+        "statusPages": "Būsenos puslapiai",
+        "monitorGroups": "Monitorių grupės"
       },
       "changes": {
         "tag_reused": "Tagas \"{{name}}\" jau yra šioje darbo erdvėje, todėl jo monitoriai naudoja jį.",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} d.",
     "near": "Arti apribojimo",
     "reached": "Pasiektas apribojimas"
+  },
+  "monitor_groups": {
+    "new_group": "Nauja grupė",
+    "new_group_inside": "Nauja vidinė grupė",
+    "rename": "Pervadinti",
+    "move_to": "Perkelti į",
+    "top_level": "Aukščiausias lygis",
+    "pause_all": "Pristabdyti visus",
+    "resume_all": "Tęsti visus",
+    "resume_all_hint": "Po vieną pristabdyti monitoriai taip pat bus tęsiami.",
+    "actions": "Veiksmai: {{name}}",
+    "running_count": "Veikia {{running}} iš {{total}}",
+    "nothing_running": "Niekas neveikia",
+    "empty": "Šioje grupėje monitorių nėra",
+    "drop_ungrouped": "Numeskite čia, kad išimtumėte iš grupės",
+    "move_inside": "Perkelti į vidų",
+    "name": "Grupės pavadinimas",
+    "pause_title": "Pristabdyti visus grupės {{name}} monitorius?",
+    "pause_description": "Nė vienas šios grupės ar jos vidinių grupių monitorius netikrinamas, kol nebus tęsiamas.",
+    "delete_title": "Ištrinti grupę {{name}}?",
+    "delete_description": "Jos monitoriai ir vidinės grupės išlieka ir pakyla vienu lygiu.",
+    "save_failed": "Nepavyko pakeisti grupės",
+    "move_failed": "Nepavyko perkelti, todėl viskas grąžinta į vietą",
+    "reorder": "Pakeisti vietą: {{name}}",
+    "drag_instructions": "Norėdami perkelti, paspauskite tarpą arba Enter. Vietą rinkitės rodyklėmis aukštyn ir žemyn, tada paspauskite tarpą arba Enter, kad numestumėte, arba Escape, kad atšauktumėte.",
+    "drag_picked_up": "Paimta: {{name}}.",
+    "drag_no_change": "{{name}} lieka vietoje.",
+    "drag_before": "{{name}} atsidurs prieš {{target}}.",
+    "drag_after": "{{name}} atsidurs po {{target}}.",
+    "drag_into": "{{name}} atsidurs grupėje {{target}}.",
+    "drag_ungroup": "{{name}} bus išimtas iš grupės.",
+    "drag_top_level": "{{name}} atsidurs aukščiausiame lygyje.",
+    "drag_cancelled": "{{name}} perkėlimas atšauktas.",
+    "group": "Grupė",
+    "none": "Be grupės",
+    "add_monitors": "Pridėti grupės monitorius",
+    "add_monitors_failed": "Nepavyko pridėti grupės monitorių"
   }
 }

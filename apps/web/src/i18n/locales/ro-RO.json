@@ -1982,7 +1982,8 @@
         "notificationChannels": "Canale de notificare",
         "monitors": "Monitoare",
         "maintenances": "Ferestre de întreținere",
-        "statusPages": "Pagini de stare"
+        "statusPages": "Pagini de stare",
+        "monitorGroups": "Grupuri de monitoare"
       },
       "changes": {
         "tag_reused": "Eticheta \"{{name}}\" există deja în acest spațiu de lucru, așa că monitoarele ei o folosesc.",
@@ -2277,5 +2278,42 @@
     "days": "{{value}} zile",
     "near": "Aproape de limită",
     "reached": "La limită"
+  },
+  "monitor_groups": {
+    "new_group": "Grup nou",
+    "new_group_inside": "Subgrup nou",
+    "rename": "Redenumește",
+    "move_to": "Mută în",
+    "top_level": "Nivelul superior",
+    "pause_all": "Întrerupe toate",
+    "resume_all": "Reia toate",
+    "resume_all_hint": "Se reiau și monitoarele întrerupte unul câte unul.",
+    "actions": "Acțiuni pentru {{name}}",
+    "running_count": "{{running}} din {{total}} rulează",
+    "nothing_running": "Nimic nu rulează",
+    "empty": "Niciun monitor în acest grup",
+    "drop_ungrouped": "Plasează aici ca să îl scoți din grup",
+    "move_inside": "Mută înăuntru",
+    "name": "Numele grupului",
+    "pause_title": "Întrerupi toate monitoarele din {{name}}?",
+    "pause_description": "Niciun monitor din acest grup sau din subgrupurile lui nu este verificat până nu este reluat.",
+    "delete_title": "Ștergi grupul {{name}}?",
+    "delete_description": "Monitoarele și subgrupurile lui se păstrează și urcă un nivel.",
+    "save_failed": "Grupul nu a putut fi modificat",
+    "move_failed": "Mutarea nu a reușit, așa că totul a revenit la loc",
+    "reorder": "Reordonează {{name}}",
+    "drag_instructions": "Pentru a muta un element, apasă Spațiu sau Enter. Alege locul cu săgețile sus și jos, apoi apasă Spațiu sau Enter ca să îl plasezi, ori Escape ca să anulezi.",
+    "drag_picked_up": "Ai preluat {{name}}.",
+    "drag_no_change": "{{name}} rămâne pe loc.",
+    "drag_before": "{{name}} va fi înainte de {{target}}.",
+    "drag_after": "{{name}} va fi după {{target}}.",
+    "drag_into": "{{name}} va fi în {{target}}.",
+    "drag_ungroup": "{{name}} va fi scos din grup.",
+    "drag_top_level": "{{name}} trece la nivelul superior.",
+    "drag_cancelled": "Mutarea lui {{name}} a fost anulată.",
+    "group": "Grup",
+    "none": "Fără grup",
+    "add_monitors": "Adaugă monitoarele unui grup",
+    "add_monitors_failed": "Monitoarele grupului nu au putut fi adăugate"
   }
 }

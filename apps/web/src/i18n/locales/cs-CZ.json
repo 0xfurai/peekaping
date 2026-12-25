@@ -1983,7 +1983,8 @@
         "notificationChannels": "Notifikační kanály",
         "monitors": "Monitory",
         "maintenances": "Okna údržby",
-        "statusPages": "Stránky stavu"
+        "statusPages": "Stránky stavu",
+        "monitorGroups": "Skupiny monitorů"
       },
       "changes": {
         "tag_reused": "Tag \"{{name}}\" už v tomto pracovním prostoru je, proto ho používají monitory.",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} d",
     "near": "Blízko limitu",
     "reached": "Na limitu"
+  },
+  "monitor_groups": {
+    "new_group": "Nová skupina",
+    "new_group_inside": "Nová podskupina",
+    "rename": "Přejmenovat",
+    "move_to": "Přesunout do",
+    "top_level": "Nejvyšší úroveň",
+    "pause_all": "Pozastavit vše",
+    "resume_all": "Obnovit vše",
+    "resume_all_hint": "Obnoví se i monitory pozastavené jednotlivě.",
+    "actions": "Akce pro {{name}}",
+    "running_count": "Běží {{running}} z {{total}}",
+    "nothing_running": "Nic neběží",
+    "empty": "V této skupině nejsou žádné monitory",
+    "drop_ungrouped": "Přetažením sem vyjmete ze skupiny",
+    "move_inside": "Přesunout dovnitř",
+    "name": "Název skupiny",
+    "pause_title": "Pozastavit všechny monitory ve skupině {{name}}?",
+    "pause_description": "Žádný monitor v této skupině ani v jejích podskupinách se nekontroluje, dokud ho neobnovíte.",
+    "delete_title": "Smazat skupinu {{name}}?",
+    "delete_description": "Její monitory a podskupiny zůstanou a posunou se o úroveň výš.",
+    "save_failed": "Skupinu se nepodařilo změnit",
+    "move_failed": "Přesun se nepodařil, vše je zpět na svém místě",
+    "reorder": "Změnit pořadí: {{name}}",
+    "drag_instructions": "Položku přesunete stisknutím mezerníku nebo Enter. Šipkami nahoru a dolů vyberte místo a mezerníkem nebo Enter ji pusťte, nebo Escape zrušte.",
+    "drag_picked_up": "Zvednuto: {{name}}.",
+    "drag_no_change": "{{name}} zůstane na místě.",
+    "drag_before": "{{name}} se přesune před {{target}}.",
+    "drag_after": "{{name}} se přesune za {{target}}.",
+    "drag_into": "{{name}} se přesune do {{target}}.",
+    "drag_ungroup": "{{name}} bude vyjmuto ze skupiny.",
+    "drag_top_level": "{{name}} se přesune na nejvyšší úroveň.",
+    "drag_cancelled": "Přesun položky {{name}} byl zrušen.",
+    "group": "Skupina",
+    "none": "Bez skupiny",
+    "add_monitors": "Přidat monitory skupiny",
+    "add_monitors_failed": "Monitory skupiny se nepodařilo přidat"
   }
 }

@@ -1983,7 +1983,8 @@
         "notificationChannels": "Aviseringskanaler",
         "monitors": "Övervakningar",
         "maintenances": "Underhållsfönster",
-        "statusPages": "Statussidor"
+        "statusPages": "Statussidor",
+        "monitorGroups": "Övervakningsgrupper"
       },
       "changes": {
         "tag_reused": "Taggen \"{{name}}\" finns redan i den här arbetsytan, så dess övervakningar använder den.",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} dagar",
     "near": "Nära gränsen",
     "reached": "Vid gränsen"
+  },
+  "monitor_groups": {
+    "new_group": "Ny grupp",
+    "new_group_inside": "Ny undergrupp",
+    "rename": "Byt namn",
+    "move_to": "Flytta till",
+    "top_level": "Översta nivån",
+    "pause_all": "Pausa alla",
+    "resume_all": "Återuppta alla",
+    "resume_all_hint": "Övervakningar som pausats en och en återupptas också.",
+    "actions": "Åtgärder för {{name}}",
+    "running_count": "{{running}} av {{total}} körs",
+    "nothing_running": "Inget körs",
+    "empty": "Inga övervakningar i den här gruppen",
+    "drop_ungrouped": "Släpp här för att ta ut den ur gruppen",
+    "move_inside": "Flytta in i",
+    "name": "Gruppnamn",
+    "pause_title": "Pausa alla övervakningar i {{name}}?",
+    "pause_description": "Ingen övervakning i gruppen eller dess undergrupper kontrolleras förrän den återupptas.",
+    "delete_title": "Ta bort gruppen {{name}}?",
+    "delete_description": "Dess övervakningar och undergrupper behålls och flyttas upp en nivå.",
+    "save_failed": "Det gick inte att ändra gruppen",
+    "move_failed": "Det gick inte att flytta, så allt är tillbaka på sin plats",
+    "reorder": "Ändra ordning på {{name}}",
+    "drag_instructions": "Tryck på blanksteg eller Retur för att flytta. Välj plats med upp- och nedpil och tryck sedan på blanksteg eller Retur för att släppa, eller Escape för att avbryta.",
+    "drag_picked_up": "{{name}} har plockats upp.",
+    "drag_no_change": "{{name}} stannar där den är.",
+    "drag_before": "{{name}} hamnar före {{target}}.",
+    "drag_after": "{{name}} hamnar efter {{target}}.",
+    "drag_into": "{{name}} hamnar i {{target}}.",
+    "drag_ungroup": "{{name}} tas ut ur sin grupp.",
+    "drag_top_level": "{{name}} flyttas till översta nivån.",
+    "drag_cancelled": "Flytten av {{name}} avbröts.",
+    "group": "Grupp",
+    "none": "Ingen grupp",
+    "add_monitors": "Lägg till en grupps övervakningar",
+    "add_monitors_failed": "Det gick inte att lägga till gruppens övervakningar"
   }
 }

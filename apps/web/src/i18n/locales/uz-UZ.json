@@ -1982,7 +1982,8 @@
         "notificationChannels": "Xabarnoma kanallari",
         "monitors": "Kuzatishlar",
         "maintenances": "Texnik xizmat oynalari",
-        "statusPages": "Holat sahifalari"
+        "statusPages": "Holat sahifalari",
+        "monitorGroups": "Monitor guruhlari"
       },
       "changes": {
         "tag_reused": "\"{{name}}\" etiketi bu ish maydonida allaqachon bor, shuning uchun uning kuzatishlari shuni ishlatadi.",
@@ -2277,5 +2278,42 @@
     "days": "{{value}} kun",
     "near": "Cheklovga yaqin",
     "reached": "Cheklovda"
+  },
+  "monitor_groups": {
+    "new_group": "Yangi guruh",
+    "new_group_inside": "Ichida yangi guruh",
+    "rename": "Nomini o'zgartirish",
+    "move_to": "Ko'chirish",
+    "top_level": "Eng yuqori daraja",
+    "pause_all": "Hammasini to'xtatib turish",
+    "resume_all": "Hammasini davom ettirish",
+    "resume_all_hint": "Bittalab to'xtatilgan monitorlar ham davom etadi.",
+    "actions": "{{name}} uchun amallar",
+    "running_count": "{{total}} tadan {{running}} tasi ishlayapti",
+    "nothing_running": "Hech narsa ishlamayapti",
+    "empty": "Bu guruhda monitor yo'q",
+    "drop_ungrouped": "Guruhdan chiqarish uchun shu yerga tashlang",
+    "move_inside": "Ichiga ko'chirish",
+    "name": "Guruh nomi",
+    "pause_title": "{{name}} ichidagi barcha monitorlar to'xtatilsinmi?",
+    "pause_description": "Bu guruh va uning ichki guruhlaridagi monitorlar davom ettirilmaguncha tekshirilmaydi.",
+    "delete_title": "{{name}} guruhi o'chirilsinmi?",
+    "delete_description": "Uning monitorlari va ichki guruhlari saqlanadi va bir daraja yuqoriga ko'tariladi.",
+    "save_failed": "Guruhni o'zgartirib bo'lmadi",
+    "move_failed": "Ko'chirib bo'lmadi, shuning uchun hammasi joyiga qaytdi",
+    "reorder": "{{name}} tartibini o'zgartirish",
+    "drag_instructions": "Elementni ko'chirish uchun Bo'sh joy yoki Enter tugmasini bosing. Joyini yuqoriga va pastga strelkalari bilan tanlang, so'ng tashlash uchun Bo'sh joy yoki Enter, bekor qilish uchun Escape tugmasini bosing.",
+    "drag_picked_up": "{{name}} olindi.",
+    "drag_no_change": "{{name}} o'z joyida qoladi.",
+    "drag_before": "{{name}} {{target}} oldiga o'tadi.",
+    "drag_after": "{{name}} {{target}} ortiga o'tadi.",
+    "drag_into": "{{name}} {{target}} ichiga o'tadi.",
+    "drag_ungroup": "{{name}} guruhidan chiqariladi.",
+    "drag_top_level": "{{name}} eng yuqori darajaga o'tadi.",
+    "drag_cancelled": "{{name}} ko'chirilishi bekor qilindi.",
+    "group": "Guruh",
+    "none": "Guruhsiz",
+    "add_monitors": "Guruh monitorlarini qo'shish",
+    "add_monitors_failed": "Guruh monitorlarini qo'shib bo'lmadi"
   }
 }

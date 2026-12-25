@@ -1983,7 +1983,8 @@
         "notificationChannels": "ערוצי התראות",
         "monitors": "מעקבים",
         "maintenances": "חלונות תחזוקה",
-        "statusPages": "דפי סטטוס"
+        "statusPages": "דפי סטטוס",
+        "monitorGroups": "קבוצות מעקבים"
       },
       "changes": {
         "tag_reused": "התגית \"{{name}}\" כבר קיימת בסביבת העבודה הזו, ולכן המעקבים שלה משתמשים בה.",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} ימים",
     "near": "קרוב למגבלה",
     "reached": "במגבלה"
+  },
+  "monitor_groups": {
+    "new_group": "קבוצה חדשה",
+    "new_group_inside": "קבוצה חדשה בפנים",
+    "rename": "שינוי שם",
+    "move_to": "העברה אל",
+    "top_level": "הרמה העליונה",
+    "pause_all": "השהיית הכול",
+    "resume_all": "חידוש הכול",
+    "resume_all_hint": "גם מעקבים שהושהו אחד־אחד יחודשו.",
+    "actions": "פעולות עבור {{name}}",
+    "running_count": "{{running}} מתוך {{total}} פועלים",
+    "nothing_running": "שום דבר לא פועל",
+    "empty": "אין מעקבים בקבוצה הזו",
+    "drop_ungrouped": "שחררו כאן כדי להוציא מהקבוצה",
+    "move_inside": "העברה פנימה",
+    "name": "שם הקבוצה",
+    "pause_title": "להשהות את כל המעקבים ב־{{name}}?",
+    "pause_description": "אף מעקב בקבוצה הזו או בתת־הקבוצות שלה לא ייבדק עד לחידוש.",
+    "delete_title": "למחוק את הקבוצה {{name}}?",
+    "delete_description": "המעקבים ותת־הקבוצות שלה נשמרים ועולים רמה אחת.",
+    "save_failed": "לא ניתן היה לשנות את הקבוצה",
+    "move_failed": "ההעברה נכשלה, ולכן הכול חזר למקומו",
+    "reorder": "שינוי הסדר של {{name}}",
+    "drag_instructions": "כדי להזיז פריט, הקישו רווח או Enter. בחרו את המקום בחצים למעלה ולמטה, ואז הקישו רווח או Enter כדי לשחרר, או Escape לביטול.",
+    "drag_picked_up": "{{name}} נבחר.",
+    "drag_no_change": "{{name}} נשאר במקומו.",
+    "drag_before": "{{name}} יעבור לפני {{target}}.",
+    "drag_after": "{{name}} יעבור אחרי {{target}}.",
+    "drag_into": "{{name}} יעבור לתוך {{target}}.",
+    "drag_ungroup": "{{name}} יוצא מהקבוצה שלו.",
+    "drag_top_level": "{{name}} יעבור לרמה העליונה.",
+    "drag_cancelled": "ההעברה של {{name}} בוטלה.",
+    "group": "קבוצה",
+    "none": "ללא קבוצה",
+    "add_monitors": "הוספת המעקבים של קבוצה",
+    "add_monitors_failed": "לא ניתן היה להוסיף את המעקבים של הקבוצה"
   }
 }

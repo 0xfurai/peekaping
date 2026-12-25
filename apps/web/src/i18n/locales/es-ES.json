@@ -1983,7 +1983,8 @@
         "notificationChannels": "Canales de notificación",
         "monitors": "Monitores",
         "maintenances": "Ventanas de mantenimiento",
-        "statusPages": "Páginas de estado"
+        "statusPages": "Páginas de estado",
+        "monitorGroups": "Grupos de monitores"
       },
       "changes": {
         "tag_reused": "La etiqueta \"{{name}}\" ya está en este espacio de trabajo, así que los monitores la usan.",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} días",
     "near": "Cerca del límite",
     "reached": "En el límite"
+  },
+  "monitor_groups": {
+    "new_group": "Nuevo grupo",
+    "new_group_inside": "Nuevo subgrupo",
+    "rename": "Cambiar nombre",
+    "move_to": "Mover a",
+    "top_level": "Nivel superior",
+    "pause_all": "Pausar todos",
+    "resume_all": "Reanudar todos",
+    "resume_all_hint": "Los monitores pausados uno a uno también se reanudan.",
+    "actions": "Acciones para {{name}}",
+    "running_count": "{{running}} de {{total}} en ejecución",
+    "nothing_running": "Nada en ejecución",
+    "empty": "No hay monitores en este grupo",
+    "drop_ungrouped": "Suelta aquí para sacarlo de su grupo",
+    "move_inside": "Mover dentro",
+    "name": "Nombre del grupo",
+    "pause_title": "¿Pausar todos los monitores de {{name}}?",
+    "pause_description": "Ningún monitor de este grupo ni de sus subgrupos se comprueba hasta que se reanude.",
+    "delete_title": "¿Eliminar el grupo {{name}}?",
+    "delete_description": "Sus monitores y subgrupos se conservan y suben un nivel.",
+    "save_failed": "No se pudo cambiar el grupo",
+    "move_failed": "No se pudo mover, así que ha vuelto a su sitio",
+    "reorder": "Reordenar {{name}}",
+    "drag_instructions": "Para mover un elemento, pulsa Espacio o Intro. Elige el destino con las flechas arriba y abajo y pulsa Espacio o Intro para soltarlo, o Escape para cancelar.",
+    "drag_picked_up": "{{name}} seleccionado.",
+    "drag_no_change": "{{name}} se queda donde está.",
+    "drag_before": "{{name}} irá antes de {{target}}.",
+    "drag_after": "{{name}} irá después de {{target}}.",
+    "drag_into": "{{name}} irá dentro de {{target}}.",
+    "drag_ungroup": "{{name}} saldrá de su grupo.",
+    "drag_top_level": "{{name}} irá al nivel superior.",
+    "drag_cancelled": "Se canceló el movimiento de {{name}}.",
+    "group": "Grupo",
+    "none": "Sin grupo",
+    "add_monitors": "Añadir los monitores de un grupo",
+    "add_monitors_failed": "No se pudieron añadir los monitores del grupo"
   }
 }

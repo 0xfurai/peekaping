@@ -1983,7 +1983,8 @@
         "notificationChannels": "Saluran pemberitahuan",
         "monitors": "Monitor",
         "maintenances": "Jendela pemeliharaan",
-        "statusPages": "Halaman status"
+        "statusPages": "Halaman status",
+        "monitorGroups": "Grup monitor"
       },
       "changes": {
         "tag_reused": "Tag \"{{name}}\" sudah ada di ruang kerja ini, jadi monitornya memakai tag tersebut.",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} hari",
     "near": "Mendekati batas",
     "reached": "Mencapai batas"
+  },
+  "monitor_groups": {
+    "new_group": "Grup baru",
+    "new_group_inside": "Grup baru di dalam",
+    "rename": "Ganti nama",
+    "move_to": "Pindahkan ke",
+    "top_level": "Tingkat teratas",
+    "pause_all": "Jeda semua",
+    "resume_all": "Lanjutkan semua",
+    "resume_all_hint": "Monitor yang dijeda satu per satu juga dilanjutkan.",
+    "actions": "Tindakan untuk {{name}}",
+    "running_count": "{{running}} dari {{total}} berjalan",
+    "nothing_running": "Tidak ada yang berjalan",
+    "empty": "Tidak ada monitor di grup ini",
+    "drop_ungrouped": "Lepaskan di sini untuk mengeluarkannya dari grup",
+    "move_inside": "Pindahkan ke dalam",
+    "name": "Nama grup",
+    "pause_title": "Jeda semua monitor di {{name}}?",
+    "pause_description": "Tidak ada monitor di grup ini atau subgrupnya yang diperiksa sampai dilanjutkan.",
+    "delete_title": "Hapus grup {{name}}?",
+    "delete_description": "Monitor dan subgrupnya dipertahankan dan naik satu tingkat.",
+    "save_failed": "Gagal mengubah grup",
+    "move_failed": "Gagal memindahkan, jadi semuanya kembali ke tempatnya",
+    "reorder": "Urutkan ulang {{name}}",
+    "drag_instructions": "Untuk memindahkan item, tekan Spasi atau Enter. Pilih tempatnya dengan tombol panah atas dan bawah, lalu tekan Spasi atau Enter untuk melepasnya, atau Escape untuk batal.",
+    "drag_picked_up": "{{name}} diangkat.",
+    "drag_no_change": "{{name}} tetap di tempatnya.",
+    "drag_before": "{{name}} akan berada sebelum {{target}}.",
+    "drag_after": "{{name}} akan berada setelah {{target}}.",
+    "drag_into": "{{name}} akan masuk ke {{target}}.",
+    "drag_ungroup": "{{name}} dikeluarkan dari grupnya.",
+    "drag_top_level": "{{name}} pindah ke tingkat teratas.",
+    "drag_cancelled": "Pemindahan {{name}} dibatalkan.",
+    "group": "Grup",
+    "none": "Tanpa grup",
+    "add_monitors": "Tambahkan monitor dari grup",
+    "add_monitors_failed": "Gagal menambahkan monitor dari grup"
   }
 }

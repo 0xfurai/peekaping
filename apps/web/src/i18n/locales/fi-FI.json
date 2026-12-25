@@ -1983,7 +1983,8 @@
         "notificationChannels": "Ilmoituskanavat",
         "monitors": "Valvonnat",
         "maintenances": "Huolto-ikkunat",
-        "statusPages": "Tilasivut"
+        "statusPages": "Tilasivut",
+        "monitorGroups": "Valvontaryhmät"
       },
       "changes": {
         "tag_reused": "Tunniste \"{{name}}\" on jo tässä työtilassa, joten sen valvonnat käyttävät sitä.",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} päivää",
     "near": "Lähellä rajaa",
     "reached": "Rajalla"
+  },
+  "monitor_groups": {
+    "new_group": "Uusi ryhmä",
+    "new_group_inside": "Uusi aliryhmä",
+    "rename": "Nimeä uudelleen",
+    "move_to": "Siirrä kohteeseen",
+    "top_level": "Ylin taso",
+    "pause_all": "Keskeytä kaikki",
+    "resume_all": "Jatka kaikkia",
+    "resume_all_hint": "Myös yksitellen keskeytetyt valvonnat jatkuvat.",
+    "actions": "Toiminnot: {{name}}",
+    "running_count": "{{running}}/{{total}} käynnissä",
+    "nothing_running": "Mitään ei ole käynnissä",
+    "empty": "Tässä ryhmässä ei ole valvontoja",
+    "drop_ungrouped": "Pudota tähän poistaaksesi ryhmästä",
+    "move_inside": "Siirrä sisään",
+    "name": "Ryhmän nimi",
+    "pause_title": "Keskeytetäänkö kaikki ryhmän {{name}} valvonnat?",
+    "pause_description": "Tämän ryhmän tai sen aliryhmien valvontoja ei tarkisteta ennen kuin niitä jatketaan.",
+    "delete_title": "Poistetaanko ryhmä {{name}}?",
+    "delete_description": "Sen valvonnat ja aliryhmät säilytetään ja ne siirtyvät tason ylöspäin.",
+    "save_failed": "Ryhmän muuttaminen epäonnistui",
+    "move_failed": "Siirto epäonnistui, joten kaikki palautettiin paikalleen",
+    "reorder": "Järjestä uudelleen: {{name}}",
+    "drag_instructions": "Siirrä kohde painamalla välilyöntiä tai Enteriä. Valitse paikka ylä- ja alanuolella ja pudota välilyönnillä tai Enterillä, tai peruuta Escillä.",
+    "drag_picked_up": "{{name}} poimittu.",
+    "drag_no_change": "{{name}} pysyy paikallaan.",
+    "drag_before": "{{name}} siirtyy ennen kohdetta {{target}}.",
+    "drag_after": "{{name}} siirtyy kohteen {{target}} jälkeen.",
+    "drag_into": "{{name}} siirtyy ryhmään {{target}}.",
+    "drag_ungroup": "{{name}} poistetaan ryhmästään.",
+    "drag_top_level": "{{name}} siirtyy ylimmälle tasolle.",
+    "drag_cancelled": "Kohteen {{name}} siirto peruutettiin.",
+    "group": "Ryhmä",
+    "none": "Ei ryhmää",
+    "add_monitors": "Lisää ryhmän valvonnat",
+    "add_monitors_failed": "Ryhmän valvontoja ei voitu lisätä"
   }
 }

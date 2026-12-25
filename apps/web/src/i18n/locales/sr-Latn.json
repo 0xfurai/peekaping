@@ -1983,7 +1983,8 @@
         "notificationChannels": "Kanali obaveštenja",
         "monitors": "Monitori",
         "maintenances": "Prozori održavanja",
-        "statusPages": "Statusne stranice"
+        "statusPages": "Statusne stranice",
+        "monitorGroups": "Grupe monitora"
       },
       "changes": {
         "tag_reused": "Tag \"{{name}}\" već postoji u ovom radnom prostoru, pa ga koriste njegovi monitori.",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} d",
     "near": "Blizu ograničenja",
     "reached": "Na ograničenju"
+  },
+  "monitor_groups": {
+    "new_group": "Nova grupa",
+    "new_group_inside": "Nova podgrupa",
+    "rename": "Preimenuj",
+    "move_to": "Premesti u",
+    "top_level": "Najviši nivo",
+    "pause_all": "Pauziraj sve",
+    "resume_all": "Nastavi sve",
+    "resume_all_hint": "Nastavljaju se i monitori pauzirani jedan po jedan.",
+    "actions": "Radnje za {{name}}",
+    "running_count": "Radi {{running}} od {{total}}",
+    "nothing_running": "Ništa ne radi",
+    "empty": "U ovoj grupi nema monitora",
+    "drop_ungrouped": "Pustite ovde da ga izvadite iz grupe",
+    "move_inside": "Premesti unutra",
+    "name": "Naziv grupe",
+    "pause_title": "Pauzirati sve monitore u {{name}}?",
+    "pause_description": "Nijedan monitor u ovoj grupi ni njenim podgrupama ne proverava se dok se ne nastavi.",
+    "delete_title": "Obrisati grupu {{name}}?",
+    "delete_description": "Njeni monitori i podgrupe ostaju i pomeraju se nivo više.",
+    "save_failed": "Nije moguće izmeniti grupu",
+    "move_failed": "Premeštanje nije uspelo, pa je sve vraćeno na mesto",
+    "reorder": "Promeni redosled: {{name}}",
+    "drag_instructions": "Za premeštanje pritisnite razmaknicu ili Enter. Mesto izaberite strelicama gore i dole, zatim pritisnite razmaknicu ili Enter da pustite ili Escape da otkažete.",
+    "drag_picked_up": "Podignuto: {{name}}.",
+    "drag_no_change": "{{name}} ostaje na mestu.",
+    "drag_before": "{{name}} ide ispred {{target}}.",
+    "drag_after": "{{name}} ide iza {{target}}.",
+    "drag_into": "{{name}} ide u {{target}}.",
+    "drag_ungroup": "{{name}} se vadi iz svoje grupe.",
+    "drag_top_level": "{{name}} ide na najviši nivo.",
+    "drag_cancelled": "Premeštanje stavke {{name}} je otkazano.",
+    "group": "Grupa",
+    "none": "Bez grupe",
+    "add_monitors": "Dodaj monitore grupe",
+    "add_monitors_failed": "Nije moguće dodati monitore grupe"
   }
 }

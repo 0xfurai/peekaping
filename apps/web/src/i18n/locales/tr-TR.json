@@ -1983,7 +1983,8 @@
         "notificationChannels": "Bildirim kanalları",
         "monitors": "İzleyiciler",
         "maintenances": "Bakım pencereleri",
-        "statusPages": "Durum sayfaları"
+        "statusPages": "Durum sayfaları",
+        "monitorGroups": "İzleyici grupları"
       },
       "changes": {
         "tag_reused": "\"{{name}}\" etiketi bu çalışma alanında zaten var, bu yüzden izleyicileri onu kullanır.",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} gün",
     "near": "Sınıra yakın",
     "reached": "Sınırda"
+  },
+  "monitor_groups": {
+    "new_group": "Yeni grup",
+    "new_group_inside": "İçine yeni grup",
+    "rename": "Yeniden adlandır",
+    "move_to": "Şuraya taşı",
+    "top_level": "En üst düzey",
+    "pause_all": "Tümünü duraklat",
+    "resume_all": "Tümünü sürdür",
+    "resume_all_hint": "Tek tek duraklatılan izleyiciler de sürdürülür.",
+    "actions": "{{name}} için işlemler",
+    "running_count": "{{total}} izleyiciden {{running}} tanesi çalışıyor",
+    "nothing_running": "Çalışan yok",
+    "empty": "Bu grupta izleyici yok",
+    "drop_ungrouped": "Gruptan çıkarmak için buraya bırakın",
+    "move_inside": "İçine taşı",
+    "name": "Grup adı",
+    "pause_title": "{{name}} içindeki tüm izleyiciler duraklatılsın mı?",
+    "pause_description": "Bu gruptaki ve alt gruplarındaki hiçbir izleyici, sürdürülene kadar kontrol edilmez.",
+    "delete_title": "{{name}} grubu silinsin mi?",
+    "delete_description": "İzleyicileri ve alt grupları korunur ve bir düzey yukarı taşınır.",
+    "save_failed": "Grup değiştirilemedi",
+    "move_failed": "Taşınamadı, bu yüzden her şey eski yerine döndü",
+    "reorder": "{{name}} öğesini yeniden sırala",
+    "drag_instructions": "Bir öğeyi taşımak için Boşluk veya Enter tuşuna basın. Yerini yukarı ve aşağı ok tuşlarıyla seçin, bırakmak için Boşluk veya Enter, vazgeçmek için Escape tuşuna basın.",
+    "drag_picked_up": "{{name}} alındı.",
+    "drag_no_change": "{{name}} olduğu yerde kalır.",
+    "drag_before": "{{name}}, {{target}} öğesinden önceye gider.",
+    "drag_after": "{{name}}, {{target}} öğesinden sonraya gider.",
+    "drag_into": "{{name}}, {{target}} içine gider.",
+    "drag_ungroup": "{{name}} grubundan çıkarılır.",
+    "drag_top_level": "{{name}} en üst düzeye gider.",
+    "drag_cancelled": "{{name}} taşıması iptal edildi.",
+    "group": "Grup",
+    "none": "Grup yok",
+    "add_monitors": "Bir grubun izleyicilerini ekle",
+    "add_monitors_failed": "Grubun izleyicileri eklenemedi"
   }
 }

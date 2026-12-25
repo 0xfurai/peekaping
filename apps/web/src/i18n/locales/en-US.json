@@ -1983,7 +1983,8 @@
         "notificationChannels": "Notification channels",
         "monitors": "Monitors",
         "maintenances": "Maintenance windows",
-        "statusPages": "Status pages"
+        "statusPages": "Status pages",
+        "monitorGroups": "Monitor groups"
       },
       "changes": {
         "tag_reused": "The tag \"{{name}}\" is already in this workspace, so its monitors use it.",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} days",
     "near": "Close to the limit",
     "reached": "At the limit"
+  },
+  "monitor_groups": {
+    "new_group": "New group",
+    "new_group_inside": "New group inside",
+    "rename": "Rename",
+    "move_to": "Move to",
+    "top_level": "Top level",
+    "pause_all": "Pause all",
+    "resume_all": "Resume all",
+    "resume_all_hint": "Monitors paused one by one resume too.",
+    "actions": "Actions for {{name}}",
+    "running_count": "{{running}} of {{total}} running",
+    "nothing_running": "Nothing running",
+    "empty": "No monitors in this group",
+    "drop_ungrouped": "Drop here to take it out of its group",
+    "move_inside": "Move inside",
+    "name": "Group name",
+    "pause_title": "Pause every monitor in {{name}}?",
+    "pause_description": "No monitor in this group or the groups inside it is checked until it is resumed.",
+    "delete_title": "Delete the group {{name}}?",
+    "delete_description": "Its monitors and inner groups are kept and move up one level.",
+    "save_failed": "Couldn't change the group",
+    "move_failed": "Couldn't move it, so it's back where it was",
+    "reorder": "Reorder {{name}}",
+    "drag_instructions": "To move an item, press Space or Enter. Choose where it goes with the up and down arrow keys, then press Space or Enter to drop it, or Escape to cancel.",
+    "drag_picked_up": "Picked up {{name}}.",
+    "drag_no_change": "{{name}} stays where it is.",
+    "drag_before": "{{name}} goes before {{target}}.",
+    "drag_after": "{{name}} goes after {{target}}.",
+    "drag_into": "{{name}} goes into {{target}}.",
+    "drag_ungroup": "{{name}} is taken out of its group.",
+    "drag_top_level": "{{name}} goes to the top level.",
+    "drag_cancelled": "Moving {{name}} was cancelled.",
+    "group": "Group",
+    "none": "No group",
+    "add_monitors": "Add a group's monitors",
+    "add_monitors_failed": "Couldn't add the group's monitors"
   }
 }

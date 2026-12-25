@@ -1983,7 +1983,8 @@
         "notificationChannels": "Kênh thông báo",
         "monitors": "Giám sát",
         "maintenances": "Lịch bảo trì",
-        "statusPages": "Trang trạng thái"
+        "statusPages": "Trang trạng thái",
+        "monitorGroups": "Nhóm giám sát"
       },
       "changes": {
         "tag_reused": "Thẻ \"{{name}}\" đã có trong không gian làm việc này, nên các giám sát của nó dùng thẻ đó.",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} ngày",
     "near": "Gần đến giới hạn",
     "reached": "Đã đạt giới hạn"
+  },
+  "monitor_groups": {
+    "new_group": "Nhóm mới",
+    "new_group_inside": "Nhóm con mới",
+    "rename": "Đổi tên",
+    "move_to": "Chuyển đến",
+    "top_level": "Cấp cao nhất",
+    "pause_all": "Tạm dừng tất cả",
+    "resume_all": "Tiếp tục tất cả",
+    "resume_all_hint": "Các bộ giám sát đã tạm dừng từng cái cũng được tiếp tục.",
+    "actions": "Thao tác cho {{name}}",
+    "running_count": "{{running}}/{{total}} đang chạy",
+    "nothing_running": "Không có gì đang chạy",
+    "empty": "Không có bộ giám sát nào trong nhóm này",
+    "drop_ungrouped": "Thả vào đây để đưa ra khỏi nhóm",
+    "move_inside": "Chuyển vào trong",
+    "name": "Tên nhóm",
+    "pause_title": "Tạm dừng mọi bộ giám sát trong {{name}}?",
+    "pause_description": "Không bộ giám sát nào trong nhóm này hoặc nhóm con được kiểm tra cho đến khi được tiếp tục.",
+    "delete_title": "Xóa nhóm {{name}}?",
+    "delete_description": "Các bộ giám sát và nhóm con được giữ lại và chuyển lên một cấp.",
+    "save_failed": "Không thể thay đổi nhóm",
+    "move_failed": "Không thể di chuyển nên mọi thứ đã trở về chỗ cũ",
+    "reorder": "Sắp xếp lại {{name}}",
+    "drag_instructions": "Để di chuyển, nhấn phím Cách hoặc Enter. Chọn vị trí bằng phím mũi tên lên và xuống, rồi nhấn phím Cách hoặc Enter để thả, hoặc Escape để hủy.",
+    "drag_picked_up": "Đã nhấc {{name}}.",
+    "drag_no_change": "{{name}} giữ nguyên vị trí.",
+    "drag_before": "{{name}} sẽ đứng trước {{target}}.",
+    "drag_after": "{{name}} sẽ đứng sau {{target}}.",
+    "drag_into": "{{name}} sẽ vào {{target}}.",
+    "drag_ungroup": "{{name}} được đưa ra khỏi nhóm.",
+    "drag_top_level": "{{name}} chuyển lên cấp cao nhất.",
+    "drag_cancelled": "Đã hủy di chuyển {{name}}.",
+    "group": "Nhóm",
+    "none": "Không có nhóm",
+    "add_monitors": "Thêm các bộ giám sát của một nhóm",
+    "add_monitors_failed": "Không thể thêm các bộ giám sát của nhóm"
   }
 }

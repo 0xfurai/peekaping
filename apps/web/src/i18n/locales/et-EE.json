@@ -1983,7 +1983,8 @@
         "notificationChannels": "Teavituskanalid",
         "monitors": "Monitoorid",
         "maintenances": "Hoolduse ajavahemikud",
-        "statusPages": "Olekusivud"
+        "statusPages": "Olekusivud",
+        "monitorGroups": "Monitoride grupid"
       },
       "changes": {
         "tag_reused": "Silt \"{{name}}\" on selles tööruumis juba olemas, seega kasutavad monitoorid seda.",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} päeva",
     "near": "Piirangu lähedal",
     "reached": "Piiril"
+  },
+  "monitor_groups": {
+    "new_group": "Uus grupp",
+    "new_group_inside": "Uus alamgrupp",
+    "rename": "Nimeta ümber",
+    "move_to": "Teisalda",
+    "top_level": "Ülemine tase",
+    "pause_all": "Peata kõik",
+    "resume_all": "Jätka kõiki",
+    "resume_all_hint": "Ka ükshaaval peatatud monitorid jätkavad.",
+    "actions": "Toimingud: {{name}}",
+    "running_count": "{{running}}/{{total}} töötab",
+    "nothing_running": "Midagi ei tööta",
+    "empty": "Selles grupis pole monitore",
+    "drop_ungrouped": "Grupist eemaldamiseks lohista siia",
+    "move_inside": "Teisalda sisse",
+    "name": "Grupi nimi",
+    "pause_title": "Kas peatada kõik grupi {{name}} monitorid?",
+    "pause_description": "Ühtegi selle grupi ega alamgruppide monitori ei kontrollita enne jätkamist.",
+    "delete_title": "Kas kustutada grupp {{name}}?",
+    "delete_description": "Selle monitorid ja alamgrupid säilivad ning liiguvad taseme võrra üles.",
+    "save_failed": "Grupi muutmine ebaõnnestus",
+    "move_failed": "Teisaldamine ebaõnnestus, seega on kõik tagasi omal kohal",
+    "reorder": "Muuda järjekorda: {{name}}",
+    "drag_instructions": "Teisaldamiseks vajuta tühikut või sisestusklahvi. Vali koht üles- ja allanooltega ning vajuta paigutamiseks tühikut või sisestusklahvi, katkestamiseks Escape'i.",
+    "drag_picked_up": "{{name}} üles võetud.",
+    "drag_no_change": "{{name}} jääb oma kohale.",
+    "drag_before": "{{name}} läheb enne kirjet {{target}}.",
+    "drag_after": "{{name}} läheb pärast kirjet {{target}}.",
+    "drag_into": "{{name}} läheb gruppi {{target}}.",
+    "drag_ungroup": "{{name}} eemaldatakse oma grupist.",
+    "drag_top_level": "{{name}} läheb ülemisele tasemele.",
+    "drag_cancelled": "Kirje {{name}} teisaldamine katkestati.",
+    "group": "Grupp",
+    "none": "Grupp puudub",
+    "add_monitors": "Lisa grupi monitorid",
+    "add_monitors_failed": "Grupi monitore ei õnnestunud lisada"
   }
 }

@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { Route, Routes } from "react-router-dom";
-import type { MonitorMonitorResponseDto } from "@/api";
-import { getMonitorsInfiniteQueryKey, getTagsQueryKey } from "@/api/@tanstack/react-query.gen";
+import type { MonitorGroupModel, MonitorMonitorResponseDto } from "@/api";
+import {
+  getMonitorGroupsQueryKey,
+  getMonitorsInfiniteQueryKey,
+  getTagsQueryKey,
+} from "@/api/@tanstack/react-query.gen";
 import { renderAs, text, WORKSPACE_ID } from "@/test-support/render-with-me";
 import MonitorsPage from "./page";
 
@@ -40,7 +44,8 @@ const monitor = (over: Partial<MonitorMonitorResponseDto>): MonitorMonitorRespon
 const renderMonitors = (
   search: string,
   query: NonNullable<Parameters<typeof getMonitorsInfiniteQueryKey>[0]>["query"],
-  monitors: MonitorMonitorResponseDto[]
+  monitors: MonitorMonitorResponseDto[],
+  groups: MonitorGroupModel[] = []
 ) =>
   renderAs(
     { instanceAdmin: false, role: "owner" },
@@ -50,6 +55,7 @@ const renderMonitors = (
     `/w/${WORKSPACE_ID}/monitors${search}`,
     (queryClient) => {
       queryClient.setQueryData(getTagsQueryKey({ query: { limit: 100 } }), { data: [] });
+      queryClient.setQueryData(getMonitorGroupsQueryKey(), { data: groups });
       queryClient.setQueryData(getMonitorsInfiniteQueryKey({ query }), {
         pages: [{ data: monitors }],
         pageParams: [0],
@@ -58,10 +64,10 @@ const renderMonitors = (
   );
 
 describe("MonitorsPage", () => {
-  it("renders the Type filter and loads monitors without a type filter by default", () => {
+  it("renders the Type filter and loads the ungrouped monitors, without a type filter, by default", () => {
     const html = renderMonitors(
       "",
-      { limit: 20, q: undefined, active: undefined, status: undefined, tag_ids: undefined, type: undefined },
+      { limit: 20, group_id: "none" },
       [monitor({ id: "m1", name: "Checkout HTTP", type: "http" })]
     );
 
@@ -92,5 +98,32 @@ describe("MonitorsPage", () => {
 
     expect(html).toContain("Cron Push");
     expect(html).toContain(text("common.clear_all_filters"));
+  });
+
+  const europe = { id: "g1", name: "Europe", parent_id: "", status: 1, monitor_count: 1, running_monitor_count: 1 };
+
+  it("shows the groups while nothing filters the list", () => {
+    const html = renderMonitors("", { limit: 20, group_id: "none" }, [monitor({ name: "Loose" })], [
+      europe as MonitorGroupModel,
+    ]);
+
+    expect(html).toContain('data-testid="monitor-group"');
+    expect(html.indexOf("Europe")).toBeLessThan(html.indexOf("Loose"));
+  });
+
+  it.each([
+    ["?search=web", { q: "web" }],
+    ["?active=inactive", { active: false }],
+    ["?status=up", { status: 1 }],
+    ["?type=http", { type: "http" }],
+    ["?tags=t1", { tag_ids: "t1" }],
+  ])("shows a flat list, without the groups, when filtered by %s", (search, query) => {
+    const html = renderMonitors(search, { limit: 20, ...query }, [monitor({ name: "Grouped one", group_id: "g1" })], [
+      europe as MonitorGroupModel,
+    ]);
+
+    expect(html).toContain("Grouped one");
+    expect(html).not.toContain('data-testid="monitor-group"');
+    expect(html).not.toContain(text("monitor_groups.new_group"));
   });
 });

@@ -1983,7 +1983,8 @@
         "notificationChannels": "通知頻道",
         "monitors": "監控",
         "maintenances": "維護時段",
-        "statusPages": "狀態頁面"
+        "statusPages": "狀態頁面",
+        "monitorGroups": "監控群組"
       },
       "changes": {
         "tag_reused": "標籤「{{name}}」已存在於此工作區，因此其監控會使用它。",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} 天",
     "near": "接近限額",
     "reached": "已達限額"
+  },
+  "monitor_groups": {
+    "new_group": "新增群組",
+    "new_group_inside": "在其中新增群組",
+    "rename": "重新命名",
+    "move_to": "移至",
+    "top_level": "最上層",
+    "pause_all": "全部暫停",
+    "resume_all": "全部恢復",
+    "resume_all_hint": "個別暫停的監控項目也會恢復。",
+    "actions": "{{name}} 的操作",
+    "running_count": "{{total}} 個中有 {{running}} 個執行中",
+    "nothing_running": "沒有執行中的監控項目",
+    "empty": "此群組中沒有監控項目",
+    "drop_ungrouped": "拖到這裡即可移出群組",
+    "move_inside": "移入其中",
+    "name": "群組名稱",
+    "pause_title": "暫停 {{name}} 中的所有監控項目？",
+    "pause_description": "恢復之前，此群組及其子群組中的監控項目都不會被檢查。",
+    "delete_title": "刪除群組 {{name}}？",
+    "delete_description": "其中的監控項目和子群組會保留，並上移一層。",
+    "save_failed": "無法變更群組",
+    "move_failed": "移動失敗，已恢復原位",
+    "reorder": "調整 {{name}} 的順序",
+    "drag_instructions": "若要移動項目，請按空白鍵或 Enter 鍵。用上下方向鍵選擇位置，再按空白鍵或 Enter 鍵放下，或按 Esc 鍵取消。",
+    "drag_picked_up": "已拿起 {{name}}。",
+    "drag_no_change": "{{name}} 維持原位。",
+    "drag_before": "{{name}} 將移到 {{target}} 之前。",
+    "drag_after": "{{name}} 將移到 {{target}} 之後。",
+    "drag_into": "{{name}} 將移入 {{target}}。",
+    "drag_ungroup": "{{name}} 將移出群組。",
+    "drag_top_level": "{{name}} 將移到最上層。",
+    "drag_cancelled": "已取消移動 {{name}}。",
+    "group": "群組",
+    "none": "無群組",
+    "add_monitors": "加入某個群組的監控項目",
+    "add_monitors_failed": "無法加入該群組的監控項目"
   }
 }

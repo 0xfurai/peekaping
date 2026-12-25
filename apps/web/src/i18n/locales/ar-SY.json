@@ -1983,7 +1983,8 @@
         "notificationChannels": "قنوات الإشعارات",
         "monitors": "المراقبون",
         "maintenances": "نوافذ الصيانة",
-        "statusPages": "صفحات الحالة"
+        "statusPages": "صفحات الحالة",
+        "monitorGroups": "مجموعات المراقبة"
       },
       "changes": {
         "tag_reused": "الوسم \"{{name}}\" موجود بالفعل في مساحة العمل هذه، لذلك يستخدمه المراقبون.",
@@ -2278,5 +2279,42 @@
     "days": "{{value}} يومًا",
     "near": "قريب من الحد",
     "reached": "عند الحد"
+  },
+  "monitor_groups": {
+    "new_group": "مجموعة جديدة",
+    "new_group_inside": "مجموعة جديدة بداخلها",
+    "rename": "إعادة تسمية",
+    "move_to": "نقل إلى",
+    "top_level": "المستوى الأعلى",
+    "pause_all": "إيقاف الكل مؤقتًا",
+    "resume_all": "استئناف الكل",
+    "resume_all_hint": "تُستأنف أيضًا المراقبات التي أُوقفت واحدًا تلو الآخر.",
+    "actions": "إجراءات {{name}}",
+    "running_count": "{{running}} من {{total}} قيد التشغيل",
+    "nothing_running": "لا شيء قيد التشغيل",
+    "empty": "لا توجد مراقبات في هذه المجموعة",
+    "drop_ungrouped": "أفلت هنا لإخراجه من مجموعته",
+    "move_inside": "نقل إلى الداخل",
+    "name": "اسم المجموعة",
+    "pause_title": "إيقاف كل المراقبات في {{name}} مؤقتًا؟",
+    "pause_description": "لا يُفحص أي مراقب في هذه المجموعة أو المجموعات التي بداخلها حتى يُستأنف.",
+    "delete_title": "حذف المجموعة {{name}}؟",
+    "delete_description": "تبقى مراقباتها ومجموعاتها الداخلية وتنتقل مستوى إلى الأعلى.",
+    "save_failed": "تعذّر تغيير المجموعة",
+    "move_failed": "تعذّر النقل، فعاد كل شيء إلى مكانه",
+    "reorder": "إعادة ترتيب {{name}}",
+    "drag_instructions": "لنقل عنصر، اضغط المسافة أو Enter. اختر موضعه بمفتاحي السهمين لأعلى ولأسفل، ثم اضغط المسافة أو Enter لإفلاته، أو Escape للإلغاء.",
+    "drag_picked_up": "تم التقاط {{name}}.",
+    "drag_no_change": "يبقى {{name}} في مكانه.",
+    "drag_before": "سينتقل {{name}} قبل {{target}}.",
+    "drag_after": "سينتقل {{name}} بعد {{target}}.",
+    "drag_into": "سينتقل {{name}} إلى داخل {{target}}.",
+    "drag_ungroup": "سيخرج {{name}} من مجموعته.",
+    "drag_top_level": "سينتقل {{name}} إلى المستوى الأعلى.",
+    "drag_cancelled": "أُلغي نقل {{name}}.",
+    "group": "المجموعة",
+    "none": "بلا مجموعة",
+    "add_monitors": "إضافة مراقبات مجموعة",
+    "add_monitors_failed": "تعذّرت إضافة مراقبات المجموعة"
   }
 }
