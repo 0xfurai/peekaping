@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Monitoarele dvs. pornesc după ce vă verificați e-mailul.",
       "member_message": "Monitoarele acestui spațiu de lucru pornesc după ce proprietarul său își verifică e-mailul."
+    },
+    "sso": {
+      "or": "sau",
+      "continue_with": "Continuă cu {{provider}}",
+      "errors": {
+        "unavailable": "Furnizorul de autentificare nu poate fi contactat. Încearcă din nou mai târziu.",
+        "expired": "Autentificarea nu s-a finalizat. Încearcă din nou.",
+        "email_unverified": "Furnizorul de autentificare nu ți-a confirmat adresa de e-mail. Cere ajutorul unui administrator.",
+        "no_account": "Nu există un cont pentru adresa ta de e-mail. Cere o invitație unui administrator.",
+        "account_unverified": "Există un cont cu adresa ta de e-mail, dar adresa nu este verificată. Resetează-i parola, apoi autentifică-te din nou.",
+        "account_disabled": "Acest cont este dezactivat. Cere ajutorul unui administrator.",
+        "wrong_code": "Codul este greșit. Încearcă din nou."
+      }
     }
   },
   "bars": {
@@ -1898,7 +1911,8 @@
         "copy_success": "Copiat în clipboard",
         "delete_confirm": "Ești sigur că vrei să ștergi această cheie API? Această acțiune nu poate fi anulată."
       }
-    }
+    },
+    "sso_only": "Te autentifici prin SSO, deci contul tău nu are parolă."
   },
   "sendgrid": {
     "api_key_description": "Cheia API SendGrid. Poți crea una în contul tău SendGrid, sub Setări → Chei API. Asigură-te că are permisiunile \"Mail Send\".",

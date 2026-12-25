@@ -22,11 +22,16 @@ import { commonMutationErrorHandler } from "@/lib/utils";
 import { PasswordInput } from "@/components/ui/password-input";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useCurrentAccess } from "@/hooks/useCurrentAccess";
+import { useAuthConfig } from "@/hooks/useAuthConfig";
+import { useMe } from "@/hooks/useMe";
 
 const SecurityPage = () => {
   const { t } = useLocalizedTranslation();
   // API keys act as an admin of the workspace, so only an admin or owner manages them
   const { canManageWorkspace } = useCurrentAccess();
+  // An account that SSO made has no password, and what asks for it is no use to them
+  const hasPassword = useMe().data?.data?.user.hasPassword !== false;
+  const passwordLogin = useAuthConfig().config?.passwordLogin !== false;
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
   const [showDisable, setShowDisable] = useState(false);
@@ -65,9 +70,16 @@ const SecurityPage = () => {
 
   return (
     <Layout pageName={t("security.page_name")}>
-      <UpdatePassword />
+      {!hasPassword && (
+        <Alert className="mb-6">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>{t("security.sso_only")}</AlertDescription>
+        </Alert>
+      )}
 
-      {user?.twofa_status ? (
+      {hasPassword && passwordLogin && <UpdatePassword />}
+
+      {!hasPassword ? null : user?.twofa_status ? (
         <Card className="mb-6 mt-6">
           <CardHeader>
             <CardTitle>
@@ -139,7 +151,7 @@ const SecurityPage = () => {
 
       {canManageWorkspace && <APIKeys />}
 
-      <DeleteAccount />
+      {hasPassword && <DeleteAccount />}
     </Layout>
   );
 };

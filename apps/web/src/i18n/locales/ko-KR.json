@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "이메일을 인증하면 모니터가 시작됩니다.",
       "member_message": "이 워크스페이스의 모니터는 소유자가 이메일을 인증하면 시작됩니다."
+    },
+    "sso": {
+      "or": "또는",
+      "continue_with": "{{provider}}(으)로 계속",
+      "errors": {
+        "unavailable": "로그인 공급자에 연결할 수 없습니다. 나중에 다시 시도하세요.",
+        "expired": "로그인이 완료되지 않았습니다. 다시 시도하세요.",
+        "email_unverified": "로그인 공급자가 이메일 주소를 확인하지 않았습니다. 관리자에게 도움을 요청하세요.",
+        "no_account": "이 이메일 주소의 계정이 없습니다. 관리자에게 초대를 요청하세요.",
+        "account_unverified": "이 이메일 주소의 계정이 있지만 주소가 인증되지 않았습니다. 비밀번호를 재설정한 후 다시 로그인하세요.",
+        "account_disabled": "이 계정은 비활성화되었습니다. 관리자에게 도움을 요청하세요.",
+        "wrong_code": "코드가 올바르지 않습니다. 다시 시도하세요."
+      }
     }
   },
   "bars": {
@@ -1899,7 +1912,8 @@
         "copy_success": "클립보드에 복사되었습니다",
         "delete_confirm": "이 API 키를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다."
       }
-    }
+    },
+    "sso_only": "SSO로 로그인하므로 계정에 비밀번호가 없습니다."
   },
   "sendgrid": {
     "api_key_description": "SendGrid API 키입니다. SendGrid 계정의 설정 → API 키에서 새 키를 만들 수 있습니다. 'Mail Send' 권한이 있는지 확인하세요.",

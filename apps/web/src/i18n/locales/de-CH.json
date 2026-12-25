@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Deine Monitore starten, sobald du deine E-Mail-Adresse bestätigt hast.",
       "member_message": "Die Monitore dieses Arbeitsbereichs starten, sobald dessen Eigentümer seine E-Mail-Adresse bestätigt hat."
+    },
+    "sso": {
+      "or": "oder",
+      "continue_with": "Weiter mit {{provider}}",
+      "errors": {
+        "unavailable": "Der Anmeldeanbieter ist nicht erreichbar. Versuchen Sie es später erneut.",
+        "expired": "Die Anmeldung wurde nicht abgeschlossen. Versuchen Sie es erneut.",
+        "email_unverified": "Ihr Anmeldeanbieter hat Ihre E-Mail-Adresse nicht bestätigt. Bitten Sie einen Admin um Hilfe.",
+        "no_account": "Für Ihre E-Mail-Adresse gibt es kein Konto. Bitten Sie einen Admin um eine Einladung.",
+        "account_unverified": "Es gibt ein Konto mit Ihrer E-Mail-Adresse, aber die Adresse ist nicht bestätigt. Setzen Sie das Passwort zurück und melden Sie sich erneut an.",
+        "account_disabled": "Dieses Konto ist deaktiviert. Bitten Sie einen Admin um Hilfe.",
+        "wrong_code": "Der Code ist falsch. Versuchen Sie es erneut."
+      }
     }
   },
   "bars": {
@@ -1899,7 +1912,8 @@
         "copy_success": "In die Zwischenablage kopiert",
         "delete_confirm": "Möchten Sie diesen API-Schlüssel wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden."
       }
-    }
+    },
+    "sso_only": "Sie melden sich über SSO an, daher hat Ihr Konto kein Passwort."
   },
   "sendgrid": {
     "api_key_description": "Ihr SendGrid-API-Schlüssel. Sie können einen in Ihrem SendGrid-Konto unter Einstellungen → API-Schlüssel erstellen. Stellen Sie sicher, dass er über die Berechtigungen 'Mail Send' verfügt.",

@@ -54,7 +54,7 @@ func newRegisterRig(t *testing.T, cfg config.Config) *registerRig {
 	logger := zap.New(core).Sugar()
 	service := &recordingRegister{}
 	gate := auth.NewSignupGate(&cfg, installsettings.Static(&cfg), nil, logger)
-	return &registerRig{controller: auth.NewController(service, nil, gate, nil, logger), service: service, logs: logs}
+	return &registerRig{controller: auth.NewController(service, nil, gate, nil, nil, logger), service: service, logs: logs}
 }
 
 // post registers through the controller from the remote address with the JSON body

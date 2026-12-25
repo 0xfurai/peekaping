@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "驗證電子郵件後，你的監控項目才會開始運作。",
       "member_message": "此工作區的監控項目會在其擁有者驗證電子郵件後開始運作。"
+    },
+    "sso": {
+      "or": "或",
+      "continue_with": "使用 {{provider}} 繼續",
+      "errors": {
+        "unavailable": "無法連線到登入提供者，請稍後再試。",
+        "expired": "登入未完成，請再試一次。",
+        "email_unverified": "您的登入提供者未確認您的電子郵件地址，請聯絡管理員。",
+        "no_account": "您的電子郵件地址沒有對應的帳號，請向管理員索取邀請。",
+        "account_unverified": "已有帳號使用您的電子郵件地址，但該地址尚未驗證。請重設其密碼，然後重新登入。",
+        "account_disabled": "此帳號已停用，請聯絡管理員。",
+        "wrong_code": "驗證碼錯誤，請再試一次。"
+      }
     }
   },
   "bars": {
@@ -1899,7 +1912,8 @@
         "copy_success": "已複製到剪貼簿",
         "delete_confirm": "您確定要刪除此 API 金鑰嗎？此操作無法復原。"
       }
-    }
+    },
+    "sso_only": "您透過 SSO 登入，因此您的帳號沒有密碼。"
   },
   "sendgrid": {
     "api_key_description": "您的 SendGrid API 金鑰。您可以在 SendGrid 帳戶的設定 → API 金鑰中建立。請確保它具有「Mail Send」權限。",

@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Je monitoren starten zodra je je e-mailadres hebt geverifieerd.",
       "member_message": "De monitoren van deze werkruimte starten zodra de eigenaar zijn e-mailadres heeft geverifieerd."
+    },
+    "sso": {
+      "or": "of",
+      "continue_with": "Doorgaan met {{provider}}",
+      "errors": {
+        "unavailable": "De aanmeldprovider is niet bereikbaar. Probeer het later opnieuw.",
+        "expired": "Het aanmelden is niet voltooid. Probeer het opnieuw.",
+        "email_unverified": "Je aanmeldprovider heeft je e-mailadres niet bevestigd. Vraag een beheerder om hulp.",
+        "no_account": "Er is geen account voor je e-mailadres. Vraag een beheerder om een uitnodiging.",
+        "account_unverified": "Er bestaat een account met je e-mailadres, maar het adres is niet geverifieerd. Stel het wachtwoord opnieuw in en meld je daarna weer aan.",
+        "account_disabled": "Dit account is uitgeschakeld. Vraag een beheerder om hulp.",
+        "wrong_code": "De code is onjuist. Probeer het opnieuw."
+      }
     }
   },
   "bars": {
@@ -1899,7 +1912,8 @@
         "copy_success": "Gekopieerd naar klembord",
         "delete_confirm": "Weet u zeker dat u deze API-sleutel wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
       }
-    }
+    },
+    "sso_only": "Je meldt je aan via SSO, dus je account heeft geen wachtwoord."
   },
   "sendgrid": {
     "api_key_description": "Uw SendGrid API-sleutel. U kunt er een aanmaken in uw SendGrid-account onder Instellingen → API-sleutels. Zorg ervoor dat deze sleutel de machtiging 'Mail verzenden' heeft.",

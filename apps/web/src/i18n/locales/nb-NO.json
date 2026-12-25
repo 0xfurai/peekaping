@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Overvåkingene dine starter når du har bekreftet e-postadressen din.",
       "member_message": "Overvåkingene i dette arbeidsområdet starter når eieren har bekreftet e-postadressen sin."
+    },
+    "sso": {
+      "or": "eller",
+      "continue_with": "Fortsett med {{provider}}",
+      "errors": {
+        "unavailable": "Innloggingsleverandøren kan ikke nås. Prøv igjen senere.",
+        "expired": "Innloggingen ble ikke fullført. Prøv igjen.",
+        "email_unverified": "Innloggingsleverandøren bekreftet ikke e-postadressen din. Be en administrator om hjelp.",
+        "no_account": "Det finnes ingen konto for e-postadressen din. Be en administrator om en invitasjon.",
+        "account_unverified": "Det finnes en konto med e-postadressen din, men adressen er ikke bekreftet. Tilbakestill passordet, og logg inn på nytt.",
+        "account_disabled": "Denne kontoen er deaktivert. Be en administrator om hjelp.",
+        "wrong_code": "Koden er feil. Prøv igjen."
+      }
     }
   },
   "bars": {
@@ -1899,7 +1912,8 @@
         "copy_success": "Copied to clipboard",
         "delete_confirm": "Are you sure you want to delete this API key? This action cannot be undone."
       }
-    }
+    },
+    "sso_only": "Du logger inn via SSO, så kontoen din har ikke noe passord."
   },
   "sendgrid": {
     "api_key_description": "Din SendGrid API-nøkkel. Du kan opprette en i SendGrid-kontoen din under Innstillinger → API-nøkler. Sørg for at den har \"Mail Send\"-tillatelser.",

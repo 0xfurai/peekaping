@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "验证邮箱后，你的监控项才会开始运行。",
       "member_message": "此工作区的监控项会在其所有者验证邮箱后开始运行。"
+    },
+    "sso": {
+      "or": "或",
+      "continue_with": "使用 {{provider}} 继续",
+      "errors": {
+        "unavailable": "无法连接登录提供方，请稍后重试。",
+        "expired": "登录未完成，请重试。",
+        "email_unverified": "登录提供方未确认您的邮箱地址，请联系管理员。",
+        "no_account": "您的邮箱地址没有对应的账户，请向管理员索取邀请。",
+        "account_unverified": "已有使用您邮箱地址的账户，但该地址尚未验证。请重置其密码，然后重新登录。",
+        "account_disabled": "此账户已停用，请联系管理员。",
+        "wrong_code": "验证码错误，请重试。"
+      }
     }
   },
   "bars": {
@@ -1899,7 +1912,8 @@
         "copy_success": "已复制到剪贴板",
         "delete_confirm": "您确定要删除此 API 密钥吗？此操作无法撤销。"
       }
-    }
+    },
+    "sso_only": "您通过 SSO 登录，因此您的账户没有密码。"
   },
   "sendgrid": {
     "api_key_description": "您的 SendGrid API 密钥。您可以在 SendGrid 账户的 设置 → API 密钥 中创建。请确保它具有 \"Mail Send\" 权限。",

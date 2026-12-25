@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Vos moniteurs démarreront une fois votre e-mail vérifié.",
       "member_message": "Les moniteurs de cet espace de travail démarreront une fois que son propriétaire aura vérifié son e-mail."
+    },
+    "sso": {
+      "or": "ou",
+      "continue_with": "Continuer avec {{provider}}",
+      "errors": {
+        "unavailable": "Le fournisseur de connexion est injoignable. Réessayez plus tard.",
+        "expired": "La connexion n'a pas abouti. Réessayez.",
+        "email_unverified": "Votre fournisseur de connexion n'a pas confirmé votre adresse e-mail. Demandez de l'aide à un administrateur.",
+        "no_account": "Aucun compte ne correspond à votre adresse e-mail. Demandez une invitation à un administrateur.",
+        "account_unverified": "Un compte existe avec votre adresse e-mail, mais l'adresse n'est pas vérifiée. Réinitialisez son mot de passe, puis reconnectez-vous.",
+        "account_disabled": "Ce compte est désactivé. Demandez de l'aide à un administrateur.",
+        "wrong_code": "Le code est incorrect. Réessayez."
+      }
     }
   },
   "bars": {
@@ -1899,7 +1912,8 @@
         "copy_success": "Copié dans le presse-papiers",
         "delete_confirm": "Êtes-vous sûr de vouloir supprimer cette clé API ? Cette action ne peut pas être annulée."
       }
-    }
+    },
+    "sso_only": "Vous vous connectez par SSO, votre compte n'a donc pas de mot de passe."
   },
   "sendgrid": {
     "api_key_description": "Votre clé d'API SendGrid. Vous pouvez en créer une dans votre compte SendGrid sous Paramètres → Clés d'API. Assurez-vous qu'elle dispose des autorisations « Mail Send ».",

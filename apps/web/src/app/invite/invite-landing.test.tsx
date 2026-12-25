@@ -72,6 +72,23 @@ describe("InviteLanding", () => {
     expect(html).not.toContain(`>${text("invite.accept")}<`);
   });
 
+  it("offers a visitor only the SSO provider when passwords are off", () => {
+    const html = renderAs(
+      { instanceAdmin: false, role: "owner" },
+      <InviteLandingView token={TOKEN} signedIn={false} />,
+      `/invite/${TOKEN}`,
+      (queryClient) => {
+        queryClient.setQueryData(getInvitesByTokenQueryKey({ path: { token: TOKEN } }), preview());
+        queryClient.setQueryData(getAuthConfigQueryKey(), {
+          data: { accountEmails: true, signupOpen: false, ssoProviderName: "Authentik", passwordLogin: false },
+        });
+      }
+    );
+    expect(html).toContain("Continue with Authentik");
+    expect(html).toContain(USER_EMAIL);
+    expect(html).not.toContain('type="password"');
+  });
+
   it.each([
     ["accepted", "invite.unavailable.accepted"],
     ["expired", "invite.unavailable.expired"],

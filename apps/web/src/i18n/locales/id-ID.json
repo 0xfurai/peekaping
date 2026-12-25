@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Monitor Anda mulai berjalan setelah Anda memverifikasi email.",
       "member_message": "Monitor ruang kerja ini mulai berjalan setelah pemiliknya memverifikasi email."
+    },
+    "sso": {
+      "or": "atau",
+      "continue_with": "Lanjutkan dengan {{provider}}",
+      "errors": {
+        "unavailable": "Penyedia login tidak dapat dijangkau. Coba lagi nanti.",
+        "expired": "Proses masuk tidak selesai. Coba lagi.",
+        "email_unverified": "Penyedia login tidak mengonfirmasi alamat email Anda. Minta bantuan admin.",
+        "no_account": "Tidak ada akun untuk alamat email Anda. Minta undangan dari admin.",
+        "account_unverified": "Ada akun dengan alamat email Anda, tetapi alamatnya belum diverifikasi. Atur ulang kata sandinya, lalu masuk lagi.",
+        "account_disabled": "Akun ini dinonaktifkan. Minta bantuan admin.",
+        "wrong_code": "Kodenya salah. Coba lagi."
+      }
     }
   },
   "bars": {
@@ -1899,7 +1912,8 @@
         "copy_success": "Disalin ke clipboard",
         "delete_confirm": "Apakah Anda yakin ingin menghapus kunci API ini? Tindakan ini tidak dapat dibatalkan."
       }
-    }
+    },
+    "sso_only": "Anda masuk melalui SSO, jadi akun Anda tidak memiliki kata sandi."
   },
   "sendgrid": {
     "api_key_description": "Kunci API SendGrid Anda. Anda dapat membuatnya di akun SendGrid Anda di bawah Pengaturan → Kunci API. Pastikan ia memiliki izin \"Mail Send\".",

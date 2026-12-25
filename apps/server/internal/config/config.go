@@ -269,6 +269,26 @@ type Config struct {
 	// returned by GET /me. Unset, the banner says nothing about how.
 	SupportContact string `env:"SUPPORT_CONTACT"`
 
+	// SSO sign-in with an OpenID Connect provider (PP-38). The issuer, the client ID and the client
+	// secret turn it on, all three or none. Read them through OIDC().
+	// Checked by ValidateOIDC.
+	OIDCIssuerURL    string `env:"OIDC_ISSUER_URL"`
+	OIDCClientID     string `env:"OIDC_CLIENT_ID"`
+	OIDCClientSecret string `env:"OIDC_CLIENT_SECRET"`
+	// OIDCProviderName is how the sign-in button names the provider: "SSO" when unset
+	OIDCProviderName string `env:"OIDC_PROVIDER_NAME"`
+	// OIDCScopes are the scopes a sign-in asks for, separated by spaces: "openid email profile" when unset
+	OIDCScopes string `env:"OIDC_SCOPES"`
+	// OIDCAutoCreateUsers makes an account for anyone the provider signs in, as a member of the
+	// install's first workspace. Off by default: only people with an account or an invite get in.
+	OIDCAutoCreateUsers bool `env:"OIDC_AUTO_CREATE_USERS" default:"false"`
+	// OIDCTrustEmail takes the provider's email addresses as verified though it does not say so. Off
+	// by default, since an unverified address could be someone else's and open their account.
+	OIDCTrustEmail bool `env:"OIDC_TRUST_EMAIL" default:"false"`
+	// DisablePasswordLogin refuses sign-in and signup with a password, so that SSO is the only way
+	// in. It needs SSO to be set up.
+	DisablePasswordLogin bool `env:"DISABLE_PASSWORD_LOGIN" default:"false"`
+
 	// InstallSettingsCacheLifetime is how long a process keeps the install settings it read from the
 	// database (package installsettings), so a change saved on another api replica takes effect
 	// within it. It has no environment variable: it is installsettings.DefaultCacheLifetime unless a

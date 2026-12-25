@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Tosóidh do mhonatóirí nuair a dhearbhóidh tú do ríomhphost.",
       "member_message": "Tosóidh monatóirí an spáis oibre seo nuair a dhearbhóidh a úinéir a ríomhphost."
+    },
+    "sso": {
+      "or": "nó",
+      "continue_with": "Lean ar aghaidh le {{provider}}",
+      "errors": {
+        "unavailable": "Ní féidir teagmháil a dhéanamh leis an soláthraí sínithe isteach. Bain triail eile as ar ball.",
+        "expired": "Níor críochnaíodh an síniú isteach. Bain triail eile as.",
+        "email_unverified": "Níor dhearbhaigh do sholáthraí sínithe isteach do sheoladh ríomhphoist. Iarr cabhair ar riarthóir.",
+        "no_account": "Níl aon chuntas ann do do sheoladh ríomhphoist. Iarr cuireadh ar riarthóir.",
+        "account_unverified": "Tá cuntas ann le do sheoladh ríomhphoist, ach níl an seoladh fíoraithe. Athshocraigh a phasfhocal, ansin sínigh isteach arís.",
+        "account_disabled": "Tá an cuntas seo díchumasaithe. Iarr cabhair ar riarthóir.",
+        "wrong_code": "Tá an cód mícheart. Bain triail eile as."
+      }
     }
   },
   "bars": {
@@ -1898,7 +1911,8 @@
         "copy_success": "Copied to clipboard",
         "delete_confirm": "Are you sure you want to delete this API key? This action cannot be undone."
       }
-    }
+    },
+    "sso_only": "Síníonn tú isteach trí SSO, mar sin níl pasfhocal ag do chuntas."
   },
   "sendgrid": {
     "api_key_description": "Do eochair API SendGrid. Is féidir leat ceann a chruthú i do chuntas SendGrid faoi Settings → API Keys. Cinntigh go bhfuil ceadanna \"Mail Send\" ag é.",

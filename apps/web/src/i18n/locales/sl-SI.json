@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Vaši monitorji se zaženejo, ko potrdite svoj e-poštni naslov.",
       "member_message": "Monitorji tega delovnega prostora se zaženejo, ko lastnik potrdi svoj e-poštni naslov."
+    },
+    "sso": {
+      "or": "ali",
+      "continue_with": "Nadaljuj prek {{provider}}",
+      "errors": {
+        "unavailable": "Ponudnik prijave ni dosegljiv. Poskusite znova pozneje.",
+        "expired": "Prijava ni bila dokončana. Poskusite znova.",
+        "email_unverified": "Ponudnik prijave ni potrdil vašega e-poštnega naslova. Za pomoč prosite skrbnika.",
+        "no_account": "Za vaš e-poštni naslov ni računa. Prosite skrbnika za povabilo.",
+        "account_unverified": "Račun z vašim e-poštnim naslovom obstaja, vendar naslov ni potrjen. Ponastavite njegovo geslo in se znova prijavite.",
+        "account_disabled": "Ta račun je onemogočen. Za pomoč prosite skrbnika.",
+        "wrong_code": "Koda je napačna. Poskusite znova."
+      }
     }
   },
   "bars": {
@@ -1899,7 +1912,8 @@
         "copy_success": "Copied to clipboard",
         "delete_confirm": "Are you sure you want to delete this API key? This action cannot be undone."
       }
-    }
+    },
+    "sso_only": "Prijavljate se prek SSO, zato vaš račun nima gesla."
   },
   "sendgrid": {
     "api_key_description": "Vaš SendGrid API ključ. Lahko ga ustvarite v SendGrid računu pod Nastavitve → API ključi. Prepričajte se, da ima dovoljenje 'Mail Send'.",

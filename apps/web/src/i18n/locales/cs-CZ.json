@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Vaše monitory se spustí, jakmile ověříte svůj e-mail.",
       "member_message": "Monitory tohoto pracovního prostoru se spustí, jakmile jeho vlastník ověří svůj e-mail."
+    },
+    "sso": {
+      "or": "nebo",
+      "continue_with": "Pokračovat přes {{provider}}",
+      "errors": {
+        "unavailable": "Poskytovatel přihlášení je nedostupný. Zkuste to později.",
+        "expired": "Přihlášení se nedokončilo. Zkuste to znovu.",
+        "email_unverified": "Poskytovatel přihlášení nepotvrdil vaši e-mailovou adresu. Požádejte o pomoc správce.",
+        "no_account": "Pro vaši e-mailovou adresu neexistuje účet. Požádejte správce o pozvánku.",
+        "account_unverified": "Účet s vaší e-mailovou adresou existuje, ale adresa není ověřená. Obnovte jeho heslo a přihlaste se znovu.",
+        "account_disabled": "Tento účet je zakázaný. Požádejte o pomoc správce.",
+        "wrong_code": "Kód je nesprávný. Zkuste to znovu."
+      }
     }
   },
   "bars": {
@@ -1899,7 +1912,8 @@
         "copy_success": "Copied to clipboard",
         "delete_confirm": "Are you sure you want to delete this API key? This action cannot be undone."
       }
-    }
+    },
+    "sso_only": "Přihlašujete se přes SSO, takže váš účet nemá heslo."
   },
   "sendgrid": {
     "api_key_description": "Váš API klíč SendGrid. Můžete si jej vytvořit ve svém účtu SendGrid v Nastavení → API klíče. Ujistěte se, že má oprávnění 'Mail Send'.",

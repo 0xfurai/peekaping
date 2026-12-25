@@ -298,11 +298,8 @@ func (s *AccountService) VerifyEmail(ctx context.Context, token string) error {
 		if userID == "" {
 			return ErrInvalidLink
 		}
-		if err := s.accounts.MarkEmailVerified(ctx, userID, now); err != nil {
-			return err
-		}
 		// A new account's workspaces run from the moment the address is verified
-		lifted, err = s.workspaces.LiftUnverifiedOwnedBy(ctx, userID)
+		lifted, err = s.confirmEmail(ctx, userID, now)
 		return err
 	})
 	if err != nil {
@@ -310,6 +307,16 @@ func (s *AccountService) VerifyEmail(ctx context.Context, token string) error {
 	}
 	s.wake(ctx, lifted)
 	return nil
+}
+
+// confirmEmail records that the user's address is verified, for a caller that knows it from elsewhere
+// (the SSO provider), and lets their workspaces run, as a verification link does. It belongs in the
+// caller's transaction: once that commits, the caller wakes the workspaces it returns.
+func (s *AccountService) confirmEmail(ctx context.Context, userID string, now time.Time) ([]workspace.ID, error) {
+	if err := s.accounts.MarkEmailVerified(ctx, userID, now); err != nil {
+		return nil, err
+	}
+	return s.workspaces.LiftUnverifiedOwnedBy(ctx, userID)
 }
 
 // issue makes a token for the user and stores its hash. A verification link replaces the user's
