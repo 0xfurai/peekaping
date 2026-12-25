@@ -418,3 +418,90 @@ func TestMonitorGroups_AMonitorThatDoesNotRunDoesNotCount(t *testing.T) {
 		a.assertGroup(t, prod.ID, shows(statusUp), 3, 1, "the newer monitor is past the limit")
 	})
 }
+
+// heardUpdates collects the ids of the monitors the scheduler is told were updated
+func (a *app) heardUpdates(t *testing.T) *updates {
+	t.Helper()
+	heard := &updates{}
+	a.schedulerSource(t).Watch(func(string) {}, heard.add, func(string) {})
+	return heard
+}
+
+func (a *app) active(t *testing.T, ids ...string) []bool {
+	t.Helper()
+	active := make([]bool, len(ids))
+	for i, id := range ids {
+		active[i] = a.groupedMonitor(t, id).Active
+	}
+	return active
+}
+
+// AC4: pausing or resuming a group pauses or resumes every monitor inside it, inner groups too
+func TestMonitorGroups_PauseAndResumeReachEveryMonitorInside(t *testing.T) {
+	parallel(t)
+	forEachDatabase(t, func(t *testing.T, a *app) {
+		member := a.userIn(t, "member@example.com", a.firstWorkspace(t), "member")
+		prod := a.createGroup(t, "Prod", "")
+		web := a.createGroup(t, "Web", prod.ID)
+		api := a.createMonitorIn(t, "Api", prod.ID)
+		site := a.createMonitorIn(t, "Site", web.ID)
+		paused := a.createMonitorIn(t, "Paused", prod.ID)
+		loose := a.createMonitorIn(t, "Loose", "")
+		a.pauseMonitor(t, paused)
+		pausedAt := a.groupedMonitor(t, paused).UpdatedAt
+		heard := a.heardUpdates(t)
+		told := func(want ...string) {
+			t.Helper()
+			require.Eventually(t, func() bool { return len(heard.seen()) >= len(want) }, 5*time.Second, 5*time.Millisecond)
+			time.Sleep(20 * time.Millisecond)
+			assert.ElementsMatch(t, want, heard.seen(), "the monitors that changed, and no other")
+			heard.reset()
+		}
+
+		got := decode[group](t, a.request(t, http.MethodPost, groupsPath+"/"+prod.ID+"/pause", nil, member), http.StatusOK)
+
+		assert.Equal(t, prod.ID, got.ID)
+		assert.Nil(t, got.Status)
+		assert.Equal(t, 3, got.MonitorCount)
+		assert.Zero(t, got.RunningMonitorCount)
+		assert.Equal(t, []bool{false, false, false, true}, a.active(t, api, site, paused, loose))
+		assert.Equal(t, pausedAt, a.groupedMonitor(t, paused).UpdatedAt, "a monitor that was paused is left alone")
+		told(api, site)
+
+		got = decode[group](t, a.request(t, http.MethodPost, groupsPath+"/"+prod.ID+"/resume", nil, member), http.StatusOK)
+
+		assert.Equal(t, 3, got.RunningMonitorCount)
+		assert.Equal(t, []bool{true, true, true, true}, a.active(t, api, site, paused, loose))
+		told(api, site, paused)
+	})
+}
+
+// AC4: a resume that would pass the workspace's limit of active monitors is refused as a whole
+func TestMonitorGroups_AResumeOverTheLimitChangesNothing(t *testing.T) {
+	parallel(t)
+	forEachDatabaseWith(t, []func(*config.Config){withMonitorLimit(3)}, func(t *testing.T, a *app) {
+		prod := a.createGroup(t, "Prod", "")
+		web := a.createGroup(t, "Web", prod.ID)
+		var inside []string
+		for _, m := range []struct{ name, group string }{{"Api", prod.ID}, {"Site", web.ID}, {"Docs", web.ID}} {
+			id := a.createMonitorIn(t, m.name, m.group)
+			a.pauseMonitor(t, id)
+			inside = append(inside, id)
+		}
+		a.createMonitorIn(t, "Loose", "")
+		a.createMonitorIn(t, "Other", "")
+		heard := a.heardUpdates(t)
+
+		w := a.request(t, http.MethodPost, groupsPath+"/"+prod.ID+"/resume", nil, a.asAdmin)
+
+		assertLimitReached(t, w, "monitors", 3)
+		assert.Equal(t, []bool{false, false, false}, a.active(t, inside...), "none is resumed, though there was room for one")
+		time.Sleep(50 * time.Millisecond)
+		assert.Empty(t, heard.seen(), "and nothing is told of a change that was not made")
+
+		// with room for all three it resumes
+		a.setOwnLimits(t, a.firstWorkspace(t), &limits.Limits{Monitors: limitOf(5)})
+		decode[group](t, a.request(t, http.MethodPost, groupsPath+"/"+prod.ID+"/resume", nil, a.asAdmin), http.StatusOK)
+		assert.Equal(t, []bool{true, true, true}, a.active(t, inside...))
+	})
+}

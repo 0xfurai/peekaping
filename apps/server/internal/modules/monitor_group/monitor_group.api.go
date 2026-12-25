@@ -16,3 +16,5 @@ type IDParams struct {
 type FindByIDInput = httpx.Input[httpx.NoBody, IDParams]
 type UpdatePartialInput = httpx.Input[PartialUpdateDto, IDParams]
 type DeleteInput = httpx.Input[httpx.NoBody, IDParams]
+type PauseInput = httpx.Input[httpx.NoBody, IDParams]
+type ResumeInput = httpx.Input[httpx.NoBody, IDParams]

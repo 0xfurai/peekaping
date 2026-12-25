@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"peekaping/internal/httpx"
+	"peekaping/internal/limits"
 	"peekaping/internal/modules/middleware"
 )
 
@@ -31,4 +32,8 @@ func (r *Route) ConnectRoute(rg *httpx.Router, controller *Controller) {
 	httpx.Register(router, "GET", "{id}", operation("Get monitor group by ID", http.StatusOK, http.StatusNotFound), controller.FindByID)
 	httpx.Register(router, "PATCH", "{id}", operation("Update monitor group", http.StatusOK, http.StatusBadRequest, http.StatusNotFound), controller.UpdatePartial)
 	httpx.Register(router, "DELETE", "{id}", operation("Delete monitor group", http.StatusOK, http.StatusNotFound), controller.Delete)
+	httpx.Register(router, "POST", "{id}/pause", operation("Pause every monitor in a monitor group", http.StatusOK, http.StatusNotFound), controller.Pause)
+	resume := operation("Resume every monitor in a monitor group", http.StatusOK, http.StatusNotFound)
+	resume.Responses = map[string]*httpx.Response{"403": httpx.ErrorVariants[limits.ReachedResponse]()}
+	httpx.Register(router, "POST", "{id}/resume", resume, controller.Resume)
 }

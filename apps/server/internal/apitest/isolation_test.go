@@ -164,9 +164,11 @@ var isolationCases = map[string]isolationCase{
 	"POST /api/v1/monitor-groups": byID("", func(ids isolationIDs) []isolationRequest {
 		return []isolationRequest{{name: "inside A's group", body: map[string]any{"name": "Doomed", "parent_id": ids["monitor group"]}, status: http.StatusBadRequest}}
 	}),
-	"GET /api/v1/monitor-groups/{id}":    byID("monitor group", plain),
-	"PATCH /api/v1/monitor-groups/{id}":  byID("monitor group", withBody(map[string]any{"name": "Hijacked", "parent_id": ""})),
-	"DELETE /api/v1/monitor-groups/{id}": byID("monitor group", plain),
+	"GET /api/v1/monitor-groups/{id}":         byID("monitor group", plain),
+	"PATCH /api/v1/monitor-groups/{id}":       byID("monitor group", withBody(map[string]any{"name": "Hijacked", "parent_id": ""})),
+	"DELETE /api/v1/monitor-groups/{id}":      byID("monitor group", plain),
+	"POST /api/v1/monitor-groups/{id}/pause":  byID("monitor group", plain),
+	"POST /api/v1/monitor-groups/{id}/resume": byID("monitor group", plain),
 
 	"GET /api/v1/notification-channels": byID("", listOf()),
 	"POST /api/v1/notification-channels": byID("", func(isolationIDs) []isolationRequest {

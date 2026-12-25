@@ -23,21 +23,26 @@ type Service interface {
 	Create(ctx context.Context, workspaceID workspace.ID, dto *CreateDto) (*Model, error)
 	UpdatePartial(ctx context.Context, workspaceID workspace.ID, id string, dto *PartialUpdateDto) (*Model, error)
 	Delete(ctx context.Context, workspaceID workspace.ID, id string) error
+	// SetActive pauses or resumes every monitor in the group and the groups inside it, all or none
+	SetActive(ctx context.Context, workspaceID workspace.ID, id string, active bool) (*Model, error)
 }
 
 type ServiceImpl struct {
 	repository Repository
 	monitors   monitor.MonitorRepository
-	transactor dbtx.Transactor
-	logger     *zap.SugaredLogger
+	// monitorService pauses and resumes, so that both are held to the rules of a monitor's update
+	monitorService monitor.Service
+	transactor     dbtx.Transactor
+	logger         *zap.SugaredLogger
 }
 
-func NewService(repository Repository, monitors monitor.MonitorRepository, transactor dbtx.Transactor, logger *zap.SugaredLogger) Service {
+func NewService(repository Repository, monitors monitor.MonitorRepository, monitorService monitor.Service, transactor dbtx.Transactor, logger *zap.SugaredLogger) Service {
 	return &ServiceImpl{
-		repository: repository,
-		monitors:   monitors,
-		transactor: transactor,
-		logger:     logger.Named("[monitor-group-service]"),
+		repository:     repository,
+		monitors:       monitors,
+		monitorService: monitorService,
+		transactor:     transactor,
+		logger:         logger.Named("[monitor-group-service]"),
 	}
 }
 

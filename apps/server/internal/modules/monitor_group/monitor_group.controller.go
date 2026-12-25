@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"peekaping/internal/httpx"
+	"peekaping/internal/limits"
 	"peekaping/internal/modules/workspace/workspacehttp"
 	"peekaping/internal/utils"
 	"peekaping/internal/validation"
@@ -26,9 +27,12 @@ func NewController(service Service, logger *zap.SugaredLogger) *Controller {
 type groupResponse = *httpx.Output[utils.ApiResponse[*Model]]
 
 // fail turns the error of the service into its answer: 404 for the group in the path, 400 for what
-// the body asks that can't be done, and 500 for anything else
+// the body asks that can't be done, 403 for a limit that is reached, and 500 for anything else
 func (c *Controller) fail(action string, err error) error {
+	var reached *limits.ReachedError
 	switch {
+	case errors.As(err, &reached):
+		return limits.Fail(reached)
 	case errors.Is(err, ErrNotFound):
 		return httpx.Fail(http.StatusNotFound, utils.NewFailResponse("Monitor group not found"))
 	case errors.Is(err, ErrParentNotFound):
@@ -130,4 +134,24 @@ func (c *Controller) Delete(ctx context.Context, input *DeleteInput) (*httpx.Out
 		return nil, c.fail("delete", err)
 	}
 	return httpx.Reply(http.StatusOK, utils.NewSuccessResponse[any]("Monitor group deleted successfully", nil))
+}
+
+func (c *Controller) Pause(ctx context.Context, input *PauseInput) (groupResponse, error) {
+	return c.setActive(ctx, input.Request.PathValue("id"), false, "Monitor group paused successfully")
+}
+
+func (c *Controller) Resume(ctx context.Context, input *ResumeInput) (groupResponse, error) {
+	return c.setActive(ctx, input.Request.PathValue("id"), true, "Monitor group resumed successfully")
+}
+
+func (c *Controller) setActive(ctx context.Context, id string, active bool, message string) (groupResponse, error) {
+	workspaceID, err := workspacehttp.Scope(ctx)
+	if err != nil {
+		return nil, err
+	}
+	group, err := c.service.SetActive(ctx, workspaceID, id, active)
+	if err != nil {
+		return nil, c.fail("pause or resume", err)
+	}
+	return reply(http.StatusOK, message, group)
 }
