@@ -32,10 +32,10 @@ func httpTarget(t *testing.T) (url string, checks *atomic.Int32) {
 }
 
 // checkedOnce is a check interval so long that a monitor is checked at once, when the probe gets it,
-// and not again while a test runs. The scheduler checks a monitor on each multiple of its interval
-// counted from the Unix epoch, so with an interval of a minute a test that began less than a flush
-// interval (2 s) before a full minute got a second result from the tick on that minute, and a test
-// that waits for exactly one result never saw it. The first multiple of this one is in 2038.
+// and not again while a test runs. The scheduler checks a monitor once in each interval,
+// at a moment that comes from its ID, so with an interval of a minute a test that began less than a
+// flush interval (2 s) before that moment got a second result from it, and a test that waits for
+// exactly one result never saw it. With this interval that moment comes once in 68 years.
 const checkedOnce = math.MaxInt32
 
 // monitorOf is an HTTP monitor of the target, which is checked once

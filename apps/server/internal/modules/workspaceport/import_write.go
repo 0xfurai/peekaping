@@ -25,17 +25,19 @@ type writer struct {
 	id     workspace.ID
 	userID string
 	plan   *importPlan
+	seen   *string
 
 	tagIDs, proxyIDs, channelIDs, groupIDs, monitorIDs map[string]string
 	created                                            Created
+	replaced                                           []Change
 	monitors                                           []*monitor.Model
 }
 
 // write makes the plan's records in one transaction. It returns the monitors it made, to be
 // published once the transaction has committed.
-func (s *ServiceImpl) write(ctx context.Context, id workspace.ID, userID string, plan *importPlan) (*ImportResult, []*monitor.Model, error) {
+func (s *ServiceImpl) write(ctx context.Context, id workspace.ID, userID string, plan *importPlan, seen *string) (*ImportResult, []*monitor.Model, error) {
 	w := &writer{
-		s: s, id: id, userID: userID, plan: plan,
+		s: s, id: id, userID: userID, plan: plan, seen: seen,
 		tagIDs: plan.reusedTags, proxyIDs: map[string]string{}, channelIDs: map[string]string{},
 		groupIDs: map[string]string{}, monitorIDs: map[string]string{},
 	}
@@ -51,7 +53,7 @@ func (s *ServiceImpl) write(ctx context.Context, id workspace.ID, userID string,
 	if err != nil {
 		return nil, nil, err
 	}
-	return &ImportResult{Created: w.created, Changes: append([]Change{}, plan.changes...), ReplacedSettings: plan.replaced}, w.monitors, nil
+	return &ImportResult{Created: w.created, Changes: append([]Change{}, plan.changes...), ReplacedSettings: w.replaced}, w.monitors, nil
 }
 
 // stillOwner refuses a caller who lost the role after the request began. It holds the owners' rows
@@ -67,21 +69,31 @@ func (w *writer) stillOwner(ctx context.Context) error {
 	return nil
 }
 
+// settings stores the plan's settings. What it replaces is what each write found, so that a change
+// made meanwhile is either seen here or waits for the import. It refuses if the caller agreed to
+// something else in the preview.
 func (w *writer) settings(ctx context.Context) error {
+	var retention, notify *shared.SettingModel
+	var err error
 	if days := w.plan.settings.retentionDays; days != 0 {
 		model := &shared.SettingModel{Value: strconv.Itoa(days), Type: "int"}
-		if _, err := w.s.deps.Settings.SetByKey(ctx, w.id, workspace.DataRetentionPeriodKey, model); err != nil {
+		if retention, err = w.s.deps.Settings.ReplaceByKey(ctx, w.id, workspace.DataRetentionPeriodKey, model); err != nil {
 			return fmt.Errorf("store the data retention period: %w", err)
 		}
 	}
-	if notify := w.plan.settings.certDays; notify != nil {
-		encoded, err := json.Marshal(notify)
+	if days := w.plan.settings.certDays; days != nil {
+		encoded, err := json.Marshal(days)
 		if err != nil {
 			return err
 		}
-		if _, err := w.s.deps.Settings.SetByKey(ctx, w.id, workspace.CertExpiryNotifyDaysKey, &shared.SettingModel{Value: string(encoded), Type: "json"}); err != nil {
+		model := &shared.SettingModel{Value: string(encoded), Type: "json"}
+		if notify, err = w.s.deps.Settings.ReplaceByKey(ctx, w.id, workspace.CertExpiryNotifyDaysKey, model); err != nil {
 			return fmt.Errorf("store the certificate expiry days: %w", err)
 		}
+	}
+	w.replaced = w.plan.settings.replaced(settingsOf(retention, notify))
+	if w.seen != nil && *w.seen != summary(w.replaced) {
+		return ErrSettingsChanged
 	}
 	return nil
 }
