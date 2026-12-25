@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -21,6 +20,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useReturnFocus } from "@/hooks/useReturnFocus";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { commonMutationErrorHandler } from "@/lib/utils";
 
@@ -47,6 +47,7 @@ const IncidentDialog = ({
 }) => {
   const { t } = useLocalizedTranslation();
   const queryClient = useQueryClient();
+  const returnFocus = useReturnFocus();
   const form = useForm<IncidentFormValues>({
     resolver: zodResolver(incidentSchema),
     defaultValues: {
@@ -58,27 +59,27 @@ const IncidentDialog = ({
 
   const path = { id: statusPageId };
   const settled = {
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: getStatusPagesIncidentsByIdQueryKey({ path }) });
-      onClose();
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: getStatusPagesIncidentsByIdQueryKey({ path }) }),
     onError: commonMutationErrorHandler(t("status_pages.incidents.save_failed")),
   };
   const create = useMutation({ ...postStatusPagesIncidentsByIdMutation(), ...settled });
   const update = useMutation({ ...patchStatusPagesIncidentsByIdByIncidentIdMutation(), ...settled });
   const isPending = create.isPending || update.isPending;
 
+  // Given to mutate, onClose isn't called once this dialog is gone, so a save that ends after the
+  // member left the dialog doesn't close the next one
   const onSubmit = (body: IncidentFormValues) =>
-    incident ? update.mutate({ path: { ...path, incidentId: incident.id }, body }) : create.mutate({ path, body });
+    incident
+      ? update.mutate({ path: { ...path, incidentId: incident.id }, body }, { onSuccess: onClose })
+      : create.mutate({ path, body }, { onSuccess: onClose });
 
   const action = incident ? t("common.save") : t("status_pages.incidents.post");
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90vh] overflow-y-auto" onCloseAutoFocus={returnFocus} aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{incident ? t("status_pages.incidents.edit") : t("status_pages.incidents.post")}</DialogTitle>
-          <DialogDescription>{t("status_pages.incidents.info")}</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">

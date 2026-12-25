@@ -87,6 +87,8 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
 
   const monitors = monitorsData?.data || [];
   const { outside, sections } = bySection(statusPage?.sections ?? [], monitors);
+  // During an upgrade the server may still be the version before incidents
+  const incidents = statusPage?.incidents ?? [];
 
   // Auto-refresh logic
   useEffect(() => {
@@ -251,9 +253,9 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
             </span>
           </div>
 
-          {statusPage.incidents.length > 0 && (
+          {incidents.length > 0 && (
             <div className="mb-6 space-y-4">
-              {statusPage.incidents.map((incident) => (
+              {incidents.map((incident) => (
                 <StatusPageIncidentNotice key={incident.id} incident={incident} />
               ))}
             </div>

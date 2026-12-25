@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
-import { useReturnFocus } from "./use-return-focus";
+import { useReturnFocus } from "@/hooks/useReturnFocus";
 
 interface GroupConfirmDialogProps {
   title: string;

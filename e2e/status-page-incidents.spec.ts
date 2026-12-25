@@ -43,6 +43,7 @@ test('a visitor sees an incident from when it is posted until it is resolved', a
     await expect(dialog).toBeHidden();
     const incident = page.getByRole('group', { name: title });
     await expect(incident).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Post incident' })).toBeFocused();
 
     await visitorPage.reload();
     await expect(shown.getByRole('heading')).toHaveText(title);
@@ -57,6 +58,26 @@ test('a visitor sees an incident from when it is posted until it is resolved', a
     await visitorPage.reload();
     await expect(shown).toContainText('Cards work, transfers are slow.');
     await expect(shown).toContainText('Updated');
+
+    // A save that ends after its dialog was left keeps the next dialog open
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route('**/status-pages/incidents/**', async (route) => {
+      if (route.request().method() === 'PATCH') await held;
+      await route.continue();
+    });
+    await incident.getByRole('button', { name: 'Edit incident' }).click();
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(incident.getByRole('button', { name: 'Edit incident' })).toBeFocused();
+    await page.getByRole('button', { name: 'Post incident' }).click();
+    await dialog.getByLabel('Title').fill('A draft');
+    const listed = page.waitForResponse((r) => r.url().includes('/status-pages/incidents/') && r.request().method() === 'GET');
+    release();
+    await listed;
+    await expect(dialog.getByLabel('Title')).toHaveValue('A draft');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await page.unroute('**/status-pages/incidents/**');
 
     await incident.getByRole('button', { name: 'Resolve' }).click();
     await expect(incident).toContainText('Resolved');

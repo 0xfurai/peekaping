@@ -3,6 +3,7 @@ package apitest
 import (
 	"net/http"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/google/uuid"
@@ -96,6 +97,26 @@ func TestStatusPageIncidents_VisitorsSeeTheOpenOnesNewestFirst(t *testing.T) {
 		decode[any](t, a.request(t, http.MethodDelete, incidentsPath+id+"/"+first.ID, nil, a.asAdmin), http.StatusOK)
 		assert.Equal(t, []string{"Payments down"}, titles(public()))
 		assert.Equal(t, []string{"Payments down"}, a.incidentTitles(t, id))
+	})
+}
+
+func TestStatusPageIncidents_AnEditAtTheSameTimeKeepsTheResolution(t *testing.T) {
+	parallel(t)
+	forEachDatabase(t, func(t *testing.T, a *app) {
+		id := a.createSectionedPage(t, "shop", nil)
+		for range 20 {
+			posted := a.postIncident(t, id, map[string]any{"title": "Payments down"})
+			var both sync.WaitGroup
+			for _, body := range []map[string]any{{"title": "Payments were down"}, {"resolved": true}} {
+				both.Go(func() {
+					assert.Equal(t, http.StatusOK, a.request(t, http.MethodPatch, incidentsPath+id+"/"+posted.ID, body, a.asAdmin).Code)
+				})
+			}
+			both.Wait()
+			after := a.patchIncident(t, id, posted.ID, map[string]any{})
+			assert.Equal(t, "Payments were down", after.Title)
+			assert.NotNil(t, after.ResolvedAt)
+		}
 	})
 }
 

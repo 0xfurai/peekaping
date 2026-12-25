@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
-import { useReturnFocus } from "./use-return-focus";
+import { useReturnFocus } from "@/hooks/useReturnFocus";
 
 const NAME_MAX = 150;
 

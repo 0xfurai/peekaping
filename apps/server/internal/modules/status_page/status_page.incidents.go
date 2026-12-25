@@ -64,11 +64,10 @@ type IncidentRepository interface {
 	List(ctx context.Context, statusPageID string) ([]*Incident, error)
 	// ListOpen is the page's open incidents, newest first
 	ListOpen(ctx context.Context, statusPageID string) ([]*Incident, error)
-	// Find is an incident of the page, or ErrIncidentNotFound
-	Find(ctx context.Context, statusPageID, id string) (*Incident, error)
 	Create(ctx context.Context, statusPageID string, incident *Incident) error
-	// Update writes the incident's fields, or answers ErrIncidentNotFound
-	Update(ctx context.Context, statusPageID string, incident *Incident) error
+	// Update writes only the fields that the change has, so that two changes at once both stay, and
+	// answers with the changed incident, or ErrIncidentNotFound
+	Update(ctx context.Context, statusPageID, id string, change *UpdateIncidentDTO, now time.Time) (*Incident, error)
 	// Delete removes an incident of the page, or answers ErrIncidentNotFound
 	Delete(ctx context.Context, statusPageID, id string) error
 }
@@ -150,10 +149,6 @@ func (s *incidentService) Update(ctx context.Context, workspaceID workspace.ID, 
 	if err := s.requirePage(ctx, workspaceID, statusPageID); err != nil {
 		return nil, err
 	}
-	incident, err := s.incidents.Find(ctx, statusPageID, id)
-	if err != nil {
-		return nil, err
-	}
 	if dto.Title != nil {
 		trimmed := strings.TrimSpace(*dto.Title)
 		dto.Title = &trimmed
@@ -161,28 +156,7 @@ func (s *incidentService) Update(ctx context.Context, workspaceID workspace.ID, 
 	if err := validation.Validate.Struct(dto); err != nil {
 		return nil, &InvalidIncidentError{Reason: err.Error()}
 	}
-	incident.change(dto, time.Now().UTC())
-	if err := s.incidents.Update(ctx, statusPageID, incident); err != nil {
-		return nil, err
-	}
-	return incident, nil
-}
-
-// change gives the incident the fields that the update has
-func (i *Incident) change(dto *UpdateIncidentDTO, now time.Time) {
-	for _, field := range []struct{ to, from *string }{{&i.Title, dto.Title}, {&i.Message, dto.Message}, {&i.Severity, dto.Severity}} {
-		if field.from != nil {
-			*field.to = *field.from
-		}
-	}
-	if dto.Resolved != nil {
-		if !*dto.Resolved {
-			i.ResolvedAt = nil
-		} else if i.ResolvedAt == nil {
-			i.ResolvedAt = &now
-		}
-	}
-	i.UpdatedAt = now
+	return s.incidents.Update(ctx, statusPageID, id, dto, time.Now().UTC())
 }
 
 func (s *incidentService) Delete(ctx context.Context, workspaceID workspace.ID, statusPageID, id string) error {

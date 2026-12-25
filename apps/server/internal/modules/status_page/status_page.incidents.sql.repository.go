@@ -70,7 +70,7 @@ func (r *sqlIncidentRepository) list(ctx context.Context, statusPageID string, n
 	return incidents, nil
 }
 
-func (r *sqlIncidentRepository) Find(ctx context.Context, statusPageID, id string) (*Incident, error) {
+func (r *sqlIncidentRepository) find(ctx context.Context, statusPageID, id string) (*Incident, error) {
 	m := new(incidentModel)
 	err := dbtx.DB(ctx, r.db).NewSelect().Model(m).Where("id = ?", id).Where("status_page_id = ?", statusPageID).Scan(ctx)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -88,11 +88,30 @@ func (r *sqlIncidentRepository) Create(ctx context.Context, statusPageID string,
 	return err
 }
 
-func (r *sqlIncidentRepository) Update(ctx context.Context, statusPageID string, incident *Incident) error {
-	result, err := dbtx.DB(ctx, r.db).NewUpdate().Model(toIncidentModel(statusPageID, incident)).
-		Column("title", "message", "severity", "resolved_at", "updated_at").
-		WherePK().Where("status_page_id = ?", statusPageID).Exec(ctx)
-	return requireIncident(requireOneRow(result, err))
+func (r *sqlIncidentRepository) Update(ctx context.Context, statusPageID, id string, change *UpdateIncidentDTO, now time.Time) (*Incident, error) {
+	query := dbtx.DB(ctx, r.db).NewUpdate().Model((*incidentModel)(nil)).Set("updated_at = ?", now).
+		Where("id = ?", id).Where("status_page_id = ?", statusPageID)
+	if change.Title != nil {
+		query.Set("title = ?", *change.Title)
+	}
+	if change.Message != nil {
+		query.Set("message = ?", *change.Message)
+	}
+	if change.Severity != nil {
+		query.Set("severity = ?", *change.Severity)
+	}
+	if change.Resolved != nil {
+		if *change.Resolved {
+			// A resolved incident keeps the time it was resolved
+			query.Set("resolved_at = COALESCE(resolved_at, ?)", now)
+		} else {
+			query.Set("resolved_at = NULL")
+		}
+	}
+	if err := requireIncident(requireOneRow(query.Exec(ctx))); err != nil {
+		return nil, err
+	}
+	return r.find(ctx, statusPageID, id)
 }
 
 func (r *sqlIncidentRepository) Delete(ctx context.Context, statusPageID, id string) error {
