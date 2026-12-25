@@ -2249,6 +2249,27 @@
       "info": "Faqat ommaviy sahifani bezaydi. Boshqa manzillardan shrift, rasm yoki uslublar jadvalini yuklay olmaydi.",
       "docs_link": "Klass nomlari va qoidalar",
       "too_long": "Maxsus CSS ko‘pi bilan {{max}} belgidan iborat bo‘lishi mumkin"
+    },
+    "incidents": {
+      "title": "Hodisalar",
+      "info": "Siz hal qilguningizcha ommaviy sahifa tepasida turadigan xabarlar. Har bir o‘zgarish darhol saqlanadi.",
+      "post": "Hodisani e’lon qilish",
+      "edit": "Hodisani tahrirlash",
+      "delete": "Hodisani o‘chirish",
+      "delete_description": "\"{{title}}\" butunlay o‘chiriladi. Saqlab qolish uchun o‘rniga uni hal qilingan deb belgilang.",
+      "message": "Xabar",
+      "severity": "Jiddiylik",
+      "severity_info": "Ma’lumot",
+      "severity_warning": "Ogohlantirish",
+      "severity_critical": "Jiddiy",
+      "title_required": "Sarlavha kiriting",
+      "resolve": "Hal qilish",
+      "reopen": "Qayta ochish",
+      "resolved": "Hal qilindi: {{time}}",
+      "posted": "E’lon qilindi: {{time}}",
+      "updated": "Yangilandi: {{time}}",
+      "none": "Hali hodisalar yo‘q",
+      "save_failed": "Hodisani saqlab bo‘lmadi"
     }
   },
   "tags": {

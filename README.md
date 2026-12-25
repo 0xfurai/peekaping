@@ -73,7 +73,7 @@ Prefer a managed host? [![Deploy on RepoCloud](https://d16t0pc4846x52.cloudfront
 
 ### Everything else
 
-- **Status pages**, public or private, on your own domain, and with your own CSS (CSS from the release after 0.2.0)
+- **Status pages**, public or private, on your own domain, with your own CSS and incidents you post for visitors (CSS and incidents from the release after 0.2.0)
 - **SVG status badges** for your READMEs and dashboards
 - **Maintenance windows**, once or on a schedule, so planned work doesn't page anyone
 - **Workspaces** with invites and owner, admin and member roles
@@ -101,7 +101,6 @@ Peekaping started from our experience with [Uptime Kuma](https://github.com/loui
 
 ### General
 
-- [ ] Incidents
 - [ ] Homepage widget support (in progress)
 - [ ] Gatus-like conditions
 

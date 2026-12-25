@@ -2250,6 +2250,27 @@
       "info": "Pritaikomas tik viešajam puslapiui. Negali įkelti šriftų, paveikslėlių ar stilių iš kitų adresų.",
       "docs_link": "Klasių pavadinimai ir taisyklės",
       "too_long": "Pasirinktinis CSS gali turėti ne daugiau kaip {{max}} simbolių"
+    },
+    "incidents": {
+      "title": "Incidentai",
+      "info": "Pranešimai viešojo puslapio viršuje, kol juos išspręsite. Kiekvienas pakeitimas išsaugomas iš karto.",
+      "post": "Paskelbti incidentą",
+      "edit": "Redaguoti incidentą",
+      "delete": "Ištrinti incidentą",
+      "delete_description": "\"{{title}}\" bus ištrintas visam laikui. Jei norite jį išsaugoti, verčiau išspręskite.",
+      "message": "Pranešimas",
+      "severity": "Svarba",
+      "severity_info": "Informacija",
+      "severity_warning": "Įspėjimas",
+      "severity_critical": "Kritinis",
+      "title_required": "Įveskite pavadinimą",
+      "resolve": "Išspręsti",
+      "reopen": "Atidaryti iš naujo",
+      "resolved": "Išspręsta {{time}}",
+      "posted": "Paskelbta {{time}}",
+      "updated": "Atnaujinta {{time}}",
+      "none": "Incidentų dar nėra",
+      "save_failed": "Nepavyko išsaugoti incidento"
     }
   },
   "tags": {

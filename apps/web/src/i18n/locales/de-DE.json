@@ -2250,6 +2250,27 @@
       "info": "Gestaltet nur die öffentliche Seite. Es kann keine Schriften, Bilder oder Stylesheets von anderen Adressen laden.",
       "docs_link": "Klassennamen und Regeln",
       "too_long": "Eigenes CSS darf höchstens {{max}} Zeichen haben"
+    },
+    "incidents": {
+      "title": "Vorfälle",
+      "info": "Hinweise oben auf der öffentlichen Seite, bis Sie sie als behoben markieren. Jede Änderung wird sofort gespeichert.",
+      "post": "Vorfall melden",
+      "edit": "Vorfall bearbeiten",
+      "delete": "Vorfall löschen",
+      "delete_description": "\"{{title}}\" wird endgültig gelöscht. Um ihn zu behalten, markieren Sie ihn stattdessen als behoben.",
+      "message": "Nachricht",
+      "severity": "Schweregrad",
+      "severity_info": "Information",
+      "severity_warning": "Warnung",
+      "severity_critical": "Kritisch",
+      "title_required": "Geben Sie einen Titel ein",
+      "resolve": "Als behoben markieren",
+      "reopen": "Wieder öffnen",
+      "resolved": "Behoben {{time}}",
+      "posted": "Gemeldet {{time}}",
+      "updated": "Aktualisiert {{time}}",
+      "none": "Noch keine Vorfälle",
+      "save_failed": "Der Vorfall konnte nicht gespeichert werden"
     }
   },
   "tags": {

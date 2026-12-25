@@ -2250,6 +2250,27 @@
       "info": "Formger bara den offentliga sidan. Den kan inte läsa in typsnitt, bilder eller stilmallar från andra adresser.",
       "docs_link": "Klassnamn och regler",
       "too_long": "Anpassad CSS får ha högst {{max}} tecken"
+    },
+    "incidents": {
+      "title": "Incidenter",
+      "info": "Meddelanden högst upp på den offentliga sidan tills du löser dem. Varje ändring sparas direkt.",
+      "post": "Publicera incident",
+      "edit": "Redigera incident",
+      "delete": "Ta bort incident",
+      "delete_description": "\"{{title}}\" tas bort permanent. Lös den i stället om du vill behålla den.",
+      "message": "Meddelande",
+      "severity": "Allvarlighetsgrad",
+      "severity_info": "Information",
+      "severity_warning": "Varning",
+      "severity_critical": "Kritisk",
+      "title_required": "Ange en titel",
+      "resolve": "Lös",
+      "reopen": "Öppna igen",
+      "resolved": "Löst {{time}}",
+      "posted": "Publicerad {{time}}",
+      "updated": "Uppdaterad {{time}}",
+      "none": "Inga incidenter ännu",
+      "save_failed": "Det gick inte att spara incidenten"
     }
   },
   "tags": {

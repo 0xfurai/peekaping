@@ -12,6 +12,7 @@ import { AlertCircle, Clock, RefreshCw } from "lucide-react";
 import type { StatusPageMonitorWithHeartbeatsAndUptimeDto } from "@/api/types.gen";
 import { bySection, isPublicMonitorChecked, publicMonitorStatus } from "../public-status";
 import { StatusIcon, StatusPageMonitorCard } from "../status-page-monitor-card";
+import { StatusPageIncidentNotice } from "../status-page-incident";
 import { StatusPageUnavailable } from "../status-page-unavailable";
 import { isStatusPageUnavailable } from "@/lib/admin-workspaces";
 import { ThemeToggle } from "../../../components/theme-toggle";
@@ -86,6 +87,8 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
 
   const monitors = monitorsData?.data || [];
   const { outside, sections } = bySection(statusPage?.sections ?? [], monitors);
+  // During an upgrade the server may still be the version before incidents
+  const incidents = statusPage?.incidents ?? [];
 
   // Auto-refresh logic
   useEffect(() => {
@@ -249,6 +252,14 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
               {overallStatus.text}
             </span>
           </div>
+
+          {incidents.length > 0 && (
+            <div className="mb-6 space-y-4">
+              {incidents.map((incident) => (
+                <StatusPageIncidentNotice key={incident.id} incident={incident} />
+              ))}
+            </div>
+          )}
 
           {/* Monitors */}
           <div className="space-y-4">

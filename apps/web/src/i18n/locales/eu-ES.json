@@ -2250,6 +2250,27 @@
       "info": "Orri publikoari bakarrik ematen dio estiloa. Ezin du letra-tipo, irudi edo estilo-orririk kargatu beste helbide batzuetatik.",
       "docs_link": "Klase-izenak eta arauak",
       "too_long": "CSS pertsonalizatuak {{max}} karaktere izan ditzake gehienez"
+    },
+    "incidents": {
+      "title": "Gertakariak",
+      "info": "Orri publikoaren goialdeko oharrak, konpondu arte. Aldaketa bakoitza berehala gordetzen da.",
+      "post": "Argitaratu gertakaria",
+      "edit": "Editatu gertakaria",
+      "delete": "Ezabatu gertakaria",
+      "delete_description": "\"{{title}}\" betiko ezabatuko da. Gordetzeko, konpondu ezabatu beharrean.",
+      "message": "Mezua",
+      "severity": "Larritasuna",
+      "severity_info": "Informazioa",
+      "severity_warning": "Abisua",
+      "severity_critical": "Kritikoa",
+      "title_required": "Idatzi izenburu bat",
+      "resolve": "Konpondu",
+      "reopen": "Berriro ireki",
+      "resolved": "Konponduta {{time}}",
+      "posted": "Argitaratuta {{time}}",
+      "updated": "Eguneratuta {{time}}",
+      "none": "Oraindik ez dago gertakaririk",
+      "save_failed": "Ezin izan da gertakaria gorde"
     }
   },
   "tags": {

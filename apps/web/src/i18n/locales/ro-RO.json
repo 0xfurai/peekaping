@@ -2249,6 +2249,27 @@
       "info": "Stilizează doar pagina publică. Nu poate încărca fonturi, imagini sau foi de stil de la alte adrese.",
       "docs_link": "Numele claselor și reguli",
       "too_long": "CSS-ul personalizat poate avea cel mult {{max}} caractere"
+    },
+    "incidents": {
+      "title": "Incidente",
+      "info": "Anunțuri în partea de sus a paginii publice până când le rezolvați. Fiecare modificare se salvează imediat.",
+      "post": "Publică incident",
+      "edit": "Editează incidentul",
+      "delete": "Șterge incidentul",
+      "delete_description": "\"{{title}}\" va fi șters definitiv. Pentru a-l păstra, marcați-l ca rezolvat.",
+      "message": "Mesaj",
+      "severity": "Severitate",
+      "severity_info": "Informație",
+      "severity_warning": "Avertisment",
+      "severity_critical": "Critic",
+      "title_required": "Introduceți un titlu",
+      "resolve": "Rezolvă",
+      "reopen": "Redeschide",
+      "resolved": "Rezolvat {{time}}",
+      "posted": "Publicat {{time}}",
+      "updated": "Actualizat {{time}}",
+      "none": "Niciun incident încă",
+      "save_failed": "Incidentul nu a putut fi salvat"
     }
   },
   "tags": {

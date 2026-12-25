@@ -2250,6 +2250,27 @@
       "info": "Yalnızca herkese açık sayfayı biçimlendirir. Başka adreslerden yazı tipi, resim veya stil sayfası yükleyemez.",
       "docs_link": "Sınıf adları ve kurallar",
       "too_long": "Özel CSS en fazla {{max}} karakter olabilir"
+    },
+    "incidents": {
+      "title": "Olaylar",
+      "info": "Siz çözene kadar herkese açık sayfanın üstünde duran duyurular. Her değişiklik hemen kaydedilir.",
+      "post": "Olay yayınla",
+      "edit": "Olayı düzenle",
+      "delete": "Olayı sil",
+      "delete_description": "\"{{title}}\" kalıcı olarak silinir. Saklamak için bunun yerine çözüldü olarak işaretleyin.",
+      "message": "Mesaj",
+      "severity": "Önem derecesi",
+      "severity_info": "Bilgi",
+      "severity_warning": "Uyarı",
+      "severity_critical": "Kritik",
+      "title_required": "Bir başlık girin",
+      "resolve": "Çöz",
+      "reopen": "Yeniden aç",
+      "resolved": "Çözüldü: {{time}}",
+      "posted": "Yayınlandı: {{time}}",
+      "updated": "Güncellendi: {{time}}",
+      "none": "Henüz olay yok",
+      "save_failed": "Olay kaydedilemedi"
     }
   },
   "tags": {

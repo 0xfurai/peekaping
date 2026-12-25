@@ -2250,6 +2250,27 @@
       "info": "公開ページにのみ適用されます。他のアドレスからフォント、画像、スタイルシートを読み込むことはできません。",
       "docs_link": "クラス名とルール",
       "too_long": "カスタム CSS は {{max}} 文字以内で入力してください"
+    },
+    "incidents": {
+      "title": "インシデント",
+      "info": "解決するまで公開ページの上部に表示されるお知らせです。変更はすぐに保存されます。",
+      "post": "インシデントを投稿",
+      "edit": "インシデントを編集",
+      "delete": "インシデントを削除",
+      "delete_description": "「{{title}}」は完全に削除されます。残しておくには、代わりに解決済みにしてください。",
+      "message": "メッセージ",
+      "severity": "重大度",
+      "severity_info": "情報",
+      "severity_warning": "警告",
+      "severity_critical": "重大",
+      "title_required": "タイトルを入力してください",
+      "resolve": "解決",
+      "reopen": "再オープン",
+      "resolved": "解決: {{time}}",
+      "posted": "投稿: {{time}}",
+      "updated": "更新: {{time}}",
+      "none": "インシデントはまだありません",
+      "save_failed": "インシデントを保存できませんでした"
     }
   },
   "tags": {

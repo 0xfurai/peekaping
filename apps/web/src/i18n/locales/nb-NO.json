@@ -2250,6 +2250,27 @@
       "info": "Stiler bare den offentlige siden. Den kan ikke laste inn skrifter, bilder eller stilark fra andre adresser.",
       "docs_link": "Klassenavn og regler",
       "too_long": "Egendefinert CSS kan ha maks. {{max}} tegn"
+    },
+    "incidents": {
+      "title": "Hendelser",
+      "info": "Meldinger øverst på den offentlige siden til du løser dem. Hver endring lagres med en gang.",
+      "post": "Publiser hendelse",
+      "edit": "Rediger hendelse",
+      "delete": "Slett hendelse",
+      "delete_description": "\"{{title}}\" slettes for godt. Løs den i stedet hvis du vil beholde den.",
+      "message": "Melding",
+      "severity": "Alvorlighetsgrad",
+      "severity_info": "Informasjon",
+      "severity_warning": "Advarsel",
+      "severity_critical": "Kritisk",
+      "title_required": "Skriv inn en tittel",
+      "resolve": "Løs",
+      "reopen": "Åpne på nytt",
+      "resolved": "Løst {{time}}",
+      "posted": "Publisert {{time}}",
+      "updated": "Oppdatert {{time}}",
+      "none": "Ingen hendelser ennå",
+      "save_failed": "Kunne ikke lagre hendelsen"
     }
   },
   "tags": {

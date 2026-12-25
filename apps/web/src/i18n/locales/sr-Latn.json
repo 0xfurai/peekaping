@@ -2250,6 +2250,27 @@
       "info": "Oblikuje samo javnu stranicu. Ne može da učitava fontove, slike ni stilove sa drugih adresa.",
       "docs_link": "Nazivi klasa i pravila",
       "too_long": "Prilagođeni CSS može imati najviše {{max}} znakova"
+    },
+    "incidents": {
+      "title": "Incidenti",
+      "info": "Obaveštenja na vrhu javne stranice dok ih ne rešite. Svaka promena se čuva odmah.",
+      "post": "Objavi incident",
+      "edit": "Izmeni incident",
+      "delete": "Obriši incident",
+      "delete_description": "\"{{title}}\" će biti trajno obrisan. Da biste ga zadržali, umesto toga ga rešite.",
+      "message": "Poruka",
+      "severity": "Ozbiljnost",
+      "severity_info": "Informacija",
+      "severity_warning": "Upozorenje",
+      "severity_critical": "Kritično",
+      "title_required": "Unesite naslov",
+      "resolve": "Reši",
+      "reopen": "Ponovo otvori",
+      "resolved": "Rešeno {{time}}",
+      "posted": "Objavljeno {{time}}",
+      "updated": "Ažurirano {{time}}",
+      "none": "Još nema incidenata",
+      "save_failed": "Incident nije mogao da se sačuva"
     }
   },
   "tags": {

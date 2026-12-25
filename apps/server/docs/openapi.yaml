@@ -3701,6 +3701,30 @@ components:
       required:
         - valid
       type: object
+    status_page.CreateIncidentDTO:
+      additionalProperties: true
+      properties:
+        message:
+          description: Plain text of at most 5000 characters, which may have line breaks
+          maxLength: 5000
+          type: string
+        severity:
+          default: info
+          enum:
+            - info
+            - warning
+            - critical
+          type: string
+        title:
+          description: 1 to 150 characters, not blank
+          examples:
+            - Payments are delayed
+          maxLength: 150
+          minLength: 1
+          type: string
+      required:
+        - title
+      type: object
     status_page.CreateStatusPageDTO:
       additionalProperties: true
       properties:
@@ -3796,6 +3820,49 @@ components:
       required:
         - domains
         - verificationRequired
+      type: object
+    status_page.Incident:
+      additionalProperties: false
+      properties:
+        created_at:
+          format: date-time
+          type: string
+        id:
+          type: string
+        message:
+          description: Plain text, which may have line breaks
+          examples:
+            - We are working with our provider on a fix.
+          type: string
+        resolved_at:
+          description: When the incident was resolved, null while it is open
+          format: date-time
+          type:
+            - string
+            - "null"
+        severity:
+          enum:
+            - info
+            - warning
+            - critical
+          examples:
+            - warning
+          type: string
+        title:
+          examples:
+            - Payments are delayed
+          type: string
+        updated_at:
+          format: date-time
+          type: string
+      required:
+        - created_at
+        - id
+        - message
+        - resolved_at
+        - severity
+        - title
+        - updated_at
       type: object
     status_page.Model:
       additionalProperties: false
@@ -3922,6 +3989,40 @@ components:
         - status
         - time
       type: object
+    status_page.PublicIncidentDTO:
+      additionalProperties: false
+      properties:
+        created_at:
+          format: date-time
+          type: string
+        id:
+          type: string
+        message:
+          description: Plain text, which may have line breaks
+          type: string
+        severity:
+          enum:
+            - info
+            - warning
+            - critical
+          examples:
+            - warning
+          type: string
+        title:
+          examples:
+            - Payments are delayed
+          type: string
+        updated_at:
+          format: date-time
+          type: string
+      required:
+        - created_at
+        - id
+        - message
+        - severity
+        - title
+        - updated_at
+      type: object
     status_page.PublicLocationDTO:
       additionalProperties: false
       properties:
@@ -3985,6 +4086,11 @@ components:
           type: string
         id:
           type: string
+        incidents:
+          description: The page's open incidents, newest first
+          items:
+            $ref: '#/components/schemas/status_page.PublicIncidentDTO'
+          type: array
         published:
           type: boolean
         sections:
@@ -4011,6 +4117,7 @@ components:
         - footer_text
         - icon
         - id
+        - incidents
         - published
         - sections
         - show_locations
@@ -4185,6 +4292,37 @@ components:
         - data
         - error
         - message
+      type: object
+    status_page.UpdateIncidentDTO:
+      additionalProperties: true
+      properties:
+        message:
+          description: Plain text of at most 5000 characters, which may have line breaks
+          maxLength: 5000
+          type:
+            - string
+            - "null"
+        resolved:
+          description: True resolves the incident, which takes it off the public page, and false opens it again. Resolving a resolved incident keeps the time it was resolved.
+          type:
+            - boolean
+            - "null"
+        severity:
+          enum:
+            - info
+            - warning
+            - critical
+            - null
+          type:
+            - string
+            - "null"
+        title:
+          description: 1 to 150 characters, not blank
+          maxLength: 150
+          minLength: 1
+          type:
+            - string
+            - "null"
       type: object
     status_page.UpdateStatusPageDTO:
       additionalProperties: true
@@ -4612,6 +4750,21 @@ components:
         - data
         - message
       type: object
+    utils.ApiResponse_Array_status_page.Incident:
+      additionalProperties: false
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/status_page.Incident'
+          type:
+            - array
+            - "null"
+        message:
+          type: string
+      required:
+        - data
+        - message
+      type: object
     utils.ApiResponse_Array_status_page.Model:
       additionalProperties: false
       properties:
@@ -5011,6 +5164,17 @@ components:
       properties:
         data:
           $ref: '#/components/schemas/status_page.DomainStatusesDTO'
+        message:
+          type: string
+      required:
+        - data
+        - message
+      type: object
+    utils.ApiResponse_status_page.Incident:
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/status_page.Incident'
         message:
           type: string
       required:
@@ -12780,6 +12944,282 @@ paths:
         - JwtAuth: []
         - ApiKeyAuth: []
       summary: Check a custom domain's DNS records now
+      tags:
+        - status_page
+  /api/v1/status-pages/incidents/{id}:
+    get:
+      description: 'Every incident of the page: the open ones first, then the resolved ones, each newest first.'
+      operationId: getStatusPagesIncidentsById
+      parameters:
+        - description: Status Page ID
+          in: path
+          name: id
+          required: true
+          schema:
+            description: Status Page ID
+            type: string
+        - description: The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+          in: header
+          name: X-Workspace-ID
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/utils.ApiResponse_Array_status_page.Incident'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Not Found
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              description: Seconds to wait before sending the request again.
+              schema:
+                type: integer
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Internal Server Error
+      security:
+        - JwtAuth: []
+        - ApiKeyAuth: []
+      summary: Get the incidents of a status page
+      tags:
+        - status_page
+    post:
+      description: The public page shows the incident at its top until it is resolved.
+      operationId: postStatusPagesIncidentsById
+      parameters:
+        - description: Status Page ID
+          in: path
+          name: id
+          required: true
+          schema:
+            description: Status Page ID
+            type: string
+        - description: The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+          in: header
+          name: X-Workspace-ID
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/status_page.CreateIncidentDTO'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/utils.ApiResponse_status_page.Incident'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Not Found
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              description: Seconds to wait before sending the request again.
+              schema:
+                type: integer
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Internal Server Error
+      security:
+        - JwtAuth: []
+        - ApiKeyAuth: []
+      summary: Post an incident on a status page
+      tags:
+        - status_page
+  /api/v1/status-pages/incidents/{id}/{incidentId}:
+    delete:
+      description: Deletes the incident for good. Resolve it instead to keep it.
+      operationId: deleteStatusPagesIncidentsByIdByIncidentId
+      parameters:
+        - description: Status Page ID
+          in: path
+          name: id
+          required: true
+          schema:
+            description: Status Page ID
+            type: string
+        - description: Incident ID
+          in: path
+          name: incidentId
+          required: true
+          schema:
+            description: Incident ID
+            type: string
+        - description: The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+          in: header
+          name: X-Workspace-ID
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/utils.ApiResponse_Any'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Not Found
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              description: Seconds to wait before sending the request again.
+              schema:
+                type: integer
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Internal Server Error
+      security:
+        - JwtAuth: []
+        - ApiKeyAuth: []
+      summary: Delete an incident of a status page
+      tags:
+        - status_page
+    patch:
+      description: Changes the fields it is given. resolved takes the incident off the public page, or puts it back.
+      operationId: patchStatusPagesIncidentsByIdByIncidentId
+      parameters:
+        - description: Status Page ID
+          in: path
+          name: id
+          required: true
+          schema:
+            description: Status Page ID
+            type: string
+        - description: Incident ID
+          in: path
+          name: incidentId
+          required: true
+          schema:
+            description: Incident ID
+            type: string
+        - description: The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+          in: header
+          name: X-Workspace-ID
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/status_page.UpdateIncidentDTO'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/utils.ApiResponse_status_page.Incident'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Not Found
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              description: Seconds to wait before sending the request again.
+              schema:
+                type: integer
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Internal Server Error
+      security:
+        - JwtAuth: []
+        - ApiKeyAuth: []
+      summary: Update an incident of a status page
       tags:
         - status_page
   /api/v1/status-pages/slug/{slug}:

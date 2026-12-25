@@ -2250,6 +2250,27 @@
       "info": "Geldt alleen voor de openbare pagina. Kan geen lettertypen, afbeeldingen of stylesheets van andere adressen laden.",
       "docs_link": "Klassenamen en regels",
       "too_long": "Aangepaste CSS mag maximaal {{max}} tekens bevatten"
+    },
+    "incidents": {
+      "title": "Incidenten",
+      "info": "Meldingen boven aan de openbare pagina totdat u ze oplost. Elke wijziging wordt direct opgeslagen.",
+      "post": "Incident plaatsen",
+      "edit": "Incident bewerken",
+      "delete": "Incident verwijderen",
+      "delete_description": "\"{{title}}\" wordt definitief verwijderd. Wilt u het bewaren, los het dan op.",
+      "message": "Bericht",
+      "severity": "Ernst",
+      "severity_info": "Informatie",
+      "severity_warning": "Waarschuwing",
+      "severity_critical": "Kritiek",
+      "title_required": "Voer een titel in",
+      "resolve": "Oplossen",
+      "reopen": "Heropenen",
+      "resolved": "Opgelost {{time}}",
+      "posted": "Geplaatst {{time}}",
+      "updated": "Bijgewerkt {{time}}",
+      "none": "Nog geen incidenten",
+      "save_failed": "Kan het incident niet opslaan"
     }
   },
   "tags": {

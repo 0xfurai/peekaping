@@ -2250,6 +2250,27 @@
       "info": "Aplica estilos somente à página pública. Não pode carregar fontes, imagens ou folhas de estilo de outros endereços.",
       "docs_link": "Nomes de classes e regras",
       "too_long": "O CSS personalizado pode ter no máximo {{max}} caracteres"
+    },
+    "incidents": {
+      "title": "Incidentes",
+      "info": "Avisos no topo da página pública até você resolvê-los. Cada alteração é salva na hora.",
+      "post": "Publicar incidente",
+      "edit": "Editar incidente",
+      "delete": "Excluir incidente",
+      "delete_description": "\"{{title}}\" será excluído permanentemente. Para mantê-lo, resolva-o.",
+      "message": "Mensagem",
+      "severity": "Gravidade",
+      "severity_info": "Informação",
+      "severity_warning": "Aviso",
+      "severity_critical": "Crítico",
+      "title_required": "Digite um título",
+      "resolve": "Resolver",
+      "reopen": "Reabrir",
+      "resolved": "Resolvido {{time}}",
+      "posted": "Publicado {{time}}",
+      "updated": "Atualizado {{time}}",
+      "none": "Nenhum incidente ainda",
+      "save_failed": "Não foi possível salvar o incidente"
     }
   },
   "tags": {

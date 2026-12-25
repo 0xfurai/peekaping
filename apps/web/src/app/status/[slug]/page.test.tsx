@@ -10,6 +10,7 @@ import {
 import type {
   StatusPageMonitorWithHeartbeatsAndUptimeDto,
   StatusPagePublicHeartbeatDto,
+  StatusPagePublicIncidentDto,
   StatusPagePublicSectionDto,
 } from "@/api/types.gen";
 import { text } from "@/test-support/render-with-me";
@@ -87,6 +88,7 @@ const PAGE = {
   description: "",
   footer_text: "",
   icon: "",
+  incidents: [] as StatusPagePublicIncidentDto[],
   id: "page-1",
   published: true,
   sections: [],
@@ -322,6 +324,37 @@ describe("createCustomDomainUnavailableRoute", () => {
   });
 });
 
+const INCIDENT: StatusPagePublicIncidentDto = {
+  id: "incident-1",
+  title: "Payments are <b>delayed</b>",
+  message: "Line one\nLine two",
+  severity: "warning",
+  created_at: "2026-10-25T10:00:00Z",
+  updated_at: "2026-10-25T10:00:00Z",
+};
+
+describe("PublicStatusPage, incidents", () => {
+  const posted = text("status_pages.incidents.posted").replace("{{time}}", "");
+  const updated = text("status_pages.incidents.updated").replace("{{time}}", "");
+
+  it("shows them in the server's order, above the monitors, as plain text", () => {
+    const html = markupOf([monitor("api", UP)], [], {
+      incidents: [INCIDENT, { ...INCIDENT, id: "incident-2", title: "Search is down", severity: "critical" }],
+    });
+    expect([...html.matchAll(/data-severity="(\w+)"/g)].map((match) => match[1])).toEqual(["warning", "critical"]);
+    expect(html).toContain("Payments are &lt;b&gt;delayed&lt;/b&gt;");
+    expect(html).toContain("Line one\nLine two");
+    expect(html.indexOf("Search is down")).toBeLessThan(html.indexOf('data-testid="status-page-monitor"'));
+  });
+
+  it("says when one was changed, once it was", () => {
+    const html = markupOf([], [], { incidents: [INCIDENT] });
+    expect(html).toContain(posted);
+    expect(html).not.toContain(updated);
+    expect(markupOf([], [], { incidents: [{ ...INCIDENT, updated_at: "2026-10-25T11:00:00Z" }] })).toContain(updated);
+  });
+});
+
 describe("PublicStatusPage, custom CSS", () => {
   it("is in the page, after the app's own styles", () => {
     const html = markupOf([], [], { custom_css: "h1 { color: red }" });
@@ -337,10 +370,10 @@ describe("PublicStatusPage, custom CSS", () => {
     const html = markupOf(
       [monitor("api", UP, { section_id: "s1" })],
       [{ id: "s1", name: "Web" }],
-      { description: "About", footer_text: "Bye", icon: "/icon.png" }
+      { description: "About", footer_text: "Bye", icon: "/icon.png", incidents: [INCIDENT] }
     );
     const classes = [...html.matchAll(/class="([^"]*)"/g)].flatMap((match) => match[1].split(" "));
-    for (const name of ["", "-icon", "-title", "-description", "-overall", "-section", "-monitor", "-footer"]) {
+    for (const name of ["", "-icon", "-title", "-description", "-overall", "-incident", "-section", "-monitor", "-footer"]) {
       expect(classes).toContain(`status-page${name}`);
     }
   });

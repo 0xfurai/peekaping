@@ -2250,6 +2250,27 @@
       "info": "Chỉ định kiểu cho trang công khai. Không thể tải phông chữ, hình ảnh hoặc biểu định kiểu từ địa chỉ khác.",
       "docs_link": "Tên lớp và quy tắc",
       "too_long": "CSS tùy chỉnh có thể có tối đa {{max}} ký tự"
+    },
+    "incidents": {
+      "title": "Sự cố",
+      "info": "Thông báo ở đầu trang công khai cho đến khi bạn giải quyết. Mỗi thay đổi được lưu ngay.",
+      "post": "Đăng sự cố",
+      "edit": "Sửa sự cố",
+      "delete": "Xóa sự cố",
+      "delete_description": "\"{{title}}\" sẽ bị xóa vĩnh viễn. Để giữ lại, hãy đánh dấu là đã giải quyết.",
+      "message": "Nội dung",
+      "severity": "Mức độ nghiêm trọng",
+      "severity_info": "Thông tin",
+      "severity_warning": "Cảnh báo",
+      "severity_critical": "Nghiêm trọng",
+      "title_required": "Nhập tiêu đề",
+      "resolve": "Giải quyết",
+      "reopen": "Mở lại",
+      "resolved": "Đã giải quyết {{time}}",
+      "posted": "Đã đăng {{time}}",
+      "updated": "Đã cập nhật {{time}}",
+      "none": "Chưa có sự cố nào",
+      "save_failed": "Không thể lưu sự cố"
     }
   },
   "tags": {

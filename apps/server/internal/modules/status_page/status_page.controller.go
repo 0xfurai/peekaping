@@ -24,14 +24,16 @@ import (
 
 type Controller struct {
 	service          Service
+	incidents        IncidentService
 	monitorService   monitor.Service
 	heartbeatService heartbeat.Service
 	logger           *zap.SugaredLogger
 }
 
-func NewController(service Service, monitorService monitor.Service, heartbeatService heartbeat.Service, logger *zap.SugaredLogger) *Controller {
+func NewController(service Service, incidents IncidentService, monitorService monitor.Service, heartbeatService heartbeat.Service, logger *zap.SugaredLogger) *Controller {
 	return &Controller{
 		service:          service,
+		incidents:        incidents,
 		monitorService:   monitorService,
 		heartbeatService: heartbeatService,
 		logger:           logger,
@@ -125,14 +127,19 @@ func (c *Controller) FindByDomain(ctx context.Context, input *FindByDomainInput)
 	return c.publicPage(ctx, page)
 }
 
-// publicPage answers a published page with its sections
+// publicPage answers a published page with its sections and its open incidents
 func (c *Controller) publicPage(ctx context.Context, page *Model) (*httpx.Output[utils.ApiResponse[*PublicStatusPageDTO]], error) {
 	sections, err := c.service.GetSectionsForStatusPage(ctx, page.ID)
 	if err != nil {
 		c.logger.Errorw("Failed to get the sections of a status page", "error", err, "statusPageID", page.ID)
 		return nil, httpx.Fail(http.StatusInternalServerError, utils.NewFailResponse("Internal server error"))
 	}
-	public := &PublicStatusPageDTO{Model: page, Sections: make([]*PublicSectionDTO, len(sections))}
+	incidents, err := c.incidents.ListPublic(ctx, page.ID)
+	if err != nil {
+		c.logger.Errorw("Failed to get the incidents of a status page", "error", err, "statusPageID", page.ID)
+		return nil, httpx.Fail(http.StatusInternalServerError, utils.NewFailResponse("Internal server error"))
+	}
+	public := &PublicStatusPageDTO{Model: page, Sections: make([]*PublicSectionDTO, len(sections)), Incidents: incidents}
 	for i, section := range sections {
 		public.Sections[i] = &PublicSectionDTO{ID: section.ID, Name: section.Name}
 	}

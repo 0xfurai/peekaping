@@ -28,7 +28,8 @@ type PublicSectionDTO struct {
 // PublicStatusPageDTO is a published status page as a visitor reads it
 type PublicStatusPageDTO struct {
 	*Model
-	Sections []*PublicSectionDTO `json:"sections" nullable:"false" doc:"The page's sections in order"`
+	Sections  []*PublicSectionDTO  `json:"sections" nullable:"false" doc:"The page's sections in order"`
+	Incidents []*PublicIncidentDTO `json:"incidents" nullable:"false" doc:"The page's open incidents, newest first"`
 }
 
 type CreateStatusPageDTO struct {
