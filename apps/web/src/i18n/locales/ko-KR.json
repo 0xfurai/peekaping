@@ -2065,6 +2065,7 @@
         "monitors": "모니터",
         "maintenances": "유지보수 창",
         "statusPages": "상태 페이지",
+        "incidents": "인시던트",
         "monitorGroups": "모니터 그룹"
       },
       "changes": {
@@ -2110,6 +2111,7 @@
         "changed": "변경되어 넘어오는 항목",
         "all": "모든 항목이 Uptime Kuma에 있는 그대로 넘어옵니다.",
         "paused": "일시 중지됨",
+        "open_incidents": "가져오면 상태 페이지와 함께 공개되는 미해결 인시던트: {{number}}",
         "loses_channel": "이 알림 채널이 빠지는 모니터: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping에는 {{reason}} 유형의 모니터가 없습니다.",

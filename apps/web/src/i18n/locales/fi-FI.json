@@ -2065,6 +2065,7 @@
         "monitors": "Valvonnat",
         "maintenances": "Huolto-ikkunat",
         "statusPages": "Tilasivut",
+        "incidents": "Häiriöt",
         "monitorGroups": "Valvontaryhmät"
       },
       "changes": {
@@ -2110,6 +2111,7 @@
         "changed": "Siirtyy muutettuna",
         "all": "Kaikki siirtyy sellaisena kuin se on Uptime Kumassa.",
         "paused": "keskeytetty",
+        "open_incidents": "Avoimet häiriöt, jotka tulevat julkisiksi tilasivunsa mukana tuonnissa: {{number}}",
         "loses_channel": "Valvonnat, jotka menettävät sen: {{monitors}}",
         "notes": {
           "monitor_type": "Peekapingissa ei ole tyypin {{reason}} valvontoja.",

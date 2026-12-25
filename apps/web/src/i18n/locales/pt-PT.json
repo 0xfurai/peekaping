@@ -2065,6 +2065,7 @@
         "monitors": "Monitores",
         "maintenances": "Janelas de manutenção",
         "statusPages": "Páginas de estado",
+        "incidents": "Incidentes",
         "monitorGroups": "Grupos de monitores"
       },
       "changes": {
@@ -2110,6 +2111,7 @@
         "changed": "É transferido com alterações",
         "all": "Tudo é transferido tal como está no Uptime Kuma.",
         "paused": "em pausa",
+        "open_incidents": "Incidentes abertos que se tornam públicos com a sua página de estado ao importar: {{number}}",
         "loses_channel": "Monitores que o perdem: {{monitors}}",
         "notes": {
           "monitor_type": "O Peekaping não tem monitores do tipo {{reason}}.",

@@ -2065,6 +2065,7 @@
         "monitors": "Övervakningar",
         "maintenances": "Underhållsfönster",
         "statusPages": "Statussidor",
+        "incidents": "Incidenter",
         "monitorGroups": "Övervakningsgrupper"
       },
       "changes": {
@@ -2110,6 +2111,7 @@
         "changed": "Följer med i ändrad form",
         "all": "Allt följer med som det är i Uptime Kuma.",
         "paused": "pausad",
+        "open_incidents": "Öppna incidenter som blir offentliga med sin statussida vid importen: {{number}}",
         "loses_channel": "Övervakningar som förlorar den: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping har inga övervakningar av typen {{reason}}.",

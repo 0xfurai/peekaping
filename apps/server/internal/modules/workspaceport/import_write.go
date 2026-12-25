@@ -254,6 +254,7 @@ func (w *writer) statusPages(ctx context.Context) error {
 			if err := w.s.deps.Incidents.Create(ctx, page.ID, incident.record()); err != nil {
 				return fmt.Errorf("create an incident of status page %s: %w", p.ref, err)
 			}
+			w.created.Incidents++
 		}
 		w.created.StatusPages++
 	}

@@ -2065,6 +2065,7 @@
         "monitors": "مانیتورها",
         "maintenances": "پنجره‌های نگهداری",
         "statusPages": "صفحات وضعیت",
+        "incidents": "رخدادها",
         "monitorGroups": "گروه‌های مانیتور"
       },
       "changes": {
@@ -2110,6 +2111,7 @@
         "changed": "با تغییر منتقل می‌شود",
         "all": "همه‌چیز همان‌طور که در Uptime Kuma است منتقل می‌شود.",
         "paused": "متوقف‌شده",
+        "open_incidents": "رخدادهای باز که با درون‌ریزی همراه صفحهٔ وضعیت خود عمومی می‌شوند: {{number}}",
         "loses_channel": "مانیتورهایی که آن را از دست می‌دهند: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping مانیتوری از نوع {{reason}} ندارد.",

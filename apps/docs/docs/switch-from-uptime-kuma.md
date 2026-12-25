@@ -38,7 +38,7 @@ In Peekaping, open **Settings**. Under **Import**, choose the file at **Uptime K
 
 Peekaping reads the file and shows three lists:
 
-- **Comes over**: how many records of each kind. Open a line to see their names.
+- **Comes over**: how many records of each kind. Open a line to see their names. It also says how many open incidents become public with their status page.
 - **Doesn't come over**: each record that stays behind, and why. A notification channel is listed with the monitors that used it.
 - **Comes over changed**: settings that Peekaping doesn't have, and values it stores differently.
 

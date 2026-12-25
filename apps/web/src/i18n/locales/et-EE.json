@@ -2065,6 +2065,7 @@
         "monitors": "Monitoorid",
         "maintenances": "Hoolduse ajavahemikud",
         "statusPages": "Olekusivud",
+        "incidents": "Intsidendid",
         "monitorGroups": "Monitoride grupid"
       },
       "changes": {
@@ -2110,6 +2111,7 @@
         "changed": "Tuuakse üle muudetuna",
         "all": "Kõik tuuakse üle nii, nagu on Uptime Kumas.",
         "paused": "peatatud",
+        "open_incidents": "Avatud intsidendid, mis muutuvad importimisel koos oma olekulehega avalikuks: {{number}}",
         "loses_channel": "Monitoorid, mis sellest ilma jäävad: {{monitors}}",
         "notes": {
           "monitor_type": "Peekapingis pole tüüpi {{reason}} monitoore.",

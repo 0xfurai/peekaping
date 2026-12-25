@@ -2065,6 +2065,7 @@
         "monitors": "Monitory",
         "maintenances": "Okna údržby",
         "statusPages": "Stránky stavu",
+        "incidents": "Incidenty",
         "monitorGroups": "Skupiny monitorů"
       },
       "changes": {
@@ -2110,6 +2111,7 @@
         "changed": "Přenese se se změnami",
         "all": "Vše se přenese tak, jak je v Uptime Kuma.",
         "paused": "pozastaveno",
+        "open_incidents": "Otevřené incidenty, které se importem zveřejní na své stránce stavu: {{number}}",
         "loses_channel": "Monitory, které o něj přijdou: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping nemá monitory typu {{reason}}.",

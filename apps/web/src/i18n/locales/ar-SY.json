@@ -2065,6 +2065,7 @@
         "monitors": "المراقبون",
         "maintenances": "نوافذ الصيانة",
         "statusPages": "صفحات الحالة",
+        "incidents": "الحوادث",
         "monitorGroups": "مجموعات المراقبة"
       },
       "changes": {
@@ -2110,6 +2111,7 @@
         "changed": "سيُنقل مع تعديلات",
         "all": "سيُنقل كل شيء كما هو في Uptime Kuma.",
         "paused": "متوقف مؤقتًا",
+        "open_incidents": "حوادث مفتوحة تصبح علنية مع صفحة حالتها عند الاستيراد: {{number}}",
         "loses_channel": "المراقبون الذين سيفقدونها: {{monitors}}",
         "notes": {
           "monitor_type": "ليس في Peekaping مراقبون من النوع {{reason}}.",
