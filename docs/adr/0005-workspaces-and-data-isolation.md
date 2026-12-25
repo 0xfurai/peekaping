@@ -199,6 +199,8 @@ In `open` mode the workspace of a new account is suspended (`workspaces.suspende
 
 In both modes an invite adds the invited user to an existing workspace with the role the invite names (PP-154). Someone who signs up through an invite joins that workspace and gets no workspace of their own, in `open` mode too. Invites are their own records, added by PP-154. Without an email sender, the inviter copies the invite link.
 
+Someone who signs in through the install's SSO provider without an account (PP-38) follows the same rules: an invite places them, the first user gets the first workspace, and `open` gives them a workspace of their own. Otherwise they are refused, unless `OIDC_AUTO_CREATE_USERS` is on: then they join the oldest workspace as a member.
+
 Any signed-in user can create another workspace and becomes its owner (PP-154). Like open signup, that waits for the isolation suite (section 12).
 
 ### 12. Upgrade and shipping
