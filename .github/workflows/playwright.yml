@@ -88,7 +88,7 @@ jobs:
           echo "single=false" >> "$GITHUB_OUTPUT"
         fi
     # Every PR runs the dev SQLite stack, with the critical specs (@critical: sign-in, a monitor's
-    # create, edit and delete, the status page, logout, API keys, members and 2FA) and the cloud suite
+    # create, edit and delete, the status page, logout, API keys, members, 2FA and SSO) and the cloud suite
     # (the open-signup install of e2e/onboarding.spec.ts: SIGNUP_MODE=open and Mailpit as its mail
     # server, running only the @cloud specs). The whole suite and the dev PostgreSQL stack run after
     # the merge, nightly and by hand; the single stacks also run, with the critical specs, on a PR
@@ -217,6 +217,10 @@ jobs:
       COMPOSE_FILE: docker-compose.${{ matrix.config }}.${{ matrix.database }}.yml:docker-compose.e2e.yml
       # Where the specs read the mail the install sent
       E2E_MAILPIT_URL: http://localhost:8025
+      # Every suite but the cloud one signs in through Keycloak (e2e/sso.spec.ts): with open signup
+      # nobody is refused. Compose starts it for the `sso` profile only
+      COMPOSE_PROFILES: ${{ matrix.suite != 'cloud' && 'sso' || '' }}
+      E2E_KEYCLOAK_URL: ${{ matrix.suite != 'cloud' && 'http://localhost:8180' || '' }}
     steps:
     # Prepare environment and dependencies
     - uses: actions/checkout@v4
@@ -299,6 +303,19 @@ jobs:
         ERROR_REPORTING_DSN=http://public@127.0.0.1:9/1
         EOF
 
+    # The realm and its client come from e2e/keycloak/realm.json
+    - name: Add the SSO settings to .env
+      if: ${{ matrix.suite != 'cloud' }}
+      run: |
+        cat >> .env << EOF
+
+        # SSO, with Keycloak as the provider
+        OIDC_ISSUER_URL=http://keycloak:8180/realms/e2e
+        OIDC_CLIENT_ID=peekaping
+        OIDC_CLIENT_SECRET=e2e-sso-client-secret
+        OIDC_PROVIDER_NAME=Keycloak
+        EOF
+
     # The cloud suite's install lets anyone sign up and sends its account emails to Mailpit, which
     # catches them (the emails don't leave the network, and no real address gets one). The other
     # suites leave the sender out of the environment: a variable that is set locks its setting in
@@ -357,6 +374,17 @@ jobs:
           exit 1
         fi
         echo "Mailpit is ready"
+
+    - name: Wait for the SSO provider
+      if: ${{ matrix.suite != 'cloud' }}
+      run: |
+        if ! timeout 120 bash -c "until curl -sf $E2E_KEYCLOAK_URL/realms/e2e; do sleep 2; done" >/dev/null; then
+          echo "::error::Keycloak wasn't ready after 120 seconds"
+          docker compose ps
+          docker compose logs keycloak
+          exit 1
+        fi
+        echo "Keycloak is ready"
 
     - name: Run Playwright tests
       run: bunx playwright test ${{ matrix.suite == 'cloud' && '--grep @cloud' || matrix.suite == 'critical' && '--grep @critical' || '' }}
