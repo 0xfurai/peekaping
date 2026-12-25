@@ -33,6 +33,13 @@ type AccountTokens interface {
 	DeleteSpentTokens(ctx context.Context, before time.Time) (int64, error)
 }
 
+// LoginState deletes the login guards' state that no longer matters: the rows whose failure
+// window and lock have both ended. bruteforce.StateCleaner is one.
+type LoginState interface {
+	// DeleteExpired deletes the rows that have expired at now, and returns how many it deleted
+	DeleteExpired(ctx context.Context, now time.Time) (int64, error)
+}
+
 // spentTokenRetention is how long an account token that was used or has expired is kept
 const spentTokenRetention = 24 * time.Hour
 
@@ -56,6 +63,8 @@ type hourlyCleanup struct {
 	// caps are the workspaces' limits, whose retention_days caps each data retention period. nil
 	// is no caps.
 	caps limits.Source
+	// loginState is the store of the login guards' failure counts and locks. nil deletes nothing.
+	loginState LoginState
 }
 
 // hourOf is the hour whose cleanup a replica that fires at now takes: now rounded to the
@@ -95,5 +104,6 @@ func (h *hourlyCleanup) runHourly(ctx context.Context, now time.Time) {
 	cleanupMonitorTLSInfo(h.tlsInfo, h.retention.TLSInfoDays, h.logger)
 	cleanupProbeStatusChanges(h.probes, h.workspaces, h.workspaceSettings, caps, h.logger)
 	cleanupAccountTokens(h.accountTokens, now, h.logger)
+	cleanupLoginState(ctx, h.loginState, now, h.logger)
 	PurgeScheduledWorkspaces(ctx, h.workspaces, h.workspaceDeleter, now, h.logger)
 }
