@@ -2065,6 +2065,7 @@
         "monitors": "מעקבים",
         "maintenances": "חלונות תחזוקה",
         "statusPages": "דפי סטטוס",
+        "incidents": "תקריות",
         "monitorGroups": "קבוצות מעקבים"
       },
       "changes": {
@@ -2110,6 +2111,7 @@
         "changed": "מה עובר עם שינויים",
         "all": "הכול עובר כפי שהוא ב-Uptime Kuma.",
         "paused": "מושהה",
+        "open_incidents": "תקריות פתוחות שיהפכו לציבוריות עם דף הסטטוס שלהן בעת הייבוא: {{number}}",
         "loses_channel": "מעקבים שמאבדים אותו: {{monitors}}",
         "notes": {
           "monitor_type": "ב-Peekaping אין מעקבים מסוג {{reason}}.",

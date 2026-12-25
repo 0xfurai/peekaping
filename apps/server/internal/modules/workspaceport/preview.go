@@ -12,13 +12,14 @@ type ImportPreview struct {
 
 // PlannedRecords are the records an import would make, in the order of the file
 type PlannedRecords struct {
-	Tags                 []string         `json:"tags"`
-	Proxies              []string         `json:"proxies" doc:"Each proxy's address"`
-	NotificationChannels []PlannedChannel `json:"notificationChannels"`
-	MonitorGroups        []PlannedGroup   `json:"monitorGroups"`
-	Monitors             []PlannedMonitor `json:"monitors"`
-	Maintenances         []string         `json:"maintenances"`
-	StatusPages          []PlannedPage    `json:"statusPages"`
+	Tags                 []string          `json:"tags"`
+	Proxies              []string          `json:"proxies" doc:"Each proxy's address"`
+	NotificationChannels []PlannedChannel  `json:"notificationChannels"`
+	MonitorGroups        []PlannedGroup    `json:"monitorGroups"`
+	Monitors             []PlannedMonitor  `json:"monitors"`
+	Maintenances         []string          `json:"maintenances"`
+	StatusPages          []PlannedPage     `json:"statusPages"`
+	Incidents            []PlannedIncident `json:"incidents"`
 }
 
 type PlannedChannel struct {
@@ -44,6 +45,13 @@ type PlannedPage struct {
 	Slug  string `json:"slug"`
 }
 
+type PlannedIncident struct {
+	Title string `json:"title"`
+	Page  string `json:"page" doc:"The title of its status page"`
+	// Public tells an owner what visitors will read as soon as the import is done
+	Public bool `json:"public" doc:"Whether visitors see it right after the import: it is open and its status page is published"`
+}
+
 func (s *ServiceImpl) Preview(ctx context.Context, doc *Document) (*ImportPreview, error) {
 	_, plan, err := s.plan(ctx, doc)
 	if err != nil {
@@ -61,6 +69,7 @@ func (p *importPlan) counts() Created {
 	return Created{
 		Tags: len(p.tags), Proxies: len(p.proxies), NotificationChannels: len(p.channels), MonitorGroups: len(p.groups),
 		Monitors: len(p.monitors), Maintenances: len(p.maintenances), StatusPages: len(p.pages),
+		Incidents: len(p.incidents()),
 	}
 }
 
@@ -81,7 +90,21 @@ func (p *importPlan) records() PlannedRecords {
 		StatusPages: each(p.pages, func(page plannedPage) PlannedPage {
 			return PlannedPage{Title: page.dto.Title, Slug: page.dto.Slug}
 		}),
+		Incidents: p.incidents(),
 	}
+}
+
+// incidents are the incidents of the plan's pages, never nil
+func (p *importPlan) incidents() []PlannedIncident {
+	planned := []PlannedIncident{}
+	for _, page := range p.pages {
+		for _, incident := range page.incidents {
+			planned = append(planned, PlannedIncident{
+				Title: incident.Title, Page: page.dto.Title, Public: incident.ResolvedAt == nil && page.dto.Published,
+			})
+		}
+	}
+	return planned
 }
 
 // each is the list of what fn makes of the items, never nil

@@ -2065,6 +2065,7 @@
         "monitors": "Monitoreak",
         "maintenances": "Mantentze-ordutegiak",
         "statusPages": "Egoera orriak",
+        "incidents": "Gertakariak",
         "monitorGroups": "Monitore taldeak"
       },
       "changes": {
@@ -2110,6 +2111,7 @@
         "changed": "Aldaketekin ekarriko da",
         "all": "Dena Uptime Kuman dagoen bezala ekarriko da.",
         "paused": "pausatuta",
+        "open_incidents": "Inportatzean beren egoera orriarekin publiko egingo diren gertakari irekiak: {{number}}",
         "loses_channel": "Kanala galduko duten monitoreak: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping-ek ez du {{reason}} motako monitorerik.",

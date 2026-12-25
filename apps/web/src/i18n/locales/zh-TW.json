@@ -2065,6 +2065,7 @@
         "monitors": "監控",
         "maintenances": "維護時段",
         "statusPages": "狀態頁面",
+        "incidents": "事件",
         "monitorGroups": "監控群組"
       },
       "changes": {
@@ -2110,6 +2111,7 @@
         "changed": "變更後轉移",
         "all": "所有內容都會照 Uptime Kuma 中的原樣轉移。",
         "paused": "暫停",
+        "open_incidents": "匯入後會隨狀態頁面一併公開的未解決事件：{{number}}",
         "loses_channel": "將失去該頻道的監控：{{monitors}}",
         "notes": {
           "monitor_type": "Peekaping 沒有 {{reason}} 類型的監控。",
