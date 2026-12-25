@@ -1559,6 +1559,32 @@ components:
       required:
         - version
       type: object
+    kumaimporthttp.Report:
+      additionalProperties: false
+      properties:
+        changes:
+          description: Everything that comes over differently from how Uptime Kuma has it, or doesn't come over
+          items:
+            $ref: '#/components/schemas/workspaceport.Change'
+          type:
+            - array
+            - "null"
+        created:
+          $ref: '#/components/schemas/workspaceport.Created'
+        preview:
+          description: Whether this is a preview, which changed nothing
+          type: boolean
+        records:
+          $ref: '#/components/schemas/workspaceport.PlannedRecords'
+          description: The records the import would make, in a preview only
+        replaces:
+          description: The settings of the workspace that the import would replace, as one text, in a preview only. Send it back as it is when you import.
+          type: string
+      required:
+        - changes
+        - created
+        - preview
+      type: object
     limits.ReachedError:
       additionalProperties: false
       properties:
@@ -1974,7 +2000,7 @@ components:
         config:
           type: string
         domain_expiry_notification:
-          description: Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp and mqtt. Omitted on create, it is off; omitted on update, the monitor keeps its setting.
+          description: Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp, mqtt and websocket. Omitted on create, it is off; omitted on update, the monitor keeps its setting.
           examples:
             - true
           type:
@@ -2026,7 +2052,7 @@ components:
             type: string
           type: array
         probe_ids:
-          description: 'The probes that run the monitor''s checks, by id: one or more, none twice, and each must run the monitor''s type. Omitted on create (not an empty list), the monitor runs on the default probes that aren''t disabled and run its type, which an instance admin chooses and which is local until then; omitted on update, it keeps its probes. A push monitor runs on local only.'
+          description: 'The probes that run the monitor''s checks, by id: one or more, none twice, and each must run the monitor''s type. Omitted on create (not an empty list), the monitor runs on the default probes that aren''t disabled and run its type, which an instance admin chooses and which is local until then; omitted on update, it keeps its probes. A push or manual monitor runs on local only.'
           examples:
             - - local
           items:
@@ -2116,6 +2142,13 @@ components:
             - http
           minLength: 1
           type: string
+        upside_down:
+          description: Whether a check that fails counts as Up and one that passes as Down. Omitted on create, it is false; omitted on update, the monitor keeps its setting. It can't be combined with slow response alerts.
+          examples:
+            - false
+          type:
+            - boolean
+            - "null"
       required:
         - interval
         - name
@@ -2408,6 +2441,11 @@ components:
         updated_at:
           format: date-time
           type: string
+        upside_down:
+          description: 'Whether the monitor is upside down: a check that fails counts as Up, and one that passes as Down. For a push monitor, a push takes it Down and an interval without one brings it back Up.'
+          examples:
+            - false
+          type: boolean
       required:
         - active
         - config
@@ -2440,6 +2478,7 @@ components:
         - type
         - type_disabled
         - updated_at
+        - upside_down
       type: object
     monitor.MonitorTypeDisabledError:
       additionalProperties: false
@@ -2502,7 +2541,7 @@ components:
             - string
             - "null"
         domain_expiry_notification:
-          description: Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp and mqtt. Omitted, the monitor keeps its setting.
+          description: Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp, mqtt and websocket. Omitted, the monitor keeps its setting.
           examples:
             - true
           type:
@@ -2563,7 +2602,7 @@ components:
             - array
             - "null"
         probe_ids:
-          description: 'The probes that run the monitor''s checks, by id: one or more, none twice, and each must run the monitor''s type. Omitted, the monitor keeps its probes. A push monitor runs on local only.'
+          description: 'The probes that run the monitor''s checks, by id: one or more, none twice, and each must run the monitor''s type. Omitted, the monitor keeps its probes. A push or manual monitor runs on local only.'
           examples:
             - - local
           items:
@@ -2669,6 +2708,13 @@ components:
             - http
           type:
             - string
+            - "null"
+        upside_down:
+          description: Whether a check that fails counts as Up and one that passes as Down. Omitted, the monitor keeps its setting. It can't be combined with slow response alerts.
+          examples:
+            - false
+          type:
+            - boolean
             - "null"
       type: object
     monitor.PushTokenAlreadyUsedError:
@@ -2979,7 +3025,7 @@ components:
       properties:
         assign_all_monitors:
           default: false
-          description: Assign the probe every monitor it can run (push monitors excepted) when its first instance says hello. Defaults to false.
+          description: Assign the probe every monitor it can run (push and manual monitors excepted) when its first instance says hello. Defaults to false.
           type: boolean
         location:
           maxLength: 255
@@ -3389,6 +3435,8 @@ components:
         updated_at:
           format: date-time
           type: string
+        upside_down:
+          type: boolean
       required:
         - config
         - id
@@ -3720,6 +3768,30 @@ components:
       required:
         - valid
       type: object
+    status_page.CreateIncidentDTO:
+      additionalProperties: true
+      properties:
+        message:
+          description: Plain text of at most 5000 characters, which may have line breaks
+          maxLength: 5000
+          type: string
+        severity:
+          default: info
+          enum:
+            - info
+            - warning
+            - critical
+          type: string
+        title:
+          description: 1 to 150 characters, not blank
+          examples:
+            - Payments are delayed
+          maxLength: 150
+          minLength: 1
+          type: string
+      required:
+        - title
+      type: object
     status_page.CreateStatusPageDTO:
       additionalProperties: true
       properties:
@@ -3727,6 +3799,7 @@ components:
           format: int64
           type: integer
         custom_css:
+          description: 'CSS the public page applies, at most 50000 characters. It can''t load anything: @import, image-set(), image(), src() and a url() that is not a data: URL or a #fragment answer 400.'
           type: string
         description:
           type: string
@@ -3815,6 +3888,49 @@ components:
         - domains
         - verificationRequired
       type: object
+    status_page.Incident:
+      additionalProperties: false
+      properties:
+        created_at:
+          format: date-time
+          type: string
+        id:
+          type: string
+        message:
+          description: Plain text, which may have line breaks
+          examples:
+            - We are working with our provider on a fix.
+          type: string
+        resolved_at:
+          description: When the incident was resolved, null while it is open
+          format: date-time
+          type:
+            - string
+            - "null"
+        severity:
+          enum:
+            - info
+            - warning
+            - critical
+          examples:
+            - warning
+          type: string
+        title:
+          examples:
+            - Payments are delayed
+          type: string
+        updated_at:
+          format: date-time
+          type: string
+      required:
+        - created_at
+        - id
+        - message
+        - resolved_at
+        - severity
+        - title
+        - updated_at
+      type: object
     status_page.Model:
       additionalProperties: false
       properties:
@@ -3823,6 +3939,8 @@ components:
           type: integer
         created_at:
           format: date-time
+          type: string
+        custom_css:
           type: string
         description:
           type: string
@@ -3848,6 +3966,7 @@ components:
       required:
         - auto_refresh_interval
         - created_at
+        - custom_css
         - description
         - footer_text
         - icon
@@ -3937,6 +4056,40 @@ components:
         - status
         - time
       type: object
+    status_page.PublicIncidentDTO:
+      additionalProperties: false
+      properties:
+        created_at:
+          format: date-time
+          type: string
+        id:
+          type: string
+        message:
+          description: Plain text, which may have line breaks
+          type: string
+        severity:
+          enum:
+            - info
+            - warning
+            - critical
+          examples:
+            - warning
+          type: string
+        title:
+          examples:
+            - Payments are delayed
+          type: string
+        updated_at:
+          format: date-time
+          type: string
+      required:
+        - created_at
+        - id
+        - message
+        - severity
+        - title
+        - updated_at
+      type: object
     status_page.PublicLocationDTO:
       additionalProperties: false
       properties:
@@ -3990,6 +4143,8 @@ components:
         created_at:
           format: date-time
           type: string
+        custom_css:
+          type: string
         description:
           type: string
         footer_text:
@@ -3998,6 +4153,11 @@ components:
           type: string
         id:
           type: string
+        incidents:
+          description: The page's open incidents, newest first
+          items:
+            $ref: '#/components/schemas/status_page.PublicIncidentDTO'
+          type: array
         published:
           type: boolean
         sections:
@@ -4019,10 +4179,12 @@ components:
       required:
         - auto_refresh_interval
         - created_at
+        - custom_css
         - description
         - footer_text
         - icon
         - id
+        - incidents
         - published
         - sections
         - show_locations
@@ -4198,6 +4360,37 @@ components:
         - error
         - message
       type: object
+    status_page.UpdateIncidentDTO:
+      additionalProperties: true
+      properties:
+        message:
+          description: Plain text of at most 5000 characters, which may have line breaks
+          maxLength: 5000
+          type:
+            - string
+            - "null"
+        resolved:
+          description: True resolves the incident, which takes it off the public page, and false opens it again. Resolving a resolved incident keeps the time it was resolved.
+          type:
+            - boolean
+            - "null"
+        severity:
+          enum:
+            - info
+            - warning
+            - critical
+            - null
+          type:
+            - string
+            - "null"
+        title:
+          description: 1 to 150 characters, not blank
+          maxLength: 150
+          minLength: 1
+          type:
+            - string
+            - "null"
+      type: object
     status_page.UpdateStatusPageDTO:
       additionalProperties: true
       properties:
@@ -4207,6 +4400,7 @@ components:
             - integer
             - "null"
         custom_css:
+          description: 'CSS the public page applies, at most 50000 characters. It can''t load anything: @import, image-set(), image(), src() and a url() that is not a data: URL or a #fragment answer 400.'
           type:
             - string
             - "null"
@@ -4623,6 +4817,21 @@ components:
         - data
         - message
       type: object
+    utils.ApiResponse_Array_status_page.Incident:
+      additionalProperties: false
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/status_page.Incident'
+          type:
+            - array
+            - "null"
+        message:
+          type: string
+      required:
+        - data
+        - message
+      type: object
     utils.ApiResponse_Array_status_page.Model:
       additionalProperties: false
       properties:
@@ -5028,6 +5237,17 @@ components:
         - data
         - message
       type: object
+    utils.ApiResponse_status_page.Incident:
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/status_page.Incident'
+        message:
+          type: string
+      required:
+        - data
+        - message
+      type: object
     utils.ApiResponse_status_page.Model:
       additionalProperties: false
       properties:
@@ -5422,6 +5642,13 @@ components:
           examples:
             - monitor_interval_raised
           type: string
+        monitors:
+          description: The names of the monitors the change also affects, for example those that used a skipped channel
+          items:
+            type: string
+          type:
+            - array
+            - "null"
         name:
           description: The record's name, title, slug, domain or address, to tell it by
           type: string
@@ -5434,11 +5661,13 @@ components:
             - tag
             - proxy
             - notificationChannel
+            - monitorGroup
             - monitor
             - maintenance
             - statusPage
             - customDomain
             - settings
+            - file
           type: string
         ref:
           description: The record's ref in the file
@@ -5732,6 +5961,8 @@ components:
           type: integer
         type:
           type: string
+        upsideDown:
+          type: boolean
       required:
         - active
         - config
@@ -5795,6 +6026,115 @@ components:
         - ref
         - sensitiveFields
         - type
+      type: object
+    workspaceport.PlannedChannel:
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+      required:
+        - name
+        - type
+      type: object
+    workspaceport.PlannedGroup:
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        parentRef:
+          description: The ref of the group it is in
+          type: string
+        ref:
+          type: string
+      required:
+        - name
+        - ref
+      type: object
+    workspaceport.PlannedMonitor:
+      additionalProperties: false
+      properties:
+        active:
+          description: false for a monitor that comes in paused
+          type: boolean
+        groupRef:
+          description: The ref of the group it is in
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+      required:
+        - active
+        - name
+        - type
+      type: object
+    workspaceport.PlannedPage:
+      additionalProperties: false
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+      required:
+        - slug
+        - title
+      type: object
+    workspaceport.PlannedRecords:
+      additionalProperties: false
+      properties:
+        maintenances:
+          items:
+            type: string
+          type:
+            - array
+            - "null"
+        monitorGroups:
+          items:
+            $ref: '#/components/schemas/workspaceport.PlannedGroup'
+          type:
+            - array
+            - "null"
+        monitors:
+          items:
+            $ref: '#/components/schemas/workspaceport.PlannedMonitor'
+          type:
+            - array
+            - "null"
+        notificationChannels:
+          items:
+            $ref: '#/components/schemas/workspaceport.PlannedChannel'
+          type:
+            - array
+            - "null"
+        proxies:
+          description: Each proxy's address
+          items:
+            type: string
+          type:
+            - array
+            - "null"
+        statusPages:
+          items:
+            $ref: '#/components/schemas/workspaceport.PlannedPage'
+          type:
+            - array
+            - "null"
+        tags:
+          items:
+            type: string
+          type:
+            - array
+            - "null"
+      required:
+        - maintenances
+        - monitorGroups
+        - monitors
+        - notificationChannels
+        - proxies
+        - statusPages
+        - tags
       type: object
     workspaceport.Problem:
       additionalProperties: false
@@ -5870,6 +6210,8 @@ components:
         autoRefreshInterval:
           format: int64
           type: integer
+        customCss:
+          type: string
         description:
           type: string
         domains:
@@ -5882,6 +6224,12 @@ components:
           type: string
         icon:
           type: string
+        incidents:
+          items:
+            $ref: '#/components/schemas/workspaceport.StatusPageIncident'
+          type:
+            - array
+            - "null"
         monitorRefs:
           items:
             type: string
@@ -5919,6 +6267,35 @@ components:
         - slug
         - theme
         - title
+      type: object
+    workspaceport.StatusPageIncident:
+      additionalProperties: false
+      properties:
+        createdAt:
+          format: date-time
+          type: string
+        message:
+          type: string
+        resolvedAt:
+          format: date-time
+          type: string
+        severity:
+          enum:
+            - info
+            - warning
+            - critical
+          type: string
+        title:
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+      required:
+        - createdAt
+        - message
+        - severity
+        - title
+        - updatedAt
       type: object
     workspaceport.StatusPageSection:
       additionalProperties: false
@@ -11603,7 +11980,7 @@ paths:
         - probe
   /api/v1/probes/{id}/assign-all-monitors:
     post:
-      description: 'Only an instance admin may do this: any other user and any API key get 403. Adds the probe to every monitor it can run now: push monitors are left out, and so are the types the probe''s online instances don''t run. A probe with no instance yet is assigned every monitor by its first hello instead, and the answer says it is pending.'
+      description: 'Only an instance admin may do this: any other user and any API key get 403. Adds the probe to every monitor it can run now: push and manual monitors are left out, and so are the types the probe''s online instances don''t run. A probe with no instance yet is assigned every monitor by its first hello instead, and the answer says it is pending.'
       operationId: postProbesByIdAssignAllMonitors
       parameters:
         - description: Probe ID
@@ -12168,7 +12545,7 @@ paths:
         - proxy
   /api/v1/push/{token}:
     get:
-      description: 'Stores the push as the monitor''s heartbeat. 404 when no monitor has the token, 400 when the monitor is paused, and 403 when the monitor''s workspace is suspended (a new account''s workspace is, until its owner verifies their email address, and an instance admin can suspend one), when its type is turned off on this install (DISABLED_MONITOR_TYPES), or when it is past its workspace''s limit of active monitors: the push is not stored and sends no notification.'
+      description: 'Stores the push as the monitor''s heartbeat. 404 when no push monitor has the token, 400 when the monitor is paused, and 403 when the monitor''s workspace is suspended (a new account''s workspace is, until its owner verifies their email address, and an instance admin can suspend one), when its type is turned off on this install (DISABLED_MONITOR_TYPES), or when it is past its workspace''s limit of active monitors: the push is not stored and sends no notification.'
       operationId: getPushByToken
       parameters:
         - description: Secret push token, authenticating the monitor.
@@ -12744,6 +13121,282 @@ paths:
         - JwtAuth: []
         - ApiKeyAuth: []
       summary: Check a custom domain's DNS records now
+      tags:
+        - status_page
+  /api/v1/status-pages/incidents/{id}:
+    get:
+      description: 'Every incident of the page: the open ones first, then the resolved ones, each newest first.'
+      operationId: getStatusPagesIncidentsById
+      parameters:
+        - description: Status Page ID
+          in: path
+          name: id
+          required: true
+          schema:
+            description: Status Page ID
+            type: string
+        - description: The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+          in: header
+          name: X-Workspace-ID
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/utils.ApiResponse_Array_status_page.Incident'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Not Found
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              description: Seconds to wait before sending the request again.
+              schema:
+                type: integer
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Internal Server Error
+      security:
+        - JwtAuth: []
+        - ApiKeyAuth: []
+      summary: Get the incidents of a status page
+      tags:
+        - status_page
+    post:
+      description: The public page shows the incident at its top until it is resolved.
+      operationId: postStatusPagesIncidentsById
+      parameters:
+        - description: Status Page ID
+          in: path
+          name: id
+          required: true
+          schema:
+            description: Status Page ID
+            type: string
+        - description: The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+          in: header
+          name: X-Workspace-ID
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/status_page.CreateIncidentDTO'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/utils.ApiResponse_status_page.Incident'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Not Found
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              description: Seconds to wait before sending the request again.
+              schema:
+                type: integer
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Internal Server Error
+      security:
+        - JwtAuth: []
+        - ApiKeyAuth: []
+      summary: Post an incident on a status page
+      tags:
+        - status_page
+  /api/v1/status-pages/incidents/{id}/{incidentId}:
+    delete:
+      description: Deletes the incident for good. Resolve it instead to keep it.
+      operationId: deleteStatusPagesIncidentsByIdByIncidentId
+      parameters:
+        - description: Status Page ID
+          in: path
+          name: id
+          required: true
+          schema:
+            description: Status Page ID
+            type: string
+        - description: Incident ID
+          in: path
+          name: incidentId
+          required: true
+          schema:
+            description: Incident ID
+            type: string
+        - description: The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+          in: header
+          name: X-Workspace-ID
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/utils.ApiResponse_Any'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Not Found
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              description: Seconds to wait before sending the request again.
+              schema:
+                type: integer
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Internal Server Error
+      security:
+        - JwtAuth: []
+        - ApiKeyAuth: []
+      summary: Delete an incident of a status page
+      tags:
+        - status_page
+    patch:
+      description: Changes the fields it is given. resolved takes the incident off the public page, or puts it back.
+      operationId: patchStatusPagesIncidentsByIdByIncidentId
+      parameters:
+        - description: Status Page ID
+          in: path
+          name: id
+          required: true
+          schema:
+            description: Status Page ID
+            type: string
+        - description: Incident ID
+          in: path
+          name: incidentId
+          required: true
+          schema:
+            description: Incident ID
+            type: string
+        - description: The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+          in: header
+          name: X-Workspace-ID
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/status_page.UpdateIncidentDTO'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/utils.ApiResponse_status_page.Incident'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Not Found
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              description: Seconds to wait before sending the request again.
+              schema:
+                type: integer
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Internal Server Error
+      security:
+        - JwtAuth: []
+        - ApiKeyAuth: []
+      summary: Update an incident of a status page
       tags:
         - status_page
   /api/v1/status-pages/slug/{slug}:
@@ -14025,6 +14678,113 @@ paths:
       summary: Import a workspace's setup
       tags:
         - workspace
+  /api/v1/workspace/import/kuma:
+    post:
+      description: 'An owner of the workspace uploads the kuma.db file of an Uptime Kuma 2.x or 3.0 install, and its monitors, groups, tags, notification channels, proxies, maintenance windows and status pages are added to the workspace in one transaction, beside the records there. The body is the file as it is. Stop Uptime Kuma before you copy the file: its newest changes can be in kuma.db-wal, which isn''t read. With preview=true nothing changes, and the answer is what the import would do, with the records by name. The server doesn''t keep the file: to import after a preview, send it again, with the replaces of the preview, so that settings changed in the meantime are not replaced unseen (409, KUMA_SETTINGS_CHANGED). Everything that comes over changed, or not at all, is listed in changes: the kinds that start with kuma_ are about what Peekaping has no equivalent for, such as a monitor of a type it doesn''t have or a channel of a provider it doesn''t have, with the monitors that used it; the others are those of the workspace import. The heartbeat history, the users and the API keys don''t come over. A file that is no Uptime Kuma database (NOT_KUMA_DATABASE), is damaged (KUMA_DATABASE_DAMAGED), is from Uptime Kuma 1.x (KUMA_VERSION_NOT_SUPPORTED) or holds too large a setup (KUMA_SETUP_TOO_LARGE) is refused with 400. The file may be up to KUMA_IMPORT_MAX_MB, 1024 MiB by default. Each API server reads one file at a time, and answers 429 meanwhile. Only a signed-in owner may import: an admin or a member is refused (403), and so is an API key (401).'
+      operationId: postWorkspaceImportKuma
+      parameters:
+        - description: The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+          in: header
+          name: X-Workspace-ID
+          schema:
+            format: uuid
+            type: string
+        - description: true to answer what the import would do, and change nothing
+          in: query
+          name: preview
+          schema:
+            description: true to answer what the import would do, and change nothing
+            type: boolean
+        - description: The replaces of the preview that the user agreed to, for the import after it. If the import would now replace the workspace's settings differently, it is refused with 409 (KUMA_SETTINGS_CHANGED). Without it nothing is compared.
+          in: query
+          name: replaces
+          schema:
+            description: The replaces of the preview that the user agreed to, for the import after it. If the import would now replace the workspace's settings differently, it is refused with 409 (KUMA_SETTINGS_CHANGED). Without it nothing is compared.
+            type: string
+      requestBody:
+        content:
+          application/octet-stream:
+            schema:
+              format: binary
+              type: string
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/kumaimporthttp.Report'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: '#/components/schemas/workspaceport.ImportRejectedResponse'
+                  - $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: '#/components/schemas/limits.ReachedResponse'
+                  - $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Not Found
+        "408":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Request Timeout
+        "409":
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: '#/components/schemas/workspaceport.ImportRejectedResponse'
+                  - $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Conflict
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Request Entity Too Large
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              description: Seconds to wait before sending the request again.
+              schema:
+                type: integer
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Internal Server Error
+      security:
+        - JwtAuth: []
+      summary: Import an Uptime Kuma database
+      tags:
+        - workspace
   /api/v1/workspace/invites:
     get:
       description: 'The invites that were neither used nor revoked. An admin or owner sees them. They hold no token: that is shown once, when the invite is made.'
@@ -14598,7 +15358,7 @@ paths:
         - System
   /probe/v1/assignments:
     get:
-      description: 'A long poll. The answer is the monitors this instance of the probe runs, and a version that names the probe''s assignment: its active monitors that are not push monitors and are of a type the probe supports, with their proxies, dealt among the probe''s instances seen in the last 60 seconds so that each monitor runs on exactly one of them. Send the version you hold. If it is not the current one, or you send none, the server answers 200 at once. If it is, the server holds the request until a monitor of the probe is created, updated or deleted, or an instance of the probe joins or leaves, and answers 200 then; after 25 seconds without a change it answers 304 with no body, and the instance polls again. The reply is gzipped when Accept-Encoding allows it.'
+      description: 'A long poll. The answer is the monitors this instance of the probe runs, and a version that names the probe''s assignment: its active monitors that are not push or manual monitors and are of a type the probe supports, with their proxies, dealt among the probe''s instances seen in the last 60 seconds so that each monitor runs on exactly one of them. Send the version you hold. If it is not the current one, or you send none, the server answers 200 at once. If it is, the server holds the request until a monitor of the probe is created, updated or deleted, or an instance of the probe joins or leaves, and answers 200 then; after 25 seconds without a change it answers 304 with no body, and the instance polls again. The reply is gzipped when Accept-Encoding allows it.'
       operationId: probeGetAssignments
       parameters:
         - description: 'The id of the probe instance making the call: a random id the probe process chooses when it starts. 1 to 255 visible characters, no spaces.'

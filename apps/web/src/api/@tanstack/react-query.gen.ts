@@ -110,6 +110,10 @@ import {
   getStatusPagesDomainByDomain,
   getStatusPagesDomainsById,
   postStatusPagesDomainsByIdByDomainVerify,
+  getStatusPagesIncidentsById,
+  postStatusPagesIncidentsById,
+  deleteStatusPagesIncidentsByIdByIncidentId,
+  patchStatusPagesIncidentsByIdByIncidentId,
   getStatusPagesSlugBySlug,
   getStatusPagesSlugBySlugMonitors,
   getStatusPagesSlugBySlugMonitorsHomepage,
@@ -133,6 +137,7 @@ import {
   getWorkspaceExport,
   getWorkspaceExportHeartbeats,
   postWorkspaceImport,
+  postWorkspaceImportKuma,
   getWorkspaceInvites,
   postWorkspaceInvites,
   deleteWorkspaceInvitesById,
@@ -409,6 +414,16 @@ import type {
   PostStatusPagesDomainsByIdByDomainVerifyData,
   PostStatusPagesDomainsByIdByDomainVerifyError,
   PostStatusPagesDomainsByIdByDomainVerifyResponse,
+  GetStatusPagesIncidentsByIdData,
+  PostStatusPagesIncidentsByIdData,
+  PostStatusPagesIncidentsByIdError,
+  PostStatusPagesIncidentsByIdResponse,
+  DeleteStatusPagesIncidentsByIdByIncidentIdData,
+  DeleteStatusPagesIncidentsByIdByIncidentIdError,
+  DeleteStatusPagesIncidentsByIdByIncidentIdResponse,
+  PatchStatusPagesIncidentsByIdByIncidentIdData,
+  PatchStatusPagesIncidentsByIdByIncidentIdError,
+  PatchStatusPagesIncidentsByIdByIncidentIdResponse,
   GetStatusPagesSlugBySlugData,
   GetStatusPagesSlugBySlugMonitorsData,
   GetStatusPagesSlugBySlugMonitorsHomepageData,
@@ -458,6 +473,9 @@ import type {
   PostWorkspaceImportData,
   PostWorkspaceImportError,
   PostWorkspaceImportResponse,
+  PostWorkspaceImportKumaData,
+  PostWorkspaceImportKumaError,
+  PostWorkspaceImportKumaResponse,
   GetWorkspaceInvitesData,
   PostWorkspaceInvitesData,
   PostWorkspaceInvitesError,
@@ -3933,7 +3951,7 @@ export const postProbesByIdAssignAllMonitorsQueryKey = (
 
 /**
  * Assign all monitors to a probe
- * Only an instance admin may do this: any other user and any API key get 403. Adds the probe to every monitor it can run now: push monitors are left out, and so are the types the probe's online instances don't run. A probe with no instance yet is assigned every monitor by its first hello instead, and the answer says it is pending.
+ * Only an instance admin may do this: any other user and any API key get 403. Adds the probe to every monitor it can run now: push and manual monitors are left out, and so are the types the probe's online instances don't run. A probe with no instance yet is assigned every monitor by its first hello instead, and the answer says it is pending.
  */
 export const postProbesByIdAssignAllMonitorsOptions = (
   options: Options<PostProbesByIdAssignAllMonitorsData>
@@ -3954,7 +3972,7 @@ export const postProbesByIdAssignAllMonitorsOptions = (
 
 /**
  * Assign all monitors to a probe
- * Only an instance admin may do this: any other user and any API key get 403. Adds the probe to every monitor it can run now: push monitors are left out, and so are the types the probe's online instances don't run. A probe with no instance yet is assigned every monitor by its first hello instead, and the answer says it is pending.
+ * Only an instance admin may do this: any other user and any API key get 403. Adds the probe to every monitor it can run now: push and manual monitors are left out, and so are the types the probe's online instances don't run. A probe with no instance yet is assigned every monitor by its first hello instead, and the answer says it is pending.
  */
 export const postProbesByIdAssignAllMonitorsMutation = (
   options?: Partial<Options<PostProbesByIdAssignAllMonitorsData>>
@@ -4285,7 +4303,7 @@ export const getPushByTokenQueryKey = (options: Options<GetPushByTokenData>) =>
 
 /**
  * Send a heartbeat to a push monitor
- * Stores the push as the monitor's heartbeat. 404 when no monitor has the token, 400 when the monitor is paused, and 403 when the monitor's workspace is suspended (a new account's workspace is, until its owner verifies their email address, and an instance admin can suspend one), when its type is turned off on this install (DISABLED_MONITOR_TYPES), or when it is past its workspace's limit of active monitors: the push is not stored and sends no notification.
+ * Stores the push as the monitor's heartbeat. 404 when no push monitor has the token, 400 when the monitor is paused, and 403 when the monitor's workspace is suspended (a new account's workspace is, until its owner verifies their email address, and an instance admin can suspend one), when its type is turned off on this install (DISABLED_MONITOR_TYPES), or when it is past its workspace's limit of active monitors: the push is not stored and sends no notification.
  */
 export const getPushByTokenOptions = (options: Options<GetPushByTokenData>) => {
   return queryOptions({
@@ -4601,6 +4619,140 @@ export const postStatusPagesDomainsByIdByDomainVerifyMutation = (
   > = {
     mutationFn: async (localOptions) => {
       const { data } = await postStatusPagesDomainsByIdByDomainVerify({
+        ...options,
+        ...localOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+export const getStatusPagesIncidentsByIdQueryKey = (
+  options: Options<GetStatusPagesIncidentsByIdData>
+) => createQueryKey("getStatusPagesIncidentsById", options);
+
+/**
+ * Get the incidents of a status page
+ * Every incident of the page: the open ones first, then the resolved ones, each newest first.
+ */
+export const getStatusPagesIncidentsByIdOptions = (
+  options: Options<GetStatusPagesIncidentsByIdData>
+) => {
+  return queryOptions({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await getStatusPagesIncidentsById({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: getStatusPagesIncidentsByIdQueryKey(options),
+  });
+};
+
+export const postStatusPagesIncidentsByIdQueryKey = (
+  options: Options<PostStatusPagesIncidentsByIdData>
+) => createQueryKey("postStatusPagesIncidentsById", options);
+
+/**
+ * Post an incident on a status page
+ * The public page shows the incident at its top until it is resolved.
+ */
+export const postStatusPagesIncidentsByIdOptions = (
+  options: Options<PostStatusPagesIncidentsByIdData>
+) => {
+  return queryOptions({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await postStatusPagesIncidentsById({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: postStatusPagesIncidentsByIdQueryKey(options),
+  });
+};
+
+/**
+ * Post an incident on a status page
+ * The public page shows the incident at its top until it is resolved.
+ */
+export const postStatusPagesIncidentsByIdMutation = (
+  options?: Partial<Options<PostStatusPagesIncidentsByIdData>>
+): UseMutationOptions<
+  PostStatusPagesIncidentsByIdResponse,
+  AxiosError<PostStatusPagesIncidentsByIdError>,
+  Options<PostStatusPagesIncidentsByIdData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    PostStatusPagesIncidentsByIdResponse,
+    AxiosError<PostStatusPagesIncidentsByIdError>,
+    Options<PostStatusPagesIncidentsByIdData>
+  > = {
+    mutationFn: async (localOptions) => {
+      const { data } = await postStatusPagesIncidentsById({
+        ...options,
+        ...localOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+/**
+ * Delete an incident of a status page
+ * Deletes the incident for good. Resolve it instead to keep it.
+ */
+export const deleteStatusPagesIncidentsByIdByIncidentIdMutation = (
+  options?: Partial<Options<DeleteStatusPagesIncidentsByIdByIncidentIdData>>
+): UseMutationOptions<
+  DeleteStatusPagesIncidentsByIdByIncidentIdResponse,
+  AxiosError<DeleteStatusPagesIncidentsByIdByIncidentIdError>,
+  Options<DeleteStatusPagesIncidentsByIdByIncidentIdData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    DeleteStatusPagesIncidentsByIdByIncidentIdResponse,
+    AxiosError<DeleteStatusPagesIncidentsByIdByIncidentIdError>,
+    Options<DeleteStatusPagesIncidentsByIdByIncidentIdData>
+  > = {
+    mutationFn: async (localOptions) => {
+      const { data } = await deleteStatusPagesIncidentsByIdByIncidentId({
+        ...options,
+        ...localOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+/**
+ * Update an incident of a status page
+ * Changes the fields it is given. resolved takes the incident off the public page, or puts it back.
+ */
+export const patchStatusPagesIncidentsByIdByIncidentIdMutation = (
+  options?: Partial<Options<PatchStatusPagesIncidentsByIdByIncidentIdData>>
+): UseMutationOptions<
+  PatchStatusPagesIncidentsByIdByIncidentIdResponse,
+  AxiosError<PatchStatusPagesIncidentsByIdByIncidentIdError>,
+  Options<PatchStatusPagesIncidentsByIdByIncidentIdData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    PatchStatusPagesIncidentsByIdByIncidentIdResponse,
+    AxiosError<PatchStatusPagesIncidentsByIdByIncidentIdError>,
+    Options<PatchStatusPagesIncidentsByIdByIncidentIdData>
+  > = {
+    mutationFn: async (localOptions) => {
+      const { data } = await patchStatusPagesIncidentsByIdByIncidentId({
         ...options,
         ...localOptions,
         throwOnError: true,
@@ -5344,6 +5496,59 @@ export const postWorkspaceImportMutation = (
   return mutationOptions;
 };
 
+export const postWorkspaceImportKumaQueryKey = (
+  options: Options<PostWorkspaceImportKumaData>
+) => createQueryKey("postWorkspaceImportKuma", options);
+
+/**
+ * Import an Uptime Kuma database
+ * An owner of the workspace uploads the kuma.db file of an Uptime Kuma 2.x or 3.0 install, and its monitors, groups, tags, notification channels, proxies, maintenance windows and status pages are added to the workspace in one transaction, beside the records there. The body is the file as it is. Stop Uptime Kuma before you copy the file: its newest changes can be in kuma.db-wal, which isn't read. With preview=true nothing changes, and the answer is what the import would do, with the records by name. The server doesn't keep the file: to import after a preview, send it again, with the replaces of the preview, so that settings changed in the meantime are not replaced unseen (409, KUMA_SETTINGS_CHANGED). Everything that comes over changed, or not at all, is listed in changes: the kinds that start with kuma_ are about what Peekaping has no equivalent for, such as a monitor of a type it doesn't have or a channel of a provider it doesn't have, with the monitors that used it; the others are those of the workspace import. The heartbeat history, the users and the API keys don't come over. A file that is no Uptime Kuma database (NOT_KUMA_DATABASE), is damaged (KUMA_DATABASE_DAMAGED), is from Uptime Kuma 1.x (KUMA_VERSION_NOT_SUPPORTED) or holds too large a setup (KUMA_SETUP_TOO_LARGE) is refused with 400. The file may be up to KUMA_IMPORT_MAX_MB, 1024 MiB by default. Each API server reads one file at a time, and answers 429 meanwhile. Only a signed-in owner may import: an admin or a member is refused (403), and so is an API key (401).
+ */
+export const postWorkspaceImportKumaOptions = (
+  options: Options<PostWorkspaceImportKumaData>
+) => {
+  return queryOptions({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await postWorkspaceImportKuma({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: postWorkspaceImportKumaQueryKey(options),
+  });
+};
+
+/**
+ * Import an Uptime Kuma database
+ * An owner of the workspace uploads the kuma.db file of an Uptime Kuma 2.x or 3.0 install, and its monitors, groups, tags, notification channels, proxies, maintenance windows and status pages are added to the workspace in one transaction, beside the records there. The body is the file as it is. Stop Uptime Kuma before you copy the file: its newest changes can be in kuma.db-wal, which isn't read. With preview=true nothing changes, and the answer is what the import would do, with the records by name. The server doesn't keep the file: to import after a preview, send it again, with the replaces of the preview, so that settings changed in the meantime are not replaced unseen (409, KUMA_SETTINGS_CHANGED). Everything that comes over changed, or not at all, is listed in changes: the kinds that start with kuma_ are about what Peekaping has no equivalent for, such as a monitor of a type it doesn't have or a channel of a provider it doesn't have, with the monitors that used it; the others are those of the workspace import. The heartbeat history, the users and the API keys don't come over. A file that is no Uptime Kuma database (NOT_KUMA_DATABASE), is damaged (KUMA_DATABASE_DAMAGED), is from Uptime Kuma 1.x (KUMA_VERSION_NOT_SUPPORTED) or holds too large a setup (KUMA_SETUP_TOO_LARGE) is refused with 400. The file may be up to KUMA_IMPORT_MAX_MB, 1024 MiB by default. Each API server reads one file at a time, and answers 429 meanwhile. Only a signed-in owner may import: an admin or a member is refused (403), and so is an API key (401).
+ */
+export const postWorkspaceImportKumaMutation = (
+  options?: Partial<Options<PostWorkspaceImportKumaData>>
+): UseMutationOptions<
+  PostWorkspaceImportKumaResponse,
+  AxiosError<PostWorkspaceImportKumaError>,
+  Options<PostWorkspaceImportKumaData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    PostWorkspaceImportKumaResponse,
+    AxiosError<PostWorkspaceImportKumaError>,
+    Options<PostWorkspaceImportKumaData>
+  > = {
+    mutationFn: async (localOptions) => {
+      const { data } = await postWorkspaceImportKuma({
+        ...options,
+        ...localOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
 export const getWorkspaceInvitesQueryKey = (
   options?: Options<GetWorkspaceInvitesData>
 ) => createQueryKey("getWorkspaceInvites", options);
@@ -5686,7 +5891,7 @@ export const probeGetAssignmentsQueryKey = (
 
 /**
  * Get the monitors this instance runs
- * A long poll. The answer is the monitors this instance of the probe runs, and a version that names the probe's assignment: its active monitors that are not push monitors and are of a type the probe supports, with their proxies, dealt among the probe's instances seen in the last 60 seconds so that each monitor runs on exactly one of them. Send the version you hold. If it is not the current one, or you send none, the server answers 200 at once. If it is, the server holds the request until a monitor of the probe is created, updated or deleted, or an instance of the probe joins or leaves, and answers 200 then; after 25 seconds without a change it answers 304 with no body, and the instance polls again. The reply is gzipped when Accept-Encoding allows it.
+ * A long poll. The answer is the monitors this instance of the probe runs, and a version that names the probe's assignment: its active monitors that are not push or manual monitors and are of a type the probe supports, with their proxies, dealt among the probe's instances seen in the last 60 seconds so that each monitor runs on exactly one of them. Send the version you hold. If it is not the current one, or you send none, the server answers 200 at once. If it is, the server holds the request until a monitor of the probe is created, updated or deleted, or an instance of the probe joins or leaves, and answers 200 then; after 25 seconds without a change it answers 304 with no body, and the instance polls again. The reply is gzipped when Accept-Encoding allows it.
  */
 export const probeGetAssignmentsOptions = (
   options: Options<ProbeGetAssignmentsData>

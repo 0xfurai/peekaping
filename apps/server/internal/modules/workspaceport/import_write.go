@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 
 	"peekaping/internal/modules/monitor"
@@ -20,25 +21,28 @@ import (
 // their IDs by the refs of the file, in the maps of the records made before it; a ref with no ID
 // belongs to a record that was left out, and the link is dropped.
 type writer struct {
-	s    *ServiceImpl
-	id   workspace.ID
-	plan *importPlan
+	s      *ServiceImpl
+	id     workspace.ID
+	userID string
+	plan   *importPlan
+	seen   *string
 
 	tagIDs, proxyIDs, channelIDs, groupIDs, monitorIDs map[string]string
 	created                                            Created
+	replaced                                           []Change
 	monitors                                           []*monitor.Model
 }
 
 // write makes the plan's records in one transaction. It returns the monitors it made, to be
 // published once the transaction has committed.
-func (s *ServiceImpl) write(ctx context.Context, id workspace.ID, plan *importPlan) (*ImportResult, []*monitor.Model, error) {
+func (s *ServiceImpl) write(ctx context.Context, id workspace.ID, userID string, plan *importPlan, seen *string) (*ImportResult, []*monitor.Model, error) {
 	w := &writer{
-		s: s, id: id, plan: plan,
+		s: s, id: id, userID: userID, plan: plan, seen: seen,
 		tagIDs: plan.reusedTags, proxyIDs: map[string]string{}, channelIDs: map[string]string{},
 		groupIDs: map[string]string{}, monitorIDs: map[string]string{},
 	}
 	err := s.deps.Transactor.WithTx(ctx, func(ctx context.Context) error {
-		steps := []func(context.Context) error{w.settings, w.tags, w.proxies, w.channels, w.groups, w.monitorRecords, w.maintenances, w.statusPages}
+		steps := []func(context.Context) error{w.stillOwner, w.settings, w.tags, w.proxies, w.channels, w.groups, w.monitorRecords, w.maintenances, w.statusPages}
 		for _, step := range steps {
 			if err := step(ctx); err != nil {
 				return err
@@ -49,28 +53,47 @@ func (s *ServiceImpl) write(ctx context.Context, id workspace.ID, plan *importPl
 	if err != nil {
 		return nil, nil, err
 	}
-	changes := plan.changes
-	if changes == nil {
-		changes = []Change{}
-	}
-	return &ImportResult{Created: w.created, Changes: changes}, w.monitors, nil
+	return &ImportResult{Created: w.created, Changes: append([]Change{}, plan.changes...), ReplacedSettings: w.replaced}, w.monitors, nil
 }
 
+// stillOwner refuses a caller who lost the role after the request began. It holds the owners' rows
+// until the transaction ends, so that a removal is either seen here or waits for the import.
+func (w *writer) stillOwner(ctx context.Context) error {
+	owners, err := w.s.deps.Members.LockOwners(ctx, w.id)
+	if err != nil {
+		return fmt.Errorf("read the owners of the workspace: %w", err)
+	}
+	if !slices.Contains(owners, w.userID) {
+		return workspace.ErrForbidden
+	}
+	return nil
+}
+
+// settings stores the plan's settings. What it replaces is what each write found, so that a change
+// made meanwhile is either seen here or waits for the import. It refuses if the caller agreed to
+// something else in the preview.
 func (w *writer) settings(ctx context.Context) error {
+	var retention, notify *shared.SettingModel
+	var err error
 	if days := w.plan.settings.retentionDays; days != 0 {
 		model := &shared.SettingModel{Value: strconv.Itoa(days), Type: "int"}
-		if _, err := w.s.deps.Settings.SetByKey(ctx, w.id, workspace.DataRetentionPeriodKey, model); err != nil {
+		if retention, err = w.s.deps.Settings.ReplaceByKey(ctx, w.id, workspace.DataRetentionPeriodKey, model); err != nil {
 			return fmt.Errorf("store the data retention period: %w", err)
 		}
 	}
-	if notify := w.plan.settings.certDays; notify != nil {
-		encoded, err := json.Marshal(notify)
+	if days := w.plan.settings.certDays; days != nil {
+		encoded, err := json.Marshal(days)
 		if err != nil {
 			return err
 		}
-		if _, err := w.s.deps.Settings.SetByKey(ctx, w.id, workspace.CertExpiryNotifyDaysKey, &shared.SettingModel{Value: string(encoded), Type: "json"}); err != nil {
+		model := &shared.SettingModel{Value: string(encoded), Type: "json"}
+		if notify, err = w.s.deps.Settings.ReplaceByKey(ctx, w.id, workspace.CertExpiryNotifyDaysKey, model); err != nil {
 			return fmt.Errorf("store the certificate expiry days: %w", err)
 		}
+	}
+	w.replaced = w.plan.settings.replaced(settingsOf(retention, notify))
+	if w.seen != nil && *w.seen != summary(w.replaced) {
+		return ErrSettingsChanged
 	}
 	return nil
 }
@@ -222,8 +245,15 @@ func (w *writer) statusPages(ctx context.Context) error {
 	for _, p := range w.plan.pages {
 		p.dto.MonitorIDs = resolve(p.monitorRefs, w.monitorIDs)
 		p.dto.Sections = sectionDtos(p.sections, func(refs []string) []string { return resolve(refs, w.monitorIDs) })
-		if _, err := w.s.deps.StatusPageService.CreateWithLinks(ctx, w.id, p.dto); err != nil {
+		page, err := w.s.deps.StatusPageService.CreateWithLinks(ctx, w.id, p.dto)
+		if err != nil {
 			return fmt.Errorf("create status page %s: %w", p.ref, err)
+		}
+		for _, incident := range p.incidents {
+			// Not through the service, which posts an open incident as of now
+			if err := w.s.deps.Incidents.Create(ctx, page.ID, incident.record()); err != nil {
+				return fmt.Errorf("create an incident of status page %s: %w", p.ref, err)
+			}
 		}
 		w.created.StatusPages++
 	}

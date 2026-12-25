@@ -56,6 +56,25 @@ const clone = (html: string) =>
 const isOff = (tag: string) => tag.includes(' disabled=""');
 
 describe("the monitor page", () => {
+  it("offers the status buttons on a manual monitor, with the one that is set pressed", () => {
+    const html = page(monitor({ type: "manual", config: '{"status":"down"}' }));
+
+    const buttons = [...html.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*>([^<]*)<\/button>/g)].map((m) => [m[2], m[1]]);
+    expect(buttons).toEqual([
+      [text("monitors.view.status.up"), "false"],
+      [text("monitors.view.status.down"), "true"],
+    ]);
+  });
+
+  it("offers no status buttons on a monitor that is checked", () => {
+    expect(page(monitor({}))).not.toContain('data-testid="manual-status"');
+  });
+
+  it("marks an upside-down monitor, but not a manual one, whose status is never turned around", () => {
+    expect(page(monitor({ upside_down: true }))).toContain('data-testid="monitor-upside-down"');
+    expect(page(monitor({ type: "manual", config: '{"status":"up"}', upside_down: true }))).not.toContain('data-testid="monitor-upside-down"');
+  });
+
   it("shows a monitor of a turned-off type as paused, with the reason, and turns Resume off", () => {
     const html = page(monitor({ active: true, type_disabled: true }));
 

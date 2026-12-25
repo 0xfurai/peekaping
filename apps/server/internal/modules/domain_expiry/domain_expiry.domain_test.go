@@ -54,6 +54,7 @@ func TestDomainOf_ReadsTheTargetOfEachWatchedType(t *testing.T) {
 		"grpc-keyword":                       {"grpc-keyword", `{"grpcUrl":"grpc.example.com:50051","keyword":"x"}`, "example.com"},
 		"smtp":                               {"smtp", `{"host":"mail.example.com","port":25}`, "example.com"},
 		"mqtt":                               {"mqtt", `{"hostname":"mqtt.example.com","port":1883,"topic":"t"}`, "example.com"},
+		"websocket":                          {"websocket", `{"url":"wss://ws.example.co.uk/socket"}`, "example.co.uk"},
 		"an IP address":                      {"tcp", `{"host":"10.0.0.1","port":5432}`, ""},
 		"a type that isn't watched":          {"redis", `{"databaseConnectionString":"redis://cache.example.com:6379"}`, ""},
 		"push":                               {"push", `{}`, ""},

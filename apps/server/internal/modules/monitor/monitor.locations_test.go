@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"peekaping/internal/modules/workspace/workspacetest"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -153,7 +154,7 @@ func TestSQLRepository_InClusterModeAPushMonitorsLocalLocationIsOnlineWithoutIns
 		ctx := context.Background()
 		setProbeStatus(t, db, "local", "offline")
 		push := monitorOn("Nightly backup", true, "local")
-		push.Type = pushType
+		push.Type = shared.MonitorTypePush
 		created, err := repo.Create(ctx, testWorkspace, push)
 		require.NoError(t, err)
 		checked, err := repo.Create(ctx, testWorkspace, monitorOn("Checkout", true, "local"))
@@ -399,6 +400,42 @@ func TestSQLRepository_RecordLocationHandsTheJudgeTheStatusRecordedBefore(t *tes
 	})
 }
 
+// updatesOf counts the updates of a table's rows
+type updatesOf struct {
+	table string
+	n     int
+}
+
+func (u *updatesOf) BeforeQuery(ctx context.Context, _ *bun.QueryEvent) context.Context { return ctx }
+
+func (u *updatesOf) AfterQuery(_ context.Context, event *bun.QueryEvent) {
+	if strings.HasPrefix(event.Query, `UPDATE "`+u.table+`"`) {
+		u.n++
+	}
+}
+
+func TestSQLRepository_RecordLocationWritesTheMonitorOnlyWhenItsStatusChanges(t *testing.T) {
+	forEachSQLBackend(t, func(t *testing.T, db *bun.DB) {
+		repo := NewSQLRepository(db)
+		ctx := context.Background()
+		created, err := repo.Create(ctx, testWorkspace, monitorOn("Checkout", true, "local"))
+		require.NoError(t, err)
+		at := time.Date(2026, 10, 24, 12, 0, 0, 0, time.UTC)
+		updates := &updatesOf{table: "monitors"}
+		db.AddQueryHook(updates)
+
+		for i, tc := range []struct {
+			status  shared.MonitorStatus
+			updates int
+		}{{up, 1}, {up, 1}, {up, 1}, {down, 2}, {down, 2}} {
+			_, _, _, err := recordLocation(ctx, repo, created.ID, stateOf("local", tc.status, 20, at), &tc.status)
+			require.NoError(t, err)
+			assert.Equal(t, tc.updates, updates.n, "result %d", i)
+			assert.Equal(t, int(tc.status), *recordedStatus(t, db, created.ID))
+		}
+	})
+}
+
 func TestSQLRepository_RecordLocationRecordsTheStatusOfAMonitorWithoutRows(t *testing.T) {
 	forEachSQLBackend(t, func(t *testing.T, db *bun.DB) {
 		repo := NewSQLRepository(db)
@@ -505,4 +542,29 @@ func TestSQLRepository_ProbeStateIsBackfilledFromTheLatestHeartbeat(t *testing.T
 			assert.Equal(t, shared.MonitorLocation{ProbeID: "local", ProbeName: "Local", Online: true}, found.Locations[0], "a probe with no heartbeat has no state")
 		})
 	}
+}
+
+// PP-413: a result that was on its way when the monitor got another type is not recorded
+func TestMonitorRepository_RecordLocationRefusesAResultOfAnEarlierType(t *testing.T) {
+	forEachSQLBackend(t, func(t *testing.T, db *bun.DB) {
+		ctx := context.Background()
+		repo := NewSQLRepository(db)
+		created, err := repo.Create(ctx, testWorkspace, monitorOfType("Printer", "manual", "local"))
+		require.NoError(t, err)
+		record := func(monitorType string) error {
+			state := stateOf("local", down, 12, time.Now())
+			state.MonitorType = monitorType
+			return repo.RecordLocationAnyWorkspace(ctx, created.ID, state, func(shared.LocationJudgement) *shared.MonitorStatus {
+				return statusPtr(down)
+			})
+		}
+
+		require.ErrorIs(t, record("push"), shared.ErrMonitorTypeChanged)
+		read, err := repo.FindByID(ctx, testWorkspace, created.ID)
+		require.NoError(t, err)
+		require.Len(t, read.Locations, 1)
+		assert.Nil(t, read.Locations[0].Status, "the row holds nothing")
+
+		require.NoError(t, record("manual"))
+	})
 }

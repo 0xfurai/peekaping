@@ -10,7 +10,7 @@ A domain whose registration runs out takes every service on it down at once. Pee
 
 Open a monitor's form and tick **Notify before the domain expires** under **Notifications**. It is off by default. In the API it is the monitor's `domain_expiry_notification` field.
 
-The setting is there for the monitor types whose target can be a public name: HTTP(S), HTTP(S) keyword, HTTP(S) JSON query, TCP, ping, DNS, gRPC keyword, SMTP and MQTT. For a DNS monitor the domain is the one of the name it asks for, not of its resolver.
+The setting is there for the monitor types whose target can be a public name: HTTP(S), HTTP(S) keyword, HTTP(S) JSON query, TCP, ping, DNS, gRPC keyword, SMTP, MQTT and WebSocket. For a DNS monitor the domain is the one of the name it asks for, not of its resolver.
 
 Only the registered domain counts: a monitor of `https://shop.example.co.uk/health` watches `example.co.uk`.
 

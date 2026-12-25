@@ -16,6 +16,10 @@ var ErrWorkspaceSuspended = errors.New("monitor's workspace is suspended")
 // DISABLED_MONITOR_TYPES turns off returns: nothing is checked, stored or judged for it (PP-157)
 var ErrMonitorTypeDisabled = errors.New("monitor's type is disabled on this install")
 
+// ErrMonitorTypeChanged is what recording a result gives when the monitor has another type by then:
+// the result says nothing about the monitor as it is now
+var ErrMonitorTypeChanged = errors.New("monitor's type changed since the result was made")
+
 // ErrMonitorOverLimit is what loading a monitor that is past its workspace's limit of active
 // monitors returns (PP-160): it is kept, listed and editable, but nothing checks it
 var ErrMonitorOverLimit = errors.New("monitor is past its workspace's limit of active monitors")
@@ -146,6 +150,11 @@ type Monitor struct {
 	SlowResponseMultiplier  *float64         `json:"slow_response_multiplier" nullable:"true" doc:"With baseline slow response mode, the multiplier applied to the 24h average response time (must be greater than 1). Null with any other mode." example:"2"`
 	SlowResponseMinMs       *int             `json:"slow_response_min_ms" nullable:"true" doc:"With baseline slow response mode, the minimum response time floor in milliseconds below which no slow response alert is sent. Null with any other mode." example:"100"`
 	SlowResponseConsecutive int              `json:"slow_response_consecutive" doc:"How many consecutive slow Up checks are required before a slow response notification is sent." example:"3"`
+
+	// UpsideDown is whether the monitor's results are turned around: a failed check is Up and one
+	// that passes is Down. The ingest logic turns them (ingest.Result.Judged); what runs the check
+	// reports what it found.
+	UpsideDown bool `json:"upside_down" doc:"Whether the monitor is upside down: a check that fails counts as Up, and one that passes as Down. For a push monitor, a push takes it Down and an interval without one brings it back Up." example:"false"`
 
 	Active bool          `json:"active"`
 	Status MonitorStatus `json:"status"`
@@ -301,6 +310,7 @@ type UpdateMonitor struct {
 	SlowResponseMultiplier   *float64          `json:"slow_response_multiplier"`
 	SlowResponseMinMs        *int              `json:"slow_response_min_ms"`
 	SlowResponseConsecutive  *int              `json:"slow_response_consecutive"`
+	UpsideDown               *bool             `json:"upside_down"`
 	Active                   *bool             `json:"active"`
 	Status                   *MonitorStatus    `json:"status"`
 	Config                   *string           `json:"config"`
@@ -328,7 +338,10 @@ type MonitorLocation struct {
 
 // LocationState is what a result leaves on a monitor's row for the probe that ran it
 type LocationState struct {
-	ProbeID         string
+	ProbeID string
+	// MonitorType is the type the monitor had when the result was made. Empty when it isn't known,
+	// and then the result is recorded whatever the type is now.
+	MonitorType     string
 	Status          *MonitorStatus
 	LastPing        *int
 	LastHeartbeatAt *time.Time

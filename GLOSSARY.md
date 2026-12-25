@@ -11,7 +11,7 @@ A target Peekaping watches (a URL, host, container or other service), with the s
 _Avoid_: Check (that's one run), probe, service
 
 **Monitor type**:
-The kind of check a monitor runs, such as HTTP, TCP, ping, DNS, Docker or push.
+The kind of check a monitor runs, such as HTTP, TCP, ping, DNS, Docker, push or manual.
 _Avoid_: Connection type, check type
 
 **Disabled monitor type**:
@@ -33,6 +33,9 @@ _Avoid_: Beat, ping, health check result
 **Push monitor**:
 A monitor that runs no checks of its own. The monitored service sends heartbeats to the monitor's push URL, and a push that doesn't arrive in time counts as Down.
 _Avoid_: Passive monitor, heartbeat monitor
+
+**Manual monitor**:
+A monitor that checks nothing. A person sets its status, Up or Down, in the monitor's form or on its page, and it keeps that status until someone changes it.
 
 **Push URL**:
 The unique URL a push monitor receives heartbeats on. Its secret part is the push token.
@@ -112,6 +115,10 @@ _Avoid_: Online, healthy
 The monitor's checks are failing and its max retries are used up.
 _Avoid_: Offline, failed
 
+**Upside-down monitor**:
+A monitor whose results are turned around: a check that fails counts as Up, and one that passes as Down. A push takes an upside-down push monitor Down, and an interval without one brings it back Up. Retries, the location rule and notifications follow the turned-around status, and neither Maintenance nor a manual monitor's status is ever turned. It has no slow response alerts, since it is Up when its check fails. A probe reports what its check found, and the server turns it around.
+_Avoid_: Inverted, reversed, negated
+
 **Pending**:
 The monitor's latest check failed, but it still has retries left before it counts as Down. Pending is also the status of a new monitor before its first check.
 _Avoid_: Degraded, warning, retrying
@@ -190,6 +197,10 @@ _Avoid_: Dashboard, public page
 **Status page section**:
 A named part of a status page that holds some of its monitors. A page lists its sections in order, and each section its monitors in order. A monitor on a page is in one section of it or none, and the page shows those in none first. A section belongs to one page and says nothing about monitor groups.
 _Avoid_: Group (that's a monitor group), category, component
+
+**Incident**:
+A notice that members write for the visitors of a status page, with a title, a message and a severity (information, warning or critical). The public page shows it while it is open, until someone resolves it. It belongs to one page. Nothing posts one by itself, and it changes no monitor's status and sends no notification.
+_Avoid_: Outage (that's a monitor being Down), announcement, maintenance window
 
 **Custom domain**:
 A domain name that serves a status page, such as `status.example.com`.
@@ -272,6 +283,10 @@ _Avoid_: Soft delete, trash, pending deletion
 **Workspace export**:
 One JSON file with a workspace's setup: its settings, tags, proxies, notification channels, monitors, maintenance windows and status pages, and the links between them. It holds saved secrets in full and lists them as sensitive. Only an owner downloads it, and its heartbeat history is a file of its own. An owner can import it into a workspace on the same install or another one, which adds its records beside the ones there: a tag whose name is there already is reused, and what the target refuses or already holds elsewhere is changed or left out, and listed.
 _Avoid_: Backup (it holds no members, API keys or stats), dump
+
+**Uptime Kuma import**:
+Adding the setup in the `kuma.db` file of an Uptime Kuma install to a workspace, by an owner. A preview first names every record it would add, and every one that comes over changed or not at all. It goes through the import of a workspace export, so it follows the same rules.
+_Avoid_: Migration (that is a change of Peekaping's own database), sync
 
 **Account emails**:
 The emails an account gets: a password reset link, a verification link for its address, and an invite. It is also told, in a notice that carries no link, when an instance admin makes a password reset link for it or turns off its two-step verification. One sender sends them for the whole install, an install setting (`ACCOUNT_SMTP_*`); it is separate from the SMTP settings of an email notification channel, and an install email channel is the one notification channel that sends through it. Without a sender they are off: there is no "Forgot password", nobody is asked to verify and invites are copied. A reset link works once for an hour and ends every session of the user; a verification link works once for 3 days, and the account records when it was verified.

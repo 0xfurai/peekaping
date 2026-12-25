@@ -28,7 +28,8 @@ type PublicSectionDTO struct {
 // PublicStatusPageDTO is a published status page as a visitor reads it
 type PublicStatusPageDTO struct {
 	*Model
-	Sections []*PublicSectionDTO `json:"sections" nullable:"false" doc:"The page's sections in order"`
+	Sections  []*PublicSectionDTO  `json:"sections" nullable:"false" doc:"The page's sections in order"`
+	Incidents []*PublicIncidentDTO `json:"incidents" nullable:"false" doc:"The page's open incidents, newest first"`
 }
 
 type CreateStatusPageDTO struct {
@@ -43,7 +44,7 @@ type CreateStatusPageDTO struct {
 	ShowTags              bool     `json:"show_tags"`
 	Password              string   `json:"password,omitempty"`
 	FooterText            string   `json:"footer_text"`
-	CustomCSS             string   `json:"custom_css"`
+	CustomCSS             string   `json:"custom_css" doc:"CSS the public page applies, at most 50000 characters. It can't load anything: @import, image-set(), image(), src() and a url() that is not a data: URL or a #fragment answer 400."`
 	ShowPoweredBy         bool     `json:"show_powered_by"`
 	GoogleAnalyticsTagID  string   `json:"google_analytics_tag_id"`
 	ShowCertificateExpiry bool     `json:"show_certificate_expiry"`
@@ -66,7 +67,7 @@ type UpdateStatusPageDTO struct {
 	ShowTags              *bool     `json:"show_tags,omitempty"`
 	Password              *string   `json:"password,omitempty"`
 	FooterText            *string   `json:"footer_text,omitempty"`
-	CustomCSS             *string   `json:"custom_css,omitempty"`
+	CustomCSS             *string   `json:"custom_css,omitempty" doc:"CSS the public page applies, at most 50000 characters. It can't load anything: @import, image-set(), image(), src() and a url() that is not a data: URL or a #fragment answer 400."`
 	ShowPoweredBy         *bool     `json:"show_powered_by,omitempty"`
 	GoogleAnalyticsTagID  *string   `json:"google_analytics_tag_id,omitempty"`
 	ShowCertificateExpiry *bool     `json:"show_certificate_expiry,omitempty"`

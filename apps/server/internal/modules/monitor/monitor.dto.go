@@ -27,14 +27,14 @@ type CreateUpdateDto struct {
 	// ProbeIDs are the probes that run the monitor, one or more. A create without it runs on the
 	// default probes that run its type, the local probe when there are none, and an update without
 	// it keeps the monitor's probes.
-	ProbeIDs []string `json:"probe_ids" doc:"The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted on create (not an empty list), the monitor runs on the default probes that aren't disabled and run its type, which an instance admin chooses and which is local until then; omitted on update, it keeps its probes. A push monitor runs on local only." example:"local"`
+	ProbeIDs []string `json:"probe_ids" doc:"The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted on create (not an empty list), the monitor runs on the default probes that aren't disabled and run its type, which an instance admin chooses and which is local until then; omitted on update, it keeps its probes. A push or manual monitor runs on local only." example:"local"`
 	// LocationRule and LocationThreshold are how many of the monitor's locations must be Down for
 	// it to be Down. Without a rule a create is any and an update keeps the monitor's rule.
 	LocationRule      shared.LocationRule `json:"location_rule,omitempty" enum:"any,all,at_least" doc:"How many of the monitor's locations must be Down for the monitor to be Down: any (one is enough), all (every location that counts) or at_least (location_threshold of them). Omitted on create, the rule is any; omitted on update, the monitor keeps its rule. Locations whose probe is offline, or that haven't reported, don't count." example:"any"`
 	LocationThreshold *int                `json:"location_threshold,omitempty" doc:"With the at_least rule, how many locations must be Down: from 1 to the number of probes the monitor runs on. Required with at_least and not allowed with any other rule." example:"2"`
 	// DomainExpiryNotification is off on a create without it, and an update without it keeps the
 	// monitor's setting.
-	DomainExpiryNotification *bool `json:"domain_expiry_notification,omitempty" doc:"Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp and mqtt. Omitted on create, it is off; omitted on update, the monitor keeps its setting." example:"true"`
+	DomainExpiryNotification *bool `json:"domain_expiry_notification,omitempty" doc:"Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp, mqtt and websocket. Omitted on create, it is off; omitted on update, the monitor keeps its setting." example:"true"`
 	// GroupID is the monitor group the monitor goes in
 	GroupID *string `json:"group_id,omitempty" doc:"The monitor group the monitor is in, empty for none. Omitted on create, it is in none; omitted on update, it stays where it is."`
 
@@ -44,6 +44,9 @@ type CreateUpdateDto struct {
 	SlowResponseMultiplier  *float64                `json:"slow_response_multiplier,omitempty" doc:"With baseline slow response mode, multiplier over 24h average response time (> 1)." example:"2"`
 	SlowResponseMinMs       *int                    `json:"slow_response_min_ms,omitempty" doc:"With baseline slow response mode, minimum response time floor in milliseconds (>= 0)." example:"100"`
 	SlowResponseConsecutive *int                    `json:"slow_response_consecutive,omitempty" doc:"Consecutive slow Up checks before sending a slow response notification (default 3, >= 1)." example:"3"`
+
+	// UpsideDown turns the monitor's results around
+	UpsideDown *bool `json:"upside_down,omitempty" doc:"Whether a check that fails counts as Up and one that passes as Down. Omitted on create, it is false; omitted on update, the monitor keeps its setting. It can't be combined with slow response alerts." example:"false"`
 
 	activeSet bool
 }
@@ -160,20 +163,22 @@ type PartialUpdateDto struct {
 	PushToken       *string                  `json:"push_token,omitempty"`
 	// ProbeIDs are the probes that run the monitor, one or more. Without it the monitor keeps its
 	// probes.
-	ProbeIDs []string `json:"probe_ids,omitempty" doc:"The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted, the monitor keeps its probes. A push monitor runs on local only." example:"local"`
+	ProbeIDs []string `json:"probe_ids,omitempty" doc:"The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted, the monitor keeps its probes. A push or manual monitor runs on local only." example:"local"`
 	// LocationRule and LocationThreshold replace the monitor's location rule. Sent alone, a
 	// threshold changes the one the monitor's at_least rule has. Without either, the monitor keeps
 	// its rule, which is checked against the probes it has after the update.
 	LocationRule      *shared.LocationRule `json:"location_rule,omitempty" enum:"any,all,at_least" doc:"How many of the monitor's locations must be Down for the monitor to be Down: any, all or at_least. Omitted, the monitor keeps its rule." example:"any"`
 	LocationThreshold *int                 `json:"location_threshold,omitempty" doc:"With the at_least rule, how many locations must be Down: from 1 to the number of probes the monitor runs on. Sent with a rule other than at_least it is rejected; a rule sent without it has none." example:"2"`
 	// DomainExpiryNotification replaces the setting. Without it the monitor keeps its own.
-	DomainExpiryNotification *bool `json:"domain_expiry_notification,omitempty" doc:"Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp and mqtt. Omitted, the monitor keeps its setting." example:"true"`
+	DomainExpiryNotification *bool `json:"domain_expiry_notification,omitempty" doc:"Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp, mqtt and websocket. Omitted, the monitor keeps its setting." example:"true"`
 
 	SlowResponseMode        *shared.SlowResponseMode `json:"slow_response_mode,omitempty" enum:"off,fixed,baseline" doc:"Slow response notification mode: off, fixed or baseline." example:"off"`
 	SlowResponseThresholdMs *int                     `json:"slow_response_threshold_ms,omitempty" doc:"With fixed slow response mode, response time threshold in milliseconds (>= 1)." example:"500"`
 	SlowResponseMultiplier  *float64                 `json:"slow_response_multiplier,omitempty" doc:"With baseline slow response mode, multiplier over 24h average response time (> 1)." example:"2"`
 	SlowResponseMinMs       *int                     `json:"slow_response_min_ms,omitempty" doc:"With baseline slow response mode, minimum response time floor in milliseconds (>= 0)." example:"100"`
 	SlowResponseConsecutive *int                     `json:"slow_response_consecutive,omitempty" doc:"Consecutive slow Up checks before alerting (>= 1)." example:"3"`
+
+	UpsideDown *bool `json:"upside_down,omitempty" doc:"Whether a check that fails counts as Up and one that passes as Down. Omitted, the monitor keeps its setting. It can't be combined with slow response alerts." example:"false"`
 }
 
 // UptimeStatsDto represents uptime percentages for various periods

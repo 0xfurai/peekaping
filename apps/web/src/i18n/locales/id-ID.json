@@ -856,6 +856,9 @@
         "security_title": "Keamanan",
         "topic_description": "Topik Kafka untuk mengirim pesan"
       },
+      "manual": {
+        "description": "Peekaping tidak memeriksa apa pun. Monitor mempertahankan status yang Anda pilih di sini atau di halamannya."
+      },
       "mongodb": {
         "command_description": "Perintah MongoDB yang akan dijalankan dalam format JSON. Secara default, menggunakan ping jika tidak ditentukan.",
         "command_label": "Perintah (Opsional)",
@@ -1016,6 +1019,12 @@
           "label": "Tag",
           "no_tags": "Tidak ada tag yang tersedia",
           "placeholder": "Pilih tag"
+        },
+        "upside_down": {
+          "description": "Pemeriksaan yang gagal dihitung sebagai \"{{up}}\", dan yang berhasil sebagai \"{{down}}\". Misalnya untuk port yang harus tetap tertutup.",
+          "label": "Mode terbalik",
+          "push_description": "Sebuah push mengubah monitor menjadi \"{{down}}\", dan satu interval tanpa push mengembalikannya ke \"{{up}}\".",
+          "slow_response_off": "Dalam mode terbalik, peringatan respons lambat nonaktif: monitor berstatus \"{{up}}\" saat pemeriksaannya gagal."
         }
       },
       "snmp": {
@@ -1065,6 +1074,7 @@
         "http_json_query": "HTTP(s) - Kueri JSON",
         "http_keyword": "HTTP(s) - Kata Kunci",
         "kafka": "Pemantau Produser Kafka",
+        "manual": "Monitor manual (Anda sendiri yang mengatur status)",
         "mongodb": "Pemantau Database MongoDB",
         "mqtt": "Pemantau Broker MQTT",
         "mysql": "Monitor MySQL/MariaDB",
@@ -1076,7 +1086,15 @@
         "snmp": "Monitor SNMP",
         "sqlserver": "Pemantau Microsoft SQL Server",
         "tcp": "Monitor Port TCP",
+        "websocket": "Monitor WebSocket",
         "smtp": "Monitor server email SMTP"
+      },
+      "websocket": {
+        "ignore_accept": "Abaikan header Sec-WebSocket-Accept yang salah",
+        "ignore_accept_description": "Untuk server yang membuka koneksi tetapi menjawab handshake dengan tidak benar.",
+        "subprotocols": "Subprotokol",
+        "subprotocols_description": "Pisahkan beberapa dengan koma. Monitor dianggap offline jika server tidak menerima satu pun.",
+        "title": "Koneksi WebSocket"
       },
       "smtp": {
         "authentication_title": "Autentikasi (Opsional)",
@@ -1175,6 +1193,7 @@
       "monitor_for": "Pantau untuk",
       "no_certificate_data": "Tidak ada data sertifikat",
       "seconds": "detik",
+      "set_status": "Atur status",
       "slow_response_threshold_line": "Ambang batas: {{ms}} ms",
       "stats": {
         "last_24_hours": "24 jam terakhir",
@@ -2082,6 +2101,54 @@
         "custom_domain_dropped_over_limit": "Domain kustom {{name}} dilewati: paket ruang kerja ini tidak punya ruang untuk domain lainnya.",
         "retention_capped": "Periode retensi data adalah {{to}} hari, bukan {{from}}, yaitu yang terlama yang diizinkan paket ruang kerja ini.",
         "unknown": "Impor mengubah {{subject}} ({{kind}})."
+      },
+      "kuma": {
+        "title": "Dari Uptime Kuma",
+        "description": "Pilih file kuma.db dari instalasi Uptime Kuma 2.x atau 3.0. Anda akan melihat apa saja yang dipindahkan sebelum ada yang berubah di sini.",
+        "file_label": "Database Uptime Kuma (kuma.db)",
+        "guide": "Cara beralih dari Uptime Kuma",
+        "reading": "Membaca {{file}}...",
+        "not_kuma": "File ini bukan database Uptime Kuma.",
+        "damaged": "Database ini rusak. Hentikan Uptime Kuma, salin lagi kuma.db miliknya, lalu pilih salinan baru tersebut.",
+        "old_version": "Database ini berasal dari Uptime Kuma 1.x. Tingkatkan dulu Uptime Kuma ke 2.x, lalu pilih kuma.db miliknya.",
+        "setup_too_large": "Konfigurasi dalam database ini terlalu besar untuk diimpor.",
+        "too_large": "File ini lebih besar daripada yang diterima server ini. Batasnya diatur oleh KUMA_IMPORT_MAX_MB. Reverse proxy di depannya bisa memiliki batas sendiri.",
+        "busy": "Server sedang membaca file lain. Coba lagi sebentar lagi.",
+        "settings_changed": "Pengaturan ruang kerja ini berubah sejak pratinjau. Periksa apa yang berubah sekarang, lalu impor.",
+        "unknown": "Jawaban server tidak sampai, jadi impor mungkin sudah selesai. Periksa monitor Anda sebelum mengimpor lagi, atau semuanya akan ditambahkan dua kali.",
+        "preview_title": "Yang dipindahkan dari {{file}}",
+        "preview_description": "Belum ada yang berubah. Impor menambahkan data ini berdampingan dengan yang sudah ada di ruang kerja ini, dan monitor aktif langsung mulai berjalan.",
+        "comes_over": "Dipindahkan",
+        "nothing": "Tidak ada isi database ini yang dapat diimpor.",
+        "left_out": "Tidak dipindahkan",
+        "changed": "Dipindahkan dengan perubahan",
+        "all": "Semuanya dipindahkan persis seperti di Uptime Kuma.",
+        "paused": "dijeda",
+        "loses_channel": "Monitor yang kehilangan saluran ini: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping tidak memiliki monitor bertipe {{reason}}.",
+          "invalid": "Peekaping tidak dapat menerima ini: {{reason}}",
+          "provider": "Peekaping tidak memiliki saluran pemberitahuan untuk {{reason}}.",
+          "apprise": "Uptime Kuma menjalankan Apprise sendiri, sedangkan Peekaping mengirim melalui server Apprise API. Tambahkan saluran Apprise dengan alamat server Anda.",
+          "maintenance": "Jendela pemeliharaan ini tidak dapat diimpor: {{reason}}",
+          "setting": "Peekaping tidak memiliki pengaturan seperti \"{{reason}}\", jadi pengaturan ini dilewati.",
+          "custom_css": "CSS khusus tidak disertakan, karena ditulis untuk halaman Uptime Kuma.",
+          "domain_expiry": "Peekaping tidak memberi peringatan saat domain akan kedaluwarsa. Monitor dengan peringatan tersebut aktif: {{number}}",
+          "value": "Pengaturan \"{{reason}}\" mendapat nilai lain.",
+          "webhook_payload": "Webhook mengirim format data Peekaping, bukan format Uptime Kuma. Periksa apa pun yang menerimanya.",
+          "page_group": "Grup monitor tidak bisa ditampilkan di halaman status, jadi monitor di dalamnya yang ditampilkan di sana.",
+          "name": "Nama diubah menjadi nama yang diterima Peekaping.",
+          "paused_by_group": "Dijeda, karena grup \"{{reason}}\" dijeda di Uptime Kuma.",
+          "push_url": "Alamatnya berubah dari /api/push/ menjadi /api/v1/push/ di server ini. Perbarui apa pun yang memanggilnya dengan URL push yang ditampilkan monitor hasil impor.",
+          "users": "Pengguna: {{number}}. Sebagai gantinya, undang orang ke ruang kerja ini.",
+          "api_keys": "Kunci API: {{number}}. Buat yang baru di Peekaping.",
+          "incidents": "Insiden di halaman status: {{number}}",
+          "remote_browsers": "Browser jarak jauh: {{number}}",
+          "retention": "Ruang kerja ini menyimpan riwayatnya selama {{to}} hari, bukan {{from}}.",
+          "cert_days": "Ruang kerja ini memperingatkan sertifikat yang akan kedaluwarsa {{to}} hari sebelumnya, bukan {{from}}.",
+          "cert_days_on": "Ruang kerja ini mulai memperingatkan sertifikat yang akan kedaluwarsa {{to}} hari sebelumnya.",
+          "cert_days_off": "Ruang kerja ini berhenti memperingatkan sertifikat yang akan kedaluwarsa."
+        }
       }
     }
   },
@@ -2191,6 +2258,33 @@
       "remove_hint": "Saat bagian dihapus, monitornya tetap ada di halaman, di luar bagian mana pun.",
       "remove_monitor": "Hapus {{name}}",
       "unnamed": "Bagian {{number}}"
+    },
+    "custom_css": {
+      "label": "CSS kustom",
+      "info": "Hanya mengatur gaya halaman publik. Tidak dapat memuat font, gambar, atau stylesheet dari alamat lain.",
+      "docs_link": "Nama kelas dan aturan",
+      "too_long": "CSS kustom maksimal {{max}} karakter"
+    },
+    "incidents": {
+      "title": "Insiden",
+      "info": "Pemberitahuan di bagian atas halaman publik sampai Anda menyelesaikannya. Setiap perubahan langsung disimpan.",
+      "post": "Posting insiden",
+      "edit": "Edit insiden",
+      "delete": "Hapus insiden",
+      "delete_description": "\"{{title}}\" akan dihapus permanen. Untuk menyimpannya, selesaikan saja.",
+      "message": "Pesan",
+      "severity": "Tingkat keparahan",
+      "severity_info": "Informasi",
+      "severity_warning": "Peringatan",
+      "severity_critical": "Kritis",
+      "title_required": "Masukkan judul",
+      "resolve": "Selesaikan",
+      "reopen": "Buka kembali",
+      "resolved": "Diselesaikan {{time}}",
+      "posted": "Diposting {{time}}",
+      "updated": "Diperbarui {{time}}",
+      "none": "Belum ada insiden",
+      "save_failed": "Insiden tidak dapat disimpan"
     }
   },
   "tags": {
@@ -2375,6 +2469,8 @@
     "reached": "Mencapai batas"
   },
   "monitor_groups": {
+    "edit": "Edit grup",
+    "edit_done": "Selesai",
     "new_group": "Grup baru",
     "new_group_inside": "Grup baru di dalam",
     "rename": "Ganti nama",

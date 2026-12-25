@@ -63,7 +63,8 @@ func setupTestDB(t *testing.T) *bun.DB {
 			slow_response_threshold_ms INTEGER,
 			slow_response_multiplier DOUBLE PRECISION,
 			slow_response_min_ms INTEGER,
-			slow_response_consecutive INTEGER NOT NULL DEFAULT 3
+			slow_response_consecutive INTEGER NOT NULL DEFAULT 3,
+			upside_down BOOLEAN NOT NULL DEFAULT FALSE
 		)
 	`)
 	require.NoError(t, err)

@@ -15,6 +15,7 @@ import (
 	"peekaping/internal/modules/notification_channel"
 	"peekaping/internal/modules/proxy"
 	"peekaping/internal/modules/setting"
+	"peekaping/internal/modules/shared"
 	"peekaping/internal/modules/status_page"
 	"peekaping/internal/modules/tag"
 	"peekaping/internal/modules/workspace"
@@ -103,26 +104,37 @@ func (s *ServiceImpl) addWorkspace(ctx context.Context, id workspace.ID, doc *Do
 	return nil
 }
 
-func (s *ServiceImpl) addSettings(ctx context.Context, id workspace.ID, doc *Document) error {
-	doc.Settings = Settings{DataRetentionDays: setting.DefaultDataRetentionDays, CertExpiryNotifyDays: slices.Clone(defaultCertExpiryNotifyDays)}
+func (s *ServiceImpl) addSettings(ctx context.Context, id workspace.ID, doc *Document) (err error) {
+	doc.Settings, err = s.currentSettings(ctx, id)
+	return err
+}
+
+// currentSettings are the workspace's settings, the default for one that isn't stored
+func (s *ServiceImpl) currentSettings(ctx context.Context, id workspace.ID) (Settings, error) {
 	retention, err := s.deps.Settings.GetByKey(ctx, id, workspace.DataRetentionPeriodKey)
 	if err != nil {
-		return err
-	}
-	if retention != nil {
-		if days, err := setting.ParseDataRetentionPeriod(retention.Value); err == nil {
-			doc.Settings.DataRetentionDays = days
-		}
+		return Settings{}, err
 	}
 	notify, err := s.deps.Settings.GetByKey(ctx, id, workspace.CertExpiryNotifyDaysKey)
 	if err != nil {
-		return err
+		return Settings{}, err
+	}
+	return settingsOf(retention, notify), nil
+}
+
+// settingsOf reads the stored settings, with the default for one that is nil or can't be read
+func settingsOf(retention, notify *shared.SettingModel) Settings {
+	current := Settings{DataRetentionDays: setting.DefaultDataRetentionDays, CertExpiryNotifyDays: slices.Clone(defaultCertExpiryNotifyDays)}
+	if retention != nil {
+		if days, err := setting.ParseDataRetentionPeriod(retention.Value); err == nil {
+			current.DataRetentionDays = days
+		}
 	}
 	var days []int
 	if notify != nil && json.Unmarshal([]byte(notify.Value), &days) == nil && days != nil {
-		doc.Settings.CertExpiryNotifyDays = days
+		current.CertExpiryNotifyDays = days
 	}
-	return nil
+	return current
 }
 
 func (s *ServiceImpl) addTags(ctx context.Context, id workspace.ID, doc *Document) error {
@@ -275,7 +287,7 @@ func exportedMonitor(m *monitor.Model) Monitor {
 		MaxRetries: m.MaxRetries, RetryInterval: m.RetryInterval, ResendInterval: m.ResendInterval,
 		LocationRule: string(m.LocationRule), LocationThreshold: m.LocationThreshold,
 		DomainExpiryNotification: m.DomainExpiryNotification,
-		Config:                   objectConfig(m.Config), PushToken: m.PushToken,
+		UpsideDown:               m.UpsideDown, Config: objectConfig(m.Config), PushToken: m.PushToken,
 	}
 	if m.SlowResponseMode != "" && m.SlowResponseMode != "off" {
 		consecutive := m.SlowResponseConsecutive
@@ -373,6 +385,9 @@ func (s *ServiceImpl) addStatusPages(ctx context.Context, id workspace.ID, doc *
 		if exported.MonitorRefs, exported.Sections, err = s.pageMonitors(ctx, p.ID, monitors); err != nil {
 			return err
 		}
+		if exported.Incidents, err = s.pageIncidents(ctx, p.ID); err != nil {
+			return err
+		}
 		doc.StatusPages[i] = exported
 	}
 	byNameThenRef(doc.StatusPages, func(p StatusPage) string { return p.Title }, func(p StatusPage) string { return p.Ref })
@@ -382,7 +397,7 @@ func (s *ServiceImpl) addStatusPages(ctx context.Context, id workspace.ID, doc *
 func exportedStatusPage(p *status_page.Model) StatusPage {
 	return StatusPage{
 		Ref: p.ID, Slug: p.Slug, Title: p.Title, Description: p.Description, Icon: p.Icon, Theme: p.Theme,
-		Published: p.Published, ShowLocations: p.ShowLocations, FooterText: p.FooterText, AutoRefreshInterval: p.AutoRefreshInterval,
+		Published: p.Published, ShowLocations: p.ShowLocations, FooterText: p.FooterText, CustomCSS: p.CustomCSS, AutoRefreshInterval: p.AutoRefreshInterval,
 	}
 }
 
@@ -398,6 +413,19 @@ func (s *ServiceImpl) pageDomains(ctx context.Context, pageID string) ([]string,
 	}
 	slices.Sort(domains)
 	return domains, nil
+}
+
+// pageIncidents returns the incidents of a status page, open and resolved
+func (s *ServiceImpl) pageIncidents(ctx context.Context, pageID string) ([]StatusPageIncident, error) {
+	incidents, err := s.deps.Incidents.List(ctx, pageID)
+	if err != nil {
+		return nil, err
+	}
+	return each(incidents, func(i *status_page.Incident) StatusPageIncident {
+		return StatusPageIncident{
+			Title: i.Title, Message: i.Message, Severity: i.Severity, ResolvedAt: i.ResolvedAt, CreatedAt: i.CreatedAt, UpdatedAt: i.UpdatedAt,
+		}
+	}), nil
 }
 
 // pageMonitors returns the refs of the monitors of a status page that the document holds, in the

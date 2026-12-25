@@ -15,7 +15,7 @@ import (
 
 // watchedTypes are the monitor types whose target is usually a public name. The setting does
 // nothing on another type. The web app lists the same ones (domain-expiry-support.ts).
-var watchedTypes = []string{"http", "http-keyword", "http-json-query", "tcp", "ping", "dns", "grpc-keyword", "smtp", "mqtt"}
+var watchedTypes = []string{"http", "http-keyword", "http-json-query", "tcp", "ping", "dns", "grpc-keyword", "smtp", "mqtt", "websocket"}
 
 // domainOf returns the registered domain of the monitor's target, or "" when it has none
 func domainOf(registry *executor.ExecutorRegistry, m *shared.Monitor) string {

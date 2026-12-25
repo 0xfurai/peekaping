@@ -380,6 +380,10 @@ func (m *MockStatsService) AggregateHeartbeat(ctx context.Context, hb *stats.Hea
 	return args.Error(0)
 }
 
+func (m *MockStatsService) Flush(ctx context.Context) error {
+	return nil
+}
+
 func (m *MockStatsService) RegisterEventHandlers(eventBus events.EventBus) {
 	m.Called(eventBus)
 }
@@ -2358,6 +2362,8 @@ func TestMonitorService_ChecksTheProbeOfAMonitor(t *testing.T) {
 		{"a probe that runs other types", "http", []string{"paris"}, `probe "Paris" doesn't run http monitors`},
 		{"a push monitor on a remote probe", "push", []string{"frankfurt"}, "a push monitor runs on the local probe only"},
 		{"a push monitor on the local probe", "push", []string{"local"}, ""},
+		{"a manual monitor on a remote probe", "manual", []string{"frankfurt"}, "a manual monitor runs on the local probe only"},
+		{"a manual monitor on the local probe", "manual", []string{"local"}, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			service, mockRepo, _, _, _, _, _, _ := setupMonitorService()

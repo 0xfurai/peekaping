@@ -856,6 +856,9 @@
         "security_title": "セキュリティ",
         "topic_description": "メッセージを送信する Kafka トピック"
       },
+      "manual": {
+        "description": "Peekaping は何もチェックしません。モニターは、ここまたはモニターのページで選んだステータスを保ちます。"
+      },
       "mongodb": {
         "command_description": "MongoDB コマンドを JSON 形式で実行します。指定がない場合はデフォルトで ping が使用されます。",
         "command_label": "コマンド（任意）",
@@ -1016,6 +1019,12 @@
           "label": "タグ",
           "no_tags": "タグがありません",
           "placeholder": "タグを選択"
+        },
+        "upside_down": {
+          "description": "失敗したチェックを「{{up}}」、成功したチェックを「{{down}}」として扱います。たとえば、閉じたままにしておくべきポートの監視に使えます。",
+          "label": "反転モード",
+          "push_description": "プッシュを受け取るとモニターは「{{down}}」になり、プッシュのない間隔が過ぎると「{{up}}」に戻ります。",
+          "slow_response_off": "反転モードでは応答遅延アラートはオフになります。チェックが失敗したときにモニターが「{{up}}」になるためです。"
         }
       },
       "snmp": {
@@ -1065,6 +1074,7 @@
         "http_json_query": "HTTP(s) - JSON クエリ",
         "http_keyword": "HTTP(s) - キーワード",
         "kafka": "Kafkaプロデューサー監視",
+        "manual": "手動モニター（ステータスを自分で設定）",
         "mongodb": "MongoDB データベースモニター",
         "mqtt": "MQTTブローカー監視",
         "mysql": "MySQL/MariaDB 監視",
@@ -1076,7 +1086,15 @@
         "snmp": "SNMP監視",
         "sqlserver": "Microsoft SQL Server 監視",
         "tcp": "TCPポートモニター",
+        "websocket": "WebSocketモニター",
         "smtp": "SMTPメールサーバー監視"
+      },
+      "websocket": {
+        "ignore_accept": "誤った Sec-WebSocket-Accept ヘッダーを無視する",
+        "ignore_accept_description": "接続は開くものの、ハンドシェイクに正しく応答しないサーバー向けです。",
+        "subprotocols": "サブプロトコル",
+        "subprotocols_description": "複数ある場合はカンマで区切ります。サーバーがどれも受け入れない場合、モニターは停止になります。",
+        "title": "WebSocket接続"
       },
       "smtp": {
         "authentication_title": "認証（オプション）",
@@ -1175,6 +1193,7 @@
       "monitor_for": "監視対象",
       "no_certificate_data": "証明書データなし",
       "seconds": "秒",
+      "set_status": "ステータスを設定",
       "slow_response_threshold_line": "しきい値: {{ms}} ms",
       "stats": {
         "last_24_hours": "過去 24 時間",
@@ -2082,6 +2101,54 @@
         "custom_domain_dropped_over_limit": "カスタムドメイン{{name}}は除外されました。このワークスペースのプランには、もう1つ追加する余裕がありません。",
         "retention_capped": "データ保存期間は{{from}}日ではなく{{to}}日です。これはこのワークスペースのプランで許可される最長の期間です。",
         "unknown": "インポートにより{{subject}}（{{kind}}）が変更されました。"
+      },
+      "kuma": {
+        "title": "Uptime Kumaから",
+        "description": "Uptime Kuma 2.xまたは3.0のインストールにあるkuma.dbファイルを選択してください。ここで何かが変更される前に、何が移行されるかを確認できます。",
+        "file_label": "Uptime Kumaのデータベース（kuma.db）",
+        "guide": "Uptime Kumaから乗り換える方法",
+        "reading": "{{file}}を読み込み中...",
+        "not_kuma": "このファイルはUptime Kumaのデータベースではありません。",
+        "damaged": "このデータベースは破損しています。Uptime Kumaを停止し、kuma.dbをもう一度コピーして、新しいコピーを選択してください。",
+        "old_version": "このデータベースはUptime Kuma 1.xのものです。先にUptime Kumaを2.xにアップグレードしてから、そのkuma.dbを選択してください。",
+        "setup_too_large": "このデータベースの設定内容は大きすぎるためインポートできません。",
+        "too_large": "このファイルは、このサーバーが受け付けるサイズを超えています。上限はKUMA_IMPORT_MAX_MBで設定します。手前のリバースプロキシに独自の上限がある場合もあります。",
+        "busy": "サーバーは別のファイルを読み込み中です。しばらくしてからもう一度お試しください。",
+        "settings_changed": "プレビューの後にこのワークスペースの設定が変更されました。変更内容をもう一度確認してからインポートしてください。",
+        "unknown": "サーバーの応答が届かなかったため、インポートは完了している可能性があります。もう一度インポートする前にモニターを確認してください。確認しないと、すべてが二重に追加されることがあります。",
+        "preview_title": "{{file}}から移行されるもの",
+        "preview_description": "まだ何も変更されていません。インポートすると、これらのレコードはこのワークスペースにすでにあるものと並んで追加され、有効なモニターはすぐに実行を開始します。",
+        "comes_over": "移行されるもの",
+        "nothing": "このデータベースにはインポートできるものがありません。",
+        "left_out": "移行されないもの",
+        "changed": "変更して移行されるもの",
+        "all": "すべてUptime Kumaのとおりに移行されます。",
+        "paused": "一時停止中",
+        "loses_channel": "この通知チャンネルが外れるモニター: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekapingには{{reason}}タイプのモニターがありません。",
+          "invalid": "Peekapingではこれを取り込めません: {{reason}}",
+          "provider": "Peekapingには{{reason}}用の通知チャンネルがありません。",
+          "apprise": "Uptime Kumaは自身でAppriseを実行しますが、PeekapingはApprise APIサーバーを通じて送信します。お使いのサーバーのアドレスでAppriseチャンネルを追加してください。",
+          "maintenance": "このメンテナンス時間帯はインポートできません: {{reason}}",
+          "setting": "Peekapingには「{{reason}}」のような設定がないため、除外されます。",
+          "custom_css": "カスタムCSSはUptime Kumaのページ用に書かれているため、取り込まれません。",
+          "domain_expiry": "Peekapingはドメインの有効期限が近づいても警告しません。この警告が有効になっているモニター: {{number}}",
+          "value": "設定「{{reason}}」は別の値になります。",
+          "webhook_payload": "WebhookはUptime KumaではなくPeekapingのデータ形式で送信します。受信側を確認してください。",
+          "page_group": "モニターグループはステータスページに表示できないため、代わりにグループ内のモニターが表示されます。",
+          "name": "名前はPeekapingが受け付けるものに変更されます。",
+          "paused_by_group": "Uptime Kumaでグループ「{{reason}}」が一時停止されているため、一時停止になります。",
+          "push_url": "このサーバーではアドレスが/api/push/から/api/v1/push/に変わります。呼び出している側を、インポートしたモニターに表示されるプッシュURLに更新してください。",
+          "users": "ユーザー: {{number}}。代わりに、このワークスペースにメンバーを招待してください。",
+          "api_keys": "APIキー: {{number}}。Peekapingで新しく作成してください。",
+          "incidents": "ステータスページのインシデント: {{number}}",
+          "remote_browsers": "リモートブラウザ: {{number}}",
+          "retention": "このワークスペースは履歴を{{from}}日ではなく{{to}}日間保存します。",
+          "cert_days": "このワークスペースは証明書の期限切れを{{from}}日前ではなく{{to}}日前に通知します。",
+          "cert_days_on": "このワークスペースは証明書の期限切れを{{to}}日前に通知するようになります。",
+          "cert_days_off": "このワークスペースは証明書の期限切れを通知しなくなります。"
+        }
       }
     }
   },
@@ -2191,6 +2258,33 @@
       "remove_hint": "セクションを削除しても、その監視対象はセクションの外でページに残ります。",
       "remove_monitor": "{{name}} を削除",
       "unnamed": "セクション {{number}}"
+    },
+    "custom_css": {
+      "label": "カスタム CSS",
+      "info": "公開ページにのみ適用されます。他のアドレスからフォント、画像、スタイルシートを読み込むことはできません。",
+      "docs_link": "クラス名とルール",
+      "too_long": "カスタム CSS は {{max}} 文字以内で入力してください"
+    },
+    "incidents": {
+      "title": "インシデント",
+      "info": "解決するまで公開ページの上部に表示されるお知らせです。変更はすぐに保存されます。",
+      "post": "インシデントを投稿",
+      "edit": "インシデントを編集",
+      "delete": "インシデントを削除",
+      "delete_description": "「{{title}}」は完全に削除されます。残しておくには、代わりに解決済みにしてください。",
+      "message": "メッセージ",
+      "severity": "重大度",
+      "severity_info": "情報",
+      "severity_warning": "警告",
+      "severity_critical": "重大",
+      "title_required": "タイトルを入力してください",
+      "resolve": "解決",
+      "reopen": "再オープン",
+      "resolved": "解決: {{time}}",
+      "posted": "投稿: {{time}}",
+      "updated": "更新: {{time}}",
+      "none": "インシデントはまだありません",
+      "save_failed": "インシデントを保存できませんでした"
     }
   },
   "tags": {
@@ -2375,6 +2469,8 @@
     "reached": "上限に達しています"
   },
   "monitor_groups": {
+    "edit": "グループを編集",
+    "edit_done": "完了",
     "new_group": "新しいグループ",
     "new_group_inside": "中に新しいグループ",
     "rename": "名前を変更",

@@ -856,6 +856,9 @@
         "security_title": "Security",
         "topic_description": "The Kafka topic to produce messages to"
       },
+      "manual": {
+        "description": "Peekaping checks nothing. The monitor keeps the status you choose here or on its page."
+      },
       "mongodb": {
         "command_description": "MongoDB command to execute as JSON. Defaults to ping if not specified.",
         "command_label": "Command (Optional)",
@@ -1016,6 +1019,12 @@
           "label": "Tags",
           "no_tags": "No tags available",
           "placeholder": "Select tags"
+        },
+        "upside_down": {
+          "description": "A check that fails counts as \"{{up}}\", and one that passes as \"{{down}}\". For a port that must stay closed, for example.",
+          "label": "Upside-down mode",
+          "push_description": "A push takes the monitor to \"{{down}}\", and an interval without a push brings it back to \"{{up}}\".",
+          "slow_response_off": "Slow response alerts are off in upside-down mode: the monitor is \"{{up}}\" when its check fails."
         }
       },
       "snmp": {
@@ -1095,6 +1104,7 @@
         "http_json_query": "HTTP(s) - Json Query",
         "http_keyword": "HTTP(s) - Keyword",
         "kafka": "Kafka Producer Monitor",
+        "manual": "Manual Monitor (you set the status yourself)",
         "mongodb": "MongoDB Database Monitor",
         "mqtt": "MQTT Broker Monitor",
         "mysql": "MySQL/MariaDB Monitor",
@@ -1106,7 +1116,15 @@
         "smtp": "SMTP Mail Server Monitor",
         "snmp": "SNMP Monitor",
         "sqlserver": "Microsoft SQL Server Monitor",
-        "tcp": "TCP Port Monitor"
+        "tcp": "TCP Port Monitor",
+        "websocket": "WebSocket Monitor"
+      },
+      "websocket": {
+        "ignore_accept": "Ignore a wrong Sec-WebSocket-Accept header",
+        "ignore_accept_description": "For a server that opens the connection but answers the handshake incorrectly.",
+        "subprotocols": "Subprotocols",
+        "subprotocols_description": "Separate several with commas. The monitor is Down if the server accepts none of them.",
+        "title": "WebSocket Connection"
       }
     },
     "page": {
@@ -1175,6 +1193,7 @@
       "monitor_for": "monitor for",
       "no_certificate_data": "No certificate data",
       "seconds": "seconds",
+      "set_status": "Set status",
       "slow_response_threshold_line": "Threshold: {{ms}} ms",
       "stats": {
         "last_24_hours": "Last 24 hours",
@@ -2082,6 +2101,54 @@
         "custom_domain_dropped_over_limit": "The custom domain {{name}} was left out: this workspace's plan has no room for another one.",
         "retention_capped": "The data retention period is {{to}} days instead of {{from}}, the most this workspace's plan allows.",
         "unknown": "The import changed {{subject}} ({{kind}})."
+      },
+      "kuma": {
+        "title": "From Uptime Kuma",
+        "description": "Choose the kuma.db file of an Uptime Kuma 2.x or 3.0 install. You see what comes over before anything changes here.",
+        "file_label": "Uptime Kuma database (kuma.db)",
+        "guide": "How to switch from Uptime Kuma",
+        "reading": "Reading {{file}}...",
+        "not_kuma": "This file is not an Uptime Kuma database.",
+        "damaged": "This database is damaged. Stop Uptime Kuma, copy its kuma.db again, and choose the new copy.",
+        "old_version": "This database is from Uptime Kuma 1.x. Upgrade Uptime Kuma to 2.x first, then choose its kuma.db.",
+        "setup_too_large": "The setup in this database is too large to import.",
+        "too_large": "This file is larger than this server takes. KUMA_IMPORT_MAX_MB sets the limit. A reverse proxy in front of it can have a limit of its own.",
+        "busy": "The server is reading another file. Try again in a moment.",
+        "settings_changed": "The settings of this workspace have changed since the preview. Check what changes now, then import.",
+        "unknown": "The server's answer didn't arrive, so the import may have finished. Check your monitors before you import again, or everything is added twice.",
+        "preview_title": "What comes over from {{file}}",
+        "preview_description": "Nothing has changed yet. An import adds these records beside the ones already in this workspace, and active monitors start running at once.",
+        "comes_over": "Comes over",
+        "nothing": "Nothing in this database can be imported.",
+        "left_out": "Doesn't come over",
+        "changed": "Comes over changed",
+        "all": "Everything comes over as it is in Uptime Kuma.",
+        "paused": "paused",
+        "loses_channel": "Monitors that lose it: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping has no monitors of type {{reason}}.",
+          "invalid": "Peekaping can't take this: {{reason}}",
+          "provider": "Peekaping has no notification channel for {{reason}}.",
+          "apprise": "Uptime Kuma runs Apprise itself, and Peekaping sends through an Apprise API server. Add an Apprise channel with the address of yours.",
+          "maintenance": "This maintenance window can't be imported: {{reason}}",
+          "setting": "Peekaping has no setting like \"{{reason}}\", so it is left out.",
+          "custom_css": "Custom CSS is left out, because it is written for Uptime Kuma's page.",
+          "domain_expiry": "Peekaping doesn't warn when a domain is about to expire. Monitors with that warning turned on: {{number}}",
+          "value": "The setting \"{{reason}}\" gets another value.",
+          "webhook_payload": "The webhook sends Peekaping's data format, not Uptime Kuma's. Check whatever receives it.",
+          "page_group": "A monitor group can't be on a status page, so the monitors in it are there instead.",
+          "name": "The name is changed to one that Peekaping takes.",
+          "paused_by_group": "Paused, because the group \"{{reason}}\" is paused in Uptime Kuma.",
+          "push_url": "The address changes from /api/push/ to /api/v1/push/ on this server. Update whatever calls it with the push URL that the imported monitor shows.",
+          "users": "Users: {{number}}. Invite people to this workspace instead.",
+          "api_keys": "API keys: {{number}}. Create new ones in Peekaping.",
+          "incidents": "Incidents on status pages: {{number}}",
+          "remote_browsers": "Remote browsers: {{number}}",
+          "retention": "This workspace keeps its history for {{to}} days instead of {{from}}.",
+          "cert_days": "This workspace warns about an expiring certificate {{to}} days ahead instead of {{from}}.",
+          "cert_days_on": "This workspace starts to warn about an expiring certificate, {{to}} days ahead.",
+          "cert_days_off": "This workspace stops warning about expiring certificates."
+        }
       }
     }
   },
@@ -2191,6 +2258,33 @@
       "remove_hint": "Removing a section keeps its monitors on the page, outside any section.",
       "remove_monitor": "Remove {{name}}",
       "unnamed": "Section {{number}}"
+    },
+    "custom_css": {
+      "label": "Custom CSS",
+      "info": "Styles the public page only. It can't load fonts, images or stylesheets from other addresses.",
+      "docs_link": "Class names and rules",
+      "too_long": "Custom CSS can have at most {{max}} characters"
+    },
+    "incidents": {
+      "title": "Incidents",
+      "info": "Notices at the top of the public page until you resolve them. Each change is saved right away.",
+      "post": "Post incident",
+      "edit": "Edit incident",
+      "delete": "Delete incident",
+      "delete_description": "\"{{title}}\" is deleted for good. To keep it, resolve it instead.",
+      "message": "Message",
+      "severity": "Severity",
+      "severity_info": "Information",
+      "severity_warning": "Warning",
+      "severity_critical": "Critical",
+      "title_required": "Enter a title",
+      "resolve": "Resolve",
+      "reopen": "Reopen",
+      "resolved": "Resolved {{time}}",
+      "posted": "Posted {{time}}",
+      "updated": "Updated {{time}}",
+      "none": "No incidents yet",
+      "save_failed": "Couldn't save the incident"
     }
   },
   "tags": {
@@ -2375,6 +2469,8 @@
     "reached": "At the limit"
   },
   "monitor_groups": {
+    "edit": "Edit groups",
+    "edit_done": "Done",
     "new_group": "New group",
     "new_group_inside": "New group inside",
     "rename": "Rename",

@@ -856,6 +856,9 @@
         "security_title": "Bảo mật",
         "topic_description": "Chủ đề Kafka để gửi tin nhắn"
       },
+      "manual": {
+        "description": "Peekaping không kiểm tra gì cả. Giám sát giữ trạng thái bạn chọn ở đây hoặc trên trang của nó."
+      },
       "mongodb": {
         "command_description": "Lệnh MongoDB cần thực thi dưới dạng JSON. Mặc định là ping nếu không được chỉ định.",
         "command_label": "Lệnh (Tùy chọn)",
@@ -1016,6 +1019,12 @@
           "label": "Thẻ",
           "no_tags": "Không có thẻ",
           "placeholder": "Chọn thẻ"
+        },
+        "upside_down": {
+          "description": "Lần kiểm tra thất bại được tính là \"{{up}}\", còn thành công được tính là \"{{down}}\". Ví dụ, dùng cho một cổng phải luôn đóng.",
+          "label": "Chế độ đảo ngược",
+          "push_description": "Một lần push chuyển monitor sang \"{{down}}\", và một khoảng thời gian không có push đưa nó trở lại \"{{up}}\".",
+          "slow_response_off": "Trong chế độ đảo ngược, cảnh báo phản hồi chậm bị tắt: monitor ở trạng thái \"{{up}}\" khi kiểm tra thất bại."
         }
       },
       "snmp": {
@@ -1065,6 +1074,7 @@
         "http_json_query": "HTTP(s) - Truy vấn JSON",
         "http_keyword": "HTTP(s) - Từ khóa",
         "kafka": "Giám sát Producer Kafka",
+        "manual": "Giám sát thủ công (bạn tự đặt trạng thái)",
         "mongodb": "Giám sát Cơ sở dữ liệu MongoDB",
         "mqtt": "Giám sát MQTT Broker",
         "mysql": "Giám sát MySQL/MariaDB",
@@ -1076,7 +1086,15 @@
         "smtp": "Giám sát máy chủ thư SMTP",
         "snmp": "Giám sát SNMP",
         "sqlserver": "Giám sát Microsoft SQL Server",
-        "tcp": "Giám sát cổng TCP"
+        "tcp": "Giám sát cổng TCP",
+        "websocket": "Giám sát WebSocket"
+      },
+      "websocket": {
+        "ignore_accept": "Bỏ qua tiêu đề Sec-WebSocket-Accept sai",
+        "ignore_accept_description": "Dành cho máy chủ mở kết nối nhưng trả lời bắt tay không đúng.",
+        "subprotocols": "Giao thức con",
+        "subprotocols_description": "Phân tách nhiều mục bằng dấu phẩy. Giám sát bị ngừng nếu máy chủ không chấp nhận mục nào.",
+        "title": "Kết nối WebSocket"
       },
       "smtp": {
         "authentication_title": "Xác thực (Tùy chọn)",
@@ -1175,6 +1193,7 @@
       "monitor_for": "Giám sát",
       "no_certificate_data": "Không có dữ liệu chứng chỉ",
       "seconds": "giây",
+      "set_status": "Đặt trạng thái",
       "slow_response_threshold_line": "Ngưỡng: {{ms}} ms",
       "stats": {
         "last_24_hours": "24 giờ qua",
@@ -2082,6 +2101,54 @@
         "custom_domain_dropped_over_limit": "Tên miền tùy chỉnh {{name}} đã bị bỏ qua: gói của không gian làm việc này không còn chỗ cho thêm một tên miền nữa.",
         "retention_capped": "Thời gian lưu trữ dữ liệu là {{to}} ngày thay vì {{from}}, mức tối đa mà gói của không gian làm việc này cho phép.",
         "unknown": "Việc nhập đã thay đổi {{subject}} ({{kind}})."
+      },
+      "kuma": {
+        "title": "Từ Uptime Kuma",
+        "description": "Chọn tệp kuma.db của một bản cài đặt Uptime Kuma 2.x hoặc 3.0. Bạn sẽ thấy những gì được chuyển sang trước khi có bất kỳ thay đổi nào ở đây.",
+        "file_label": "Cơ sở dữ liệu Uptime Kuma (kuma.db)",
+        "guide": "Cách chuyển từ Uptime Kuma",
+        "reading": "Đang đọc {{file}}...",
+        "not_kuma": "Tệp này không phải cơ sở dữ liệu Uptime Kuma.",
+        "damaged": "Cơ sở dữ liệu này bị hỏng. Hãy dừng Uptime Kuma, sao chép lại tệp kuma.db rồi chọn bản sao mới.",
+        "old_version": "Cơ sở dữ liệu này thuộc Uptime Kuma 1.x. Hãy nâng cấp Uptime Kuma lên 2.x trước, rồi chọn tệp kuma.db của nó.",
+        "setup_too_large": "Cấu hình trong cơ sở dữ liệu này quá lớn nên không thể nhập.",
+        "too_large": "Tệp này lớn hơn mức máy chủ này chấp nhận. Giới hạn được đặt bằng KUMA_IMPORT_MAX_MB. Reverse proxy phía trước có thể có giới hạn riêng.",
+        "busy": "Máy chủ đang đọc một tệp khác. Hãy thử lại sau giây lát.",
+        "settings_changed": "Cài đặt của không gian làm việc này đã thay đổi kể từ bản xem trước. Hãy kiểm tra những gì sẽ thay đổi bây giờ rồi nhập.",
+        "unknown": "Câu trả lời của máy chủ không đến nơi, nên việc nhập có thể đã hoàn tất. Hãy kiểm tra các monitor của bạn trước khi nhập lại, nếu không mọi thứ sẽ được thêm hai lần.",
+        "preview_title": "Những gì được chuyển sang từ {{file}}",
+        "preview_description": "Chưa có gì thay đổi. Việc nhập sẽ thêm các bản ghi này cạnh những bản ghi đã có trong không gian làm việc này, và các giám sát đang hoạt động sẽ chạy ngay.",
+        "comes_over": "Được chuyển sang",
+        "nothing": "Không có gì trong cơ sở dữ liệu này có thể nhập được.",
+        "left_out": "Không được chuyển sang",
+        "changed": "Được chuyển sang nhưng có thay đổi",
+        "all": "Mọi thứ được chuyển sang đúng như trong Uptime Kuma.",
+        "paused": "tạm dừng",
+        "loses_channel": "Các giám sát sẽ mất kênh này: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping không có giám sát loại {{reason}}.",
+          "invalid": "Peekaping không thể nhận mục này: {{reason}}",
+          "provider": "Peekaping không có kênh thông báo cho {{reason}}.",
+          "apprise": "Uptime Kuma tự chạy Apprise, còn Peekaping gửi qua một máy chủ Apprise API. Hãy thêm một kênh Apprise với địa chỉ máy chủ của bạn.",
+          "maintenance": "Không thể nhập lịch bảo trì này: {{reason}}",
+          "setting": "Peekaping không có cài đặt nào như \"{{reason}}\", nên nó bị bỏ qua.",
+          "custom_css": "CSS tùy chỉnh bị bỏ qua vì nó được viết cho trang của Uptime Kuma.",
+          "domain_expiry": "Peekaping không cảnh báo khi tên miền sắp hết hạn. Số giám sát đang bật cảnh báo đó: {{number}}",
+          "value": "Cài đặt \"{{reason}}\" nhận một giá trị khác.",
+          "webhook_payload": "Webhook gửi dữ liệu theo định dạng của Peekaping, không phải của Uptime Kuma. Hãy kiểm tra hệ thống nhận dữ liệu này.",
+          "page_group": "Nhóm giám sát không thể nằm trên trang trạng thái, nên các giám sát trong nhóm được đưa lên đó thay thế.",
+          "name": "Tên được đổi thành tên mà Peekaping chấp nhận.",
+          "paused_by_group": "Tạm dừng, vì nhóm \"{{reason}}\" đang tạm dừng trong Uptime Kuma.",
+          "push_url": "Địa chỉ trên máy chủ này đổi từ /api/push/ thành /api/v1/push/. Hãy cập nhật mọi nơi gọi đến nó bằng URL đẩy mà monitor đã nhập hiển thị.",
+          "users": "Người dùng: {{number}}. Thay vào đó, hãy mời mọi người vào không gian làm việc này.",
+          "api_keys": "Khóa API: {{number}}. Hãy tạo khóa mới trong Peekaping.",
+          "incidents": "Sự cố trên các trang trạng thái: {{number}}",
+          "remote_browsers": "Trình duyệt từ xa: {{number}}",
+          "retention": "Không gian làm việc này giữ lịch sử trong {{to}} ngày thay vì {{from}}.",
+          "cert_days": "Không gian làm việc này cảnh báo chứng chỉ sắp hết hạn trước {{to}} ngày thay vì {{from}}.",
+          "cert_days_on": "Không gian làm việc này bắt đầu cảnh báo chứng chỉ sắp hết hạn trước {{to}} ngày.",
+          "cert_days_off": "Không gian làm việc này ngừng cảnh báo chứng chỉ sắp hết hạn."
+        }
       }
     }
   },
@@ -2191,6 +2258,33 @@
       "remove_hint": "Khi xóa một mục, các bộ giám sát của mục vẫn ở trên trang, ngoài các mục.",
       "remove_monitor": "Gỡ {{name}}",
       "unnamed": "Mục {{number}}"
+    },
+    "custom_css": {
+      "label": "CSS tùy chỉnh",
+      "info": "Chỉ định kiểu cho trang công khai. Không thể tải phông chữ, hình ảnh hoặc biểu định kiểu từ địa chỉ khác.",
+      "docs_link": "Tên lớp và quy tắc",
+      "too_long": "CSS tùy chỉnh có thể có tối đa {{max}} ký tự"
+    },
+    "incidents": {
+      "title": "Sự cố",
+      "info": "Thông báo ở đầu trang công khai cho đến khi bạn giải quyết. Mỗi thay đổi được lưu ngay.",
+      "post": "Đăng sự cố",
+      "edit": "Sửa sự cố",
+      "delete": "Xóa sự cố",
+      "delete_description": "\"{{title}}\" sẽ bị xóa vĩnh viễn. Để giữ lại, hãy đánh dấu là đã giải quyết.",
+      "message": "Nội dung",
+      "severity": "Mức độ nghiêm trọng",
+      "severity_info": "Thông tin",
+      "severity_warning": "Cảnh báo",
+      "severity_critical": "Nghiêm trọng",
+      "title_required": "Nhập tiêu đề",
+      "resolve": "Giải quyết",
+      "reopen": "Mở lại",
+      "resolved": "Đã giải quyết {{time}}",
+      "posted": "Đã đăng {{time}}",
+      "updated": "Đã cập nhật {{time}}",
+      "none": "Chưa có sự cố nào",
+      "save_failed": "Không thể lưu sự cố"
     }
   },
   "tags": {
@@ -2375,6 +2469,8 @@
     "reached": "Đã đạt giới hạn"
   },
   "monitor_groups": {
+    "edit": "Chỉnh sửa nhóm",
+    "edit_done": "Xong",
     "new_group": "Nhóm mới",
     "new_group_inside": "Nhóm con mới",
     "rename": "Đổi tên",

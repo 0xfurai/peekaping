@@ -856,6 +856,9 @@
         "security_title": "Slándáil",
         "topic_description": "An t-ábhar Kafka le teachtaireachtaí a chur isteach"
       },
+      "manual": {
+        "description": "Ní sheiceálann Peekaping aon rud. Coinníonn an monatóir an stádas a roghnaíonn tú anseo nó ar a leathanach."
+      },
       "mongodb": {
         "command_description": "Ordú MongoDB a rith mar JSON. Mura bhfuil sé shainithe, úsáidfear ping de réir réamhshocraithe.",
         "command_label": "Ordú (roghnach)",
@@ -1016,6 +1019,12 @@
           "label": "Clibeanna",
           "no_tags": "Níl aon clibeanna ar fáil",
           "placeholder": "Roghnaigh taganna"
+        },
+        "upside_down": {
+          "description": "Áirítear seiceáil a theipeann mar \"{{up}}\", agus ceann a éiríonn léi mar \"{{down}}\". Mar shampla, do phort a chaithfidh fanacht dúnta.",
+          "label": "Mód bunoscionn",
+          "push_description": "Cuireann push an monatóir go \"{{down}}\", agus tugann eatramh gan push ar ais go \"{{up}}\" é.",
+          "slow_response_off": "Tá foláirimh freagartha mhaill as sa mhód bunoscionn: bíonn an monatóir \"{{up}}\" nuair a theipeann ar a sheiceáil."
         }
       },
       "snmp": {
@@ -1065,6 +1074,7 @@
         "http_json_query": "HTTP(s) - Iarratas JSON",
         "http_keyword": "HTTP(s) - Eochairfhocal",
         "kafka": "Monaitéir Fhuirceora Kafka",
+        "manual": "Monatóir láimhe (socraíonn tú féin an stádas)",
         "mongodb": "Monaitéir Bunachar Sonraí MongoDB",
         "mqtt": "Monaitéir Broker MQTT",
         "mysql": "Monaitéir MySQL/MariaDB",
@@ -1076,7 +1086,15 @@
         "snmp": "Monaitéir SNMP",
         "sqlserver": "Monataoir Microsoft SQL Server",
         "tcp": "Monaitir Port TCP",
+        "websocket": "Monatóireacht WebSocket",
         "smtp": "Monatóir freastalaí ríomhphoist SMTP"
+      },
+      "websocket": {
+        "ignore_accept": "Déan neamhaird de cheanntásc Sec-WebSocket-Accept mícheart",
+        "ignore_accept_description": "Le haghaidh freastalaí a osclaíonn an ceangal ach a fhreagraíonn an croitheadh láimhe go mícheart.",
+        "subprotocols": "Fophrótacail",
+        "subprotocols_description": "Scar cinn éagsúla le camóga. Tá an monatóir síos mura nglacann an freastalaí le ceann ar bith díobh.",
+        "title": "Ceangal WebSocket"
       },
       "smtp": {
         "authentication_title": "Fíordheimhniú (Roghnach)",
@@ -1175,6 +1193,7 @@
       "monitor_for": "monatóireacht ar",
       "no_certificate_data": "Níl sonraí ar an gceartúireacht",
       "seconds": "soicindí",
+      "set_status": "Socraigh an stádas",
       "slow_response_threshold_line": "Tairseach: {{ms}} ms",
       "stats": {
         "last_24_hours": "24 uair an chloig anuas",
@@ -2081,6 +2100,54 @@
         "custom_domain_dropped_over_limit": "Fágadh an fearann saincheaptha {{name}} ar lár: níl spás i bplean an spáis oibre seo d'fhearann eile.",
         "retention_capped": "Is {{to}} lá é an tréimhse coinneála sonraí in ionad {{from}}, an t-uasmhéid a cheadaíonn plean an spáis oibre seo.",
         "unknown": "D'athraigh an iompórtáil {{subject}} ({{kind}})."
+      },
+      "kuma": {
+        "title": "Ó Uptime Kuma",
+        "description": "Roghnaigh an comhad kuma.db ó shuiteáil Uptime Kuma 2.x nó 3.0. Feicfidh tú cad a thiocfaidh anall sula n-athraítear aon rud anseo.",
+        "file_label": "Bunachar sonraí Uptime Kuma (kuma.db)",
+        "guide": "Conas aistriú ó Uptime Kuma",
+        "reading": "{{file}} á léamh...",
+        "not_kuma": "Ní bunachar sonraí Uptime Kuma é an comhad seo.",
+        "damaged": "Tá damáiste déanta don bhunachar sonraí seo. Stop Uptime Kuma, cóipeáil a kuma.db arís, agus roghnaigh an chóip nua.",
+        "old_version": "Is ó Uptime Kuma 1.x an bunachar sonraí seo. Uasghrádaigh Uptime Kuma go 2.x ar dtús, ansin roghnaigh a kuma.db.",
+        "setup_too_large": "Tá an chumraíocht sa bhunachar sonraí seo rómhór le hiompórtáil.",
+        "too_large": "Tá an comhad seo níos mó ná mar a ghlacann an freastalaí seo leis. Socraíonn KUMA_IMPORT_MAX_MB an teorainn. Féadfaidh a theorainn féin a bheith ag seachfhreastalaí droim ar ais os a chomhair.",
+        "busy": "Tá an freastalaí ag léamh comhaid eile. Bain triail eile as i gceann nóiméid.",
+        "settings_changed": "Tá socruithe an spáis oibre seo athraithe ón réamhamharc. Seiceáil cad a athraíonn anois, ansin iompórtáil.",
+        "unknown": "Níor tháinig freagra an fhreastalaí, mar sin seans go bhfuil an t-iompórtáil críochnaithe. Seiceáil do mhonatóirí sula n-iompórtálann tú arís, nó cuirfear gach rud leis faoi dhó.",
+        "preview_title": "Cad a thiocfaidh anall ó {{file}}",
+        "preview_description": "Níl aon rud athraithe fós. Cuireann iompórtáil na taifid seo taobh leo siúd atá sa spás oibre seo cheana, agus tosaíonn monatóirí gníomhacha ag rith láithreach.",
+        "comes_over": "Tiocfaidh anall",
+        "nothing": "Ní féidir aon rud sa bhunachar sonraí seo a iompórtáil.",
+        "left_out": "Ní thiocfaidh anall",
+        "changed": "Tiocfaidh anall le hathruithe",
+        "all": "Tiocfaidh gach rud anall mar atá sé in Uptime Kuma.",
+        "paused": "ar sos",
+        "loses_channel": "Monatóirí a chaillfidh é: {{monitors}}",
+        "notes": {
+          "monitor_type": "Níl monatóirí de chineál {{reason}} ag Peekaping.",
+          "invalid": "Ní féidir le Peekaping glacadh leis seo: {{reason}}",
+          "provider": "Níl cainéal fógra ag Peekaping le haghaidh {{reason}}.",
+          "apprise": "Ritheann Uptime Kuma Apprise é féin, ach seolann Peekaping trí fhreastalaí Apprise API. Cuir cainéal Apprise leis le seoladh do fhreastalaí.",
+          "maintenance": "Ní féidir an fhuinneog chothromaíochta seo a iompórtáil: {{reason}}",
+          "setting": "Níl aon socrú cosúil le \"{{reason}}\" ag Peekaping, mar sin fágtar ar lár é.",
+          "custom_css": "Fágtar CSS saincheaptha ar lár, mar gur scríobhadh é do leathanach Uptime Kuma.",
+          "domain_expiry": "Ní thugann Peekaping rabhadh nuair atá fearann ar tí dul in éag. Monatóirí a bhfuil an rabhadh sin curtha ar siúl iontu: {{number}}",
+          "value": "Faigheann an socrú \"{{reason}}\" luach eile.",
+          "webhook_payload": "Seolann an webhook formáid sonraí Peekaping, ní formáid Uptime Kuma. Seiceáil cibé rud a fhaigheann é.",
+          "page_group": "Ní féidir grúpa monatóirí a bheith ar leathanach stádais, mar sin tá na monatóirí atá ann ansin ina ionad.",
+          "name": "Athraítear an t-ainm go ceann a nglacann Peekaping leis.",
+          "paused_by_group": "Ar sos, toisc go bhfuil an grúpa \"{{reason}}\" ar sos in Uptime Kuma.",
+          "push_url": "Athraíonn an seoladh ó /api/push/ go /api/v1/push/ ar an bhfreastalaí seo. Nuashonraigh cibé rud a ghlaonn air leis an URL brú a thaispeánann an monatóir iompórtáilte.",
+          "users": "Úsáideoirí: {{number}}. Tabhair cuireadh do dhaoine chuig an spás oibre seo ina ionad sin.",
+          "api_keys": "Eochracha API: {{number}}. Cruthaigh cinn nua in Peekaping.",
+          "incidents": "Teagmhais ar leathanaigh stádais: {{number}}",
+          "remote_browsers": "Brabhsálaithe cianda: {{number}}",
+          "retention": "Coinníonn an spás oibre seo a stair ar feadh {{to}} lá in ionad {{from}}.",
+          "cert_days": "Tugann an spás oibre seo rabhadh faoi dheimhniú atá ag dul in éag {{to}} lá roimh ré in ionad {{from}}.",
+          "cert_days_on": "Tosaíonn an spás oibre seo ag tabhairt rabhadh faoi dheimhniú atá ag dul in éag {{to}} lá roimh ré.",
+          "cert_days_off": "Stopann an spás oibre seo de rabhadh a thabhairt faoi dheimhnithe atá ag dul in éag."
+        }
       }
     }
   },
@@ -2190,6 +2257,33 @@
       "remove_hint": "Nuair a bhaintear rannóg, fanann a monatóirí ar an leathanach, lasmuigh de na rannóga.",
       "remove_monitor": "Bain {{name}}",
       "unnamed": "Rannóg {{number}}"
+    },
+    "custom_css": {
+      "label": "CSS saincheaptha",
+      "info": "Ní stílíonn sé ach an leathanach poiblí. Ní féidir leis clónna, íomhánna ná stílbhileoga a lódáil ó sheoltaí eile.",
+      "docs_link": "Ainmneacha aicmí agus rialacha",
+      "too_long": "Is féidir {{max}} carachtar ar a mhéad a bheith i CSS saincheaptha"
+    },
+    "incidents": {
+      "title": "Teagmhais",
+      "info": "Fógraí ag barr an leathanaigh phoiblí go dtí go réitíonn tú iad. Sábháiltear gach athrú láithreach.",
+      "post": "Foilsigh teagmhas",
+      "edit": "Cuir teagmhas in eagar",
+      "delete": "Scrios teagmhas",
+      "delete_description": "Scriosfar \"{{title}}\" go buan. Chun é a choinneáil, réitigh é ina ionad sin.",
+      "message": "Teachtaireacht",
+      "severity": "Déine",
+      "severity_info": "Eolas",
+      "severity_warning": "Rabhadh",
+      "severity_critical": "Criticiúil",
+      "title_required": "Cuir teideal isteach",
+      "resolve": "Réitigh",
+      "reopen": "Athoscail",
+      "resolved": "Réitithe {{time}}",
+      "posted": "Foilsithe {{time}}",
+      "updated": "Nuashonraithe {{time}}",
+      "none": "Níl aon teagmhais ann fós",
+      "save_failed": "Níorbh fhéidir an teagmhas a shábháil"
     }
   },
   "tags": {
@@ -2374,6 +2468,8 @@
     "reached": "Ag an teorainn"
   },
   "monitor_groups": {
+    "edit": "Cuir grúpaí in eagar",
+    "edit_done": "Déanta",
     "new_group": "Grúpa nua",
     "new_group_inside": "Grúpa nua istigh",
     "rename": "Athainmnigh",

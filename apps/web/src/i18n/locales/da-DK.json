@@ -856,6 +856,9 @@
         "security_title": "Sikkerhed",
         "topic_description": "Kafka-emne, som beskeder skal produceres til"
       },
+      "manual": {
+        "description": "Peekaping kontrollerer ingenting. Overvågningen beholder den status, du vælger her eller på dens side."
+      },
       "mongodb": {
         "command_description": "MongoDB-kommando, der køres som JSON. Standard er ping, hvis ingen angives.",
         "command_label": "Kommando (valgfri)",
@@ -1016,6 +1019,12 @@
           "label": "Etiketter",
           "no_tags": "Ingen tags tilgængelige",
           "placeholder": "Vælg tags"
+        },
+        "upside_down": {
+          "description": "Et tjek, der fejler, tæller som \"{{up}}\", og et, der lykkes, som \"{{down}}\". For eksempel til en port, der skal forblive lukket.",
+          "label": "Omvendt tilstand",
+          "push_description": "Et push sætter monitoren til \"{{down}}\", og et interval uden push sætter den tilbage til \"{{up}}\".",
+          "slow_response_off": "I omvendt tilstand er advarsler om langsom svartid slået fra: monitoren er \"{{up}}\", når dens tjek fejler."
         }
       },
       "snmp": {
@@ -1065,6 +1074,7 @@
         "http_json_query": "HTTP(s) - JSON-forespørgsel",
         "http_keyword": "HTTP(s) - Nøgleord",
         "kafka": "Kafka-producentovervågning",
+        "manual": "Manuel overvågning (du angiver selv status)",
         "mongodb": "MongoDB-databasemonitor",
         "mqtt": "MQTT-brokerovervågning",
         "mysql": "MySQL/MariaDB Overvågning",
@@ -1076,7 +1086,15 @@
         "snmp": "SNMP-overvågning",
         "sqlserver": "Microsoft SQL Server-overvågning",
         "tcp": "TCP-portovervågning",
+        "websocket": "WebSocket-overvågning",
         "smtp": "SMTP-mailserverovervågning"
+      },
+      "websocket": {
+        "ignore_accept": "Ignorer en forkert Sec-WebSocket-Accept-header",
+        "ignore_accept_description": "Til en server, der åbner forbindelsen, men besvarer handshaket forkert.",
+        "subprotocols": "Underprotokoller",
+        "subprotocols_description": "Adskil flere med kommaer. Overvågningen er nede, hvis serveren ikke accepterer nogen af dem.",
+        "title": "WebSocket-forbindelse"
       },
       "smtp": {
         "authentication_title": "Godkendelse (Valgfrit)",
@@ -1175,6 +1193,7 @@
       "monitor_for": "overvåg for",
       "no_certificate_data": "Ingen certifikatdata",
       "seconds": "sekunder",
+      "set_status": "Angiv status",
       "slow_response_threshold_line": "Grænse: {{ms}} ms",
       "stats": {
         "last_24_hours": "Seneste 24 timer",
@@ -2082,6 +2101,54 @@
         "custom_domain_dropped_over_limit": "Det egne domæne {{name}} blev udeladt: dette arbejdsområdes abonnement har ikke plads til endnu et.",
         "retention_capped": "Dataopbevaringsperioden er {{to}} dage i stedet for {{from}}, det meste, dette arbejdsområdes abonnement tillader.",
         "unknown": "Importen ændrede {{subject}} ({{kind}})."
+      },
+      "kuma": {
+        "title": "Fra Uptime Kuma",
+        "description": "Vælg filen kuma.db fra en installation af Uptime Kuma 2.x eller 3.0. Du ser, hvad der kommer med over, før noget ændres her.",
+        "file_label": "Uptime Kuma-database (kuma.db)",
+        "guide": "Sådan skifter du fra Uptime Kuma",
+        "reading": "Læser {{file}}...",
+        "not_kuma": "Denne fil er ikke en Uptime Kuma-database.",
+        "damaged": "Denne database er beskadiget. Stop Uptime Kuma, kopiér dens kuma.db igen, og vælg den nye kopi.",
+        "old_version": "Denne database er fra Uptime Kuma 1.x. Opgradér først Uptime Kuma til 2.x, og vælg derefter dens kuma.db.",
+        "setup_too_large": "Opsætningen i denne database er for stor til at importere.",
+        "too_large": "Filen er større, end denne server tager imod. KUMA_IMPORT_MAX_MB angiver grænsen. En reverse proxy foran den kan have sin egen grænse.",
+        "busy": "Serveren læser en anden fil. Prøv igen om et øjeblik.",
+        "settings_changed": "Indstillingerne for dette arbejdsområde er ændret siden forhåndsvisningen. Se, hvad der ændres nu, og importér derefter.",
+        "unknown": "Serverens svar nåede ikke frem, så importen kan være gennemført. Tjek dine monitorer, før du importerer igen, ellers tilføjes alt to gange.",
+        "preview_title": "Det kommer med over fra {{file}}",
+        "preview_description": "Intet er ændret endnu. En import tilføjer disse poster ved siden af dem, der allerede er i dette arbejdsområde, og aktive monitorer begynder at køre med det samme.",
+        "comes_over": "Kommer med",
+        "nothing": "Intet i denne database kan importeres.",
+        "left_out": "Kommer ikke med",
+        "changed": "Kommer med i ændret form",
+        "all": "Alt kommer med over, som det er i Uptime Kuma.",
+        "paused": "sat på pause",
+        "loses_channel": "Monitorer, der mister den: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping har ingen monitorer af typen {{reason}}.",
+          "invalid": "Peekaping kan ikke tage imod dette: {{reason}}",
+          "provider": "Peekaping har ingen notifikationskanal til {{reason}}.",
+          "apprise": "Uptime Kuma kører selv Apprise, mens Peekaping sender gennem en Apprise API-server. Tilføj en Apprise-kanal med adressen på din server.",
+          "maintenance": "Dette vedligeholdelsesvindue kan ikke importeres: {{reason}}",
+          "setting": "Peekaping har ingen indstilling som \"{{reason}}\", så den udelades.",
+          "custom_css": "Brugerdefineret CSS udelades, fordi den er skrevet til Uptime Kumas side.",
+          "domain_expiry": "Peekaping advarer ikke, når et domæne er ved at udløbe. Monitorer med den advarsel slået til: {{number}}",
+          "value": "Indstillingen \"{{reason}}\" får en anden værdi.",
+          "webhook_payload": "Webhooken sender data i Peekapings format, ikke Uptime Kumas. Kontrollér det, der modtager dem.",
+          "page_group": "En monitorgruppe kan ikke være på en statusside, så monitorerne i den er der i stedet.",
+          "name": "Navnet ændres til et, som Peekaping accepterer.",
+          "paused_by_group": "Sat på pause, fordi gruppen \"{{reason}}\" er sat på pause i Uptime Kuma.",
+          "push_url": "Adressen på denne server ændres fra /api/push/ til /api/v1/push/. Opdatér det, der kalder den, med den push-URL, som den importerede monitor viser.",
+          "users": "Brugere: {{number}}. Invitér i stedet folk til dette arbejdsområde.",
+          "api_keys": "API-nøgler: {{number}}. Opret nye i Peekaping.",
+          "incidents": "Hændelser på statussider: {{number}}",
+          "remote_browsers": "Fjernbrowsere: {{number}}",
+          "retention": "Dette arbejdsområde gemmer sin historik i {{to}} dage i stedet for {{from}}.",
+          "cert_days": "Dette arbejdsområde advarer om et certifikat, der udløber, {{to}} dage før i stedet for {{from}}.",
+          "cert_days_on": "Dette arbejdsområde begynder at advare om et certifikat, der udløber, {{to}} dage før.",
+          "cert_days_off": "Dette arbejdsområde holder op med at advare om certifikater, der udløber."
+        }
       }
     }
   },
@@ -2191,6 +2258,33 @@
       "remove_hint": "Når du fjerner en sektion, bliver dens monitorer på siden uden for sektionerne.",
       "remove_monitor": "Fjern {{name}}",
       "unnamed": "Sektion {{number}}"
+    },
+    "custom_css": {
+      "label": "Brugerdefineret CSS",
+      "info": "Styler kun den offentlige side. Den kan ikke indlæse skrifttyper, billeder eller stylesheets fra andre adresser.",
+      "docs_link": "Klassenavne og regler",
+      "too_long": "Brugerdefineret CSS må højst have {{max}} tegn"
+    },
+    "incidents": {
+      "title": "Hændelser",
+      "info": "Meddelelser øverst på den offentlige side, indtil du løser dem. Hver ændring gemmes med det samme.",
+      "post": "Opret hændelse",
+      "edit": "Rediger hændelse",
+      "delete": "Slet hændelse",
+      "delete_description": "\"{{title}}\" slettes permanent. Løs den i stedet, hvis du vil beholde den.",
+      "message": "Besked",
+      "severity": "Alvorlighed",
+      "severity_info": "Information",
+      "severity_warning": "Advarsel",
+      "severity_critical": "Kritisk",
+      "title_required": "Indtast en titel",
+      "resolve": "Løs",
+      "reopen": "Genåbn",
+      "resolved": "Løst {{time}}",
+      "posted": "Oprettet {{time}}",
+      "updated": "Opdateret {{time}}",
+      "none": "Ingen hændelser endnu",
+      "save_failed": "Hændelsen kunne ikke gemmes"
     }
   },
   "tags": {
@@ -2375,6 +2469,8 @@
     "reached": "På grænsen"
   },
   "monitor_groups": {
+    "edit": "Rediger grupper",
+    "edit_done": "Færdig",
     "new_group": "Ny gruppe",
     "new_group_inside": "Ny undergruppe",
     "rename": "Omdøb",

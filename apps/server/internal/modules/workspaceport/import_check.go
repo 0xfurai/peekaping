@@ -30,6 +30,12 @@ type docRefs struct {
 	tags, proxies, channels, groups, monitors map[string]bool
 }
 
+func (s *ServiceImpl) Check(doc *Document) []Problem {
+	var found problems
+	s.checkFile(doc, &found)
+	return found
+}
+
 func (s *ServiceImpl) checkFile(doc *Document, found *problems) {
 	checkHeader(doc, found)
 	refs := checkRefs(doc, found)
@@ -252,9 +258,24 @@ func checkStatusPages(doc *Document, found *problems) {
 		if err := validation.Validate.Struct(statusPageDto(p)); err != nil {
 			found.add(RecordStatusPage, p.Ref, "%s", describe(err))
 		}
+		if err := status_page.CheckCustomCSS(p.CustomCSS); err != nil {
+			found.add(RecordStatusPage, p.Ref, "%s", err.Error())
+		}
 		if err := status_page.CheckSections(sectionDtos(p.Sections, func(refs []string) []string { return refs })); err != nil {
 			found.add(RecordStatusPage, p.Ref, "%s", err.Error())
 		}
+		for _, incident := range p.Incidents {
+			if err := status_page.CheckIncident(incident.record()); err != nil {
+				found.add(RecordStatusPage, p.Ref, "incident %q is invalid: %s", incident.Title, describe(err))
+			}
+		}
+	}
+}
+
+// record is the incident as the page stores it
+func (i StatusPageIncident) record() *status_page.Incident {
+	return &status_page.Incident{
+		Title: strings.TrimSpace(i.Title), Message: i.Message, Severity: i.Severity, ResolvedAt: i.ResolvedAt, CreatedAt: i.CreatedAt, UpdatedAt: i.UpdatedAt,
 	}
 }
 
@@ -318,6 +339,7 @@ func monitorDto(m Monitor) (*monitor.CreateUpdateDto, error) {
 		Timeout: m.Timeout, ResendInterval: m.ResendInterval, Active: m.Active, NotificationIds: []string{}, TagIds: []string{},
 		Config: config, PushToken: m.PushToken, LocationRule: shared.LocationRule(m.LocationRule), LocationThreshold: m.LocationThreshold,
 		DomainExpiryNotification: &m.DomainExpiryNotification,
+		UpsideDown:               &m.UpsideDown,
 		SlowResponseMode:         shared.SlowResponseMode(m.SlowResponseMode), SlowResponseThresholdMs: m.SlowResponseThresholdMs,
 		SlowResponseMultiplier: m.SlowResponseMultiplier, SlowResponseMinMs: m.SlowResponseMinMs, SlowResponseConsecutive: m.SlowResponseConsecutive,
 	}
@@ -337,6 +359,6 @@ func maintenanceModel(w Maintenance) *maintenance.Model {
 func statusPageDto(p StatusPage) *status_page.CreateStatusPageDTO {
 	return &status_page.CreateStatusPageDTO{
 		Slug: p.Slug, Title: p.Title, Description: p.Description, Icon: p.Icon, Theme: p.Theme, Published: p.Published,
-		ShowLocations: p.ShowLocations, FooterText: p.FooterText, AutoRefreshInterval: p.AutoRefreshInterval,
+		ShowLocations: p.ShowLocations, FooterText: p.FooterText, CustomCSS: p.CustomCSS, AutoRefreshInterval: p.AutoRefreshInterval,
 	}
 }

@@ -856,6 +856,9 @@
         "security_title": "Biztonság",
         "topic_description": "A Kafka téma, ahová üzeneteket küldünk"
       },
+      "manual": {
+        "description": "A Peekaping semmit sem ellenőriz. A monitor megtartja az itt vagy az oldalán kiválasztott állapotot."
+      },
       "mongodb": {
         "command_description": "MongoDB parancs JSON formátumban, amelyet végrehajtanak. Ha nincs megadva, alapértelmezés szerint ping kerül futtatásra.",
         "command_label": "Parancs (opcionális)",
@@ -1016,6 +1019,12 @@
           "label": "Címkék",
           "no_tags": "Nincs elérhető címke",
           "placeholder": "Válassz címkéket"
+        },
+        "upside_down": {
+          "description": "A sikertelen ellenőrzés „{{up}}”, a sikeres „{{down}}” állapotnak számít. Például olyan porthoz, amelynek zárva kell maradnia.",
+          "label": "Fordított mód",
+          "push_description": "Egy push „{{down}}” állapotba teszi a monitort, egy push nélküli időköz pedig visszaállítja „{{up}}” állapotba.",
+          "slow_response_off": "Fordított módban a lassú válaszidő riasztások ki vannak kapcsolva: a monitor akkor „{{up}}”, amikor az ellenőrzése sikertelen."
         }
       },
       "snmp": {
@@ -1065,6 +1074,7 @@
         "http_json_query": "HTTP(s) - JSON lekérdezés",
         "http_keyword": "HTTP(s) - Kulcsszó",
         "kafka": "Kafka Termelő Monitor",
+        "manual": "Kézi monitorozó (Ön állítja be az állapotot)",
         "mongodb": "MongoDB adatbázis monitor",
         "mqtt": "MQTT Broker figyelő",
         "mysql": "MySQL/MariaDB monitor",
@@ -1076,7 +1086,15 @@
         "snmp": "SNMP-figyelő",
         "sqlserver": "Microsoft SQL Server figyelő",
         "tcp": "TCP port figyelő",
+        "websocket": "WebSocket monitorozó",
         "smtp": "SMTP levelezőszerver monitor"
+      },
+      "websocket": {
+        "ignore_accept": "Hibás Sec-WebSocket-Accept fejléc figyelmen kívül hagyása",
+        "ignore_accept_description": "Olyan szerverhez, amely megnyitja a kapcsolatot, de hibásan válaszol a kézfogásra.",
+        "subprotocols": "Alprotokollok",
+        "subprotocols_description": "Többet vesszővel válasszon el. A monitor leállt állapotú, ha a szerver egyiket sem fogadja el.",
+        "title": "WebSocket kapcsolat"
       },
       "smtp": {
         "authentication_title": "Hitelesítés (Opcionális)",
@@ -1175,6 +1193,7 @@
       "monitor_for": "Figyelés",
       "no_certificate_data": "Nincs tanúsítvány adat",
       "seconds": "másodperc",
+      "set_status": "Állapot beállítása",
       "slow_response_threshold_line": "Küszöb: {{ms}} ms",
       "stats": {
         "last_24_hours": "Utolsó 24 óra",
@@ -2082,6 +2101,54 @@
         "custom_domain_dropped_over_limit": "A(z) {{name}} egyéni domain kimaradt: ennek a munkaterületnek a csomagjában nincs hely még egynek.",
         "retention_capped": "Az adattartási időszak {{to}} nap {{from}} helyett, ez a munkaterület csomagja által engedett legtöbb.",
         "unknown": "Az importálás módosította: {{subject}} ({{kind}})."
+      },
+      "kuma": {
+        "title": "Uptime Kuma rendszerből",
+        "description": "Válassza ki egy Uptime Kuma 2.x vagy 3.0 telepítés kuma.db fájlját. Még mielőtt itt bármi változna, látni fogja, mi kerül át.",
+        "file_label": "Uptime Kuma adatbázis (kuma.db)",
+        "guide": "Hogyan válthat az Uptime Kuma rendszerről",
+        "reading": "A(z) {{file}} beolvasása...",
+        "not_kuma": "Ez a fájl nem Uptime Kuma adatbázis.",
+        "damaged": "Ez az adatbázis sérült. Állítsa le az Uptime Kuma programot, másolja le újra a kuma.db fájlt, és válassza ki az új másolatot.",
+        "old_version": "Ez az adatbázis Uptime Kuma 1.x verzióból származik. Először frissítse az Uptime Kuma programot 2.x verzióra, majd válassza ki a kuma.db fájlját.",
+        "setup_too_large": "Az adatbázisban lévő beállítások túl nagyok az importáláshoz.",
+        "too_large": "Ez a fájl nagyobb, mint amekkorát ez a szerver fogad. A korlátot a KUMA_IMPORT_MAX_MB állítja be. Az előtte lévő fordított proxynak saját korlátja lehet.",
+        "busy": "A szerver éppen egy másik fájlt olvas. Próbálja újra egy kis idő múlva.",
+        "settings_changed": "A munkaterület beállításai megváltoztak az előnézet óta. Nézze meg, mi változik most, majd importáljon.",
+        "unknown": "A szerver válasza nem érkezett meg, így az importálás lehet, hogy befejeződött. Ellenőrizze a monitorokat, mielőtt újra importál, különben minden kétszer kerül be.",
+        "preview_title": "Mi kerül át a(z) {{file}} fájlból",
+        "preview_description": "Még semmi sem változott. Az importálás ezeket a rekordokat a munkaterületen már meglévők mellé adja hozzá, az aktív monitorok pedig azonnal futni kezdenek.",
+        "comes_over": "Átkerül",
+        "nothing": "Ebben az adatbázisban nincs semmi, ami importálható lenne.",
+        "left_out": "Nem kerül át",
+        "changed": "Módosítva kerül át",
+        "all": "Minden úgy kerül át, ahogy az Uptime Kuma rendszerben van.",
+        "paused": "szüneteltetve",
+        "loses_channel": "Monitorok, amelyek elveszítik: {{monitors}}",
+        "notes": {
+          "monitor_type": "A Peekaping nem rendelkezik {{reason}} típusú monitorral.",
+          "invalid": "A Peekaping ezt nem tudja fogadni: {{reason}}",
+          "provider": "A Peekapingben nincs értesítési csatorna ehhez: {{reason}}.",
+          "apprise": "Az Uptime Kuma maga futtatja az Apprise-t, a Peekaping viszont egy Apprise API-kiszolgálón keresztül küld. Adjon hozzá egy Apprise-csatornát a kiszolgálója címével.",
+          "maintenance": "Ez a karbantartási ablak nem importálható: {{reason}}",
+          "setting": "A Peekapingben nincs \"{{reason}}\" jellegű beállítás, ezért kimarad.",
+          "custom_css": "Az egyéni CSS kimarad, mert az Uptime Kuma oldalához készült.",
+          "domain_expiry": "A Peekaping nem figyelmeztet, ha egy domain hamarosan lejár. Monitorok, amelyeknél ez a figyelmeztetés be van kapcsolva: {{number}}",
+          "value": "A(z) \"{{reason}}\" beállítás más értéket kap.",
+          "webhook_payload": "A webhook a Peekaping adatformátumát küldi, nem az Uptime Kuma formátumát. Ellenőrizze, ami fogadja.",
+          "page_group": "Monitorcsoport nem szerepelhet állapotlapon, ezért helyette a benne lévő monitorok jelennek meg ott.",
+          "name": "A név olyanra módosul, amelyet a Peekaping elfogad.",
+          "paused_by_group": "Szüneteltetve, mert a(z) \"{{reason}}\" csoport szüneteltetve van az Uptime Kuma rendszerben.",
+          "push_url": "A cím ezen a szerveren /api/push/ helyett /api/v1/push/ lesz. Frissítse, ami meghívja, arra a push URL-re, amelyet az importált monitor mutat.",
+          "users": "Felhasználók: {{number}}. Helyette hívjon meg embereket erre a munkaterületre.",
+          "api_keys": "API-kulcsok: {{number}}. Hozzon létre újakat a Peekapingben.",
+          "incidents": "Incidensek az állapotlapokon: {{number}}",
+          "remote_browsers": "Távoli böngészők: {{number}}",
+          "retention": "Ez a munkaterület {{to}} napig őrzi az előzményeit {{from}} helyett.",
+          "cert_days": "Ez a munkaterület {{to}} nappal előre figyelmeztet a lejáró tanúsítványra {{from}} helyett.",
+          "cert_days_on": "Ez a munkaterület mostantól {{to}} nappal előre figyelmeztet a lejáró tanúsítványra.",
+          "cert_days_off": "Ez a munkaterület többé nem figyelmeztet a lejáró tanúsítványokra."
+        }
       }
     }
   },
@@ -2191,6 +2258,33 @@
       "remove_hint": "Szakasz eltávolításakor a monitorai az oldalon maradnak, a szakaszokon kívül.",
       "remove_monitor": "{{name}} eltávolítása",
       "unnamed": "{{number}}. szakasz"
+    },
+    "custom_css": {
+      "label": "Egyéni CSS",
+      "info": "Csak a nyilvános oldalt formázza. Nem tölthet be betűtípusokat, képeket vagy stíluslapokat más címekről.",
+      "docs_link": "Osztálynevek és szabályok",
+      "too_long": "Az egyéni CSS legfeljebb {{max}} karakter lehet"
+    },
+    "incidents": {
+      "title": "Incidensek",
+      "info": "Közlemények a nyilvános oldal tetején, amíg meg nem oldja őket. Minden módosítás azonnal mentésre kerül.",
+      "post": "Incidens közzététele",
+      "edit": "Incidens szerkesztése",
+      "delete": "Incidens törlése",
+      "delete_description": "A(z) \"{{title}}\" véglegesen törlődik. Ha meg szeretné tartani, inkább jelölje megoldottnak.",
+      "message": "Üzenet",
+      "severity": "Súlyosság",
+      "severity_info": "Információ",
+      "severity_warning": "Figyelmeztetés",
+      "severity_critical": "Kritikus",
+      "title_required": "Adjon meg egy címet",
+      "resolve": "Megoldás",
+      "reopen": "Újranyitás",
+      "resolved": "Megoldva: {{time}}",
+      "posted": "Közzétéve: {{time}}",
+      "updated": "Frissítve: {{time}}",
+      "none": "Még nincsenek incidensek",
+      "save_failed": "Az incidenst nem sikerült menteni"
     }
   },
   "tags": {
@@ -2375,6 +2469,8 @@
     "reached": "A korlátnál"
   },
   "monitor_groups": {
+    "edit": "Csoportok szerkesztése",
+    "edit_done": "Kész",
     "new_group": "Új csoport",
     "new_group_inside": "Új alcsoport",
     "rename": "Átnevezés",

@@ -856,6 +856,9 @@
         "security_title": "Xavfsizlik",
         "topic_description": "Xabar yuborish uchun Kafka mavzusi"
       },
+      "manual": {
+        "description": "Peekaping hech narsani tekshirmaydi. Monitor shu yerda yoki o‘z sahifasida tanlagan holatingizni saqlaydi."
+      },
       "mongodb": {
         "command_description": "MongoDB buyrug'ini JSON shaklida bajarish. Ko'rsatilmasa, 'ping' bo'ladi.",
         "command_label": "Buyruq (ixtiyoriy)",
@@ -1016,6 +1019,12 @@
           "label": "Teglar",
           "no_tags": "Teglar mavjud emas",
           "placeholder": "Taglarni tanlang"
+        },
+        "upside_down": {
+          "description": "Muvaffaqiyatsiz tekshiruv \"{{up}}\", muvaffaqiyatlisi esa \"{{down}}\" deb hisoblanadi. Masalan, yopiq turishi kerak bo'lgan port uchun.",
+          "label": "Teskari rejim",
+          "push_description": "Push monitorni \"{{down}}\" holatiga o'tkazadi, push kelmagan interval esa uni \"{{up}}\" holatiga qaytaradi.",
+          "slow_response_off": "Teskari rejimda sekin javob ogohlantirishlari o'chiq: tekshiruvi muvaffaqiyatsiz bo'lganda monitor \"{{up}}\" holatida bo'ladi."
         }
       },
       "snmp": {
@@ -1065,6 +1074,7 @@
         "http_json_query": "HTTP(s) - JSON soʻrovi",
         "http_keyword": "HTTP(s) - Kalit soʻz",
         "kafka": "Kafka ishlab chiqaruvchisi monitoringi",
+        "manual": "Qo‘lda boshqariladigan monitor (holatni o‘zingiz belgilaysiz)",
         "mongodb": "MongoDB ma'lumotlar bazasini kuzatuvchi",
         "mqtt": "MQTT broker nazorati",
         "mysql": "MySQL/MariaDB kuzatuvchi",
@@ -1076,7 +1086,15 @@
         "snmp": "SNMP nazorati",
         "sqlserver": "Microsoft SQL Server nazorati",
         "tcp": "TCP Port monitori",
+        "websocket": "WebSocket Kuzatuvchisi",
         "smtp": "SMTP pochta serveri monitor"
+      },
+      "websocket": {
+        "ignore_accept": "Noto‘g‘ri Sec-WebSocket-Accept sarlavhasini e’tiborsiz qoldirish",
+        "ignore_accept_description": "Ulanishni ochadigan, lekin qo‘l siqishga noto‘g‘ri javob beradigan server uchun.",
+        "subprotocols": "Subprotokollar",
+        "subprotocols_description": "Bir nechtasini vergul bilan ajrating. Server ularning hech birini qabul qilmasa, monitor o‘chirilgan hisoblanadi.",
+        "title": "WebSocket Ulanishi"
       },
       "smtp": {
         "authentication_title": "Autentifikatsiya (Ixtiyoriy)",
@@ -1175,6 +1193,7 @@
       "monitor_for": "monitor qilish uchun",
       "no_certificate_data": "Sertifikat ma'lumotlari yo'q",
       "seconds": "soniyalar",
+      "set_status": "Holatni belgilash",
       "slow_response_threshold_line": "Chegara: {{ms}} ms",
       "stats": {
         "last_24_hours": "Oxirgi 24 soat",
@@ -2081,6 +2100,54 @@
         "custom_domain_dropped_over_limit": "{{name}} maxsus domeni qoldirildi: bu ish maydoni rejasida yana bittasi uchun joy yo'q.",
         "retention_capped": "Ma'lumotlarni saqlash muddati {{from}} o'rniga {{to}} kun, bu ish maydoni rejasi ruxsat beradigan eng ko'p muddat.",
         "unknown": "Import {{subject}} ni ({{kind}}) o'zgartirdi."
+      },
+      "kuma": {
+        "title": "Uptime Kuma'dan",
+        "description": "Uptime Kuma 2.x yoki 3.0 o'rnatmasining kuma.db faylini tanlang. Bu yerda biror narsa o'zgarishidan oldin nimalar ko'chirilishini ko'rasiz.",
+        "file_label": "Uptime Kuma ma'lumotlar bazasi (kuma.db)",
+        "guide": "Uptime Kuma'dan qanday o'tiladi",
+        "reading": "{{file}} o'qilmoqda...",
+        "not_kuma": "Bu fayl Uptime Kuma ma'lumotlar bazasi emas.",
+        "damaged": "Bu ma'lumotlar bazasi shikastlangan. Uptime Kuma'ni to'xtating, uning kuma.db faylini qaytadan nusxalang va yangi nusxani tanlang.",
+        "old_version": "Bu ma'lumotlar bazasi Uptime Kuma 1.x dan. Avval Uptime Kuma'ni 2.x ga yangilang, so'ng uning kuma.db faylini tanlang.",
+        "setup_too_large": "Bu ma'lumotlar bazasidagi sozlamalar import qilish uchun juda katta.",
+        "too_large": "Bu fayl bu server qabul qiladiganidan katta. Chegara KUMA_IMPORT_MAX_MB bilan belgilanadi. Uning oldidagi teskari proksining o'z chegarasi bo'lishi mumkin.",
+        "busy": "Server boshqa faylni o'qimoqda. Birozdan so'ng qayta urinib ko'ring.",
+        "settings_changed": "Bu ish maydonining sozlamalari oldindan ko'rishdan keyin o'zgargan. Endi nima o'zgarishini tekshiring, so'ng import qiling.",
+        "unknown": "Server javobi yetib kelmadi, shuning uchun import tugagan bo'lishi mumkin. Qayta import qilishdan oldin monitorlaringizni tekshiring, aks holda hammasi ikki marta qo'shiladi.",
+        "preview_title": "{{file}} dan nimalar ko'chiriladi",
+        "preview_description": "Hali hech narsa o'zgarmadi. Import bu yozuvlarni shu ish maydonida bor yozuvlar yoniga qo'shadi, faol kuzatishlar esa darhol ishlay boshlaydi.",
+        "comes_over": "Ko'chiriladi",
+        "nothing": "Bu ma'lumotlar bazasida import qilsa bo'ladigan hech narsa yo'q.",
+        "left_out": "Ko'chirilmaydi",
+        "changed": "O'zgartirilgan holda ko'chiriladi",
+        "all": "Hammasi Uptime Kuma'dagidek ko'chiriladi.",
+        "paused": "to'xtatilgan",
+        "loses_channel": "Uni yo'qotadigan kuzatishlar: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping'da {{reason}} turidagi kuzatishlar yo'q.",
+          "invalid": "Peekaping buni qabul qila olmaydi: {{reason}}",
+          "provider": "Peekaping'da {{reason}} uchun xabarnoma kanali yo'q.",
+          "apprise": "Uptime Kuma Apprise'ni o'zi ishga tushiradi, Peekaping esa Apprise API serveri orqali yuboradi. O'z serveringiz manzili bilan Apprise kanalini qo'shing.",
+          "maintenance": "Bu texnik xizmat oynasini import qilib bo'lmaydi: {{reason}}",
+          "setting": "Peekaping'da \"{{reason}}\" kabi sozlama yo'q, shuning uchun u qoldiriladi.",
+          "custom_css": "Maxsus CSS qoldirib ketiladi, chunki u Uptime Kuma sahifasi uchun yozilgan.",
+          "domain_expiry": "Peekaping domen muddati tugashiga oz qolganda ogohlantirmaydi. Bu ogohlantirish yoqilgan kuzatishlar: {{number}}",
+          "value": "\"{{reason}}\" sozlamasi boshqa qiymat oladi.",
+          "webhook_payload": "Webhook Uptime Kuma'ning emas, Peekaping'ning ma'lumot formatini yuboradi. Uni qabul qiladigan tizimni tekshiring.",
+          "page_group": "Monitor guruhi holat sahifasida bo'la olmaydi, shuning uchun uning o'rniga guruhdagi kuzatishlar turadi.",
+          "name": "Nom Peekaping qabul qiladigan nomga o'zgartiriladi.",
+          "paused_by_group": "To'xtatilgan, chunki Uptime Kuma'da \"{{reason}}\" guruhi to'xtatilgan.",
+          "push_url": "Manzil bu serverda /api/push/ dan /api/v1/push/ ga o'zgaradi. Uni chaqiradigan hamma narsani import qilingan monitor ko'rsatadigan push URL bilan yangilang.",
+          "users": "Foydalanuvchilar: {{number}}. Buning o'rniga odamlarni bu ish maydoniga taklif qiling.",
+          "api_keys": "API kalitlari: {{number}}. Peekaping'da yangilarini yarating.",
+          "incidents": "Holat sahifalaridagi hodisalar: {{number}}",
+          "remote_browsers": "Masofaviy brauzerlar: {{number}}",
+          "retention": "Bu ish maydoni tarixini {{from}} o'rniga {{to}} kun saqlaydi.",
+          "cert_days": "Bu ish maydoni sertifikat muddati tugashi haqida {{from}} o'rniga {{to}} kun oldin ogohlantiradi.",
+          "cert_days_on": "Bu ish maydoni sertifikat muddati tugashi haqida {{to}} kun oldin ogohlantira boshlaydi.",
+          "cert_days_off": "Bu ish maydoni sertifikatlar muddati tugashi haqida ogohlantirishni to'xtatadi."
+        }
       }
     }
   },
@@ -2190,6 +2257,33 @@
       "remove_hint": "Bo'lim olib tashlansa, uning monitorlari sahifada bo'limlardan tashqarida qoladi.",
       "remove_monitor": "{{name}}ni olib tashlash",
       "unnamed": "{{number}}-bo'lim"
+    },
+    "custom_css": {
+      "label": "Maxsus CSS",
+      "info": "Faqat ommaviy sahifani bezaydi. Boshqa manzillardan shrift, rasm yoki uslublar jadvalini yuklay olmaydi.",
+      "docs_link": "Klass nomlari va qoidalar",
+      "too_long": "Maxsus CSS ko‘pi bilan {{max}} belgidan iborat bo‘lishi mumkin"
+    },
+    "incidents": {
+      "title": "Hodisalar",
+      "info": "Siz hal qilguningizcha ommaviy sahifa tepasida turadigan xabarlar. Har bir o‘zgarish darhol saqlanadi.",
+      "post": "Hodisani e’lon qilish",
+      "edit": "Hodisani tahrirlash",
+      "delete": "Hodisani o‘chirish",
+      "delete_description": "\"{{title}}\" butunlay o‘chiriladi. Saqlab qolish uchun o‘rniga uni hal qilingan deb belgilang.",
+      "message": "Xabar",
+      "severity": "Jiddiylik",
+      "severity_info": "Ma’lumot",
+      "severity_warning": "Ogohlantirish",
+      "severity_critical": "Jiddiy",
+      "title_required": "Sarlavha kiriting",
+      "resolve": "Hal qilish",
+      "reopen": "Qayta ochish",
+      "resolved": "Hal qilindi: {{time}}",
+      "posted": "E’lon qilindi: {{time}}",
+      "updated": "Yangilandi: {{time}}",
+      "none": "Hali hodisalar yo‘q",
+      "save_failed": "Hodisani saqlab bo‘lmadi"
     }
   },
   "tags": {
@@ -2374,6 +2468,8 @@
     "reached": "Cheklovda"
   },
   "monitor_groups": {
+    "edit": "Guruhlarni tahrirlash",
+    "edit_done": "Tayyor",
     "new_group": "Yangi guruh",
     "new_group_inside": "Ichida yangi guruh",
     "rename": "Nomini o'zgartirish",

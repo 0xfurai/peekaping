@@ -24,14 +24,16 @@ import (
 
 type Controller struct {
 	service          Service
+	incidents        IncidentService
 	monitorService   monitor.Service
 	heartbeatService heartbeat.Service
 	logger           *zap.SugaredLogger
 }
 
-func NewController(service Service, monitorService monitor.Service, heartbeatService heartbeat.Service, logger *zap.SugaredLogger) *Controller {
+func NewController(service Service, incidents IncidentService, monitorService monitor.Service, heartbeatService heartbeat.Service, logger *zap.SugaredLogger) *Controller {
 	return &Controller{
 		service:          service,
+		incidents:        incidents,
 		monitorService:   monitorService,
 		heartbeatService: heartbeatService,
 		logger:           logger,
@@ -53,7 +55,7 @@ func (c *Controller) Create(ctx context.Context, input *CreateInput) (*httpx.Out
 
 	created, err := c.service.Create(ctx, workspaceID, &dto)
 	if err != nil {
-		if refused := refusedMonitors(err); refused != nil {
+		if refused := refusedInput(err); refused != nil {
 			return nil, refused
 		}
 		// Surface domain uniqueness validation errors as 400
@@ -125,14 +127,19 @@ func (c *Controller) FindByDomain(ctx context.Context, input *FindByDomainInput)
 	return c.publicPage(ctx, page)
 }
 
-// publicPage answers a published page with its sections
+// publicPage answers a published page with its sections and its open incidents
 func (c *Controller) publicPage(ctx context.Context, page *Model) (*httpx.Output[utils.ApiResponse[*PublicStatusPageDTO]], error) {
 	sections, err := c.service.GetSectionsForStatusPage(ctx, page.ID)
 	if err != nil {
 		c.logger.Errorw("Failed to get the sections of a status page", "error", err, "statusPageID", page.ID)
 		return nil, httpx.Fail(http.StatusInternalServerError, utils.NewFailResponse("Internal server error"))
 	}
-	public := &PublicStatusPageDTO{Model: page, Sections: make([]*PublicSectionDTO, len(sections))}
+	incidents, err := c.incidents.ListPublic(ctx, page.ID)
+	if err != nil {
+		c.logger.Errorw("Failed to get the incidents of a status page", "error", err, "statusPageID", page.ID)
+		return nil, httpx.Fail(http.StatusInternalServerError, utils.NewFailResponse("Internal server error"))
+	}
+	public := &PublicStatusPageDTO{Model: page, Sections: make([]*PublicSectionDTO, len(sections)), Incidents: incidents}
 	for i, section := range sections {
 		public.Sections[i] = &PublicSectionDTO{ID: section.ID, Name: section.Name}
 	}
@@ -197,7 +204,7 @@ func (c *Controller) Update(ctx context.Context, input *UpdateInput) (*httpx.Out
 		if errors.Is(err, ErrNotFound) {
 			return nil, statusPageNotFoundResponse()
 		}
-		if refused := refusedMonitors(err); refused != nil {
+		if refused := refusedInput(err); refused != nil {
 			return nil, refused
 		}
 		// Surface domain uniqueness validation errors as 400
@@ -296,15 +303,19 @@ func statusPageNotFoundResponse() error {
 	return httpx.Fail(http.StatusNotFound, utils.NewFailResponse("Status page not found"))
 }
 
-// refusedMonitors is the 400 for a request whose monitors or sections the page can't have, and nil
+// refusedInput is the 400 for a request whose monitors, sections or CSS the page can't have, and nil
 // for any other failure
-func refusedMonitors(err error) error {
+func refusedInput(err error) error {
 	if errors.Is(err, monitor_status_page.ErrUnknownMonitor) {
 		return unknownMonitorResponse()
 	}
 	var sections *InvalidSectionsError
 	if errors.As(err, &sections) {
 		return httpx.Fail(http.StatusBadRequest, utils.NewFailResponse(sections.Error()))
+	}
+	var css *InvalidCustomCSSError
+	if errors.As(err, &css) {
+		return httpx.Fail(http.StatusBadRequest, utils.NewFailResponse(css.Error()))
 	}
 	return nil
 }

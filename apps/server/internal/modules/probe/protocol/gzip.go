@@ -35,7 +35,7 @@ func Gzip(next http.Handler) http.Handler {
 		if !ok {
 			return
 		}
-		if acceptsGzip(r.Header) {
+		if httpx.AcceptsGzip(r.Header) {
 			gz := &gzipResponseWriter{ResponseWriter: w}
 			defer gz.finish()
 			w = gz
@@ -93,29 +93,6 @@ func decodeRequestBody(w http.ResponseWriter, r *http.Request) (*http.Request, b
 			"unsupported Content-Encoding "+strconv.Quote(encoding)+": send the body as it is or gzipped"))
 		return nil, false
 	}
-}
-
-// acceptsGzip reports whether the request's Accept-Encoding names gzip, with a quality above zero
-func acceptsGzip(header http.Header) bool {
-	for _, value := range header.Values("Accept-Encoding") {
-		for _, coding := range strings.Split(value, ",") {
-			name, params, _ := strings.Cut(strings.TrimSpace(coding), ";")
-			if !strings.EqualFold(strings.TrimSpace(name), "gzip") {
-				continue
-			}
-			for _, param := range strings.Split(params, ";") {
-				key, quality, _ := strings.Cut(strings.TrimSpace(param), "=")
-				if !strings.EqualFold(strings.TrimSpace(key), "q") {
-					continue
-				}
-				if q, err := strconv.ParseFloat(strings.TrimSpace(quality), 64); err == nil && q <= 0 {
-					return false
-				}
-			}
-			return true
-		}
-	}
-	return false
 }
 
 // gzipWriters keeps the gzip writers, which hold a few hundred kilobytes each, between replies

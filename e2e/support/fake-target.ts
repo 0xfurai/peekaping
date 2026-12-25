@@ -10,6 +10,9 @@ const targetControlURL = process.env.E2E_TARGET_URL ?? 'http://localhost:3033';
 // A URL a monitor can check: it answers 200 until a test sets another status.
 export const targetURL = (id: string) => `http://${targetHost}:${targetPort}/targets/${id}`;
 
+// The same target for a WebSocket monitor: it accepts the upgrade until a test sets a status other than 200.
+export const targetWebSocketURL = (id: string) => `ws://${targetHost}:${targetPort}/targets/${id}`;
+
 // A URL a webhook notification channel can post to; receivedWebhooks reads it back.
 export const webhookURL = (id: string) => `http://${targetHost}:${targetPort}/webhooks/${id}`;
 

@@ -856,6 +856,9 @@
         "security_title": "Turvallisuus",
         "topic_description": "Kafka-teema, johon viestit julkaistaan"
       },
+      "manual": {
+        "description": "Peekaping ei tarkista mitään. Valvonta säilyttää tilan, jonka valitset tässä tai sen sivulla."
+      },
       "mongodb": {
         "command_description": "MongoDB-komento suoritettavaksi JSON-muodossa. Oletuksena käytetään ping, jos ei ole määritelty.",
         "command_label": "Komento (Valinnainen)",
@@ -1016,6 +1019,12 @@
           "label": "Tunnisteet",
           "no_tags": "Ei tagoja saatavilla",
           "placeholder": "Valitse tunnisteet"
+        },
+        "upside_down": {
+          "description": "Epäonnistunut tarkistus lasketaan tilaksi \"{{up}}\" ja onnistunut tilaksi \"{{down}}\". Esimerkiksi portille, jonka on pysyttävä suljettuna.",
+          "label": "Käänteinen tila",
+          "push_description": "Push-pyyntö vie monitorin tilaan \"{{down}}\", ja aikaväli ilman pyyntöä palauttaa sen tilaan \"{{up}}\".",
+          "slow_response_off": "Käänteisessä tilassa hitaan vasteajan hälytykset ovat pois päältä: monitori on tilassa \"{{up}}\", kun sen tarkistus epäonnistuu."
         }
       },
       "snmp": {
@@ -1065,6 +1074,7 @@
         "http_json_query": "HTTP(s) - JSON-kysely",
         "http_keyword": "HTTP(s) - Avainsana",
         "kafka": "Kafka-tuottajamonitori",
+        "manual": "Manuaalinen valvonta (asetat tilan itse)",
         "mongodb": "MongoDB-tietokannan valvonta",
         "mqtt": "MQTT-välittäjän valvonta",
         "mysql": "MySQL/MariaDB -monitori",
@@ -1076,7 +1086,15 @@
         "snmp": "SNMP-valvonta",
         "sqlserver": "Microsoft SQL Server -seurantatyökalu",
         "tcp": "TCP-portin valvonta",
+        "websocket": "WebSocket-valvonta",
         "smtp": "SMTP-postipalvelinmonitori"
+      },
+      "websocket": {
+        "ignore_accept": "Ohita virheellinen Sec-WebSocket-Accept-otsake",
+        "ignore_accept_description": "Palvelimelle, joka avaa yhteyden mutta vastaa kättelyyn väärin.",
+        "subprotocols": "Aliprotokollat",
+        "subprotocols_description": "Erota useat pilkuilla. Valvonta on alhaalla, jos palvelin ei hyväksy niistä yhtäkään.",
+        "title": "WebSocket-yhteys"
       },
       "smtp": {
         "authentication_title": "Todennus (Valinnainen)",
@@ -1175,6 +1193,7 @@
       "monitor_for": "seuraa",
       "no_certificate_data": "Ei sertifikaattitietoja",
       "seconds": "sekuntia",
+      "set_status": "Aseta tila",
       "slow_response_threshold_line": "Raja: {{ms}} ms",
       "stats": {
         "last_24_hours": "Viimeiset 24 tuntia",
@@ -2082,6 +2101,54 @@
         "custom_domain_dropped_over_limit": "Mukautettu verkkotunnus {{name}} jätettiin pois: tämän työtilan paketissa ei ole tilaa toiselle.",
         "retention_capped": "Tietojen säilytysaika on {{to}} päivää {{from}} sijaan, mikä on enintään tämän työtilan paketin sallima.",
         "unknown": "Tuonti muutti kohdetta {{subject}} ({{kind}})."
+      },
+      "kuma": {
+        "title": "Uptime Kumasta",
+        "description": "Valitse Uptime Kuma 2.x- tai 3.0-asennuksen kuma.db-tiedosto. Näet, mitä siirtyy, ennen kuin täällä muuttuu mitään.",
+        "file_label": "Uptime Kuma -tietokanta (kuma.db)",
+        "guide": "Näin vaihdat Uptime Kumasta",
+        "reading": "Luetaan tiedostoa {{file}}...",
+        "not_kuma": "Tämä tiedosto ei ole Uptime Kuma -tietokanta.",
+        "damaged": "Tämä tietokanta on vaurioitunut. Pysäytä Uptime Kuma, kopioi sen kuma.db uudelleen ja valitse uusi kopio.",
+        "old_version": "Tämä tietokanta on Uptime Kuma 1.x -versiosta. Päivitä Uptime Kuma ensin versioon 2.x ja valitse sitten sen kuma.db.",
+        "setup_too_large": "Tämän tietokannan kokoonpano on liian suuri tuotavaksi.",
+        "too_large": "Tiedosto on suurempi kuin tämä palvelin hyväksyy. KUMA_IMPORT_MAX_MB määrittää rajan. Sen edessä olevalla käänteisellä välityspalvelimella voi olla oma rajansa.",
+        "busy": "Palvelin lukee toista tiedostoa. Yritä hetken kuluttua uudelleen.",
+        "settings_changed": "Tämän työtilan asetukset ovat muuttuneet esikatselun jälkeen. Tarkista, mikä nyt muuttuu, ja tuo sitten.",
+        "unknown": "Palvelimen vastaus ei saapunut, joten tuonti on voinut valmistua. Tarkista valvontasi ennen kuin tuot uudelleen, muuten kaikki lisätään kahdesti.",
+        "preview_title": "Mitä tiedostosta {{file}} siirtyy",
+        "preview_description": "Mitään ei ole vielä muutettu. Tuonti lisää nämä tietueet tässä työtilassa jo olevien rinnalle, ja aktiiviset valvonnat alkavat toimia heti.",
+        "comes_over": "Siirtyy",
+        "nothing": "Tästä tietokannasta ei voi tuoda mitään.",
+        "left_out": "Ei siirry",
+        "changed": "Siirtyy muutettuna",
+        "all": "Kaikki siirtyy sellaisena kuin se on Uptime Kumassa.",
+        "paused": "keskeytetty",
+        "loses_channel": "Valvonnat, jotka menettävät sen: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekapingissa ei ole tyypin {{reason}} valvontoja.",
+          "invalid": "Peekaping ei voi ottaa tätä vastaan: {{reason}}",
+          "provider": "Peekapingissa ei ole ilmoituskanavaa palvelulle {{reason}}.",
+          "apprise": "Uptime Kuma ajaa Apprisea itse, kun taas Peekaping lähettää Apprise API -palvelimen kautta. Lisää Apprise-kanava oman palvelimesi osoitteella.",
+          "maintenance": "Tätä huolto-ikkunaa ei voi tuoda: {{reason}}",
+          "setting": "Peekapingissa ei ole asetuksen \"{{reason}}\" kaltaista asetusta, joten se jätetään pois.",
+          "custom_css": "Mukautettu CSS jätetään pois, koska se on kirjoitettu Uptime Kuman sivulle.",
+          "domain_expiry": "Peekaping ei varoita verkkotunnuksen lähestyvästä vanhenemisesta. Valvonnat, joissa tämä varoitus on käytössä: {{number}}",
+          "value": "Asetus \"{{reason}}\" saa toisen arvon.",
+          "webhook_payload": "Webhook lähettää tiedot Peekapingin muodossa, ei Uptime Kuman. Tarkista, mikä ne vastaanottaa.",
+          "page_group": "Valvontaryhmä ei voi olla tilasivulla, joten siellä ovat sen sijaan ryhmän valvonnat.",
+          "name": "Nimi muutetaan sellaiseksi, jonka Peekaping hyväksyy.",
+          "paused_by_group": "Keskeytetty, koska ryhmä \"{{reason}}\" on keskeytetty Uptime Kumassa.",
+          "push_url": "Osoite muuttuu tällä palvelimella muodosta /api/push/ muotoon /api/v1/push/. Päivitä sitä kutsuvaan se push-URL, jonka tuotu valvonta näyttää.",
+          "users": "Käyttäjät: {{number}}. Kutsu sen sijaan ihmisiä tähän työtilaan.",
+          "api_keys": "API-avaimet: {{number}}. Luo uudet Peekapingissa.",
+          "incidents": "Tilasivujen häiriöt: {{number}}",
+          "remote_browsers": "Etäselaimet: {{number}}",
+          "retention": "Tämä työtila säilyttää historiansa {{to}} päivää aiemman {{from}} sijaan.",
+          "cert_days": "Tämä työtila varoittaa vanhenevasta varmenteesta {{to}} päivää etukäteen aiemman {{from}} sijaan.",
+          "cert_days_on": "Tämä työtila alkaa varoittaa vanhenevasta varmenteesta {{to}} päivää etukäteen.",
+          "cert_days_off": "Tämä työtila lakkaa varoittamasta vanhenevista varmenteista."
+        }
       }
     }
   },
@@ -2191,6 +2258,33 @@
       "remove_hint": "Kun osio poistetaan, sen valvonnat jäävät sivulle osioiden ulkopuolelle.",
       "remove_monitor": "Poista {{name}}",
       "unnamed": "Osio {{number}}"
+    },
+    "custom_css": {
+      "label": "Mukautettu CSS",
+      "info": "Muotoilee vain julkisen sivun. Se ei voi ladata fontteja, kuvia tai tyylitiedostoja muista osoitteista.",
+      "docs_link": "Luokkien nimet ja säännöt",
+      "too_long": "Mukautetussa CSS:ssä voi olla enintään {{max}} merkkiä"
+    },
+    "incidents": {
+      "title": "Häiriöt",
+      "info": "Ilmoitukset julkisen sivun yläosassa, kunnes merkitset ne ratkaistuiksi. Jokainen muutos tallennetaan heti.",
+      "post": "Julkaise häiriö",
+      "edit": "Muokkaa häiriötä",
+      "delete": "Poista häiriö",
+      "delete_description": "\"{{title}}\" poistetaan pysyvästi. Jos haluat säilyttää sen, merkitse se ratkaistuksi.",
+      "message": "Viesti",
+      "severity": "Vakavuus",
+      "severity_info": "Tiedote",
+      "severity_warning": "Varoitus",
+      "severity_critical": "Kriittinen",
+      "title_required": "Anna otsikko",
+      "resolve": "Ratkaise",
+      "reopen": "Avaa uudelleen",
+      "resolved": "Ratkaistu {{time}}",
+      "posted": "Julkaistu {{time}}",
+      "updated": "Päivitetty {{time}}",
+      "none": "Ei vielä häiriöitä",
+      "save_failed": "Häiriön tallennus epäonnistui"
     }
   },
   "tags": {
@@ -2375,6 +2469,8 @@
     "reached": "Rajalla"
   },
   "monitor_groups": {
+    "edit": "Muokkaa ryhmiä",
+    "edit_done": "Valmis",
     "new_group": "Uusi ryhmä",
     "new_group_inside": "Uusi aliryhmä",
     "rename": "Nimeä uudelleen",

@@ -41,8 +41,17 @@ type Service interface {
 	// wrong in itself is refused with an *InvalidFileError, all its problems together, and nothing
 	// is written. What the workspace or the install can't take as it is gets changed, or left out,
 	// and listed in the result. The monitors are published as created once the transaction has
-	// committed, so that none is scheduled before its row exists.
-	Import(ctx context.Context, doc *Document) (*ImportResult, error)
+	// committed, so that none is scheduled before its row exists. userID is the caller, who must
+	// still own the workspace when the records are written: a file can take half an hour to arrive.
+	// seen is the ImportPreview.Replaces that the caller agreed to, and nil for one who saw no
+	// preview: ErrSettingsChanged if the import would now replace the settings differently.
+	Import(ctx context.Context, userID string, doc *Document, seen *string) (*ImportResult, error)
+	// Preview returns what Import would do with the document now, and writes nothing. It refuses what
+	// Import refuses.
+	Preview(ctx context.Context, doc *Document) (*ImportPreview, error)
+	// Check returns everything that is wrong with the document in itself, whatever workspace it goes
+	// to: what Import refuses it for before it looks at the workspace. It reads no database.
+	Check(doc *Document) []Problem
 }
 
 // Dependencies are the repositories that the export reads, and the services that the import
@@ -65,6 +74,7 @@ type Dependencies struct {
 	StatusPageService  status_page.Service
 
 	Workspaces           workspace.Repository
+	Members              workspace.MemberRepository
 	Settings             setting.WorkspaceService
 	Tags                 tag.Repository
 	Proxies              proxy.Repository
@@ -77,6 +87,7 @@ type Dependencies struct {
 	Maintenances         maintenance.Repository
 	MonitorMaintenances  monitor_maintenance.Repository
 	StatusPages          status_page.Repository
+	Incidents            status_page.IncidentRepository
 	Domains              domain_status_page.Repository
 	Heartbeats           heartbeat.Repository
 	Probes               probe.Repository

@@ -856,6 +856,9 @@
         "security_title": "安全",
         "topic_description": "用于发布消息的 Kafka 主题"
       },
+      "manual": {
+        "description": "Peekaping 不做任何检查。监控项会保持您在此处或其页面上选择的状态。"
+      },
       "mongodb": {
         "command_description": "MongoDB 命令，以 JSON 格式执行。若未指定，默认使用 ping。",
         "command_label": "命令（可选）",
@@ -1016,6 +1019,12 @@
           "label": "标签",
           "no_tags": "暂无标签",
           "placeholder": "选择标签"
+        },
+        "upside_down": {
+          "description": "检查失败计为“{{up}}”，检查成功计为“{{down}}”。例如用于监控必须保持关闭的端口。",
+          "label": "反转模式",
+          "push_description": "收到推送时监控变为“{{down}}”，经过一个没有推送的间隔后恢复为“{{up}}”。",
+          "slow_response_off": "反转模式下慢响应告警会关闭：监控在检查失败时才是“{{up}}”。"
         }
       },
       "snmp": {
@@ -1065,6 +1074,7 @@
         "http_json_query": "HTTP(s) - JSON 查询",
         "http_keyword": "HTTP(s) - 关键字",
         "kafka": "Kafka 生产者监控",
+        "manual": "手动监控（由您自行设置状态）",
         "mongodb": "MongoDB 数据库监控",
         "mqtt": "MQTT 代理监控",
         "mysql": "MySQL / MariaDB 监控",
@@ -1076,7 +1086,15 @@
         "snmp": "SNMP 监控",
         "sqlserver": "微软 SQL Server 监控",
         "tcp": "TCP 端口监控",
+        "websocket": "WebSocket 监控",
         "smtp": "SMTP 邮件服务器监控"
+      },
+      "websocket": {
+        "ignore_accept": "忽略错误的 Sec-WebSocket-Accept 标头",
+        "ignore_accept_description": "适用于会打开连接、但握手响应不正确的服务器。",
+        "subprotocols": "子协议",
+        "subprotocols_description": "多个子协议用英文逗号分隔。如果服务器一个都不接受，监控项即为离线。",
+        "title": "WebSocket 连接"
       },
       "smtp": {
         "authentication_title": "身份验证（可选）",
@@ -1175,6 +1193,7 @@
       "monitor_for": "监测",
       "no_certificate_data": "无证书数据",
       "seconds": "秒",
+      "set_status": "设置状态",
       "slow_response_threshold_line": "阈值：{{ms}} ms",
       "stats": {
         "last_24_hours": "最近24小时",
@@ -2082,6 +2101,54 @@
         "custom_domain_dropped_over_limit": "自定义域名 {{name}} 已被跳过：此工作区的套餐已没有空间再添加一个。",
         "retention_capped": "数据保留期限为 {{to}} 天，而不是 {{from}} 天，这是此工作区的套餐允许的最长期限。",
         "unknown": "导入更改了 {{subject}}（{{kind}}）。"
+      },
+      "kuma": {
+        "title": "从 Uptime Kuma 导入",
+        "description": "选择某个 Uptime Kuma 2.x 或 3.0 安装的 kuma.db 文件。在这里做出任何更改之前，你可以先查看哪些内容会迁移过来。",
+        "file_label": "Uptime Kuma 数据库（kuma.db）",
+        "guide": "如何从 Uptime Kuma 迁移",
+        "reading": "正在读取 {{file}}...",
+        "not_kuma": "此文件不是 Uptime Kuma 数据库。",
+        "damaged": "此数据库已损坏。请停止 Uptime Kuma，重新复制它的 kuma.db，然后选择新的副本。",
+        "old_version": "此数据库来自 Uptime Kuma 1.x。请先将 Uptime Kuma 升级到 2.x，然后选择它的 kuma.db。",
+        "setup_too_large": "此数据库中的配置过大，无法导入。",
+        "too_large": "此文件超过了此服务器可接受的大小。上限由 KUMA_IMPORT_MAX_MB 设置。前面的反向代理可能有自己的上限。",
+        "busy": "服务器正在读取另一个文件。请稍后重试。",
+        "settings_changed": "预览之后，此工作区的设置已更改。请查看现在会更改什么，然后再导入。",
+        "unknown": "未收到服务器的响应，因此导入可能已完成。再次导入前请检查您的监控，否则所有内容会被添加两次。",
+        "preview_title": "{{file}} 中会迁移的内容",
+        "preview_description": "目前尚未做出任何更改。导入会将这些记录添加到此工作区已有记录的旁边，启用中的监控会立即开始运行。",
+        "comes_over": "会迁移",
+        "nothing": "此数据库中没有任何可导入的内容。",
+        "left_out": "不会迁移",
+        "changed": "更改后迁移",
+        "all": "所有内容都会按 Uptime Kuma 中的原样迁移。",
+        "paused": "暂停",
+        "loses_channel": "将失去该渠道的监控：{{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping 没有 {{reason}} 类型的监控。",
+          "invalid": "Peekaping 无法接收此项：{{reason}}",
+          "provider": "Peekaping 没有适用于 {{reason}} 的通知渠道。",
+          "apprise": "Uptime Kuma 自行运行 Apprise，而 Peekaping 通过 Apprise API 服务器发送。请使用您服务器的地址添加一个 Apprise 渠道。",
+          "maintenance": "无法导入此维护窗口：{{reason}}",
+          "setting": "Peekaping 没有类似“{{reason}}”的设置，因此将其略过。",
+          "custom_css": "自定义 CSS 不会导入，因为它是为 Uptime Kuma 的页面编写的。",
+          "domain_expiry": "Peekaping 不会在域名即将到期时发出警告。开启了该警告的监控：{{number}}",
+          "value": "设置“{{reason}}”会改用另一个值。",
+          "webhook_payload": "Webhook 发送的是 Peekaping 的数据格式，而不是 Uptime Kuma 的。请检查接收端。",
+          "page_group": "监控分组不能放在状态页面上，因此改为放置分组中的监控。",
+          "name": "名称已改为 Peekaping 可接受的名称。",
+          "paused_by_group": "已暂停，因为分组“{{reason}}”在 Uptime Kuma 中处于暂停状态。",
+          "push_url": "在此服务器上，地址会从 /api/push/ 变为 /api/v1/push/。请将所有调用它的程序更新为导入的监控所显示的推送 URL。",
+          "users": "用户：{{number}}。请改为邀请他们加入此工作区。",
+          "api_keys": "API 密钥：{{number}}。请在 Peekaping 中创建新密钥。",
+          "incidents": "状态页面上的事件：{{number}}",
+          "remote_browsers": "远程浏览器：{{number}}",
+          "retention": "此工作区的历史记录将保留 {{to}} 天，而不是 {{from}} 天。",
+          "cert_days": "此工作区将在证书到期前 {{to}} 天提醒，而不是 {{from}} 天。",
+          "cert_days_on": "此工作区将开始在证书到期前 {{to}} 天提醒。",
+          "cert_days_off": "此工作区将不再提醒证书到期。"
+        }
       }
     }
   },
@@ -2191,6 +2258,33 @@
       "remove_hint": "移除分区后，其中的监控仍保留在页面上，不属于任何分区。",
       "remove_monitor": "移除 {{name}}",
       "unnamed": "分区 {{number}}"
+    },
+    "custom_css": {
+      "label": "自定义 CSS",
+      "info": "仅应用于公开页面。不能从其他地址加载字体、图片或样式表。",
+      "docs_link": "类名和规则",
+      "too_long": "自定义 CSS 最多可包含 {{max}} 个字符"
+    },
+    "incidents": {
+      "title": "事件",
+      "info": "在您解决之前，一直显示在公开页面顶部的通知。每次更改都会立即保存。",
+      "post": "发布事件",
+      "edit": "编辑事件",
+      "delete": "删除事件",
+      "delete_description": "“{{title}}”将被永久删除。如需保留，请改为将其标记为已解决。",
+      "message": "消息",
+      "severity": "严重程度",
+      "severity_info": "信息",
+      "severity_warning": "警告",
+      "severity_critical": "严重",
+      "title_required": "请输入标题",
+      "resolve": "解决",
+      "reopen": "重新打开",
+      "resolved": "已解决 {{time}}",
+      "posted": "发布于 {{time}}",
+      "updated": "更新于 {{time}}",
+      "none": "暂无事件",
+      "save_failed": "无法保存事件"
     }
   },
   "tags": {
@@ -2375,6 +2469,8 @@
     "reached": "已达限额"
   },
   "monitor_groups": {
+    "edit": "编辑分组",
+    "edit_done": "完成",
     "new_group": "新建分组",
     "new_group_inside": "在其中新建分组",
     "rename": "重命名",

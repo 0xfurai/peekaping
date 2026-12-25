@@ -143,9 +143,18 @@ export const slowResponseDefaultValues = {
   slow_response_consecutive: 3 as number | null,
 };
 
+// Whether the monitor turns its results around: a failed check is Up, and one that passes is Down
+export const upsideDownSchema = z.object({
+  upside_down: z.boolean(),
+});
+
+export const upsideDownDefaultValues = {
+  upside_down: false,
+};
+
 // The fields every monitor type has: the general, group, intervals, notifications, domain expiry,
-// tags, probe, location rule and slow response sections. A type's schema merges this and adds its
-// own fields; proxies are added by the types that use one.
+// tags, probe, location rule, upside-down and slow response sections. A type's schema merges this
+// and adds its own fields; proxies are added by the types that use one.
 export const monitorBaseSchema = generalSchema
   .merge(groupSchema)
   .merge(intervalsSchema)
@@ -154,6 +163,7 @@ export const monitorBaseSchema = generalSchema
   .merge(tagsSchema)
   .merge(probeSchema)
   .merge(locationRuleSchema)
+  .merge(upsideDownSchema)
   .merge(slowResponseSchema);
 
 export type MonitorBaseValues = z.infer<typeof monitorBaseSchema>;
@@ -167,5 +177,6 @@ export const monitorBaseDefaultValues: MonitorBaseValues = {
   ...tagsDefaultValues,
   ...probeDefaultValues,
   ...locationRuleDefaultValues,
+  ...upsideDownDefaultValues,
   ...slowResponseDefaultValues,
 };

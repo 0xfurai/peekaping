@@ -856,6 +856,9 @@
         "security_title": "Bezpieczeństwo",
         "topic_description": "Temat Kafka, do którego publikowane są wiadomości"
       },
+      "manual": {
+        "description": "Peekaping niczego nie sprawdza. Monitor zachowuje status wybrany tutaj lub na jego stronie."
+      },
       "mongodb": {
         "command_description": "Polecenie MongoDB do wykonania w formacie JSON. Domyślnie używa ping, jeśli nie zostanie podane.",
         "command_label": "Polecenie (opcjonalnie)",
@@ -1016,6 +1019,12 @@
           "label": "Tagi",
           "no_tags": "Brak dostępnych tagów",
           "placeholder": "Wybierz tagi"
+        },
+        "upside_down": {
+          "description": "Nieudane sprawdzenie liczy się jako „{{up}}”, a udane jako „{{down}}”. Na przykład dla portu, który ma pozostać zamknięty.",
+          "label": "Tryb odwrócony",
+          "push_description": "Push przełącza monitor w stan „{{down}}”, a interwał bez pusha przywraca go do stanu „{{up}}”.",
+          "slow_response_off": "W trybie odwróconym alerty wolnej odpowiedzi są wyłączone: monitor ma stan „{{up}}”, gdy jego sprawdzenie się nie powiedzie."
         }
       },
       "snmp": {
@@ -1065,6 +1074,7 @@
         "http_json_query": "HTTP(s) - Zapytanie JSON",
         "http_keyword": "HTTP(s) - Słowo kluczowe",
         "kafka": "Monitor producenta Kafki",
+        "manual": "Monitor ręczny (sam ustawiasz status)",
         "mongodb": "Monitor bazy danych MongoDB",
         "mqtt": "Monitor brokera MQTT",
         "mysql": "Monitor MySQL/MariaDB",
@@ -1076,7 +1086,15 @@
         "snmp": "Monitor SNMP",
         "sqlserver": "Monitor Microsoft SQL Server",
         "tcp": "Monitor portu TCP",
+        "websocket": "Monitor WebSocket",
         "smtp": "Monitor serwera pocztowego SMTP"
+      },
+      "websocket": {
+        "ignore_accept": "Ignoruj błędny nagłówek Sec-WebSocket-Accept",
+        "ignore_accept_description": "Dla serwera, który otwiera połączenie, ale niepoprawnie odpowiada na handshake.",
+        "subprotocols": "Podprotokoły",
+        "subprotocols_description": "Kilka oddziel przecinkami. Monitor nie działa, jeśli serwer nie zaakceptuje żadnego z nich.",
+        "title": "Połączenie WebSocket"
       },
       "smtp": {
         "authentication_title": "Uwierzytelnianie (Opcjonalne)",
@@ -1175,6 +1193,7 @@
       "monitor_for": "Monitoruj",
       "no_certificate_data": "Brak danych certyfikatu",
       "seconds": "sekundy",
+      "set_status": "Ustaw status",
       "slow_response_threshold_line": "Próg: {{ms}} ms",
       "stats": {
         "last_24_hours": "Ostatnie 24 godziny",
@@ -2082,6 +2101,54 @@
         "custom_domain_dropped_over_limit": "Własna domena {{name}} została pominięta: plan tego obszaru roboczego nie ma miejsca na kolejną.",
         "retention_capped": "Okres przechowywania danych wynosi {{to}} dni zamiast {{from}}, czyli maksymalnie tyle, ile pozwala plan tego obszaru roboczego.",
         "unknown": "Import zmienił {{subject}} ({{kind}})."
+      },
+      "kuma": {
+        "title": "Z Uptime Kuma",
+        "description": "Wybierz plik kuma.db z instalacji Uptime Kuma 2.x lub 3.0. Zanim cokolwiek się tu zmieni, zobaczysz, co zostanie przeniesione.",
+        "file_label": "Baza danych Uptime Kuma (kuma.db)",
+        "guide": "Jak przejść z Uptime Kuma",
+        "reading": "Odczytywanie pliku {{file}}...",
+        "not_kuma": "Ten plik nie jest bazą danych Uptime Kuma.",
+        "damaged": "Ta baza danych jest uszkodzona. Zatrzymaj Uptime Kuma, skopiuj ponownie jej plik kuma.db i wybierz nową kopię.",
+        "old_version": "Ta baza danych pochodzi z Uptime Kuma 1.x. Najpierw zaktualizuj Uptime Kuma do wersji 2.x, a potem wybierz jej plik kuma.db.",
+        "setup_too_large": "Konfiguracja w tej bazie danych jest zbyt duża, aby ją zaimportować.",
+        "too_large": "Ten plik jest większy, niż przyjmuje ten serwer. Limit ustawia KUMA_IMPORT_MAX_MB. Odwrotne proxy przed nim może mieć własny limit.",
+        "busy": "Serwer odczytuje inny plik. Spróbuj ponownie za chwilę.",
+        "settings_changed": "Ustawienia tego obszaru roboczego zmieniły się od czasu podglądu. Sprawdź, co zmieni się teraz, a potem zaimportuj.",
+        "unknown": "Odpowiedź serwera nie dotarła, więc import mógł się zakończyć. Sprawdź swoje monitory przed ponownym importem, bo inaczej wszystko zostanie dodane dwa razy.",
+        "preview_title": "Co zostanie przeniesione z pliku {{file}}",
+        "preview_description": "Nic się jeszcze nie zmieniło. Import dodaje te rekordy obok tych, które już są w tym obszarze roboczym, a aktywne monitory od razu zaczynają działać.",
+        "comes_over": "Zostanie przeniesione",
+        "nothing": "Z tej bazy danych nie można niczego zaimportować.",
+        "left_out": "Nie zostanie przeniesione",
+        "changed": "Zostanie przeniesione ze zmianami",
+        "all": "Wszystko zostanie przeniesione tak, jak jest w Uptime Kuma.",
+        "paused": "wstrzymany",
+        "loses_channel": "Monitory, które go stracą: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping nie ma monitorów typu {{reason}}.",
+          "invalid": "Peekaping nie może tego przyjąć: {{reason}}",
+          "provider": "Peekaping nie ma kanału powiadomień dla {{reason}}.",
+          "apprise": "Uptime Kuma sam uruchamia Apprise, a Peekaping wysyła przez serwer Apprise API. Dodaj kanał Apprise z adresem swojego serwera.",
+          "maintenance": "Nie można zaimportować tego okna konserwacji: {{reason}}",
+          "setting": "Peekaping nie ma ustawienia takiego jak \"{{reason}}\", więc zostaje ono pominięte.",
+          "custom_css": "Własny CSS jest pomijany, bo napisano go dla strony Uptime Kuma.",
+          "domain_expiry": "Peekaping nie ostrzega, gdy domena wkrótce wygaśnie. Monitory z włączonym tym ostrzeżeniem: {{number}}",
+          "value": "Ustawienie \"{{reason}}\" otrzymuje inną wartość.",
+          "webhook_payload": "Webhook wysyła dane w formacie Peekaping, a nie Uptime Kuma. Sprawdź to, co je odbiera.",
+          "page_group": "Grupa monitorów nie może znajdować się na stronie statusu, więc zamiast niej są tam należące do niej monitory.",
+          "name": "Nazwa zostaje zmieniona na taką, którą Peekaping przyjmuje.",
+          "paused_by_group": "Wstrzymany, ponieważ grupa \"{{reason}}\" jest wstrzymana w Uptime Kuma.",
+          "push_url": "Adres na tym serwerze zmienia się z /api/push/ na /api/v1/push/. Zaktualizuj to, co go wywołuje, na adres push URL, który pokazuje zaimportowany monitor.",
+          "users": "Użytkownicy: {{number}}. Zamiast tego zaproś ludzi do tego obszaru roboczego.",
+          "api_keys": "Klucze API: {{number}}. Utwórz nowe w Peekaping.",
+          "incidents": "Incydenty na stronach statusu: {{number}}",
+          "remote_browsers": "Zdalne przeglądarki: {{number}}",
+          "retention": "Ten obszar roboczy przechowuje historię przez {{to}} dni zamiast {{from}}.",
+          "cert_days": "Ten obszar roboczy ostrzega o wygasającym certyfikacie {{to}} dni wcześniej zamiast {{from}}.",
+          "cert_days_on": "Ten obszar roboczy zacznie ostrzegać o wygasającym certyfikacie {{to}} dni wcześniej.",
+          "cert_days_off": "Ten obszar roboczy przestanie ostrzegać o wygasających certyfikatach."
+        }
       }
     }
   },
@@ -2191,6 +2258,33 @@
       "remove_hint": "Po usunięciu sekcji jej monitory zostają na stronie poza sekcjami.",
       "remove_monitor": "Usuń {{name}}",
       "unnamed": "Sekcja {{number}}"
+    },
+    "custom_css": {
+      "label": "Własny CSS",
+      "info": "Zmienia wygląd tylko strony publicznej. Nie może wczytywać czcionek, obrazów ani arkuszy stylów z innych adresów.",
+      "docs_link": "Nazwy klas i zasady",
+      "too_long": "Własny CSS może mieć najwyżej {{max}} znaków"
+    },
+    "incidents": {
+      "title": "Incydenty",
+      "info": "Komunikaty u góry strony publicznej, dopóki ich nie rozwiążesz. Każda zmiana jest zapisywana od razu.",
+      "post": "Opublikuj incydent",
+      "edit": "Edytuj incydent",
+      "delete": "Usuń incydent",
+      "delete_description": "\"{{title}}\" zostanie trwale usunięty. Aby go zachować, oznacz go jako rozwiązany.",
+      "message": "Wiadomość",
+      "severity": "Ważność",
+      "severity_info": "Informacja",
+      "severity_warning": "Ostrzeżenie",
+      "severity_critical": "Krytyczny",
+      "title_required": "Wpisz tytuł",
+      "resolve": "Rozwiąż",
+      "reopen": "Otwórz ponownie",
+      "resolved": "Rozwiązano {{time}}",
+      "posted": "Opublikowano {{time}}",
+      "updated": "Zaktualizowano {{time}}",
+      "none": "Brak incydentów",
+      "save_failed": "Nie udało się zapisać incydentu"
     }
   },
   "tags": {
@@ -2375,6 +2469,8 @@
     "reached": "Limit osiągnięty"
   },
   "monitor_groups": {
+    "edit": "Edytuj grupy",
+    "edit_done": "Gotowe",
     "new_group": "Nowa grupa",
     "new_group_inside": "Nowa podgrupa",
     "rename": "Zmień nazwę",

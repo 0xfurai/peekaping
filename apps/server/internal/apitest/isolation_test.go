@@ -50,7 +50,7 @@ import (
 )
 
 // isolationKinds are the kinds of record that a path or a body names by ID
-var isolationKinds = []string{"monitor", "channel", "proxy", "tag", "maintenance", "status page", "API key", "member", "invite", "invite token", "monitor group"}
+var isolationKinds = []string{"monitor", "channel", "proxy", "tag", "maintenance", "status page", "API key", "member", "invite", "invite token", "monitor group", "incident"}
 
 // isolationIDs are the IDs of the records of one kind each, by kind
 type isolationIDs map[string]string
@@ -235,8 +235,12 @@ var isolationCases = map[string]isolationCase{
 	}),
 	"DELETE /api/v1/status-pages/{id}": byID("status page", plain),
 	// the verification state of A's page's domains, and a check of one of them
-	"GET /api/v1/status-pages/domains/{id}":                  byID("status page", plain),
-	"POST /api/v1/status-pages/domains/{id}/{domain}/verify": byID("status page", plain),
+	"GET /api/v1/status-pages/domains/{id}":                   byID("status page", plain),
+	"POST /api/v1/status-pages/domains/{id}/{domain}/verify":  byID("status page", plain),
+	"GET /api/v1/status-pages/incidents/{id}":                 byID("status page", plain),
+	"POST /api/v1/status-pages/incidents/{id}":                byID("status page", withBody(map[string]any{"title": "Hijacked"})),
+	"PATCH /api/v1/status-pages/incidents/{id}/{incidentId}":  byID("status page", withBody(map[string]any{"title": "Hijacked"})),
+	"DELETE /api/v1/status-pages/incidents/{id}/{incidentId}": byID("status page", plain),
 
 	"GET /api/v1/settings/key/{key}": byID("", func(isolationIDs) []isolationRequest {
 		// B has a period of its own, which is not A's
@@ -293,6 +297,11 @@ var isolationCases = map[string]isolationCase{
 		doc.Tags = []workspaceport.Tag{docTag("t1", aliceOnly+"-tag")}
 		doc.StatusPages = []workspaceport.StatusPage{docPage("p1", aliceOnly+"-page")}
 		return []isolationRequest{{name: "named like A's", body: doc, status: http.StatusOK, own: true, sameName: true}}
+	}),
+	"POST /api/v1/workspace/import/kuma": byID("", func(isolationIDs) []isolationRequest {
+		// The file goes through the import above once it is read, and TestKumaImport_StaysInItsWorkspace
+		// sends one named like another workspace's records
+		return []isolationRequest{{name: "not a database", body: "not a database", status: http.StatusBadRequest, own: true}}
 	}),
 	"GET /api/v1/workspace/export/heartbeats": byID("", func(isolationIDs) []isolationRequest {
 		// B's file holds the heartbeats of B's monitors: none of A's, which A's monitor IDs would show
@@ -497,13 +506,14 @@ func newIsolationWorld(t *testing.T, a *app) *isolationWorld {
 	}))
 	maintenance := decode[created](t, a.request(t, http.MethodPost, "/api/v1/maintenances", with(maintenanceBody(aliceOnly+" window"), "monitor_ids", []string{monitor}), a.asAdmin), http.StatusCreated).ID
 	page := a.createStatusPage(t, statusPage{slug: aliceOnly + "-page", published: true, monitors: []string{monitor}, domains: []string{aliceOnly + ".example.com"}})
+	incident := a.postIncident(t, page, map[string]any{"title": aliceOnly + " incident"}).ID
 	key := a.createKey(t, aliceOnly+" key", a.asAdmin)
 	invited := a.invite(t, aliceOnly+"-invitee@example.com", "member", a.asAdmin)
 	decode[settingResponse](t, a.request(t, http.MethodPut, retentionPath, map[string]any{"value": aliceRetention, "type": "int"}, a.asAdmin), http.StatusOK)
 	for _, k := range decode[[]apiKeyResponse](t, a.request(t, http.MethodGet, "/api/v1/api-keys", nil, a.asAdmin), http.StatusOK) {
 		w.aliceKeys = append(w.aliceKeys, k.ID)
 	}
-	for kind, id := range map[string]string{"monitor group": group, "monitor": monitor, "channel": channel, "proxy": proxy, "tag": tag, "maintenance": maintenance, "status page": page, "API key": key, "member": a.userID(t, adminEmail), "invite": invited.ID, "invite token": invited.Token} {
+	for kind, id := range map[string]string{"monitor group": group, "monitor": monitor, "channel": channel, "proxy": proxy, "tag": tag, "maintenance": maintenance, "status page": page, "incident": incident, "API key": key, "member": a.userID(t, adminEmail), "invite": invited.ID, "invite token": invited.Token} {
 		w.ids[kind] = id
 		w.missing[kind] = uuid.NewString()
 	}
@@ -544,6 +554,7 @@ func (w *isolationWorld) build(t *testing.T, key string, c isolationCase, r isol
 	method, path, _ := strings.Cut(key, " ")
 	path = strings.ReplaceAll(path, "{key}", "KEEP_DATA_PERIOD_DAYS")
 	path = strings.ReplaceAll(path, "{domain}", aliceOnly+".example.com") // the domain of A's status page
+	path = strings.ReplaceAll(path, "{incidentId}", ids["incident"])      // an incident of A's status page
 	if c.kind != "" {
 		path = strings.ReplaceAll(strings.ReplaceAll(path, "{id}", ids[c.kind]), "{userId}", ids[c.kind])
 	}

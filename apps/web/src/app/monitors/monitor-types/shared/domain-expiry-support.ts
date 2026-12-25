@@ -10,6 +10,7 @@ const WATCHED_TYPES = [
   "grpc-keyword",
   "smtp",
   "mqtt",
+  "websocket",
 ];
 
 // Whether domain expiry notifications have an effect for a monitor of the type

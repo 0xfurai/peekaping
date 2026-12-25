@@ -3,6 +3,7 @@ package workspaceport
 import (
 	"context"
 	"errors"
+	"slices"
 	"strconv"
 
 	"peekaping/internal/limits"
@@ -57,14 +58,18 @@ func (s *ServiceImpl) limitsOf(ctx context.Context, id workspace.ID) (limits.Lim
 
 // fitSettings keeps the data retention period within the plan's cap. The certificate expiry days
 // and the workspace's name are not the plan's business: the days come as given, and the name stays.
-func (f *fitter) fitSettings(context.Context) error {
+func (f *fitter) fitSettings(ctx context.Context) error {
 	f.plan.settings = settingsPlan{retentionDays: f.doc.Settings.DataRetentionDays, certDays: f.doc.Settings.CertExpiryNotifyDays}
 	days, ceiling := f.plan.settings.retentionDays, f.limits.RetentionDays
-	if ceiling == nil || days <= *ceiling {
-		return nil
+	if ceiling != nil && days > *ceiling {
+		f.plan.settings.retentionDays = *ceiling
+		f.plan.add(Change{Kind: ChangeRetentionCapped, Record: RecordSettings, Name: "dataRetentionDays", From: strconv.Itoa(days), To: strconv.Itoa(*ceiling)})
 	}
-	f.plan.settings.retentionDays = *ceiling
-	f.plan.add(Change{Kind: ChangeRetentionCapped, Record: RecordSettings, Name: "dataRetentionDays", From: strconv.Itoa(days), To: strconv.Itoa(*ceiling)})
+	current, err := f.s.currentSettings(ctx, f.id)
+	if err != nil {
+		return err
+	}
+	f.plan.replaced = f.plan.settings.replaced(current)
 	return nil
 }
 
@@ -86,10 +91,13 @@ func (f *fitter) fitTags(ctx context.Context) error {
 	return nil
 }
 
+// address tells a proxy by, since it has no name
+func (p Proxy) address() string { return p.Protocol + "://" + p.Host + ":" + strconv.Itoa(p.Port) }
+
 // fitProxies leaves out a proxy at an address the private target block refuses
 func (f *fitter) fitProxies(context.Context) error {
 	for _, p := range f.doc.Proxies {
-		address := p.Protocol + "://" + p.Host + ":" + strconv.Itoa(p.Port)
+		address := p.address()
 		var blocked *netguard.TargetError
 		if err := f.s.deps.Guard.CheckLiteral(p.Host); errors.As(err, &blocked) {
 			f.skippedProxies[p.Ref] = address
@@ -115,10 +123,21 @@ func (f *fitter) fitChannels(ctx context.Context) error {
 			return err
 		}
 		if reason != "" {
-			f.plan.add(Change{Kind: ChangeChannelSkipped, Record: RecordNotificationChannel, Ref: c.Ref, Name: c.Name, Reason: reason})
+			f.plan.add(Change{Kind: ChangeChannelSkipped, Record: RecordNotificationChannel, Ref: c.Ref, Name: c.Name, Reason: reason, Monitors: f.usersOf(c.Ref)})
 			continue
 		}
 		f.plan.channels = append(f.plan.channels, c)
 	}
 	return nil
+}
+
+// usersOf are the names of the file's monitors that notify the channel
+func (f *fitter) usersOf(channelRef string) []string {
+	var names []string
+	for _, m := range f.doc.Monitors {
+		if slices.Contains(m.NotificationChannelRefs, channelRef) {
+			names = append(names, m.Name)
+		}
+	}
+	return names
 }

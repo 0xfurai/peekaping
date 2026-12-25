@@ -245,10 +245,12 @@ func countsTowardResend(stored, monitorStatus shared.MonitorStatus) bool {
 // result is Down or Pending, is stored as Down and counted, whatever max retries has become. The
 // monitor's own status follows from its locations (see monitorStatus), and whether the heartbeat
 // is important, whether to notify and whether the monitor changed status follow from the monitor's
-// status before the result and after it. A monitor on one probe is judged exactly as it was when a
+// status before the result and after it. An upside-down monitor is judged on its result turned around
+// (see ingest.Result.Judged). A monitor on one probe is judged exactly as it was when a
 // monitor had no locations. A result changes the monitor's status only when it can carry the change
 // (see carriesChange); otherwise the monitor keeps the status last recorded for it.
 func (s *ServiceImpl) Ingest(ctx context.Context, r *Result) error {
+	r = r.Judged()
 	probeID := r.ProbeID
 	if probeID == "" {
 		probeID = shared.LocalProbeID
@@ -263,7 +265,7 @@ func (s *ServiceImpl) Ingest(ctx context.Context, r *Result) error {
 	// Record the location's status, and judge the monitor while it is held: its status before this
 	// result is the one last recorded for it, and its status after is what its locations add up to
 	locationStatus := hb.Status
-	state := shared.LocationState{ProbeID: probeID, Status: &locationStatus, LastPing: &r.PingMs, LastHeartbeatAt: &r.StartTime}
+	state := shared.LocationState{ProbeID: probeID, MonitorType: r.MonitorType, Status: &locationStatus, LastPing: &r.PingMs, LastHeartbeatAt: &r.StartTime}
 	var judged monitorJudgement
 	err := s.locations.RecordLocationAnyWorkspace(ctx, r.MonitorID, state, func(j shared.LocationJudgement) *shared.MonitorStatus {
 		judged = judgeMonitor(j, r, probeID, previousBeat, locationStatus, rule)
@@ -369,6 +371,12 @@ func judgePendingStatus(hb *heartbeat.CreateUpdateDto, maxRetries int) {
 // judgeLocationStatus sets the status and the retries of the heartbeat, which are the monitor's
 // location on the probe, from the result and the previous heartbeat of the probe
 func judgeLocationStatus(hb *heartbeat.CreateUpdateDto, r *Result, previousBeat *heartbeat.Model) {
+	maxRetries := r.MonitorMaxRetries
+	if r.MonitorType == shared.MonitorTypeManual {
+		// A person said it is Down: there is nothing to try again
+		maxRetries = 0
+	}
+
 	// A location whose previous heartbeat is Down stays Down until a result is Up
 	if previousBeat != nil && previousBeat.Status == shared.MonitorStatusDown && isFailedCheck(r.Status) {
 		// A failed check keeps it Down, whatever max retries is now: raised since it went Down, it
@@ -383,12 +391,12 @@ func judgeLocationStatus(hb *heartbeat.CreateUpdateDto, r *Result, previousBeat 
 	case shared.MonitorStatusDown:
 		// Mark as pending if max retries is set and retries is less than max retries. The first
 		// heartbeat on the probe has no retries behind it, so its first failed check is Pending too.
-		if r.MonitorMaxRetries > 0 && hb.Retries < r.MonitorMaxRetries {
+		if maxRetries > 0 && hb.Retries < maxRetries {
 			hb.Status = shared.MonitorStatusPending
 		}
 		hb.Retries++
 	case shared.MonitorStatusPending:
-		judgePendingStatus(hb, r.MonitorMaxRetries)
+		judgePendingStatus(hb, maxRetries)
 	default:
 		hb.Retries = 0
 	}
@@ -450,6 +458,12 @@ func (s *ServiceImpl) recordFailure(err error, r *Result, probeID string) error 
 		// The type was turned off after the check was dealt or while its result was on the way:
 		// the result is dropped like one of a suspended workspace (PP-157)
 		s.logger.Debugw("Dropping a result for a monitor of a type this install turns off", "monitor_id", r.MonitorID, "probe_id", probeID)
+		return nil
+	}
+	if errors.Is(err, shared.ErrMonitorTypeChanged) {
+		// A check, a push or a status set by hand that was on its way when the monitor was given
+		// another type
+		s.logger.Debugw("Dropping a result for a monitor whose type changed since", "monitor_id", r.MonitorID, "probe_id", probeID)
 		return nil
 	}
 	if errors.Is(err, shared.ErrWorkspaceSuspended) {

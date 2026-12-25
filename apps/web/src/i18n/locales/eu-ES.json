@@ -856,6 +856,9 @@
         "security_title": "Segurtasuna",
         "topic_description": "Kafka-ren gaia mezuak bidaltzeko"
       },
+      "manual": {
+        "description": "Peekaping-ek ez du ezer egiaztatzen. Monitoreak hemen edo bere orrian aukeratzen duzun egoera mantentzen du."
+      },
       "mongodb": {
         "command_description": "MongoDB komandoa JSON gisa exekutatzeko. Espezifikatu ez bada, berezko balioa ping da.",
         "command_label": "Komandoa (Aukerazkoa)",
@@ -1016,6 +1019,12 @@
           "label": "Etiketak",
           "no_tags": "Etiketarik ez",
           "placeholder": "Hautatu etiketak"
+        },
+        "upside_down": {
+          "description": "Huts egiten duen egiaztapena \"{{up}}\" gisa zenbatzen da, eta arrakasta duena \"{{down}}\" gisa. Adibidez, itxita egon behar duen ataka baterako.",
+          "label": "Alderantzizko modua",
+          "push_description": "Push batek monitorea \"{{down}}\" egoeran jartzen du, eta pushik gabeko tarte batek \"{{up}}\" egoerara itzultzen du.",
+          "slow_response_off": "Alderantzizko moduan erantzun motelaren alertak desaktibatuta daude: monitorea \"{{up}}\" dago bere egiaztapenak huts egiten duenean."
         }
       },
       "snmp": {
@@ -1065,6 +1074,7 @@
         "http_json_query": "HTTP(s) - JSON kontsulta",
         "http_keyword": "HTTP(s) - Gako-hitza",
         "kafka": "Kafka Erretzale Monitor",
+        "manual": "Eskuzko monitorea (zuk ezartzen duzu egoera)",
         "mongodb": "MongoDB datu-basearen monitorea",
         "mqtt": "MQTT Broker Monitorea",
         "mysql": "MySQL/MariaDB monitoratzaile",
@@ -1076,7 +1086,15 @@
         "snmp": "SNMP Monitorea",
         "sqlserver": "Microsoft SQL Server Monitorea",
         "tcp": "TCP atalearen monitorea",
+        "websocket": "WebSocket Monitorea",
         "smtp": "SMTP posta zerbitzariaren monitorea"
+      },
+      "websocket": {
+        "ignore_accept": "Ez ikusi egin Sec-WebSocket-Accept goiburu okerrari",
+        "ignore_accept_description": "Konexioa ireki arren handshake-ari gaizki erantzuten dion zerbitzari baterako.",
+        "subprotocols": "Azpiprotokoloak",
+        "subprotocols_description": "Bereizi bat baino gehiago komaz. Monitorea behera dago zerbitzariak bat ere onartzen ez badu.",
+        "title": "WebSocket konexioa"
       },
       "smtp": {
         "authentication_title": "Autentifikazioa (Aukerakoa)",
@@ -1175,6 +1193,7 @@
       "monitor_for": "monitoratu",
       "no_certificate_data": "Ez dago ziurtagiri daturik",
       "seconds": "segundoak",
+      "set_status": "Ezarri egoera",
       "slow_response_threshold_line": "Atalasea: {{ms}} ms",
       "stats": {
         "last_24_hours": "Azken 24 ordu",
@@ -2082,6 +2101,54 @@
         "custom_domain_dropped_over_limit": "{{name}} domeinu pertsonalizatua baztertu da: lan-eremu honen planak ez du lekurik beste batentzat.",
         "retention_capped": "Datuen mantentze-epea {{to}} egun da {{from}} ordez, lan-eremu honen planak onartzen duen gehienekoa.",
         "unknown": "Inportazioak {{subject}} ({{kind}}) aldatu du."
+      },
+      "kuma": {
+        "title": "Uptime Kumatik",
+        "description": "Aukeratu Uptime Kuma 2.x edo 3.0 instalazio baten kuma.db fitxategia. Hemen ezer aldatu aurretik ikusiko duzu zer ekarriko den.",
+        "file_label": "Uptime Kuma datu-basea (kuma.db)",
+        "guide": "Nola aldatu Uptime Kumatik",
+        "reading": "{{file}} irakurtzen...",
+        "not_kuma": "Fitxategi hau ez da Uptime Kuma datu-base bat.",
+        "damaged": "Datu-base hau hondatuta dago. Gelditu Uptime Kuma, kopiatu berriro haren kuma.db eta aukeratu kopia berria.",
+        "old_version": "Datu-base hau Uptime Kuma 1.x bertsiokoa da. Eguneratu lehenik Uptime Kuma 2.x bertsiora, eta gero aukeratu haren kuma.db.",
+        "setup_too_large": "Datu-base honetako konfigurazioa handiegia da inportatzeko.",
+        "too_large": "Fitxategi hau zerbitzari honek onartzen duena baino handiagoa da. KUMA_IMPORT_MAX_MB aldagaiak ezartzen du muga. Aurrean duen alderantzizko proxy batek bere muga izan dezake.",
+        "busy": "Zerbitzaria beste fitxategi bat irakurtzen ari da. Saiatu berriro une batean.",
+        "settings_changed": "Lan-eremu honen ezarpenak aldatu egin dira aurrebistatik. Begiratu orain zer aldatzen den, eta gero inportatu.",
+        "unknown": "Zerbitzariaren erantzuna ez da iritsi, beraz, inportazioa amaituta egon daiteke. Begiratu zure monitoreak berriro inportatu aurretik, bestela dena bi aldiz gehituko da.",
+        "preview_title": "{{file}} fitxategitik ekarriko dena",
+        "preview_description": "Oraindik ez da ezer aldatu. Inportazio batek erregistro hauek lan-eremu honetan daudenen ondoan gehitzen ditu, eta monitore aktiboak berehala hasten dira exekutatzen.",
+        "comes_over": "Ekarriko da",
+        "nothing": "Datu-base honetako ezer ezin da inportatu.",
+        "left_out": "Ez da ekarriko",
+        "changed": "Aldaketekin ekarriko da",
+        "all": "Dena Uptime Kuman dagoen bezala ekarriko da.",
+        "paused": "pausatuta",
+        "loses_channel": "Kanala galduko duten monitoreak: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping-ek ez du {{reason}} motako monitorerik.",
+          "invalid": "Peekaping-ek ezin du hau onartu: {{reason}}",
+          "provider": "Peekaping-ek ez du {{reason}} zerbitzurako jakinarazpen kanalik.",
+          "apprise": "Uptime Kumak berak exekutatzen du Apprise, eta Peekapingek Apprise API zerbitzari baten bidez bidaltzen du. Gehitu Apprise kanal bat zure zerbitzariaren helbidearekin.",
+          "maintenance": "Mantentze-ordutegi hau ezin da inportatu: {{reason}}",
+          "setting": "Peekaping-ek ez du \"{{reason}}\" bezalako ezarpenik, beraz kanpoan uzten da.",
+          "custom_css": "CSS pertsonalizatua kanpoan uzten da, Uptime Kumaren orrirako idatzita dagoelako.",
+          "domain_expiry": "Peekaping-ek ez du abisatzen domeinu bat iraungitzear dagoenean. Abisu hori aktibatuta duten monitoreak: {{number}}",
+          "value": "\"{{reason}}\" ezarpenak beste balio bat hartuko du.",
+          "webhook_payload": "Webhookak Peekaping-en datu formatua bidaltzen du, ez Uptime Kumarena. Egiaztatu jasotzen duena.",
+          "page_group": "Monitore talde bat ezin da egoera orri batean egon, beraz haren ordez taldeko monitoreak daude han.",
+          "name": "Izena Peekaping-ek onartzen duen batera aldatzen da.",
+          "paused_by_group": "Pausatuta, \"{{reason}}\" taldea Uptime Kuman pausatuta dagoelako.",
+          "push_url": "Helbidea /api/push/ izatetik /api/v1/push/ izatera aldatzen da zerbitzari honetan. Eguneratu deitzen duena, inportatutako monitoreak erakusten duen push URLarekin.",
+          "users": "Erabiltzaileak: {{number}}. Horren ordez, gonbidatu jendea lan-eremu honetara.",
+          "api_keys": "API gakoak: {{number}}. Sortu berriak Peekaping-en.",
+          "incidents": "Egoera orrietako gorabeherak: {{number}}",
+          "remote_browsers": "Urruneko nabigatzaileak: {{number}}",
+          "retention": "Lan-eremu honek {{to}} egunez gordetzen du historia, {{from}} egunez beharrean.",
+          "cert_days": "Lan-eremu honek {{to}} egun lehenago abisatzen du ziurtagiri bat iraungitzear dagoela, {{from}} egun lehenago beharrean.",
+          "cert_days_on": "Lan-eremu hau ziurtagiri bat iraungitzear dagoela {{to}} egun lehenago abisatzen hasiko da.",
+          "cert_days_off": "Lan-eremu honek iraungitzear dauden ziurtagiriez abisatzeari utziko dio."
+        }
       }
     }
   },
@@ -2191,6 +2258,33 @@
       "remove_hint": "Atal bat kentzean, bere monitoreak orrian geratzen dira, ataletatik kanpo.",
       "remove_monitor": "Kendu {{name}}",
       "unnamed": "{{number}}. atala"
+    },
+    "custom_css": {
+      "label": "CSS pertsonalizatua",
+      "info": "Orri publikoari bakarrik ematen dio estiloa. Ezin du letra-tipo, irudi edo estilo-orririk kargatu beste helbide batzuetatik.",
+      "docs_link": "Klase-izenak eta arauak",
+      "too_long": "CSS pertsonalizatuak {{max}} karaktere izan ditzake gehienez"
+    },
+    "incidents": {
+      "title": "Gertakariak",
+      "info": "Orri publikoaren goialdeko oharrak, konpondu arte. Aldaketa bakoitza berehala gordetzen da.",
+      "post": "Argitaratu gertakaria",
+      "edit": "Editatu gertakaria",
+      "delete": "Ezabatu gertakaria",
+      "delete_description": "\"{{title}}\" betiko ezabatuko da. Gordetzeko, konpondu ezabatu beharrean.",
+      "message": "Mezua",
+      "severity": "Larritasuna",
+      "severity_info": "Informazioa",
+      "severity_warning": "Abisua",
+      "severity_critical": "Kritikoa",
+      "title_required": "Idatzi izenburu bat",
+      "resolve": "Konpondu",
+      "reopen": "Berriro ireki",
+      "resolved": "Konponduta {{time}}",
+      "posted": "Argitaratuta {{time}}",
+      "updated": "Eguneratuta {{time}}",
+      "none": "Oraindik ez dago gertakaririk",
+      "save_failed": "Ezin izan da gertakaria gorde"
     }
   },
   "tags": {
@@ -2375,6 +2469,8 @@
     "reached": "Mugan"
   },
   "monitor_groups": {
+    "edit": "Editatu taldeak",
+    "edit_done": "Eginda",
     "new_group": "Talde berria",
     "new_group_inside": "Azpitalde berria",
     "rename": "Aldatu izena",

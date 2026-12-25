@@ -5,6 +5,8 @@ import type { GroupActions } from "./group-menu";
 // What every group of the list reads, whatever its depth
 export interface GroupList {
   groups: MonitorGroupModel[];
+  // Whether the groups are being edited. Until then the list only opens and closes them.
+  editing: boolean;
   collapsed: Set<string>;
   toggle: (groupId: string) => void;
   actions: GroupActions;

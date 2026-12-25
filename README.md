@@ -56,8 +56,8 @@ Prefer a managed host? [![Deploy on RepoCloud](https://d16t0pc4846x52.cloudfront
 
 | Category | Monitors |
 | --- | --- |
-| Web & network | HTTP/HTTPS (status code, keyword or JSON query), TCP, Ping (ICMP), DNS, SMTP |
-| Application & infrastructure | Push (incoming heartbeat), Docker container, gRPC, SNMP |
+| Web & network | HTTP/HTTPS (status code, keyword or JSON query), WebSocket, TCP, Ping (ICMP), DNS, SMTP |
+| Application & infrastructure | Push (incoming heartbeat), Docker container, gRPC, SNMP, Manual (you set the status) |
 | Databases & caches | PostgreSQL, MySQL/MariaDB, Microsoft SQL Server, MongoDB, Redis |
 | Messaging & streaming | MQTT broker, RabbitMQ, Kafka producer |
 
@@ -73,7 +73,7 @@ Prefer a managed host? [![Deploy on RepoCloud](https://d16t0pc4846x52.cloudfront
 
 ### Everything else
 
-- **Status pages**, public or private, on your own domain
+- **Status pages**, public or private, on your own domain, with your own CSS and incidents you post for visitors (CSS and incidents from the release after 0.2.0)
 - **SVG status badges** for your READMEs and dashboards
 - **Maintenance windows**, once or on a schedule, so planned work doesn't page anyone
 - **Workspaces** with invites and owner, admin and member roles
@@ -81,6 +81,9 @@ Prefer a managed host? [![Deploy on RepoCloud](https://d16t0pc4846x52.cloudfront
 - **Two-factor authentication** and **brute-force login protection**
 - **TLS certificate expiry** and **domain expiry** notifications
 - **API keys** and a REST API with an OpenAPI spec for everything in the app
+- **Upside-down mode** for a monitor that should be unreachable: it alerts when the target answers (from the release after 0.2.0)
+- **Monitor groups** you can order by hand, and pause as a whole (from the release after 0.2.0)
+- **Import from Uptime Kuma**: monitors, groups, notification channels, status pages and more (from the release after 0.2.0)
 - **Proxies** and **tags** to organize monitors
 - A community **[Terraform provider](https://registry.terraform.io/providers/tafaust/peekaping/latest)**
 
@@ -98,9 +101,6 @@ Peekaping started from our experience with [Uptime Kuma](https://github.com/loui
 
 ### General
 
-- [ ] Incidents
-- [ ] Migration tool from Uptime Kuma (in progress)
-- [ ] Group monitors (in progress)
 - [ ] Homepage widget support (in progress)
 - [ ] Gatus-like conditions
 

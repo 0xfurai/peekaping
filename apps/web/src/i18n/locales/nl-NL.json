@@ -856,6 +856,9 @@
         "security_title": "Beveiliging",
         "topic_description": "Het Kafka-topic waarnaar berichten worden geproduceerd"
       },
+      "manual": {
+        "description": "Peekaping controleert niets. De monitor behoudt de status die je hier of op zijn pagina kiest."
+      },
       "mongodb": {
         "command_description": "MongoDB-commando om uit te voeren als JSON. Standaardwaarde: ping als deze niet is opgegeven.",
         "command_label": "Commando (Optioneel)",
@@ -1016,6 +1019,12 @@
           "label": "Tags",
           "no_tags": "Geen tags beschikbaar",
           "placeholder": "Selecteer tags"
+        },
+        "upside_down": {
+          "description": "Een controle die mislukt telt als \"{{up}}\" en een die slaagt als \"{{down}}\". Bijvoorbeeld voor een poort die gesloten moet blijven.",
+          "label": "Omgekeerde modus",
+          "push_description": "Een push zet de monitor op \"{{down}}\" en een interval zonder push zet hem terug op \"{{up}}\".",
+          "slow_response_off": "In de omgekeerde modus staan meldingen bij trage respons uit: de monitor is \"{{up}}\" wanneer de controle mislukt."
         }
       },
       "snmp": {
@@ -1065,6 +1074,7 @@
         "http_json_query": "HTTP(s) - JSON-query",
         "http_keyword": "HTTP(s) - Zoekwoord",
         "kafka": "Kafka Producer Monitor",
+        "manual": "Handmatige monitor (je stelt de status zelf in)",
         "mongodb": "MongoDB-databasemonitor",
         "mqtt": "MQTT-brokermonitor",
         "mysql": "MySQL/MariaDB-monitor",
@@ -1076,7 +1086,15 @@
         "snmp": "SNMP-monitor",
         "sqlserver": "Microsoft SQL Server-monitor",
         "tcp": "TCP-poortmonitor",
+        "websocket": "WebSocket-monitor",
         "smtp": "SMTP-mailservermonitor"
+      },
+      "websocket": {
+        "ignore_accept": "Een onjuiste Sec-WebSocket-Accept-header negeren",
+        "ignore_accept_description": "Voor een server die de verbinding opent maar de handshake onjuist beantwoordt.",
+        "subprotocols": "Subprotocollen",
+        "subprotocols_description": "Scheid meerdere met komma's. De monitor is uitgevallen als de server er geen enkele accepteert.",
+        "title": "WebSocket-verbinding"
       },
       "smtp": {
         "authentication_title": "Authenticatie (Optioneel)",
@@ -1175,6 +1193,7 @@
       "monitor_for": "monitor voor",
       "no_certificate_data": "Geen certificaatgegevens",
       "seconds": "seconden",
+      "set_status": "Status instellen",
       "slow_response_threshold_line": "Drempel: {{ms}} ms",
       "stats": {
         "last_24_hours": "Laatste 24 uur",
@@ -2082,6 +2101,54 @@
         "custom_domain_dropped_over_limit": "Het aangepaste domein {{name}} is weggelaten: het abonnement van deze werkruimte heeft geen ruimte voor nog een.",
         "retention_capped": "De bewaartermijn van gegevens is {{to}} dagen in plaats van {{from}}, het maximum dat het abonnement van deze werkruimte toestaat.",
         "unknown": "De import heeft {{subject}} ({{kind}}) gewijzigd."
+      },
+      "kuma": {
+        "title": "Uit Uptime Kuma",
+        "description": "Kies het bestand kuma.db van een installatie van Uptime Kuma 2.x of 3.0. Je ziet wat er wordt overgezet voordat hier iets verandert.",
+        "file_label": "Uptime Kuma-database (kuma.db)",
+        "guide": "Zo stap je over van Uptime Kuma",
+        "reading": "{{file}} wordt gelezen...",
+        "not_kuma": "Dit bestand is geen Uptime Kuma-database.",
+        "damaged": "Deze database is beschadigd. Stop Uptime Kuma, kopieer kuma.db opnieuw en kies de nieuwe kopie.",
+        "old_version": "Deze database is van Uptime Kuma 1.x. Upgrade Uptime Kuma eerst naar 2.x en kies daarna de bijbehorende kuma.db.",
+        "setup_too_large": "De configuratie in deze database is te groot om te importeren.",
+        "too_large": "Dit bestand is groter dan deze server accepteert. KUMA_IMPORT_MAX_MB bepaalt de limiet. Een reverse proxy ervoor kan een eigen limiet hebben.",
+        "busy": "De server leest een ander bestand. Probeer het zo meteen opnieuw.",
+        "settings_changed": "De instellingen van deze werkruimte zijn gewijzigd sinds het voorbeeld. Bekijk wat er nu verandert en importeer dan.",
+        "unknown": "Het antwoord van de server kwam niet aan, dus de import kan voltooid zijn. Controleer je monitors voordat je opnieuw importeert, anders wordt alles dubbel toegevoegd.",
+        "preview_title": "Wat er uit {{file}} wordt overgezet",
+        "preview_description": "Er is nog niets veranderd. Een import voegt deze records toe naast de records die al in deze werkruimte staan, en actieve monitors gaan meteen draaien.",
+        "comes_over": "Wordt overgezet",
+        "nothing": "Niets uit deze database kan worden geïmporteerd.",
+        "left_out": "Wordt niet overgezet",
+        "changed": "Wordt aangepast overgezet",
+        "all": "Alles wordt overgezet zoals het in Uptime Kuma staat.",
+        "paused": "gepauzeerd",
+        "loses_channel": "Monitors die het kwijtraken: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping heeft geen monitors van het type {{reason}}.",
+          "invalid": "Peekaping kan dit niet overnemen: {{reason}}",
+          "provider": "Peekaping heeft geen meldingskanaal voor {{reason}}.",
+          "apprise": "Uptime Kuma voert Apprise zelf uit, terwijl Peekaping via een Apprise API-server verstuurt. Voeg een Apprise-kanaal toe met het adres van jouw server.",
+          "maintenance": "Dit onderhoudsvenster kan niet worden geïmporteerd: {{reason}}",
+          "setting": "Peekaping heeft geen instelling zoals \"{{reason}}\", dus die wordt weggelaten.",
+          "custom_css": "Aangepaste CSS wordt weggelaten, omdat die voor de pagina van Uptime Kuma is geschreven.",
+          "domain_expiry": "Peekaping waarschuwt niet wanneer een domein bijna verloopt. Monitors met die waarschuwing aan: {{number}}",
+          "value": "De instelling \"{{reason}}\" krijgt een andere waarde.",
+          "webhook_payload": "De webhook verstuurt het gegevensformaat van Peekaping, niet dat van Uptime Kuma. Controleer wat hem ontvangt.",
+          "page_group": "Een monitorgroep kan niet op een statuspagina staan, dus de monitors uit die groep staan er in plaats daarvan.",
+          "name": "De naam wordt gewijzigd in een naam die Peekaping accepteert.",
+          "paused_by_group": "Gepauzeerd, omdat de groep \"{{reason}}\" in Uptime Kuma is gepauzeerd.",
+          "push_url": "Het adres op deze server verandert van /api/push/ naar /api/v1/push/. Werk bij wat dit adres aanroept met de push-URL die de geïmporteerde monitor toont.",
+          "users": "Gebruikers: {{number}}. Nodig in plaats daarvan mensen uit voor deze werkruimte.",
+          "api_keys": "API-sleutels: {{number}}. Maak nieuwe aan in Peekaping.",
+          "incidents": "Incidenten op statuspagina's: {{number}}",
+          "remote_browsers": "Externe browsers: {{number}}",
+          "retention": "Deze werkruimte bewaart de geschiedenis {{to}} dagen in plaats van {{from}}.",
+          "cert_days": "Deze werkruimte waarschuwt {{to}} dagen van tevoren voor een verlopend certificaat in plaats van {{from}}.",
+          "cert_days_on": "Deze werkruimte gaat {{to}} dagen van tevoren waarschuwen voor een verlopend certificaat.",
+          "cert_days_off": "Deze werkruimte waarschuwt niet meer voor verlopende certificaten."
+        }
       }
     }
   },
@@ -2191,6 +2258,33 @@
       "remove_hint": "Als je een sectie verwijdert, blijven de monitoren op de pagina, buiten de secties.",
       "remove_monitor": "{{name}} verwijderen",
       "unnamed": "Sectie {{number}}"
+    },
+    "custom_css": {
+      "label": "Aangepaste CSS",
+      "info": "Geldt alleen voor de openbare pagina. Kan geen lettertypen, afbeeldingen of stylesheets van andere adressen laden.",
+      "docs_link": "Klassenamen en regels",
+      "too_long": "Aangepaste CSS mag maximaal {{max}} tekens bevatten"
+    },
+    "incidents": {
+      "title": "Incidenten",
+      "info": "Meldingen boven aan de openbare pagina totdat u ze oplost. Elke wijziging wordt direct opgeslagen.",
+      "post": "Incident plaatsen",
+      "edit": "Incident bewerken",
+      "delete": "Incident verwijderen",
+      "delete_description": "\"{{title}}\" wordt definitief verwijderd. Wilt u het bewaren, los het dan op.",
+      "message": "Bericht",
+      "severity": "Ernst",
+      "severity_info": "Informatie",
+      "severity_warning": "Waarschuwing",
+      "severity_critical": "Kritiek",
+      "title_required": "Voer een titel in",
+      "resolve": "Oplossen",
+      "reopen": "Heropenen",
+      "resolved": "Opgelost {{time}}",
+      "posted": "Geplaatst {{time}}",
+      "updated": "Bijgewerkt {{time}}",
+      "none": "Nog geen incidenten",
+      "save_failed": "Kan het incident niet opslaan"
     }
   },
   "tags": {
@@ -2375,6 +2469,8 @@
     "reached": "Op de limiet"
   },
   "monitor_groups": {
+    "edit": "Groepen bewerken",
+    "edit_done": "Klaar",
     "new_group": "Nieuwe groep",
     "new_group_inside": "Nieuwe subgroep",
     "rename": "Naam wijzigen",

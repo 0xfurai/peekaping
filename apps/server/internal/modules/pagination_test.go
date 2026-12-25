@@ -125,7 +125,7 @@ func TestListEndpointsPagination(t *testing.T) {
 			httpx.Register(router, "GET", "/", httpx.Operation{Errors: []int{400, 500}}, maintenance.NewController(&maintenancePaginationService{paginationCall: call}, logger).FindAll)
 		}, ""},
 		{"status-pages", 10, func(router *httpx.Router, call *paginationCall) {
-			httpx.Register(router, "GET", "/", httpx.Operation{Errors: []int{400, 500}}, status_page.NewController(&statusPagePaginationService{paginationCall: call}, nil, nil, logger).FindAll)
+			httpx.Register(router, "GET", "/", httpx.Operation{Errors: []int{400, 500}}, status_page.NewController(&statusPagePaginationService{paginationCall: call}, nil, nil, nil, logger).FindAll)
 		}, ""},
 		{"monitors", 10, func(router *httpx.Router, call *paginationCall) {
 			httpx.Register(router, "GET", "/", httpx.Operation{Errors: []int{400, 500}}, monitor.NewMonitorController(&monitorPaginationService{paginationCall: call}, logger, nil, nil, nil, nil, nil).FindAll)

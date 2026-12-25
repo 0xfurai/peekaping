@@ -739,6 +739,26 @@ export type InternalVersionResponse = {
   version: string;
 };
 
+export type KumaimporthttpReport = {
+  /**
+   * Everything that comes over differently from how Uptime Kuma has it, or doesn't come over
+   */
+  changes: Array<WorkspaceportChange> | null;
+  created: WorkspaceportCreated;
+  /**
+   * Whether this is a preview, which changed nothing
+   */
+  preview: boolean;
+  /**
+   * The records the import would make, in a preview only
+   */
+  records?: WorkspaceportPlannedRecords;
+  /**
+   * The settings of the workspace that the import would replace, as one text, in a preview only. Send it back as it is when you import.
+   */
+  replaces?: string;
+};
+
 export type LimitsReachedError = {
   code: string;
   /**
@@ -923,7 +943,7 @@ export type MonitorCreateUpdateDto = {
   active?: boolean;
   config?: string;
   /**
-   * Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp and mqtt. Omitted on create, it is off; omitted on update, the monitor keeps its setting.
+   * Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp, mqtt and websocket. Omitted on create, it is off; omitted on update, the monitor keeps its setting.
    */
   domain_expiry_notification?: boolean | null;
   /**
@@ -943,7 +963,7 @@ export type MonitorCreateUpdateDto = {
   name: string;
   notification_ids: Array<string>;
   /**
-   * The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted on create (not an empty list), the monitor runs on the default probes that aren't disabled and run its type, which an instance admin chooses and which is local until then; omitted on update, it keeps its probes. A push monitor runs on local only.
+   * The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted on create (not an empty list), the monitor runs on the default probes that aren't disabled and run its type, which an instance admin chooses and which is local until then; omitted on update, it keeps its probes. A push or manual monitor runs on local only.
    */
   probe_ids?: Array<string> | null;
   proxy_id?: string;
@@ -976,6 +996,10 @@ export type MonitorCreateUpdateDto = {
   tag_ids?: Array<string> | null;
   timeout: number;
   type: string;
+  /**
+   * Whether a check that fails counts as Up and one that passes as Down. Omitted on create, it is false; omitted on update, the monitor keeps its setting. It can't be combined with slow response alerts.
+   */
+  upside_down?: boolean | null;
   [key: string]:
     | unknown
     | boolean
@@ -993,6 +1017,7 @@ export type MonitorCreateUpdateDto = {
     | (number | null)
     | (number | null)
     | (Array<string> | null)
+    | (boolean | null)
     | undefined;
 };
 
@@ -1140,6 +1165,10 @@ export type MonitorMonitorResponseDto = {
    */
   type_disabled: boolean;
   updated_at: string;
+  /**
+   * Whether the monitor is upside down: a check that fails counts as Up, and one that passes as Down. For a push monitor, a push takes it Down and an interval without one brings it back Up.
+   */
+  upside_down: boolean;
 };
 
 export type MonitorMonitorTypeDisabledError = {
@@ -1176,7 +1205,7 @@ export type MonitorPartialUpdateDto = {
   active?: boolean | null;
   config?: string | null;
   /**
-   * Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp and mqtt. Omitted, the monitor keeps its setting.
+   * Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp, mqtt and websocket. Omitted, the monitor keeps its setting.
    */
   domain_expiry_notification?: boolean | null;
   /**
@@ -1196,7 +1225,7 @@ export type MonitorPartialUpdateDto = {
   name?: string | null;
   notification_ids?: Array<string> | null;
   /**
-   * The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted, the monitor keeps its probes. A push monitor runs on local only.
+   * The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted, the monitor keeps its probes. A push or manual monitor runs on local only.
    */
   probe_ids?: Array<string> | null;
   proxy_id?: string | null;
@@ -1227,6 +1256,10 @@ export type MonitorPartialUpdateDto = {
   tag_ids?: Array<string> | null;
   timeout?: number | null;
   type?: string | null;
+  /**
+   * Whether a check that fails counts as Up and one that passes as Down. Omitted, the monitor keeps its setting. It can't be combined with slow response alerts.
+   */
+  upside_down?: boolean | null;
   [key: string]:
     | unknown
     | (boolean | null)
@@ -1253,6 +1286,7 @@ export type MonitorPartialUpdateDto = {
     | (Array<string> | null)
     | (number | null)
     | (string | null)
+    | (boolean | null)
     | undefined;
 };
 
@@ -1414,7 +1448,7 @@ export type ProbeAssignAllMonitorsResponse = {
 
 export type ProbeCreateProbeDto = {
   /**
-   * Assign the probe every monitor it can run (push monitors excepted) when its first instance says hello. Defaults to false.
+   * Assign the probe every monitor it can run (push and manual monitors excepted) when its first instance says hello. Defaults to false.
    */
   assign_all_monitors?: boolean;
   location?: string;
@@ -1574,6 +1608,7 @@ export type ProbeprotoMonitor = {
   timeout: number;
   type: string;
   updated_at: string;
+  upside_down?: boolean;
 };
 
 export type ProbeprotoProbeInfo = {
@@ -1714,8 +1749,28 @@ export type SharedTlsInfo = {
   valid: boolean;
 };
 
+export type StatusPageCreateIncidentDto = {
+  /**
+   * Plain text of at most 5000 characters, which may have line breaks
+   */
+  message?: string;
+  severity?: "info" | "warning" | "critical";
+  /**
+   * 1 to 150 characters, not blank
+   */
+  title: string;
+  [key: string]:
+    | unknown
+    | string
+    | ("info" | "warning" | "critical")
+    | undefined;
+};
+
 export type StatusPageCreateStatusPageDto = {
   auto_refresh_interval?: number;
+  /**
+   * CSS the public page applies, at most 50000 characters. It can't load anything: @import, image-set(), image(), src() and a url() that is not a data: URL or a #fragment answer 400.
+   */
   custom_css?: string;
   description?: string;
   domains?: Array<string> | null;
@@ -1768,9 +1823,26 @@ export type StatusPageDomainStatusesDto = {
   verificationRequired: boolean;
 };
 
+export type StatusPageIncident = {
+  created_at: string;
+  id: string;
+  /**
+   * Plain text, which may have line breaks
+   */
+  message: string;
+  /**
+   * When the incident was resolved, null while it is open
+   */
+  resolved_at: string | null;
+  severity: "info" | "warning" | "critical";
+  title: string;
+  updated_at: string;
+};
+
 export type StatusPageModel = {
   auto_refresh_interval: number;
   created_at: string;
+  custom_css: string;
   description: string;
   footer_text: string;
   icon: string;
@@ -1818,6 +1890,18 @@ export type StatusPagePublicHeartbeatDto = {
   time: string;
 };
 
+export type StatusPagePublicIncidentDto = {
+  created_at: string;
+  id: string;
+  /**
+   * Plain text, which may have line breaks
+   */
+  message: string;
+  severity: "info" | "warning" | "critical";
+  title: string;
+  updated_at: string;
+};
+
 export type StatusPagePublicLocationDto = {
   heartbeats: Array<StatusPagePublicHeartbeatDto> | null;
   name: string;
@@ -1839,10 +1923,15 @@ export type StatusPagePublicSectionDto = {
 export type StatusPagePublicStatusPageDto = {
   auto_refresh_interval: number;
   created_at: string;
+  custom_css: string;
   description: string;
   footer_text: string;
   icon: string;
   id: string;
+  /**
+   * The page's open incidents, newest first
+   */
+  incidents: Array<StatusPagePublicIncidentDto>;
   published: boolean;
   /**
    * The page's sections in order
@@ -1925,8 +2014,34 @@ export type StatusPageUnavailableResponse = {
   message: string;
 };
 
+export type StatusPageUpdateIncidentDto = {
+  /**
+   * Plain text of at most 5000 characters, which may have line breaks
+   */
+  message?: string | null;
+  /**
+   * True resolves the incident, which takes it off the public page, and false opens it again. Resolving a resolved incident keeps the time it was resolved.
+   */
+  resolved?: boolean | null;
+  severity?: "info" | "warning" | "critical" | null;
+  /**
+   * 1 to 150 characters, not blank
+   */
+  title?: string | null;
+  [key: string]:
+    | unknown
+    | (string | null)
+    | (boolean | null)
+    | ("info" | "warning" | "critical" | null)
+    | (string | null)
+    | undefined;
+};
+
 export type StatusPageUpdateStatusPageDto = {
   auto_refresh_interval?: number | null;
+  /**
+   * CSS the public page applies, at most 50000 characters. It can't load anything: @import, image-set(), image(), src() and a url() that is not a data: URL or a #fragment answer 400.
+   */
   custom_css?: string | null;
   description?: string | null;
   domains?: Array<string> | null;
@@ -2134,6 +2249,11 @@ export type UtilsApiResponseArrayProxyModel = {
   message: string;
 };
 
+export type UtilsApiResponseArrayStatusPageIncident = {
+  data: Array<StatusPageIncident> | null;
+  message: string;
+};
+
 export type UtilsApiResponseArrayStatusPageModel = {
   data: Array<StatusPageModel> | null;
   message: string;
@@ -2309,6 +2429,11 @@ export type UtilsApiResponseStatusPageDomainStatusesDto = {
   message: string;
 };
 
+export type UtilsApiResponseStatusPageIncident = {
+  data: StatusPageIncident;
+  message: string;
+};
+
 export type UtilsApiResponseStatusPageModel = {
   data: StatusPageModel;
   message: string;
@@ -2463,6 +2588,10 @@ export type WorkspaceportChange = {
    */
   kind: string;
   /**
+   * The names of the monitors the change also affects, for example those that used a skipped channel
+   */
+  monitors?: Array<string> | null;
+  /**
    * The record's name, title, slug, domain or address, to tell it by
    */
   name?: string;
@@ -2477,11 +2606,13 @@ export type WorkspaceportChange = {
     | "tag"
     | "proxy"
     | "notificationChannel"
+    | "monitorGroup"
     | "monitor"
     | "maintenance"
     | "statusPage"
     | "customDomain"
-    | "settings";
+    | "settings"
+    | "file";
   /**
    * The record's ref in the file
    */
@@ -2605,6 +2736,7 @@ export type WorkspaceportMonitor = {
   tagRefs: Array<string> | null;
   timeout: number;
   type: string;
+  upsideDown?: boolean;
 };
 
 export type WorkspaceportMonitorGroup = {
@@ -2627,6 +2759,51 @@ export type WorkspaceportNotificationChannel = {
   ref: string;
   sensitiveFields: Array<string> | null;
   type: string;
+};
+
+export type WorkspaceportPlannedChannel = {
+  name: string;
+  type: string;
+};
+
+export type WorkspaceportPlannedGroup = {
+  name: string;
+  /**
+   * The ref of the group it is in
+   */
+  parentRef?: string;
+  ref: string;
+};
+
+export type WorkspaceportPlannedMonitor = {
+  /**
+   * false for a monitor that comes in paused
+   */
+  active: boolean;
+  /**
+   * The ref of the group it is in
+   */
+  groupRef?: string;
+  name: string;
+  type: string;
+};
+
+export type WorkspaceportPlannedPage = {
+  slug: string;
+  title: string;
+};
+
+export type WorkspaceportPlannedRecords = {
+  maintenances: Array<string> | null;
+  monitorGroups: Array<WorkspaceportPlannedGroup> | null;
+  monitors: Array<WorkspaceportPlannedMonitor> | null;
+  notificationChannels: Array<WorkspaceportPlannedChannel> | null;
+  /**
+   * Each proxy's address
+   */
+  proxies: Array<string> | null;
+  statusPages: Array<WorkspaceportPlannedPage> | null;
+  tags: Array<string> | null;
 };
 
 export type WorkspaceportProblem = {
@@ -2659,10 +2836,12 @@ export type WorkspaceportSettings = {
 
 export type WorkspaceportStatusPage = {
   autoRefreshInterval: number;
+  customCss?: string;
   description: string;
   domains: Array<string> | null;
   footerText: string;
   icon: string;
+  incidents?: Array<WorkspaceportStatusPageIncident> | null;
   monitorRefs: Array<string> | null;
   published: boolean;
   ref: string;
@@ -2671,6 +2850,15 @@ export type WorkspaceportStatusPage = {
   slug: string;
   theme: string;
   title: string;
+};
+
+export type WorkspaceportStatusPageIncident = {
+  createdAt: string;
+  message: string;
+  resolvedAt?: string;
+  severity: "info" | "warning" | "critical";
+  title: string;
+  updatedAt: string;
 };
 
 export type WorkspaceportStatusPageSection = {
@@ -8191,6 +8379,222 @@ export type PostStatusPagesDomainsByIdByDomainVerifyResponses = {
 export type PostStatusPagesDomainsByIdByDomainVerifyResponse =
   PostStatusPagesDomainsByIdByDomainVerifyResponses[keyof PostStatusPagesDomainsByIdByDomainVerifyResponses];
 
+export type GetStatusPagesIncidentsByIdData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Status Page ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/status-pages/incidents/{id}";
+};
+
+export type GetStatusPagesIncidentsByIdErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type GetStatusPagesIncidentsByIdError =
+  GetStatusPagesIncidentsByIdErrors[keyof GetStatusPagesIncidentsByIdErrors];
+
+export type GetStatusPagesIncidentsByIdResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseArrayStatusPageIncident;
+};
+
+export type GetStatusPagesIncidentsByIdResponse =
+  GetStatusPagesIncidentsByIdResponses[keyof GetStatusPagesIncidentsByIdResponses];
+
+export type PostStatusPagesIncidentsByIdData = {
+  body: StatusPageCreateIncidentDto;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Status Page ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/status-pages/incidents/{id}";
+};
+
+export type PostStatusPagesIncidentsByIdErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpxErrorBody;
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostStatusPagesIncidentsByIdError =
+  PostStatusPagesIncidentsByIdErrors[keyof PostStatusPagesIncidentsByIdErrors];
+
+export type PostStatusPagesIncidentsByIdResponses = {
+  /**
+   * Created
+   */
+  201: UtilsApiResponseStatusPageIncident;
+};
+
+export type PostStatusPagesIncidentsByIdResponse =
+  PostStatusPagesIncidentsByIdResponses[keyof PostStatusPagesIncidentsByIdResponses];
+
+export type DeleteStatusPagesIncidentsByIdByIncidentIdData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Status Page ID
+     */
+    id: string;
+    /**
+     * Incident ID
+     */
+    incidentId: string;
+  };
+  query?: never;
+  url: "/api/v1/status-pages/incidents/{id}/{incidentId}";
+};
+
+export type DeleteStatusPagesIncidentsByIdByIncidentIdErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type DeleteStatusPagesIncidentsByIdByIncidentIdError =
+  DeleteStatusPagesIncidentsByIdByIncidentIdErrors[keyof DeleteStatusPagesIncidentsByIdByIncidentIdErrors];
+
+export type DeleteStatusPagesIncidentsByIdByIncidentIdResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseAny;
+};
+
+export type DeleteStatusPagesIncidentsByIdByIncidentIdResponse =
+  DeleteStatusPagesIncidentsByIdByIncidentIdResponses[keyof DeleteStatusPagesIncidentsByIdByIncidentIdResponses];
+
+export type PatchStatusPagesIncidentsByIdByIncidentIdData = {
+  body: StatusPageUpdateIncidentDto;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Status Page ID
+     */
+    id: string;
+    /**
+     * Incident ID
+     */
+    incidentId: string;
+  };
+  query?: never;
+  url: "/api/v1/status-pages/incidents/{id}/{incidentId}";
+};
+
+export type PatchStatusPagesIncidentsByIdByIncidentIdErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpxErrorBody;
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PatchStatusPagesIncidentsByIdByIncidentIdError =
+  PatchStatusPagesIncidentsByIdByIncidentIdErrors[keyof PatchStatusPagesIncidentsByIdByIncidentIdErrors];
+
+export type PatchStatusPagesIncidentsByIdByIncidentIdResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseStatusPageIncident;
+};
+
+export type PatchStatusPagesIncidentsByIdByIncidentIdResponse =
+  PatchStatusPagesIncidentsByIdByIncidentIdResponses[keyof PatchStatusPagesIncidentsByIdByIncidentIdResponses];
+
 export type GetStatusPagesSlugBySlugData = {
   body?: never;
   path: {
@@ -9249,6 +9653,80 @@ export type PostWorkspaceImportResponses = {
 
 export type PostWorkspaceImportResponse =
   PostWorkspaceImportResponses[keyof PostWorkspaceImportResponses];
+
+export type PostWorkspaceImportKumaData = {
+  body: Blob | File;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * true to answer what the import would do, and change nothing
+     */
+    preview?: boolean;
+    /**
+     * The replaces of the preview that the user agreed to, for the import after it. If the import would now replace the workspace's settings differently, it is refused with 409 (KUMA_SETTINGS_CHANGED). Without it nothing is compared.
+     */
+    replaces?: string;
+  };
+  url: "/api/v1/workspace/import/kuma";
+};
+
+export type PostWorkspaceImportKumaErrors = {
+  /**
+   * Bad Request
+   */
+  400: WorkspaceportImportRejectedResponse | HttpxErrorBody;
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Forbidden
+   */
+  403: LimitsReachedResponse | HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Request Timeout
+   */
+  408: HttpxErrorBody;
+  /**
+   * Conflict
+   */
+  409: WorkspaceportImportRejectedResponse | HttpxErrorBody;
+  /**
+   * Request Entity Too Large
+   */
+  413: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostWorkspaceImportKumaError =
+  PostWorkspaceImportKumaErrors[keyof PostWorkspaceImportKumaErrors];
+
+export type PostWorkspaceImportKumaResponses = {
+  /**
+   * OK
+   */
+  200: KumaimporthttpReport;
+};
+
+export type PostWorkspaceImportKumaResponse =
+  PostWorkspaceImportKumaResponses[keyof PostWorkspaceImportKumaResponses];
 
 export type GetWorkspaceInvitesData = {
   body?: never;

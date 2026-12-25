@@ -856,6 +856,9 @@
         "security_title": "אבטחה",
         "topic_description": "הנושא של Kafka לשליחת הודעות אליו"
       },
+      "manual": {
+        "description": "Peekaping לא בודק דבר. המוניטור שומר על הסטטוס שנבחר כאן או בעמוד שלו."
+      },
       "mongodb": {
         "command_description": "פקודת MongoDB לביצוע כ‑JSON. ברירת המחדל היא ping אם לא צויינה.",
         "command_label": "פקודה (אופציונלי)",
@@ -1016,6 +1019,12 @@
           "label": "תגיות",
           "no_tags": "אין תגיות זמינות",
           "placeholder": "בחר תגיות"
+        },
+        "upside_down": {
+          "description": "בדיקה שנכשלת נחשבת \"{{up}}\", ובדיקה שמצליחה נחשבת \"{{down}}\". לדוגמה, עבור פורט שחייב להישאר סגור.",
+          "label": "מצב הפוך",
+          "push_description": "קריאת push מעבירה את המוניטור למצב \"{{down}}\", ומרווח ללא push מחזיר אותו למצב \"{{up}}\".",
+          "slow_response_off": "במצב הפוך התראות על תגובה איטית כבויות: המוניטור במצב \"{{up}}\" כאשר הבדיקה שלו נכשלת."
         }
       },
       "snmp": {
@@ -1065,6 +1074,7 @@
         "http_json_query": "HTTP(s) - שאילתת JSON",
         "http_keyword": "HTTP(s) - מילת מפתח",
         "kafka": "מעקב מפיק Kafka",
+        "manual": "מוניטור ידני (הסטטוס נקבע על ידך)",
         "mongodb": "מעקב מסד נתונים MongoDB",
         "mqtt": "מעקב בורקר MQTT",
         "mysql": "מעקב MySQL/MariaDB",
@@ -1076,7 +1086,15 @@
         "snmp": "מוניטור SNMP",
         "sqlserver": "מעקב Microsoft SQL Server",
         "tcp": "מעקב פורט TCP",
+        "websocket": "מוניטור WebSocket",
         "smtp": "ניטור שרת דוא\"ל SMTP"
+      },
+      "websocket": {
+        "ignore_accept": "התעלמות מכותרת Sec-WebSocket-Accept שגויה",
+        "ignore_accept_description": "עבור שרת שפותח את החיבור אך משיב באופן שגוי ללחיצת היד.",
+        "subprotocols": "תת-פרוטוקולים",
+        "subprotocols_description": "הפרידו בין כמה בפסיקים. המוניטור ייחשב לא זמין אם השרת לא מקבל אף אחד מהם.",
+        "title": "חיבור WebSocket"
       },
       "smtp": {
         "authentication_title": "אימות (אופציונלי)",
@@ -1175,6 +1193,7 @@
       "monitor_for": "מעקב אחר",
       "no_certificate_data": "אין נתוני תעודה",
       "seconds": "שניות",
+      "set_status": "קביעת סטטוס",
       "slow_response_threshold_line": "סף: {{ms}} מ״ש",
       "stats": {
         "last_24_hours": "24 השעות האחרונות",
@@ -2082,6 +2101,54 @@
         "custom_domain_dropped_over_limit": "הדומיין המותאם אישית {{name}} הושמט: בתוכנית של סביבת העבודה הזו אין מקום לעוד אחד.",
         "retention_capped": "תקופת שמירת הנתונים היא {{to}} ימים במקום {{from}}, המקסימום שהתוכנית של סביבת העבודה הזו מאפשרת.",
         "unknown": "הייבוא שינה את {{subject}} ({{kind}})."
+      },
+      "kuma": {
+        "title": "מתוך Uptime Kuma",
+        "description": "בחרו את קובץ kuma.db של התקנת Uptime Kuma בגרסה 2.x או 3.0. תראו מה עובר לכאן לפני שמשהו משתנה כאן.",
+        "file_label": "מסד הנתונים של Uptime Kuma‏ (kuma.db)",
+        "guide": "איך עוברים מ-Uptime Kuma",
+        "reading": "קורא את {{file}}...",
+        "not_kuma": "הקובץ הזה אינו מסד נתונים של Uptime Kuma.",
+        "damaged": "מסד הנתונים הזה פגום. עצרו את Uptime Kuma, העתיקו שוב את קובץ kuma.db שלו ובחרו את העותק החדש.",
+        "old_version": "מסד הנתונים הזה הוא של Uptime Kuma 1.x. שדרגו קודם את Uptime Kuma לגרסה 2.x, ואז בחרו את קובץ kuma.db שלו.",
+        "setup_too_large": "ההגדרות במסד הנתונים הזה גדולות מדי לייבוא.",
+        "too_large": "הקובץ הזה גדול יותר ממה שהשרת הזה מקבל. המגבלה נקבעת על ידי KUMA_IMPORT_MAX_MB. לפרוקסי הפוך שלפניו יכולה להיות מגבלה משלו.",
+        "busy": "השרת קורא כעת קובץ אחר. נסו שוב בעוד רגע.",
+        "settings_changed": "ההגדרות של סביבת העבודה הזו השתנו מאז התצוגה המקדימה. בדקו מה משתנה עכשיו, ואז ייבאו.",
+        "unknown": "תשובת השרת לא הגיעה, ולכן ייתכן שהייבוא הסתיים. בדקו את המוניטורים שלכם לפני ייבוא נוסף, אחרת הכול יתווסף פעמיים.",
+        "preview_title": "מה עובר מתוך {{file}}",
+        "preview_description": "עדיין לא השתנה דבר. ייבוא מוסיף את הרשומות האלה לצד אלה שכבר נמצאות בסביבת העבודה הזו, ומעקבים פעילים מתחילים לפעול מייד.",
+        "comes_over": "מה עובר",
+        "nothing": "אין במסד הנתונים הזה שום דבר שאפשר לייבא.",
+        "left_out": "מה לא עובר",
+        "changed": "מה עובר עם שינויים",
+        "all": "הכול עובר כפי שהוא ב-Uptime Kuma.",
+        "paused": "מושהה",
+        "loses_channel": "מעקבים שמאבדים אותו: {{monitors}}",
+        "notes": {
+          "monitor_type": "ב-Peekaping אין מעקבים מסוג {{reason}}.",
+          "invalid": "Peekaping לא יכול לקבל את זה: {{reason}}",
+          "provider": "ב-Peekaping אין ערוץ התראות עבור {{reason}}.",
+          "apprise": "Uptime Kuma מריץ את Apprise בעצמו, ואילו Peekaping שולח דרך שרת Apprise API. יש להוסיף ערוץ Apprise עם כתובת השרת שלך.",
+          "maintenance": "לא ניתן לייבא את חלון התחזוקה הזה: {{reason}}",
+          "setting": "ב-Peekaping אין הגדרה כמו \"{{reason}}\", ולכן היא מושמטת.",
+          "custom_css": "CSS מותאם אישית לא מיובא, כי הוא נכתב לדף של Uptime Kuma.",
+          "domain_expiry": "Peekaping לא מזהיר כשתוקף של דומיין עומד לפוג. מעקבים שהאזהרה הזו מופעלת בהם: {{number}}",
+          "value": "ההגדרה \"{{reason}}\" מקבלת ערך אחר.",
+          "webhook_payload": "ה-webhook שולח נתונים בפורמט של Peekaping, לא של Uptime Kuma. בדקו את מה שמקבל אותו.",
+          "page_group": "קבוצת מעקבים לא יכולה להופיע בדף סטטוס, ולכן המעקבים שבה מופיעים שם במקומה.",
+          "name": "השם משתנה לשם ש-Peekaping מקבל.",
+          "paused_by_group": "מושהה, מכיוון שהקבוצה \"{{reason}}\" מושהית ב-Uptime Kuma.",
+          "push_url": "הכתובת משתנה מ-/api/push/ ל-/api/v1/push/ בשרת הזה. עדכנו את מה שקורא לה בכתובת הפוש שהמוניטור המיובא מציג.",
+          "users": "משתמשים: {{number}}. במקום זאת, הזמינו אנשים לסביבת העבודה הזו.",
+          "api_keys": "מפתחות API: {{number}}. צרו מפתחות חדשים ב-Peekaping.",
+          "incidents": "אירועים בדפי סטטוס: {{number}}",
+          "remote_browsers": "דפדפנים מרוחקים: {{number}}",
+          "retention": "סביבת העבודה הזו שומרת את ההיסטוריה שלה {{to}} ימים במקום {{from}}.",
+          "cert_days": "סביבת העבודה הזו מתריעה על אישור שעומד לפוג {{to}} ימים מראש במקום {{from}}.",
+          "cert_days_on": "סביבת העבודה הזו מתחילה להתריע על אישור שעומד לפוג {{to}} ימים מראש.",
+          "cert_days_off": "סביבת העבודה הזו מפסיקה להתריע על אישורים שעומדים לפוג."
+        }
       }
     }
   },
@@ -2191,6 +2258,33 @@
       "remove_hint": "בהסרת מקטע, המוניטורים שלו נשארים בדף מחוץ למקטעים.",
       "remove_monitor": "הסרת {{name}}",
       "unnamed": "מקטע {{number}}"
+    },
+    "custom_css": {
+      "label": "CSS מותאם אישית",
+      "info": "מעצב רק את העמוד הציבורי. הוא לא יכול לטעון גופנים, תמונות או גיליונות סגנון מכתובות אחרות.",
+      "docs_link": "שמות מחלקות וכללים",
+      "too_long": "CSS מותאם אישית יכול להכיל עד {{max}} תווים"
+    },
+    "incidents": {
+      "title": "תקריות",
+      "info": "הודעות בראש העמוד הציבורי עד שתסמנו אותן כפתורות. כל שינוי נשמר מיד.",
+      "post": "פרסום תקרית",
+      "edit": "עריכת תקרית",
+      "delete": "מחיקת תקרית",
+      "delete_description": "\"{{title}}\" תימחק לצמיתות. כדי לשמור אותה, סמנו אותה כפתורה במקום זאת.",
+      "message": "הודעה",
+      "severity": "חומרה",
+      "severity_info": "מידע",
+      "severity_warning": "אזהרה",
+      "severity_critical": "קריטי",
+      "title_required": "הזינו כותרת",
+      "resolve": "סימון כפתורה",
+      "reopen": "פתיחה מחדש",
+      "resolved": "נפתרה {{time}}",
+      "posted": "פורסמה {{time}}",
+      "updated": "עודכנה {{time}}",
+      "none": "אין עדיין תקריות",
+      "save_failed": "לא ניתן היה לשמור את התקרית"
     }
   },
   "tags": {
@@ -2375,6 +2469,8 @@
     "reached": "במגבלה"
   },
   "monitor_groups": {
+    "edit": "עריכת קבוצות",
+    "edit_done": "סיום",
     "new_group": "קבוצה חדשה",
     "new_group_inside": "קבוצה חדשה בפנים",
     "rename": "שינוי שם",

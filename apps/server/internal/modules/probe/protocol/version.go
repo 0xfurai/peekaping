@@ -33,6 +33,7 @@ const versionBytes = 16
 //	monitor <id> <name> <type> <interval> <timeout> <max retries> <retry interval> <resend interval> <config>
 //	        <proxy id> <proxy protocol> <proxy host> <proxy port> <proxy auth> <proxy username> <proxy password>
 //	                                                        one line for each dealable monitor, by id
+//	upside_down <id>                                        after the line of a monitor that is upside down
 //	type <monitor type>                                     one for each type the instances run between them, sorted
 //	instance <instance id>                                  one for each online instance, sorted
 //	instance_type <instance id> <monitor type>              one for each type of an instance that does not run the
@@ -46,6 +47,9 @@ const versionBytes = 16
 // was deleted), has the proxy's fields empty, as it is told without one. A dealable monitor is one
 // of Dealable over the types the instances run between them (probe.UnionTypes). No map's order
 // matters, and a type or an instance listed twice counts once.
+//
+// An upside-down monitor has a line more, and not a field more in its own, so that a server upgrade
+// leaves the version of a probe with none as it was.
 //
 // The instance_type lines are there for instances of one probe on different builds, which are dealt
 // the monitors they run and no others: the types between them and the ids of the instances don't
@@ -74,6 +78,9 @@ func Version(monitors []*monitor.Model, proxies map[string]*proxy.Model, instanc
 		_, _ = fmt.Fprintf(h, "monitor %q %q %q %d %d %d %d %d %q %q %q %q %d %t %q %q\n",
 			m.ID, m.Name, m.Type, m.Interval, m.Timeout, m.MaxRetries, m.RetryInterval, m.ResendInterval, m.Config,
 			p.ID, p.Protocol, p.Host, p.Port, p.Auth, p.Username, p.Password)
+		if m.UpsideDown {
+			_, _ = fmt.Fprintf(h, "upside_down %q\n", m.ID)
+		}
 	}
 	between := sortedSet(supportedTypes)
 	for _, monitorType := range between {

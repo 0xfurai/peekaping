@@ -856,6 +856,9 @@
         "security_title": "Sigurnost",
         "topic_description": "Kafka tema na koju se šalju poruke"
       },
+      "manual": {
+        "description": "Peekaping ništa ne provjerava. Nadzor zadržava status koji odaberete ovdje ili na njegovoj stranici."
+      },
       "mongodb": {
         "command_description": "MongoDB naredba za izvršavanje u JSON formatu. Zadano je ping ako nije navedeno.",
         "command_label": "Naredba (neobavezno)",
@@ -1016,6 +1019,12 @@
           "label": "Oznake",
           "no_tags": "Nema dostupnih oznaka",
           "placeholder": "Odaberi oznake"
+        },
+        "upside_down": {
+          "description": "Neuspjela provjera računa se kao „{{up}}”, a uspješna kao „{{down}}”. Na primjer, za port koji mora ostati zatvoren.",
+          "label": "Obrnuti način",
+          "push_description": "Push prebacuje monitor u „{{down}}”, a interval bez pusha vraća ga u „{{up}}”.",
+          "slow_response_off": "U obrnutom načinu upozorenja za spori odziv su isključena: monitor je „{{up}}” kada njegova provjera ne uspije."
         }
       },
       "snmp": {
@@ -1065,6 +1074,7 @@
         "http_json_query": "HTTP(s) - JSON upit",
         "http_keyword": "HTTP(s) - Ključna riječ",
         "kafka": "Monitor Kafka producenta",
+        "manual": "Ručni nadzor (sami postavljate status)",
         "mongodb": "MongoDB monitor baze podataka",
         "mqtt": "Nadzor MQTT posrednika",
         "mysql": "MySQL/MariaDB monitor",
@@ -1076,7 +1086,15 @@
         "snmp": "SNMP nadzor",
         "sqlserver": "Nadzor Microsoft SQL Servera",
         "tcp": "Nadzor TCP porta",
+        "websocket": "Nadzor WebSocket",
         "smtp": "SMTP monitor poslužitelja e-pošte"
+      },
+      "websocket": {
+        "ignore_accept": "Zanemari pogrešno zaglavlje Sec-WebSocket-Accept",
+        "ignore_accept_description": "Za poslužitelj koji otvara vezu, ali neispravno odgovara na rukovanje.",
+        "subprotocols": "Podprotokoli",
+        "subprotocols_description": "Više njih odvojite zarezima. Nadzor ne radi ako poslužitelj ne prihvati nijedan od njih.",
+        "title": "WebSocket veza"
       },
       "smtp": {
         "authentication_title": "Autentifikacija (Opcionalno)",
@@ -1175,6 +1193,7 @@
       "monitor_for": "nadgledaj za",
       "no_certificate_data": "Nema podataka o certifikatu",
       "seconds": "sekunde",
+      "set_status": "Postavi status",
       "slow_response_threshold_line": "Prag: {{ms}} ms",
       "stats": {
         "last_24_hours": "Zadnjih 24 sata",
@@ -2082,6 +2101,54 @@
         "custom_domain_dropped_over_limit": "Prilagođena domena {{name}} izostavljena je: paket ovog radnog prostora nema mjesta za još jednu.",
         "retention_capped": "Rok zadržavanja podataka iznosi {{to}} dana umjesto {{from}}, što je najviše što paket ovog radnog prostora dopušta.",
         "unknown": "Uvoz je promijenio {{subject}} ({{kind}})."
+      },
+      "kuma": {
+        "title": "Iz aplikacije Uptime Kuma",
+        "description": "Odaberite datoteku kuma.db iz instalacije Uptime Kuma 2.x ili 3.0. Prije nego što se ovdje išta promijeni, vidjet ćete što se prenosi.",
+        "file_label": "Baza podataka Uptime Kuma (kuma.db)",
+        "guide": "Kako prijeći s alata Uptime Kuma",
+        "reading": "Čitanje datoteke {{file}}...",
+        "not_kuma": "Ova datoteka nije baza podataka Uptime Kuma.",
+        "damaged": "Ova je baza podataka oštećena. Zaustavite Uptime Kuma, ponovno kopirajte njezin kuma.db i odaberite novu kopiju.",
+        "old_version": "Ova baza podataka potječe iz Uptime Kuma 1.x. Najprije nadogradite Uptime Kuma na 2.x, a zatim odaberite njezin kuma.db.",
+        "setup_too_large": "Postavke u ovoj bazi podataka prevelike su za uvoz.",
+        "too_large": "Ova datoteka veća je od one koju ovaj poslužitelj prima. Ograničenje se postavlja pomoću KUMA_IMPORT_MAX_MB. Obrnuti proxy ispred njega može imati vlastito ograničenje.",
+        "busy": "Poslužitelj čita drugu datoteku. Pokušajte ponovno za koji trenutak.",
+        "settings_changed": "Postavke ovog radnog prostora promijenile su se od pregleda. Provjerite što se sada mijenja, a zatim uvezite.",
+        "unknown": "Odgovor poslužitelja nije stigao, pa je uvoz možda završen. Provjerite svoje monitore prije ponovnog uvoza, inače će se sve dodati dvaput.",
+        "preview_title": "Što se prenosi iz datoteke {{file}}",
+        "preview_description": "Još se ništa nije promijenilo. Uvoz dodaje ove zapise uz one koji su već u ovom radnom prostoru, a aktivni nadzori odmah se pokreću.",
+        "comes_over": "Prenosi se",
+        "nothing": "Ništa iz ove baze podataka ne može se uvesti.",
+        "left_out": "Ne prenosi se",
+        "changed": "Prenosi se s izmjenama",
+        "all": "Sve se prenosi onako kako je u aplikaciji Uptime Kuma.",
+        "paused": "pauzirano",
+        "loses_channel": "Nadzori koji ga gube: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping nema nadzore vrste {{reason}}.",
+          "invalid": "Peekaping ovo ne može prihvatiti: {{reason}}",
+          "provider": "Peekaping nema kanal obavijesti za {{reason}}.",
+          "apprise": "Uptime Kuma sam pokreće Apprise, a Peekaping šalje putem poslužitelja Apprise API. Dodajte Apprise kanal s adresom svojeg poslužitelja.",
+          "maintenance": "Ovaj okvir održavanja ne može se uvesti: {{reason}}",
+          "setting": "Peekaping nema postavku poput „{{reason}}“, pa je izostavljena.",
+          "custom_css": "Prilagođeni CSS se izostavlja jer je napisan za stranicu Uptime Kume.",
+          "domain_expiry": "Peekaping ne upozorava kada domena uskoro istječe. Nadzori s uključenim tim upozorenjem: {{number}}",
+          "value": "Postavka „{{reason}}“ dobiva drugu vrijednost.",
+          "webhook_payload": "Webhook šalje podatke u formatu Peekapinga, a ne u formatu aplikacije Uptime Kuma. Provjerite ono što ih prima.",
+          "page_group": "Grupa monitora ne može biti na statusnoj stranici, pa su umjesto nje ondje nadzori iz te grupe.",
+          "name": "Naziv se mijenja u onaj koji Peekaping prihvaća.",
+          "paused_by_group": "Pauzirano jer je grupa „{{reason}}“ pauzirana u aplikaciji Uptime Kuma.",
+          "push_url": "Adresa se na ovom poslužitelju mijenja s /api/push/ na /api/v1/push/. Ažurirajte ono što je poziva push URL-om koji prikazuje uvezeni monitor.",
+          "users": "Korisnici: {{number}}. Umjesto toga pozovite ljude u ovaj radni prostor.",
+          "api_keys": "API ključevi: {{number}}. Izradite nove u Peekapingu.",
+          "incidents": "Incidenti na statusnim stranicama: {{number}}",
+          "remote_browsers": "Udaljeni preglednici: {{number}}",
+          "retention": "Ovaj radni prostor čuva povijest {{to}} dana umjesto {{from}}.",
+          "cert_days": "Ovaj radni prostor upozorava na istek certifikata {{to}} dana unaprijed umjesto {{from}}.",
+          "cert_days_on": "Ovaj radni prostor počinje upozoravati na istek certifikata {{to}} dana unaprijed.",
+          "cert_days_off": "Ovaj radni prostor prestaje upozoravati na istek certifikata."
+        }
       }
     }
   },
@@ -2191,6 +2258,33 @@
       "remove_hint": "Uklanjanjem odjeljka njegovi monitori ostaju na stranici, izvan odjeljaka.",
       "remove_monitor": "Ukloni {{name}}",
       "unnamed": "Odjeljak {{number}}"
+    },
+    "custom_css": {
+      "label": "Prilagođeni CSS",
+      "info": "Oblikuje samo javnu stranicu. Ne može učitavati fontove, slike ni stilove s drugih adresa.",
+      "docs_link": "Nazivi klasa i pravila",
+      "too_long": "Prilagođeni CSS može imati najviše {{max}} znakova"
+    },
+    "incidents": {
+      "title": "Incidenti",
+      "info": "Obavijesti na vrhu javne stranice dok ih ne riješite. Svaka se promjena odmah sprema.",
+      "post": "Objavi incident",
+      "edit": "Uredi incident",
+      "delete": "Izbriši incident",
+      "delete_description": "\"{{title}}\" bit će trajno izbrisan. Ako ga želite zadržati, umjesto toga ga riješite.",
+      "message": "Poruka",
+      "severity": "Ozbiljnost",
+      "severity_info": "Informacija",
+      "severity_warning": "Upozorenje",
+      "severity_critical": "Kritično",
+      "title_required": "Unesite naslov",
+      "resolve": "Riješi",
+      "reopen": "Ponovno otvori",
+      "resolved": "Riješeno {{time}}",
+      "posted": "Objavljeno {{time}}",
+      "updated": "Ažurirano {{time}}",
+      "none": "Još nema incidenata",
+      "save_failed": "Incident nije moguće spremiti"
     }
   },
   "tags": {
@@ -2375,6 +2469,8 @@
     "reached": "Na ograničenju"
   },
   "monitor_groups": {
+    "edit": "Uredi grupe",
+    "edit_done": "Gotovo",
     "new_group": "Nova grupa",
     "new_group_inside": "Nova podgrupa",
     "rename": "Preimenuj",

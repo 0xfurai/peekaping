@@ -116,7 +116,7 @@ type Service interface {
 	// workspace
 	RepairStoredStatusesAnyWorkspace(ctx context.Context) (int, error)
 	// AssignProbeToAllAnyWorkspace adds the probe to every monitor of the install that isn't a
-	// push monitor, paused ones included, of one of the types (every type when there are none)
+	// push or manual monitor, paused ones included, of one of the types (every type when there are none)
 	// and doesn't run on it yet, and returns how many it added. A probe belongs to the install, so
 	// it is assigned the monitors of every workspace. The monitors keep their other probes and
 	// their location rule. A monitor that runs on as many probes as its workspace's limit allows
@@ -460,6 +460,7 @@ func newCreateModel(workspaceID workspace.ID, monitorCreateDto *CreateUpdateDto,
 		GroupID:        groupNamed(monitorCreateDto.GroupID),
 		ProbeIDs:       monitorCreateDto.ProbeIDs,
 
+		UpsideDown:               isTrue(monitorCreateDto.UpsideDown),
 		LocationRule:             locationRuleOrAny(monitorCreateDto.LocationRule),
 		LocationThreshold:        monitorCreateDto.LocationThreshold,
 		DomainExpiryNotification: monitorCreateDto.DomainExpiryNotification != nil && *monitorCreateDto.DomainExpiryNotification,
@@ -731,6 +732,10 @@ func (mr *MonitorServiceImpl) validateFullShape(ctx context.Context, current *Mo
 	if err != nil {
 		return err
 	}
+	model.UpsideDown = upsideDownAfter(current, monitor.UpsideDown)
+	if err := requireNoSlowResponseUpsideDown(model.UpsideDown, slowCfg.mode); err != nil {
+		return err
+	}
 	model.SlowResponseMode = slowCfg.mode
 	model.SlowResponseThresholdMs = slowCfg.thresholdMs
 	model.SlowResponseMultiplier = slowCfg.multiplier
@@ -868,6 +873,7 @@ func newPartialUpdateModel(id string, monitor *PartialUpdateDto) *UpdateModel {
 		MaxRetries:     monitor.MaxRetries,
 		RetryInterval:  monitor.RetryInterval,
 		ResendInterval: monitor.ResendInterval,
+		UpsideDown:     monitor.UpsideDown,
 		Active:         monitor.Active,
 		Status:         monitor.Status,
 		Config:         monitor.Config,
@@ -1037,6 +1043,13 @@ func (mr *MonitorServiceImpl) validatePartialShape(ctx context.Context, current 
 	}
 	slowCfg, slowSet, err := resolvePartialSlowResponse(current, monitor)
 	if err != nil {
+		return err
+	}
+	slowMode := current.SlowResponseMode
+	if slowSet {
+		slowMode = slowCfg.mode
+	}
+	if err := requireNoSlowResponseUpsideDown(upsideDownAfter(current, monitor.UpsideDown), slowMode); err != nil {
 		return err
 	}
 	if slowSet {

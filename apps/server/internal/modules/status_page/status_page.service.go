@@ -388,6 +388,7 @@ func (s *ServiceImpl) createPage(ctx context.Context, workspaceID workspace.ID, 
 		Published:           dto.Published,
 		ShowLocations:       dto.ShowLocations,
 		FooterText:          dto.FooterText,
+		CustomCSS:           dto.CustomCSS,
 		AutoRefreshInterval: dto.AutoRefreshInterval,
 	}
 
@@ -401,6 +402,10 @@ func (s *ServiceImpl) createPage(ctx context.Context, workspaceID workspace.ID, 
 // checkNewPage checks what a new page asks for before anything is written, and returns its domains
 // as they are stored
 func (s *ServiceImpl) checkNewPage(ctx context.Context, workspaceID workspace.ID, dto *CreateStatusPageDTO) ([]string, error) {
+	if err := CheckCustomCSS(dto.CustomCSS); err != nil {
+		return nil, err
+	}
+
 	// Every monitor must be in the workspace, and is checked before anything is written
 	if err := s.monitorStatusPageService.RequireMonitors(ctx, workspaceID, slices.Concat(dto.MonitorIDs, sectionMonitorIDs(dto.Sections))); err != nil {
 		return nil, err
@@ -632,6 +637,12 @@ func (s *ServiceImpl) Update(ctx context.Context, workspaceID workspace.ID, id s
 		return nil, err
 	}
 
+	if dto.CustomCSS != nil {
+		if err := CheckCustomCSS(*dto.CustomCSS); err != nil {
+			return nil, err
+		}
+	}
+
 	if dto.Slug != nil {
 		if err := s.validateSlug(ctx, id, *dto.Slug); err != nil {
 			return nil, err
@@ -652,6 +663,7 @@ func (s *ServiceImpl) Update(ctx context.Context, workspaceID workspace.ID, id s
 		Published:           dto.Published,
 		ShowLocations:       dto.ShowLocations,
 		FooterText:          dto.FooterText,
+		CustomCSS:           dto.CustomCSS,
 		AutoRefreshInterval: dto.AutoRefreshInterval,
 	}
 
@@ -834,6 +846,7 @@ func (s *ServiceImpl) mapModelToStatusPageWithMonitorsDTO(model *Model, monitorI
 		CreatedAt:           model.CreatedAt,
 		UpdatedAt:           model.UpdatedAt,
 		FooterText:          model.FooterText,
+		CustomCSS:           model.CustomCSS,
 		AutoRefreshInterval: model.AutoRefreshInterval,
 		MonitorIDs:          monitorIDs,
 		Domains:             domains,

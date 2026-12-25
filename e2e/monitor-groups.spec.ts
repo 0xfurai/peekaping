@@ -6,6 +6,9 @@ import { WORKSPACE_ROOM, openLive } from './support/monitor-list';
 // Monitor groups in the list (PP-40). Every test names its own groups and monitors, and deletes
 // them again. The monitors are paused unless a test is about status, so nothing checks them.
 
+// Moves take a while in a long list, on an install that holds more than these tests' monitors
+test.describe.configure({ timeout: 90_000 });
+
 const group = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
 // The header button, which opens and closes the group
 const toggle = (page: Page, name: string) =>
@@ -15,19 +18,35 @@ const handle = (page: Page, name: string) => page.getByRole('button', { name: `R
 const namesIn = (area: Locator) => area.getByTestId('monitor-card').locator('h3');
 const ungrouped = (page: Page) => page.getByTestId('ungrouped-monitors');
 
+// Until this the list only shows: no handle, no menu, no new group
+const editGroups = (page: Page) => page.getByRole('button', { name: 'Edit groups', exact: true }).click();
+
 async function chooseFromMenu(page: Page, groupName: string, item: string | RegExp) {
   await page.getByRole('button', { name: `Actions for ${groupName}`, exact: true }).click();
   await page.getByRole('menuitem', { name: item }).click();
 }
 
-// Drags by mouse from a handle to an element, or to one that only shows during the drag
-async function dragTo(page: Page, from: Locator, to: () => Locator) {
+// Drags by mouse from a handle to an element, or to one that only shows during the drag. The list
+// also holds what other tests made, so the element can be off the screen, and can move meanwhile.
+// As a person would, this holds the item at the edge until the list has scrolled there, and drops
+// it only once the pointer is on the element.
+async function dragTo(page: Page, from: Locator, to: () => Locator, meanwhile = async () => {}) {
   await from.hover();
   await page.mouse.down();
   const start = (await from.boundingBox())!;
   await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2 + 10, { steps: 3 });
-  const box = (await to().boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 10 });
+  await meanwhile();
+  const { height } = page.viewportSize()!;
+  const middle = async () => {
+    const box = (await to().boundingBox())!;
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  await expect(async () => {
+    const { x, y } = await middle();
+    const edge = Math.min(Math.max(y, 80), height - 10);
+    await page.mouse.move(x, edge, { steps: 4 });
+    expect(Math.abs((await middle()).y - edge)).toBeLessThan(5);
+  }).toPass({ intervals: [50], timeout: 20_000 });
   await page.mouse.up();
 }
 
@@ -36,17 +55,22 @@ async function moveByKeyboard(page: Page, name: string, key: 'ArrowUp' | 'ArrowD
   await handle(page, name).focus();
   await page.keyboard.press('Space');
   await expect(page.getByText(`Picked up ${name}.`)).toBeAttached();
-  const announced = page.getByText(expected, { exact: true });
+  // Each step announces another place, however many the list has between here and there
+  const said = page.locator('[id^="DndLiveRegion"]');
   await expect(async () => {
+    const before = await said.textContent();
+    if (before === expected) return;
     await page.keyboard.press(key);
-    await expect(announced).toBeAttached({ timeout: 500 });
-  }).toPass({ timeout: 10_000 });
+    await expect(said).not.toHaveText(before!, { timeout: 500 });
+    await expect(said).toHaveText(expected, { timeout: 1 });
+  }).toPass({ intervals: [0], timeout: 20_000 });
   await page.keyboard.press('Space');
 }
 
-// The move is saved when the server has answered it
+// The move is saved when the server has answered it. Call it before the move, which takes a while in
+// a long list.
 const moved = (page: Page) =>
-  page.waitForResponse((response) => response.url().endsWith('/move') && response.ok());
+  page.waitForResponse((response) => response.url().endsWith('/move') && response.ok(), { timeout: 25_000 });
 
 async function createGroup(api: APIRequestContext, name: string, parentId = ''): Promise<string> {
   const response = await api.post('monitor-groups', { data: { name, parent_id: parentId } });
@@ -77,12 +101,15 @@ test('a group is created, filled, reordered by keyboard and mouse, stays collaps
       monitors.push((await createHTTPMonitor(api, name, targetURL(id), { active: false })).id);
     }
     await page.goto('/monitors');
+    await expect(ungrouped(page).getByText(first)).toBeVisible();
+    await expect(handle(page, first)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'New group' })).toHaveCount(0);
+    await editGroups(page);
 
     await page.getByRole('button', { name: 'New group' }).click();
     await page.getByRole('textbox', { name: 'Group name' }).fill(europe);
     await page.getByRole('button', { name: 'Create', exact: true }).click();
     await expect(toggle(page, europe)).toContainText('Nothing running');
-    await expect(toggle(page, europe)).toContainText('0 of 0 running');
 
     // Into the empty group by mouse, onto its header, then by keyboard
     let saved = moved(page);
@@ -94,7 +121,6 @@ test('a group is created, filled, reordered by keyboard and mouse, stays collaps
     await moveByKeyboard(page, first, 'ArrowUp', `${first} goes into ${europe}.`);
     await saved;
     await expect(namesIn(group(page, europe))).toHaveText([first, second]);
-    await expect(toggle(page, europe)).toContainText('0 of 2 running');
 
     // Reorder by keyboard
     saved = moved(page);
@@ -102,6 +128,7 @@ test('a group is created, filled, reordered by keyboard and mouse, stays collaps
     await saved;
     await page.reload();
     await expect(namesIn(group(page, europe))).toHaveText([second, first]);
+    await editGroups(page);
 
     // Reorder by mouse
     saved = moved(page);
@@ -119,6 +146,15 @@ test('a group is created, filled, reordered by keyboard and mouse, stays collaps
     await toggle(page, europe).click();
     await expect(namesIn(group(page, europe))).toHaveText([first, second]);
 
+    // "Done" takes the handles and the menus away again
+    await expect(page.getByRole('button', { name: `Actions for ${europe}`, exact: true })).toHaveCount(0);
+    await editGroups(page);
+    await expect(handle(page, first)).toBeVisible();
+    await page.getByRole('button', { name: 'Done', exact: true }).click();
+    await expect(handle(page, first)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: `Actions for ${europe}`, exact: true })).toHaveCount(0);
+    await editGroups(page);
+
     await chooseFromMenu(page, europe, 'Rename');
     await page.getByRole('textbox', { name: 'Group name' }).fill(renamed);
     await page.getByRole('button', { name: 'Save' }).click();
@@ -130,13 +166,18 @@ test('a group is created, filled, reordered by keyboard and mouse, stays collaps
     await expect(page.getByTestId('monitor-group')).toHaveCount(0);
     await expect(handle(page, first)).toHaveCount(0);
     await page.goto('/monitors');
+    await editGroups(page);
 
     await chooseFromMenu(page, renamed, 'Delete');
     await expect(page.getByRole('alertdialog')).toContainText('Its monitors and inner groups are kept');
     await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
     await expect(group(page, renamed)).toHaveCount(0);
-    await expect(ungrouped(page).getByText(first)).toBeVisible();
-    await expect(ungrouped(page).getByText(second)).toBeVisible();
+    // They go to the end of the ungrouped ones, which load a page at a time
+    await expect(async () => {
+      await ungrouped(page).getByTestId('monitor-card').last().scrollIntoViewIfNeeded();
+      await expect(ungrouped(page).getByText(first)).toBeVisible({ timeout: 500 });
+      await expect(ungrouped(page).getByText(second)).toBeVisible({ timeout: 500 });
+    }).toPass({ timeout: 10_000 });
   } finally {
     await cleanUp(api, id, monitors);
   }
@@ -156,6 +197,7 @@ test('groups nest by menu and by drag, never into themselves, and pause and resu
     monitors.push(monitor.id);
     await api.patch(`monitors/${monitor.id}`, { data: { group_id: europeId } });
     await page.goto('/monitors');
+    await editGroups(page);
 
     // Berlin onto Europe's "move inside"
     let saved = moved(page);
@@ -196,12 +238,11 @@ test('groups nest by menu and by drag, never into themselves, and pause and resu
     await page.getByRole('alertdialog').getByRole('button', { name: 'Pause all' }).click();
     const card = page.getByTestId('monitor-card').filter({ hasText: website });
     await expect(card).toContainText('Paused');
-    await expect(toggle(page, europe)).toContainText('0 of 1 running');
     await expect(toggle(page, europe)).toContainText('Nothing running');
 
     await chooseFromMenu(page, europe, /^Resume all/);
     await expect(card).not.toContainText('Paused');
-    await expect(toggle(page, europe)).toContainText('1 of 1 running');
+    await expect(toggle(page, europe)).not.toContainText('Nothing running');
 
     // Out of its parent by menu
     await page.getByRole('button', { name: `Actions for ${berlin}`, exact: true }).click();
@@ -216,6 +257,36 @@ test('groups nest by menu and by drag, never into themselves, and pause and resu
     await saved;
     await expect(group(page, berlin).getByRole('region', { name: racks })).toHaveCount(0);
     await expect(group(page, racks)).toBeVisible();
+  } finally {
+    await cleanUp(api, id, monitors);
+  }
+});
+
+test('a drop goes into the group under the pointer when the list shifts during the drag', async ({ page }) => {
+  const id = randomID();
+  const [europe, website] = [`Europe ${id}`, `Website ${id}`];
+  const api = await adminAPI(page);
+  const monitors: string[] = [];
+  try {
+    await createGroup(api, europe);
+    await createGroup(api, `Berlin ${id}`);
+    monitors.push((await createHTTPMonitor(api, website, targetURL(id), { active: false })).id);
+    await page.goto('/monitors');
+    await editGroups(page);
+    const saved = moved(page);
+    // What the list shows above Europe grows by about a group once the drag is under way
+    await dragTo(page, handle(page, website), () => group(page, europe).getByTestId('monitor-group-header'), () =>
+      page
+        .getByTestId('monitor-group')
+        .first()
+        .evaluate((first) => {
+          const added = document.createElement('div');
+          added.style.height = '90px';
+          first.before(added);
+        }),
+    );
+    await saved;
+    await expect(namesIn(group(page, europe))).toHaveText([website]);
   } finally {
     await cleanUp(api, id, monitors);
   }
@@ -297,6 +368,7 @@ test('an answer closes only the dialog that asked, and focus goes back to the me
     await createGroup(api, berlin);
     await page.goto('/monitors');
     await expect(group(page, berlin)).toBeVisible();
+    await editGroups(page);
 
     // The first rename is answered only once another dialog is open
     let answer = () => {};
@@ -378,8 +450,8 @@ test("a next page of monitors that can't be read is asked for again only by the 
     await page.goto('/monitors');
     await expect(namesIn(group(page, europe))).toHaveCount(20);
     await namesIn(group(page, europe)).last().scrollIntoViewIfNeeded();
-    await page.mouse.wheel(0, 2000);
     const retry = group(page, europe).getByRole('alert').getByRole('button', { name: 'Retry' });
+    await retry.scrollIntoViewIfNeeded();
     await expect(retry).toBeInViewport();
     await page.waitForTimeout(1000);
     expect(reads).toBe(1);
@@ -409,6 +481,7 @@ test('a move that is saved after the edit form was opened keeps what was typed t
       await route.continue();
     });
     await page.goto('/monitors');
+    await editGroups(page);
     await dragTo(page, handle(page, website), () => group(page, europe).getByTestId('monitor-group-header'));
     await expect(namesIn(group(page, europe))).toHaveText([website]);
 
