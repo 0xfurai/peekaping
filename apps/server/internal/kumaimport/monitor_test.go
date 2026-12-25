@@ -48,7 +48,7 @@ func importRow(t *testing.T, db *kumaimporttest.DB, values kumaimporttest.Row) (
 	require.NoError(t, monitor.ValidateCreateDto(&monitor.CreateUpdateDto{
 		Type: m.Type, Name: m.Name, Interval: m.Interval, MaxRetries: m.MaxRetries, RetryInterval: m.RetryInterval,
 		Timeout: m.Timeout, ResendInterval: m.ResendInterval, NotificationIds: []string{}, Config: string(m.Config),
-		LocationRule: shared.LocationRule(m.LocationRule),
+		LocationRule: shared.LocationRule(m.LocationRule), UpsideDown: &m.UpsideDown,
 	}))
 	return &m, result.Notes
 }
@@ -193,16 +193,19 @@ func TestMonitor_LeavesOutTheTypesPeekapingLacks(t *testing.T) {
 	}
 }
 
-// AC6: an upside down monitor never comes over, and a missing type wins
-func TestMonitor_LeavesOutUpsideDown(t *testing.T) {
+// AC6: an upside down monitor of every type stays one, and never becomes a normal one
+func TestMonitor_KeepsUpsideDown(t *testing.T) {
+	db := kumaimporttest.New(t, "2.5.3")
+	db.Insert("docker_host", kumaimporttest.Row{"user_id": 1, "name": "local", "docker_type": "socket", "docker_daemon": "/var/run/docker.sock"})
 	for _, plain := range plainMonitors {
-		row := kumaRow(plain.kuma, plain.row)
-		row["upside_down"] = 1
-		note := leftOut(t, row)
-		assert.Equal(t, NoteMonitorSkippedUpsideDown, note.Kind, plain.kuma)
+		for _, upsideDown := range []bool{false, true} {
+			row := kumaRow(plain.kuma, plain.row)
+			row["upside_down"] = upsideDown
+			m, notes := importRow(t, db, row)
+			require.NotNil(t, m, "%s: left out: %v", plain.kuma, notes)
+			assert.Equal(t, upsideDown, m.UpsideDown, plain.kuma)
+		}
 	}
-	note := leftOut(t, kumaRow("steam", kumaimporttest.Row{"upside_down": 1}))
-	assert.Equal(t, NoteMonitorSkippedType, note.Kind)
 }
 
 func httpRow(more kumaimporttest.Row) kumaimporttest.Row {
