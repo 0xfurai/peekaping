@@ -376,7 +376,7 @@ The API server exposes the following endpoint groups:
 - `/api/v1/monitor-groups` - Monitor groups: nested groups of monitors, their order, and pause and resume for everything inside one
 - `/api/v1/heartbeats` - Heartbeat data retrieval
 - `/api/v1/notification-channels` - Notification channel configuration
-- `/api/v1/status-pages` - Status page management
+- `/api/v1/status-pages` - Status page management: the page, its custom domains, and its monitors in order and in named sections
 - `/api/v1/proxies` - Proxy configuration
 - `/api/v1/settings` - User-editable settings (only `KEEP_DATA_PERIOD_DAYS`; other keys return 404)
 - `/api/v1/stats` - Statistics and analytics
