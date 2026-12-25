@@ -20,8 +20,6 @@ function getSupportedTimezones(): string[] {
   return fallbackTimezones;
 }
 
-const timezones = getSupportedTimezones();
-
 function getTimezoneOffsetMinutes(timezone: string): number {
   try {
     const now = new Date();
@@ -52,13 +50,15 @@ export function getTimezoneOffsetLabel(timezone: string): string {
   }
 }
 
-export const sortedTimezones = [...timezones].sort((a, b) => {
-  const offsetA = getTimezoneOffsetMinutes(a);
-  const offsetB = getTimezoneOffsetMinutes(b);
-  // Group by sign: negatives first, then zero, then positives
-  if (offsetA < 0 && offsetB >= 0) return -1;
-  if (offsetA >= 0 && offsetB < 0) return 1;
-  if (offsetA === 0 && offsetB !== 0) return -1;
-  if (offsetA !== 0 && offsetB === 0) return 1;
-  return offsetA - offsetB;
-});
+let sortedTimezones: string[] | undefined;
+
+// The time zones from the furthest behind UTC to the furthest ahead. Working out one offset is slow
+// and there are over 400 zones, so the list is made when something first shows it, not while the app
+// starts, and each zone's offset is worked out once.
+export function getSortedTimezones(): string[] {
+  sortedTimezones ??= getSupportedTimezones()
+    .map((timezone) => ({ timezone, offset: getTimezoneOffsetMinutes(timezone) }))
+    .sort((a, b) => a.offset - b.offset)
+    .map(({ timezone }) => timezone);
+  return sortedTimezones;
+}
