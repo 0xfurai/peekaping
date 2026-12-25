@@ -25,7 +25,8 @@ import (
 const busyRetry = 10 * time.Second
 
 type params struct {
-	Preview bool `query:"preview" doc:"true to answer what the import would do, and change nothing"`
+	Preview  bool   `query:"preview" doc:"true to answer what the import would do, and change nothing"`
+	Replaces string `query:"replaces" doc:"The replaces of the preview that the user agreed to, for the import after it. If the import would now replace the workspace's settings differently, it is refused with 409 (KUMA_SETTINGS_CHANGED). Without it nothing is compared."`
 }
 
 type importInput = httpx.Input[httpx.BinaryBody, params]
@@ -36,7 +37,9 @@ type Report struct {
 	Created workspaceport.Created `json:"created"`
 	// Records is set in a preview
 	Records *workspaceport.PlannedRecords `json:"records,omitempty" doc:"The records the import would make, in a preview only"`
-	Changes []workspaceport.Change        `json:"changes" doc:"Everything that comes over differently from how Uptime Kuma has it, or doesn't come over"`
+	// Replaces is set in a preview
+	Replaces *string                `json:"replaces,omitempty" doc:"The settings of the workspace that the import would replace, as one text, in a preview only. Send it back as it is when you import."`
+	Changes  []workspaceport.Change `json:"changes" doc:"Everything that comes over differently from how Uptime Kuma has it, or doesn't come over"`
 }
 
 // fileErrors are the refusals of a file as a whole, with the code and the message of each
@@ -85,12 +88,22 @@ func (c *Controller) Import(ctx context.Context, input *importInput) (*httpx.Out
 	if err != nil {
 		return nil, c.fail(err)
 	}
-	report, err := c.run(ctx, kuma.Document, preview != nil && *preview)
+	report, err := c.run(ctx, kuma.Document, preview != nil && *preview, seen(input.Request))
 	if err != nil {
 		return nil, c.fail(err)
 	}
 	report.Changes = slices.Concat([]workspaceport.Change{}, kuma.Notes, report.Changes)
 	return httpx.Reply(http.StatusOK, *report)
+}
+
+// seen is what the caller says the preview replaced, and nil if it says nothing
+func seen(r *http.Request) *string {
+	query := r.URL.Query()
+	if !query.Has("replaces") {
+		return nil
+	}
+	replaces := query.Get("replaces")
+	return &replaces
 }
 
 // read receives the file and reads it. The file is gone when it returns.
@@ -110,16 +123,16 @@ func (c *Controller) read(ctx context.Context, r *http.Request) (*kumaimport.Res
 	return kumaimport.Convert(ctx, file.path, c.service.Check)
 }
 
-func (c *Controller) run(ctx context.Context, doc *workspaceport.Document, preview bool) (*Report, error) {
+func (c *Controller) run(ctx context.Context, doc *workspaceport.Document, preview bool, seen *string) (*Report, error) {
 	if preview {
 		planned, err := c.service.Preview(ctx, doc)
 		if err != nil {
 			return nil, err
 		}
-		return &Report{Preview: true, Created: planned.Created, Records: &planned.Records, Changes: append(planned.ReplacedSettings, planned.Changes...)}, nil
+		return &Report{Preview: true, Created: planned.Created, Records: &planned.Records, Replaces: &planned.Replaces, Changes: append(planned.ReplacedSettings, planned.Changes...)}, nil
 	}
 	userID, _ := httpx.Value(ctx, "userId").(string)
-	result, err := c.service.Import(ctx, userID, doc)
+	result, err := c.service.Import(ctx, userID, doc, seen)
 	if err != nil {
 		return nil, err
 	}
@@ -137,6 +150,12 @@ func (c *Controller) fail(err error) error {
 	var invalid *workspaceport.InvalidFileError
 	if errors.As(err, &invalid) {
 		return rejected("INVALID_WORKSPACE_FILE", fmt.Sprintf("The file can't be imported: %d problem(s)", len(invalid.Problems)), invalid.Problems)
+	}
+	if errors.Is(err, workspaceport.ErrSettingsChanged) {
+		message := "The settings of this workspace have changed since the preview. Look at a new preview first"
+		return httpx.Fail(http.StatusConflict, workspaceport.ImportRejectedResponse{
+			Message: message, Error: workspaceport.ImportRejected{Code: "KUMA_SETTINGS_CHANGED", Problems: []workspaceport.Problem{}},
+		})
 	}
 	var answer *httpx.ResponseError
 	if errors.As(err, &answer) {

@@ -2,6 +2,10 @@ package workspaceport
 
 import (
 	"context"
+	"errors"
+	"slices"
+	"strconv"
+	"strings"
 
 	"peekaping/internal/modules/monitor"
 	"peekaping/internal/modules/status_page"
@@ -37,6 +41,31 @@ type importPlan struct {
 type settingsPlan struct {
 	retentionDays int
 	certDays      []int
+}
+
+// ErrSettingsChanged is an import whose caller saw other settings replaced in the preview than it
+// would replace now. A shorter retention period deletes history, so it takes a new look.
+var ErrSettingsChanged = errors.New("the settings of the workspace have changed since the preview")
+
+// replaced names each setting of the workspace that gets another value: what it was is lost, and a
+// shorter period deletes history
+func (p settingsPlan) replaced(current Settings) []Change {
+	var changes []Change
+	if days := p.retentionDays; days != 0 && days != current.DataRetentionDays {
+		changes = append(changes, Change{Kind: ChangeRetentionReplaced, Record: RecordSettings, Name: "dataRetentionDays", From: strconv.Itoa(current.DataRetentionDays), To: strconv.Itoa(days)})
+	}
+	if days := p.certDays; days != nil && !slices.Equal(days, current.CertExpiryNotifyDays) {
+		changes = append(changes, Change{Kind: ChangeCertDaysReplaced, Record: RecordSettings, Name: "certExpiryNotifyDays", From: joinDays(current.CertExpiryNotifyDays), To: joinDays(days)})
+	}
+	return changes
+}
+
+// joinDays writes days as "7, 14, 21"
+func joinDays(days []int) string { return strings.Join(each(days, strconv.Itoa), ", ") }
+
+// summary writes the replaced settings as one text, "" for none, to tell whether they are the same
+func summary(replaced []Change) string {
+	return strings.Join(each(replaced, func(c Change) string { return c.Name + ": " + c.From + " > " + c.To }), "; ")
 }
 
 // plannedMonitor is a monitor as the service will create it. Its links are refs of the file, which
@@ -79,12 +108,12 @@ func (s *ServiceImpl) plan(ctx context.Context, doc *Document) (workspace.ID, *i
 	return id, plan, nil
 }
 
-func (s *ServiceImpl) Import(ctx context.Context, userID string, doc *Document) (*ImportResult, error) {
+func (s *ServiceImpl) Import(ctx context.Context, userID string, doc *Document, seen *string) (*ImportResult, error) {
 	id, plan, err := s.plan(ctx, doc)
 	if err != nil {
 		return nil, err
 	}
-	result, created, err := s.write(ctx, id, userID, plan)
+	result, created, err := s.write(ctx, id, userID, plan, seen)
 	if err != nil {
 		return nil, err
 	}

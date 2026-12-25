@@ -6,6 +6,8 @@ import "context"
 type ImportPreview struct {
 	ImportResult
 	Records PlannedRecords
+	// Replaces sums up ReplacedSettings. Import takes it back, to refuse if it isn't so any more.
+	Replaces string
 }
 
 // PlannedRecords are the records an import would make, in the order of the file
@@ -50,6 +52,7 @@ func (s *ServiceImpl) Preview(ctx context.Context, doc *Document) (*ImportPrevie
 	return &ImportPreview{
 		ImportResult: ImportResult{Created: plan.counts(), Changes: append([]Change{}, plan.changes...), ReplacedSettings: plan.replaced},
 		Records:      plan.records(),
+		Replaces:     summary(plan.replaced),
 	}, nil
 }
 

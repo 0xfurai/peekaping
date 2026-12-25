@@ -2116,6 +2116,10 @@
           "records": {
             "$ref": "#/components/schemas/workspaceport.PlannedRecords",
             "description": "The records the import would make, in a preview only"
+          },
+          "replaces": {
+            "description": "The settings of the workspace that the import would replace, as one text, in a preview only. Send it back as it is when you import.",
+            "type": "string"
           }
         },
         "required": [
@@ -21674,7 +21678,7 @@
     },
     "/api/v1/workspace/import/kuma": {
       "post": {
-        "description": "An owner of the workspace uploads the kuma.db file of an Uptime Kuma 2.x or 3.0 install, and its monitors, groups, tags, notification channels, proxies, maintenance windows and status pages are added to the workspace in one transaction, beside the records there. The body is the file as it is. Stop Uptime Kuma before you copy the file: its newest changes can be in kuma.db-wal, which isn't read. With preview=true nothing changes, and the answer is what the import would do, with the records by name. The server doesn't keep the file: to import after a preview, send it again. Everything that comes over changed, or not at all, is listed in changes: the kinds that start with kuma_ are about what Peekaping has no equivalent for, such as a monitor of a type it doesn't have or a channel of a provider it doesn't have, with the monitors that used it; the others are those of the workspace import. The heartbeat history, the users and the API keys don't come over. A file that is no Uptime Kuma database (NOT_KUMA_DATABASE), is damaged (KUMA_DATABASE_DAMAGED), is from Uptime Kuma 1.x (KUMA_VERSION_NOT_SUPPORTED) or holds too large a setup (KUMA_SETUP_TOO_LARGE) is refused with 400. The file may be up to KUMA_IMPORT_MAX_MB, 1024 MiB by default. Each API server reads one file at a time, and answers 429 meanwhile. Only a signed-in owner may import: an admin or a member is refused (403), and so is an API key (401).",
+        "description": "An owner of the workspace uploads the kuma.db file of an Uptime Kuma 2.x or 3.0 install, and its monitors, groups, tags, notification channels, proxies, maintenance windows and status pages are added to the workspace in one transaction, beside the records there. The body is the file as it is. Stop Uptime Kuma before you copy the file: its newest changes can be in kuma.db-wal, which isn't read. With preview=true nothing changes, and the answer is what the import would do, with the records by name. The server doesn't keep the file: to import after a preview, send it again, with the replaces of the preview, so that settings changed in the meantime are not replaced unseen (409, KUMA_SETTINGS_CHANGED). Everything that comes over changed, or not at all, is listed in changes: the kinds that start with kuma_ are about what Peekaping has no equivalent for, such as a monitor of a type it doesn't have or a channel of a provider it doesn't have, with the monitors that used it; the others are those of the workspace import. The heartbeat history, the users and the API keys don't come over. A file that is no Uptime Kuma database (NOT_KUMA_DATABASE), is damaged (KUMA_DATABASE_DAMAGED), is from Uptime Kuma 1.x (KUMA_VERSION_NOT_SUPPORTED) or holds too large a setup (KUMA_SETUP_TOO_LARGE) is refused with 400. The file may be up to KUMA_IMPORT_MAX_MB, 1024 MiB by default. Each API server reads one file at a time, and answers 429 meanwhile. Only a signed-in owner may import: an admin or a member is refused (403), and so is an API key (401).",
         "operationId": "postWorkspaceImportKuma",
         "parameters": [
           {
@@ -21693,6 +21697,15 @@
             "schema": {
               "description": "true to answer what the import would do, and change nothing",
               "type": "boolean"
+            }
+          },
+          {
+            "description": "The replaces of the preview that the user agreed to, for the import after it. If the import would now replace the workspace's settings differently, it is refused with 409 (KUMA_SETTINGS_CHANGED). Without it nothing is compared.",
+            "in": "query",
+            "name": "replaces",
+            "schema": {
+              "description": "The replaces of the preview that the user agreed to, for the import after it. If the import would now replace the workspace's settings differently, it is refused with 409 (KUMA_SETTINGS_CHANGED). Without it nothing is compared.",
+              "type": "string"
             }
           }
         ],
@@ -21781,6 +21794,23 @@
               }
             },
             "description": "Request Timeout"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/workspaceport.ImportRejectedResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/httpx.ErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Conflict"
           },
           "413": {
             "content": {
