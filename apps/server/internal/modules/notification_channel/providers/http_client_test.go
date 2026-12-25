@@ -240,3 +240,73 @@ func TestWithoutTLSVerify_ReachesASelfSignedServerThroughATrustedHTTPSProxy(t *t
 	_ = resp.Body.Close()
 	assert.Equal(t, int32(2), connects.Load(), "both requests went through the proxy")
 }
+
+// A client that offers h2 still reaches the server through an HTTPS proxy that speaks h2: the CONNECT
+// is HTTP/1.1, so the handshake with the proxy offers no other protocol
+func TestWithoutTLSVerify_OffersOnlyHTTP1ToAnHTTPSProxy(t *testing.T) {
+	server := selfSignedServer(t)
+	proxy, connects := connectProxy(t)
+	proxy.Close()
+	// connectProxy's handler again, on a proxy that picks h2 when the client offers it
+	h2Proxy := httptest.NewUnstartedServer(proxy.Config.Handler)
+	h2Proxy.EnableHTTP2 = true
+	h2Proxy.StartTLS()
+	t.Cleanup(h2Proxy.Close)
+	proxyURL, err := url.Parse(h2Proxy.URL)
+	require.NoError(t, err)
+	trusted := x509.NewCertPool()
+	trusted.AddCert(h2Proxy.Certificate())
+
+	client := &http.Client{Transport: &http.Transport{
+		Proxy:           http.ProxyURL(proxyURL),
+		TLSClientConfig: &tls.Config{RootCAs: trusted, NextProtos: []string{"h2", "http/1.1"}},
+	}}
+	resp, err := WithoutTLSVerify(client).Get(server.URL)
+	require.NoError(t, err)
+	_ = resp.Body.Close()
+	assert.Equal(t, int32(1), connects.Load())
+}
+
+// A proxy named in Unicode is dialed by its ASCII name, so it is known as the proxy when dialed
+func TestHTTPSProxyAddr(t *testing.T) {
+	for raw, want := range map[string]string{
+		"https://proxy.example":       "proxy.example:443",
+		"https://proxy.example:8443":  "proxy.example:8443",
+		"https://bücher.example:8443": "xn--bcher-kva.example:8443",
+		"https://[2001:db8::1]:3128":  "[2001:db8::1]:3128",
+	} {
+		proxyURL, err := url.Parse(raw)
+		require.NoError(t, err)
+		assert.Equal(t, want, httpsProxyAddr(proxyURL), raw)
+	}
+}
+
+// A server that never answers the handshake is given up on after the transport's
+// TLSHandshakeTimeout, as it is without WithoutTLSVerify
+func TestWithoutTLSVerify_KeepsTheTLSHandshakeTimeout(t *testing.T) {
+	silent, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = silent.Close() })
+	var held sync.WaitGroup
+	go func() {
+		for {
+			conn, err := silent.Accept()
+			if err != nil {
+				return
+			}
+			held.Add(1)
+			t.Cleanup(func() { _ = conn.Close(); held.Done() })
+		}
+	}()
+
+	client := &http.Client{Timeout: 10 * time.Second, Transport: &http.Transport{
+		// a proxy function that sends this request direct, as ProxyFromEnvironment does with no proxy set
+		Proxy:               func(*http.Request) (*url.URL, error) { return nil, nil },
+		TLSHandshakeTimeout: 200 * time.Millisecond,
+	}}
+	start := time.Now()
+	_, err = WithoutTLSVerify(client).Get("https://" + silent.Addr().String())
+
+	require.Error(t, err)
+	assert.Less(t, time.Since(start), 5*time.Second, "the handshake was given up on long before the client's own timeout")
+}
