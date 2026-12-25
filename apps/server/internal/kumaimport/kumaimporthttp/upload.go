@@ -6,6 +6,8 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"path/filepath"
+	"time"
 
 	"peekaping/internal/httpx"
 )
@@ -16,10 +18,36 @@ type upload struct{ path string }
 
 func (u *upload) remove() error { return os.Remove(u.path) }
 
+// uploadPattern names the files of the uploads
+const uploadPattern = "peekaping-kuma-*.db"
+
+// staleAfter is past the longest upload and its import, so that a file this old is of a process that
+// ended before it could delete it
+const staleAfter = 2 * uploadTotal
+
+// removeStale deletes the uploads that a process left behind when it was killed. Another process of
+// the install can be using the same directory, so a newer file stays.
+func removeStale(now time.Time) error {
+	left, err := filepath.Glob(filepath.Join(os.TempDir(), uploadPattern))
+	if err != nil {
+		return err
+	}
+	for _, path := range left {
+		info, statErr := os.Lstat(path)
+		if statErr != nil || now.Sub(info.ModTime()) < staleAfter {
+			continue
+		}
+		if removeErr := os.Remove(path); !errors.Is(removeErr, os.ErrNotExist) {
+			err = errors.Join(err, removeErr)
+		}
+	}
+	return err
+}
+
 // receive stores the body in a temporary file. A body that can't be read is an answer to the client
 // (httpx.ResponseError), and a file that can't be written an error of this server.
 func receive(body io.Reader) (_ *upload, err error) {
-	file, err := os.CreateTemp("", "peekaping-kuma-*.db")
+	file, err := os.CreateTemp("", uploadPattern)
 	if err != nil {
 		return nil, fmt.Errorf("make the temporary file of the upload: %w", err)
 	}

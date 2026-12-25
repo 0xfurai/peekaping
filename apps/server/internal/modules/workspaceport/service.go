@@ -41,8 +41,9 @@ type Service interface {
 	// wrong in itself is refused with an *InvalidFileError, all its problems together, and nothing
 	// is written. What the workspace or the install can't take as it is gets changed, or left out,
 	// and listed in the result. The monitors are published as created once the transaction has
-	// committed, so that none is scheduled before its row exists.
-	Import(ctx context.Context, doc *Document) (*ImportResult, error)
+	// committed, so that none is scheduled before its row exists. userID is the caller, who must
+	// still own the workspace when the records are written: a file can take half an hour to arrive.
+	Import(ctx context.Context, userID string, doc *Document) (*ImportResult, error)
 	// Preview returns what Import would do with the document now, and writes nothing. It refuses what
 	// Import refuses.
 	Preview(ctx context.Context, doc *Document) (*ImportPreview, error)
@@ -71,6 +72,7 @@ type Dependencies struct {
 	StatusPageService  status_page.Service
 
 	Workspaces           workspace.Repository
+	Members              workspace.MemberRepository
 	Settings             setting.WorkspaceService
 	Tags                 tag.Repository
 	Proxies              proxy.Repository

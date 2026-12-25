@@ -53,12 +53,17 @@ var fileErrors = []struct {
 type Controller struct {
 	service workspaceport.Service
 	logger  *zap.SugaredLogger
-	// busy is held while a file is received and read: one at a time, so that uploads can't fill the disk
+	// busy is held while a file is received and read: one at a time in this process, so that uploads
+	// can't fill its disk
 	busy sync.Mutex
 }
 
 func NewController(service workspaceport.Service, logger *zap.SugaredLogger) *Controller {
-	return &Controller{service: service, logger: logger.Named("[kumaimport-controller]")}
+	c := &Controller{service: service, logger: logger.Named("[kumaimport-controller]")}
+	if err := removeStale(time.Now()); err != nil {
+		c.logger.Errorw("An Uptime Kuma file of an earlier upload was not deleted", "error", err)
+	}
+	return c
 }
 
 // Import answers POST workspace/import/kuma. The role is checked before the body is read, so that a
@@ -90,6 +95,9 @@ func (c *Controller) Import(ctx context.Context, input *importInput) (*httpx.Out
 
 // read receives the file and reads it. The file is gone when it returns.
 func (c *Controller) read(ctx context.Context, r *http.Request) (*kumaimport.Result, error) {
+	if err := removeStale(time.Now()); err != nil {
+		c.logger.Errorw("An Uptime Kuma file of an earlier upload was not deleted", "error", err)
+	}
 	file, err := receive(r.Body)
 	if err != nil {
 		return nil, err
@@ -110,7 +118,8 @@ func (c *Controller) run(ctx context.Context, doc *workspaceport.Document, previ
 		}
 		return &Report{Preview: true, Created: planned.Created, Records: &planned.Records, Changes: append(planned.ReplacedSettings, planned.Changes...)}, nil
 	}
-	result, err := c.service.Import(ctx, doc)
+	userID, _ := httpx.Value(ctx, "userId").(string)
+	result, err := c.service.Import(ctx, userID, doc)
 	if err != nil {
 		return nil, err
 	}
