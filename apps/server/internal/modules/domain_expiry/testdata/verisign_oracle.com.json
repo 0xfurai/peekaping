@@ -1,0 +1,21 @@
+{
+  "objectClassName": "domain",
+  "handle": "607513_DOMAIN_COM-VRSN",
+  "ldhName": "ORACLE.COM",
+  "links": [
+    { "rel": "self", "href": "https://rdap.verisign.com/com/v1/domain/ORACLE.COM", "type": "application/rdap+json" },
+    { "rel": "related", "href": "https://rdap.markmonitor.com/rdap/domain/ORACLE.COM", "type": "application/rdap+json" }
+  ],
+  "events": [
+    { "eventAction": "registration", "eventDate": "1988-12-02T05:00:00Z" },
+    { "eventAction": "expiration", "eventDate": "2025-12-01T05:00:00Z" },
+    { "eventAction": "last changed", "eventDate": "2024-10-30T09:32:52Z" },
+    { "eventAction": "last update of RDAP database", "eventDate": "2024-11-26T14:11:14Z" }
+  ],
+  "secureDNS": { "delegationSigned": false },
+  "rdapConformance": [
+    "rdap_level_0",
+    "icann_rdap_technical_implementation_guide_0",
+    "icann_rdap_response_profile_0"
+  ]
+}

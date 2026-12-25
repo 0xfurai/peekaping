@@ -1,0 +1,26 @@
+{
+  "objectClassName": "domain",
+  "handle": "XXXX",
+  "ldhName": "xn--fo-5ja.example",
+  "secureDNS": {
+    "keyData": [
+      { "events": [{ "eventAction": "last changed", "eventDate": "2012-07-23T05:15:47Z" }] }
+    ]
+  },
+  "events": [
+    { "eventAction": "registration", "eventDate": "1990-12-31T23:59:59Z" },
+    { "eventAction": "last changed", "eventDate": "1991-12-31T23:59:59Z", "eventActor": "joe@example.com" },
+    { "eventAction": "transfer", "eventDate": "1991-12-31T23:59:59Z", "eventActor": "joe@example.com" },
+    { "eventAction": "expiration", "eventDate": "2016-12-31T23:59:59Z", "eventActor": "joe@example.com" }
+  ],
+  "entities": [
+    {
+      "objectClassName": "entity",
+      "handle": "XXXX",
+      "events": [
+        { "eventAction": "registration", "eventDate": "1990-12-31T23:59:59Z" },
+        { "eventAction": "last changed", "eventDate": "1991-12-31T23:59:59Z" }
+      ]
+    }
+  ]
+}
