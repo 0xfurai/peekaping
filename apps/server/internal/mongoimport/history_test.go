@@ -56,9 +56,9 @@ func checkHistory(t *testing.T, in *mongoimporttest.Install, db *bun.DB, report 
 		history, err := sqlBeats.FindByMonitorIDPaginated(ctx, uuidOf(t, checkout), "", 100, 0, nil, true)
 		require.NoError(t, err)
 		assert.Len(t, history, len(mongoimporttest.HeartbeatNames))
-		all, err := sqlBeats.FindAll(ctx, 0, 100)
+		all, err := db.NewSelect().Table("heartbeats").Count(ctx)
 		require.NoError(t, err)
-		assert.Len(t, all, len(mongoimporttest.HeartbeatNames))
+		assert.Equal(t, len(mongoimporttest.HeartbeatNames), all)
 
 		r := collectionReport(t, report, "heartbeat")
 		assert.Equal(t, "heartbeats", r.Table)

@@ -375,6 +375,10 @@ func (m *MockStatsService) AggregateHeartbeat(ctx context.Context, hb *stats.Hea
 	return args.Error(0)
 }
 
+func (m *MockStatsService) Flush(ctx context.Context) error {
+	return nil
+}
+
 func (m *MockStatsService) RegisterEventHandlers(eventBus events.EventBus) {
 	m.Called(eventBus)
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"peekaping/internal/modules/workspace/workspacetest"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -396,6 +397,42 @@ func TestSQLRepository_RecordLocationHandsTheJudgeTheStatusRecordedBefore(t *tes
 		require.NotNil(t, recorded)
 		assert.Equal(t, down, *recorded)
 		assert.Nil(t, recordedStatus(t, db, created.ID), "a judge that answers nil clears it")
+	})
+}
+
+// updatesOf counts the updates of a table's rows
+type updatesOf struct {
+	table string
+	n     int
+}
+
+func (u *updatesOf) BeforeQuery(ctx context.Context, _ *bun.QueryEvent) context.Context { return ctx }
+
+func (u *updatesOf) AfterQuery(_ context.Context, event *bun.QueryEvent) {
+	if strings.HasPrefix(event.Query, `UPDATE "`+u.table+`"`) {
+		u.n++
+	}
+}
+
+func TestSQLRepository_RecordLocationWritesTheMonitorOnlyWhenItsStatusChanges(t *testing.T) {
+	forEachSQLBackend(t, func(t *testing.T, db *bun.DB) {
+		repo := NewSQLRepository(db)
+		ctx := context.Background()
+		created, err := repo.Create(ctx, testWorkspace, monitorOn("Checkout", true, "local"))
+		require.NoError(t, err)
+		at := time.Date(2026, 10, 24, 12, 0, 0, 0, time.UTC)
+		updates := &updatesOf{table: "monitors"}
+		db.AddQueryHook(updates)
+
+		for i, tc := range []struct {
+			status  shared.MonitorStatus
+			updates int
+		}{{up, 1}, {up, 1}, {up, 1}, {down, 2}, {down, 2}} {
+			_, _, _, err := recordLocation(ctx, repo, created.ID, stateOf("local", tc.status, 20, at), &tc.status)
+			require.NoError(t, err)
+			assert.Equal(t, tc.updates, updates.n, "result %d", i)
+			assert.Equal(t, int(tc.status), *recordedStatus(t, db, created.ID))
+		}
 	})
 }
 

@@ -460,7 +460,7 @@ func (j *jobs) stop(ctx context.Context, logger *zap.SugaredLogger) error {
 // (websocketClosed is closed once it has). The metrics server stops right after, in the same
 // share. The background jobs stop, so nothing publishes events any more, and the HTTP handlers
 // the HTTP server left running return, in the jobs' share. The event bus lets the handlers of the
-// queued events finish. The database closes last, and only once nothing uses it.
+// queued events finish, and the stats they counted are saved. The database closes last, and only once nothing uses it.
 func shutdown(httpServer *http.Server, metricsServer *metrics.Server, handlers *graceful.RunningHandlers, websocketClosed <-chan struct{}, p parts, j *jobs, dbType string, logger *zap.SugaredLogger) error {
 	var errs []error
 
@@ -510,6 +510,10 @@ func shutdown(httpServer *http.Server, metricsServer *metrics.Server, handlers *
 		running = append(running, "event handlers")
 	} else {
 		logger.Info("Closed the event bus")
+	}
+	// The last checks' stats are counted by now, and wait to be saved
+	if err := p.Stats.Flush(busCtx); err != nil {
+		errs = append(errs, fmt.Errorf("failed to save the last stats: %w", err))
 	}
 
 	// Closing the database under a job, an HTTP handler or an event handler would fail it halfway
