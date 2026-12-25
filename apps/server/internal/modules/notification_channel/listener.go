@@ -283,8 +283,13 @@ func (l *NotificationEventListener) handleSlowResponseEvent(ctx context.Context,
 	}
 
 	message := formatSlowResponseMessage(&slowEvent, monitorModel, recovered)
+	noticed := *monitorModel
+	noticed.SlowResponseNotice = shared.SlowResponseNoticeSlow
+	if recovered {
+		noticed.SlowResponseNotice = shared.SlowResponseNoticeRecovered
+	}
 	// A slow-response notification carries no heartbeat so it doesn't masquerade as an outage status change
-	l.sendToChannels(ctx, notificationChannels, message, monitorModel, nil)
+	l.sendToChannels(ctx, notificationChannels, message, &noticed, nil)
 }
 
 func slowResponseLocationSuffix(m *monitor.Model, probeID string) string {

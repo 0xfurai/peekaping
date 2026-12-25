@@ -91,6 +91,10 @@ func (o *OpsgenieSender) Send(
 		return o.sendProbeAlert(ctx, cfg, baseURL, message, monitor, textMsg)
 	}
 
+	if status, send, ok := monitor.SlowResponseIncident(); ok {
+		return o.sendSlowResponseAlert(ctx, cfg, baseURL, message, monitor.Name, status, send)
+	}
+
 	// Handle test notification (when heartbeat is nil)
 	if heartbeat == nil {
 		return o.sendTestNotification(ctx, cfg, baseURL, message)
@@ -141,6 +145,19 @@ func (o *OpsgenieSender) sendProbeAlert(ctx context.Context, cfg *OpsgenieConfig
 	default:
 		o.logger.Warnf("Unknown probe status: %d", probe.Status)
 		return nil
+	}
+}
+
+// sendSlowResponseAlert opens the monitor's alert when its checks became slow, and closes it when the
+// response time is back to normal
+func (o *OpsgenieSender) sendSlowResponseAlert(ctx context.Context, cfg *OpsgenieConfig, baseURL, message, monitorName string, status shared.MonitorStatus, send bool) error {
+	switch {
+	case !send:
+		return nil
+	case status == shared.MonitorStatusUp:
+		return o.sendUpAlert(ctx, cfg, baseURL, monitorName)
+	default:
+		return o.sendDownAlert(ctx, cfg, baseURL, message, monitorName, monitorName, "Peekaping Slow Response")
 	}
 }
 

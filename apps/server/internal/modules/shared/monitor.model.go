@@ -160,6 +160,10 @@ type Monitor struct {
 	// for the providers to send; the API returns tag IDs instead.
 	Tags []string `json:"-"`
 
+	// SlowResponseNotice says that the notification the monitor is sent with is about its response
+	// time. Only the notification listener fills it in, for the providers that open incidents.
+	SlowResponseNotice SlowResponseNotice `json:"-"`
+
 	// Last heartbeat for push monitors
 	LastHeartbeat *HeartBeatModel `json:"last_heartbeat,omitempty"`
 
@@ -208,6 +212,35 @@ const MonitorTypeProbe = "probe"
 // page, since no monitor page has that id.
 func (m *Monitor) IsProbeEvent() bool {
 	return m != nil && m.Type == MonitorTypeProbe
+}
+
+// SlowResponseNotice is what a slow response notification, which has no heartbeat, says
+type SlowResponseNotice string
+
+const (
+	// SlowResponseNoticeSlow is a monitor whose checks became slow
+	SlowResponseNoticeSlow SlowResponseNotice = "slow"
+	// SlowResponseNoticeRecovered is a monitor whose response time is back to normal
+	SlowResponseNoticeRecovered SlowResponseNotice = "recovered"
+)
+
+// SlowResponseIncident is what a provider that opens and closes incidents does with a slow response
+// notification: it treats it as the status. A slow response shares the incident of the monitor's
+// outage, so that the Up after an outage closes both, and a recovered response time leaves the
+// incident of a monitor that is Down (at another location) open: send is false. ok is false for any
+// other notification.
+func (m *Monitor) SlowResponseIncident() (status MonitorStatus, send, ok bool) {
+	if m == nil {
+		return 0, false, false
+	}
+	switch m.SlowResponseNotice {
+	case SlowResponseNoticeSlow:
+		return MonitorStatusDown, true, true
+	case SlowResponseNoticeRecovered:
+		return MonitorStatusUp, m.Status != MonitorStatusDown, true
+	default:
+		return 0, false, false
+	}
 }
 
 // LocationThresholdValue is the threshold of the monitor's location rule, 0 for a rule that has none

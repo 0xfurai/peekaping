@@ -1244,6 +1244,11 @@ func (r *SQLRepositoryImpl) UpdateFull(ctx context.Context, workspaceID workspac
 	sm := toSQLModel(monitor)
 	sm.UpdatedAt = time.Now()
 
+	slowBefore, err := r.slowResponseSettings(ctx, id)
+	if err != nil {
+		return err
+	}
+
 	// The workspace is in the where clause and never in the set: a monitor can't be moved
 	result, err := dbtx.DB(ctx, r.db).NewUpdate().
 		Model(sm).
@@ -1266,9 +1271,7 @@ func (r *SQLRepositoryImpl) UpdateFull(ctx context.Context, workspaceID workspac
 		return fmt.Errorf("%w: monitor %s", ErrMonitorNotFound, id)
 	}
 
-	// Clear any stored slow-response alert state so changed or disabled settings start fresh.
-	if _, err := dbtx.DB(ctx, r.db).NewDelete().Table("monitor_slow_response_states").
-		Where("monitor_id = ?", id).Exec(ctx); err != nil {
+	if err := r.clearSlowResponseStatesIfChanged(ctx, id, slowBefore); err != nil {
 		return err
 	}
 
@@ -1307,13 +1310,60 @@ func (r *SQLRepositoryImpl) updatePartial(ctx context.Context, workspaceID *work
 	// Always set updated_at
 	query = query.Set("updated_at = ?", time.Now())
 
+	var slowBefore slowResponseConfig
+	if hasPartialSlowResponseUpdate(monitor) {
+		var err error
+		if slowBefore, err = r.slowResponseSettings(ctx, id); err != nil {
+			return err
+		}
+	}
+
 	// The monitor is written before its probes, so that the probes of a monitor of another
 	// workspace are never touched
 	result, err := query.Exec(ctx)
 	if err != nil {
 		return pushTokenConflict(err)
 	}
-	return r.afterPartialWrite(ctx, workspaceID, id, monitor, result)
+	return r.afterPartialWrite(ctx, workspaceID, id, monitor, result, slowBefore)
+}
+
+// slowResponseSettings returns the slow response settings the monitor has stored, or none when there
+// is no such monitor
+func (r *SQLRepositoryImpl) slowResponseSettings(ctx context.Context, id string) (slowResponseConfig, error) {
+	sm := new(sqlModel)
+	err := dbtx.DB(ctx, r.db).NewSelect().Model(sm).
+		Column("slow_response_mode", "slow_response_threshold_ms", "slow_response_multiplier", "slow_response_min_ms", "slow_response_consecutive").
+		Where("m.id = ?", id).
+		Scan(ctx)
+	if errors.Is(err, sql.ErrNoRows) {
+		return slowResponseConfig{}, nil
+	}
+	if err != nil {
+		return slowResponseConfig{}, err
+	}
+	return slowResponseConfig{
+		mode:        shared.SlowResponseMode(sm.SlowResponseMode),
+		thresholdMs: sm.SlowResponseThresholdMs,
+		multiplier:  sm.SlowResponseMultiplier,
+		minMs:       sm.SlowResponseMinMs,
+		consecutive: sm.SlowResponseConsecutive,
+	}, nil
+}
+
+// clearSlowResponseStatesIfChanged makes changed or disabled slow response settings start fresh. An
+// update that leaves them as they were keeps the state: without it, an alert that is open is sent
+// again, or never followed by its recovery.
+func (r *SQLRepositoryImpl) clearSlowResponseStatesIfChanged(ctx context.Context, id string, before slowResponseConfig) error {
+	after, err := r.slowResponseSettings(ctx, id)
+	if err != nil {
+		return err
+	}
+	if reflect.DeepEqual(before, after) {
+		return nil
+	}
+	_, err = dbtx.DB(ctx, r.db).NewDelete().Table("monitor_slow_response_states").
+		Where("monitor_id = ?", id).Exec(ctx)
+	return err
 }
 
 func hasPartialSlowResponseUpdate(monitor *UpdateModel) bool {
@@ -1327,7 +1377,7 @@ func hasPartialSlowResponseUpdate(monitor *UpdateModel) bool {
 // afterPartialWrite forgets the count of monitors over their limit when the update changed one's
 // active setting, finds the monitor in the workspace, clears slow response state when its settings
 // changed, and replaces its probes when the update gives them
-func (r *SQLRepositoryImpl) afterPartialWrite(ctx context.Context, workspaceID *workspace.ID, id string, monitor *UpdateModel, result sql.Result) error {
+func (r *SQLRepositoryImpl) afterPartialWrite(ctx context.Context, workspaceID *workspace.ID, id string, monitor *UpdateModel, result sql.Result, slowBefore slowResponseConfig) error {
 	if monitor.Active != nil {
 		r.overLimitCache.forget()
 	}
@@ -1337,8 +1387,7 @@ func (r *SQLRepositoryImpl) afterPartialWrite(ctx context.Context, workspaceID *
 		}
 	}
 	if hasPartialSlowResponseUpdate(monitor) {
-		if _, err := dbtx.DB(ctx, r.db).NewDelete().Table("monitor_slow_response_states").
-			Where("monitor_id = ?", id).Exec(ctx); err != nil {
+		if err := r.clearSlowResponseStatesIfChanged(ctx, id, slowBefore); err != nil {
 			return err
 		}
 	}

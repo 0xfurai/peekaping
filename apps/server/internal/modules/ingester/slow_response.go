@@ -327,7 +327,8 @@ func computeBaselineSlowThreshold(r *Result, baseline *stats.Stats) (int, *float
 		return 0, nil, false
 	}
 	avg := *baseline.AvgPing
-	dynamic := int(math.Round(avg * *r.MonitorSlowResponseMultiplier))
+	// Limited before the conversion, which a product out of an int's range has no defined result for
+	dynamic := int(math.Min(math.Round(avg**r.MonitorSlowResponseMultiplier), math.MaxInt32))
 	minMs := 0
 	if r.MonitorSlowResponseMinMs == nil {
 		minMs = shared.DefaultSlowResponseMinMs

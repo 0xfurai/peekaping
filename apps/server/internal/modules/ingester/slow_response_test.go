@@ -508,3 +508,14 @@ func TestIngester_SlowResponseUnevaluableBaselineBreaksPendingStreak(t *testing.
 	send(4)
 	assert.Len(t, eventstest.Published(bus, events.SlowResponse), 1)
 }
+
+func TestComputeSlowThresholdOfAMultiplierPastAnIntsRange(t *testing.T) {
+	avg := 100.0
+	threshold, _, ok := computeSlowThreshold(&Result{
+		MonitorSlowResponseMode:       shared.SlowResponseModeBaseline,
+		MonitorSlowResponseMultiplier: slowFloatPtr(1e17),
+	}, &stats.Stats{AvgPing: &avg, PingCount: MinBaselineSamples})
+
+	assert.True(t, ok)
+	assert.Greater(t, threshold, 1_000_000_000, "the threshold doesn't wrap to the 100 ms floor")
+}

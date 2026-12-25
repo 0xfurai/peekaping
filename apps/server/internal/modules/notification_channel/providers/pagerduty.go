@@ -59,8 +59,15 @@ func (p *PagerDutySender) getMonitorURL(monitor *monitor.Model) string {
 
 // getEventAction determines the PagerDuty event action based on heartbeat status and config. A
 // probe's notification has no heartbeat, so the status of its stand-in monitor says whether the
-// probe went offline or came back online. Any other notification without a heartbeat triggers.
+// probe went offline or came back online. A slow response notification says what to do itself (see
+// SlowResponseIncident). Any other notification without a heartbeat triggers.
 func (p *PagerDutySender) getEventAction(monitor *monitor.Model, heartbeat *heartbeat.Model, cfg *PagerDutyConfig) string {
+	if status, send, ok := monitor.SlowResponseIncident(); ok {
+		if !send {
+			return ""
+		}
+		return eventActionForStatus(status, cfg)
+	}
 	switch {
 	case heartbeat != nil:
 		return eventActionForStatus(heartbeat.Status, cfg)

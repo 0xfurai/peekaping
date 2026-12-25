@@ -73,6 +73,12 @@ func eventTypeForStatus(status shared.MonitorStatus, autoResolve bool) string {
 // pagerTreeEventType is the event type of a notification, or "" when nothing is sent. A
 // certificate-expiry warning, which has no heartbeat and is not a probe's, creates an alert.
 func pagerTreeEventType(cfg *PagerTreeConfig, mon *monitor.Model, hb *heartbeat.Model, isProbeEvent bool) string {
+	if status, send, ok := mon.SlowResponseIncident(); ok {
+		if !send {
+			return ""
+		}
+		return eventTypeForStatus(status, cfg.AutoResolve)
+	}
 	switch {
 	case hb != nil:
 		return eventTypeForStatus(hb.Status, cfg.AutoResolve)
@@ -89,12 +95,12 @@ func pagerTreeAlertID(mon *monitor.Model, hb *heartbeat.Model, isProbeEvent bool
 	case isProbeEvent:
 		// Alerts of one probe are one alert: the same ID, in the form of PagerDuty's dedup key
 		return fmt.Sprintf("Peekaping/%s", mon.ID)
-	case hb == nil:
+	case hb == nil && mon.SlowResponseNotice == "":
 		// A certificate-expiry warning gets a new alert each time: PP-136 gives it its own identity
 		return fmt.Sprintf("monitor-%s-%d", mon.ID, time.Now().Unix())
 	default:
 		// One ID per monitor, so its Up resolves the alert its Down created and a resent Down
-		// updates the open alert
+		// updates the open alert. A slow response shares it.
 		return fmt.Sprintf("monitor-%s", mon.ID)
 	}
 }

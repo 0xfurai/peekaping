@@ -95,12 +95,18 @@ func (g *GrafanaOncallSender) Send(
 	return nil
 }
 
-// buildPayload is the alert for a notification, or nil for a probe's notification that says
-// nothing to send
+// buildPayload is the alert for a notification, or nil for a probe's or slow response notification
+// that says nothing to send
 func (g *GrafanaOncallSender) buildPayload(message string, m *monitor.Model, hb *heartbeat.Model) map[string]interface{} {
 	var payload map[string]interface{}
 
+	slowStatus, sendSlow, isSlow := m.SlowResponseIncident()
+
 	switch {
+	case isSlow && !sendSlow:
+		return nil
+	case isSlow:
+		payload = grafanaOncallSlowResponsePayload(message, m, slowStatus)
 	case hb == nil && m.IsProbeEvent():
 		// A probe's notification has no heartbeat, so the status of its stand-in monitor says
 		// whether the probe went offline or came back online
@@ -189,6 +195,21 @@ func grafanaOncallProbePayload(message string, probe *monitor.Model) map[string]
 		"state":     state,
 		"alert_uid": fmt.Sprintf("Peekaping/%s", probe.ID),
 		"status":    humanReadableStatus(int(probe.Status)),
+	}
+}
+
+// grafanaOncallSlowResponsePayload is the alert for a monitor whose checks became slow, or the one
+// that resolves it when the response time is back to normal, in the monitor's alert group
+func grafanaOncallSlowResponsePayload(message string, m *monitor.Model, status shared.MonitorStatus) map[string]interface{} {
+	title, state := fmt.Sprintf("%s is slow", m.Name), "alerting"
+	if status == shared.MonitorStatusUp {
+		title, state = fmt.Sprintf("%s response time recovered", m.Name), "ok"
+	}
+	return map[string]interface{}{
+		"title":     title,
+		"message":   message,
+		"state":     state,
+		"alert_uid": fmt.Sprintf("Peekaping/%s", m.ID),
 	}
 }
 
