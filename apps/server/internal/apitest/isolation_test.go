@@ -49,7 +49,7 @@ import (
 )
 
 // isolationKinds are the kinds of record that a path or a body names by ID
-var isolationKinds = []string{"monitor", "channel", "proxy", "tag", "maintenance", "status page", "API key", "member", "invite", "invite token"}
+var isolationKinds = []string{"monitor", "channel", "proxy", "tag", "maintenance", "status page", "API key", "member", "invite", "invite token", "monitor group"}
 
 // isolationIDs are the IDs of the records of one kind each, by kind
 type isolationIDs map[string]string
@@ -156,6 +156,14 @@ var isolationCases = map[string]isolationCase{
 	}),
 	"GET /api/v1/monitors/{id}/stats/uptime": byID("monitor", plain),
 	"GET /api/v1/monitors/{id}/tls":          byID("monitor", plain),
+
+	"GET /api/v1/monitor-groups": byID("", listOf()),
+	"POST /api/v1/monitor-groups": byID("", func(ids isolationIDs) []isolationRequest {
+		return []isolationRequest{{name: "inside A's group", body: map[string]any{"name": "Doomed", "parent_id": ids["monitor group"]}, status: http.StatusBadRequest}}
+	}),
+	"GET /api/v1/monitor-groups/{id}":    byID("monitor group", plain),
+	"PATCH /api/v1/monitor-groups/{id}":  byID("monitor group", withBody(map[string]any{"name": "Hijacked", "parent_id": ""})),
+	"DELETE /api/v1/monitor-groups/{id}": byID("monitor group", plain),
 
 	"GET /api/v1/notification-channels": byID("", listOf()),
 	"POST /api/v1/notification-channels": byID("", func(isolationIDs) []isolationRequest {
@@ -477,7 +485,8 @@ func newIsolationWorld(t *testing.T, a *app) *isolationWorld {
 	for _, k := range decode[[]apiKeyResponse](t, a.request(t, http.MethodGet, "/api/v1/api-keys", nil, a.asAdmin), http.StatusOK) {
 		w.aliceKeys = append(w.aliceKeys, k.ID)
 	}
-	for kind, id := range map[string]string{"monitor": monitor, "channel": channel, "proxy": proxy, "tag": tag, "maintenance": maintenance, "status page": page, "API key": key, "member": a.userID(t, adminEmail), "invite": invited.ID, "invite token": invited.Token} {
+	group := a.createGroup(t, aliceOnly+" group", "").ID
+	for kind, id := range map[string]string{"monitor group": group, "monitor": monitor, "channel": channel, "proxy": proxy, "tag": tag, "maintenance": maintenance, "status page": page, "API key": key, "member": a.userID(t, adminEmail), "invite": invited.ID, "invite token": invited.Token} {
 		w.ids[kind] = id
 		w.missing[kind] = uuid.NewString()
 	}
@@ -488,6 +497,7 @@ func newIsolationWorld(t *testing.T, a *app) *isolationWorld {
 		m.create(t, a, "bobs "+m.name, w.bob)
 	}
 	a.createMonitorAs(t, w.bob, "Bobs", "bobs-token")
+	decode[created](t, a.request(t, http.MethodPost, groupsPath, map[string]any{"name": "Bobs group"}, w.bob), http.StatusCreated)
 	a.invite(t, "bobs-invitee@example.com", "member", w.bob)
 	return w
 }
@@ -609,6 +619,7 @@ func (w *isolationWorld) apiView(t *testing.T) map[string]string {
 		"/api/v1/notification-channels", "/api/v1/notification-channels/" + w.ids["channel"],
 		"/api/v1/proxies", "/api/v1/proxies/" + w.ids["proxy"],
 		"/api/v1/tags", "/api/v1/tags/" + w.ids["tag"],
+		"/api/v1/monitor-groups", "/api/v1/monitor-groups/" + w.ids["monitor group"],
 		"/api/v1/maintenances", "/api/v1/maintenances/" + w.ids["maintenance"],
 		"/api/v1/status-pages", "/api/v1/status-pages/" + w.ids["status page"],
 		"/api/v1/api-keys", "/api/v1/api-keys/" + w.ids["API key"],

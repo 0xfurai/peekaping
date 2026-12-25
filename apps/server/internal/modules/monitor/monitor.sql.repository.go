@@ -47,6 +47,11 @@ type sqlModel struct {
 	// PushToken is NULL for a monitor without one: the column is unique, which an empty string
 	// would break for the second such monitor
 	PushToken string `bun:"push_token,nullzero"`
+	// GroupID is the monitor group the monitor is in, NULL for none
+	GroupID *string `bun:"group_id"`
+	// Position is the monitor's place among those of its group, or among the ungrouped ones: 0 is
+	// a monitor nobody placed
+	Position int `bun:"position,notnull"`
 	// LocationsStatus is the status the monitor's locations last added up to. Only the ingester's
 	// RecordLocation writes it.
 	LocationsStatus *int `bun:"locations_status,scanonly"`

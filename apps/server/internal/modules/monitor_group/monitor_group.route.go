@@ -1,0 +1,34 @@
+package monitor_group
+
+import (
+	"net/http"
+
+	"peekaping/internal/httpx"
+	"peekaping/internal/modules/middleware"
+)
+
+type Route struct {
+	controller *Controller
+	middleware *middleware.AuthChain
+}
+
+func NewRoute(controller *Controller, middleware *middleware.AuthChain) *Route {
+	return &Route{controller, middleware}
+}
+
+func (r *Route) ConnectRoute(rg *httpx.Router, controller *Controller) {
+	router := rg.Group("monitor-groups")
+
+	router.Use(r.middleware.WorkspaceAuth())
+	router.DocumentWorkspace()
+
+	operation := func(summary string, status int, errors ...int) httpx.Operation {
+		return httpx.Operation{Summary: summary, Tags: []string{"monitor-group"}, DefaultStatus: status, Security: httpx.SharedAuth, Errors: append(errors, http.StatusInternalServerError, http.StatusUnauthorized)}
+	}
+
+	httpx.Register(router, "GET", "", operation("Get monitor groups", http.StatusOK), controller.FindAll)
+	httpx.Register(router, "POST", "", operation("Create monitor group", http.StatusCreated, http.StatusBadRequest), controller.Create)
+	httpx.Register(router, "GET", "{id}", operation("Get monitor group by ID", http.StatusOK, http.StatusNotFound), controller.FindByID)
+	httpx.Register(router, "PATCH", "{id}", operation("Update monitor group", http.StatusOK, http.StatusBadRequest, http.StatusNotFound), controller.UpdatePartial)
+	httpx.Register(router, "DELETE", "{id}", operation("Delete monitor group", http.StatusOK, http.StatusNotFound), controller.Delete)
+}
