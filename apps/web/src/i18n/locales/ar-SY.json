@@ -1286,6 +1286,8 @@
         "authentication_type_token_description": "استخدم رمز وصول للمصادقة.",
         "custom_message_description": "محتوى الرسالة المخصص. المتغيرات المتاحة",
         "custom_message_label": "رسالة مخصَّصة",
+        "ignore_tls_description": "الإرسال دون التحقق من شهادة الخادم، لخادم مستضاف ذاتيًا بشهادة موقعة ذاتيًا. استخدمه بحذر: يمكن لأي طرف وسيط قراءة الإشعارات وتغييرها.",
+        "ignore_tls_label": "تجاهل أخطاء TLS/SSL",
         "password_required": "كلمة المرور مطلوبة للمصادقة الأساسية",
         "priority_1": "أدنى (الأقل)",
         "priority_2": "منخفض",

@@ -1286,6 +1286,8 @@
         "authentication_type_token_description": "Autentifikatsiya uchun kirish tokenidan foydalaning.",
         "custom_message_description": "Maxsus xabar mazmuni. Mavjud o'zgaruvchilar",
         "custom_message_label": "Maxsus Xabar",
+        "ignore_tls_description": "Server sertifikatini tekshirmasdan yuborish, o'zi imzolagan sertifikatli shaxsiy server uchun. Ehtiyot bilan foydalaning: yo'ldagi har kim bildirishnomalarni o'qishi va o'zgartirishi mumkin.",
+        "ignore_tls_label": "TLS/SSL xatolarini e'tiborsiz qoldirish",
         "password_required": "Asosiy autentifikatsiya uchun parol talab qilinadi",
         "priority_1": "Min (Eng past)",
         "priority_2": "Past",

@@ -2,12 +2,14 @@ package providers
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"net"
 	"net/http"
 	"net/netip"
 	"net/url"
+	"sync"
 	"time"
 
 	"peekaping/internal/netguard"
@@ -50,6 +52,109 @@ func NewGuardedHTTPClient(guard *netguard.Guard) *http.Client {
 		client.Transport = &guardedTransport{guard: guard, proxy: base.Proxy, direct: direct, proxied: base}
 	}
 	return client
+}
+
+// WithoutTLSVerify returns a client that sends as client does, through the same guard and with the
+// same redirect rule, but doesn't verify the certificate of the server it sends to: for a
+// self-hosted endpoint whose certificate is self-signed or signed by a private CA. Its transport is
+// a copy of client's, so it shares no connections with client: make it once and keep it.
+func WithoutTLSVerify(client *http.Client) *http.Client {
+	insecure := *client
+	insecure.Transport = transportWithoutTLSVerify(client.Transport)
+	return &insecure
+}
+
+// transportWithoutTLSVerify copies a client's transport with certificate verification off. A
+// transport it doesn't know is kept as it is, so it goes on verifying.
+func transportWithoutTLSVerify(rt http.RoundTripper) http.RoundTripper {
+	switch t := rt.(type) {
+	case nil:
+		// The client sends with the default transport
+		if defaultTransport, ok := http.DefaultTransport.(*http.Transport); ok {
+			return cloneWithoutTLSVerify(defaultTransport)
+		}
+		// Something replaced the default transport, as a test does
+		return cloneWithoutTLSVerify(&http.Transport{Proxy: http.ProxyFromEnvironment, ForceAttemptHTTP2: true})
+	case *http.Transport:
+		return cloneWithoutTLSVerify(t)
+	case *guardedTransport:
+		return &guardedTransport{guard: t.guard, proxy: t.proxy, direct: cloneWithoutTLSVerify(t.direct), proxied: cloneWithoutTLSVerify(t.proxied)}
+	default:
+		return rt
+	}
+}
+
+// cloneWithoutTLSVerify copies a transport with verification off for the servers it sends to, and
+// still on for an HTTPS proxy it sends through: a proxy is the installation's, and a man in the
+// middle posing as it would get the CONNECT and the proxy's credentials. Go dials an HTTPS proxy
+// with DialTLSContext, and does the TLS handshake with the server behind it with TLSClientConfig, so
+// TLSClientConfig skips verification, and DialTLSContext verifies an address the transport picked
+// as an HTTPS proxy and skips verification for any other (a server it reaches directly).
+func cloneWithoutTLSVerify(t *http.Transport) *http.Transport {
+	clone := t.Clone()
+	verifying := &tls.Config{}
+	if clone.TLSClientConfig != nil {
+		verifying = clone.TLSClientConfig.Clone()
+	}
+	insecure := verifying.Clone()
+	insecure.InsecureSkipVerify = true
+	clone.TLSClientConfig = insecure
+	if clone.Proxy == nil {
+		return clone
+	}
+
+	var httpsProxies sync.Map // the addresses of the HTTPS proxies the transport picked
+	pickProxy := clone.Proxy
+	clone.Proxy = func(req *http.Request) (*url.URL, error) {
+		proxyURL, err := pickProxy(req)
+		if err == nil && proxyURL != nil && proxyURL.Scheme == "https" {
+			httpsProxies.Store(httpsProxyAddr(proxyURL), struct{}{})
+		}
+		return proxyURL, err
+	}
+	dial := clone.DialContext
+	if dial == nil {
+		dial = (&net.Dialer{Timeout: 30 * time.Second, KeepAlive: 30 * time.Second}).DialContext
+	}
+	clone.DialTLSContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
+		config := insecure
+		if _, isProxy := httpsProxies.Load(addr); isProxy {
+			config = verifying
+		}
+		return dialTLS(ctx, dial, network, addr, config)
+	}
+	return clone
+}
+
+// httpsProxyAddr is the address the transport dials for an HTTPS proxy: its host and port, 443
+// when the URL gives none
+func httpsProxyAddr(proxyURL *url.URL) string {
+	port := proxyURL.Port()
+	if port == "" {
+		port = "443"
+	}
+	return net.JoinHostPort(proxyURL.Hostname(), port)
+}
+
+// dialTLS dials addr and does a TLS handshake with config, naming the host as the server when
+// config names none
+func dialTLS(ctx context.Context, dial func(context.Context, string, string) (net.Conn, error), network, addr string, config *tls.Config) (net.Conn, error) {
+	raw, err := dial(ctx, network, addr)
+	if err != nil {
+		return nil, err
+	}
+	config = config.Clone()
+	if config.ServerName == "" {
+		if host, _, err := net.SplitHostPort(addr); err == nil {
+			config.ServerName = host
+		}
+	}
+	conn := tls.Client(raw, config)
+	if err := conn.HandshakeContext(ctx); err != nil {
+		_ = raw.Close()
+		return nil, err
+	}
+	return conn, nil
 }
 
 // guardedTransport sends a request straight to its host through the guard's dialer, or through

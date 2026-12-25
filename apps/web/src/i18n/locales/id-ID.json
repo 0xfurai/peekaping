@@ -1286,6 +1286,8 @@
         "authentication_type_token_description": "Gunakan token akses untuk otentikasi.",
         "custom_message_description": "Konten pesan kustom. Variabel yang tersedia",
         "custom_message_label": "Pesan Kustom",
+        "ignore_tls_description": "Kirim tanpa memeriksa sertifikat server, untuk server self-hosted dengan sertifikat self-signed. Gunakan dengan hati-hati: siapa pun di tengah jalan bisa membaca dan mengubah notifikasinya.",
+        "ignore_tls_label": "Abaikan error TLS/SSL",
         "password_required": "Password diperlukan untuk otentikasi dasar",
         "priority_1": "Min (Terendah)",
         "priority_2": "Rendah",

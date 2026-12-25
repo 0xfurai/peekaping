@@ -1286,6 +1286,8 @@
         "authentication_type_token_description": "Použijte přístupový token pro autentizaci.",
         "custom_message_description": "Vlastní obsah zprávy. Dostupné proměnné",
         "custom_message_label": "Vlastní zpráva",
+        "ignore_tls_description": "Odesílat bez ověření certifikátu serveru, pro vlastní server se self-signed certifikátem. Používejte opatrně: kdokoli po cestě může oznámení číst a měnit.",
+        "ignore_tls_label": "Ignorovat chyby TLS/SSL",
         "password_required": "Heslo je vyžadováno pro základní autentizaci.",
         "priority_1": "Minimální (Nejnižší)",
         "priority_2": "Nízká",

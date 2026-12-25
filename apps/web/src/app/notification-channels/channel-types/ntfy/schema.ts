@@ -13,6 +13,7 @@ export const ntfySchema = z.object({
   tags: z.string().optional(),
   title: z.string().optional(),
   custom_message: z.string().optional(),
+  ignore_tls_errors: z.boolean().optional(),
 });
 
 export type NtfyFormValues = z.infer<typeof ntfySchema>;
@@ -29,4 +30,5 @@ export const ntfyDefaultValues: NtfyFormValues = {
   tags: "peekaping,monitoring",
   title: "Peekaping Alert - {{ name }}",
   custom_message: "{{ msg }}",
+  ignore_tls_errors: false,
 };

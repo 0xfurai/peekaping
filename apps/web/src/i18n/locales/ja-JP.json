@@ -1286,6 +1286,8 @@
         "authentication_type_token_description": "認証にアクセストークンを使用してください。",
         "custom_message_description": "カスタムメッセージ内容。利用可能な変数",
         "custom_message_label": "カスタムメッセージ",
+        "ignore_tls_description": "サーバーの証明書を確認せずに送信します。自己署名証明書を使うセルフホストのサーバー向けです。注意して使ってください。途中の第三者が通知を読んだり書き換えたりできます。",
+        "ignore_tls_label": "TLS/SSL エラーを無視",
         "password_required": "基本認証にはパスワードが必須です",
         "priority_1": "最小（最低）",
         "priority_2": "低",

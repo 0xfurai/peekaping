@@ -1286,6 +1286,8 @@
         "authentication_type_token_description": "Für die Authentifizierung ein Zugriffstoken verwenden.",
         "custom_message_description": "Inhalt der benutzerdefinierten Nachricht. Verfügbare Variablen",
         "custom_message_label": "Benutzerdefinierte Nachricht",
+        "ignore_tls_description": "Ohne Prüfung des Serverzertifikats senden, für einen selbst gehosteten Server mit selbstsigniertem Zertifikat. Mit Vorsicht verwenden: Jemand dazwischen könnte die Benachrichtigungen mitlesen und ändern.",
+        "ignore_tls_label": "TLS/SSL-Fehler ignorieren",
         "password_required": "Für die Basis-Authentifizierung ist ein Passwort erforderlich.",
         "priority_1": "Min (Niedrigste)",
         "priority_2": "Niedrig",

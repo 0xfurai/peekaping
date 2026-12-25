@@ -1286,6 +1286,8 @@
         "authentication_type_token_description": "Använd en åtkomsttoken för autentisering.",
         "custom_message_description": "Anpassat meddelandeinnehåll. Tillgängliga variabler",
         "custom_message_label": "Anpassat meddelande",
+        "ignore_tls_description": "Skicka utan att kontrollera serverns certifikat, för en egen server med ett självsignerat certifikat. Använd med försiktighet: vem som helst på vägen kan läsa och ändra aviseringarna.",
+        "ignore_tls_label": "Ignorera TLS/SSL-fel",
         "password_required": "Lösenord krävs för grundläggande autentisering",
         "priority_1": "Min (Lägsta)",
         "priority_2": "Låg",

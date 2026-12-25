@@ -1286,6 +1286,8 @@
         "authentication_type_token_description": "Kasutage ligipääsu tokenit autentimiseks.",
         "custom_message_description": "Kohandatud sõnumi sisu. Saadaolevad muutujad",
         "custom_message_label": "Kohandatud sõnum",
+        "ignore_tls_description": "Saada ilma serveri sertifikaati kontrollimata, isehostitud serverile, millel on endasigneeritud sertifikaat. Kasutage ettevaatlikult: keegi vahepeal võib teavitusi lugeda ja muuta.",
+        "ignore_tls_label": "Eira TLS/SSL-vigu",
         "password_required": "Parool on nõutav põhilise autentimise jaoks",
         "priority_1": "Min (madalaim)",
         "priority_2": "Madal",

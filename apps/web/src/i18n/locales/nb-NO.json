@@ -1286,6 +1286,8 @@
         "authentication_type_token_description": "Bruk en tilgangstoken for autentisering.",
         "custom_message_description": "Tilpasset meldingsinnhold. Tilgjengelige variabler",
         "custom_message_label": "Tilpasset melding",
+        "ignore_tls_description": "Send uten å sjekke serverens sertifikat, for en selvdriftet server med selvsignert sertifikat. Bruk med forsiktighet: hvem som helst underveis kan lese og endre varslene.",
+        "ignore_tls_label": "Ignorer TLS/SSL-feil",
         "password_required": "Passord kreves for grunnleggende autentisering",
         "priority_1": "Lav (Lavest)",
         "priority_2": "Lav",

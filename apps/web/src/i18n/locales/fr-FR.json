@@ -1286,6 +1286,8 @@
         "authentication_type_token_description": "Utilisez un jeton d'accès pour l'authentification.",
         "custom_message_description": "Contenu du message personnalisé. Variables disponibles.",
         "custom_message_label": "Message personnalisé",
+        "ignore_tls_description": "Envoyer sans vérifier le certificat du serveur, pour un serveur auto-hébergé avec un certificat auto-signé. À utiliser avec prudence : un intermédiaire pourrait lire et modifier les notifications.",
+        "ignore_tls_label": "Ignorer les erreurs TLS/SSL",
         "password_required": "Mot de passe requis pour l'authentification de base",
         "priority_1": "Min (Le plus bas)",
         "priority_2": "Faible",

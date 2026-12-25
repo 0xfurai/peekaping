@@ -1286,6 +1286,8 @@
         "authentication_type_token_description": "Bain úsáid as scannán rochtana le haghaidh fíordheimhniú.",
         "custom_message_description": "Ábhar teachtaireachta saincheaptha. Athróga atá ar fáil",
         "custom_message_label": "Teachtaireacht Saincheaptha",
+        "ignore_tls_description": "Seol gan teastas an fhreastalaí a sheiceáil, do fhreastalaí féin-óstáilte le teastas féinsínithe. Úsáid go cúramach: d'fhéadfadh duine ar bith sa lár na fógraí a léamh agus a athrú.",
+        "ignore_tls_label": "Déan neamhaird d'earráidí TLS/SSL",
         "password_required": "Tá an focal faire riachtanach don fhíordheimhniú bhásic.",
         "priority_1": "Íochtair (Is íochtair)",
         "priority_2": "Íseal",

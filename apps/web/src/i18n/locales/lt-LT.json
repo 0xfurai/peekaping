@@ -1286,6 +1286,8 @@
         "authentication_type_token_description": "Naudokite prieigos raktą prisijungimui.",
         "custom_message_description": "Pasirinktinė pranešimo turinys. Galimi kintamieji",
         "custom_message_label": "Pasirinktinė žinutė",
+        "ignore_tls_description": "Siųsti netikrinant serverio sertifikato, savo serveriui su paties pasirašytu sertifikatu. Naudokite atsargiai: bet kas tarpe gali skaityti ir keisti pranešimus.",
+        "ignore_tls_label": "Ignoruoti TLS/SSL klaidas",
         "password_required": "Slaptažodis būtinas pagrindinei autentifikacijai",
         "priority_1": "Min (Mažiausias)",
         "priority_2": "Žemas",

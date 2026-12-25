@@ -1286,6 +1286,8 @@
         "authentication_type_token_description": "Kimlik doğrulama için erişim tokeni kullanın.",
         "custom_message_description": "Özel mesaj içeriği. Kullanılabilir değişkenler",
         "custom_message_label": "Özel Mesaj",
+        "ignore_tls_description": "Sunucunun sertifikasını kontrol etmeden gönder; kendinden imzalı sertifikası olan kendi sunucunuz için. Dikkatli kullanın: araya giren herkes bildirimleri okuyup değiştirebilir.",
+        "ignore_tls_label": "TLS/SSL hatalarını yok say",
         "password_required": "Temel kimlik doğrulama için şifre gereklidir.",
         "priority_1": "Min (En düşük)",
         "priority_2": "Düşük",

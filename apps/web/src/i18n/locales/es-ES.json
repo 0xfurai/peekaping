@@ -1286,6 +1286,8 @@
         "authentication_type_token_description": "Use un token de acceso para la autenticación.",
         "custom_message_description": "Contenido del mensaje personalizado. Variables disponibles.",
         "custom_message_label": "Mensaje personalizado",
+        "ignore_tls_description": "Enviar sin comprobar el certificado del servidor, para un servidor propio con un certificado autofirmado. Úsalo con precaución: cualquiera en medio podría leer y cambiar las notificaciones.",
+        "ignore_tls_label": "Ignorar errores TLS/SSL",
         "password_required": "Se requiere contraseña para autenticación básica",
         "priority_1": "Mín (Bajo)",
         "priority_2": "Bajo",

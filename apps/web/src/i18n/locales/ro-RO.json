@@ -1286,6 +1286,8 @@
         "authentication_type_token_description": "Folosiți un token de acces pentru autentificare.",
         "custom_message_description": "Conținutul mesajului personalizat. Variabile disponibile.",
         "custom_message_label": "Mesaj personalizat",
+        "ignore_tls_description": "Trimite fără a verifica certificatul serverului, pentru un server propriu cu certificat autosemnat. Folosiți cu atenție: oricine se află pe drum ar putea citi și modifica notificările.",
+        "ignore_tls_label": "Ignoră erorile TLS/SSL",
         "password_required": "Parola este necesară pentru autentificarea de bază",
         "priority_1": "Min (cel mai scăzut)",
         "priority_2": "Scăzut",
