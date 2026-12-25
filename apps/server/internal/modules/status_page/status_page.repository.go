@@ -35,6 +35,13 @@ type Repository interface {
 	Update(ctx context.Context, workspaceID workspace.ID, id string, statusPage *UpdateModel) error
 	Delete(ctx context.Context, workspaceID workspace.ID, id string) error
 
+	// FindSections lists the sections of a page in their order. Like the monitor links, a page's
+	// sections are read and written by the ID of a page the caller has loaded already.
+	FindSections(ctx context.Context, statusPageID string) ([]*Section, error)
+	// ReplaceSections removes the page's sections, which leaves their monitors on the page in none,
+	// and makes one for each name, in order. It returns them.
+	ReplaceSections(ctx context.Context, statusPageID string, names []string) ([]*Section, error)
+
 	// LockWorkspace holds the workspace until the transaction ctx carries ends, so that a count
 	// against one of its limits and the write after it see every other such write before or after
 	// them (limits.LockWorkspace)

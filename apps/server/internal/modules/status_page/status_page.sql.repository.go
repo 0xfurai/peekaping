@@ -246,6 +246,55 @@ func requireOneRow(result sql.Result, err error) error {
 	return nil
 }
 
+type sectionModel struct {
+	bun.BaseModel `bun:"table:status_page_sections,alias:sps"`
+
+	ID           string    `bun:"id,pk"`
+	StatusPageID string    `bun:"status_page_id,notnull"`
+	Name         string    `bun:"name,notnull"`
+	Position     int       `bun:"position,notnull"`
+	CreatedAt    time.Time `bun:"created_at,notnull"`
+	UpdatedAt    time.Time `bun:"updated_at,notnull"`
+}
+
+func (r *SQLRepositoryImpl) FindSections(ctx context.Context, statusPageID string) ([]*Section, error) {
+	var sms []*sectionModel
+	err := dbtx.DB(ctx, r.db).NewSelect().Model(&sms).
+		Where("status_page_id = ?", statusPageID).
+		Order("position ASC", "id ASC").
+		Scan(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return toSections(sms), nil
+}
+
+func (r *SQLRepositoryImpl) ReplaceSections(ctx context.Context, statusPageID string, names []string) ([]*Section, error) {
+	db := dbtx.DB(ctx, r.db)
+	if _, err := db.NewDelete().Model((*sectionModel)(nil)).Where("status_page_id = ?", statusPageID).Exec(ctx); err != nil {
+		return nil, err
+	}
+	now := time.Now()
+	sms := make([]*sectionModel, len(names))
+	for i, name := range names {
+		sms[i] = &sectionModel{ID: uuid.NewString(), StatusPageID: statusPageID, Name: name, Position: i, CreatedAt: now, UpdatedAt: now}
+	}
+	if len(sms) > 0 {
+		if _, err := db.NewInsert().Model(&sms).Exec(ctx); err != nil {
+			return nil, err
+		}
+	}
+	return toSections(sms), nil
+}
+
+func toSections(sms []*sectionModel) []*Section {
+	sections := make([]*Section, len(sms))
+	for i, sm := range sms {
+		sections[i] = &Section{ID: sm.ID, Name: sm.Name}
+	}
+	return sections
+}
+
 func (r *SQLRepositoryImpl) LockWorkspace(ctx context.Context, workspaceID workspace.ID) error {
 	return limits.LockWorkspace(ctx, r.db, workspaceID)
 }
