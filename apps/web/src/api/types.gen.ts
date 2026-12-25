@@ -2395,7 +2395,7 @@ export type WorkspaceportMonitor = {
   maxRetries: number;
   name: string;
   notificationChannelRefs: Array<string> | null;
-  position: number;
+  position?: number;
   proxyRef?: string;
   pushToken?: string;
   ref: string;

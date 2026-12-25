@@ -176,6 +176,8 @@ func TestWorkspaceImport_RefusesBrokenGroups(t *testing.T) {
 		{Ref: "blank", Name: "  "},
 		{Ref: "long", Name: strings.Repeat("x", 151)},
 		{Ref: "back", Name: "Back", Position: -1},
+		{Ref: "far", Name: "Far", Position: 2_000_000_000},
+		{Ref: "below", Name: "Below", ParentRef: "a"},
 		{Ref: "twice", Name: "Once"},
 		{Ref: "twice", Name: "Again"},
 	}
@@ -193,6 +195,8 @@ func TestWorkspaceImport_RefusesBrokenGroups(t *testing.T) {
 	assertProblem(t, found, "monitorGroup", "blank", "name")
 	assertProblem(t, found, "monitorGroup", "long", "Name fails max=150")
 	assertProblem(t, found, "monitorGroup", "back", "position")
+	assertProblem(t, found, "monitorGroup", "far", "position")
+	assert.NotContains(t, found, "monitorGroup/below: is inside itself, through its parentRef", "only the groups of the loop are named")
 	assertProblem(t, found, "monitorGroup", "twice", "ref is used by more than one")
 	assertProblem(t, found, "monitor", "m-lost", `links to monitor group "gone"`)
 	assertProblem(t, found, "monitor", "m-back", "position")

@@ -145,7 +145,7 @@ type Monitor struct {
 	// GroupRef is the group the monitor is in, and Position its place there, counted
 	// from 1 (exportedPositions)
 	GroupRef string `json:"groupRef,omitempty"`
-	Position int    `json:"position"`
+	Position int    `json:"position,omitempty"`
 }
 
 type Maintenance struct {
