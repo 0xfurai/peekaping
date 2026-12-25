@@ -313,14 +313,14 @@ func TestMonitorGroups_DeletingAGroupMovesItsContentUpOneLevel(t *testing.T) {
 		assert.Equal(t, map[string]string{"Top": "", "Stays": "Top", "Older inner": "Top", "Newer inner": "Top", "Deepest": "Older inner"}, a.groupTree(t))
 		assert.Equal(t, older.ID, a.group(t, deepest.ID).ParentID)
 		assert.Equal(t, top.ID, a.groupedMonitor(t, first).GroupID)
-		assert.Equal(t, []string{"Sibling", "Second", "First"}, a.monitorNames(t, "?group_id="+top.ID), "after the parent's own, in their order")
+		assert.Equal(t, []string{"Second", "First", "Sibling"}, a.monitorNames(t, "?group_id="+top.ID), "newest first, as nobody placed them")
 		var inTop []string
 		for _, g := range a.groups(t) {
 			if g.ParentID == top.ID {
 				inTop = append(inTop, g.Name)
 			}
 		}
-		assert.Equal(t, []string{"Stays", "Newer inner", "Older inner"}, inTop, "after the parent's own, in their order")
+		assert.Equal(t, []string{"Newer inner", "Older inner", "Stays"}, inTop, "newest first, as nobody placed them")
 
 		// at the top level the content becomes ungrouped
 		w = a.request(t, http.MethodDelete, groupsPath+"/"+top.ID, nil, a.asAdmin)

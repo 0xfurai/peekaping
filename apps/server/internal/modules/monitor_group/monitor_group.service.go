@@ -2,6 +2,7 @@ package monitor_group
 
 import (
 	"context"
+	"errors"
 	"slices"
 
 	"peekaping/internal/dbtx"
@@ -281,7 +282,8 @@ func (s *ServiceImpl) moveMonitorsUp(ctx context.Context, workspaceID workspace.
 		return err
 	}
 	for _, placed := range shared.Append(existing, inside, group.ParentID) {
-		if err := s.monitors.Place(ctx, workspaceID, placed); err != nil {
+		// A monitor deleted since it was read has nowhere to move
+		if err := s.monitors.Place(ctx, workspaceID, placed); err != nil && !errors.Is(err, monitor.ErrMonitorNotFound) {
 			return err
 		}
 	}

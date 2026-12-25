@@ -117,7 +117,7 @@ type NotificationChannel struct {
 }
 
 // MonitorGroup is a group of monitors. A group at the top level has no ParentRef. Position is the
-// place among the groups of the same parent, 0 for a group nobody placed.
+// place among the groups of the same parent, counted from 1 (exportedPositions).
 type MonitorGroup struct {
 	Ref       string `json:"ref"`
 	Name      string `json:"name"`
@@ -143,7 +143,8 @@ type Monitor struct {
 	ProxyRef                string   `json:"proxyRef,omitempty"`
 	NotificationChannelRefs []string `json:"notificationChannelRefs"`
 	TagRefs                 []string `json:"tagRefs"`
-	// GroupRef is the group the monitor is in, and Position its place there: 0 for a monitor nobody placed
+	// GroupRef is the group the monitor is in, and Position its place there, counted
+	// from 1 (exportedPositions)
 	GroupRef string `json:"groupRef,omitempty"`
 	Position int    `json:"position"`
 }
