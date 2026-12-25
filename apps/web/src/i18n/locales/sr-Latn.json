@@ -344,7 +344,7 @@
     "down_count": "Broj pada",
     "important": "Važno",
     "instance": "Instanca",
-    "interval": "Интервал",
+    "interval": "Interval",
     "message": "Poruka",
     "ms": "ms",
     "notified": "obavešten",
@@ -680,7 +680,7 @@
       "monitor_status": "Status",
       "monitor_status_placeholder": "Status monitora",
       "search_placeholder": "Pretraži monitore po imenu...",
-      "status_placeholder": "Статус"
+      "status_placeholder": "Status"
     },
     "form": {
       "buttons": {
@@ -1150,7 +1150,7 @@
   },
   "notifications": {
     "actions": {
-      "test": "Тест",
+      "test": "Test",
       "testing": "Testiranje..."
     },
     "aria": {
