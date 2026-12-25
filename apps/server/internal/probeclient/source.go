@@ -240,6 +240,7 @@ func monitorOf(m probeproto.Monitor) *shared.Monitor {
 		MaxRetries:     m.MaxRetries,
 		RetryInterval:  m.RetryInterval,
 		ResendInterval: m.ResendInterval,
+		UpsideDown:     m.UpsideDown,
 		Active:         true,
 		Config:         m.Config,
 		UpdatedAt:      m.UpdatedAt,

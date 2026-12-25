@@ -20,6 +20,7 @@ User-Agent: Peekaping-Webhook/<version>
     "slow_response_multiplier": null,
     "slow_response_min_ms": null,
     "slow_response_consecutive": 0,
+    "upside_down": false,
     "active": false,
     "status": 1,
     "config": "",

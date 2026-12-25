@@ -65,6 +65,7 @@ func ResultFromMonitor(
 		MonitorSlowResponseMultiplier:  m.SlowResponseMultiplier,
 		MonitorSlowResponseMinMs:       m.SlowResponseMinMs,
 		MonitorSlowResponseConsecutive: m.SlowResponseConsecutive,
+		MonitorUpsideDown:              m.UpsideDown,
 		MonitorConfig:                  m.Config,
 		Status:                         status,
 		Message:                        message,

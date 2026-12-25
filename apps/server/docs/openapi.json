@@ -2898,6 +2898,16 @@
             ],
             "minLength": 1,
             "type": "string"
+          },
+          "upside_down": {
+            "description": "Whether a check that fails counts as Up and one that passes as Down. Omitted on create, it is false; omitted on update, the monitor keeps its setting. It can't be combined with slow response alerts.",
+            "examples": [
+              false
+            ],
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         },
         "required": [
@@ -3297,6 +3307,13 @@
           "updated_at": {
             "format": "date-time",
             "type": "string"
+          },
+          "upside_down": {
+            "description": "Whether the monitor is upside down: a check that fails counts as Up, and one that passes as Down. For a push monitor, a push takes it Down and an interval without one brings it back Up.",
+            "examples": [
+              false
+            ],
+            "type": "boolean"
           }
         },
         "required": [
@@ -3329,7 +3346,8 @@
           "timeout",
           "type",
           "type_disabled",
-          "updated_at"
+          "updated_at",
+          "upside_down"
         ],
         "type": "object"
       },
@@ -3649,6 +3667,16 @@
             ],
             "type": [
               "string",
+              "null"
+            ]
+          },
+          "upside_down": {
+            "description": "Whether a check that fails counts as Up and one that passes as Down. Omitted, the monitor keeps its setting. It can't be combined with slow response alerts.",
+            "examples": [
+              false
+            ],
+            "type": [
+              "boolean",
               "null"
             ]
           }
@@ -4648,6 +4676,9 @@
           "updated_at": {
             "format": "date-time",
             "type": "string"
+          },
+          "upside_down": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -7946,6 +7977,9 @@
           },
           "type": {
             "type": "string"
+          },
+          "upsideDown": {
+            "type": "boolean"
           }
         },
         "required": [

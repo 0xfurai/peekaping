@@ -2085,6 +2085,13 @@ components:
             - http
           minLength: 1
           type: string
+        upside_down:
+          description: Whether a check that fails counts as Up and one that passes as Down. Omitted on create, it is false; omitted on update, the monitor keeps its setting. It can't be combined with slow response alerts.
+          examples:
+            - false
+          type:
+            - boolean
+            - "null"
       required:
         - interval
         - name
@@ -2372,6 +2379,11 @@ components:
         updated_at:
           format: date-time
           type: string
+        upside_down:
+          description: 'Whether the monitor is upside down: a check that fails counts as Up, and one that passes as Down. For a push monitor, a push takes it Down and an interval without one brings it back Up.'
+          examples:
+            - false
+          type: boolean
       required:
         - active
         - config
@@ -2403,6 +2415,7 @@ components:
         - type
         - type_disabled
         - updated_at
+        - upside_down
       type: object
     monitor.MonitorTypeDisabledError:
       additionalProperties: false
@@ -2625,6 +2638,13 @@ components:
             - http
           type:
             - string
+            - "null"
+        upside_down:
+          description: Whether a check that fails counts as Up and one that passes as Down. Omitted, the monitor keeps its setting. It can't be combined with slow response alerts.
+          examples:
+            - false
+          type:
+            - boolean
             - "null"
       type: object
     monitor.PushTokenAlreadyUsedError:
@@ -3345,6 +3365,8 @@ components:
         updated_at:
           format: date-time
           type: string
+        upside_down:
+          type: boolean
       required:
         - config
         - id
@@ -5682,6 +5704,8 @@ components:
           type: integer
         type:
           type: string
+        upsideDown:
+          type: boolean
       required:
         - active
         - config
