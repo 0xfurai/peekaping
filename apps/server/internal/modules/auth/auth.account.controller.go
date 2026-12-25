@@ -23,13 +23,16 @@ func (c *Controller) AuthConfig(ctx context.Context, _ *AuthConfigInput) (*httpx
 		c.logger.Errorw("Failed to tell whether the install has a user", "error", err)
 		return nil, httpx.Fail(http.StatusInternalServerError, utils.NewFailResponse("Internal server error"))
 	}
-	// The sign-up form is offered always in open mode, and in invite mode to the first user
+	// The sign-up form is offered always in open mode, and in invite mode to the first user. It asks
+	// for a password, so never while passwords are off.
 	return httpx.Reply(http.StatusOK, utils.NewSuccessResponse("Auth config retrieved successfully", &AuthConfigResponse{
 		AccountEmails:    c.accounts.Enabled(),
 		SignupMode:       c.signup.Mode(ctx),
-		SignupOpen:       c.signup.Open(ctx) || first,
+		SignupOpen:       (c.signup.Open(ctx) || first) && !c.signup.PasswordLoginOff(),
 		FirstSignup:      first,
 		TurnstileSiteKey: c.signup.TurnstileSiteKey(ctx),
+		SSOProviderName:  c.oidc.ProviderName(),
+		PasswordLogin:    !c.signup.PasswordLoginOff(),
 	}))
 }
 

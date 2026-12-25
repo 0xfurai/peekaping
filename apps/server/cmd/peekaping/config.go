@@ -185,6 +185,25 @@ type Config struct {
 	// How a member of a suspended workspace gets in touch with whoever runs the install: free text,
 	// an email address or a URL. Unset by default.
 	SupportContact string `env:"SUPPORT_CONTACT"`
+
+	// SSO sign-in with an OpenID Connect provider (PP-38). The issuer, the client ID and the client
+	// secret turn it on, all three or none. Checked by config.ValidateOIDC.
+	OIDCIssuerURL    string `env:"OIDC_ISSUER_URL"`
+	OIDCClientID     string `env:"OIDC_CLIENT_ID"`
+	OIDCClientSecret string `env:"OIDC_CLIENT_SECRET"`
+	// OIDCProviderName is how the sign-in button names the provider: "SSO" when unset
+	OIDCProviderName string `env:"OIDC_PROVIDER_NAME"`
+	// OIDCScopes are the scopes a sign-in asks for, separated by spaces: "openid email profile" when unset
+	OIDCScopes string `env:"OIDC_SCOPES"`
+	// OIDCAutoCreateUsers makes an account for anyone the provider signs in, as a member of the
+	// install's first workspace. Off by default: only people with an account or an invite get in.
+	OIDCAutoCreateUsers bool `env:"OIDC_AUTO_CREATE_USERS" default:"false"`
+	// OIDCTrustEmail takes the provider's email addresses as verified though it does not say so. Off
+	// by default, since an unverified address could be someone else's and open their account.
+	OIDCTrustEmail bool `env:"OIDC_TRUST_EMAIL" default:"false"`
+	// DisablePasswordLogin refuses sign-in and signup with a password, so that SSO is the only way
+	// in. It needs SSO to be set up.
+	DisablePasswordLogin bool `env:"DISABLE_PASSWORD_LOGIN" default:"false"`
 }
 
 // LoadAndValidate loads and validates peekaping's configuration
@@ -321,6 +340,11 @@ func validateAccountsAndMonitors(cfg *Config) error {
 		return err
 	}
 
+	// Half an SSO setup, and turning passwords off without SSO, stop startup
+	if err := config.ValidateOIDC(cfg.OIDCIssuerURL, cfg.OIDCClientID, cfg.OIDCClientSecret, cfg.OIDCScopes, cfg.DisablePasswordLogin); err != nil {
+		return err
+	}
+
 	// A mistyped monitor type stops startup, with the types that exist
 	if err := config.ValidateDisabledMonitorTypes(cfg.DisabledMonitorTypes, executor.KnownTypes()); err != nil {
 		return err
@@ -418,6 +442,14 @@ func (c *Config) ToInternalConfig() *config.Config {
 		ChecksPerHostPerMinute:         c.ChecksPerHostPerMinute,
 		MinCheckInterval:               c.MinCheckInterval,
 		SupportContact:                 c.SupportContact,
+		OIDCIssuerURL:                  c.OIDCIssuerURL,
+		OIDCClientID:                   c.OIDCClientID,
+		OIDCClientSecret:               c.OIDCClientSecret,
+		OIDCProviderName:               c.OIDCProviderName,
+		OIDCScopes:                     c.OIDCScopes,
+		OIDCAutoCreateUsers:            c.OIDCAutoCreateUsers,
+		OIDCTrustEmail:                 c.OIDCTrustEmail,
+		DisablePasswordLogin:           c.DisablePasswordLogin,
 		WorkspaceLimitMonitors:         c.WorkspaceLimitMonitors,
 		WorkspaceLimitMinCheckInterval: c.WorkspaceLimitMinCheckInterval,
 		WorkspaceLimitStatusPages:      c.WorkspaceLimitStatusPages,

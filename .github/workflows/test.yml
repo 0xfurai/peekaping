@@ -265,9 +265,9 @@ jobs:
       - name: Run API tests with coverage
         working-directory: apps/server
         env:
-          # The API tests a PR runs: workspace isolation, auth and sessions, API keys, the API
-          # contract, monitor CRUD and the private-address block. About 100 of the ~670
-          CRITICAL_API_TESTS: '^(TestIsolation|TestAuthAPI|TestMe|TestAPIKeyWorkspace|TestOpenAPI|TestHTTPContract|TestRouteTable|TestMonitorsAPI|TestBlockPrivateTargets)(_|$)'
+          # The API tests a PR runs: workspace isolation, auth, SSO and sessions, API keys, the API
+          # contract, monitor CRUD and the private-address block. About 120 of the ~670
+          CRITICAL_API_TESTS: '^(TestIsolation|TestAuthAPI|TestSSO|TestMe|TestAPIKeyWorkspace|TestOpenAPI|TestHTTPContract|TestRouteTable|TestMonitorsAPI|TestBlockPrivateTargets)(_|$)'
         run: |
           set -o pipefail
           # -parallel 4: the API tests run in parallel, four at a time, as many as a GitHub-hosted

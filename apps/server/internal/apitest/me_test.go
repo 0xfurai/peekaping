@@ -15,6 +15,7 @@ type meResponse struct {
 		ID            string `json:"id"`
 		Email         string `json:"email"`
 		InstanceAdmin bool   `json:"instanceAdmin"`
+		HasPassword   bool   `json:"hasPassword"`
 	} `json:"user"`
 	Workspaces []struct {
 		ID              string  `json:"id"`

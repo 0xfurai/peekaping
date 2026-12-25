@@ -823,6 +823,8 @@ components:
           type: boolean
         firstSignup:
           type: boolean
+        passwordLogin:
+          type: boolean
         signupMode:
           enum:
             - invite
@@ -830,6 +832,12 @@ components:
           type: string
         signupOpen:
           type: boolean
+        ssoProviderName:
+          examples:
+            - Keycloak
+          type:
+            - string
+            - "null"
         turnstileSiteKey:
           type:
             - string
@@ -837,8 +845,10 @@ components:
       required:
         - accountEmails
         - firstSignup
+        - passwordLogin
         - signupMode
         - signupOpen
+        - ssoProviderName
         - turnstileSiteKey
       type: object
     auth.DeleteAccountDto:
@@ -849,6 +859,53 @@ components:
           type: string
       required:
         - password
+      type: object
+    auth.FinishSSODto:
+      additionalProperties: true
+      properties:
+        code:
+          minLength: 1
+          type: string
+        flow:
+          minLength: 1
+          type: string
+        inviteToken:
+          type: string
+        state:
+          minLength: 1
+          type: string
+      required:
+        - code
+        - flow
+        - state
+      type: object
+    auth.FinishSSOResponse:
+      additionalProperties: false
+      properties:
+        login:
+          anyOf:
+            - $ref: '#/components/schemas/auth.LoginResponse'
+            - type: "null"
+        twoFaToken:
+          type:
+            - string
+            - "null"
+      required:
+        - login
+        - twoFaToken
+      type: object
+    auth.FinishSSOTwoFADto:
+      additionalProperties: true
+      properties:
+        code:
+          minLength: 1
+          type: string
+        twoFaToken:
+          minLength: 1
+          type: string
+      required:
+        - code
+        - twoFaToken
       type: object
     auth.ForgotPasswordDto:
       additionalProperties: true
@@ -982,6 +1039,8 @@ components:
           type: string
         emailVerified:
           type: boolean
+        hasPassword:
+          type: boolean
         id:
           type: string
         instanceAdmin:
@@ -989,6 +1048,7 @@ components:
       required:
         - email
         - emailVerified
+        - hasPassword
         - id
         - instanceAdmin
       type: object
@@ -1084,6 +1144,49 @@ components:
       required:
         - password
         - token
+      type: object
+    auth.SSOErrorBody:
+      additionalProperties: false
+      properties:
+        code:
+          enum:
+            - SSO_UNAVAILABLE
+            - SSO_EXPIRED
+            - SSO_REFUSED
+            - SSO_NO_EMAIL
+            - SSO_EMAIL_UNVERIFIED
+            - SSO_NO_ACCOUNT
+            - SSO_ACCOUNT_UNVERIFIED
+            - SSO_ACCOUNT_DISABLED
+            - SSO_WRONG_CODE
+          type: string
+      required:
+        - code
+      type: object
+    auth.SSOErrorResponse:
+      additionalProperties: false
+      properties:
+        data:
+          type: "null"
+        error:
+          $ref: '#/components/schemas/auth.SSOErrorBody'
+        message:
+          type: string
+      required:
+        - data
+        - error
+        - message
+      type: object
+    auth.StartSSOResponse:
+      additionalProperties: false
+      properties:
+        authorizationUrl:
+          type: string
+        flow:
+          type: string
+      required:
+        - authorizationUrl
+        - flow
       type: object
     auth.TwoFADisableRequestDto:
       additionalProperties: true
@@ -4379,6 +4482,17 @@ components:
         - data
         - message
       type: object
+    utils.ApiResponse_auth.FinishSSOResponse:
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/auth.FinishSSOResponse'
+        message:
+          type: string
+      required:
+        - data
+        - message
+      type: object
     utils.ApiResponse_auth.LoginResponse:
       additionalProperties: false
       properties:
@@ -4395,6 +4509,17 @@ components:
       properties:
         data:
           $ref: '#/components/schemas/auth.MeResponse'
+        message:
+          type: string
+      required:
+        - data
+        - message
+      type: object
+    utils.ApiResponse_auth.StartSSOResponse:
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/auth.StartSSOResponse'
         message:
           type: string
       required:
@@ -6523,6 +6648,7 @@ paths:
         - auth
   /api/v1/auth/login:
     post:
+      description: Refused with 403 while passwords are turned off (DISABLE_PASSWORD_LOGIN).
       operationId: postAuthLogin
       requestBody:
         content:
@@ -6549,6 +6675,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/httpx.ErrorBody'
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Forbidden
         "413":
           content:
             application/json:
@@ -6800,6 +6932,196 @@ paths:
                 $ref: '#/components/schemas/httpx.ErrorBody'
           description: Internal Server Error
       summary: Reset the password with a reset link's token
+      tags:
+        - auth
+  /api/v1/auth/sso/2fa:
+    post:
+      description: Signs in an account with 2FA on, with the twoFaToken of /auth/sso/callback and the account's code. An account may be tried with 10 codes in 10 minutes (429).
+      operationId: postAuthSso2fa
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/auth.FinishSSOTwoFADto'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/utils.ApiResponse_auth.LoginResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: '#/components/schemas/auth.SSOErrorResponse'
+                  - $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/auth.SSOErrorResponse'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Not Found
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Request Entity Too Large
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              description: Seconds to wait before sending the request again.
+              schema:
+                type: integer
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Internal Server Error
+      summary: Finish an SSO sign-in with a 2FA code
+      tags:
+        - auth
+  /api/v1/auth/sso/callback:
+    post:
+      description: 'Spends the code the provider returned with. It signs in the account linked to the provider''s user, else links the account with the same email address, which the provider must say is verified (or OIDC_TRUST_EMAIL is on). Someone without an account gets one when inviteToken names them, when they are the install''s first user, when signup is open, or with OIDC_AUTO_CREATE_USERS, which makes them a member of the install''s first workspace; otherwise they are refused (403 SSO_NO_ACCOUNT). An account with 2FA on gets no session yet: login is null, and twoFaToken goes to /auth/sso/2fa with its code. An invite is refused as at /auth/register.'
+      operationId: postAuthSsoCallback
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/auth.FinishSSODto'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/utils.ApiResponse_auth.FinishSSOResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: '#/components/schemas/auth.SSOErrorResponse'
+                  - $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: '#/components/schemas/auth.SSOErrorResponse'
+                  - $ref: '#/components/schemas/limits.ReachedResponse'
+                  - $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Conflict
+        "410":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Gone
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Request Entity Too Large
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              description: Seconds to wait before sending the request again.
+              schema:
+                type: integer
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Internal Server Error
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/auth.SSOErrorResponse'
+          description: Bad Gateway
+      summary: Finish an SSO sign-in
+      tags:
+        - auth
+  /api/v1/auth/sso/start:
+    post:
+      description: Returns the address of the OpenID Connect provider's sign-in page (OIDC_ISSUER_URL) and a flow token that the browser keeps and sends with the code the provider returns to /sso/callback of the web app. 404 when SSO is not set up, and 502 SSO_UNAVAILABLE when the provider can't be reached.
+      operationId: postAuthSsoStart
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/utils.ApiResponse_auth.StartSSOResponse'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Not Found
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              description: Seconds to wait before sending the request again.
+              schema:
+                type: integer
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Internal Server Error
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/auth.SSOErrorResponse'
+          description: Bad Gateway
+      summary: Start an SSO sign-in
       tags:
         - auth
   /api/v1/auth/verify-email:

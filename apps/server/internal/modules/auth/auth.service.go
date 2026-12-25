@@ -25,6 +25,15 @@ var ErrAccountDisabled = errors.New("this account is disabled")
 type Service interface {
 	Register(ctx context.Context, dto RegisterDto) (*LoginResponse, error)
 	Login(ctx context.Context, dto LoginDto) (*LoginResponse, error)
+	// SignInWithSSO signs in a user the SSO provider vouches for. It finds their account by the
+	// provider's identity, else by their verified email address, else makes one if the invite, the
+	// signup mode or OIDC_AUTO_CREATE_USERS lets it. Errors: ErrSSOOff, ErrSSONoEmail,
+	// ErrSSOEmailUnverified, ErrSSONoAccount, ErrSSOAccountUnverified, ErrAccountDisabled, a
+	// limits.ReachedError and those of an invite.
+	SignInWithSSO(ctx context.Context, identity SSOIdentity, signup SSOSignup) (*SSOResult, error)
+	// FinishSSOTwoFA signs in an account with 2FA on, with the token SignInWithSSO gave and its
+	// code: ErrSSOExpired, ErrWrongTwoFACode, ErrTooManyTwoFACodes or ErrAccountDisabled
+	FinishSSOTwoFA(ctx context.Context, token, code string) (*LoginResponse, error)
 	RefreshToken(ctx context.Context, refreshToken string) (*LoginResponse, error)
 	UpdatePassword(ctx context.Context, userId string, dto UpdatePasswordDto) error
 	// DeleteAccount deletes the user's own account after they enter their password: ErrWrongPassword,
@@ -86,6 +95,10 @@ type ServiceImpl struct {
 	// may be a CNAME to now (nil: none), as /me states them
 	verifyCustomDomains     bool
 	customDomainCNAMETarget func(ctx context.Context) string
+	// sso is what SSO sign-ins need. nil is an install without SSO.
+	sso *sso
+	// passwordLoginOff is DISABLE_PASSWORD_LOGIN: nobody signs in or up with a password
+	passwordLoginOff bool
 }
 
 // ServiceOption changes how the service behaves
@@ -159,6 +172,9 @@ func NewService(
 }
 
 func (s *ServiceImpl) Register(ctx context.Context, dto RegisterDto) (*LoginResponse, error) {
+	if s.passwordLoginOff {
+		return nil, ErrPasswordLoginOff
+	}
 	if dto.InviteToken != "" {
 		return s.registerThroughInvite(ctx, dto)
 	}
@@ -405,7 +421,7 @@ func (s *ServiceImpl) Me(ctx context.Context, userId string) (*MeResponse, error
 		return nil, err
 	}
 	me := &MeResponse{
-		User:       &MeUser{ID: user.ID, Email: user.Email, InstanceAdmin: user.InstanceAdmin, EmailVerified: user.EmailVerifiedAt != nil},
+		User:       &MeUser{ID: user.ID, Email: user.Email, InstanceAdmin: user.InstanceAdmin, EmailVerified: user.EmailVerifiedAt != nil, HasPassword: user.Password != ""},
 		Workspaces: make([]MeWorkspace, len(memberships)),
 
 		AccountEmails: s.verifier != nil && s.verifier.Enabled(),
@@ -437,6 +453,9 @@ func (s *ServiceImpl) Me(ctx context.Context, userId string) (*MeResponse, error
 }
 
 func (s *ServiceImpl) Login(ctx context.Context, dto LoginDto) (*LoginResponse, error) {
+	if s.passwordLoginOff {
+		return nil, ErrPasswordLoginOff
+	}
 	// Find admin by email
 	user, err := s.repo.FindByEmail(ctx, dto.Email)
 	if err != nil || user == nil {

@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Twoje monitory ruszą po zweryfikowaniu adresu e-mail.",
       "member_message": "Monitory tej przestrzeni roboczej ruszą po zweryfikowaniu adresu e-mail przez jej właściciela."
+    },
+    "sso": {
+      "or": "lub",
+      "continue_with": "Kontynuuj przez {{provider}}",
+      "errors": {
+        "unavailable": "Dostawca logowania jest nieosiągalny. Spróbuj ponownie później.",
+        "expired": "Logowanie nie zostało ukończone. Spróbuj ponownie.",
+        "email_unverified": "Dostawca logowania nie potwierdził Twojego adresu e-mail. Poproś administratora o pomoc.",
+        "no_account": "Nie ma konta dla Twojego adresu e-mail. Poproś administratora o zaproszenie.",
+        "account_unverified": "Istnieje konto z Twoim adresem e-mail, ale adres nie jest zweryfikowany. Zresetuj jego hasło, a potem zaloguj się ponownie.",
+        "account_disabled": "To konto jest wyłączone. Poproś administratora o pomoc.",
+        "wrong_code": "Kod jest nieprawidłowy. Spróbuj ponownie."
+      }
     }
   },
   "bars": {
@@ -1878,7 +1891,8 @@
         "copy_success": "Skopiowano do schowka",
         "delete_confirm": "Czy na pewno chcesz usunąć ten klucz API? Ta akcja nie może zostać cofnięta."
       }
-    }
+    },
+    "sso_only": "Logujesz się przez SSO, więc Twoje konto nie ma hasła."
   },
   "sendgrid": {
     "api_key_description": "Twój klucz API SendGrid. Możesz go utworzyć w swoim koncie SendGrid w sekcji Ustawienia → Klucze API. Upewnij się, że ma uprawnienia „Mail Send”.",

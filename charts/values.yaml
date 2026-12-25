@@ -97,6 +97,12 @@ config:
     # record types.
     # NOTIFICATION_HISTORY_RETENTION_DAYS: "90"
     # TLS_INFO_RETENTION_DAYS: "30"
+    # Sign in through an OpenID Connect provider. Keep OIDC_CLIENT_SECRET in the existingSecret, not
+    # here. The redirect URI is <CLIENT_URL>/sso/callback. OIDC_AUTO_CREATE_USERS, OIDC_TRUST_EMAIL
+    # and DISABLE_PASSWORD_LOGIN are off by default: see https://docs.peekaping.com/self-hosting/sso
+    # OIDC_ISSUER_URL: "https://auth.example.com/realms/home"
+    # OIDC_CLIENT_ID: "peekaping"
+    # OIDC_PROVIDER_NAME: "Keycloak"
     # Monitor types to turn off, comma-separated (empty by default). A monitor of one can't be
     # created, and existing ones are kept but not checked. "docker" keeps the Docker monitor from
     # reading the Docker socket of the node.

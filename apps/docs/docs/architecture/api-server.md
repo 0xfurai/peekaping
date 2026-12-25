@@ -183,6 +183,21 @@ In `open` mode, the workspace of a new account is suspended until its owner has 
 
 Signups without an invite are limited to 5 an hour per client address (see `TRUSTED_PROXIES`) in `open` mode, counted in the memory of each API replica; more answer 429. Behind a reverse proxy, set `TRUSTED_PROXIES` to the proxy's address or range (such as `127.0.0.1,10.0.0.0/8`) when you use `open` mode: without it every signup comes from the proxy's address and all visitors share one limit of 5 an hour, so the sixth signup of any visitor is refused. The server logs a warning at startup, and when an instance admin saves `open`, when signup is open and `TRUSTED_PROXIES` is empty. A signup through an invite is not limited and needs no Turnstile answer: the invite is the proof that the visitor is wanted. In `open` mode, signing up with an email that already has an account answers 409, which tells the visitor that the address is registered; the limit of 5 signups an hour per client address and the Turnstile check (when set) are what hold back someone who tries addresses one by one, and "Forgot password" stays silent about which addresses have accounts. `GET /api/v1/auth/config` also returns `signupMode` and `signupOpen`: true in `open` mode, and in `invite` mode while the install has no user.
 
+### SSO Configuration
+
+People can sign in through one OpenID Connect provider. These apply to the api and to `peekaping`, and are read from the environment only. [Single sign-on](../self-hosting/sso.md) explains the setup, who gets in, and what each choice risks.
+
+| Variable | Type | Required | Default | Description |
+|----------|------|----------|---------|-------------|
+| `OIDC_ISSUER_URL` | string | With the client | empty | The provider's issuer URL. Set it, the client ID and the client secret together: some without the others stop startup. The provider is contacted at the first sign-in, not at startup |
+| `OIDC_CLIENT_ID` | string | With the issuer | empty | The client's ID. Its redirect URI is `<CLIENT_URL>/sso/callback` |
+| `OIDC_CLIENT_SECRET` | string | With the issuer | empty | The client's secret. It is masked in the startup log |
+| `OIDC_PROVIDER_NAME` | string | No | `SSO` | The provider's name on the sign-in button |
+| `OIDC_SCOPES` | string | No | `openid email profile` | The scopes to ask for, separated by spaces |
+| `OIDC_AUTO_CREATE_USERS` | bool | No | `false` | Make an account, as a member of the oldest workspace, for anyone the provider signs in. Off, someone without an account needs an invite |
+| `OIDC_TRUST_EMAIL` | bool | No | `false` | Take the provider's email addresses as verified when it doesn't say so |
+| `DISABLE_PASSWORD_LOGIN` | bool | No | `false` | Refuse sign-in and signup with a password. Needs the provider to be set up, or startup stops |
+
 ### Suspended workspaces
 
 An instance admin lists the install's workspaces with `GET /api/v1/admin/workspaces` and suspends or resumes one with `PATCH /api/v1/admin/workspaces/{id}` and `{"suspended": true}` or `false`. Both are for an instance admin signed in as a user: anyone else, and any API key, gets 403. The list shows counts and metadata only (name, owners' emails, members, active and paused monitors, status pages, custom domains, and whether, why and since when the workspace is suspended), never a monitor's target, a channel or anything else inside a workspace. Each suspend and resume is logged with who did it.
