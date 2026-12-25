@@ -38,6 +38,31 @@ type MonitorRepository interface {
 		tagIds []string,
 		monitorType string,
 	) ([]*Model, error)
+	// FindAllInGroup is FindAll of the monitors of one group, or of the ungrouped ones when groupID
+	// is empty, ordered by position and then newest first
+	FindAllInGroup(
+		ctx context.Context,
+		workspaceID workspace.ID,
+		groupID string,
+		page int,
+		limit int,
+		q string,
+		active *bool,
+		status *int,
+		tagIds []string,
+		monitorType string,
+	) ([]*Model, error)
+	// GroupInWorkspace is whether the monitor group exists and belongs to the workspace
+	GroupInWorkspace(ctx context.Context, workspaceID workspace.ID, groupID string) (bool, error)
+	// FindPlaced returns where every monitor of the group, or every ungrouped one when groupID is
+	// empty, is placed, ordered by position and then newest first
+	FindPlaced(ctx context.Context, workspaceID workspace.ID, groupID string) ([]shared.Placed, error)
+	// FindGroupMembers returns the monitors of the workspace that are in a group, with only what a
+	// group's status and counts are made of: ID, WorkspaceID, GroupID, Type, Active, Status,
+	// TypeDisabled and OverLimit. It reads no probes, so it costs little however many there are.
+	FindGroupMembers(ctx context.Context, workspaceID workspace.ID) ([]*Model, error)
+	// Place writes the monitor's group and position, and nothing else: updated_at stays
+	Place(ctx context.Context, workspaceID workspace.ID, placed shared.Placed) error
 	// FindAllAnyWorkspace returns a page of every monitor of the install, paused ones included
 	FindAllAnyWorkspace(ctx context.Context, page int, limit int) ([]*Model, error)
 	FindActiveAnyWorkspace(ctx context.Context) ([]*Model, error)

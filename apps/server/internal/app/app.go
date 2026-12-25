@@ -44,6 +44,7 @@ import (
 	"peekaping/internal/modules/metrics"
 	"peekaping/internal/modules/middleware"
 	"peekaping/internal/modules/monitor"
+	"peekaping/internal/modules/monitor_group"
 	"peekaping/internal/modules/monitor_maintenance"
 	"peekaping/internal/modules/monitor_notification"
 	"peekaping/internal/modules/monitor_status_page"
@@ -100,6 +101,7 @@ func Register(container *dig.Container, cfg *config.Config) error {
 		heartbeat.RegisterDependencies(container),
 		limits.RegisterDependencies(container),
 		monitor.RegisterDependencies(container),
+		monitor_group.RegisterDependencies(container),
 		healthcheck.RegisterDependencies(container),
 		check.RegisterDependencies(container),
 		bruteforce.RegisterDependencies(container),

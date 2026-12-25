@@ -18,6 +18,7 @@ import (
 	"peekaping/internal/modules/maintenance"
 	"peekaping/internal/modules/metrics"
 	"peekaping/internal/modules/monitor"
+	"peekaping/internal/modules/monitor_group"
 	"peekaping/internal/modules/notification_channel"
 	"peekaping/internal/modules/probe"
 	"peekaping/internal/modules/probe/protocol"
@@ -111,6 +112,8 @@ func ProvideServer(
 	corsOrigins *httpx.CORSOrigins,
 	monitorRoute *monitor.MonitorRoute,
 	monitorController *monitor.MonitorController,
+	monitorGroupRoute *monitor_group.Route,
+	monitorGroupController *monitor_group.Controller,
 	authRoute *auth.Route,
 	authController *auth.Controller,
 	wsServer *websocket.Server,
@@ -168,6 +171,7 @@ func ProvideServer(
 
 	// Connect routes
 	monitorRoute.ConnectRoute(router, monitorController)
+	monitorGroupRoute.ConnectRoute(router, monitorGroupController)
 	authRoute.ConnectRoute(router, authController)
 	notificationChannelRoute.ConnectRoute(router, notificationChannelController)
 	proxyRoute.ConnectRoute(router, proxyController)

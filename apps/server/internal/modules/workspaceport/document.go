@@ -66,6 +66,7 @@ type Document struct {
 	Tags                 []Tag                 `json:"tags"`
 	Proxies              []Proxy               `json:"proxies"`
 	NotificationChannels []NotificationChannel `json:"notificationChannels"`
+	MonitorGroups        []MonitorGroup        `json:"monitorGroups"`
 	Monitors             []Monitor             `json:"monitors"`
 	Maintenances         []Maintenance         `json:"maintenances"`
 	StatusPages          []StatusPage          `json:"statusPages"`
@@ -114,24 +115,42 @@ type NotificationChannel struct {
 	SensitiveFields []string   `json:"sensitiveFields"`
 }
 
+// MonitorGroup is a group of monitors. A group at the top level has no ParentRef. Position is the
+// place among the groups of the same parent, counted from 1 (exportedPositions).
+type MonitorGroup struct {
+	Ref       string `json:"ref"`
+	Name      string `json:"name"`
+	ParentRef string `json:"parentRef,omitempty"`
+	Position  int    `json:"position"`
+}
+
 type Monitor struct {
-	Ref               string     `json:"ref"`
-	Name              string     `json:"name"`
-	Type              string     `json:"type"`
-	Active            bool       `json:"active"`
-	Interval          int        `json:"interval"`
-	Timeout           int        `json:"timeout"`
-	MaxRetries        int        `json:"maxRetries"`
-	RetryInterval     int        `json:"retryInterval"`
-	ResendInterval    int        `json:"resendInterval"`
-	LocationRule      string     `json:"locationRule"`
-	LocationThreshold *int       `json:"locationThreshold,omitempty"`
-	Config            ConfigJSON `json:"config"`
+	Ref                     string     `json:"ref"`
+	Name                    string     `json:"name"`
+	Type                    string     `json:"type"`
+	Active                  bool       `json:"active"`
+	Interval                int        `json:"interval"`
+	Timeout                 int        `json:"timeout"`
+	MaxRetries              int        `json:"maxRetries"`
+	RetryInterval           int        `json:"retryInterval"`
+	ResendInterval          int        `json:"resendInterval"`
+	LocationRule            string     `json:"locationRule"`
+	LocationThreshold       *int       `json:"locationThreshold,omitempty"`
+	SlowResponseMode        string     `json:"slowResponseMode,omitempty"`
+	SlowResponseThresholdMs *int       `json:"slowResponseThresholdMs,omitempty"`
+	SlowResponseMultiplier  *float64   `json:"slowResponseMultiplier,omitempty"`
+	SlowResponseMinMs       *int       `json:"slowResponseMinMs,omitempty"`
+	SlowResponseConsecutive *int       `json:"slowResponseConsecutive,omitempty"`
+	Config                  ConfigJSON `json:"config"`
 	// PushToken is the monitor's push token, which a push monitor has
 	PushToken               string   `json:"pushToken,omitempty"`
 	ProxyRef                string   `json:"proxyRef,omitempty"`
 	NotificationChannelRefs []string `json:"notificationChannelRefs"`
 	TagRefs                 []string `json:"tagRefs"`
+	// GroupRef is the group the monitor is in, and Position its place there, counted
+	// from 1 (exportedPositions)
+	GroupRef string `json:"groupRef,omitempty"`
+	Position int    `json:"position,omitempty"`
 }
 
 type Maintenance struct {

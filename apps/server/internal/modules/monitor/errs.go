@@ -21,6 +21,10 @@ var (
 // The controller answers 400 with "Proxy not found", the same for both.
 var ErrProxyNotFound = errors.New("proxy not found")
 
+// ErrGroupNotFound is returned, wrapped with the id, when a monitor is given a monitor group that
+// isn't in its workspace. The controller answers 400 with "Monitor group not found".
+var ErrGroupNotFound = errors.New("monitor group not found")
+
 // LookupError is a read of the monitor that failed, as opposed to one that found nothing. A route
 // that loads the monitor before it reads its heartbeats or stats answers it with a 500.
 type LookupError struct {
@@ -87,6 +91,15 @@ type InvalidLocationRuleError struct {
 func (e *InvalidLocationRuleError) Error() string { return "invalid location_rule: " + e.Err.Error() }
 
 func (e *InvalidLocationRuleError) Unwrap() error { return e.Err }
+
+// InvalidSlowResponseError is a slow response alert configuration that a monitor can't have. Err says why.
+type InvalidSlowResponseError struct {
+	Err error
+}
+
+func (e *InvalidSlowResponseError) Error() string { return "invalid slow_response: " + e.Err.Error() }
+
+func (e *InvalidSlowResponseError) Unwrap() error { return e.Err }
 
 // MonitorTypeDisabledError is a monitor type that this install turns off (DISABLED_MONITOR_TYPES,
 // PP-157), on a write that would give a monitor that type: a create, or an update that changes the

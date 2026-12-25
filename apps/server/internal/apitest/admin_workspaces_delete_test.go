@@ -57,8 +57,10 @@ func (a *app) seedWorkspace(t *testing.T, name, slug string) seededWorkspace {
 	tag := decode[created](t, a.request(t, http.MethodPost, "/api/v1/tags", tagBody(slug+"-tag"), w.owner), http.StatusCreated).ID
 	w.channels = []string{channel}
 	require.NotEmpty(t, proxy)
+	outer := decode[created](t, a.request(t, http.MethodPost, groupsPath, map[string]any{"name": slug + " outer"}, w.owner), http.StatusCreated).ID
+	inner := decode[created](t, a.request(t, http.MethodPost, groupsPath, map[string]any{"name": slug + " inner", "parent_id": outer}, w.owner), http.StatusCreated).ID
 	for _, monitorName := range []string{slug + " site", slug + " api"} {
-		body := monitorWithLinksBody(monitorName, []string{channel}, []string{tag})
+		body := with(monitorWithLinksBody(monitorName, []string{channel}, []string{tag}), "group_id", inner)
 		w.monitors = append(w.monitors, decode[created](t, a.request(t, http.MethodPost, monitorsPath, body, w.owner), http.StatusCreated).ID)
 	}
 	require.NoError(t, a.container.Invoke(func(db *bun.DB, heartbeats heartbeat.Service, statService stats.Service, tls monitor_tls_info.Repository) error {
@@ -74,6 +76,9 @@ func (a *app) seedWorkspace(t *testing.T, name, slug string) seededWorkspace {
 				return err
 			}
 			if _, err := db.ExecContext(ctx, "INSERT INTO notification_sent_history (id, type, monitor_id, days) VALUES (?, 'certificate', ?, 7)", uuid.NewString(), id); err != nil {
+				return err
+			}
+			if _, err := db.ExecContext(ctx, "INSERT INTO monitor_slow_response_states (monitor_id, probe_id, consecutive_count) VALUES (?, 'local', 1)", id); err != nil {
 				return err
 			}
 		}
@@ -133,10 +138,11 @@ func (a *app) footprint(t *testing.T, w seededWorkspace) map[string]int {
 // everyTableOfAWorkspace are the tables that must hold a row of a seeded workspace
 var everyTableOfAWorkspace = []string{
 	"workspaces", "workspace_members", "workspace_settings", "workspace_invites", "api_keys",
-	"monitors", "notification_channels", "proxies", "tags", "maintenances", "status_pages",
+	"monitors", "monitor_groups", "notification_channels", "proxies", "tags", "maintenances", "status_pages",
 	"heartbeats", "stat_minutely", "stat_hourly", "stat_daily", "monitor_notifications",
 	"monitor_maintenances", "monitor_status_pages", "monitor_tags", "monitor_probes", "monitor_tls_info",
 	"notification_sent_history", "domain_status_page", "probe_notification_channels",
+	"monitor_slow_response_states",
 }
 
 func (a *app) deleteWorkspace(t *testing.T, id string, creds ...credentials) *httpRecorder {

@@ -11,6 +11,7 @@ import (
 
 	"peekaping/internal/modules/maintenance"
 	"peekaping/internal/modules/monitor"
+	"peekaping/internal/modules/monitor_group"
 	"peekaping/internal/modules/monitor_status_page"
 	"peekaping/internal/modules/notification_channel"
 	"peekaping/internal/modules/proxy"
@@ -38,7 +39,7 @@ func (s *ServiceImpl) Export(ctx context.Context) (*Document, error) {
 		AppVersion: version.Version, ContainsSecrets: true,
 	}
 	steps := []func(context.Context, workspace.ID, *Document) error{
-		s.addWorkspace, s.addSettings, s.addTags, s.addProxies, s.addChannels, s.addMonitors, s.addMaintenances, s.addStatusPages,
+		s.addWorkspace, s.addSettings, s.addTags, s.addProxies, s.addChannels, s.addGroups, s.addMonitors, s.addMaintenances, s.addStatusPages,
 	}
 	for _, step := range steps {
 		if err := step(ctx, id, doc); err != nil {
@@ -194,6 +195,42 @@ func objectConfig(config string) ConfigJSON {
 	return ConfigJSON(config)
 }
 
+func (s *ServiceImpl) addGroups(ctx context.Context, id workspace.ID, doc *Document) error {
+	groups, err := s.deps.Groups.FindAll(ctx, id)
+	if err != nil {
+		return err
+	}
+	positions := exportedPositions(groups, func(g *monitor_group.Model) (string, int, time.Time, string) {
+		return g.ParentID, g.Position, g.CreatedAt, g.ID
+	})
+	doc.MonitorGroups = make([]MonitorGroup, len(groups))
+	for i, g := range groups {
+		doc.MonitorGroups[i] = MonitorGroup{Ref: g.ID, Name: g.Name, ParentRef: g.ParentID, Position: positions[g.ID]}
+	}
+	byNameThenRef(doc.MonitorGroups, func(g MonitorGroup) string { return g.Name }, func(g MonitorGroup) string { return g.Ref })
+	return nil
+}
+
+// exportedPositions are the places, from 1, that the records have in the lists the app shows: by
+// position and then newest first in each container. place gives a record's container, position,
+// creation time and ID. The file holds no creation times, so a record nobody placed gets the place
+// it is shown at too, or an import would list it by when the import made it.
+func exportedPositions[T any](records []T, place func(T) (container string, position int, createdAt time.Time, id string)) map[string]int {
+	ordered := slices.Clone(records)
+	slices.SortFunc(ordered, func(a, b T) int {
+		_, aPosition, aCreated, aID := place(a)
+		_, bPosition, bCreated, bID := place(b)
+		return cmp.Or(cmp.Compare(aPosition, bPosition), bCreated.Compare(aCreated), strings.Compare(bID, aID))
+	})
+	last, positions := map[string]int{}, make(map[string]int, len(records))
+	for _, record := range ordered {
+		container, _, _, id := place(record)
+		last[container]++
+		positions[id] = last[container]
+	}
+	return positions
+}
+
 func (s *ServiceImpl) addMonitors(ctx context.Context, id workspace.ID, doc *Document) error {
 	monitors, err := readAll(func(page, limit int) ([]*monitor.Model, error) {
 		return s.deps.Monitors.FindAll(ctx, id, page, limit, "", nil, nil, nil, "")
@@ -212,26 +249,43 @@ func (s *ServiceImpl) addMonitors(ctx context.Context, id workspace.ID, doc *Doc
 	proxies := refSet(doc.Proxies, func(p Proxy) string { return p.Ref })
 	channels := refSet(doc.NotificationChannels, func(c NotificationChannel) string { return c.Ref })
 	tags := refSet(doc.Tags, func(t Tag) string { return t.Ref })
+	groups := refSet(doc.MonitorGroups, func(g MonitorGroup) string { return g.Ref })
+	positions := exportedPositions(monitors, func(m *monitor.Model) (string, int, time.Time, string) {
+		return m.GroupID, m.Position, m.CreatedAt, m.ID
+	})
 	doc.Monitors = make([]Monitor, len(monitors))
 	for i, m := range monitors {
 		doc.Monitors[i] = exportedMonitor(m)
+		doc.Monitors[i].Position = positions[m.ID]
 		if proxies[m.ProxyId] {
 			doc.Monitors[i].ProxyRef = m.ProxyId
 		}
 		doc.Monitors[i].NotificationChannelRefs = sortedRefs(channelLinks[m.ID], channels)
 		doc.Monitors[i].TagRefs = sortedRefs(tagLinks[m.ID], tags)
+		if groups[m.GroupID] {
+			doc.Monitors[i].GroupRef = m.GroupID
+		}
 	}
 	byNameThenRef(doc.Monitors, func(m Monitor) string { return m.Name }, func(m Monitor) string { return m.Ref })
 	return nil
 }
 
 func exportedMonitor(m *monitor.Model) Monitor {
-	return Monitor{
+	exported := Monitor{
 		Ref: m.ID, Name: m.Name, Type: m.Type, Active: m.Active, Interval: m.Interval, Timeout: m.Timeout,
 		MaxRetries: m.MaxRetries, RetryInterval: m.RetryInterval, ResendInterval: m.ResendInterval,
 		LocationRule: string(m.LocationRule), LocationThreshold: m.LocationThreshold,
 		Config: objectConfig(m.Config), PushToken: m.PushToken,
 	}
+	if m.SlowResponseMode != "" && m.SlowResponseMode != "off" {
+		consecutive := m.SlowResponseConsecutive
+		exported.SlowResponseMode = string(m.SlowResponseMode)
+		exported.SlowResponseThresholdMs = m.SlowResponseThresholdMs
+		exported.SlowResponseMultiplier = m.SlowResponseMultiplier
+		exported.SlowResponseMinMs = m.SlowResponseMinMs
+		exported.SlowResponseConsecutive = &consecutive
+	}
+	return exported
 }
 
 // monitorLinks returns, for each monitor, the IDs of the notification channels and the tags it is

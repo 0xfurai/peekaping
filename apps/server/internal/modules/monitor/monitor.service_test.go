@@ -148,6 +148,30 @@ func (m *MockMonitorRepository) RemoveProxyReference(ctx context.Context, worksp
 }
 
 // ProxyInWorkspace finds every proxy unless a test says what it finds
+func (m *MockMonitorRepository) FindAllInGroup(ctx context.Context, workspaceID workspace.ID, groupID string, page int, limit int, q string, active *bool, status *int, tagIds []string, monitorType string) ([]*Model, error) {
+	args := m.Called(ctx, workspaceID, groupID, page, limit, q, active, status, tagIds, monitorType)
+	return args.Get(0).([]*Model), args.Error(1)
+}
+
+func (m *MockMonitorRepository) GroupInWorkspace(ctx context.Context, workspaceID workspace.ID, groupID string) (bool, error) {
+	args := m.Called(ctx, workspaceID, groupID)
+	return args.Bool(0), args.Error(1)
+}
+
+func (m *MockMonitorRepository) FindPlaced(ctx context.Context, workspaceID workspace.ID, groupID string) ([]shared.Placed, error) {
+	args := m.Called(ctx, workspaceID, groupID)
+	return args.Get(0).([]shared.Placed), args.Error(1)
+}
+
+func (m *MockMonitorRepository) Place(ctx context.Context, workspaceID workspace.ID, placed shared.Placed) error {
+	return m.Called(ctx, workspaceID, placed).Error(0)
+}
+
+func (m *MockMonitorRepository) FindGroupMembers(ctx context.Context, workspaceID workspace.ID) ([]*Model, error) {
+	args := m.Called(ctx, workspaceID)
+	return args.Get(0).([]*Model), args.Error(1)
+}
+
 func (m *MockMonitorRepository) ProxyInWorkspace(ctx context.Context, workspaceID workspace.ID, proxyID string) (bool, error) {
 	for _, call := range m.ExpectedCalls {
 		if call.Method == "ProxyInWorkspace" {
@@ -528,20 +552,22 @@ func TestMonitorService_Create(t *testing.T) {
 		assert.Equal(t, time.UTC, saved.CreatedAt.Location())
 		saved.CreatedAt = time.Time{}
 		assert.Equal(t, &Model{
-			WorkspaceID:    testWorkspace,
-			Type:           "http",
-			Name:           "Test Monitor",
-			Interval:       60,
-			Timeout:        16,
-			MaxRetries:     3,
-			RetryInterval:  45,
-			ResendInterval: 10,
-			LocationRule:   shared.LocationRuleAny,
-			Active:         true,
-			Status:         shared.MonitorStatusPending,
-			Config:         "{}",
-			ProxyId:        "6a1b8d34-0a1e-4f4b-9a63-0f6d2c3a5e11",
-			PushToken:      "token123",
+			WorkspaceID:             testWorkspace,
+			Type:                    "http",
+			Name:                    "Test Monitor",
+			Interval:                60,
+			Timeout:                 16,
+			MaxRetries:              3,
+			RetryInterval:           45,
+			ResendInterval:          10,
+			LocationRule:            shared.LocationRuleAny,
+			SlowResponseMode:        shared.SlowResponseModeOff,
+			SlowResponseConsecutive: shared.DefaultSlowResponseConsecutive,
+			Active:                  true,
+			Status:                  shared.MonitorStatusPending,
+			Config:                  "{}",
+			ProxyId:                 "6a1b8d34-0a1e-4f4b-9a63-0f6d2c3a5e11",
+			PushToken:               "token123",
 		}, saved, "the repository gets every field of the request, in the request's workspace, and the monitor starts Pending")
 		mockRepo.AssertExpectations(t)
 		notifications.AssertExpectations(t)

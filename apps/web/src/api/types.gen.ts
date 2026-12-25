@@ -893,6 +893,10 @@ export type MaintenancePartialUpdateDto = {
 export type MonitorCreateUpdateDto = {
   active?: boolean;
   config?: string;
+  /**
+   * The monitor group the monitor is in, empty for none. Omitted on create, it is in none; omitted on update, it stays where it is.
+   */
+  group_id?: string | null;
   interval: number;
   /**
    * How many of the monitor's locations must be Down for the monitor to be Down: any (one is enough), all (every location that counts) or at_least (location_threshold of them). Omitted on create, the rule is any; omitted on update, the monitor keeps its rule. Locations whose probe is offline, or that haven't reported, don't count.
@@ -916,6 +920,26 @@ export type MonitorCreateUpdateDto = {
   push_token?: string;
   resend_interval?: number;
   retry_interval: number;
+  /**
+   * Consecutive slow Up checks before sending a slow response notification (default 3, >= 1).
+   */
+  slow_response_consecutive?: number | null;
+  /**
+   * With baseline slow response mode, minimum response time floor in milliseconds (>= 0).
+   */
+  slow_response_min_ms?: number | null;
+  /**
+   * Slow response notification mode while checks are Up: off (default), fixed (threshold in ms), or baseline (multiplier of 24h average).
+   */
+  slow_response_mode?: "off" | "fixed" | "baseline";
+  /**
+   * With baseline slow response mode, multiplier over 24h average response time (> 1).
+   */
+  slow_response_multiplier?: number | null;
+  /**
+   * With fixed slow response mode, response time threshold in milliseconds (>= 1).
+   */
+  slow_response_threshold_ms?: number | null;
   tag_ids?: Array<string> | null;
   timeout: number;
   type: string;
@@ -923,11 +947,17 @@ export type MonitorCreateUpdateDto = {
     | unknown
     | boolean
     | string
+    | (string | null)
     | number
     | ("any" | "all" | "at_least")
     | (number | null)
     | Array<string>
     | (Array<string> | null)
+    | (number | null)
+    | (number | null)
+    | ("off" | "fixed" | "baseline")
+    | (number | null)
+    | (number | null)
     | (Array<string> | null)
     | undefined;
 };
@@ -1004,6 +1034,10 @@ export type MonitorMonitorResponseDto = {
   active: boolean;
   config: string;
   created_at: string;
+  /**
+   * The monitor group the monitor is in, empty for none
+   */
+  group_id: string;
   id: string;
   interval: number;
   last_heartbeat?: HeartbeatModel;
@@ -1027,6 +1061,10 @@ export type MonitorMonitorResponseDto = {
    */
   over_limit: boolean;
   /**
+   * The monitor's place among those of its group, or among the ungrouped ones. The list filtered by group_id is ordered by position and then newest first; 0 is a monitor nobody has placed.
+   */
+  position: number;
+  /**
    * The probes that run the monitor's checks, by id: one or more. local is Peekaping itself.
    */
   probe_ids: Array<string>;
@@ -1034,6 +1072,26 @@ export type MonitorMonitorResponseDto = {
   push_token: string;
   resend_interval: number;
   retry_interval: number;
+  /**
+   * How many consecutive slow Up checks are required before a slow response notification is sent.
+   */
+  slow_response_consecutive: number;
+  /**
+   * With baseline slow response mode, the minimum response time floor in milliseconds below which no slow response alert is sent. Null with any other mode.
+   */
+  slow_response_min_ms: number | null;
+  /**
+   * When to send a slow response notification while checks are still Up: off (default), fixed (response time above slow_response_threshold_ms), or baseline (response time above slow_response_multiplier times the 24h average).
+   */
+  slow_response_mode: "off" | "fixed" | "baseline";
+  /**
+   * With baseline slow response mode, the multiplier applied to the 24h average response time (must be greater than 1). Null with any other mode.
+   */
+  slow_response_multiplier: number | null;
+  /**
+   * With fixed slow response mode, the response time threshold in milliseconds. Null with any other mode.
+   */
+  slow_response_threshold_ms: number | null;
   stale_since?: string;
   status: number;
   tag_ids: Array<string>;
@@ -1060,9 +1118,29 @@ export type MonitorMonitorTypeDisabledResponse = {
   message: string;
 };
 
+export type MonitorMoveDto = {
+  /**
+   * Put the monitor directly after this one, a monitor of the same group
+   */
+  after_id?: string;
+  /**
+   * Put the monitor directly before this one, a monitor of the same group. Without before_id and after_id it goes first.
+   */
+  before_id?: string;
+  /**
+   * The monitor group to put the monitor in, empty for none
+   */
+  group_id: string;
+  [key: string]: unknown | string | undefined;
+};
+
 export type MonitorPartialUpdateDto = {
   active?: boolean | null;
   config?: string | null;
+  /**
+   * The monitor group to move the monitor into, empty for none. Omitted, the monitor stays where it is.
+   */
+  group_id?: string | null;
   interval?: number | null;
   /**
    * How many of the monitor's locations must be Down for the monitor to be Down: any, all or at_least. Omitted, the monitor keeps its rule.
@@ -1083,6 +1161,26 @@ export type MonitorPartialUpdateDto = {
   push_token?: string | null;
   resend_interval?: number | null;
   retry_interval?: number | null;
+  /**
+   * Consecutive slow Up checks before alerting (>= 1).
+   */
+  slow_response_consecutive?: number | null;
+  /**
+   * With baseline slow response mode, minimum response time floor in milliseconds (>= 0).
+   */
+  slow_response_min_ms?: number | null;
+  /**
+   * Slow response notification mode: off, fixed or baseline.
+   */
+  slow_response_mode?: "off" | "fixed" | "baseline" | null;
+  /**
+   * With baseline slow response mode, multiplier over 24h average response time (> 1).
+   */
+  slow_response_multiplier?: number | null;
+  /**
+   * With fixed slow response mode, response time threshold in milliseconds (>= 1).
+   */
+  slow_response_threshold_ms?: number | null;
   status?: number | null;
   tag_ids?: Array<string> | null;
   timeout?: number | null;
@@ -1090,6 +1188,7 @@ export type MonitorPartialUpdateDto = {
   [key: string]:
     | unknown
     | (boolean | null)
+    | (string | null)
     | (string | null)
     | (number | null)
     | ("any" | "all" | "at_least" | null)
@@ -1100,6 +1199,11 @@ export type MonitorPartialUpdateDto = {
     | (Array<string> | null)
     | (string | null)
     | (string | null)
+    | (number | null)
+    | (number | null)
+    | (number | null)
+    | (number | null)
+    | ("off" | "fixed" | "baseline" | null)
     | (number | null)
     | (number | null)
     | (number | null)
@@ -1137,6 +1241,73 @@ export type MonitorStatPointsSummaryDto = {
    */
   probe_id?: string;
   uptime: number | null;
+};
+
+export type MonitorGroupCreateDto = {
+  /**
+   * 1 to 150 characters, not blank
+   */
+  name: string;
+  /**
+   * The group to put the new one in. Omitted or empty is the top level.
+   */
+  parent_id?: string | null;
+  [key: string]: unknown | string | (string | null) | undefined;
+};
+
+export type MonitorGroupModel = {
+  created_at: string;
+  id: string;
+  /**
+   * The monitors in the group and the groups inside it
+   */
+  monitor_count: number;
+  name: string;
+  /**
+   * The group this one sits in, empty at the top level
+   */
+  parent_id: string;
+  /**
+   * The place among the groups of the same parent. Groups are ordered by position and then newest first; 0 is a group nobody has placed.
+   */
+  position: number;
+  /**
+   * Those of monitor_count that run: active, of a type that is on and within the workspace's limit
+   */
+  running_monitor_count: number;
+  /**
+   * The worst status among the running monitors of the group and the groups inside it: 0 Down, then 2 Pending, 3 Maintenance, 1 Up. Null when no monitor in it is running.
+   */
+  status: number | null;
+  updated_at: string;
+};
+
+export type MonitorGroupMoveDto = {
+  /**
+   * Put the group directly after this one, a group of the same parent
+   */
+  after_id?: string;
+  /**
+   * Put the group directly before this one, a group of the same parent. Without before_id and after_id it goes first.
+   */
+  before_id?: string;
+  /**
+   * The group to put this one in, empty for the top level
+   */
+  parent_id: string;
+  [key: string]: unknown | string | undefined;
+};
+
+export type MonitorGroupPartialUpdateDto = {
+  /**
+   * 1 to 150 characters, not blank
+   */
+  name?: string | null;
+  /**
+   * The group to move this one into; empty is the top level. Omitted, the group stays where it is.
+   */
+  parent_id?: string | null;
+  [key: string]: unknown | (string | null) | (string | null) | undefined;
 };
 
 export type NetguardTargetError = {
@@ -1824,6 +1995,11 @@ export type UtilsApiResponseArrayMonitorMonitorResponseDto = {
   message: string;
 };
 
+export type UtilsApiResponseArrayMonitorGroupModel = {
+  data: Array<MonitorGroupModel> | null;
+  message: string;
+};
+
 export type UtilsApiResponseArrayNotificationChannelModel = {
   data: Array<NotificationChannelModel> | null;
   message: string;
@@ -1966,6 +2142,11 @@ export type UtilsApiResponseMonitorMonitorResponseDto = {
 
 export type UtilsApiResponseMonitorStatPointsSummaryDto = {
   data: MonitorStatPointsSummaryDto;
+  message: string;
+};
+
+export type UtilsApiResponseMonitorGroupModel = {
+  data: MonitorGroupModel;
   message: string;
 };
 
@@ -2189,6 +2370,7 @@ export type WorkspaceportChange = {
 
 export type WorkspaceportCreated = {
   maintenances: number;
+  monitorGroups: number;
   monitors: number;
   notificationChannels: number;
   proxies: number;
@@ -2208,6 +2390,7 @@ export type WorkspaceportDocument = {
   exportedAt?: string;
   format?: string;
   maintenances?: Array<WorkspaceportMaintenance> | null;
+  monitorGroups?: Array<WorkspaceportMonitorGroup> | null;
   monitors?: Array<WorkspaceportMonitor> | null;
   notificationChannels?: Array<WorkspaceportNotificationChannel> | null;
   proxies?: Array<WorkspaceportProxy> | null;
@@ -2221,6 +2404,7 @@ export type WorkspaceportDocument = {
     | string
     | boolean
     | (Array<WorkspaceportMaintenance> | null)
+    | (Array<WorkspaceportMonitorGroup> | null)
     | (Array<WorkspaceportMonitor> | null)
     | (Array<WorkspaceportNotificationChannel> | null)
     | (Array<WorkspaceportProxy> | null)
@@ -2275,20 +2459,34 @@ export type WorkspaceportMonitor = {
   config: {
     [key: string]: unknown;
   };
+  groupRef?: string;
   interval: number;
   locationRule: string;
   locationThreshold?: number;
   maxRetries: number;
   name: string;
   notificationChannelRefs: Array<string> | null;
+  position?: number;
   proxyRef?: string;
   pushToken?: string;
   ref: string;
   resendInterval: number;
   retryInterval: number;
+  slowResponseConsecutive?: number;
+  slowResponseMinMs?: number;
+  slowResponseMode?: string;
+  slowResponseMultiplier?: number;
+  slowResponseThresholdMs?: number;
   tagRefs: Array<string> | null;
   timeout: number;
   type: string;
+};
+
+export type WorkspaceportMonitorGroup = {
+  name: string;
+  parentRef?: string;
+  position: number;
+  ref: string;
 };
 
 export type WorkspaceportNotificationChannel = {
@@ -5127,6 +5325,404 @@ export type GetMeResponses = {
 
 export type GetMeResponse = GetMeResponses[keyof GetMeResponses];
 
+export type GetMonitorGroupsData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path?: never;
+  query?: never;
+  url: "/api/v1/monitor-groups";
+};
+
+export type GetMonitorGroupsErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type GetMonitorGroupsError =
+  GetMonitorGroupsErrors[keyof GetMonitorGroupsErrors];
+
+export type GetMonitorGroupsResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseArrayMonitorGroupModel;
+};
+
+export type GetMonitorGroupsResponse =
+  GetMonitorGroupsResponses[keyof GetMonitorGroupsResponses];
+
+export type PostMonitorGroupsData = {
+  body: MonitorGroupCreateDto;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path?: never;
+  query?: never;
+  url: "/api/v1/monitor-groups";
+};
+
+export type PostMonitorGroupsErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpxErrorBody;
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostMonitorGroupsError =
+  PostMonitorGroupsErrors[keyof PostMonitorGroupsErrors];
+
+export type PostMonitorGroupsResponses = {
+  /**
+   * Created
+   */
+  201: UtilsApiResponseMonitorGroupModel;
+};
+
+export type PostMonitorGroupsResponse =
+  PostMonitorGroupsResponses[keyof PostMonitorGroupsResponses];
+
+export type DeleteMonitorGroupsByIdData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor group ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitor-groups/{id}";
+};
+
+export type DeleteMonitorGroupsByIdErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type DeleteMonitorGroupsByIdError =
+  DeleteMonitorGroupsByIdErrors[keyof DeleteMonitorGroupsByIdErrors];
+
+export type DeleteMonitorGroupsByIdResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseAny;
+};
+
+export type DeleteMonitorGroupsByIdResponse =
+  DeleteMonitorGroupsByIdResponses[keyof DeleteMonitorGroupsByIdResponses];
+
+export type GetMonitorGroupsByIdData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor group ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitor-groups/{id}";
+};
+
+export type GetMonitorGroupsByIdErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type GetMonitorGroupsByIdError =
+  GetMonitorGroupsByIdErrors[keyof GetMonitorGroupsByIdErrors];
+
+export type GetMonitorGroupsByIdResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseMonitorGroupModel;
+};
+
+export type GetMonitorGroupsByIdResponse =
+  GetMonitorGroupsByIdResponses[keyof GetMonitorGroupsByIdResponses];
+
+export type PatchMonitorGroupsByIdData = {
+  body: MonitorGroupPartialUpdateDto;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor group ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitor-groups/{id}";
+};
+
+export type PatchMonitorGroupsByIdErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpxErrorBody;
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PatchMonitorGroupsByIdError =
+  PatchMonitorGroupsByIdErrors[keyof PatchMonitorGroupsByIdErrors];
+
+export type PatchMonitorGroupsByIdResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseMonitorGroupModel;
+};
+
+export type PatchMonitorGroupsByIdResponse =
+  PatchMonitorGroupsByIdResponses[keyof PatchMonitorGroupsByIdResponses];
+
+export type PostMonitorGroupsByIdMoveData = {
+  body: MonitorGroupMoveDto;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor group ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitor-groups/{id}/move";
+};
+
+export type PostMonitorGroupsByIdMoveErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpxErrorBody;
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostMonitorGroupsByIdMoveError =
+  PostMonitorGroupsByIdMoveErrors[keyof PostMonitorGroupsByIdMoveErrors];
+
+export type PostMonitorGroupsByIdMoveResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseMonitorGroupModel;
+};
+
+export type PostMonitorGroupsByIdMoveResponse =
+  PostMonitorGroupsByIdMoveResponses[keyof PostMonitorGroupsByIdMoveResponses];
+
+export type PostMonitorGroupsByIdPauseData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor group ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitor-groups/{id}/pause";
+};
+
+export type PostMonitorGroupsByIdPauseErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostMonitorGroupsByIdPauseError =
+  PostMonitorGroupsByIdPauseErrors[keyof PostMonitorGroupsByIdPauseErrors];
+
+export type PostMonitorGroupsByIdPauseResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseMonitorGroupModel;
+};
+
+export type PostMonitorGroupsByIdPauseResponse =
+  PostMonitorGroupsByIdPauseResponses[keyof PostMonitorGroupsByIdPauseResponses];
+
+export type PostMonitorGroupsByIdResumeData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor group ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitor-groups/{id}/resume";
+};
+
+export type PostMonitorGroupsByIdResumeErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Forbidden
+   */
+  403: LimitsReachedResponse | HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostMonitorGroupsByIdResumeError =
+  PostMonitorGroupsByIdResumeErrors[keyof PostMonitorGroupsByIdResumeErrors];
+
+export type PostMonitorGroupsByIdResumeResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseMonitorGroupModel;
+};
+
+export type PostMonitorGroupsByIdResumeResponse =
+  PostMonitorGroupsByIdResumeResponses[keyof PostMonitorGroupsByIdResumeResponses];
+
 export type GetMonitorsData = {
   body?: never;
   headers?: {
@@ -5141,6 +5737,10 @@ export type GetMonitorsData = {
      * Active status
      */
     active?: boolean;
+    /**
+     * A monitor group's ID for the monitors directly in it, or none for the ungrouped ones. With it the monitors are ordered by position and then newest first; without it, newest first.
+     */
+    group_id?: string;
     /**
      * Items per page
      */
@@ -5603,6 +6203,60 @@ export type GetMonitorsByIdHeartbeatsResponses = {
 
 export type GetMonitorsByIdHeartbeatsResponse =
   GetMonitorsByIdHeartbeatsResponses[keyof GetMonitorsByIdHeartbeatsResponses];
+
+export type PostMonitorsByIdMoveData = {
+  body: MonitorMoveDto;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitors/{id}/move";
+};
+
+export type PostMonitorsByIdMoveErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpxErrorBody;
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostMonitorsByIdMoveError =
+  PostMonitorsByIdMoveErrors[keyof PostMonitorsByIdMoveErrors];
+
+export type PostMonitorsByIdMoveResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseMonitorMonitorResponseDto;
+};
+
+export type PostMonitorsByIdMoveResponse =
+  PostMonitorsByIdMoveResponses[keyof PostMonitorsByIdMoveResponses];
 
 export type PostMonitorsByIdResetData = {
   body?: never;

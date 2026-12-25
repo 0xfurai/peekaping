@@ -19,6 +19,7 @@ type Created struct {
 	Tags                 int `json:"tags"`
 	Proxies              int `json:"proxies"`
 	NotificationChannels int `json:"notificationChannels"`
+	MonitorGroups        int `json:"monitorGroups"`
 	Monitors             int `json:"monitors"`
 	Maintenances         int `json:"maintenances"`
 	StatusPages          int `json:"statusPages"`
@@ -44,6 +45,7 @@ const (
 	RecordTag                 = "tag"
 	RecordProxy               = "proxy"
 	RecordNotificationChannel = "notificationChannel"
+	RecordMonitorGroup        = "monitorGroup"
 	RecordMonitor             = "monitor"
 	RecordMaintenance         = "maintenance"
 	RecordStatusPage          = "statusPage"
