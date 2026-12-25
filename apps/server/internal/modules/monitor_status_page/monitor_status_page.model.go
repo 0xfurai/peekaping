@@ -11,13 +11,16 @@ import (
 var ErrUnknownMonitor = errors.New("monitor not found")
 
 type Model struct {
-	ID           string    `json:"id"`
-	StatusPageID string    `json:"status_page_id"`
-	MonitorID    string    `json:"monitor_id"`
-	Order        int       `json:"order"`
-	Active       bool      `json:"active"`
-	CreatedAt    time.Time `json:"created_at"`
-	UpdatedAt    time.Time `json:"updated_at"`
+	ID           string `json:"id"`
+	StatusPageID string `json:"status_page_id"`
+	MonitorID    string `json:"monitor_id"`
+	// Order is the link's position on its page: the lower shows first
+	Order int `json:"order"`
+	// SectionID is the section of the page the monitor is in, empty for none
+	SectionID string    `json:"section_id"`
+	Active    bool      `json:"active"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 type UpdateModel struct {

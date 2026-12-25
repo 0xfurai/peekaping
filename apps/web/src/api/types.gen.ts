@@ -1722,10 +1722,17 @@ export type StatusPageCreateStatusPageDto = {
   footer_text?: string;
   google_analytics_tag_id?: string;
   icon?: string;
+  /**
+   * Every monitor of the page, in order
+   */
   monitor_ids?: Array<string> | null;
   password?: string;
   published?: boolean;
   search_engine_index?: boolean;
+  /**
+   * The page's sections in order
+   */
+  sections?: Array<StatusPageStatusPageSectionDto> | null;
   show_certificate_expiry?: boolean;
   /**
    * List each location of a monitor that runs on several probes on the public page. Off by default.
@@ -1743,6 +1750,7 @@ export type StatusPageCreateStatusPageDto = {
     | (Array<string> | null)
     | (Array<string> | null)
     | boolean
+    | (Array<StatusPageStatusPageSectionDto> | null)
     | undefined;
 };
 
@@ -1788,6 +1796,10 @@ export type StatusPageMonitorWithHeartbeatsAndUptimeDto = {
   locations?: Array<StatusPagePublicLocationDto> | null;
   name: string;
   /**
+   * The section of the status page the monitor is in, empty for none
+   */
+  section_id: string;
+  /**
    * The monitor's status: 0 Down, 1 Up, 2 Pending, 3 Maintenance
    */
   status: number;
@@ -1819,6 +1831,30 @@ export type StatusPagePublicLocationDto = {
   uptime_24h: number | null;
 };
 
+export type StatusPagePublicSectionDto = {
+  id: string;
+  name: string;
+};
+
+export type StatusPagePublicStatusPageDto = {
+  auto_refresh_interval: number;
+  created_at: string;
+  description: string;
+  footer_text: string;
+  icon: string;
+  id: string;
+  published: boolean;
+  /**
+   * The page's sections in order
+   */
+  sections: Array<StatusPagePublicSectionDto>;
+  show_locations: boolean;
+  slug: string;
+  theme: string;
+  title: string;
+  updated_at: string;
+};
+
 export type StatusPageSlugAlreadyUsedError = {
   code: string;
   slug: string;
@@ -1826,6 +1862,26 @@ export type StatusPageSlugAlreadyUsedError = {
 
 export type StatusPageSlugErrorResponse = {
   error: StatusPageSlugAlreadyUsedError;
+};
+
+export type StatusPageStatusPageSectionDto = {
+  /**
+   * The section's monitors in order. Each is on the page, whether monitor_ids lists it or not, and in one section only.
+   */
+  monitor_ids?: Array<string> | null;
+  /**
+   * 1 to 150 characters, not blank
+   */
+  name: string;
+};
+
+export type StatusPageStatusPageSectionResponseDto = {
+  id: string;
+  /**
+   * The section's monitors in order
+   */
+  monitor_ids: Array<string>;
+  name: string;
 };
 
 export type StatusPageStatusPageWithMonitorsResponseDto = {
@@ -1838,10 +1894,17 @@ export type StatusPageStatusPageWithMonitorsResponseDto = {
   google_analytics_tag_id: string;
   icon: string;
   id: string;
+  /**
+   * Every monitor of the page in the order it shows them: those in no section first, and then section by section
+   */
   monitor_ids: Array<string> | null;
   password?: string;
   published: boolean;
   search_engine_index: boolean;
+  /**
+   * The page's sections in order
+   */
+  sections: Array<StatusPageStatusPageSectionResponseDto>;
   show_certificate_expiry: boolean;
   show_locations: boolean;
   show_powered_by: boolean;
@@ -1870,10 +1933,17 @@ export type StatusPageUpdateStatusPageDto = {
   footer_text?: string | null;
   google_analytics_tag_id?: string | null;
   icon?: string | null;
+  /**
+   * Every monitor of the page, in order. Without sections, those no longer listed leave the page and their section, and new ones are in no section.
+   */
   monitor_ids?: Array<string> | null;
   password?: string | null;
   published?: boolean | null;
   search_engine_index?: boolean | null;
+  /**
+   * Replaces the page's sections, in order; an empty list removes them. Without monitor_ids the page keeps its monitors. With monitor_ids the page holds the monitors either one lists.
+   */
+  sections?: Array<StatusPageStatusPageSectionDto> | null;
   show_certificate_expiry?: boolean | null;
   /**
    * List each location of a monitor that runs on several probes on the public page.
@@ -1897,6 +1967,7 @@ export type StatusPageUpdateStatusPageDto = {
     | (string | null)
     | (boolean | null)
     | (boolean | null)
+    | (Array<StatusPageStatusPageSectionDto> | null)
     | (boolean | null)
     | (boolean | null)
     | (boolean | null)
@@ -2240,6 +2311,11 @@ export type UtilsApiResponseStatusPageDomainStatusesDto = {
 
 export type UtilsApiResponseStatusPageModel = {
   data: StatusPageModel;
+  message: string;
+};
+
+export type UtilsApiResponseStatusPagePublicStatusPageDto = {
+  data: StatusPagePublicStatusPageDto;
   message: string;
 };
 
@@ -2590,10 +2666,16 @@ export type WorkspaceportStatusPage = {
   monitorRefs: Array<string> | null;
   published: boolean;
   ref: string;
+  sections?: Array<WorkspaceportStatusPageSection> | null;
   showLocations: boolean;
   slug: string;
   theme: string;
   title: string;
+};
+
+export type WorkspaceportStatusPageSection = {
+  monitorRefs: Array<string> | null;
+  name: string;
 };
 
 export type WorkspaceportTag = {
@@ -7999,7 +8081,7 @@ export type GetStatusPagesDomainByDomainResponses = {
   /**
    * OK
    */
-  200: UtilsApiResponseStatusPageModel;
+  200: UtilsApiResponseStatusPagePublicStatusPageDto;
 };
 
 export type GetStatusPagesDomainByDomainResponse =
@@ -8143,7 +8225,7 @@ export type GetStatusPagesSlugBySlugResponses = {
   /**
    * OK
    */
-  200: UtilsApiResponseStatusPageModel;
+  200: UtilsApiResponseStatusPagePublicStatusPageDto;
 };
 
 export type GetStatusPagesSlugBySlugResponse =

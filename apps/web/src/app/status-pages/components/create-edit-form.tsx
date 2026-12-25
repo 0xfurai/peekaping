@@ -11,7 +11,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import SearchableMonitorSelector from "@/components/searchable-monitor-selector";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
@@ -20,6 +19,8 @@ import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircleIcon } from "lucide-react";
 import DomainsManager from "./domains-manager";
+import PageMonitorsEditor from "./page-monitors-editor";
+import { MAX_SECTION_NAME_LENGTH, toPayload } from "./section-layout";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getStatusPagesInfiniteQueryKey,
@@ -40,6 +41,24 @@ import { useVerifyCustomDomains } from "@/hooks/useVerifyCustomDomains";
 const DOMAINS_DOCS_URL =
   "https://docs.peekaping.com/self-hosting/docker-with-sqlite#custom-domains-and-https";
 
+const monitorsSchema = z.array(
+  z.object({
+    label: z.string(),
+    value: z.string(),
+  })
+);
+
+// A section as the server takes it: a name of 1 to 150 characters that is not blank
+const sectionSchema = z.object({
+  key: z.string(),
+  name: z
+    .string()
+    .refine((name) => name.trim() !== "", "status_pages.sections.name_required")
+    // Characters as the server counts them, not UTF-16 units
+    .refine((name) => [...name].length <= MAX_SECTION_NAME_LENGTH, "status_pages.sections.name_too_long"),
+  monitors: monitorsSchema,
+});
+
 const statusPageSchema = z.object({
   title: z.string().min(1, "Title is required"),
   slug: z
@@ -55,14 +74,9 @@ const statusPageSchema = z.object({
   auto_refresh_interval: z.number().min(0).optional(),
   published: z.boolean(),
   show_locations: z.boolean(),
-  monitors: z
-    .array(
-      z.object({
-        label: z.string(),
-        value: z.string(),
-      })
-    )
-    .optional(),
+  // Those in no section
+  monitors: monitorsSchema,
+  sections: z.array(sectionSchema),
   domains: z.array(z.string()).optional(),
 });
 
@@ -88,6 +102,7 @@ const statusPageDefaultValues: StatusPageFormValues = {
   published: true,
   show_locations: false,
   monitors: [],
+  sections: [],
   domains: [],
 };
 
@@ -107,6 +122,7 @@ const CreateEditForm = ({
   const verifyDomains = useVerifyCustomDomains();
   const [domainToHighlight, setDomainToHighlight] = useState<string | undefined>(undefined);
   const [addingMonitors, setAddingMonitors] = useState(false);
+  const [addingSection, setAddingSection] = useState(false);
 
   const form = useForm<StatusPageFormValues>({
     defaultValues: initialValues || statusPageDefaultValues,
@@ -174,11 +190,8 @@ const CreateEditForm = ({
     form.clearErrors(["domains", "slug"]);
     setDomainToHighlight(undefined);
     
-    const { monitors, ...rest } = data;
-    const payload = {
-      ...rest,
-      monitor_ids: monitors?.map((monitor) => monitor.value),
-    };
+    const { monitors, sections, ...rest } = data;
+    const payload = { ...rest, ...toPayload({ monitors, sections }) };
 
     if (mode === "create") {
       createStatusPageMutation.mutate({ body: payload });
@@ -274,12 +287,9 @@ const CreateEditForm = ({
                   {t("status_pages.affected_monitors_info")}
                 </p>
 
-                <SearchableMonitorSelector
-                  value={form.watch("monitors") || []}
-                  onSelect={(value) => {
-                    form.setValue("monitors", value);
-                  }}
+                <PageMonitorsEditor
                   onAddingChange={setAddingMonitors}
+                  onAddingSectionChange={setAddingSection}
                 />
               </div>
             </div>
@@ -425,7 +435,7 @@ const CreateEditForm = ({
           >
             {t("actions.cancel")}
           </Button>
-          <Button type="submit" disabled={isPending || addingMonitors}>
+          <Button type="submit" disabled={isPending || addingMonitors || addingSection}>
             {isPending
               ? t("actions.saving")
               : mode === "create"

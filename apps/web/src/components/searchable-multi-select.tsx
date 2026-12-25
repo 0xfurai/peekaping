@@ -24,6 +24,7 @@ export function SearchableMultiSelect({
   onLoadMore,
   isLoading = false,
   nextPage = false,
+  hideSelected = false,
 }: {
   options: Option[];
   selected: Option[];
@@ -34,6 +35,8 @@ export function SearchableMultiSelect({
   onLoadMore?: () => void;
   isLoading?: boolean;
   nextPage?: boolean;
+  // For a caller that lists the selected ones itself: the field only adds
+  hideSelected?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -49,7 +52,8 @@ export function SearchableMultiSelect({
       const input = inputRef.current;
       if (input) {
         if (e.key === "Delete" || e.key === "Backspace") {
-          if (input.value === "") {
+          // What isn't shown here isn't removed from here
+          if (input.value === "" && !hideSelected) {
             const newSelected = [...selected];
             newSelected.pop();
             onSelect(newSelected);
@@ -61,7 +65,7 @@ export function SearchableMultiSelect({
         }
       }
     },
-    [inputRef, selected, onSelect]
+    [inputRef, selected, onSelect, hideSelected]
   );
 
   const selectables = options.filter(
@@ -95,7 +99,7 @@ export function SearchableMultiSelect({
     >
       <div className="group rounded-md border border-input px-3 py-2 text-sm ring-offset-background focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
         <div className="flex flex-wrap gap-1">
-          {selected.map((option) => {
+          {!hideSelected && selected.map((option) => {
             return (
               <Badge key={option.value} variant="secondary">
                 {option.label}
