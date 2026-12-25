@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Upgrade note: the upgrade adds a `status_page_sections` table and the columns `monitor_status_pages.section_id` and `monitor_status_pages.position`.
 - feat: `DISABLE_AUTH=true` turns login off, for one person at home: the web app opens straight to the monitors, without an account, and hides what is about accounts and other people. Anyone who can reach the server then has full control of it, so never expose it to the internet. It needs an install with one user or none, and unsetting it brings back the account and its password. See [Run without login](apps/docs/docs/self-hosting/disable-login.md) (#177, PP-412)
 - feat: an Apprise notification channel sends through an [Apprise API](https://github.com/caronc/apprise-api) server you run, which reaches many services Peekaping has no channel type for. It sends to Apprise URLs typed in the channel, or to a configuration saved on the server, limited by tags if you like. See [Apprise](apps/docs/docs/notifications/apprise.md) (PP-415)
+- feat: upside-down mode turns a monitor's results around: a check that fails counts as Up, and one that passes as Down, for a port that must stay closed, for example. An upside-down push monitor goes Down when a push arrives and is Up again after an interval without one. It is a switch in the monitor form and `upside_down` in the API, webhook payloads and the workspace export, and it can't be combined with slow response alerts. See [Upside-down mode](apps/docs/docs/upside-down-mode.md) (#275, PP-418)
+  - Upgrade note: the upgrade adds the column `monitors.upside_down`.
 
 ### Changed
 

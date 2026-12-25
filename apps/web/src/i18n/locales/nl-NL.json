@@ -1012,6 +1012,12 @@
           "label": "Tags",
           "no_tags": "Geen tags beschikbaar",
           "placeholder": "Selecteer tags"
+        },
+        "upside_down": {
+          "description": "Een controle die mislukt telt als \"{{up}}\" en een die slaagt als \"{{down}}\". Bijvoorbeeld voor een poort die gesloten moet blijven.",
+          "label": "Omgekeerde modus",
+          "push_description": "Een push zet de monitor op \"{{down}}\" en een interval zonder push zet hem terug op \"{{up}}\".",
+          "slow_response_off": "In de omgekeerde modus staan meldingen bij trage respons uit: de monitor is \"{{up}}\" wanneer de controle mislukt."
         }
       },
       "snmp": {

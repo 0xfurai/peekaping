@@ -1012,6 +1012,12 @@
           "label": "Teglar",
           "no_tags": "Teglar mavjud emas",
           "placeholder": "Taglarni tanlang"
+        },
+        "upside_down": {
+          "description": "Muvaffaqiyatsiz tekshiruv \"{{up}}\", muvaffaqiyatlisi esa \"{{down}}\" deb hisoblanadi. Masalan, yopiq turishi kerak bo'lgan port uchun.",
+          "label": "Teskari rejim",
+          "push_description": "Push monitorni \"{{down}}\" holatiga o'tkazadi, push kelmagan interval esa uni \"{{up}}\" holatiga qaytaradi.",
+          "slow_response_off": "Teskari rejimda sekin javob ogohlantirishlari o'chiq: tekshiruvi muvaffaqiyatsiz bo'lganda monitor \"{{up}}\" holatida bo'ladi."
         }
       },
       "snmp": {
