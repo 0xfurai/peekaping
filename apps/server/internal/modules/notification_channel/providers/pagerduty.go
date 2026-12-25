@@ -46,12 +46,13 @@ func (p *PagerDutySender) Validate(configJSON string) error {
 	return GenericValidator(cfg.(*PagerDutyConfig))
 }
 
-// getMonitorURL returns what the monitor checks for the PagerDuty source field, or its name
+// getMonitorURL returns what the monitor checks for the PagerDuty source field, or its name. A URL
+// comes without its credentials, query and fragment, as everyone who reads the event sees it.
 func (p *PagerDutySender) getMonitorURL(monitor *monitor.Model) string {
 	if monitor == nil {
 		return ""
 	}
-	if address := monitorAddress(monitor); address != "" {
+	if _, address, _ := shareableAddress(monitor); address != "" {
 		return address
 	}
 	return monitor.Name

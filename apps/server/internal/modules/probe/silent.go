@@ -62,7 +62,7 @@ func (a *redisAnnouncements) Forget(ctx context.Context, probeID string) error {
 // probe.
 type SilentWatch struct {
 	// Monitors counts the active monitors of the local probe that need an instance to be checked:
-	// those that run checks, which a push monitor does not
+	// those that run checks, which push and manual monitors do not
 	Monitors func(ctx context.Context) (int, error)
 	// Announced records which probes were reported
 	Announced Announcements
