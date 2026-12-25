@@ -15,6 +15,8 @@ import { withEffectiveProbes } from "./shared/probe-support";
 const savedMonitor = (body: ReturnType<typeof serializeMonitor>): MonitorMonitorResponseDto => ({
   ...body,
   id: "monitor-1",
+  group_id: body.group_id ?? "",
+  position: 0,
   config: body.config ?? "{}",
   max_retries: body.max_retries ?? 0,
   resend_interval: body.resend_interval ?? 0,

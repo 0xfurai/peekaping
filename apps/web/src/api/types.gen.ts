@@ -926,6 +926,10 @@ export type MonitorCreateUpdateDto = {
    * Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp and mqtt. Omitted on create, it is off; omitted on update, the monitor keeps its setting.
    */
   domain_expiry_notification?: boolean | null;
+  /**
+   * The monitor group the monitor is in, empty for none. Omitted on create, it is in none; omitted on update, it stays where it is.
+   */
+  group_id?: string | null;
   interval: number;
   /**
    * How many of the monitor's locations must be Down for the monitor to be Down: any (one is enough), all (every location that counts) or at_least (location_threshold of them). Omitted on create, the rule is any; omitted on update, the monitor keeps its rule. Locations whose probe is offline, or that haven't reported, don't count.
@@ -977,6 +981,7 @@ export type MonitorCreateUpdateDto = {
     | boolean
     | string
     | (boolean | null)
+    | (string | null)
     | number
     | ("any" | "all" | "at_least")
     | (number | null)
@@ -1067,6 +1072,10 @@ export type MonitorMonitorResponseDto = {
    * Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired.
    */
   domain_expiry_notification: boolean;
+  /**
+   * The monitor group the monitor is in, empty for none
+   */
+  group_id: string;
   id: string;
   interval: number;
   last_heartbeat?: HeartbeatModel;
@@ -1089,6 +1098,10 @@ export type MonitorMonitorResponseDto = {
    * True when the monitor is active but past its workspace's limit of active monitors: the newest active monitors past the limit are not checked, and nothing notifies for them. Lowering a limit pauses and deletes nothing, so the monitor keeps its active setting and runs again once it is within the limit, when the limit is raised or an older monitor is paused or deleted.
    */
   over_limit: boolean;
+  /**
+   * The monitor's place among those of its group, or among the ungrouped ones. The list filtered by group_id is ordered by position and then newest first; 0 is a monitor nobody has placed.
+   */
+  position: number;
   /**
    * The probes that run the monitor's checks, by id: one or more. local is Peekaping itself.
    */
@@ -1143,6 +1156,22 @@ export type MonitorMonitorTypeDisabledResponse = {
   message: string;
 };
 
+export type MonitorMoveDto = {
+  /**
+   * Put the monitor directly after this one, a monitor of the same group
+   */
+  after_id?: string;
+  /**
+   * Put the monitor directly before this one, a monitor of the same group. Without before_id and after_id it goes first.
+   */
+  before_id?: string;
+  /**
+   * The monitor group to put the monitor in, empty for none
+   */
+  group_id: string;
+  [key: string]: unknown | string | undefined;
+};
+
 export type MonitorPartialUpdateDto = {
   active?: boolean | null;
   config?: string | null;
@@ -1150,6 +1179,10 @@ export type MonitorPartialUpdateDto = {
    * Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp and mqtt. Omitted, the monitor keeps its setting.
    */
   domain_expiry_notification?: boolean | null;
+  /**
+   * The monitor group to move the monitor into, empty for none. Omitted, the monitor stays where it is.
+   */
+  group_id?: string | null;
   interval?: number | null;
   /**
    * How many of the monitor's locations must be Down for the monitor to be Down: any, all or at_least. Omitted, the monitor keeps its rule.
@@ -1199,6 +1232,7 @@ export type MonitorPartialUpdateDto = {
     | (boolean | null)
     | (string | null)
     | (boolean | null)
+    | (string | null)
     | (number | null)
     | ("any" | "all" | "at_least" | null)
     | (number | null)
@@ -1250,6 +1284,73 @@ export type MonitorStatPointsSummaryDto = {
    */
   probe_id?: string;
   uptime: number | null;
+};
+
+export type MonitorGroupCreateDto = {
+  /**
+   * 1 to 150 characters, not blank
+   */
+  name: string;
+  /**
+   * The group to put the new one in. Omitted or empty is the top level.
+   */
+  parent_id?: string | null;
+  [key: string]: unknown | string | (string | null) | undefined;
+};
+
+export type MonitorGroupModel = {
+  created_at: string;
+  id: string;
+  /**
+   * The monitors in the group and the groups inside it
+   */
+  monitor_count: number;
+  name: string;
+  /**
+   * The group this one sits in, empty at the top level
+   */
+  parent_id: string;
+  /**
+   * The place among the groups of the same parent. Groups are ordered by position and then newest first; 0 is a group nobody has placed.
+   */
+  position: number;
+  /**
+   * Those of monitor_count that run: active, of a type that is on and within the workspace's limit
+   */
+  running_monitor_count: number;
+  /**
+   * The worst status among the running monitors of the group and the groups inside it: 0 Down, then 2 Pending, 3 Maintenance, 1 Up. Null when no monitor in it is running.
+   */
+  status: number | null;
+  updated_at: string;
+};
+
+export type MonitorGroupMoveDto = {
+  /**
+   * Put the group directly after this one, a group of the same parent
+   */
+  after_id?: string;
+  /**
+   * Put the group directly before this one, a group of the same parent. Without before_id and after_id it goes first.
+   */
+  before_id?: string;
+  /**
+   * The group to put this one in, empty for the top level
+   */
+  parent_id: string;
+  [key: string]: unknown | string | undefined;
+};
+
+export type MonitorGroupPartialUpdateDto = {
+  /**
+   * 1 to 150 characters, not blank
+   */
+  name?: string | null;
+  /**
+   * The group to move this one into; empty is the top level. Omitted, the group stays where it is.
+   */
+  parent_id?: string | null;
+  [key: string]: unknown | (string | null) | (string | null) | undefined;
 };
 
 export type NetguardTargetError = {
@@ -1937,6 +2038,11 @@ export type UtilsApiResponseArrayMonitorMonitorResponseDto = {
   message: string;
 };
 
+export type UtilsApiResponseArrayMonitorGroupModel = {
+  data: Array<MonitorGroupModel> | null;
+  message: string;
+};
+
 export type UtilsApiResponseArrayNotificationChannelModel = {
   data: Array<NotificationChannelModel> | null;
   message: string;
@@ -2079,6 +2185,11 @@ export type UtilsApiResponseMonitorMonitorResponseDto = {
 
 export type UtilsApiResponseMonitorStatPointsSummaryDto = {
   data: MonitorStatPointsSummaryDto;
+  message: string;
+};
+
+export type UtilsApiResponseMonitorGroupModel = {
+  data: MonitorGroupModel;
   message: string;
 };
 
@@ -2307,6 +2418,7 @@ export type WorkspaceportChange = {
 
 export type WorkspaceportCreated = {
   maintenances: number;
+  monitorGroups: number;
   monitors: number;
   notificationChannels: number;
   proxies: number;
@@ -2326,6 +2438,7 @@ export type WorkspaceportDocument = {
   exportedAt?: string;
   format?: string;
   maintenances?: Array<WorkspaceportMaintenance> | null;
+  monitorGroups?: Array<WorkspaceportMonitorGroup> | null;
   monitors?: Array<WorkspaceportMonitor> | null;
   notificationChannels?: Array<WorkspaceportNotificationChannel> | null;
   proxies?: Array<WorkspaceportProxy> | null;
@@ -2339,6 +2452,7 @@ export type WorkspaceportDocument = {
     | string
     | boolean
     | (Array<WorkspaceportMaintenance> | null)
+    | (Array<WorkspaceportMonitorGroup> | null)
     | (Array<WorkspaceportMonitor> | null)
     | (Array<WorkspaceportNotificationChannel> | null)
     | (Array<WorkspaceportProxy> | null)
@@ -2394,12 +2508,14 @@ export type WorkspaceportMonitor = {
     [key: string]: unknown;
   };
   domainExpiryNotification?: boolean;
+  groupRef?: string;
   interval: number;
   locationRule: string;
   locationThreshold?: number;
   maxRetries: number;
   name: string;
   notificationChannelRefs: Array<string> | null;
+  position?: number;
   proxyRef?: string;
   pushToken?: string;
   ref: string;
@@ -2413,6 +2529,13 @@ export type WorkspaceportMonitor = {
   tagRefs: Array<string> | null;
   timeout: number;
   type: string;
+};
+
+export type WorkspaceportMonitorGroup = {
+  name: string;
+  parentRef?: string;
+  position: number;
+  ref: string;
 };
 
 export type WorkspaceportNotificationChannel = {
@@ -5251,6 +5374,404 @@ export type GetMeResponses = {
 
 export type GetMeResponse = GetMeResponses[keyof GetMeResponses];
 
+export type GetMonitorGroupsData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path?: never;
+  query?: never;
+  url: "/api/v1/monitor-groups";
+};
+
+export type GetMonitorGroupsErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type GetMonitorGroupsError =
+  GetMonitorGroupsErrors[keyof GetMonitorGroupsErrors];
+
+export type GetMonitorGroupsResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseArrayMonitorGroupModel;
+};
+
+export type GetMonitorGroupsResponse =
+  GetMonitorGroupsResponses[keyof GetMonitorGroupsResponses];
+
+export type PostMonitorGroupsData = {
+  body: MonitorGroupCreateDto;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path?: never;
+  query?: never;
+  url: "/api/v1/monitor-groups";
+};
+
+export type PostMonitorGroupsErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpxErrorBody;
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostMonitorGroupsError =
+  PostMonitorGroupsErrors[keyof PostMonitorGroupsErrors];
+
+export type PostMonitorGroupsResponses = {
+  /**
+   * Created
+   */
+  201: UtilsApiResponseMonitorGroupModel;
+};
+
+export type PostMonitorGroupsResponse =
+  PostMonitorGroupsResponses[keyof PostMonitorGroupsResponses];
+
+export type DeleteMonitorGroupsByIdData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor group ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitor-groups/{id}";
+};
+
+export type DeleteMonitorGroupsByIdErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type DeleteMonitorGroupsByIdError =
+  DeleteMonitorGroupsByIdErrors[keyof DeleteMonitorGroupsByIdErrors];
+
+export type DeleteMonitorGroupsByIdResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseAny;
+};
+
+export type DeleteMonitorGroupsByIdResponse =
+  DeleteMonitorGroupsByIdResponses[keyof DeleteMonitorGroupsByIdResponses];
+
+export type GetMonitorGroupsByIdData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor group ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitor-groups/{id}";
+};
+
+export type GetMonitorGroupsByIdErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type GetMonitorGroupsByIdError =
+  GetMonitorGroupsByIdErrors[keyof GetMonitorGroupsByIdErrors];
+
+export type GetMonitorGroupsByIdResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseMonitorGroupModel;
+};
+
+export type GetMonitorGroupsByIdResponse =
+  GetMonitorGroupsByIdResponses[keyof GetMonitorGroupsByIdResponses];
+
+export type PatchMonitorGroupsByIdData = {
+  body: MonitorGroupPartialUpdateDto;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor group ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitor-groups/{id}";
+};
+
+export type PatchMonitorGroupsByIdErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpxErrorBody;
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PatchMonitorGroupsByIdError =
+  PatchMonitorGroupsByIdErrors[keyof PatchMonitorGroupsByIdErrors];
+
+export type PatchMonitorGroupsByIdResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseMonitorGroupModel;
+};
+
+export type PatchMonitorGroupsByIdResponse =
+  PatchMonitorGroupsByIdResponses[keyof PatchMonitorGroupsByIdResponses];
+
+export type PostMonitorGroupsByIdMoveData = {
+  body: MonitorGroupMoveDto;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor group ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitor-groups/{id}/move";
+};
+
+export type PostMonitorGroupsByIdMoveErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpxErrorBody;
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostMonitorGroupsByIdMoveError =
+  PostMonitorGroupsByIdMoveErrors[keyof PostMonitorGroupsByIdMoveErrors];
+
+export type PostMonitorGroupsByIdMoveResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseMonitorGroupModel;
+};
+
+export type PostMonitorGroupsByIdMoveResponse =
+  PostMonitorGroupsByIdMoveResponses[keyof PostMonitorGroupsByIdMoveResponses];
+
+export type PostMonitorGroupsByIdPauseData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor group ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitor-groups/{id}/pause";
+};
+
+export type PostMonitorGroupsByIdPauseErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostMonitorGroupsByIdPauseError =
+  PostMonitorGroupsByIdPauseErrors[keyof PostMonitorGroupsByIdPauseErrors];
+
+export type PostMonitorGroupsByIdPauseResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseMonitorGroupModel;
+};
+
+export type PostMonitorGroupsByIdPauseResponse =
+  PostMonitorGroupsByIdPauseResponses[keyof PostMonitorGroupsByIdPauseResponses];
+
+export type PostMonitorGroupsByIdResumeData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor group ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitor-groups/{id}/resume";
+};
+
+export type PostMonitorGroupsByIdResumeErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Forbidden
+   */
+  403: LimitsReachedResponse | HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostMonitorGroupsByIdResumeError =
+  PostMonitorGroupsByIdResumeErrors[keyof PostMonitorGroupsByIdResumeErrors];
+
+export type PostMonitorGroupsByIdResumeResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseMonitorGroupModel;
+};
+
+export type PostMonitorGroupsByIdResumeResponse =
+  PostMonitorGroupsByIdResumeResponses[keyof PostMonitorGroupsByIdResumeResponses];
+
 export type GetMonitorsData = {
   body?: never;
   headers?: {
@@ -5265,6 +5786,10 @@ export type GetMonitorsData = {
      * Active status
      */
     active?: boolean;
+    /**
+     * A monitor group's ID for the monitors directly in it, or none for the ungrouped ones. With it the monitors are ordered by position and then newest first; without it, newest first.
+     */
+    group_id?: string;
     /**
      * Items per page
      */
@@ -5777,6 +6302,60 @@ export type GetMonitorsByIdHeartbeatsResponses = {
 
 export type GetMonitorsByIdHeartbeatsResponse =
   GetMonitorsByIdHeartbeatsResponses[keyof GetMonitorsByIdHeartbeatsResponses];
+
+export type PostMonitorsByIdMoveData = {
+  body: MonitorMoveDto;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitors/{id}/move";
+};
+
+export type PostMonitorsByIdMoveErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpxErrorBody;
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostMonitorsByIdMoveError =
+  PostMonitorsByIdMoveErrors[keyof PostMonitorsByIdMoveErrors];
+
+export type PostMonitorsByIdMoveResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseMonitorMonitorResponseDto;
+};
+
+export type PostMonitorsByIdMoveResponse =
+  PostMonitorsByIdMoveResponses[keyof PostMonitorsByIdMoveResponses];
 
 export type PostMonitorsByIdResetData = {
   body?: never;

@@ -108,6 +108,15 @@ export const domainExpiryDefaultValues = {
   domain_expiry_notification: false,
 };
 
+// The monitor group the monitor is in, "" for none
+export const groupSchema = z.object({
+  group_id: z.string().optional(),
+});
+
+export const groupDefaultValues = {
+  group_id: "",
+};
+
 export const SLOW_RESPONSE_MODES = ["off", "fixed", "baseline"] as const;
 
 export type SlowResponseMode = (typeof SLOW_RESPONSE_MODES)[number];
@@ -134,10 +143,11 @@ export const slowResponseDefaultValues = {
   slow_response_consecutive: 3 as number | null,
 };
 
-// The fields every monitor type has: the general, intervals, notifications, domain expiry, tags,
-// probe, location rule and slow response sections. A type's schema merges this and adds its own fields;
-// proxies are added by the types that use one.
+// The fields every monitor type has: the general, group, intervals, notifications, domain expiry,
+// tags, probe, location rule and slow response sections. A type's schema merges this and adds its
+// own fields; proxies are added by the types that use one.
 export const monitorBaseSchema = generalSchema
+  .merge(groupSchema)
   .merge(intervalsSchema)
   .merge(notificationsSchema)
   .merge(domainExpirySchema)
@@ -150,6 +160,7 @@ export type MonitorBaseValues = z.infer<typeof monitorBaseSchema>;
 
 export const monitorBaseDefaultValues: MonitorBaseValues = {
   ...generalDefaultValues,
+  ...groupDefaultValues,
   ...intervalsDefaultValues,
   ...notificationsDefaultValues,
   ...domainExpiryDefaultValues,
