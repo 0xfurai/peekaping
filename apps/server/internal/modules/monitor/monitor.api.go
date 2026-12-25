@@ -35,6 +35,11 @@ type UpdatePartialParams struct {
 }
 type UpdatePartialInput = httpx.Input[PartialUpdateDto, UpdatePartialParams]
 
+type MoveParams struct {
+	Id string `path:"id" doc:"Monitor ID" required:"true"`
+}
+type MoveInput = httpx.Input[MoveDto, MoveParams]
+
 type DeleteParams struct {
 	Id string `path:"id" doc:"Monitor ID" required:"true"`
 }

@@ -12,6 +12,7 @@ import (
 	"peekaping/internal/modules/monitor_notification"
 	"peekaping/internal/modules/monitor_tag"
 	"peekaping/internal/modules/monitor_tls_info"
+	"peekaping/internal/modules/shared"
 	"peekaping/internal/modules/stale"
 	"peekaping/internal/modules/workspace"
 	"peekaping/internal/modules/workspace/workspacehttp"
@@ -395,6 +396,35 @@ func (ic *MonitorController) UpdatePartial(ctx context.Context, input *UpdatePar
 	}
 
 	return httpx.Reply(http.StatusOK, utils.NewSuccessResponse("Monitor updated successfully", response))
+}
+
+func (ic *MonitorController) Move(ctx context.Context, input *MoveInput) (*httpx.Output[utils.ApiResponse[*MonitorResponseDto]], error) {
+	workspaceID, err := workspacehttp.Scope(ctx)
+	if err != nil {
+		return nil, err
+	}
+	move, err := input.Decode()
+	if err != nil {
+		return nil, badRequest("Invalid request body")
+	}
+	if err := validation.Validate.Struct(&move); err != nil {
+		return nil, badRequest(err.Error())
+	}
+
+	moved, err := ic.monitorService.Move(ctx, workspaceID, input.Request.PathValue("id"), &move)
+	if errors.Is(err, shared.ErrTwoNeighbours) || errors.Is(err, shared.ErrNotANeighbour) {
+		return nil, badRequest(err.Error())
+	}
+	if err != nil {
+		return nil, ic.failWrite("move", err)
+	}
+
+	response, err := ic.withLinksOf(ctx, moved)
+	if err != nil {
+		ic.logger.Errorw("Failed to fetch monitor links", "error", err)
+		return nil, httpx.Fail(http.StatusInternalServerError, utils.NewFailResponse("Internal server error"))
+	}
+	return httpx.Reply(http.StatusOK, utils.NewSuccessResponse("Monitor moved successfully", response))
 }
 
 // failCreate maps the error of a create to its response.

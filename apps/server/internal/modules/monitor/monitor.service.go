@@ -70,6 +70,8 @@ type Service interface {
 	// id alone, such as the one that stores a status change
 	UpdatePartialAnyWorkspace(ctx context.Context, id string, monitor *PartialUpdateDto, noPublish bool) (*Model, error)
 	Delete(ctx context.Context, workspaceID workspace.ID, id string) error
+	// Move puts the monitor in a group, or in none, next to a monitor there, without saving any
+	Move(ctx context.Context, workspaceID workspace.ID, id string, move *MoveDto) (*Model, error)
 	ValidateMonitorConfig(monitorType string, configJSON string) error
 	// MinCheckInterval is the smallest interval and retry interval, in seconds, that a write to the
 	// workspace may set: the stricter of MIN_CHECK_INTERVAL and the workspace's own limit, and never

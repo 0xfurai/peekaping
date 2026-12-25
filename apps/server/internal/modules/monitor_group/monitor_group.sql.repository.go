@@ -8,6 +8,7 @@ import (
 
 	"peekaping/internal/dbtx"
 	"peekaping/internal/limits"
+	"peekaping/internal/modules/shared"
 	"peekaping/internal/modules/workspace"
 
 	"github.com/google/uuid"
@@ -116,6 +117,15 @@ func (r *SQLRepositoryImpl) Update(ctx context.Context, workspaceID workspace.ID
 		Set("position = ?", entity.Position).
 		Set("updated_at = ?", time.Now().UTC()).
 		Where("id = ?", entity.ID).Where("workspace_id = ?", string(workspaceID)).
+		Exec(ctx)
+	return requireOneRow(result, err)
+}
+
+func (r *SQLRepositoryImpl) Place(ctx context.Context, workspaceID workspace.ID, placed shared.Placed) error {
+	result, err := dbtx.DB(ctx, r.db).NewUpdate().Model((*sqlModel)(nil)).
+		Set("parent_id = ?", nullable(placed.Container)).
+		Set("position = ?", placed.Position).
+		Where("id = ?", placed.ID).Where("workspace_id = ?", string(workspaceID)).
 		Exec(ctx)
 	return requireOneRow(result, err)
 }

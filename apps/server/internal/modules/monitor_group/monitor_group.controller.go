@@ -8,6 +8,7 @@ import (
 
 	"peekaping/internal/httpx"
 	"peekaping/internal/limits"
+	"peekaping/internal/modules/shared"
 	"peekaping/internal/modules/workspace/workspacehttp"
 	"peekaping/internal/utils"
 	"peekaping/internal/validation"
@@ -37,6 +38,8 @@ func (c *Controller) fail(action string, err error) error {
 		return httpx.Fail(http.StatusNotFound, utils.NewFailResponse("Monitor group not found"))
 	case errors.Is(err, ErrParentNotFound):
 		return badRequest("Monitor group not found")
+	case errors.Is(err, shared.ErrTwoNeighbours), errors.Is(err, shared.ErrNotANeighbour):
+		return badRequest(err.Error())
 	case errors.Is(err, ErrCycle):
 		return badRequest("A group can't be put inside itself or inside a group within it")
 	}
@@ -154,4 +157,23 @@ func (c *Controller) setActive(ctx context.Context, id string, active bool, mess
 		return nil, c.fail("pause or resume", err)
 	}
 	return reply(http.StatusOK, message, group)
+}
+
+func (c *Controller) Move(ctx context.Context, input *MoveInput) (groupResponse, error) {
+	workspaceID, err := workspacehttp.Scope(ctx)
+	if err != nil {
+		return nil, err
+	}
+	dto, err := input.Decode()
+	if err != nil {
+		return nil, badRequest("Invalid request body")
+	}
+	if err := valid(&dto, nil); err != nil {
+		return nil, err
+	}
+	group, err := c.service.Move(ctx, workspaceID, input.Request.PathValue("id"), &dto)
+	if err != nil {
+		return nil, c.fail("move", err)
+	}
+	return reply(http.StatusOK, "Monitor group moved successfully", group)
 }

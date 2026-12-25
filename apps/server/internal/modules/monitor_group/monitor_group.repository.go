@@ -3,6 +3,7 @@ package monitor_group
 import (
 	"context"
 
+	"peekaping/internal/modules/shared"
 	"peekaping/internal/modules/workspace"
 )
 
@@ -18,6 +19,8 @@ type Repository interface {
 	FindAll(ctx context.Context, workspaceID workspace.ID) ([]*Model, error)
 	// Update stores the group's name, parent and position, and gives it a new updated_at
 	Update(ctx context.Context, workspaceID workspace.ID, entity *Model) error
+	// Place writes the group's parent (the place's container) and position, and nothing else
+	Place(ctx context.Context, workspaceID workspace.ID, placed shared.Placed) error
 	Delete(ctx context.Context, workspaceID workspace.ID, id string) error
 	// LockWorkspace holds the workspace until the transaction ctx carries ends, so that two writes
 	// that change the tree of groups, or its order, never run beside each other

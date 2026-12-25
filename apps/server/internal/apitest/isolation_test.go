@@ -151,6 +151,7 @@ var isolationCases = map[string]isolationCase{
 	"PATCH /api/v1/monitors/{id}":      byID("monitor", withBody(map[string]any{"name": "Hijacked", "active": false})),
 	"DELETE /api/v1/monitors/{id}":     byID("monitor", plain),
 	"POST /api/v1/monitors/{id}/reset": byID("monitor", plain),
+	"POST /api/v1/monitors/{id}/move":  byID("monitor", withBody(map[string]any{"group_id": ""})),
 	"GET /api/v1/monitors/{id}/heartbeats": byID("monitor", func(isolationIDs) []isolationRequest {
 		return []isolationRequest{notFound("", nil), {name: "important", query: "?important=true&reverse=true", status: http.StatusNotFound}}
 	}),
@@ -167,6 +168,7 @@ var isolationCases = map[string]isolationCase{
 	"GET /api/v1/monitor-groups/{id}":         byID("monitor group", plain),
 	"PATCH /api/v1/monitor-groups/{id}":       byID("monitor group", withBody(map[string]any{"name": "Hijacked", "parent_id": ""})),
 	"DELETE /api/v1/monitor-groups/{id}":      byID("monitor group", plain),
+	"POST /api/v1/monitor-groups/{id}/move":   byID("monitor group", withBody(map[string]any{"parent_id": ""})),
 	"POST /api/v1/monitor-groups/{id}/pause":  byID("monitor group", plain),
 	"POST /api/v1/monitor-groups/{id}/resume": byID("monitor group", plain),
 

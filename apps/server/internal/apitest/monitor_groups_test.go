@@ -505,3 +505,150 @@ func TestMonitorGroups_AResumeOverTheLimitChangesNothing(t *testing.T) {
 		assert.Equal(t, []bool{true, true, true}, a.active(t, inside...))
 	})
 }
+
+// moveInGroup moves the monitor into the group, before or after a neighbour when one is given
+func (a *app) moveInGroup(t *testing.T, id, groupID string, neighbour ...string) groupedMonitor {
+	t.Helper()
+	body := map[string]any{"group_id": groupID}
+	if len(neighbour) == 2 {
+		body[neighbour[0]] = neighbour[1]
+	}
+	return decode[groupedMonitor](t, a.request(t, http.MethodPost, monitorsPath+"/"+id+"/move", body, a.asAdmin), http.StatusOK)
+}
+
+func (a *app) moveGroup(t *testing.T, id, parentID string, neighbour ...string) group {
+	t.Helper()
+	body := map[string]any{"parent_id": parentID}
+	if len(neighbour) == 2 {
+		body[neighbour[0]] = neighbour[1]
+	}
+	return decode[group](t, a.request(t, http.MethodPost, groupsPath+"/"+id+"/move", body, a.asAdmin), http.StatusOK)
+}
+
+// groupsIn are the names of the groups in the parent, in the list's order
+func (a *app) groupsIn(t *testing.T, parentID string) []string {
+	t.Helper()
+	var names []string
+	for _, g := range a.groups(t) {
+		if g.ParentID == parentID {
+			names = append(names, g.Name)
+		}
+	}
+	return names
+}
+
+// AC6 and AC7: the order of a group's monitors is the workspace's, and newest first until someone
+// reorders
+func TestMonitorGroups_AMoveOrdersAGroupsMonitors(t *testing.T) {
+	parallel(t)
+	forEachDatabase(t, func(t *testing.T, a *app) {
+		member := a.userIn(t, "member@example.com", a.firstWorkspace(t), "member")
+		prod := a.createGroup(t, "Prod", "")
+		one := a.createMonitorIn(t, "One", prod.ID)
+		two := a.createMonitorIn(t, "Two", prod.ID)
+		three := a.createMonitorIn(t, "Three", prod.ID)
+		loose := a.createMonitorIn(t, "Loose", "")
+		list := "?group_id=" + prod.ID
+		require.Equal(t, []string{"Three", "Two", "One"}, a.monitorNames(t, list), "newest first")
+		before := a.groupedMonitor(t, two)
+		heard := a.heardUpdates(t)
+
+		moved := a.moveInGroup(t, one, prod.ID)
+
+		assert.Equal(t, 1, moved.Position, "with no neighbour it goes first")
+		assert.Equal(t, []string{"One", "Three", "Two"}, a.monitorNames(t, list))
+		a.moveInGroup(t, one, prod.ID, "after_id", three)
+		assert.Equal(t, []string{"Three", "One", "Two"}, a.monitorNames(t, list))
+		a.moveInGroup(t, two, prod.ID, "before_id", one)
+		assert.Equal(t, []string{"Three", "Two", "One"}, a.monitorNames(t, list))
+		assert.Equal(t, []int{1, 2, 3}, []int{a.groupedMonitor(t, three).Position, a.groupedMonitor(t, two).Position, a.groupedMonitor(t, one).Position})
+		assert.Equal(t, before.UpdatedAt, a.groupedMonitor(t, two).UpdatedAt, "a move or renumber is not a save")
+
+		// another group, and no group
+		in := a.moveInGroup(t, loose, prod.ID, "after_id", two)
+		assert.Equal(t, prod.ID, in.GroupID)
+		assert.Equal(t, []string{"Three", "Two", "Loose", "One"}, a.monitorNames(t, list))
+		out := a.moveInGroup(t, three, "")
+		assert.Empty(t, out.GroupID)
+		assert.Equal(t, []string{"Three"}, a.monitorNames(t, "?group_id=none"))
+
+		// a new monitor comes first, and the list without a group is newest first as it was
+		a.createMonitorIn(t, "Four", prod.ID)
+		listed := decode[[]groupedMonitor](t, a.request(t, http.MethodGet, monitorsPath+list, nil, member), http.StatusOK)
+		require.Len(t, listed, 4)
+		assert.Equal(t, "Four", listed[0].Name, "the order is every member's")
+		assert.Equal(t, []string{"Four", "Loose", "Three", "Two", "One"}, a.monitorNames(t, ""))
+		time.Sleep(50 * time.Millisecond)
+		assert.Len(t, heard.seen(), 0, "a move publishes nothing")
+	})
+}
+
+// AC6: groups are ordered among those of one parent
+func TestMonitorGroups_AMoveOrdersGroups(t *testing.T) {
+	parallel(t)
+	forEachDatabase(t, func(t *testing.T, a *app) {
+		one := a.createGroup(t, "One", "")
+		two := a.createGroup(t, "Two", "")
+		three := a.createGroup(t, "Three", "")
+		require.Equal(t, []string{"Three", "Two", "One"}, a.groupsIn(t, ""))
+
+		assert.Equal(t, 1, a.moveGroup(t, one.ID, "").Position)
+		assert.Equal(t, []string{"One", "Three", "Two"}, a.groupsIn(t, ""))
+		a.moveGroup(t, one.ID, "", "after_id", three.ID)
+		assert.Equal(t, []string{"Three", "One", "Two"}, a.groupsIn(t, ""))
+		a.moveGroup(t, two.ID, "", "before_id", one.ID)
+		assert.Equal(t, []string{"Three", "Two", "One"}, a.groupsIn(t, ""))
+
+		moved := a.moveGroup(t, two.ID, three.ID)
+		assert.Equal(t, three.ID, moved.ParentID)
+		a.moveGroup(t, one.ID, three.ID, "after_id", two.ID)
+		assert.Equal(t, []string{"Two", "One"}, a.groupsIn(t, three.ID))
+		assert.Equal(t, []string{"Three"}, a.groupsIn(t, ""))
+
+		w := a.request(t, http.MethodPost, groupsPath+"/"+three.ID+"/move", map[string]any{"parent_id": one.ID}, a.asAdmin)
+		require.Equal(t, http.StatusBadRequest, w.Code, w.Body.String())
+		assert.Contains(t, w.Body.String(), "A group can't be put inside itself")
+		assert.Equal(t, []string{"Three"}, a.groupsIn(t, ""))
+	})
+}
+
+// A move that names no container, two neighbours, or a neighbour that isn't there is refused
+func TestMonitorGroups_RefusedMoves(t *testing.T) {
+	parallel(t)
+	forEachDatabase(t, func(t *testing.T, a *app) {
+		prod := a.createGroup(t, "Prod", "")
+		other := a.createGroup(t, "Other", "")
+		inner := a.createGroup(t, "Inner", prod.ID)
+		one := a.createMonitorIn(t, "One", prod.ID)
+		two := a.createMonitorIn(t, "Two", prod.ID)
+		loose := a.createMonitorIn(t, "Loose", "")
+		unknown := uuid.NewString()
+
+		for name, body := range map[string]map[string]any{
+			"no group_id":              {},
+			"an unknown group":         {"group_id": unknown},
+			"both neighbours":          {"group_id": prod.ID, "before_id": two, "after_id": two},
+			"a neighbour not in there": {"group_id": prod.ID, "after_id": loose},
+			"an unknown neighbour":     {"group_id": prod.ID, "before_id": unknown},
+			"the monitor itself":       {"group_id": prod.ID, "after_id": one},
+		} {
+			w := a.request(t, http.MethodPost, monitorsPath+"/"+one+"/move", body, a.asAdmin)
+			assert.Equal(t, http.StatusBadRequest, w.Code, name+" "+w.Body.String())
+		}
+		for name, body := range map[string]map[string]any{
+			"no parent_id":             {},
+			"an unknown parent":        {"parent_id": unknown},
+			"both neighbours":          {"parent_id": "", "before_id": prod.ID, "after_id": prod.ID},
+			"a neighbour not in there": {"parent_id": "", "after_id": inner.ID},
+			"an unknown neighbour":     {"parent_id": "", "before_id": unknown},
+		} {
+			w := a.request(t, http.MethodPost, groupsPath+"/"+other.ID+"/move", body, a.asAdmin)
+			assert.Equal(t, http.StatusBadRequest, w.Code, name+" "+w.Body.String())
+		}
+		assert.Equal(t, http.StatusNotFound, a.request(t, http.MethodPost, monitorsPath+"/"+unknown+"/move", map[string]any{"group_id": ""}, a.asAdmin).Code)
+		assert.Equal(t, http.StatusNotFound, a.request(t, http.MethodPost, groupsPath+"/"+unknown+"/move", map[string]any{"parent_id": ""}, a.asAdmin).Code)
+		assert.Equal(t, []string{"Two", "One"}, a.monitorNames(t, "?group_id="+prod.ID), "nothing moved")
+		assert.Zero(t, a.groupedMonitor(t, two).Position)
+		assert.Equal(t, []string{"Other", "Prod"}, a.groupsIn(t, ""))
+	})
+}

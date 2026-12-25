@@ -23,6 +23,8 @@ type Service interface {
 	Create(ctx context.Context, workspaceID workspace.ID, dto *CreateDto) (*Model, error)
 	UpdatePartial(ctx context.Context, workspaceID workspace.ID, id string, dto *PartialUpdateDto) (*Model, error)
 	Delete(ctx context.Context, workspaceID workspace.ID, id string) error
+	// Move puts the group in a parent, next to a group there
+	Move(ctx context.Context, workspaceID workspace.ID, id string, move *MoveDto) (*Model, error)
 	// SetActive pauses or resumes every monitor in the group and the groups inside it, all or none
 	SetActive(ctx context.Context, workspaceID workspace.ID, id string, active bool) (*Model, error)
 }
@@ -181,6 +183,48 @@ func reparent(groups []*Model, group *Model, parentID string) error {
 	return nil
 }
 
+// Move puts the group in the parent, next to the sibling the request names, and numbers the parent's
+// groups from 1
+func (s *ServiceImpl) Move(ctx context.Context, workspaceID workspace.ID, id string, move *MoveDto) (*Model, error) {
+	err := s.held(ctx, workspaceID, func(ctx context.Context, groups []*Model) error {
+		group, err := require(groups, id)
+		if err != nil {
+			return err
+		}
+		places, err := placesOfMove(groups, group, move)
+		if err != nil {
+			return err
+		}
+		return s.place(ctx, workspaceID, places)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return s.FindByID(ctx, workspaceID, id)
+}
+
+// placesOfMove are the places that the move of the group changes
+func placesOfMove(groups []*Model, group *Model, move *MoveDto) ([]shared.Placed, error) {
+	var parentID string
+	if move.ParentID != nil {
+		parentID = *move.ParentID
+	}
+	parentID, err := parentIn(groups, parentID)
+	if err != nil {
+		return nil, err
+	}
+	if err := requireNoCycle(groups, group.ID, parentID); err != nil {
+		return nil, err
+	}
+	var siblings []shared.Placed
+	for _, g := range groups {
+		if g.ParentID == parentID {
+			siblings = append(siblings, placedGroup(g))
+		}
+	}
+	return shared.Move(siblings, placedGroup(group), parentID, utils.LowerUUID(move.BeforeID), utils.LowerUUID(move.AfterID))
+}
+
 func (s *ServiceImpl) Delete(ctx context.Context, workspaceID workspace.ID, id string) error {
 	return s.held(ctx, workspaceID, func(ctx context.Context, groups []*Model) error {
 		group, err := require(groups, id)
@@ -200,9 +244,7 @@ func (s *ServiceImpl) Delete(ctx context.Context, workspaceID workspace.ID, id s
 // moveGroupsUp puts the groups inside the group into its parent, after those the parent has
 func (s *ServiceImpl) moveGroupsUp(ctx context.Context, workspaceID workspace.ID, groups []*Model, group *Model) error {
 	var siblings, inside []shared.Placed
-	byID := make(map[string]*Model, len(groups))
 	for _, g := range groups {
-		byID[g.ID] = g
 		switch {
 		case g.ID == group.ID:
 		case g.ParentID == group.ParentID:
@@ -211,10 +253,13 @@ func (s *ServiceImpl) moveGroupsUp(ctx context.Context, workspaceID workspace.ID
 			inside = append(inside, placedGroup(g))
 		}
 	}
-	for _, placed := range shared.Append(siblings, inside, group.ParentID) {
-		moved := byID[placed.ID]
-		moved.ParentID, moved.Position = placed.Container, placed.Position
-		if err := s.repository.Update(ctx, workspaceID, moved); err != nil {
+	return s.place(ctx, workspaceID, shared.Append(siblings, inside, group.ParentID))
+}
+
+// place writes where each of the groups goes
+func (s *ServiceImpl) place(ctx context.Context, workspaceID workspace.ID, places []shared.Placed) error {
+	for _, placed := range places {
+		if err := s.repository.Place(ctx, workspaceID, placed); err != nil {
 			return err
 		}
 	}
