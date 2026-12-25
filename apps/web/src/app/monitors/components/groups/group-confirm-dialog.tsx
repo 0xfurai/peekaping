@@ -20,6 +20,8 @@ interface GroupConfirmDialogProps {
   pending: boolean;
   onConfirm: () => void;
   onClose: () => void;
+  // What gets the focus on closing, unless it is null: then what had it before
+  focusAfter?: () => HTMLElement | null;
 }
 
 const GroupConfirmDialog = ({
@@ -30,9 +32,10 @@ const GroupConfirmDialog = ({
   pending,
   onConfirm,
   onClose,
+  focusAfter,
 }: GroupConfirmDialogProps) => {
   const { t } = useLocalizedTranslation();
-  const returnFocus = useReturnFocus();
+  const returnFocus = useReturnFocus(focusAfter);
   return (
     <AlertDialog open onOpenChange={(open) => !open && onClose()}>
       <AlertDialogContent onCloseAutoFocus={returnFocus}>

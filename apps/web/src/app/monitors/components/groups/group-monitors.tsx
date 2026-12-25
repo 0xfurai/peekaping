@@ -26,15 +26,25 @@ interface GroupMonitorsProps {
 
 // The cards of the monitors directly in one group, or in none. More load as the end comes into view.
 const GroupMonitors = ({ groupId, empty }: GroupMonitorsProps) => {
-  const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useGroupMonitors(groupId);
+  const {
+    data,
+    isLoading,
+    isError,
+    refetch,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError: moreFailed,
+  } = useGroupMonitors(groupId);
   const { hasRemoteProbe, monitorProbes, unsupportedProbeIds } = useProbes();
   const monitors = (data?.pages.flatMap((page) => page.data || []) || []) as MonitorMonitorResponseDto[];
 
   const handleObserver = useCallback(
     ([entry]: IntersectionObserverEntry[]) => {
-      if (entry.isIntersecting && hasNextPage && !isFetchingNextPage) fetchNextPage();
+      // After a page that failed, the next try is the user's
+      if (entry.isIntersecting && hasNextPage && !isFetchingNextPage && !moreFailed) fetchNextPage();
     },
-    [fetchNextPage, hasNextPage, isFetchingNextPage]
+    [fetchNextPage, hasNextPage, isFetchingNextPage, moreFailed]
   );
   const { ref: sentinelRef } = useIntersectionObserver<HTMLDivElement>(handleObserver);
 
@@ -66,6 +76,11 @@ const GroupMonitors = ({ groupId, empty }: GroupMonitorsProps) => {
       </SortableContext>
       <div ref={sentinelRef} style={{ height: 1 }} />
       {loadingMore && <Loading rows={3} />}
+      {moreFailed && !isFetchingNextPage && (
+        <div className="mb-2 px-3 py-3">
+          <LoadError onRetry={() => fetchNextPage()} />
+        </div>
+      )}
     </>
   );
 };

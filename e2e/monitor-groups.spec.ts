@@ -322,6 +322,11 @@ test('an answer closes only the dialog that asked, and focus goes back to the me
     await chooseFromMenu(page, berlin, 'Delete');
     await page.getByRole('button', { name: 'Cancel' }).click();
     await expect(page.getByRole('button', { name: `Actions for ${berlin}`, exact: true })).toBeFocused();
+    // Its menu button goes with the group, so the focus goes to a button that stays
+    await chooseFromMenu(page, berlin, 'Delete');
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(group(page, berlin)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'New group', exact: true })).toBeFocused();
   } finally {
     await cleanUp(api, id, []);
   }
@@ -347,6 +352,74 @@ test("a group whose monitors can't be read says so and offers to try again", asy
     await page.unroute(list);
     await retry.click();
     await expect(namesIn(group(page, europe))).toHaveText([website]);
+  } finally {
+    await cleanUp(api, id, monitors);
+  }
+});
+
+test("a next page of monitors that can't be read is asked for again only by the user", async ({ page }) => {
+  const id = randomID();
+  const europe = `Europe ${id}`;
+  const api = await adminAPI(page);
+  const monitors: string[] = [];
+  try {
+    const europeId = await createGroup(api, europe);
+    for (let i = 0; i < 21; i++) {
+      const monitor = await createHTTPMonitor(api, `Website ${i} ${id}`, targetURL(id), { active: false });
+      monitors.push(monitor.id);
+      await api.patch(`monitors/${monitor.id}`, { data: { group_id: europeId } });
+    }
+    const nextPage = (url: URL) => url.searchParams.get('group_id') === europeId && url.searchParams.get('page') === '1';
+    let reads = 0;
+    await page.route(nextPage, (route) => {
+      reads++;
+      return route.fulfill({ status: 500, json: {} });
+    });
+    await page.goto('/monitors');
+    await expect(namesIn(group(page, europe))).toHaveCount(20);
+    await namesIn(group(page, europe)).last().scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 2000);
+    const retry = group(page, europe).getByRole('alert').getByRole('button', { name: 'Retry' });
+    await expect(retry).toBeInViewport();
+    await page.waitForTimeout(1000);
+    expect(reads).toBe(1);
+
+    await page.unroute(nextPage);
+    await retry.click();
+    await expect(namesIn(group(page, europe))).toHaveCount(21);
+    await expect(retry).toBeHidden();
+  } finally {
+    await cleanUp(api, id, monitors);
+  }
+});
+
+test('a move that is saved after the edit form was opened keeps what was typed there', async ({ page }) => {
+  const id = randomID();
+  const [europe, website] = [`Europe ${id}`, `Website ${id}`];
+  const api = await adminAPI(page);
+  const monitors: string[] = [];
+  try {
+    await createGroup(api, europe);
+    const monitor = await createHTTPMonitor(api, website, targetURL(id), { active: false });
+    monitors.push(monitor.id);
+    let answer = () => {};
+    const held = new Promise<void>((resolve) => (answer = resolve));
+    await page.route(`**/monitors/${monitor.id}/move`, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto('/monitors');
+    await dragTo(page, handle(page, website), () => group(page, europe).getByTestId('monitor-group-header'));
+    await expect(namesIn(group(page, europe))).toHaveText([website]);
+
+    await namesIn(group(page, europe)).click();
+    await page.getByRole('button', { name: 'Edit' }).click();
+    const name = page.locator('input[name="name"]');
+    await expect(name).toHaveValue(website);
+    await name.fill('Half typed');
+    answer();
+    await expect(page.getByRole('combobox', { name: 'Group', exact: true })).toHaveText(europe);
+    await expect(name).toHaveValue('Half typed');
   } finally {
     await cleanUp(api, id, monitors);
   }

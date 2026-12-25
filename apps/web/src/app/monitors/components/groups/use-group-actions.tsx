@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   deleteMonitorGroupsByIdMutation,
   patchMonitorGroupsByIdMutation,
@@ -28,6 +28,9 @@ export const useGroupActions = (onCreatedInside: (parentId: string) => void) => 
   const queryClient = useQueryClient();
   const [asking, setAsking] = useState<Asking | null>(null);
   const close = () => setAsking(null);
+  const newGroupButton = useRef<HTMLButtonElement>(null);
+  // The group last deleted, whose menu button had the focus and goes with it
+  const deletedId = useRef<string>(undefined);
 
   const done = {
     // The dialog that asked. By the time the answer comes, it can be closed and another one open.
@@ -46,7 +49,14 @@ export const useGroupActions = (onCreatedInside: (parentId: string) => void) => 
     ...done,
     onError: showLimitReached(t, done.onError),
   });
-  const remove = useMutation({ ...deleteMonitorGroupsByIdMutation(), ...done });
+  const remove = useMutation({
+    ...deleteMonitorGroupsByIdMutation(),
+    ...done,
+    onSuccess: (data, variables, context) => {
+      deletedId.current = variables.path.id;
+      done.onSuccess(data, variables, context);
+    },
+  });
 
   const actions: GroupActions = {
     rename: (group) => setAsking({ kind: "rename", group }),
@@ -106,10 +116,11 @@ export const useGroupActions = (onCreatedInside: (parentId: string) => void) => 
           pending={remove.isPending}
           onClose={close}
           onConfirm={() => remove.mutate({ path: { id: asking.group.id } })}
+          focusAfter={() => (deletedId.current === asking.group.id ? newGroupButton.current : null)}
         />
       )}
     </>
   );
 
-  return { actions, createTopLevel, dialogs };
+  return { actions, createTopLevel, newGroupButton, dialogs };
 };

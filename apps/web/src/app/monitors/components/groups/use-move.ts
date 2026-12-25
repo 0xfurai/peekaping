@@ -8,7 +8,7 @@ import type { Move } from "./drop";
 import { moveGroup, moveMonitorInList } from "./move-cache";
 import { NO_GROUP } from "./queries";
 import { refreshAfterGroupChange } from "./refresh";
-import { takeSnapshot } from "./snapshot";
+import { changeWithUndo } from "./snapshot";
 
 type MonitorPages = InfiniteData<UtilsApiResponseArrayMonitorMonitorResponseDto>;
 
@@ -38,14 +38,15 @@ export const useMove = () => {
       const groups = { queryKey: getMonitorGroupsQueryKey() };
       // So that an answer already on its way doesn't undo what is shown
       await Promise.all([queryClient.cancelQueries(lists), queryClient.cancelQueries(groups)]);
-      const restore = takeSnapshot(queryClient, lists, groups);
-
-      if (move.kind === "group") {
-        queryClient.setQueryData<UtilsApiResponseArrayMonitorGroupModel>(
-          getMonitorGroupsQueryKey(),
-          (old) => old && { ...old, data: moveGroup(old.data ?? [], move) }
-        );
-      } else if (monitor) {
+      const undo = changeWithUndo(queryClient, [lists, groups], () => {
+        if (move.kind === "group") {
+          queryClient.setQueryData<UtilsApiResponseArrayMonitorGroupModel>(
+            getMonitorGroupsQueryKey(),
+            (old) => old && { ...old, data: moveGroup(old.data ?? [], move) }
+          );
+          return;
+        }
+        if (!monitor) return;
         for (const [key, data] of queryClient.getQueriesData<MonitorPages>(lists)) {
           const groupId = (key[0] as { query?: { group_id?: string } }).query?.group_id;
           // Only the lists of one group, or of the ungrouped, are reordered; a filtered list isn't
@@ -55,11 +56,11 @@ export const useMove = () => {
             moveMonitorInList(data, groupId === NO_GROUP ? "" : groupId, monitor, move)
           );
         }
-      }
-      return { restore };
+      });
+      return { undo };
     },
     onError: (error, _moving, context) => {
-      context?.restore();
+      context?.undo();
       commonMutationErrorHandler(t("monitor_groups.move_failed"))(error);
     },
     onSettled: () => refreshAfterGroupChange(queryClient),
