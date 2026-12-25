@@ -418,10 +418,13 @@ func (s *Scheduler) add(mon *shared.Monitor) bool {
 		s.startCheck(mon.ID)
 		return true
 	}
-	s.nextFirstCheck = first.Add(firstCheckGap)
 	sc.unchecked = true
-	wait := min(first.Sub(now), s.nextDue(mon.ID, sc, now).Sub(now))
-	sc.timer = time.AfterFunc(wait, func() { s.fire(mon.ID, sc) })
+	if due := s.nextDue(mon.ID, sc, now); due.Before(first) {
+		first = due // it leaves its turn to the next monitor
+	} else {
+		s.nextFirstCheck = first.Add(firstCheckGap)
+	}
+	sc.timer = time.AfterFunc(first.Sub(now), func() { s.fire(mon.ID, sc) })
 	return true
 }
 
@@ -717,14 +720,7 @@ func (s *Scheduler) onCreated(monitorID string) {
 	if !ok || !schedulable(mon) {
 		return
 	}
-	s.mu.Lock()
-	_, scheduled := s.schedules[monitorID]
-	s.mu.Unlock()
-	if scheduled {
-		s.set(mon, false)
-		return
-	}
-	s.add(mon)
+	s.reconcileMonitor(mon, &reconciled{}) // a reconcile may have added it already
 }
 
 // onUpdated reschedules a monitor, or stops scheduling it if it was paused or the source no

@@ -172,6 +172,44 @@ func TestScheduler_StartsTheFirstChecksOfMonitorsCreatedTogetherOneAfterTheOther
 	assert.Less(t, early, 60, "the first checks take about a second to start, so about 50 in the first half")
 }
 
+func TestScheduler_KeepsTheFirstChecksApartWhenAReconcileComesBeforeTheSignals(t *testing.T) {
+	t.Parallel()
+	const monitors = 100
+	h := newHarness(t).dueInHalfAnInterval()
+	h.start()
+	ids := make([]string, monitors)
+	for i := range ids {
+		ids[i] = "mon-" + strconv.Itoa(i)
+		h.db.put(monitorWith(ids[i], withInterval(day)))
+	}
+	require.NoError(t, h.s.reconcile(t.Context()))
+
+	for _, id := range ids {
+		h.s.onCreated(id)
+	}
+
+	time.Sleep(200 * time.Millisecond)
+	assert.Less(t, h.exec.count(), 60, "the signals don't bring the first checks forward")
+	eventually(t, 5*time.Second, func() bool { return h.exec.count() == monitors }, "every monitor is checked")
+}
+
+func TestScheduler_AMonitorThatFallsDueBeforeItsTurnLeavesItToTheNext(t *testing.T) {
+	t.Parallel()
+	h := newHarness(t).dueInHalfAnInterval()
+	h.start()
+	// The first checks of 1,000 monitors take 10 seconds, but these all fall due within one
+	for i := range 1000 {
+		id := "mon-" + strconv.Itoa(i)
+		h.db.put(monitorWith(id, withInterval(1)))
+		h.s.onCreated(id)
+	}
+	h.db.put(monitorWith("late", withInterval(day)))
+
+	h.s.onCreated("late")
+
+	eventually(t, 3*time.Second, func() bool { return h.exec.countFor("late") == 1 }, "it doesn't wait for turns that nobody takes")
+}
+
 func TestScheduler_ChecksAMonitorThatFallsDueBeforeItsTurn(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t).dueInHalfAnInterval()
