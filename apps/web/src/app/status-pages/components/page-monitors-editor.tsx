@@ -48,6 +48,8 @@ const PageMonitorsEditor = ({
   const form = useFormContext<StatusPageFormValues>();
   const [monitors, sections] = form.watch(["monitors", "sections"]);
   const layout = { monitors, sections };
+  // Read while rendering: the form tells a component only about the state it has read
+  const { isSubmitted } = form.formState;
   // The page as it is now, which a change made after a load has to start from
   const current = (): PageLayout => ({
     monitors: form.getValues("monitors"),
@@ -55,7 +57,8 @@ const PageMonitorsEditor = ({
   });
   const apply = (next: PageLayout) => {
     form.setValue("monitors", next.monitors, { shouldDirty: true });
-    form.setValue("sections", next.sections, { shouldDirty: true, shouldValidate: form.formState.isSubmitted });
+    // After a save was refused, the errors have to follow the sections as they move
+    form.setValue("sections", next.sections, { shouldDirty: true, shouldValidate: isSubmitted });
   };
   const pick = (key: string) => (selected: Option[]) => apply(setMonitors(current(), key, selected));
   const removeMonitor = (key: string, list: Option[]) => (monitorId: string) =>
