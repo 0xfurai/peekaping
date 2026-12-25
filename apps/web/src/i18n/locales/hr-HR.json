@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktivan",
+    "add_monitors_with_tag": "Dodaj sve monitore s oznakom",
+    "add_monitors_with_tag_failed": "Nije moguće dodati monitore oznake",
     "all": "Sve",
     "back": "Natrag",
     "cancel": "Otkaži",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Prihvaćeni statusni kodovi",
+          "accepted_status_codes_description": "Odaberite klasu poput 2XX ili potražite kod poput 200 ili 301 i odaberite ga. Za prihvaćanje samo tog koda uklonite ostale odabire.",
           "ignore_tls": "Ignoriraj TLS/SSL greške za HTTPS web stranice",
           "ignore_tls_description": "Preskoči provjeru TLS certifikata. Koristite s oprezom – to čini veze manje sigurne.",
           "max_redirects": "Maksimalni broj preusmjeravanja",
@@ -1174,6 +1177,7 @@
       "test": "Test",
       "testing": "Testiranje..."
     },
+    "all_checks": "Sve provjere",
     "aria": {
       "delete": "Izbriši {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "Koristite pristupni token za autentifikaciju.",
         "custom_message_description": "Prilagođeni sadržaj poruke. Dostupne varijable",
         "custom_message_label": "Prilagođena poruka",
+        "ignore_tls_description": "Šalji bez provjere certifikata poslužitelja, za vlastiti poslužitelj sa samopotpisanim certifikatom. Koristite oprezno: bilo tko na putu mogao bi čitati i mijenjati obavijesti.",
+        "ignore_tls_label": "Zanemari TLS/SSL pogreške",
         "password_required": "Lozinka je obavezna za osnovnu autentifikaciju.",
         "priority_1": "Min (Najniže)",
         "priority_2": "Nizak",

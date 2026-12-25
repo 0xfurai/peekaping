@@ -66,7 +66,7 @@ func TestMonitorService_WritesInOneTransactionOnEverySQLBackend(t *testing.T) {
 		// Create
 		_, err := service.Create(ctx, workspacetest.ID, dto("Doomed", []string{insertTxChannel(t, db)}, []string{insertTxTag(t, db), unknown}))
 		require.Error(t, err)
-		all, err := monitor.NewSQLRepository(db).FindAll(ctx, workspacetest.ID, 0, 10, "", nil, nil, nil)
+		all, err := monitor.NewSQLRepository(db).FindAll(ctx, workspacetest.ID, 0, 10, "", nil, nil, nil, "")
 		require.NoError(t, err)
 		assert.Empty(t, all, "a link that fails leaves no monitor behind")
 		assert.Empty(t, bus.Topics(), "and no MonitorCreated")

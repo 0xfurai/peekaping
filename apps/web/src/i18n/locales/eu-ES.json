@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktibo",
+    "add_monitors_with_tag": "Gehitu etiketa bat duten monitore guztiak",
+    "add_monitors_with_tag_failed": "Ezin izan dira etiketaren monitoreak gehitu",
     "all": "Denak",
     "back": "Atzera",
     "cancel": "Ezeztatu",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Onartutako egoera kodeak",
+          "accepted_status_codes_description": "Aukeratu klase bat, adibidez 2XX, edo bilatu kode bat, adibidez 200 edo 301, eta hautatu. Kode hori bakarrik onartzeko, kendu beste hautapenak.",
           "ignore_tls": "Ez kontuan hartu TLS/SSL akatsak HTTPS webguneetan",
           "ignore_tls_description": "Saltatu TLS ziurtagiriaren balidazioa. Kontuz erabili - honek konekzioak segurtasun gutxiagoa egiten du.",
           "max_redirects": "Gehieneko birbideraketak",
@@ -1174,6 +1177,7 @@
       "test": "Probatu",
       "testing": "Probatzen..."
     },
+    "all_checks": "Egiaztapen guztiak",
     "aria": {
       "delete": "Ezabatu {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "Erabili sarbide tokena autentifikaziorako.",
         "custom_message_description": "Pertsonalizatutako mezuaren edukia. Eskainitako aldagaiak.",
         "custom_message_label": "Mezu pertsonalizatua",
+        "ignore_tls_description": "Bidali zerbitzariaren ziurtagiria egiaztatu gabe, ziurtagiri autosinatua duen zerbitzari propio baterako. Kontuz erabili: tartean dagoen edonork irakur eta alda ditzake jakinarazpenak.",
+        "ignore_tls_label": "Ez ikusi TLS/SSL erroreak",
         "password_required": "Pasahitza beharrezkoa da oinarrizko autentifikaziorako",
         "priority_1": "Txikiena (Bikaina)",
         "priority_2": "Baxua",

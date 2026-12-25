@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "アクティブ",
+    "add_monitors_with_tag": "タグの監視対象をすべて追加",
+    "add_monitors_with_tag_failed": "タグの監視対象を追加できませんでした",
     "all": "すべて",
     "back": "戻る",
     "cancel": "キャンセル",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "許容ステータスコード",
+          "accepted_status_codes_description": "2XX などのクラスを選ぶか、200 や 301 などのコードを検索して選択します。そのコードだけを受け入れるには、ほかの選択を外してください。",
           "ignore_tls": "HTTPSサイトのTLS/SSLエラーを無視する",
           "ignore_tls_description": "TLS証明書の検証をスキップします。注意して使用してください - 接続の安全性が低下します。",
           "max_redirects": "最大リダイレクト数",
@@ -1174,6 +1177,7 @@
       "test": "テスト",
       "testing": "テスト中…"
     },
+    "all_checks": "すべてのチェック",
     "aria": {
       "delete": "削除 {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "認証にアクセストークンを使用してください。",
         "custom_message_description": "カスタムメッセージ内容。利用可能な変数",
         "custom_message_label": "カスタムメッセージ",
+        "ignore_tls_description": "サーバーの証明書を確認せずに送信します。自己署名証明書を使うセルフホストのサーバー向けです。注意して使ってください。途中の第三者が通知を読んだり書き換えたりできます。",
+        "ignore_tls_label": "TLS/SSL エラーを無視",
         "password_required": "基本認証にはパスワードが必須です",
         "priority_1": "最小（最低）",
         "priority_2": "低",

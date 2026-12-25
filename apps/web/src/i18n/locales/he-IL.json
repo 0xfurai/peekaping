@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "פעיל",
+    "add_monitors_with_tag": "הוספת כל המעקבים עם תגית",
+    "add_monitors_with_tag_failed": "לא ניתן היה להוסיף את המעקבים של התגית",
     "all": "הכל",
     "back": "חזור",
     "cancel": "ביטול",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "קודי סטטוס מקובלים",
+          "accepted_status_codes_description": "בחרו מחלקה כמו 2XX, או חפשו קוד כמו 200 או 301 ובחרו בו. כדי לקבל רק את הקוד הזה, הסירו את שאר הבחירות.",
           "ignore_tls": "התעלם מאשגי TLS/SSL עבור אתרי HTTPS",
           "ignore_tls_description": "דלג על אימות תעודת TLS. השתמש בזה בזהירות - כך החיבורים הופכים לפחות מאובטחים.",
           "max_redirects": "הפניות מרביות",
@@ -1174,6 +1177,7 @@
       "test": "בדיקה",
       "testing": "בבדיקה..."
     },
+    "all_checks": "כל הבדיקות",
     "aria": {
       "delete": "מחק {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "השתמש בטוקן גישה לאימות.",
         "custom_message_description": "תוכן הודעה מותאם אישית. משתנים זמינים",
         "custom_message_label": "הודעה מותאמת אישית",
+        "ignore_tls_description": "שליחה בלי לבדוק את תעודת השרת, לשרת באירוח עצמי עם תעודה בחתימה עצמית. השתמשו בזהירות: כל מי שבאמצע הדרך יוכל לקרוא ולשנות את ההתראות.",
+        "ignore_tls_label": "התעלם משגיאות TLS/SSL",
         "password_required": "סיסמה נדרשת לאימות בסיסי",
         "priority_1": "מינימלי (הכי נמוך)",
         "priority_2": "נמוך",

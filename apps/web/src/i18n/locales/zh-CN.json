@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "激活",
+    "add_monitors_with_tag": "添加带某个标签的所有监控",
+    "add_monitors_with_tag_failed": "无法添加该标签的监控",
     "all": "全部",
     "back": "返回",
     "cancel": "取消",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "可接受的状态码",
+          "accepted_status_codes_description": "选择 2XX 等类别，或搜索 200、301 等状态码并选中。若只接受该状态码，请移除其他选项。",
           "ignore_tls": "忽略 HTTPS 网站的 TLS/SSL 错误",
           "ignore_tls_description": "跳过 TLS 证书验证。请谨慎使用——此操作会降低连接安全性。",
           "max_redirects": "最大重定向次数",
@@ -1174,6 +1177,7 @@
       "test": "测试",
       "testing": "测试中..."
     },
+    "all_checks": "所有检查",
     "aria": {
       "delete": "删除 {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "使用访问令牌进行身份验证。",
         "custom_message_description": "自定义消息内容。可用变量",
         "custom_message_label": "自定义消息",
+        "ignore_tls_description": "发送时不验证服务器证书，适用于使用自签名证书的自托管服务器。请谨慎使用：中间的任何人都可能读取和篡改通知。",
+        "ignore_tls_label": "忽略 TLS/SSL 错误",
         "password_required": "基本认证需要密码",
         "priority_1": "最小（最低）",
         "priority_2": "低",

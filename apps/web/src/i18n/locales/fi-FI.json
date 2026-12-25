@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Käynnissä",
+    "add_monitors_with_tag": "Lisää kaikki tunnisteen valvontakohteet",
+    "add_monitors_with_tag_failed": "Tunnisteen valvontakohteita ei voitu lisätä",
     "all": "Kaikki",
     "back": "Takaisin",
     "cancel": "Peru",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Hyväksytyt tilakoodit",
+          "accepted_status_codes_description": "Valitse luokka, kuten 2XX, tai hae koodi, kuten 200 tai 301, ja valitse se. Jos haluat hyväksyä vain sen, poista muut valinnat.",
           "ignore_tls": "Ohita TLS/SSL-virheet HTTPS-sivustoille",
           "ignore_tls_description": "Ohita TLS-varmennuksen vahvistus. Käytä varoen – tämä tekee yhteyksistä vähemmän suojattuja.",
           "max_redirects": "Maksimimäärä uudelleenohjauksia",
@@ -1174,6 +1177,7 @@
       "test": "Testaa",
       "testing": "Testataan..."
     },
+    "all_checks": "Kaikki tarkistukset",
     "aria": {
       "delete": "Poista {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "Käytä pääsytunnusta tunnistautumiseen.",
         "custom_message_description": "Mukautetun viestin sisältö. Käytettävissä olevat muuttujat",
         "custom_message_label": "Mukautettu viesti",
+        "ignore_tls_description": "Lähetä tarkistamatta palvelimen varmennetta, itse ylläpidetylle palvelimelle, jolla on itse allekirjoitettu varmenne. Käytä varoen: kuka tahansa välissä voi lukea ja muuttaa ilmoituksia.",
+        "ignore_tls_label": "Ohita TLS/SSL-virheet",
         "password_required": "Salasana vaaditaan perusautentikointiin",
         "priority_1": "Min (Alhaisin)",
         "priority_2": "Alhainen",

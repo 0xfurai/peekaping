@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktiv",
+    "add_monitors_with_tag": "Legg til alle overvåkningspunkter med en merkelapp",
+    "add_monitors_with_tag_failed": "Kunne ikke legge til merkelappens overvåkningspunkter",
     "all": "Alle",
     "back": "Tilbake",
     "cancel": "Avbryt",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Aksepterte statuskoder",
+          "accepted_status_codes_description": "Velg en klasse som 2XX, eller søk etter en kode som 200 eller 301 og velg den. Fjern de andre valgene for bare å godta den koden.",
           "ignore_tls": "Ignorer TLS/SSL-feil for HTTPS-nettsteder",
           "ignore_tls_description": "Hopp over TLS-sertifikatvalidering. Bruk med forsiktighet – dette gjør tilkoblinger mindre sikre.",
           "max_redirects": "Maksimale omdirigeringer",
@@ -1174,6 +1177,7 @@
       "test": "Test",
       "testing": "Tester..."
     },
+    "all_checks": "Alle kontroller",
     "aria": {
       "delete": "Slett {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "Bruk en tilgangstoken for autentisering.",
         "custom_message_description": "Tilpasset meldingsinnhold. Tilgjengelige variabler",
         "custom_message_label": "Tilpasset melding",
+        "ignore_tls_description": "Send uten å sjekke serverens sertifikat, for en selvdriftet server med selvsignert sertifikat. Bruk med forsiktighet: hvem som helst underveis kan lese og endre varslene.",
+        "ignore_tls_label": "Ignorer TLS/SSL-feil",
         "password_required": "Passord kreves for grunnleggende autentisering",
         "priority_1": "Lav (Lavest)",
         "priority_2": "Lav",

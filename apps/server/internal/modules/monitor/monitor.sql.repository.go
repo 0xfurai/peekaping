@@ -1078,12 +1078,13 @@ func (r *SQLRepositoryImpl) FindAll(
 	active *bool,
 	status *int,
 	tagIds []string,
+	monitorType string,
 ) ([]*Model, error) {
-	return r.findAll(ctx, &workspaceID, page, limit, q, active, status, tagIds)
+	return r.findAll(ctx, &workspaceID, page, limit, q, active, status, tagIds, monitorType)
 }
 
 func (r *SQLRepositoryImpl) FindAllAnyWorkspace(ctx context.Context, page int, limit int) ([]*Model, error) {
-	return r.findAll(ctx, nil, page, limit, "", nil, nil, nil)
+	return r.findAll(ctx, nil, page, limit, "", nil, nil, nil, "")
 }
 
 func (r *SQLRepositoryImpl) findAll(
@@ -1095,6 +1096,7 @@ func (r *SQLRepositoryImpl) findAll(
 	active *bool,
 	status *int,
 	tagIds []string,
+	monitorType string,
 ) ([]*Model, error) {
 	query := dbtx.DB(ctx, r.db).NewSelect().Model((*sqlModel)(nil))
 
@@ -1122,6 +1124,10 @@ func (r *SQLRepositoryImpl) findAll(
 
 	if status != nil {
 		query = query.Where("status = ?", *status)
+	}
+
+	if monitorType != "" {
+		query = query.Where("m.type = ?", monitorType)
 	}
 
 	// id breaks ties, so offset paging neither skips nor repeats monitors created at the same time

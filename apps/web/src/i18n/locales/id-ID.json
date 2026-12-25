@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktif",
+    "add_monitors_with_tag": "Tambahkan semua monitor dengan tag",
+    "add_monitors_with_tag_failed": "Gagal menambahkan monitor dari tag",
     "all": "Semua",
     "back": "Kembali",
     "cancel": "Batal",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Kode Status Diterima",
+          "accepted_status_codes_description": "Pilih kelas seperti 2XX, atau cari kode seperti 200 atau 301 lalu pilih. Untuk hanya menerima kode itu, hapus pilihan yang lain.",
           "ignore_tls": "Abaikan kesalahan TLS/SSL untuk situs web HTTPS",
           "ignore_tls_description": "Lewatkan validasi sertifikat TLS. Gunakan dengan hati‑hati – ini membuat koneksi kurang aman.",
           "max_redirects": "Redirect Maksimum",
@@ -1174,6 +1177,7 @@
       "test": "Tes",
       "testing": "Menguji..."
     },
+    "all_checks": "Semua pemeriksaan",
     "aria": {
       "delete": "Hapus {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "Gunakan token akses untuk otentikasi.",
         "custom_message_description": "Konten pesan kustom. Variabel yang tersedia",
         "custom_message_label": "Pesan Kustom",
+        "ignore_tls_description": "Kirim tanpa memeriksa sertifikat server, untuk server self-hosted dengan sertifikat self-signed. Gunakan dengan hati-hati: siapa pun di tengah jalan bisa membaca dan mengubah notifikasinya.",
+        "ignore_tls_label": "Abaikan error TLS/SSL",
         "password_required": "Password diperlukan untuk otentikasi dasar",
         "priority_1": "Min (Terendah)",
         "priority_2": "Rendah",

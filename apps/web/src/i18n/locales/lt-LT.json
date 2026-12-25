@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktyvus",
+    "add_monitors_with_tag": "Pridėti visus etiketės monitorius",
+    "add_monitors_with_tag_failed": "Nepavyko pridėti etiketės monitorių",
     "all": "Visi",
     "back": "Atgal",
     "cancel": "Atšaukti",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Priimti būsenos kodai",
+          "accepted_status_codes_description": "Pasirinkite klasę, pvz., 2XX, arba suraskite kodą, pvz., 200 ar 301, ir jį pasirinkite. Kad būtų priimamas tik tas kodas, pašalinkite kitus pasirinkimus.",
           "ignore_tls": "Ignoruoti TLS/SSL klaidas HTTPS svetainėms",
           "ignore_tls_description": "Praleisti TLS sertifikato patikrinimą. Naudokite atsargiai – tai sumažina ryšių saugumą.",
           "max_redirects": "Maksimalus nukreipimų skaičius",
@@ -1174,6 +1177,7 @@
       "test": "Testuoti",
       "testing": "Testuojama..."
     },
+    "all_checks": "Visos patikros",
     "aria": {
       "delete": "Ištrinti {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "Naudokite prieigos raktą prisijungimui.",
         "custom_message_description": "Pasirinktinė pranešimo turinys. Galimi kintamieji",
         "custom_message_label": "Pasirinktinė žinutė",
+        "ignore_tls_description": "Siųsti netikrinant serverio sertifikato, savo serveriui su paties pasirašytu sertifikatu. Naudokite atsargiai: bet kas tarpe gali skaityti ir keisti pranešimus.",
+        "ignore_tls_label": "Ignoruoti TLS/SSL klaidas",
         "password_required": "Slaptažodis būtinas pagrindinei autentifikacijai",
         "priority_1": "Min (Mažiausias)",
         "priority_2": "Žemas",

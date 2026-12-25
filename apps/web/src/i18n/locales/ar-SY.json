@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "نشط",
+    "add_monitors_with_tag": "إضافة كل المراقبين الذين يحملون علامة",
+    "add_monitors_with_tag_failed": "تعذّرت إضافة مراقبي العلامة",
     "all": "الكل",
     "back": "رجوع",
     "cancel": "إلغاء",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "أكواد الاستجابة المقبولة",
+          "accepted_status_codes_description": "اختر فئة مثل 2XX، أو ابحث عن رمز مثل 200 أو 301 وحدده. لقبول هذا الرمز فقط، أزل التحديدات الأخرى.",
           "ignore_tls": "تجاهل أخطاء TLS/SSL لمواقع HTTPS",
           "ignore_tls_description": "تخطي التحقق من شهادة TLS. استخدمه بحذر - هذا يجعل الاتصالات أقل أماناً.",
           "max_redirects": "الحد الأقصى لإعادة التوجيه",
@@ -1174,6 +1177,7 @@
       "test": "اختبار",
       "testing": "جارٍ الاختبار..."
     },
+    "all_checks": "جميع الفحوصات",
     "aria": {
       "delete": "حذف {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "استخدم رمز وصول للمصادقة.",
         "custom_message_description": "محتوى الرسالة المخصص. المتغيرات المتاحة",
         "custom_message_label": "رسالة مخصَّصة",
+        "ignore_tls_description": "الإرسال دون التحقق من شهادة الخادم، لخادم مستضاف ذاتيًا بشهادة موقعة ذاتيًا. استخدمه بحذر: يمكن لأي طرف وسيط قراءة الإشعارات وتغييرها.",
+        "ignore_tls_label": "تجاهل أخطاء TLS/SSL",
         "password_required": "كلمة المرور مطلوبة للمصادقة الأساسية",
         "priority_1": "أدنى (الأقل)",
         "priority_2": "منخفض",

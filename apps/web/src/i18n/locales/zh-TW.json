@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "啟用",
+    "add_monitors_with_tag": "加入帶某個標籤的所有監控項目",
+    "add_monitors_with_tag_failed": "無法加入該標籤的監控項目",
     "all": "全部",
     "back": "返回",
     "cancel": "取消",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "可接受的狀態碼",
+          "accepted_status_codes_description": "選擇 2XX 等類別，或搜尋 200、301 等狀態碼並選取。若只接受該狀態碼，請移除其他選項。",
           "ignore_tls": "忽略 HTTPS 網站的 TLS/SSL 錯誤",
           "ignore_tls_description": "忽略 TLS 證書驗證。請謹慎使用—這會降低連線安全性。",
           "max_redirects": "最大重定向次數",
@@ -1174,6 +1177,7 @@
       "test": "測試",
       "testing": "測試中…"
     },
+    "all_checks": "所有檢查",
     "aria": {
       "delete": "刪除 {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "使用存取權杖進行身份驗證。",
         "custom_message_description": "自訂訊息內容。可用變數",
         "custom_message_label": "自訂訊息",
+        "ignore_tls_description": "傳送時不驗證伺服器憑證，適用於使用自簽憑證的自架伺服器。請謹慎使用：中途的任何人都可能讀取及竄改通知。",
+        "ignore_tls_label": "忽略 TLS/SSL 錯誤",
         "password_required": "基本身份驗證需要密碼",
         "priority_1": "最小（最低）",
         "priority_2": "低",

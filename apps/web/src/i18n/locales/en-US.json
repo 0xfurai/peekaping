@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Active",
+    "add_monitors_with_tag": "Add every monitor with a tag",
+    "add_monitors_with_tag_failed": "Couldn't add the tag's monitors",
     "all": "All",
     "back": "Back",
     "cancel": "Cancel",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Accepted Status Codes",
+          "accepted_status_codes_description": "Pick a class such as 2XX, or search for a code such as 200 or 301 and select it. To accept only that code, remove the other selections.",
           "ignore_tls": "Ignore TLS/SSL errors for HTTPS websites",
           "ignore_tls_description": "Skip TLS certificate validation. Use with caution - this makes connections less secure.",
           "max_redirects": "Maximum Redirects",
@@ -1174,6 +1177,7 @@
       "test": "Test",
       "testing": "Testing..."
     },
+    "all_checks": "All checks",
     "aria": {
       "delete": "Delete {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "Use an access token for authentication.",
         "custom_message_description": "Custom message content. Available variables",
         "custom_message_label": "Custom Message",
+        "ignore_tls_description": "Send without checking the server's certificate, for a self-hosted server with a self-signed certificate. Use with caution: anyone in the middle could read and change the notifications.",
+        "ignore_tls_label": "Ignore TLS/SSL errors",
         "password_required": "Password is required for basic authentication",
         "priority_1": "Min (Lowest)",
         "priority_2": "Low",

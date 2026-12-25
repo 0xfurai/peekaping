@@ -196,7 +196,7 @@ func objectConfig(config string) ConfigJSON {
 
 func (s *ServiceImpl) addMonitors(ctx context.Context, id workspace.ID, doc *Document) error {
 	monitors, err := readAll(func(page, limit int) ([]*monitor.Model, error) {
-		return s.deps.Monitors.FindAll(ctx, id, page, limit, "", nil, nil, nil)
+		return s.deps.Monitors.FindAll(ctx, id, page, limit, "", nil, nil, nil, "")
 	})
 	if err != nil {
 		return err

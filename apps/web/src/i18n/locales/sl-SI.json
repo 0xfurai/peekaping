@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktiven",
+    "add_monitors_with_tag": "Dodaj vse monitorje z oznako",
+    "add_monitors_with_tag_failed": "Monitorjev oznake ni bilo mogoče dodati",
     "all": "Vse",
     "back": "Nazaj",
     "cancel": "Prekliči",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Sprejeti statusni kodi",
+          "accepted_status_codes_description": "Izberite razred, kot je 2XX, ali poiščite kodo, kot je 200 ali 301, in jo izberite. Če želite sprejeti samo to kodo, odstranite druge izbire.",
           "ignore_tls": "Prezri napake TLS/SSL pri HTTPS spletiščih",
           "ignore_tls_description": "Preskoči preverjanje TLS potrdila. Uporabljajte previdno - to zmanjša varnost povezav.",
           "max_redirects": "Največ preusmeritev",
@@ -1174,6 +1177,7 @@
       "test": "Preizkus",
       "testing": "Preizkušanje..."
     },
+    "all_checks": "Vsa preverjanja",
     "aria": {
       "delete": "Izbriši {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "Uporabite dostopni žeton za overjanje.",
         "custom_message_description": "Vsebina sporočila po meri. Na voljo spremenljivke.",
         "custom_message_label": "Prilagojeno sporočilo",
+        "ignore_tls_description": "Pošlji brez preverjanja potrdila strežnika, za lastni strežnik s samopodpisanim potrdilom. Uporabljajte previdno: kdorkoli vmes bi lahko bral in spreminjal obvestila.",
+        "ignore_tls_label": "Prezri napake TLS/SSL",
         "password_required": "Za osnovno overjanje je zahtevano geslo",
         "priority_1": "Najnižja (najnižja)",
         "priority_2": "Nizka",

@@ -135,7 +135,7 @@ func TestMonitorListPagesMonitorsCreatedAtTheSameTimeByID(t *testing.T) {
 			t.Run(name, func(t *testing.T) {
 				var paged []string
 				for page := 0; ; page++ {
-					monitors, err := repo.FindAll(ctx, workspacetest.ID, page, 2, "", nil, nil, tagIDs)
+					monitors, err := repo.FindAll(ctx, workspacetest.ID, page, 2, "", nil, nil, tagIDs, "")
 					require.NoError(t, err)
 					for _, m := range monitors {
 						paged = append(paged, m.ID)

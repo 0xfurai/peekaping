@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktiv",
+    "add_monitors_with_tag": "Alle Monitore mit einem Tag hinzufügen",
+    "add_monitors_with_tag_failed": "Die Monitore des Tags konnten nicht hinzugefügt werden",
     "all": "Alle",
     "back": "Zurück",
     "cancel": "Abbrechen",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Akzeptierte Status-Codes",
+          "accepted_status_codes_description": "Wählen Sie eine Klasse wie 2XX, oder suchen Sie einen Code wie 200 oder 301 und wählen Sie ihn aus. Um nur diesen Code zu akzeptieren, entfernen Sie die anderen Auswahlen.",
           "ignore_tls": "TLS/SSL-Fehler bei HTTPS-Websites ignorieren",
           "ignore_tls_description": "TLS-Zertifikatprüfung überspringen. Mit Vorsicht verwenden – dies verringert die Sicherheit der Verbindungen.",
           "max_redirects": "Maximale Weiterleitungen",
@@ -1174,6 +1177,7 @@
       "test": "Test",
       "testing": "Wird getestet..."
     },
+    "all_checks": "Alle Prüfungen",
     "aria": {
       "delete": "Löschen {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "Für die Authentifizierung ein Zugriffstoken verwenden.",
         "custom_message_description": "Inhalt der benutzerdefinierten Nachricht. Verfügbare Variablen",
         "custom_message_label": "Benutzerdefinierte Nachricht",
+        "ignore_tls_description": "Ohne Prüfung des Serverzertifikats senden, für einen selbst gehosteten Server mit selbstsigniertem Zertifikat. Mit Vorsicht verwenden: Jemand dazwischen könnte die Benachrichtigungen mitlesen und ändern.",
+        "ignore_tls_label": "TLS/SSL-Fehler ignorieren",
         "password_required": "Für die Basis-Authentifizierung ist ein Passwort erforderlich.",
         "priority_1": "Min (Niedrigste)",
         "priority_2": "Niedrig",

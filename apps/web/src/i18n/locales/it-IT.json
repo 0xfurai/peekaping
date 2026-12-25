@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Attivo",
+    "add_monitors_with_tag": "Aggiungi tutti i monitor con un tag",
+    "add_monitors_with_tag_failed": "Impossibile aggiungere i monitor del tag",
     "all": "Tutti",
     "back": "Indietro",
     "cancel": "Annulla",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Codici di stato accettati",
+          "accepted_status_codes_description": "Scegli una classe come 2XX, oppure cerca un codice come 200 o 301 e selezionalo. Per accettare solo quel codice, rimuovi le altre selezioni.",
           "ignore_tls": "Ignora errori TLS/SSL per i siti web HTTPS",
           "ignore_tls_description": "Salta la validazione del certificato TLS. Usalo con cautela - ciò rende le connessioni meno sicure.",
           "max_redirects": "Redirect massimi",
@@ -1174,6 +1177,7 @@
       "test": "Prova",
       "testing": "Test in corso..."
     },
+    "all_checks": "Tutti i controlli",
     "aria": {
       "delete": "Elimina {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "Usa un token di accesso per l'autenticazione.",
         "custom_message_description": "Contenuto del messaggio personalizzato. Variabili disponibili",
         "custom_message_label": "Messaggio personalizzato",
+        "ignore_tls_description": "Invia senza verificare il certificato del server, per un server self-hosted con certificato autofirmato. Usalo con cautela: chiunque nel mezzo potrebbe leggere e modificare le notifiche.",
+        "ignore_tls_label": "Ignora errori TLS/SSL",
         "password_required": "Password obbligatoria per l'autenticazione di base",
         "priority_1": "Min (Minimo)",
         "priority_2": "Basso",

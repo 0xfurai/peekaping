@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktivní",
+    "add_monitors_with_tag": "Přidat všechny monitory se štítkem",
+    "add_monitors_with_tag_failed": "Monitory štítku se nepodařilo přidat",
     "all": "Vše",
     "back": "Zpět",
     "cancel": "Zrušit",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Přijaté stavové kódy",
+          "accepted_status_codes_description": "Vyberte třídu, například 2XX, nebo vyhledejte kód, například 200 nebo 301, a vyberte ho. Chcete-li přijímat jen tento kód, odeberte ostatní výběry.",
           "ignore_tls": "Ignorovat TLS/SSL chyby pro HTTPS webové stránky",
           "ignore_tls_description": "Ignorovat ověřování TLS certifikátu. Používejte opatrně — spojení bude méně bezpečné.",
           "max_redirects": "Maximální počet přesměrování",
@@ -1174,6 +1177,7 @@
       "test": "Otestovat",
       "testing": "Probíhá testování..."
     },
+    "all_checks": "Všechny kontroly",
     "aria": {
       "delete": "Smazat {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "Použijte přístupový token pro autentizaci.",
         "custom_message_description": "Vlastní obsah zprávy. Dostupné proměnné",
         "custom_message_label": "Vlastní zpráva",
+        "ignore_tls_description": "Odesílat bez ověření certifikátu serveru, pro vlastní server se self-signed certifikátem. Používejte opatrně: kdokoli po cestě může oznámení číst a měnit.",
+        "ignore_tls_label": "Ignorovat chyby TLS/SSL",
         "password_required": "Heslo je vyžadováno pro základní autentizaci.",
         "priority_1": "Minimální (Nejnižší)",
         "priority_2": "Nízká",

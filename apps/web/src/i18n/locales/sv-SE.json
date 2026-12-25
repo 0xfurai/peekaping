@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktiv",
+    "add_monitors_with_tag": "Lägg till alla övervakningar med en tagg",
+    "add_monitors_with_tag_failed": "Det gick inte att lägga till taggens övervakningar",
     "all": "Alla",
     "back": "Tillbaka",
     "cancel": "Avbryt",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Accepterade statuskoder",
+          "accepted_status_codes_description": "Välj en klass som 2XX, eller sök efter en kod som 200 eller 301 och välj den. Ta bort de andra valen för att bara godkänna den koden.",
           "ignore_tls": "Ignorera TLS/SSL-fel för HTTPS-webbplatser",
           "ignore_tls_description": "Hoppa över TLS‑certifikatvalidering. Använd med försiktighet – detta gör anslutningarna mindre säkra.",
           "max_redirects": "Maximala omdirigeringar",
@@ -1174,6 +1177,7 @@
       "test": "Testa",
       "testing": "Testar..."
     },
+    "all_checks": "Alla kontroller",
     "aria": {
       "delete": "Ta bort {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "Använd en åtkomsttoken för autentisering.",
         "custom_message_description": "Anpassat meddelandeinnehåll. Tillgängliga variabler",
         "custom_message_label": "Anpassat meddelande",
+        "ignore_tls_description": "Skicka utan att kontrollera serverns certifikat, för en egen server med ett självsignerat certifikat. Använd med försiktighet: vem som helst på vägen kan läsa och ändra aviseringarna.",
+        "ignore_tls_label": "Ignorera TLS/SSL-fel",
         "password_required": "Lösenord krävs för grundläggande autentisering",
         "priority_1": "Min (Lägsta)",
         "priority_2": "Låg",

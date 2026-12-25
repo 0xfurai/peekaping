@@ -3,10 +3,9 @@ import CreateEditForm from "../components/create-edit-form";
 import { useParams } from "react-router-dom";
 import { BackButton } from "@/components/back-button";
 import { useQuery } from "@tanstack/react-query";
-import {
-  getMonitorsBatchOptions,
-  getStatusPagesByIdOptions,
-} from "@/api/@tanstack/react-query.gen";
+import { getStatusPagesByIdOptions } from "@/api/@tanstack/react-query.gen";
+import { LoadError } from "@/components/load-error";
+import { useMonitorsByIds } from "@/hooks/useMonitorsByIds";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 
 const EditStatusPageContent = () => {
@@ -18,16 +17,14 @@ const EditStatusPageContent = () => {
     enabled: !!statusPageId,
   });
 
-  const { data: monitorsData, isLoading: monitorsDataIsLoading } = useQuery({
-    ...getMonitorsBatchOptions({
-      query: {
-        ids: statusPage?.data?.monitor_ids?.join(",") || "",
-      },
-    }),
-    enabled: !!statusPage?.data?.monitor_ids?.length,
-  });
+  const {
+    monitors,
+    isLoading: monitorsAreLoading,
+    isError: monitorsFailed,
+    refetch: refetchMonitors,
+  } = useMonitorsByIds(statusPage?.data?.monitor_ids);
 
-  if (statusPageIsLoading || monitorsDataIsLoading) {
+  if (statusPageIsLoading || monitorsAreLoading) {
     return (
       <Layout pageName={t("status_pages.edit_page_name")}>
         <div>{t("common.loading")}</div>
@@ -39,6 +36,14 @@ const EditStatusPageContent = () => {
     return (
       <Layout pageName={t("status_pages.edit_page_name")}>
         <div>{t("status_pages.messages.not_found")}</div>
+      </Layout>
+    );
+  }
+
+  if (monitorsFailed) {
+    return (
+      <Layout pageName={t("status_pages.edit_page_name")}>
+        <LoadError onRetry={refetchMonitors} />
       </Layout>
     );
   }
@@ -66,7 +71,7 @@ const EditStatusPageContent = () => {
             published: Boolean(statusPageData?.published),
             show_locations: Boolean(statusPageData?.show_locations),
             domains: statusPageData.domains || [],
-            monitors: monitorsData?.data?.map((monitor) => ({
+            monitors: monitors.map((monitor) => ({
               label: monitor.name || "",
               value: monitor.id || "",
             })),

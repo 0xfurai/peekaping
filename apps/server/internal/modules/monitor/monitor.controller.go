@@ -127,7 +127,7 @@ func (ic *MonitorController) FindAll(ctx context.Context, input *FindAllInput) (
 		return nil, err
 	}
 
-	response, err := ic.monitorService.FindAll(ctx, workspaceID, query.page, query.limit, query.q, query.active, query.status, query.tagIds)
+	response, err := ic.monitorService.FindAll(ctx, workspaceID, query.page, query.limit, query.q, query.active, query.status, query.tagIds, query.monitorType)
 	if err != nil {
 		ic.logger.Errorw("Failed to fetch monitors", "error", err)
 		return nil, httpx.Fail(http.StatusInternalServerError, utils.NewFailResponse("Internal server error"))
@@ -156,6 +156,7 @@ type findAllQuery struct {
 	active      *bool
 	status      *int
 	tagIds      []string
+	monitorType string
 }
 
 // parseFindAllQuery reads the query of a listing, and answers 400 for the first parameter it can't
@@ -177,6 +178,7 @@ func parseFindAllQuery(r *http.Request) (findAllQuery, error) {
 		return query, err
 	}
 	query.tagIds = splitTagIDs(r.URL.Query().Get("tag_ids"))
+	query.monitorType = strings.TrimSpace(r.URL.Query().Get("type"))
 	return query, nil
 }
 

@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Hoạt động",
+    "add_monitors_with_tag": "Thêm mọi bộ giám sát có một thẻ",
+    "add_monitors_with_tag_failed": "Không thể thêm các bộ giám sát của thẻ",
     "all": "Tất cả",
     "back": "Quay lại",
     "cancel": "Hủy",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Mã trạng thái được chấp nhận",
+          "accepted_status_codes_description": "Chọn một nhóm như 2XX, hoặc tìm một mã như 200 hay 301 rồi chọn nó. Để chỉ chấp nhận mã đó, hãy bỏ các lựa chọn khác.",
           "ignore_tls": "Bỏ qua lỗi TLS/SSL cho trang web HTTPS",
           "ignore_tls_description": "Bỏ qua xác thực chứng chỉ TLS. Sử dụng cẩn thận – điều này làm cho kết nối kém an toàn hơn.",
           "max_redirects": "Số lần chuyển hướng tối đa",
@@ -1174,6 +1177,7 @@
       "test": "Kiểm tra",
       "testing": "Đang kiểm tra…"
     },
+    "all_checks": "Tất cả lượt kiểm tra",
     "aria": {
       "delete": "Xóa {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "Sử dụng token truy cập để xác thực.",
         "custom_message_description": "Nội dung tin nhắn tùy chỉnh. Các biến có sẵn",
         "custom_message_label": "Tin nhắn tùy chỉnh",
+        "ignore_tls_description": "Gửi mà không kiểm tra chứng chỉ của máy chủ, dành cho máy chủ tự lưu trữ dùng chứng chỉ tự ký. Hãy dùng cẩn thận: bất kỳ ai ở giữa đường truyền đều có thể đọc và thay đổi thông báo.",
+        "ignore_tls_label": "Bỏ qua lỗi TLS/SSL",
         "password_required": "Mật khẩu là bắt buộc cho xác thực cơ bản",
         "priority_1": "Tối thiểu (Thấp nhất)",
         "priority_2": "Thấp",

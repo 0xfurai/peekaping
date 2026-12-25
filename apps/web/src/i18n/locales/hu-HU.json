@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktív",
+    "add_monitors_with_tag": "Egy címke összes monitorának hozzáadása",
+    "add_monitors_with_tag_failed": "A címke monitorait nem sikerült hozzáadni",
     "all": "Minden",
     "back": "Vissza",
     "cancel": "Mégse",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Elfogadott állapotkódok",
+          "accepted_status_codes_description": "Válasszon egy osztályt, például 2XX, vagy keressen rá egy kódra, például 200 vagy 301, és válassza ki. Ha csak ezt a kódot fogadná el, távolítsa el a többi kijelölést.",
           "ignore_tls": "TLS/SSL hibák figyelmen kívül hagyása HTTPS webhelyekhez",
           "ignore_tls_description": "TLS tanúsítvány érvényesítésének kihagyása. Használatkor óvatosan járjon el – ez a kapcsolat biztonságát csökkenti.",
           "max_redirects": "Maximális átirányítások",
@@ -1174,6 +1177,7 @@
       "test": "Teszt",
       "testing": "Tesztelés…"
     },
+    "all_checks": "Minden ellenőrzés",
     "aria": {
       "delete": "Töröld {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "Használja a hozzáférési tokent az autentikációhoz.",
         "custom_message_description": "Egyéni üzenet tartalma. Elérhető változók",
         "custom_message_label": "Egyedi üzenet",
+        "ignore_tls_description": "Küldés a szerver tanúsítványának ellenőrzése nélkül, saját szerverhez, amelynek önaláírt tanúsítványa van. Óvatosan használja: bárki útközben elolvashatja és módosíthatja az értesítéseket.",
+        "ignore_tls_label": "TLS/SSL-hibák figyelmen kívül hagyása",
         "password_required": "A jelszó szükséges az alapvető hitelesítéshez",
         "priority_1": "Min (Legalacsonyabb)",
         "priority_2": "Alacsony",

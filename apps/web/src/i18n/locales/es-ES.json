@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Activo",
+    "add_monitors_with_tag": "Añadir todos los monitores con una etiqueta",
+    "add_monitors_with_tag_failed": "No se pudieron añadir los monitores de la etiqueta",
     "all": "Todos",
     "back": "Atrás",
     "cancel": "Cancelar",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Códigos de estado aceptados",
+          "accepted_status_codes_description": "Elige una clase como 2XX, o busca un código como 200 o 301 y selecciónalo. Para aceptar solo ese código, quita las demás selecciones.",
           "ignore_tls": "Ignorar errores TLS/SSL en sitios web HTTPS",
           "ignore_tls_description": "Omitir la validación del certificado TLS. Úselo con precaución: esto hace que las conexiones sean menos seguras.",
           "max_redirects": "Redirecciones máximas",
@@ -1174,6 +1177,7 @@
       "test": "Probar",
       "testing": "Probando..."
     },
+    "all_checks": "Todas las comprobaciones",
     "aria": {
       "delete": "Eliminar {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "Use un token de acceso para la autenticación.",
         "custom_message_description": "Contenido del mensaje personalizado. Variables disponibles.",
         "custom_message_label": "Mensaje personalizado",
+        "ignore_tls_description": "Enviar sin comprobar el certificado del servidor, para un servidor propio con un certificado autofirmado. Úsalo con precaución: cualquiera en medio podría leer y cambiar las notificaciones.",
+        "ignore_tls_label": "Ignorar errores TLS/SSL",
         "password_required": "Se requiere contraseña para autenticación básica",
         "priority_1": "Mín (Bajo)",
         "priority_2": "Bajo",

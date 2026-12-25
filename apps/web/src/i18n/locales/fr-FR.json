@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Actif",
+    "add_monitors_with_tag": "Ajouter tous les moniteurs d'un tag",
+    "add_monitors_with_tag_failed": "Impossible d'ajouter les moniteurs du tag",
     "all": "Tout",
     "back": "Retour",
     "cancel": "Annuler",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Codes d'état acceptés",
+          "accepted_status_codes_description": "Choisissez une classe comme 2XX, ou recherchez un code comme 200 ou 301 et sélectionnez-le. Pour n'accepter que ce code, retirez les autres sélections.",
           "ignore_tls": "Ignorer les erreurs TLS/SSL pour les sites HTTPS",
           "ignore_tls_description": "Ignorer la validation du certificat TLS. À utiliser avec prudence - cela rend les connexions moins sécurisées.",
           "max_redirects": "Redirections maximales",
@@ -1174,6 +1177,7 @@
       "test": "Tester",
       "testing": "Test en cours..."
     },
+    "all_checks": "Toutes les vérifications",
     "aria": {
       "delete": "Supprimer {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "Utilisez un jeton d'accès pour l'authentification.",
         "custom_message_description": "Contenu du message personnalisé. Variables disponibles.",
         "custom_message_label": "Message personnalisé",
+        "ignore_tls_description": "Envoyer sans vérifier le certificat du serveur, pour un serveur auto-hébergé avec un certificat auto-signé. À utiliser avec prudence : un intermédiaire pourrait lire et modifier les notifications.",
+        "ignore_tls_label": "Ignorer les erreurs TLS/SSL",
         "password_required": "Mot de passe requis pour l'authentification de base",
         "priority_1": "Min (Le plus bas)",
         "priority_2": "Faible",

@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktiivne",
+    "add_monitors_with_tag": "Lisa kõik sildiga monitoorid",
+    "add_monitors_with_tag_failed": "Sildi monitoore ei õnnestunud lisada",
     "all": "Kõik",
     "back": "Tagasi",
     "cancel": "Tühista",
@@ -750,6 +752,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Vastuvõetud olekukoodid",
+          "accepted_status_codes_description": "Valige klass, näiteks 2XX, või otsige kood, näiteks 200 või 301, ja valige see. Ainult selle koodi aktsepteerimiseks eemaldage muud valikud.",
           "ignore_tls": "Ignoreeri TLS/SSL- vigu HTTPS veebisaitidel",
           "ignore_tls_description": "Jäta TLS-sertifikaadi valideerimine vahele. Kasuta ettevaatusega – see muudab ühendused vähem turvaliseks.",
           "max_redirects": "Maksimaalne ümbersuunamiste arv",
@@ -1174,6 +1177,7 @@
       "test": "Testi",
       "testing": "Testimine..."
     },
+    "all_checks": "Kõik kontrollid",
     "aria": {
       "delete": "Kustuta {{name}}"
     },
@@ -1305,6 +1309,8 @@
         "authentication_type_token_description": "Kasutage ligipääsu tokenit autentimiseks.",
         "custom_message_description": "Kohandatud sõnumi sisu. Saadaolevad muutujad",
         "custom_message_label": "Kohandatud sõnum",
+        "ignore_tls_description": "Saada ilma serveri sertifikaati kontrollimata, isehostitud serverile, millel on endasigneeritud sertifikaat. Kasutage ettevaatlikult: keegi vahepeal võib teavitusi lugeda ja muuta.",
+        "ignore_tls_label": "Eira TLS/SSL-vigu",
         "password_required": "Parool on nõutav põhilise autentimise jaoks",
         "priority_1": "Min (madalaim)",
         "priority_2": "Madal",
