@@ -190,7 +190,7 @@ func (m *MySQLExecutor) Execute(ctx context.Context, monitor *Monitor, proxyMode
 	}
 
 	ping := endTime.Sub(startTime).Milliseconds()
-	m.logger.Infof("MySQL query successful: %s, ping: %dms", monitor.Name, ping)
+	m.logger.Debugf("MySQL query successful: %s, ping: %dms", monitor.Name, ping)
 	return &Result{
 		Status:    shared.MonitorStatusUp,
 		Message:   fmt.Sprintf("Query successful, ping: %dms, %s", ping, message),

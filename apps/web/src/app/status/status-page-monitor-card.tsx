@@ -120,7 +120,7 @@ export const StatusPageMonitorCard = ({
   };
 
   return (
-    <Card data-testid="status-page-monitor">
+    <Card className="status-page-monitor" data-testid="status-page-monitor">
       <CardContent className="flex flex-col items-center justify-between gap-2 md:flex-row">
         <div className="flex justify-between items-center gap-2 w-full">
           <div className="flex items-center gap-2">

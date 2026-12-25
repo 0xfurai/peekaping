@@ -2196,6 +2196,12 @@
       "remove_hint": "Saat bagian dihapus, monitornya tetap ada di halaman, di luar bagian mana pun.",
       "remove_monitor": "Hapus {{name}}",
       "unnamed": "Bagian {{number}}"
+    },
+    "custom_css": {
+      "label": "CSS kustom",
+      "info": "Hanya mengatur gaya halaman publik. Tidak dapat memuat font, gambar, atau stylesheet dari alamat lain.",
+      "docs_link": "Nama kelas dan aturan",
+      "too_long": "CSS kustom maksimal {{max}} karakter"
     }
   },
   "tags": {

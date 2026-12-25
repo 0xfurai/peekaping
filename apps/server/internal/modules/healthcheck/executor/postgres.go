@@ -165,7 +165,7 @@ func (p *PostgresExecutor) Execute(ctx context.Context, m *Monitor, proxyModel *
 	endTime := time.Now()
 	ping := endTime.Sub(startTime).Milliseconds()
 
-	p.logger.Infof("PostgreSQL query successful: %s, ping: %dms", m.Name, ping)
+	p.logger.Debugf("PostgreSQL query successful: %s, ping: %dms", m.Name, ping)
 
 	return &Result{
 		Status:    shared.MonitorStatusUp,

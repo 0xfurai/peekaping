@@ -2196,6 +2196,12 @@
       "remove_hint": "移除區段後，其中的監控項目仍保留在頁面上，不屬於任何區段。",
       "remove_monitor": "移除 {{name}}",
       "unnamed": "區段 {{number}}"
+    },
+    "custom_css": {
+      "label": "自訂 CSS",
+      "info": "僅套用於公開頁面。無法從其他網址載入字型、圖片或樣式表。",
+      "docs_link": "類別名稱與規則",
+      "too_long": "自訂 CSS 最多可包含 {{max}} 個字元"
     }
   },
   "tags": {

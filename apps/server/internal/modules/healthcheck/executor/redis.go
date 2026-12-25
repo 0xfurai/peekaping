@@ -314,7 +314,7 @@ func (r *RedisExecutor) configureTLS(cfg *RedisConfig, opts *redis.Options) erro
 	if cfg.IgnoreTls {
 		// Skip certificate verification
 		tlsConfig.InsecureSkipVerify = true
-		r.logger.Infof("TLS certificate verification disabled (IgnoreTls=true)")
+		r.logger.Debugf("TLS certificate verification disabled (IgnoreTls=true)")
 	} else {
 		tlsConfig.InsecureSkipVerify = false
 		if err := r.loadTLSCertificates(cfg, tlsConfig); err != nil {
@@ -335,7 +335,7 @@ func (r *RedisExecutor) loadTLSCertificates(cfg *RedisConfig, tlsConfig *tls.Con
 			return fmt.Errorf("failed to load CA certificate: %w", err)
 		}
 		tlsConfig.RootCAs = caCertPool
-		r.logger.Infof("CA certificate loaded for TLS verification")
+		r.logger.Debugf("CA certificate loaded for TLS verification")
 	}
 
 	// Load client certificate if provided
@@ -361,7 +361,7 @@ func (r *RedisExecutor) loadTLSClientCertificate(cfg *RedisConfig, tlsConfig *tl
 	}
 	if clientCert != nil {
 		tlsConfig.Certificates = []tls.Certificate{*clientCert}
-		r.logger.Infof("Client certificate loaded for mutual TLS")
+		r.logger.Debugf("Client certificate loaded for mutual TLS")
 	}
 	return nil
 }
@@ -490,7 +490,7 @@ func (r *RedisExecutor) Execute(ctx context.Context, m *Monitor, proxyModel *Pro
 		}
 	}
 
-	r.logger.Infof("Redis ping successful: %s, response: %s", m.Name, pong)
+	r.logger.Debugf("Redis ping successful: %s, response: %s", m.Name, pong)
 
 	return &Result{
 		Status:    shared.MonitorStatusUp,

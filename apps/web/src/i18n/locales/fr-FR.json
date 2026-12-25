@@ -2196,6 +2196,12 @@
       "remove_hint": "Retirer une section garde ses moniteurs sur la page, hors de toute section.",
       "remove_monitor": "Retirer {{name}}",
       "unnamed": "Section {{number}}"
+    },
+    "custom_css": {
+      "label": "CSS personnalisé",
+      "info": "Met en forme uniquement la page publique. Il ne peut pas charger de polices, d'images ni de feuilles de style depuis d'autres adresses.",
+      "docs_link": "Noms de classes et règles",
+      "too_long": "Le CSS personnalisé peut contenir au maximum {{max}} caractères"
     }
   },
   "tags": {

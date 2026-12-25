@@ -83,6 +83,7 @@ describe("PublicStatusPage", () => {
 const PAGE = {
   auto_refresh_interval: 30,
   created_at: "2026-10-01T00:00:00Z",
+  custom_css: "",
   description: "",
   footer_text: "",
   icon: "",
@@ -134,12 +135,13 @@ const elementsWith = (html: string, testId: string) =>
 // The markup of /status/acme once both requests answered
 const markupOf = (
   monitors: StatusPageMonitorWithHeartbeatsAndUptimeDto[],
-  sections: StatusPagePublicSectionDto[] = []
+  sections: StatusPagePublicSectionDto[] = [],
+  page: Partial<typeof PAGE> = {}
 ) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const path = { slug: "acme" };
   queryClient.setQueryData(getStatusPagesSlugBySlugQueryKey({ path }), {
-    data: { ...PAGE, sections },
+    data: { ...PAGE, ...page, sections },
     message: "",
   });
   queryClient.setQueryData(getStatusPagesSlugBySlugMonitorsQueryKey({ path }), {
@@ -317,5 +319,29 @@ describe("createCustomDomainUnavailableRoute", () => {
       </MemoryRouter>
     );
     expect(html).toContain(text("status.messages.status_page_unavailable"));
+  });
+});
+
+describe("PublicStatusPage, custom CSS", () => {
+  it("is in the page, after the app's own styles", () => {
+    const html = markupOf([], [], { custom_css: "h1 { color: red }" });
+    expect(elementsWith(html, "status-page-custom-css").map((el) => el.text)).toEqual(["h1 { color: red }"]);
+  });
+
+  it("adds no style element to a page without any", () => {
+    expect(markupOf([])).not.toContain("<style");
+  });
+
+  // The class names are in the docs, and people's CSS relies on them
+  it("finds the documented class names", () => {
+    const html = markupOf(
+      [monitor("api", UP, { section_id: "s1" })],
+      [{ id: "s1", name: "Web" }],
+      { description: "About", footer_text: "Bye", icon: "/icon.png" }
+    );
+    const classes = [...html.matchAll(/class="([^"]*)"/g)].flatMap((match) => match[1].split(" "));
+    for (const name of ["", "-icon", "-title", "-description", "-overall", "-section", "-monitor", "-footer"]) {
+      expect(classes).toContain(`status-page${name}`);
+    }
   });
 });

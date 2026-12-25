@@ -53,7 +53,7 @@ func (c *Controller) Create(ctx context.Context, input *CreateInput) (*httpx.Out
 
 	created, err := c.service.Create(ctx, workspaceID, &dto)
 	if err != nil {
-		if refused := refusedMonitors(err); refused != nil {
+		if refused := refusedInput(err); refused != nil {
 			return nil, refused
 		}
 		// Surface domain uniqueness validation errors as 400
@@ -197,7 +197,7 @@ func (c *Controller) Update(ctx context.Context, input *UpdateInput) (*httpx.Out
 		if errors.Is(err, ErrNotFound) {
 			return nil, statusPageNotFoundResponse()
 		}
-		if refused := refusedMonitors(err); refused != nil {
+		if refused := refusedInput(err); refused != nil {
 			return nil, refused
 		}
 		// Surface domain uniqueness validation errors as 400
@@ -296,15 +296,19 @@ func statusPageNotFoundResponse() error {
 	return httpx.Fail(http.StatusNotFound, utils.NewFailResponse("Status page not found"))
 }
 
-// refusedMonitors is the 400 for a request whose monitors or sections the page can't have, and nil
+// refusedInput is the 400 for a request whose monitors, sections or CSS the page can't have, and nil
 // for any other failure
-func refusedMonitors(err error) error {
+func refusedInput(err error) error {
 	if errors.Is(err, monitor_status_page.ErrUnknownMonitor) {
 		return unknownMonitorResponse()
 	}
 	var sections *InvalidSectionsError
 	if errors.As(err, &sections) {
 		return httpx.Fail(http.StatusBadRequest, utils.NewFailResponse(sections.Error()))
+	}
+	var css *InvalidCustomCSSError
+	if errors.As(err, &css) {
+		return httpx.Fail(http.StatusBadRequest, utils.NewFailResponse(css.Error()))
 	}
 	return nil
 }

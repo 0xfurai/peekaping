@@ -2196,6 +2196,12 @@
       "remove_hint": "Pašalinus skiltį, jos monitoriai lieka puslapyje už skilčių ribų.",
       "remove_monitor": "Pašalinti {{name}}",
       "unnamed": "Skiltis {{number}}"
+    },
+    "custom_css": {
+      "label": "Pasirinktinis CSS",
+      "info": "Pritaikomas tik viešajam puslapiui. Negali įkelti šriftų, paveikslėlių ar stilių iš kitų adresų.",
+      "docs_link": "Klasių pavadinimai ir taisyklės",
+      "too_long": "Pasirinktinis CSS gali turėti ne daugiau kaip {{max}} simbolių"
     }
   },
   "tags": {
