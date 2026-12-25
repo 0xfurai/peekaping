@@ -5,6 +5,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"os"
 	"peekaping/internal/httpx"
 	"strings"
 	"testing"
@@ -140,4 +141,47 @@ func TestNewServer_ClosesAClientThatSendsItsHeadersSlowly(t *testing.T) {
 	require.NoError(t, err, "the server closes the connection before the client gives up")
 	assert.Empty(t, answer)
 	assert.Less(t, time.Since(startedAt), 2*time.Second)
+}
+
+func TestSlowBody_GivesAClientMoreTimeThanTheReadTimeout(t *testing.T) {
+	timeouts := httpx.DefaultTimeouts()
+	timeouts.Read = 200 * time.Millisecond
+	received := make(chan error, 1)
+	handler := func(idle, total time.Duration) http.Handler {
+		return httpx.SlowBody(idle, total)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			_, err := io.Copy(io.Discard, r.Body)
+			if err == nil {
+				// The time the handler works after the body isn't the client's
+				select {
+				case <-r.Context().Done():
+					err = r.Context().Err()
+				case <-time.After(400 * time.Millisecond):
+				}
+			}
+			received <- err
+		}))
+	}
+	// send posts five parts with a pause before each, 500 ms in all
+	send := func(t *testing.T, addr string) {
+		body, writer := io.Pipe()
+		go func() {
+			for range 5 {
+				time.Sleep(100 * time.Millisecond)
+				_, _ = writer.Write([]byte("part"))
+			}
+			_ = writer.Close()
+		}()
+		resp, err := http.Post("http://"+addr+"/", "application/octet-stream", body)
+		if err == nil {
+			_ = resp.Body.Close()
+		}
+		_ = body.Close()
+	}
+
+	send(t, serveWithTimeouts(t, timeouts, handler(300*time.Millisecond, time.Minute)))
+	assert.NoError(t, <-received, "a body that keeps coming")
+	send(t, serveWithTimeouts(t, timeouts, handler(20*time.Millisecond, time.Minute)))
+	assert.ErrorIs(t, <-received, os.ErrDeadlineExceeded, "a pause longer than the idle time")
+	send(t, serveWithTimeouts(t, timeouts, handler(time.Minute, 250*time.Millisecond)))
+	assert.ErrorIs(t, <-received, os.ErrDeadlineExceeded, "a body that takes longer than the total")
 }

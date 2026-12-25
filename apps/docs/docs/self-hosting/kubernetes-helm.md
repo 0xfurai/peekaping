@@ -149,6 +149,7 @@ The database settings have no defaults. For PostgreSQL, set `DB_TYPE` (the chart
 | `REDIS_PASSWORD` | empty | Put it in the secret. |
 | `METRICS_ENABLED` | `false` | See [Metrics](#metrics). |
 | `METRICS_PORT` | unset | Serve `/metrics` on this port instead of the API port. Needs `METRICS_ENABLED`. See [Metrics](#metrics). |
+| `KUMA_IMPORT_MAX_MB` | `1024` | The largest Uptime Kuma database an owner may upload to import, in MiB. The API pod keeps the upload in an `emptyDir` until it is read. Your ingress controller has to allow bodies of that size too. |
 | `PROBE_OFFLINE_AFTER` | `3m` | How long the local probe's pods, or a remote probe's instances, may go unheard before the probe counts as offline. From `2m` to `24h`. See [When a probe is offline](./remote-probes.md#when-a-probe-is-offline). |
 | `NOTIFICATION_HISTORY_RETENTION_DAYS` | `90` | How many days the hourly cleanup keeps notification history, except certificate expiry records, which are kept until the certificate changes or the monitor is deleted. At least `30`. See [Cleanup Configuration](../architecture/api-server.md#cleanup-configuration). |
 | `TLS_INFO_RETENTION_DAYS` | `30` | How many days the hourly cleanup keeps monitors' TLS information. At least `1`. |

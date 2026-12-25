@@ -103,26 +103,32 @@ func (s *ServiceImpl) addWorkspace(ctx context.Context, id workspace.ID, doc *Do
 	return nil
 }
 
-func (s *ServiceImpl) addSettings(ctx context.Context, id workspace.ID, doc *Document) error {
-	doc.Settings = Settings{DataRetentionDays: setting.DefaultDataRetentionDays, CertExpiryNotifyDays: slices.Clone(defaultCertExpiryNotifyDays)}
+func (s *ServiceImpl) addSettings(ctx context.Context, id workspace.ID, doc *Document) (err error) {
+	doc.Settings, err = s.currentSettings(ctx, id)
+	return err
+}
+
+// currentSettings are the workspace's settings, the default for one that isn't stored
+func (s *ServiceImpl) currentSettings(ctx context.Context, id workspace.ID) (Settings, error) {
+	current := Settings{DataRetentionDays: setting.DefaultDataRetentionDays, CertExpiryNotifyDays: slices.Clone(defaultCertExpiryNotifyDays)}
 	retention, err := s.deps.Settings.GetByKey(ctx, id, workspace.DataRetentionPeriodKey)
 	if err != nil {
-		return err
+		return Settings{}, err
 	}
 	if retention != nil {
 		if days, err := setting.ParseDataRetentionPeriod(retention.Value); err == nil {
-			doc.Settings.DataRetentionDays = days
+			current.DataRetentionDays = days
 		}
 	}
 	notify, err := s.deps.Settings.GetByKey(ctx, id, workspace.CertExpiryNotifyDaysKey)
 	if err != nil {
-		return err
+		return Settings{}, err
 	}
 	var days []int
 	if notify != nil && json.Unmarshal([]byte(notify.Value), &days) == nil && days != nil {
-		doc.Settings.CertExpiryNotifyDays = days
+		current.CertExpiryNotifyDays = days
 	}
-	return nil
+	return current, nil
 }
 
 func (s *ServiceImpl) addTags(ctx context.Context, id workspace.ID, doc *Document) error {

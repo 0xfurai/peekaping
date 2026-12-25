@@ -261,12 +261,12 @@ func TestConvert_NamesWhatAGroupLoses(t *testing.T) {
 func TestConvert_NamesAllMonitorsOfAnInvalidChannel(t *testing.T) {
 	db := kumaimporttest.New(t, "2.5.3")
 	channel := db.Insert("notification", kumaimporttest.Row{"name": "Hook", "config": `{"type":"webhook","webhookURL":"not a url"}`, "user_id": 1})
-	for _, monitor := range []kumaimporttest.Row{httpMonitor("kept", nil), httpMonitor("inverted", kumaimporttest.Row{"upside_down": 1})} {
+	for _, monitor := range []kumaimporttest.Row{httpMonitor("kept", nil), {"name": "a game server", "type": "steam"}} {
 		db.Insert("monitor_notification", kumaimporttest.Row{"monitor_id": db.Insert("monitor", monitor), "notification_id": channel})
 	}
 	notes := notesOf(convert(t, db), NoteSkippedInvalid)
 	require.Len(t, notes, 1)
-	assert.Equal(t, []string{"inverted", "kept"}, notes[0].Monitors)
+	assert.Equal(t, []string{"a game server", "kept"}, notes[0].Monitors)
 }
 
 // A database whose rows, or one value, are more than a setup ever is must not fill the memory

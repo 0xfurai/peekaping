@@ -20,7 +20,7 @@ func httpConfig(b *monitorBuild) {
 	b.config["check_cert_expiry"] = b.r.flag("expiry_notification")
 	b.config["max_redirects"] = b.maxRedirects()
 	b.config["accepted_statuscodes"] = b.statusCodes()
-	h := b.headers()
+	h := b.headers(false)
 	b.body(h)
 	b.auth(h)
 	b.config["headers"] = h.text()
@@ -171,8 +171,9 @@ func (h *headers) text() string {
 }
 
 // headers reads the column. JSON that is broken is kept, without values: Kuma couldn't send it
-// either, and the check of the document names the monitor.
-func (b *monitorBuild) headers() *headers {
+// either, and the check of the document names the monitor. sendsHost says that the check of Peekaping
+// can send a Host header of the monitor's own.
+func (b *monitorBuild) headers(sendsHost bool) *headers {
 	written := b.r.text("headers")
 	if strings.TrimSpace(written) == "" {
 		return &headers{values: map[string]string{}}
@@ -191,16 +192,16 @@ func (b *monitorBuild) headers() *headers {
 		h.written = ""
 	}
 	for name, value := range object {
-		b.header(h, name, value)
+		b.header(h, name, value, sendsHost)
 	}
 	return h
 }
 
-// header takes one header of Kuma's object. Go sends no Host header of a request's headers.
-func (b *monitorBuild) header(h *headers, name string, value any) {
+// header takes one header of Kuma's object. Go sends no Host header of an HTTP request's headers.
+func (b *monitorBuild) header(h *headers, name string, value any, sendsHost bool) {
 	text, isText := value.(string)
 	switch {
-	case strings.EqualFold(name, "Host"):
+	case !sendsHost && strings.EqualFold(name, "Host"):
 		b.dropped("headers.Host", "")
 		h.changed = true
 	case isText:

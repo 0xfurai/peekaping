@@ -25,7 +25,7 @@ var monitorColumns = []string{
 	"cache_bust", "conditions", "rabbitmq_nodes", "rabbitmq_username", "rabbitmq_password", "smtp_security", "ping_count",
 	"ping_numeric", "ping_per_request_timeout", "ip_family", "domain_expiry_notification", "save_response",
 	"save_error_response", "response_max_length", "expected_tls_alert", "retry_only_on_status_code_failure", "bearer_token",
-	"config", "radius_password",
+	"config", "radius_password", "ws_subprotocol", "ws_ignore_sec_websocket_accept_header", "manual_status",
 }
 
 // monitorKind is how a monitor type of Kuma comes over
@@ -41,25 +41,27 @@ type monitorKind struct {
 
 // monitorKinds are the types of Kuma that Peekaping has, by Kuma's name
 var monitorKinds = map[string]monitorKind{
-	"http":           {"http", httpConfig, 48},
-	"keyword":        {"http-keyword", keywordConfig, 48},
-	"json-query":     {"http-json-query", jsonQueryConfig, 48},
-	"port":           {"tcp", tcpConfig, 0},
-	"ping":           {"ping", pingConfig, 10},
-	"dns":            {"dns", dnsConfig, 0},
-	"push":           {"push", pushConfig, 0},
-	"docker":         {"docker", dockerConfig, 0},
-	"grpc-keyword":   {"grpc-keyword", grpcConfig, 0},
-	"snmp":           {"snmp", snmpConfig, 5},
-	"mysql":          {"mysql", mysqlConfig, 0},
-	"postgres":       {"postgres", postgresConfig, 0},
-	"sqlserver":      {"sqlserver", sqlServerConfig, 0},
-	"mongodb":        {"mongodb", mongoConfig, 0},
-	"redis":          {"redis", redisConfig, 0},
-	"mqtt":           {"mqtt", mqttConfig, 0},
-	"rabbitmq":       {"rabbitmq", rabbitMQConfig, 48},
-	"kafka-producer": {"kafka-producer", kafkaConfig, 0},
-	"smtp":           {"smtp", smtpConfig, 0},
+	"http":              {"http", httpConfig, 48},
+	"keyword":           {"http-keyword", keywordConfig, 48},
+	"json-query":        {"http-json-query", jsonQueryConfig, 48},
+	"port":              {"tcp", tcpConfig, 0},
+	"ping":              {"ping", pingConfig, 10},
+	"dns":               {"dns", dnsConfig, 0},
+	"push":              {"push", pushConfig, 0},
+	"docker":            {"docker", dockerConfig, 0},
+	"grpc-keyword":      {"grpc-keyword", grpcConfig, 0},
+	"snmp":              {"snmp", snmpConfig, 5},
+	"mysql":             {"mysql", mysqlConfig, 0},
+	"postgres":          {"postgres", postgresConfig, 0},
+	"sqlserver":         {"sqlserver", sqlServerConfig, 0},
+	"mongodb":           {"mongodb", mongoConfig, 0},
+	"redis":             {"redis", redisConfig, 0},
+	"mqtt":              {"mqtt", mqttConfig, 0},
+	"rabbitmq":          {"rabbitmq", rabbitMQConfig, 48},
+	"kafka-producer":    {"kafka-producer", kafkaConfig, 0},
+	"smtp":              {"smtp", smtpConfig, 0},
+	"websocket-upgrade": {"websocket", webSocketConfig, 48},
+	"manual":            {"manual", manualConfig, 0},
 }
 
 // monitorBuild is one monitor while it is mapped. Its notes are dropped if it doesn't come over.
@@ -77,24 +79,20 @@ func (b *monitorBuild) fail(problem string) { b.problem = problem }
 
 // monitor maps one row of the monitor table that is not a group, and says false for one that doesn't
 // come over, which it has added a note for. It gives the monitor's Ref, Name, Type, intervals,
-// retries, Config and PushToken. The links, the group, the position and whether the monitor is
+// retries, UpsideDown, Config and PushToken. The links, the group, the position and whether the monitor is
 // active are the caller's (arrange.go).
 func (c *converter) monitor(r row) (workspaceport.Monitor, bool) {
 	kind, known := monitorKinds[r.text("type")]
 	original := c.about(workspaceport.RecordMonitor, r.ref(), r.text("name"))
-	switch {
-	case !known:
+	if !known {
 		original.add(NoteMonitorSkippedType, r.text("type"), "", "")
-		return workspaceport.Monitor{}, false
-	case r.flag("upside_down"):
-		original.add(NoteMonitorSkippedUpsideDown, "", "", "")
 		return workspaceport.Monitor{}, false
 	}
 	mark := len(c.notes)
 	m := workspaceport.Monitor{
 		Ref: r.ref(), Name: c.fitName(workspaceport.RecordMonitor, r.ref(), r.text("name"), kind.to, 3, maxMonitorName), Type: kind.to,
 		MaxRetries: atMost(r.integer("maxretries")), ResendInterval: atMost(r.integer("resend_interval")),
-		LocationRule: string(shared.LocationRuleAny),
+		LocationRule: string(shared.LocationRuleAny), UpsideDown: r.flag("upside_down"),
 	}
 	b := &monitorBuild{about: c.about(workspaceport.RecordMonitor, m.Ref, m.Name), r: r, out: &m, config: map[string]any{}}
 	b.times(kind.timeout)

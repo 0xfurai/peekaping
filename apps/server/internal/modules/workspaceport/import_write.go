@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 
 	"peekaping/internal/modules/monitor"
@@ -20,9 +21,10 @@ import (
 // their IDs by the refs of the file, in the maps of the records made before it; a ref with no ID
 // belongs to a record that was left out, and the link is dropped.
 type writer struct {
-	s    *ServiceImpl
-	id   workspace.ID
-	plan *importPlan
+	s      *ServiceImpl
+	id     workspace.ID
+	userID string
+	plan   *importPlan
 
 	tagIDs, proxyIDs, channelIDs, groupIDs, monitorIDs map[string]string
 	created                                            Created
@@ -31,14 +33,14 @@ type writer struct {
 
 // write makes the plan's records in one transaction. It returns the monitors it made, to be
 // published once the transaction has committed.
-func (s *ServiceImpl) write(ctx context.Context, id workspace.ID, plan *importPlan) (*ImportResult, []*monitor.Model, error) {
+func (s *ServiceImpl) write(ctx context.Context, id workspace.ID, userID string, plan *importPlan) (*ImportResult, []*monitor.Model, error) {
 	w := &writer{
-		s: s, id: id, plan: plan,
+		s: s, id: id, userID: userID, plan: plan,
 		tagIDs: plan.reusedTags, proxyIDs: map[string]string{}, channelIDs: map[string]string{},
 		groupIDs: map[string]string{}, monitorIDs: map[string]string{},
 	}
 	err := s.deps.Transactor.WithTx(ctx, func(ctx context.Context) error {
-		steps := []func(context.Context) error{w.settings, w.tags, w.proxies, w.channels, w.groups, w.monitorRecords, w.maintenances, w.statusPages}
+		steps := []func(context.Context) error{w.stillOwner, w.settings, w.tags, w.proxies, w.channels, w.groups, w.monitorRecords, w.maintenances, w.statusPages}
 		for _, step := range steps {
 			if err := step(ctx); err != nil {
 				return err
@@ -49,11 +51,20 @@ func (s *ServiceImpl) write(ctx context.Context, id workspace.ID, plan *importPl
 	if err != nil {
 		return nil, nil, err
 	}
-	changes := plan.changes
-	if changes == nil {
-		changes = []Change{}
+	return &ImportResult{Created: w.created, Changes: append([]Change{}, plan.changes...), ReplacedSettings: plan.replaced}, w.monitors, nil
+}
+
+// stillOwner refuses a caller who lost the role after the request began. It holds the owners' rows
+// until the transaction ends, so that a removal is either seen here or waits for the import.
+func (w *writer) stillOwner(ctx context.Context) error {
+	owners, err := w.s.deps.Members.LockOwners(ctx, w.id)
+	if err != nil {
+		return fmt.Errorf("read the owners of the workspace: %w", err)
 	}
-	return &ImportResult{Created: w.created, Changes: changes}, w.monitors, nil
+	if !slices.Contains(owners, w.userID) {
+		return workspace.ErrForbidden
+	}
+	return nil
 }
 
 func (w *writer) settings(ctx context.Context) error {
