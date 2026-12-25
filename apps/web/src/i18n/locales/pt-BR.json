@@ -2367,6 +2367,8 @@
     "reached": "No limite"
   },
   "monitor_groups": {
+    "edit": "Editar grupos",
+    "edit_done": "Concluir",
     "new_group": "Novo grupo",
     "new_group_inside": "Novo subgrupo",
     "rename": "Renomear",

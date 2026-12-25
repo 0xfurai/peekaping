@@ -2366,6 +2366,8 @@
     "reached": "На ограничењу"
   },
   "monitor_groups": {
+    "edit": "Уреди групе",
+    "edit_done": "Готово",
     "new_group": "Нова група",
     "new_group_inside": "Нова подгрупа",
     "rename": "Преименуј",

@@ -2367,6 +2367,8 @@
     "reached": "ถึงขีดจำกัดแล้ว"
   },
   "monitor_groups": {
+    "edit": "แก้ไขกลุ่ม",
+    "edit_done": "เสร็จสิ้น",
     "new_group": "กลุ่มใหม่",
     "new_group_inside": "กลุ่มใหม่ข้างใน",
     "rename": "เปลี่ยนชื่อ",

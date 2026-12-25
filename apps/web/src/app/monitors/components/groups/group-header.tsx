@@ -42,14 +42,17 @@ interface GroupHeaderProps {
 
 const GroupHeader = ({ group, open, bodyId, onToggle }: GroupHeaderProps) => {
   const { t } = useLocalizedTranslation();
+  const { groups, editing } = useGroupList();
   const data: DragItem & DropTarget = { kind: "group", id: group.id, name: group.name };
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } = useSortable({
     id: `group:${group.id}`,
     data,
+    disabled: !editing,
   });
   const drag = useDragState();
   const Chevron = open ? ChevronDown : ChevronRight;
-  const { groups } = useGroupList();
+  // Every monitor running is what one expects, and no monitor running is what the status says
+  const someStopped = group.running_monitor_count > 0 && group.running_monitor_count < group.monitor_count;
   // Only while a group is dragged that can go into this one: not itself, one inside it or its parent
   const canTake =
     drag.active?.kind === "group" && !!resolveDrop(drag.active, { kind: "into", id: group.id }, groups, false);
@@ -59,17 +62,20 @@ const GroupHeader = ({ group, open, bodyId, onToggle }: GroupHeaderProps) => {
       ref={setNodeRef}
       data-testid="monitor-group-header"
       className={cn(
-        "mb-2 flex items-center gap-1 rounded-xl border bg-muted/50 px-2 py-1 sm:gap-2",
+        "mb-1 flex items-center gap-1 rounded-xl border border-transparent px-2 sm:gap-2",
+        editing && "border-border bg-muted/50",
         isDragging && "opacity-40",
         drag.active?.kind === "monitor" && dropsInto(drag, group.id) && "ring-2 ring-primary"
       )}
     >
-      <DragHandle
-        name={group.name}
-        attributes={attributes}
-        listeners={listeners}
-        setActivatorNodeRef={setActivatorNodeRef}
-      />
+      {editing && (
+        <DragHandle
+          name={group.name}
+          attributes={attributes}
+          listeners={listeners}
+          setActivatorNodeRef={setActivatorNodeRef}
+        />
+      )}
       <button
         type="button"
         className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md py-1 text-left"
@@ -83,14 +89,19 @@ const GroupHeader = ({ group, open, bodyId, onToggle }: GroupHeaderProps) => {
           <span className="min-w-0 truncate font-bold sm:flex-1">{group.name}</span>
           <span className="flex flex-wrap items-center gap-x-3 text-sm">
             <GroupStatus status={group.status} />
-            <span className="text-muted-foreground">
-              {t("monitor_groups.running_count", { running: group.running_monitor_count, total: group.monitor_count })}
-            </span>
+            {someStopped && (
+              <span className="text-muted-foreground">
+                {t("monitor_groups.running_count", {
+                  running: group.running_monitor_count,
+                  total: group.monitor_count,
+                })}
+              </span>
+            )}
           </span>
         </span>
       </button>
       {canTake && <MoveInside groupId={group.id} />}
-      <GroupMenuButton group={group} />
+      {editing && <GroupMenuButton group={group} />}
     </div>
   );
 };

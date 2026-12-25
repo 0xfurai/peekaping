@@ -94,10 +94,11 @@ describe("GroupedMonitorList", () => {
     expect([...places].sort((a, b) => a - b)).toEqual(places);
   });
 
-  it("shows each group's status and how many of its monitors run", () => {
-    const html = render([europe, berlin], loaded);
+  it("shows each group's status, and how many of its monitors run while some don't", () => {
+    const html = render([{ ...europe, monitor_count: 3 }, berlin], loaded);
 
-    expect(toggle(html, "Europe")?.[0]).toContain("2 of 2 running");
+    expect(toggle(html, "Europe")?.[0]).toContain("2 of 3 running");
+    expect(toggle(html, "Berlin")?.[0]).not.toContain("1 of 1 running");
     expect(toggle(html, "Europe")?.[0]).toContain(text("monitors.view.status.up"));
     expect(toggle(html, "Berlin")?.[0]).toContain(text("monitors.view.status.down"));
   });
@@ -127,26 +128,17 @@ describe("GroupedMonitorList", () => {
     expect(html).toContain(">Loose monitor<");
   });
 
-  it("offers to create a group", () => {
-    expect(render([], { none: [monitor("m3", "Loose monitor")] })).toContain(text("monitor_groups.new_group"));
-  });
-
   it("shows the empty state for a workspace with no monitor and no group", () => {
     expect(render([], { none: [] })).toContain(text("monitors.empty_state.title"));
   });
 
-  it("has a menu on each group's header", () => {
+  // e2e/monitor-groups.spec.ts covers the list while its groups are edited
+  it("only shows until the groups are edited: no handle, no menu, no new group", () => {
     const html = render([europe, berlin], loaded);
 
-    expect(html).toContain('aria-label="Actions for Europe"');
-    expect(html).toContain('aria-label="Actions for Berlin"');
-  });
-
-  it("gives each monitor and group a handle to reorder it with", () => {
-    const html = render([europe, berlin], loaded);
-
-    for (const name of ["Europe", "Berlin", "Website", "Rack", "Loose monitor"]) {
-      expect(html).toMatch(new RegExp(`<button[^>]*aria-label="Reorder ${name}"`));
-    }
+    expect(html).toContain(text("monitor_groups.edit"));
+    expect(html).not.toContain('aria-label="Reorder ');
+    expect(html).not.toContain('aria-label="Actions for ');
+    expect(html).not.toContain(text("monitor_groups.new_group"));
   });
 });

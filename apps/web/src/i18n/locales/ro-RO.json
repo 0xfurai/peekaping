@@ -2366,6 +2366,8 @@
     "reached": "La limită"
   },
   "monitor_groups": {
+    "edit": "Editează grupurile",
+    "edit_done": "Gata",
     "new_group": "Grup nou",
     "new_group_inside": "Subgrup nou",
     "rename": "Redenumește",

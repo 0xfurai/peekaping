@@ -2367,6 +2367,8 @@
     "reached": "Piiril"
   },
   "monitor_groups": {
+    "edit": "Muuda gruppe",
+    "edit_done": "Valmis",
     "new_group": "Uus grupp",
     "new_group_inside": "Uus alamgrupp",
     "rename": "Nimeta ümber",

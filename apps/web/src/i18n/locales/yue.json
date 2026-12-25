@@ -2367,6 +2367,8 @@
     "reached": "已達限額"
   },
   "monitor_groups": {
+    "edit": "編輯群組",
+    "edit_done": "完成",
     "new_group": "新增群組",
     "new_group_inside": "喺入面新增群組",
     "rename": "改名",
