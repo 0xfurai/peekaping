@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - fix: the page of a new monitor, opened before its first check, shows its important notifications and uptime as the checks come in. They stayed empty until a reload (PP-413)
 - fix: the push URL of a monitor that was changed from push to another type answers 404. It still recorded heartbeats when the type was changed through the API (PP-413)
+- fix: a check, push or status that was on its way when a monitor was changed to another type is dropped. It could set the status of the monitor and notify (PP-413)
 - fix: a PagerDuty event names the monitor's URL without its credentials, query and fragment, as the other channels do. It sent the URL as it was typed (PP-413)
 
 ## [0.2.0] - 2026-12-14

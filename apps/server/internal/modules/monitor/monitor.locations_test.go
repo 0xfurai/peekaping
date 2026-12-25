@@ -506,3 +506,28 @@ func TestSQLRepository_ProbeStateIsBackfilledFromTheLatestHeartbeat(t *testing.T
 		})
 	}
 }
+
+// PP-413: a result that was on its way when the monitor got another type is not recorded
+func TestMonitorRepository_RecordLocationRefusesAResultOfAnEarlierType(t *testing.T) {
+	forEachSQLBackend(t, func(t *testing.T, db *bun.DB) {
+		ctx := context.Background()
+		repo := NewSQLRepository(db)
+		created, err := repo.Create(ctx, testWorkspace, monitorOfType("Printer", "manual", "local"))
+		require.NoError(t, err)
+		record := func(monitorType string) error {
+			state := stateOf("local", down, 12, time.Now())
+			state.MonitorType = monitorType
+			return repo.RecordLocationAnyWorkspace(ctx, created.ID, state, func(shared.LocationJudgement) *shared.MonitorStatus {
+				return statusPtr(down)
+			})
+		}
+
+		require.ErrorIs(t, record("push"), shared.ErrMonitorTypeChanged)
+		read, err := repo.FindByID(ctx, testWorkspace, created.ID)
+		require.NoError(t, err)
+		require.Len(t, read.Locations, 1)
+		assert.Nil(t, read.Locations[0].Status, "the row holds nothing")
+
+		require.NoError(t, record("manual"))
+	})
+}

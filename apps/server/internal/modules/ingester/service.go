@@ -263,7 +263,7 @@ func (s *ServiceImpl) Ingest(ctx context.Context, r *Result) error {
 	// Record the location's status, and judge the monitor while it is held: its status before this
 	// result is the one last recorded for it, and its status after is what its locations add up to
 	locationStatus := hb.Status
-	state := shared.LocationState{ProbeID: probeID, Status: &locationStatus, LastPing: &r.PingMs, LastHeartbeatAt: &r.StartTime}
+	state := shared.LocationState{ProbeID: probeID, MonitorType: r.MonitorType, Status: &locationStatus, LastPing: &r.PingMs, LastHeartbeatAt: &r.StartTime}
 	var judged monitorJudgement
 	err := s.locations.RecordLocationAnyWorkspace(ctx, r.MonitorID, state, func(j shared.LocationJudgement) *shared.MonitorStatus {
 		judged = judgeMonitor(j, r, probeID, previousBeat, locationStatus, rule)
@@ -456,6 +456,12 @@ func (s *ServiceImpl) recordFailure(err error, r *Result, probeID string) error 
 		// The type was turned off after the check was dealt or while its result was on the way:
 		// the result is dropped like one of a suspended workspace (PP-157)
 		s.logger.Debugw("Dropping a result for a monitor of a type this install turns off", "monitor_id", r.MonitorID, "probe_id", probeID)
+		return nil
+	}
+	if errors.Is(err, shared.ErrMonitorTypeChanged) {
+		// A check, a push or a status set by hand that was on its way when the monitor was given
+		// another type
+		s.logger.Debugw("Dropping a result for a monitor whose type changed since", "monitor_id", r.MonitorID, "probe_id", probeID)
 		return nil
 	}
 	if errors.Is(err, shared.ErrWorkspaceSuspended) {

@@ -25,6 +25,8 @@ const ManualStatus = ({ monitor }: { monitor: MonitorMonitorResponseDto }) => {
         (old: UtilsApiResponseMonitorMonitorResponseDto | undefined) =>
           old && { ...old, data: { ...old.data, config: response.data.config } }
       );
+      // Someone else may have changed the monitor since
+      void queryClient.invalidateQueries({ queryKey });
     },
     onError: commonMutationErrorHandler("Failed to set the status"),
   });

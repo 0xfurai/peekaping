@@ -848,7 +848,7 @@ func (r *SQLRepositoryImpl) RecordLocationAnyWorkspace(ctx context.Context, moni
 		if err := r.holdMonitorRow(ctx, db, monitorID); err != nil {
 			return err
 		}
-		recorded, err := r.readRecordable(ctx, db, monitorID)
+		recorded, err := r.readRecordable(ctx, db, monitorID, state.MonitorType)
 		if err != nil {
 			return err
 		}
@@ -880,8 +880,9 @@ func (r *SQLRepositoryImpl) holdMonitorRow(ctx context.Context, db bun.IDB, moni
 
 // readRecordable reads the status recorded for the monitor, nil when there is none. It is
 // shared.ErrWorkspaceSuspended for a monitor of a suspended workspace, and
-// shared.ErrMonitorTypeDisabled for one whose type is off: nothing is recorded or judged for them.
-func (r *SQLRepositoryImpl) readRecordable(ctx context.Context, db bun.IDB, monitorID string) (*shared.MonitorStatus, error) {
+// shared.ErrMonitorTypeDisabled for one whose type is off, and shared.ErrMonitorTypeChanged for one
+// that no longer has the result's type: nothing is recorded or judged for them.
+func (r *SQLRepositoryImpl) readRecordable(ctx context.Context, db bun.IDB, monitorID, resultType string) (*shared.MonitorStatus, error) {
 	var recorded sql.NullInt64
 	var monitorType string
 	var suspended bool
@@ -897,6 +898,10 @@ func (r *SQLRepositoryImpl) readRecordable(ctx context.Context, db bun.IDB, moni
 	// So is one for a monitor whose type was turned off since the check was dealt (PP-157)
 	if r.typeDisabled(monitorType) {
 		return nil, shared.ErrMonitorTypeDisabled
+	}
+	// And one made before the monitor was given another type (PP-413)
+	if resultType != "" && monitorType != "" && resultType != monitorType {
+		return nil, shared.ErrMonitorTypeChanged
 	}
 	if !recorded.Valid {
 		return nil, nil
