@@ -2098,7 +2098,6 @@
         "loses_channel": "Jo neteksiantys monitoriai: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping neturi šio tipo monitorių: {{reason}}.",
-          "upside_down": "Peekaping neturi apversto (upside down) režimo, todėl šie monitoriai įspėtų atvirkščiai.",
           "invalid": "Peekaping negali to priimti: {{reason}}",
           "provider": "Peekaping neturi pranešimų kanalo, skirto {{reason}}.",
           "apprise": "„Uptime Kuma“ pati paleidžia „Apprise“, o „Peekaping“ siunčia per „Apprise API“ serverį. Pridėkite „Apprise“ kanalą su savo serverio adresu.",

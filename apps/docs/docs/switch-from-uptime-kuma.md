@@ -65,7 +65,7 @@ The parameters `status`, `msg` and `ping` stay the same.
 
 | Uptime Kuma | Peekaping |
 |---|---|
-| Monitors | Monitors of the same type, with their intervals, retries and settings. A paused monitor stays paused |
+| Monitors | Monitors of the same type, with their intervals, retries and settings. A paused monitor stays paused, and one in upside down mode stays in [upside-down mode](upside-down-mode.md) |
 | Groups | Monitor groups, nested and in the same order. A monitor in a paused group comes over paused |
 | Tags | Tags. A tag with a value becomes a tag of its own, such as `region: eu` |
 | Notifications | Notification channels, linked to the same monitors |
@@ -78,7 +78,6 @@ The parameters `status`, `msg` and `ping` stay the same.
 
 - The **heartbeat history** and the uptime percentages. Peekaping starts counting on the day you switch.
 - **Users and API keys**. Invite people to the workspace, and create new keys.
-- Monitors in **upside down mode**. Peekaping has no such mode, and would alert the wrong way round.
 - Monitors of a type, and notification channels of a provider, that Peekaping doesn't have. The preview names each one.
 - Incidents and custom CSS of status pages.
 

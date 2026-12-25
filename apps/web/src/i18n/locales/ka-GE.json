@@ -2097,7 +2097,6 @@
         "loses_channel": "მონიტორები, რომლებიც მას კარგავენ: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping-ს არ აქვს {{reason}} ტიპის მონიტორები.",
-          "upside_down": "Peekaping-ს არ აქვს ინვერსიული (upside down) რეჟიმი, ამიტომ ეს მონიტორები პირიქით შეგატყობინებდნენ.",
           "invalid": "Peekaping ამას ვერ მიიღებს: {{reason}}",
           "provider": "Peekaping-ს არ აქვს შეტყობინების არხი ამისთვის: {{reason}}.",
           "apprise": "Uptime Kuma თავად უშვებს Apprise-ს, Peekaping კი Apprise API სერვერის მეშვეობით აგზავნის. დაამატეთ Apprise არხი თქვენი სერვერის მისამართით.",

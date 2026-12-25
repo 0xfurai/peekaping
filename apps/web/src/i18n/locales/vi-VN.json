@@ -2098,7 +2098,6 @@
         "loses_channel": "Các giám sát sẽ mất kênh này: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping không có giám sát loại {{reason}}.",
-          "upside_down": "Peekaping không có chế độ đảo ngược (upside down), nên các giám sát này sẽ cảnh báo ngược lại.",
           "invalid": "Peekaping không thể nhận mục này: {{reason}}",
           "provider": "Peekaping không có kênh thông báo cho {{reason}}.",
           "apprise": "Uptime Kuma tự chạy Apprise, còn Peekaping gửi qua một máy chủ Apprise API. Hãy thêm một kênh Apprise với địa chỉ máy chủ của bạn.",

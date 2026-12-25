@@ -2098,7 +2098,6 @@
         "loses_channel": "Monitorok, amelyek elveszítik: {{monitors}}",
         "notes": {
           "monitor_type": "A Peekaping nem rendelkezik {{reason}} típusú monitorral.",
-          "upside_down": "A Peekapingben nincs fordított (upside down) mód, ezért ezek a monitorok éppen fordítva riasztanának.",
           "invalid": "A Peekaping ezt nem tudja fogadni: {{reason}}",
           "provider": "A Peekapingben nincs értesítési csatorna ehhez: {{reason}}.",
           "apprise": "Az Uptime Kuma maga futtatja az Apprise-t, a Peekaping viszont egy Apprise API-kiszolgálón keresztül küld. Adjon hozzá egy Apprise-csatornát a kiszolgálója címével.",

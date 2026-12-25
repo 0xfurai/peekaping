@@ -2098,7 +2098,6 @@
         "loses_channel": "Kanala galduko duten monitoreak: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping-ek ez du {{reason}} motako monitorerik.",
-          "upside_down": "Peekaping-ek ez du alderantzizko modurik, beraz monitore hauek alderantziz abisatuko lukete.",
           "invalid": "Peekaping-ek ezin du hau onartu: {{reason}}",
           "provider": "Peekaping-ek ez du {{reason}} zerbitzurako jakinarazpen kanalik.",
           "apprise": "Uptime Kumak berak exekutatzen du Apprise, eta Peekapingek Apprise API zerbitzari baten bidez bidaltzen du. Gehitu Apprise kanal bat zure zerbitzariaren helbidearekin.",

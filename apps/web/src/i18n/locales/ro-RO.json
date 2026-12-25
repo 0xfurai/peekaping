@@ -2097,7 +2097,6 @@
         "loses_channel": "Monitoare care îl pierd: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping nu are monitoare de tip {{reason}}.",
-          "upside_down": "Peekaping nu are modul inversat (upside down), așa că aceste monitoare ar alerta invers.",
           "invalid": "Peekaping nu poate prelua aceasta: {{reason}}",
           "provider": "Peekaping nu are un canal de notificare pentru {{reason}}.",
           "apprise": "Uptime Kuma rulează singur Apprise, iar Peekaping trimite printr-un server Apprise API. Adăugați un canal Apprise cu adresa serverului dumneavoastră.",

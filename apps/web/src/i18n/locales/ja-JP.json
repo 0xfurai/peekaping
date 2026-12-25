@@ -2098,7 +2098,6 @@
         "loses_channel": "この通知チャンネルが外れるモニター: {{monitors}}",
         "notes": {
           "monitor_type": "Peekapingには{{reason}}タイプのモニターがありません。",
-          "upside_down": "Peekapingには上下反転モード（upside down）がないため、これらのモニターは逆の状態で通知することになります。",
           "invalid": "Peekapingではこれを取り込めません: {{reason}}",
           "provider": "Peekapingには{{reason}}用の通知チャンネルがありません。",
           "apprise": "Uptime Kumaは自身でAppriseを実行しますが、PeekapingはApprise APIサーバーを通じて送信します。お使いのサーバーのアドレスでAppriseチャンネルを追加してください。",

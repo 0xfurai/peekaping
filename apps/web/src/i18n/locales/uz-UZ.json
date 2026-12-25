@@ -2097,7 +2097,6 @@
         "loses_channel": "Uni yo'qotadigan kuzatishlar: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping'da {{reason}} turidagi kuzatishlar yo'q.",
-          "upside_down": "Peekaping'da teskari rejim (upside down) yo'q, shuning uchun bu kuzatishlar aksincha ogohlantirgan bo'lardi.",
           "invalid": "Peekaping buni qabul qila olmaydi: {{reason}}",
           "provider": "Peekaping'da {{reason}} uchun xabarnoma kanali yo'q.",
           "apprise": "Uptime Kuma Apprise'ni o'zi ishga tushiradi, Peekaping esa Apprise API serveri orqali yuboradi. O'z serveringiz manzili bilan Apprise kanalini qo'shing.",

@@ -38,7 +38,6 @@ export const kumaErrorMessage = (error: unknown, t: Translate): string => {
 // The sentence of a note, by its kind, or by its kind and reason where the reason has one of its own
 const NOTES: Record<string, string> = {
   kuma_monitor_skipped_type: "notes.monitor_type",
-  kuma_monitor_skipped_upside_down: "notes.upside_down",
   kuma_skipped_invalid: "notes.invalid",
   kuma_channel_skipped_provider: "notes.provider",
   "kuma_channel_skipped_provider:apprise": "notes.apprise",

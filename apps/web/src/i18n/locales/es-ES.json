@@ -2098,7 +2098,6 @@
         "loses_channel": "Monitores que lo pierden: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping no tiene monitores de tipo {{reason}}.",
-          "upside_down": "Peekaping no tiene modo invertido, así que estos monitores avisarían al revés.",
           "invalid": "Peekaping no puede aceptar esto: {{reason}}",
           "provider": "Peekaping no tiene un canal de notificación para {{reason}}.",
           "apprise": "Uptime Kuma ejecuta Apprise por sí mismo, y Peekaping envía a través de un servidor de Apprise API. Añade un canal de Apprise con la dirección del tuyo.",

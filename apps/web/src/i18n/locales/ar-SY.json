@@ -2098,7 +2098,6 @@
         "loses_channel": "المراقبون الذين سيفقدونها: {{monitors}}",
         "notes": {
           "monitor_type": "ليس في Peekaping مراقبون من النوع {{reason}}.",
-          "upside_down": "ليس في Peekaping وضع مقلوب، لذلك كانت هذه المراقبات ستنبّه بشكل معكوس.",
           "invalid": "لا يستطيع Peekaping قبول هذا: {{reason}}",
           "provider": "ليس في Peekaping قناة إشعارات لـ {{reason}}.",
           "apprise": "يشغّل Uptime Kuma أداة Apprise بنفسه، بينما يرسل Peekaping عبر خادم Apprise API. أضف قناة Apprise بعنوان خادمك.",

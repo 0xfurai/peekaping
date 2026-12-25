@@ -2097,7 +2097,6 @@
         "loses_channel": "وہ مانیٹرز جن سے یہ ہٹ جائے گا: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping میں {{reason}} قسم کے مانیٹرز نہیں ہیں۔",
-          "upside_down": "Peekaping میں الٹا موڈ (upside down) نہیں ہے، اس لیے یہ مانیٹرز الٹی صورت میں الرٹ دیتے۔",
           "invalid": "Peekaping اسے قبول نہیں کر سکتا: {{reason}}",
           "provider": "Peekaping میں {{reason}} کے لیے کوئی نوٹیفکیشن چینل نہیں ہے۔",
           "apprise": "Uptime Kuma خود Apprise چلاتا ہے، جبکہ Peekaping ایک Apprise API سرور کے ذریعے بھیجتا ہے۔ اپنے سرور کے پتے کے ساتھ ایک Apprise چینل شامل کریں۔",

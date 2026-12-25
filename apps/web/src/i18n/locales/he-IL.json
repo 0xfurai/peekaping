@@ -2098,7 +2098,6 @@
         "loses_channel": "מעקבים שמאבדים אותו: {{monitors}}",
         "notes": {
           "monitor_type": "ב-Peekaping אין מעקבים מסוג {{reason}}.",
-          "upside_down": "ב-Peekaping אין מצב הפוך (upside down), ולכן המעקבים האלה היו מתריעים בדיוק להפך.",
           "invalid": "Peekaping לא יכול לקבל את זה: {{reason}}",
           "provider": "ב-Peekaping אין ערוץ התראות עבור {{reason}}.",
           "apprise": "Uptime Kuma מריץ את Apprise בעצמו, ואילו Peekaping שולח דרך שרת Apprise API. יש להוסיף ערוץ Apprise עם כתובת השרת שלך.",

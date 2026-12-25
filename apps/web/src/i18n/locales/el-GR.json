@@ -2098,7 +2098,6 @@
         "loses_channel": "Παρακολουθήσεις που θα το χάσουν: {{monitors}}",
         "notes": {
           "monitor_type": "Το Peekaping δεν έχει παρακολουθήσεις τύπου {{reason}}.",
-          "upside_down": "Το Peekaping δεν έχει ανεστραμμένη λειτουργία, οπότε αυτές οι παρακολουθήσεις θα ειδοποιούσαν ανάποδα.",
           "invalid": "Το Peekaping δεν μπορεί να το δεχτεί: {{reason}}",
           "provider": "Το Peekaping δεν έχει κανάλι ειδοποιήσεων για {{reason}}.",
           "apprise": "Το Uptime Kuma εκτελεί το Apprise μόνο του, ενώ το Peekaping στέλνει μέσω ενός διακομιστή Apprise API. Προσθέστε ένα κανάλι Apprise με τη διεύθυνση του δικού σας διακομιστή.",

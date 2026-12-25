@@ -50,12 +50,12 @@ test('@critical an owner previews an Uptime Kuma database, imports it, and its m
     // The preview names what comes over and what doesn't, and closing it changes nothing
     await choose.setInputFiles(file);
     const preview = page.getByRole('dialog').filter({ hasText: 'What comes over from kuma.db' });
-    await expect(preview.getByTestId('kuma-created')).toContainText('Monitors: 1');
+    await expect(preview.getByTestId('kuma-created')).toContainText('Monitors: 2');
     await expect(preview.getByTestId('kuma-created')).toContainText('Monitor groups: 1');
-    await preview.getByText('Monitors: 1').click();
+    await preview.getByText('Monitors: 2').click();
     await expect(preview.getByText(`${group} / ${website} (http)`)).toBeVisible();
     const leftOut = preview.getByTestId('kuma-left-out');
-    await expect(leftOut).toContainText(inverted);
+    await expect(leftOut).not.toContainText(inverted);
     await expect(leftOut).toContainText(game);
     await expect(leftOut.getByRole('listitem').filter({ hasText: `Pager ${id}` })).toContainText(`Monitors that lose it: ${website}`);
     await preview.getByRole('button', { name: 'Cancel' }).click();
@@ -65,15 +65,17 @@ test('@critical an owner previews an Uptime Kuma database, imports it, and its m
     await choose.setInputFiles(file);
     await preview.getByRole('button', { name: 'Import', exact: true }).click();
     const result = page.getByRole('dialog').filter({ hasText: 'Import finished' });
-    await expect(result.getByTestId('kuma-created')).toContainText('Monitors: 1');
+    await expect(result.getByTestId('kuma-created')).toContainText('Monitors: 2');
     await result.getByRole('button', { name: 'Close' }).first().click();
-    expect((await monitors()).map((monitor) => monitor.name)).toEqual([website]);
+    expect((await monitors()).map((monitor) => monitor.name).sort()).toEqual([inverted, website]);
 
-    // The monitor is in its group, and runs
+    // The monitors are in their group, and run: the target answers, so the upside down one is Down
     await page.goto(`/w/${workspace}/monitors`);
     const imported = page.getByTestId('monitor-group').filter({ hasText: group });
-    await expect(imported.getByTestId('monitor-card')).toContainText(website);
-    await imported.getByTestId('monitor-card').click();
+    const card = (name: string) => imported.getByTestId('monitor-card').filter({ hasText: name });
+    await expect(card(inverted)).toContainText('Down', { timeout: 60_000 });
+    await expect(card(website)).toContainText('Up', { timeout: 60_000 });
+    await card(website).click();
     await expect(page.getByText('200 - 200 OK').first()).toBeVisible({ timeout: 60_000 });
   } finally {
     try {

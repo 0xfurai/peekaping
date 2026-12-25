@@ -2098,7 +2098,6 @@
         "loses_channel": "将失去该渠道的监控：{{monitors}}",
         "notes": {
           "monitor_type": "Peekaping 没有 {{reason}} 类型的监控。",
-          "upside_down": "Peekaping 没有反转模式（upside down），因此这些监控会反向告警。",
           "invalid": "Peekaping 无法接收此项：{{reason}}",
           "provider": "Peekaping 没有适用于 {{reason}} 的通知渠道。",
           "apprise": "Uptime Kuma 自行运行 Apprise，而 Peekaping 通过 Apprise API 服务器发送。请使用您服务器的地址添加一个 Apprise 渠道。",

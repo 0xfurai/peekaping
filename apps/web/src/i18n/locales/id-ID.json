@@ -2098,7 +2098,6 @@
         "loses_channel": "Monitor yang kehilangan saluran ini: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping tidak memiliki monitor bertipe {{reason}}.",
-          "upside_down": "Peekaping tidak memiliki mode terbalik (upside down), sehingga monitor ini akan memberi peringatan secara terbalik.",
           "invalid": "Peekaping tidak dapat menerima ini: {{reason}}",
           "provider": "Peekaping tidak memiliki saluran pemberitahuan untuk {{reason}}.",
           "apprise": "Uptime Kuma menjalankan Apprise sendiri, sedangkan Peekaping mengirim melalui server Apprise API. Tambahkan saluran Apprise dengan alamat server Anda.",

@@ -2098,7 +2098,6 @@
         "loses_channel": "이 알림 채널이 빠지는 모니터: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping에는 {{reason}} 유형의 모니터가 없습니다.",
-          "upside_down": "Peekaping에는 상태 반전(upside down) 모드가 없어서 이 모니터들은 반대로 알림을 보내게 됩니다.",
           "invalid": "Peekaping에서 이 항목을 받을 수 없습니다: {{reason}}",
           "provider": "Peekaping에는 {{reason}}용 알림 채널이 없습니다.",
           "apprise": "Uptime Kuma는 Apprise를 직접 실행하지만 Peekaping은 Apprise API 서버를 통해 보냅니다. 사용 중인 서버의 주소로 Apprise 채널을 추가하세요.",

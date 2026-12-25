@@ -2098,7 +2098,6 @@
         "loses_channel": "Övervakningar som förlorar den: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping har inga övervakningar av typen {{reason}}.",
-          "upside_down": "Peekaping har inget upp och ned-läge, så de här övervakningarna skulle larma tvärtom.",
           "invalid": "Peekaping kan inte ta emot detta: {{reason}}",
           "provider": "Peekaping har ingen aviseringskanal för {{reason}}.",
           "apprise": "Uptime Kuma kör Apprise själv, medan Peekaping skickar genom en Apprise API-server. Lägg till en Apprise-kanal med adressen till din server.",

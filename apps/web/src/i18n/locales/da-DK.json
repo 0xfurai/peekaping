@@ -2098,7 +2098,6 @@
         "loses_channel": "Monitorer, der mister den: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping har ingen monitorer af typen {{reason}}.",
-          "upside_down": "Peekaping har ingen omvendt tilstand, så disse monitorer ville advare omvendt.",
           "invalid": "Peekaping kan ikke tage imod dette: {{reason}}",
           "provider": "Peekaping har ingen notifikationskanal til {{reason}}.",
           "apprise": "Uptime Kuma kører selv Apprise, mens Peekaping sender gennem en Apprise API-server. Tilføj en Apprise-kanal med adressen på din server.",

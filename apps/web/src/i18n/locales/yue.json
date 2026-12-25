@@ -2098,7 +2098,6 @@
         "loses_channel": "會冇咗呢個渠道嘅監控：{{monitors}}",
         "notes": {
           "monitor_type": "Peekaping 冇 {{reason}} 類型嘅監控。",
-          "upside_down": "Peekaping 冇反轉模式（upside down），所以呢啲監控會反轉咁發警報。",
           "invalid": "Peekaping 接受唔到呢項：{{reason}}",
           "provider": "Peekaping 冇 {{reason}} 嘅通知渠道。",
           "apprise": "Uptime Kuma 會自己執行 Apprise，而 Peekaping 就係透過 Apprise API 伺服器傳送。請用你部伺服器嘅地址新增一個 Apprise 頻道。",

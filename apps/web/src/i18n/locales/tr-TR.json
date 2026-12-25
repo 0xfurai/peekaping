@@ -2098,7 +2098,6 @@
         "loses_channel": "Bunu kaybedecek izleyiciler: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping'de {{reason}} türünde izleyici yok.",
-          "upside_down": "Peekaping'de ters mod (upside down) yok, bu yüzden bu izleyiciler tam tersi durumda uyarı verirdi.",
           "invalid": "Peekaping bunu kabul edemiyor: {{reason}}",
           "provider": "Peekaping'de {{reason}} için bildirim kanalı yok.",
           "apprise": "Uptime Kuma, Apprise'ı kendisi çalıştırır; Peekaping ise bir Apprise API sunucusu üzerinden gönderir. Kendi sunucunuzun adresiyle bir Apprise kanalı ekleyin.",

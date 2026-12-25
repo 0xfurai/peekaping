@@ -2097,7 +2097,6 @@
         "loses_channel": "Monatóirí a chaillfidh é: {{monitors}}",
         "notes": {
           "monitor_type": "Níl monatóirí de chineál {{reason}} ag Peekaping.",
-          "upside_down": "Níl mód inbhéartaithe ag Peekaping, mar sin thabharfadh na monatóirí seo foláireamh droim ar ais.",
           "invalid": "Ní féidir le Peekaping glacadh leis seo: {{reason}}",
           "provider": "Níl cainéal fógra ag Peekaping le haghaidh {{reason}}.",
           "apprise": "Ritheann Uptime Kuma Apprise é féin, ach seolann Peekaping trí fhreastalaí Apprise API. Cuir cainéal Apprise leis le seoladh do fhreastalaí.",

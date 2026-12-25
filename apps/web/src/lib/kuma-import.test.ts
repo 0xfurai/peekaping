@@ -49,7 +49,6 @@ describe("noteLines", () => {
         note("kuma_monitor_skipped_type", { name: "Game", reason: "steam" }),
         note("kuma_monitor_skipped_type", { name: "Other game", reason: "steam" }),
         note("kuma_monitor_skipped_type", { name: "Clock", reason: "ntp" }),
-        note("kuma_monitor_skipped_upside_down", { name: "Must be down" }),
         note("kuma_channel_skipped_provider", { record: "notificationChannel", ref: "1", name: "Phone", reason: "line", monitors: ["Site 1", "Site 2"] }),
         note("kuma_channel_skipped_provider", { record: "notificationChannel", ref: "2", name: "Pager", reason: "line", monitors: ["Site 3"] }),
         note("retention_replaced", { record: "settings", name: "dataRetentionDays", from: "365", to: "180" }),
@@ -64,7 +63,6 @@ describe("noteLines", () => {
     expect(leftOut.map((line) => [line.text, line.records, line.monitors])).toEqual([
       ["Peekaping has no monitors of type steam.", ["Game", "Other game"], []],
       ["Peekaping has no monitors of type ntp.", ["Clock"], []],
-      ["Peekaping has no upside down mode, so these monitors would alert the wrong way round.", ["Must be down"], []],
       ["Peekaping has no notification channel for line.", ["Phone"], ["Site 1", "Site 2"]],
       ["Peekaping has no notification channel for line.", ["Pager"], ["Site 3"]],
       ['The monitor "Db" was left out: this install blocks its target 10.0.0.9.', [], []],
@@ -80,7 +78,7 @@ describe("noteLines", () => {
 
   // Every kind the server's kumaimport package has, so that none falls back to the generic line
   it.each([
-    ["kuma_monitor_skipped_type", "x"], ["kuma_monitor_skipped_upside_down", ""], ["kuma_skipped_invalid", "x"],
+    ["kuma_monitor_skipped_type", "x"], ["kuma_skipped_invalid", "x"],
     ["kuma_channel_skipped_provider", "x"], ["kuma_channel_skipped_provider", "apprise"], ["kuma_maintenance_skipped", "x"], ["kuma_setting_dropped", "x"],
     ["kuma_setting_dropped", "domain_expiry_notification"], ["kuma_value_changed", "x"], ["kuma_value_changed", "payload"],
     ["kuma_value_changed", "monitor_group"], ["kuma_name_changed", ""], ["kuma_paused_by_group", "x"], ["kuma_push_url", ""], ["retention_replaced", ""], ["cert_days_replaced", ""],

@@ -2098,7 +2098,6 @@
         "loses_channel": "Monitoorid, mis sellest ilma jäävad: {{monitors}}",
         "notes": {
           "monitor_type": "Peekapingis pole tüüpi {{reason}} monitoore.",
-          "upside_down": "Peekapingis pole tagurpidi režiimi, seega teavitaksid need monitoorid vastupidi.",
           "invalid": "Peekaping ei saa seda vastu võtta: {{reason}}",
           "provider": "Peekapingis pole teavituskanalit teenusele {{reason}}.",
           "apprise": "Uptime Kuma käivitab Apprise'i ise, Peekaping aga saadab Apprise API serveri kaudu. Lisa Apprise'i kanal oma serveri aadressiga.",
