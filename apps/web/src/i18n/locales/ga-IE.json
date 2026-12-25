@@ -2059,7 +2059,9 @@
           "users": "Úsáideoirí: {{number}}. Tabhair cuireadh do dhaoine chuig an spás oibre seo ina ionad sin.",
           "api_keys": "Eochracha API: {{number}}. Cruthaigh cinn nua in Peekaping.",
           "incidents": "Teagmhais ar leathanaigh stádais: {{number}}",
-          "remote_browsers": "Brabhsálaithe cianda: {{number}}"
+          "remote_browsers": "Brabhsálaithe cianda: {{number}}",
+          "retention": "Coinníonn an spás oibre seo a stair ar feadh {{to}} lá in ionad {{from}}.",
+          "cert_days": "Tugann an spás oibre seo rabhadh faoi dheimhniú atá ag dul in éag {{to}} lá roimh ré in ionad {{from}}."
         }
       }
     }

@@ -2060,7 +2060,9 @@
           "users": "Användare: {{number}}. Bjud i stället in personer till den här arbetsytan.",
           "api_keys": "API-nycklar: {{number}}. Skapa nya i Peekaping.",
           "incidents": "Incidenter på statussidor: {{number}}",
-          "remote_browsers": "Fjärrwebbläsare: {{number}}"
+          "remote_browsers": "Fjärrwebbläsare: {{number}}",
+          "retention": "Den här arbetsytan sparar sin historik i {{to}} dagar i stället för {{from}}.",
+          "cert_days": "Den här arbetsytan varnar för ett certifikat som går ut {{to}} dagar i förväg i stället för {{from}}."
         }
       }
     }

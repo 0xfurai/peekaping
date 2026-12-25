@@ -2060,7 +2060,9 @@
           "users": "Erabiltzaileak: {{number}}. Horren ordez, gonbidatu jendea lan-eremu honetara.",
           "api_keys": "API gakoak: {{number}}. Sortu berriak Peekaping-en.",
           "incidents": "Egoera orrietako gorabeherak: {{number}}",
-          "remote_browsers": "Urruneko nabigatzaileak: {{number}}"
+          "remote_browsers": "Urruneko nabigatzaileak: {{number}}",
+          "retention": "Lan-eremu honek {{to}} egunez gordetzen du historia, {{from}} egunez beharrean.",
+          "cert_days": "Lan-eremu honek {{to}} egun lehenago abisatzen du ziurtagiri bat iraungitzear dagoela, {{from}} egun lehenago beharrean."
         }
       }
     }

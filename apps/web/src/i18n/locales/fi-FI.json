@@ -2060,7 +2060,9 @@
           "users": "Käyttäjät: {{number}}. Kutsu sen sijaan ihmisiä tähän työtilaan.",
           "api_keys": "API-avaimet: {{number}}. Luo uudet Peekapingissa.",
           "incidents": "Tilasivujen häiriöt: {{number}}",
-          "remote_browsers": "Etäselaimet: {{number}}"
+          "remote_browsers": "Etäselaimet: {{number}}",
+          "retention": "Tämä työtila säilyttää historiansa {{to}} päivää aiemman {{from}} sijaan.",
+          "cert_days": "Tämä työtila varoittaa vanhenevasta varmenteesta {{to}} päivää etukäteen aiemman {{from}} sijaan."
         }
       }
     }

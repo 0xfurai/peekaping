@@ -50,6 +50,24 @@ describe("KumaReport", () => {
     expect(render({ ...preview, preview: false, records: undefined })).toContain("settings.workspace_import.result_title");
   });
 
+  it("shows why an import failed beside the preview, to try again", () => {
+    const html = renderToStaticMarkup(
+      <Dialog open>
+        <KumaReport
+          fileName="kuma.db"
+          report={preview}
+          importing={false}
+          failure={{ message: "The server is reading another file", problems: ["monitor 1: url is required"] }}
+          onClose={() => {}}
+          onConfirm={() => {}}
+        />
+      </Dialog>
+    );
+    expect(html).toContain("The server is reading another file");
+    expect(html).toContain("monitor 1: url is required");
+    expect(html).toContain("settings.workspace_import.confirm_button");
+  });
+
   it("can't be left while it imports", () => {
     expect(render(preview, true).match(/disabled=""/g)).toHaveLength(2);
   });

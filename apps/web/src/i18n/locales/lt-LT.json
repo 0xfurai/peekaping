@@ -2060,7 +2060,9 @@
           "users": "Naudotojai: {{number}}. Vietoj to pakvieskite žmones į šią darbo erdvę.",
           "api_keys": "API raktai: {{number}}. Sukurkite naujus Peekaping.",
           "incidents": "Incidentai būsenos puslapiuose: {{number}}",
-          "remote_browsers": "Nuotolinės naršyklės: {{number}}"
+          "remote_browsers": "Nuotolinės naršyklės: {{number}}",
+          "retention": "Ši darbo erdvė saugo istoriją {{to}} d. vietoj {{from}}.",
+          "cert_days": "Ši darbo erdvė įspėja apie besibaigiantį sertifikatą prieš {{to}} d. vietoj {{from}}."
         }
       }
     }

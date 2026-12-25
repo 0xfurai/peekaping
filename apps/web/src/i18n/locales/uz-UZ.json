@@ -2059,7 +2059,9 @@
           "users": "Foydalanuvchilar: {{number}}. Buning o'rniga odamlarni bu ish maydoniga taklif qiling.",
           "api_keys": "API kalitlari: {{number}}. Peekaping'da yangilarini yarating.",
           "incidents": "Holat sahifalaridagi hodisalar: {{number}}",
-          "remote_browsers": "Masofaviy brauzerlar: {{number}}"
+          "remote_browsers": "Masofaviy brauzerlar: {{number}}",
+          "retention": "Bu ish maydoni tarixini {{from}} o'rniga {{to}} kun saqlaydi.",
+          "cert_days": "Bu ish maydoni sertifikat muddati tugashi haqida {{from}} o'rniga {{to}} kun oldin ogohlantiradi."
         }
       }
     }

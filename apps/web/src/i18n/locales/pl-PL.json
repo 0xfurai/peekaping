@@ -2060,7 +2060,9 @@
           "users": "Użytkownicy: {{number}}. Zamiast tego zaproś ludzi do tego obszaru roboczego.",
           "api_keys": "Klucze API: {{number}}. Utwórz nowe w Peekaping.",
           "incidents": "Incydenty na stronach statusu: {{number}}",
-          "remote_browsers": "Zdalne przeglądarki: {{number}}"
+          "remote_browsers": "Zdalne przeglądarki: {{number}}",
+          "retention": "Ten obszar roboczy przechowuje historię przez {{to}} dni zamiast {{from}}.",
+          "cert_days": "Ten obszar roboczy ostrzega o wygasającym certyfikacie {{to}} dni wcześniej zamiast {{from}}."
         }
       }
     }

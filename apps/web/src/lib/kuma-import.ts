@@ -51,6 +51,8 @@ const NOTES: Record<string, string> = {
   kuma_name_changed: "notes.name",
   kuma_paused_by_group: "notes.paused_by_group",
   kuma_push_url: "notes.push_url",
+  retention_replaced: "notes.retention",
+  cert_days_replaced: "notes.cert_days",
   "kuma_not_imported:user": "notes.users",
   "kuma_not_imported:api_key": "notes.api_keys",
   "kuma_not_imported:incident": "notes.incidents",
@@ -70,6 +72,9 @@ export const settingName = (setting: string): string =>
     .replace(/[_.]+/g, " ")
     .toLowerCase();
 
+// The kinds and reasons whose sentence holds the values itself
+const IN_ITS_SENTENCE = new Set(["domain_expiry_notification", "retention_replaced", "cert_days_replaced"]);
+
 export type NoteLine = {
   key: string;
   text: string;
@@ -82,7 +87,7 @@ export type NoteLine = {
 const detail = ({ from, to }: WorkspaceportChange) => (from && to ? `${from} → ${to}` : from || to || "");
 
 const recordText = (change: WorkspaceportChange): string => {
-  const values = change.kind.startsWith("kuma_") && change.kind !== "kuma_not_imported" ? detail(change) : "";
+  const values = change.kind.startsWith("kuma_") ? detail(change) : "";
   if (change.name && values) return `${change.name} (${values})`;
   return change.name || values;
 };
@@ -91,7 +96,7 @@ const noteText = (change: WorkspaceportChange, t: Translate): string | undefined
   const key = NOTES[`${change.kind}:${change.reason ?? ""}`] ?? NOTES[change.kind];
   if (!key) return undefined;
   const reason = NAMES_A_SETTING.has(change.kind) ? settingName(change.reason ?? "") : change.reason;
-  return t(`${PREFIX}.${key}`, { reason, number: change.from });
+  return t(`${PREFIX}.${key}`, { reason, number: change.from, from: change.from, to: change.to });
 };
 
 /**
@@ -105,10 +110,10 @@ export const noteLines = (changes: WorkspaceportChange[], t: Translate): { leftO
     const note = noteText(change, t);
     // A change of the workspace import names its record in its own sentence
     const text = note ?? changeMessage(change, t);
-    const key = `${change.kind}:${text}`;
+    // Each skipped channel keeps the monitors that lose it to itself
+    const key = `${change.kind}:${text}:${change.monitors ? change.ref : ""}`;
     const line = list.get(key) ?? { key, text, records: [], monitors: [] };
-    // The sentence with a count holds the value already
-    const record = note && change.reason !== "domain_expiry_notification" ? recordText(change) : "";
+    const record = note && change.record !== "file" && !IN_ITS_SENTENCE.has(change.reason ?? change.kind) ? recordText(change) : "";
     if (record) line.records.push(record);
     line.monitors = [...new Set([...line.monitors, ...(change.monitors ?? [])])];
     list.set(key, line);

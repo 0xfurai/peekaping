@@ -2060,7 +2060,9 @@
           "users": "用户：{{number}}。请改为邀请他们加入此工作区。",
           "api_keys": "API 密钥：{{number}}。请在 Peekaping 中创建新密钥。",
           "incidents": "状态页面上的事件：{{number}}",
-          "remote_browsers": "远程浏览器：{{number}}"
+          "remote_browsers": "远程浏览器：{{number}}",
+          "retention": "此工作区的历史记录将保留 {{to}} 天，而不是 {{from}} 天。",
+          "cert_days": "此工作区将在证书到期前 {{to}} 天提醒，而不是 {{from}} 天。"
         }
       }
     }

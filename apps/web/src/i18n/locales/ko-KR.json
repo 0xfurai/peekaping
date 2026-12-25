@@ -2060,7 +2060,9 @@
           "users": "사용자: {{number}}. 대신 이 워크스페이스에 사람들을 초대하세요.",
           "api_keys": "API 키: {{number}}. Peekaping에서 새로 만드세요.",
           "incidents": "상태 페이지의 인시던트: {{number}}",
-          "remote_browsers": "원격 브라우저: {{number}}"
+          "remote_browsers": "원격 브라우저: {{number}}",
+          "retention": "이 워크스페이스는 기록을 {{from}}일이 아니라 {{to}}일 동안 보관합니다.",
+          "cert_days": "이 워크스페이스는 인증서 만료를 {{from}}일 전이 아니라 {{to}}일 전에 알립니다."
         }
       }
     }

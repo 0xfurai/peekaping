@@ -11,9 +11,11 @@ import { Label } from "@/components/ui/label";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { dismissWhileIdle } from "@/lib/admin-users";
 import { isDatabase, kumaErrorMessage, noteLines, type NoteLine } from "@/lib/kuma-import";
-import { affectedByImport, createdLines, type CreatedLine } from "@/lib/workspace-import";
+import { affectedByImport, createdLines, importProblems, problemLine, type CreatedLine } from "@/lib/workspace-import";
 
 const GUIDE_URL = "https://docs.peekaping.com/switch-from-uptime-kuma";
+
+type Failure = { message: string; problems: string[] };
 
 // The import from Uptime Kuma (PP-39): the owner chooses a kuma.db file, the server answers what
 // importing it would do, and only the button in that preview imports. The server keeps no file
@@ -23,7 +25,7 @@ export function KumaImport() {
   const queryClient = useQueryClient();
   const inputId = useId();
   const [file, setFile] = useState<File | null>(null);
-  const [fileError, setFileError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<Failure | null>(null);
   const [report, setReport] = useState<KumaimporthttpReport | null>(null);
   // Apart from the file and the report, which the dialog still shows while it fades out
   const [open, setOpen] = useState(false);
@@ -38,19 +40,23 @@ export function KumaImport() {
     },
     onError: (error, { signal }) => {
       if (signal?.aborted) return;
-      close();
       console.error(error);
-      setFileError(kumaErrorMessage(error, t));
+      const problems = (importProblems(error) ?? []).map(problemLine);
+      setFailure({ message: kumaErrorMessage(error, t), problems });
+      // With a preview to go back to, the dialog stays and shows the error, to try again
+      if (!report) setOpen(false);
     },
   });
 
   const close = () => {
     upload.current?.abort();
+    setFailure(null);
     setOpen(false);
   };
 
   const start = (chosen: File, preview: boolean) => {
     upload.current = new AbortController();
+    setFailure(null);
     send.mutate({ body: chosen, query: { preview }, signal: upload.current.signal });
   };
 
@@ -59,8 +65,8 @@ export function KumaImport() {
     // Empty, so that choosing the same file again fires a change
     event.target.value = "";
     if (!chosen) return;
-    setFileError(null);
-    if (!(await isDatabase(chosen))) return setFileError(t("settings.workspace_import.kuma.not_kuma"));
+    setFailure(null);
+    if (!(await isDatabase(chosen))) return setFailure({ message: t("settings.workspace_import.kuma.not_kuma"), problems: [] });
     setFile(chosen);
     setReport(null);
     setOpen(true);
@@ -88,11 +94,7 @@ export function KumaImport() {
         <Label htmlFor={inputId}>{t("settings.workspace_import.kuma.file_label")}</Label>
         <Input id={inputId} type="file" accept=".db,.sqlite,.sqlite3" disabled={send.isPending} onChange={choose} />
       </div>
-      {fileError && (
-        <Alert variant="destructive">
-          <AlertDescription>{fileError}</AlertDescription>
-        </Alert>
-      )}
+      {!open && <FailureAlert failure={failure} />}
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
           className="max-h-[85vh] overflow-y-auto sm:max-w-2xl"
@@ -105,6 +107,7 @@ export function KumaImport() {
             report={report}
             importing={importing}
             onClose={close}
+            failure={failure}
             onConfirm={() => file && start(file, false)}
           />
         </DialogContent>
@@ -119,12 +122,15 @@ export function KumaReport({
   fileName,
   report,
   importing,
+  failure = null,
   onClose,
   onConfirm,
 }: {
   fileName: string;
   report: KumaimporthttpReport | null;
   importing: boolean;
+  /** Why the import of this preview failed */
+  failure?: Failure | null;
   onClose: () => void;
   onConfirm: () => void;
 }) {
@@ -187,6 +193,7 @@ export function KumaReport({
       {!nothing && notes.leftOut.length + notes.changed.length === 0 && (
         <p className="text-sm text-muted-foreground">{t("settings.workspace_import.kuma.all")}</p>
       )}
+      <FailureAlert failure={failure} />
       <div className="flex justify-end gap-2">
         <Button type="button" variant={report.preview && !nothing ? "outline" : "default"} disabled={importing} onClick={onClose}>
           {report.preview && !nothing ? t("common.cancel") : t("settings.workspace_import.close")}
@@ -199,6 +206,24 @@ export function KumaReport({
         )}
       </div>
     </>
+  );
+}
+
+function FailureAlert({ failure }: { failure: Failure | null }) {
+  if (!failure) return null;
+  return (
+    <Alert variant="destructive">
+      <AlertDescription>
+        {failure.message}
+        {failure.problems.length > 0 && (
+          <ul className="list-disc pl-5 break-words">
+            {failure.problems.map((problem, index) => (
+              <li key={index}>{problem}</li>
+            ))}
+          </ul>
+        )}
+      </AlertDescription>
+    </Alert>
   );
 }
 

@@ -2060,7 +2060,9 @@
           "users": "ユーザー: {{number}}。代わりに、このワークスペースにメンバーを招待してください。",
           "api_keys": "APIキー: {{number}}。Peekapingで新しく作成してください。",
           "incidents": "ステータスページのインシデント: {{number}}",
-          "remote_browsers": "リモートブラウザ: {{number}}"
+          "remote_browsers": "リモートブラウザ: {{number}}",
+          "retention": "このワークスペースは履歴を{{from}}日ではなく{{to}}日間保存します。",
+          "cert_days": "このワークスペースは証明書の期限切れを{{from}}日前ではなく{{to}}日前に通知します。"
         }
       }
     }

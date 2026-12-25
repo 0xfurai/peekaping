@@ -2059,7 +2059,9 @@
           "users": "Utilizatori: {{number}}. Invitați în schimb persoane în acest spațiu de lucru.",
           "api_keys": "Chei API: {{number}}. Creați altele noi în Peekaping.",
           "incidents": "Incidente pe paginile de stare: {{number}}",
-          "remote_browsers": "Browsere la distanță: {{number}}"
+          "remote_browsers": "Browsere la distanță: {{number}}",
+          "retention": "Acest spațiu de lucru își păstrează istoricul {{to}} zile în loc de {{from}}.",
+          "cert_days": "Acest spațiu de lucru avertizează despre un certificat care expiră cu {{to}} zile înainte în loc de {{from}}."
         }
       }
     }

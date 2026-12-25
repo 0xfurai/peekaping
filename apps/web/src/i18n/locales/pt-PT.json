@@ -2060,7 +2060,9 @@
           "users": "Utilizadores: {{number}}. Em alternativa, convide pessoas para este espaço de trabalho.",
           "api_keys": "Chaves de API: {{number}}. Crie novas no Peekaping.",
           "incidents": "Incidentes em páginas de estado: {{number}}",
-          "remote_browsers": "Navegadores remotos: {{number}}"
+          "remote_browsers": "Navegadores remotos: {{number}}",
+          "retention": "Este espaço de trabalho guarda o histórico durante {{to}} dias em vez de {{from}}.",
+          "cert_days": "Este espaço de trabalho avisa sobre um certificado prestes a expirar com {{to}} dias de antecedência em vez de {{from}}."
         }
       }
     }

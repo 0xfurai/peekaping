@@ -2060,7 +2060,9 @@
           "users": "Brukere: {{number}}. Inviter heller folk til dette arbeidsområdet.",
           "api_keys": "API-nøkler: {{number}}. Opprett nye i Peekaping.",
           "incidents": "Hendelser på statussider: {{number}}",
-          "remote_browsers": "Eksterne nettlesere: {{number}}"
+          "remote_browsers": "Eksterne nettlesere: {{number}}",
+          "retention": "Dette arbeidsområdet beholder historikken i {{to}} dager i stedet for {{from}}.",
+          "cert_days": "Dette arbeidsområdet varsler om et sertifikat som utløper {{to}} dager i forveien i stedet for {{from}}."
         }
       }
     }

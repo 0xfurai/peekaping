@@ -2060,7 +2060,9 @@
           "users": "Kasutajad: {{number}}. Kutsu inimesed hoopis sellesse tööruumi.",
           "api_keys": "API võtmed: {{number}}. Loo Peekapingis uued.",
           "incidents": "Intsidendid olekusivudel: {{number}}",
-          "remote_browsers": "Kaugbrauserid: {{number}}"
+          "remote_browsers": "Kaugbrauserid: {{number}}",
+          "retention": "See tööruum säilitab ajalugu {{to}} päeva, mitte {{from}}.",
+          "cert_days": "See tööruum hoiatab aeguva sertifikaadi eest {{to}} päeva ette, mitte {{from}}."
         }
       }
     }

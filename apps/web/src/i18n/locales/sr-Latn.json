@@ -2060,7 +2060,9 @@
           "users": "Korisnici: {{number}}. Umesto toga pozovite ljude u ovaj radni prostor.",
           "api_keys": "API ključevi: {{number}}. Napravite nove u Peekaping.",
           "incidents": "Incidenti na statusnim stranicama: {{number}}",
-          "remote_browsers": "Udaljeni pregledači: {{number}}"
+          "remote_browsers": "Udaljeni pregledači: {{number}}",
+          "retention": "Ovaj radni prostor čuva istoriju {{to}} dana umesto {{from}}.",
+          "cert_days": "Ovaj radni prostor upozorava na istek sertifikata {{to}} dana unapred umesto {{from}}."
         }
       }
     }

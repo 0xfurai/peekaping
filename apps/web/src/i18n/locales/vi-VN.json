@@ -2060,7 +2060,9 @@
           "users": "Người dùng: {{number}}. Thay vào đó, hãy mời mọi người vào không gian làm việc này.",
           "api_keys": "Khóa API: {{number}}. Hãy tạo khóa mới trong Peekaping.",
           "incidents": "Sự cố trên các trang trạng thái: {{number}}",
-          "remote_browsers": "Trình duyệt từ xa: {{number}}"
+          "remote_browsers": "Trình duyệt từ xa: {{number}}",
+          "retention": "Không gian làm việc này giữ lịch sử trong {{to}} ngày thay vì {{from}}.",
+          "cert_days": "Không gian làm việc này cảnh báo chứng chỉ sắp hết hạn trước {{to}} ngày thay vì {{from}}."
         }
       }
     }

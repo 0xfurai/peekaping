@@ -2060,7 +2060,9 @@
           "users": "使用者：{{number}}。請改為邀請他們加入此工作區。",
           "api_keys": "API 金鑰：{{number}}。請在 Peekaping 中建立新金鑰。",
           "incidents": "狀態頁面上的事件：{{number}}",
-          "remote_browsers": "遠端瀏覽器：{{number}}"
+          "remote_browsers": "遠端瀏覽器：{{number}}",
+          "retention": "此工作區會保留歷史記錄 {{to}} 天，而不是 {{from}} 天。",
+          "cert_days": "此工作區會在憑證到期前 {{to}} 天提醒，而不是 {{from}} 天。"
         }
       }
     }

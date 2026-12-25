@@ -2060,7 +2060,9 @@
           "users": "Uživatelé: {{number}}. Místo toho pozvěte lidi do tohoto pracovního prostoru.",
           "api_keys": "Klíče API: {{number}}. Vytvořte nové v Peekaping.",
           "incidents": "Incidenty na stránkách stavu: {{number}}",
-          "remote_browsers": "Vzdálené prohlížeče: {{number}}"
+          "remote_browsers": "Vzdálené prohlížeče: {{number}}",
+          "retention": "Tento pracovní prostor uchovává historii {{to}} dní místo {{from}}.",
+          "cert_days": "Tento pracovní prostor upozorňuje na vypršení certifikátu {{to}} dní předem místo {{from}}."
         }
       }
     }

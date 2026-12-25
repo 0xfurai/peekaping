@@ -2060,7 +2060,9 @@
           "users": "Kullanıcılar: {{number}}. Bunun yerine kişileri bu çalışma alanına davet edin.",
           "api_keys": "API anahtarları: {{number}}. Peekaping'de yenilerini oluşturun.",
           "incidents": "Durum sayfalarındaki olaylar: {{number}}",
-          "remote_browsers": "Uzak tarayıcılar: {{number}}"
+          "remote_browsers": "Uzak tarayıcılar: {{number}}",
+          "retention": "Bu çalışma alanı geçmişini {{from}} yerine {{to}} gün saklar.",
+          "cert_days": "Bu çalışma alanı, süresi dolacak sertifika için {{from}} yerine {{to}} gün önceden uyarır."
         }
       }
     }

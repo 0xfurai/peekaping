@@ -2060,7 +2060,9 @@
           "users": "Pengguna: {{number}}. Sebagai gantinya, undang orang ke ruang kerja ini.",
           "api_keys": "Kunci API: {{number}}. Buat yang baru di Peekaping.",
           "incidents": "Insiden di halaman status: {{number}}",
-          "remote_browsers": "Browser jarak jauh: {{number}}"
+          "remote_browsers": "Browser jarak jauh: {{number}}",
+          "retention": "Ruang kerja ini menyimpan riwayatnya selama {{to}} hari, bukan {{from}}.",
+          "cert_days": "Ruang kerja ini memperingatkan sertifikat yang akan kedaluwarsa {{to}} hari sebelumnya, bukan {{from}}."
         }
       }
     }

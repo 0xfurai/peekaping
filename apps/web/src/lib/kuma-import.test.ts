@@ -50,7 +50,9 @@ describe("noteLines", () => {
         note("kuma_monitor_skipped_type", { name: "Other game", reason: "steam" }),
         note("kuma_monitor_skipped_type", { name: "Clock", reason: "ntp" }),
         note("kuma_monitor_skipped_upside_down", { name: "Must be down" }),
-        note("kuma_channel_skipped_provider", { record: "notificationChannel", name: "Phone", reason: "line", monitors: ["Site 1", "Site 2"] }),
+        note("kuma_channel_skipped_provider", { record: "notificationChannel", ref: "1", name: "Phone", reason: "line", monitors: ["Site 1", "Site 2"] }),
+        note("kuma_channel_skipped_provider", { record: "notificationChannel", ref: "2", name: "Pager", reason: "line", monitors: ["Site 3"] }),
+        note("retention_replaced", { record: "settings", name: "dataRetentionDays", from: "365", to: "180" }),
         note("kuma_value_changed", { name: "Fast", reason: "packet_size", from: "5", to: "16" }),
         note("kuma_push_url", { name: "Backup" }),
         note("monitor_paused_over_limit", { name: "API" }),
@@ -64,10 +66,12 @@ describe("noteLines", () => {
       ["Peekaping has no monitors of type ntp.", ["Clock"], []],
       ["Peekaping has no upside down mode, so these monitors would alert the wrong way round.", ["Must be down"], []],
       ["Peekaping has no notification channel for line.", ["Phone"], ["Site 1", "Site 2"]],
+      ["Peekaping has no notification channel for line.", ["Pager"], ["Site 3"]],
       ['The monitor "Db" was left out: this install blocks its target 10.0.0.9.', [], []],
       ["Users: 3. Invite people to this workspace instead.", [], []],
     ]);
     expect(changed.map((line) => [line.text, line.records])).toEqual([
+      ["This workspace keeps its history for 180 days instead of 365.", []],
       ['The setting "packet size" gets another value.', ["Fast (5 → 16)"]],
       [expect.stringContaining("/api/v1/push/"), ["Backup"]],
       [expect.stringContaining('The monitor "API" comes in paused'), []],
@@ -79,10 +83,10 @@ describe("noteLines", () => {
     ["kuma_monitor_skipped_type", "x"], ["kuma_monitor_skipped_upside_down", ""], ["kuma_skipped_invalid", "x"],
     ["kuma_channel_skipped_provider", "x"], ["kuma_channel_skipped_provider", "apprise"], ["kuma_maintenance_skipped", "x"], ["kuma_setting_dropped", "x"],
     ["kuma_setting_dropped", "domain_expiry_notification"], ["kuma_value_changed", "x"], ["kuma_value_changed", "payload"],
-    ["kuma_value_changed", "monitor_group"], ["kuma_name_changed", ""], ["kuma_paused_by_group", "x"], ["kuma_push_url", ""],
+    ["kuma_value_changed", "monitor_group"], ["kuma_name_changed", ""], ["kuma_paused_by_group", "x"], ["kuma_push_url", ""], ["retention_replaced", ""], ["cert_days_replaced", ""],
     ["kuma_not_imported", "user"], ["kuma_not_imported", "api_key"], ["kuma_not_imported", "incident"], ["kuma_not_imported", "remote_browser"],
   ])("has a text for %s %s", (kind, reason) => {
-    const { leftOut, changed } = noteLines([note(kind, { reason, from: "1" })], t);
+    const { leftOut, changed } = noteLines([note(kind, { reason, from: "1", to: "2" })], t);
     const [line] = [...leftOut, ...changed];
     expect(line.text).not.toMatch(/MISSING|The import changed|\{\{/);
   });

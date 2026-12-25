@@ -2060,7 +2060,9 @@
           "users": "Benutzer: {{number}}. Lade stattdessen Personen in diesen Arbeitsbereich ein.",
           "api_keys": "API-Schlüssel: {{number}}. Erstelle neue in Peekaping.",
           "incidents": "Vorfälle auf Statusseiten: {{number}}",
-          "remote_browsers": "Remote-Browser: {{number}}"
+          "remote_browsers": "Remote-Browser: {{number}}",
+          "retention": "Dieser Arbeitsbereich behält seinen Verlauf {{to}} Tage statt {{from}}.",
+          "cert_days": "Dieser Arbeitsbereich warnt {{to}} Tage vor dem Ablauf eines Zertifikats statt {{from}}."
         }
       }
     }

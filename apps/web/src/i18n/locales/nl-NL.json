@@ -2060,7 +2060,9 @@
           "users": "Gebruikers: {{number}}. Nodig in plaats daarvan mensen uit voor deze werkruimte.",
           "api_keys": "API-sleutels: {{number}}. Maak nieuwe aan in Peekaping.",
           "incidents": "Incidenten op statuspagina's: {{number}}",
-          "remote_browsers": "Externe browsers: {{number}}"
+          "remote_browsers": "Externe browsers: {{number}}",
+          "retention": "Deze werkruimte bewaart de geschiedenis {{to}} dagen in plaats van {{from}}.",
+          "cert_days": "Deze werkruimte waarschuwt {{to}} dagen van tevoren voor een verlopend certificaat in plaats van {{from}}."
         }
       }
     }

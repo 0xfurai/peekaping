@@ -2060,7 +2060,9 @@
           "users": "Users: {{number}}. Invite people to this workspace instead.",
           "api_keys": "API keys: {{number}}. Create new ones in Peekaping.",
           "incidents": "Incidents on status pages: {{number}}",
-          "remote_browsers": "Remote browsers: {{number}}"
+          "remote_browsers": "Remote browsers: {{number}}",
+          "retention": "This workspace keeps its history for {{to}} days instead of {{from}}.",
+          "cert_days": "This workspace warns about an expiring certificate {{to}} days ahead instead of {{from}}."
         }
       }
     }

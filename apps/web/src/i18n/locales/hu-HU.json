@@ -2060,7 +2060,9 @@
           "users": "Felhasználók: {{number}}. Helyette hívjon meg embereket erre a munkaterületre.",
           "api_keys": "API-kulcsok: {{number}}. Hozzon létre újakat a Peekapingben.",
           "incidents": "Incidensek az állapotlapokon: {{number}}",
-          "remote_browsers": "Távoli böngészők: {{number}}"
+          "remote_browsers": "Távoli böngészők: {{number}}",
+          "retention": "Ez a munkaterület {{to}} napig őrzi az előzményeit {{from}} helyett.",
+          "cert_days": "Ez a munkaterület {{to}} nappal előre figyelmeztet a lejáró tanúsítványra {{from}} helyett."
         }
       }
     }
