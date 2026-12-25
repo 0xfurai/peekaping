@@ -2098,8 +2098,10 @@
         "damaged": "Database ini rusak. Hentikan Uptime Kuma, salin lagi kuma.db miliknya, lalu pilih salinan baru tersebut.",
         "old_version": "Database ini berasal dari Uptime Kuma 1.x. Tingkatkan dulu Uptime Kuma ke 2.x, lalu pilih kuma.db miliknya.",
         "setup_too_large": "Konfigurasi dalam database ini terlalu besar untuk diimpor.",
-        "too_large": "File ini lebih besar daripada yang diterima server ini. Batasnya diatur oleh KUMA_IMPORT_MAX_MB.",
+        "too_large": "File ini lebih besar daripada yang diterima server ini. Batasnya diatur oleh KUMA_IMPORT_MAX_MB. Reverse proxy di depannya bisa memiliki batas sendiri.",
         "busy": "Server sedang membaca file lain. Coba lagi sebentar lagi.",
+        "settings_changed": "Pengaturan ruang kerja ini berubah sejak pratinjau. Periksa apa yang berubah sekarang, lalu impor.",
+        "unknown": "Jawaban server tidak sampai, jadi impor mungkin sudah selesai. Periksa monitor Anda sebelum mengimpor lagi, atau semuanya akan ditambahkan dua kali.",
         "preview_title": "Yang dipindahkan dari {{file}}",
         "preview_description": "Belum ada yang berubah. Impor menambahkan data ini berdampingan dengan yang sudah ada di ruang kerja ini, dan monitor aktif langsung mulai berjalan.",
         "comes_over": "Dipindahkan",
@@ -2116,19 +2118,22 @@
           "apprise": "Uptime Kuma menjalankan Apprise sendiri, sedangkan Peekaping mengirim melalui server Apprise API. Tambahkan saluran Apprise dengan alamat server Anda.",
           "maintenance": "Jendela pemeliharaan ini tidak dapat diimpor: {{reason}}",
           "setting": "Peekaping tidak memiliki pengaturan seperti \"{{reason}}\", jadi pengaturan ini dilewati.",
+          "custom_css": "CSS khusus tidak disertakan, karena ditulis untuk halaman Uptime Kuma.",
           "domain_expiry": "Peekaping tidak memberi peringatan saat domain akan kedaluwarsa. Monitor dengan peringatan tersebut aktif: {{number}}",
           "value": "Pengaturan \"{{reason}}\" mendapat nilai lain.",
           "webhook_payload": "Webhook mengirim format data Peekaping, bukan format Uptime Kuma. Periksa apa pun yang menerimanya.",
           "page_group": "Grup monitor tidak bisa ditampilkan di halaman status, jadi monitor di dalamnya yang ditampilkan di sana.",
           "name": "Nama diubah menjadi nama yang diterima Peekaping.",
           "paused_by_group": "Dijeda, karena grup \"{{reason}}\" dijeda di Uptime Kuma.",
-          "push_url": "Token push tetap sama, tetapi alamatnya berubah dari /api/push/ menjadi /api/v1/push/ di server ini. Perbarui apa pun yang memanggilnya.",
+          "push_url": "Alamatnya berubah dari /api/push/ menjadi /api/v1/push/ di server ini. Perbarui apa pun yang memanggilnya dengan URL push yang ditampilkan monitor hasil impor.",
           "users": "Pengguna: {{number}}. Sebagai gantinya, undang orang ke ruang kerja ini.",
           "api_keys": "Kunci API: {{number}}. Buat yang baru di Peekaping.",
           "incidents": "Insiden di halaman status: {{number}}",
           "remote_browsers": "Browser jarak jauh: {{number}}",
           "retention": "Ruang kerja ini menyimpan riwayatnya selama {{to}} hari, bukan {{from}}.",
-          "cert_days": "Ruang kerja ini memperingatkan sertifikat yang akan kedaluwarsa {{to}} hari sebelumnya, bukan {{from}}."
+          "cert_days": "Ruang kerja ini memperingatkan sertifikat yang akan kedaluwarsa {{to}} hari sebelumnya, bukan {{from}}.",
+          "cert_days_on": "Ruang kerja ini mulai memperingatkan sertifikat yang akan kedaluwarsa {{to}} hari sebelumnya.",
+          "cert_days_off": "Ruang kerja ini berhenti memperingatkan sertifikat yang akan kedaluwarsa."
         }
       }
     }

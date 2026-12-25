@@ -52,14 +52,14 @@ Active monitors start running at once, so for as long as Uptime Kuma runs too, b
 
 ## 4. Update your push monitors
 
-A push monitor keeps its token, but its address changes. Update each job that calls it:
+The address of a push monitor changes. Open the imported monitor in Peekaping, copy its push URL, and update the job that calls it:
 
 | | Address |
 |---|---|
 | Uptime Kuma | `https://kuma.example.com/api/push/<token>` |
 | Peekaping | `https://peekaping.example.com/api/v1/push/<token>` |
 
-The parameters `status`, `msg` and `ping` stay the same.
+The parameters `status`, `msg` and `ping` stay the same. The token stays too, unless another monitor in Peekaping already has it, for example after a second import. Then the imported monitor gets a new one, so check that the monitor receives the next call.
 
 ## What comes over
 
@@ -79,7 +79,7 @@ The parameters `status`, `msg` and `ping` stay the same.
 - The **heartbeat history** and the uptime percentages. Peekaping starts counting on the day you switch.
 - **Users and API keys**. Invite people to the workspace, and create new keys.
 - Monitors of a type, and notification channels of a provider, that Peekaping doesn't have. The preview names each one.
-- Incidents and custom CSS of status pages.
+- Incidents of status pages, and their custom CSS, which is written for the page of Uptime Kuma. See [Custom CSS](./status-pages.md#custom-css) to write your own.
 
 ## Small differences
 

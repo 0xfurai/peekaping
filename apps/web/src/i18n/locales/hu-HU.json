@@ -2098,8 +2098,10 @@
         "damaged": "Ez az adatbázis sérült. Állítsa le az Uptime Kuma programot, másolja le újra a kuma.db fájlt, és válassza ki az új másolatot.",
         "old_version": "Ez az adatbázis Uptime Kuma 1.x verzióból származik. Először frissítse az Uptime Kuma programot 2.x verzióra, majd válassza ki a kuma.db fájlját.",
         "setup_too_large": "Az adatbázisban lévő beállítások túl nagyok az importáláshoz.",
-        "too_large": "Ez a fájl nagyobb, mint amekkorát ez a szerver fogad. A korlátot a KUMA_IMPORT_MAX_MB állítja be.",
+        "too_large": "Ez a fájl nagyobb, mint amekkorát ez a szerver fogad. A korlátot a KUMA_IMPORT_MAX_MB állítja be. Az előtte lévő fordított proxynak saját korlátja lehet.",
         "busy": "A szerver éppen egy másik fájlt olvas. Próbálja újra egy kis idő múlva.",
+        "settings_changed": "A munkaterület beállításai megváltoztak az előnézet óta. Nézze meg, mi változik most, majd importáljon.",
+        "unknown": "A szerver válasza nem érkezett meg, így az importálás lehet, hogy befejeződött. Ellenőrizze a monitorokat, mielőtt újra importál, különben minden kétszer kerül be.",
         "preview_title": "Mi kerül át a(z) {{file}} fájlból",
         "preview_description": "Még semmi sem változott. Az importálás ezeket a rekordokat a munkaterületen már meglévők mellé adja hozzá, az aktív monitorok pedig azonnal futni kezdenek.",
         "comes_over": "Átkerül",
@@ -2116,19 +2118,22 @@
           "apprise": "Az Uptime Kuma maga futtatja az Apprise-t, a Peekaping viszont egy Apprise API-kiszolgálón keresztül küld. Adjon hozzá egy Apprise-csatornát a kiszolgálója címével.",
           "maintenance": "Ez a karbantartási ablak nem importálható: {{reason}}",
           "setting": "A Peekapingben nincs \"{{reason}}\" jellegű beállítás, ezért kimarad.",
+          "custom_css": "Az egyéni CSS kimarad, mert az Uptime Kuma oldalához készült.",
           "domain_expiry": "A Peekaping nem figyelmeztet, ha egy domain hamarosan lejár. Monitorok, amelyeknél ez a figyelmeztetés be van kapcsolva: {{number}}",
           "value": "A(z) \"{{reason}}\" beállítás más értéket kap.",
           "webhook_payload": "A webhook a Peekaping adatformátumát küldi, nem az Uptime Kuma formátumát. Ellenőrizze, ami fogadja.",
           "page_group": "Monitorcsoport nem szerepelhet állapotlapon, ezért helyette a benne lévő monitorok jelennek meg ott.",
           "name": "A név olyanra módosul, amelyet a Peekaping elfogad.",
           "paused_by_group": "Szüneteltetve, mert a(z) \"{{reason}}\" csoport szüneteltetve van az Uptime Kuma rendszerben.",
-          "push_url": "A push token ugyanaz marad, de a cím ezen a szerveren /api/push/ helyett /api/v1/push/ lesz. Frissítse, ami meghívja.",
+          "push_url": "A cím ezen a szerveren /api/push/ helyett /api/v1/push/ lesz. Frissítse, ami meghívja, arra a push URL-re, amelyet az importált monitor mutat.",
           "users": "Felhasználók: {{number}}. Helyette hívjon meg embereket erre a munkaterületre.",
           "api_keys": "API-kulcsok: {{number}}. Hozzon létre újakat a Peekapingben.",
           "incidents": "Incidensek az állapotlapokon: {{number}}",
           "remote_browsers": "Távoli böngészők: {{number}}",
           "retention": "Ez a munkaterület {{to}} napig őrzi az előzményeit {{from}} helyett.",
-          "cert_days": "Ez a munkaterület {{to}} nappal előre figyelmeztet a lejáró tanúsítványra {{from}} helyett."
+          "cert_days": "Ez a munkaterület {{to}} nappal előre figyelmeztet a lejáró tanúsítványra {{from}} helyett.",
+          "cert_days_on": "Ez a munkaterület mostantól {{to}} nappal előre figyelmeztet a lejáró tanúsítványra.",
+          "cert_days_off": "Ez a munkaterület többé nem figyelmeztet a lejáró tanúsítványokra."
         }
       }
     }

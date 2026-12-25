@@ -2098,8 +2098,10 @@
         "damaged": "此数据库已损坏。请停止 Uptime Kuma，重新复制它的 kuma.db，然后选择新的副本。",
         "old_version": "此数据库来自 Uptime Kuma 1.x。请先将 Uptime Kuma 升级到 2.x，然后选择它的 kuma.db。",
         "setup_too_large": "此数据库中的配置过大，无法导入。",
-        "too_large": "此文件超过了此服务器可接受的大小。上限由 KUMA_IMPORT_MAX_MB 设置。",
+        "too_large": "此文件超过了此服务器可接受的大小。上限由 KUMA_IMPORT_MAX_MB 设置。前面的反向代理可能有自己的上限。",
         "busy": "服务器正在读取另一个文件。请稍后重试。",
+        "settings_changed": "预览之后，此工作区的设置已更改。请查看现在会更改什么，然后再导入。",
+        "unknown": "未收到服务器的响应，因此导入可能已完成。再次导入前请检查您的监控，否则所有内容会被添加两次。",
         "preview_title": "{{file}} 中会迁移的内容",
         "preview_description": "目前尚未做出任何更改。导入会将这些记录添加到此工作区已有记录的旁边，启用中的监控会立即开始运行。",
         "comes_over": "会迁移",
@@ -2116,19 +2118,22 @@
           "apprise": "Uptime Kuma 自行运行 Apprise，而 Peekaping 通过 Apprise API 服务器发送。请使用您服务器的地址添加一个 Apprise 渠道。",
           "maintenance": "无法导入此维护窗口：{{reason}}",
           "setting": "Peekaping 没有类似“{{reason}}”的设置，因此将其略过。",
+          "custom_css": "自定义 CSS 不会导入，因为它是为 Uptime Kuma 的页面编写的。",
           "domain_expiry": "Peekaping 不会在域名即将到期时发出警告。开启了该警告的监控：{{number}}",
           "value": "设置“{{reason}}”会改用另一个值。",
           "webhook_payload": "Webhook 发送的是 Peekaping 的数据格式，而不是 Uptime Kuma 的。请检查接收端。",
           "page_group": "监控分组不能放在状态页面上，因此改为放置分组中的监控。",
           "name": "名称已改为 Peekaping 可接受的名称。",
           "paused_by_group": "已暂停，因为分组“{{reason}}”在 Uptime Kuma 中处于暂停状态。",
-          "push_url": "推送令牌保持不变，但在此服务器上，地址会从 /api/push/ 变为 /api/v1/push/。请更新所有调用它的程序。",
+          "push_url": "在此服务器上，地址会从 /api/push/ 变为 /api/v1/push/。请将所有调用它的程序更新为导入的监控所显示的推送 URL。",
           "users": "用户：{{number}}。请改为邀请他们加入此工作区。",
           "api_keys": "API 密钥：{{number}}。请在 Peekaping 中创建新密钥。",
           "incidents": "状态页面上的事件：{{number}}",
           "remote_browsers": "远程浏览器：{{number}}",
           "retention": "此工作区的历史记录将保留 {{to}} 天，而不是 {{from}} 天。",
-          "cert_days": "此工作区将在证书到期前 {{to}} 天提醒，而不是 {{from}} 天。"
+          "cert_days": "此工作区将在证书到期前 {{to}} 天提醒，而不是 {{from}} 天。",
+          "cert_days_on": "此工作区将开始在证书到期前 {{to}} 天提醒。",
+          "cert_days_off": "此工作区将不再提醒证书到期。"
         }
       }
     }

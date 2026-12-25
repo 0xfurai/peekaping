@@ -2098,8 +2098,10 @@
         "damaged": "Databasen är skadad. Stoppa Uptime Kuma, kopiera dess kuma.db igen och välj den nya kopian.",
         "old_version": "Databasen kommer från Uptime Kuma 1.x. Uppgradera först Uptime Kuma till 2.x och välj sedan dess kuma.db.",
         "setup_too_large": "Konfigurationen i databasen är för stor för att importeras.",
-        "too_large": "Filen är större än vad den här servern tar emot. Gränsen ställs in med KUMA_IMPORT_MAX_MB.",
+        "too_large": "Filen är större än vad den här servern tar emot. Gränsen ställs in med KUMA_IMPORT_MAX_MB. En omvänd proxy framför den kan ha en egen gräns.",
         "busy": "Servern läser en annan fil. Försök igen om en stund.",
+        "settings_changed": "Inställningarna för den här arbetsytan har ändrats sedan förhandsvisningen. Se vad som ändras nu och importera sedan.",
+        "unknown": "Serverns svar kom inte fram, så importen kan vara klar. Kontrollera dina monitorer innan du importerar igen, annars läggs allt till två gånger.",
         "preview_title": "Det här följer med från {{file}}",
         "preview_description": "Inget har ändrats ännu. En import lägger till de här posterna vid sidan av de som redan finns i den här arbetsytan, och aktiva övervakningar börjar köras direkt.",
         "comes_over": "Följer med",
@@ -2116,19 +2118,22 @@
           "apprise": "Uptime Kuma kör Apprise själv, medan Peekaping skickar genom en Apprise API-server. Lägg till en Apprise-kanal med adressen till din server.",
           "maintenance": "Det här underhållsfönstret kan inte importeras: {{reason}}",
           "setting": "Peekaping har ingen inställning som \"{{reason}}\", så den utelämnas.",
+          "custom_css": "Anpassad CSS utelämnas, eftersom den är skriven för Uptime Kumas sida.",
           "domain_expiry": "Peekaping varnar inte när en domän håller på att löpa ut. Övervakningar med den varningen påslagen: {{number}}",
           "value": "Inställningen \"{{reason}}\" får ett annat värde.",
           "webhook_payload": "Webhooken skickar data i Peekapings format, inte Uptime Kumas. Kontrollera det som tar emot den.",
           "page_group": "En övervakningsgrupp kan inte visas på en statussida, så övervakningarna i gruppen visas där i stället.",
           "name": "Namnet ändras till ett som Peekaping godtar.",
           "paused_by_group": "Pausad, eftersom gruppen \"{{reason}}\" är pausad i Uptime Kuma.",
-          "push_url": "Push-token är densamma, men adressen ändras från /api/push/ till /api/v1/push/ på den här servern. Uppdatera det som anropar den.",
+          "push_url": "Adressen ändras från /api/push/ till /api/v1/push/ på den här servern. Uppdatera det som anropar den med den push-URL som den importerade monitorn visar.",
           "users": "Användare: {{number}}. Bjud i stället in personer till den här arbetsytan.",
           "api_keys": "API-nycklar: {{number}}. Skapa nya i Peekaping.",
           "incidents": "Incidenter på statussidor: {{number}}",
           "remote_browsers": "Fjärrwebbläsare: {{number}}",
           "retention": "Den här arbetsytan sparar sin historik i {{to}} dagar i stället för {{from}}.",
-          "cert_days": "Den här arbetsytan varnar för ett certifikat som går ut {{to}} dagar i förväg i stället för {{from}}."
+          "cert_days": "Den här arbetsytan varnar för ett certifikat som går ut {{to}} dagar i förväg i stället för {{from}}.",
+          "cert_days_on": "Den här arbetsytan börjar varna för ett certifikat som går ut {{to}} dagar i förväg.",
+          "cert_days_off": "Den här arbetsytan slutar varna för certifikat som går ut."
         }
       }
     }

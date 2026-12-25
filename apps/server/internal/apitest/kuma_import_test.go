@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -16,6 +17,8 @@ import (
 	"peekaping/internal/kumaimport/kumaimporthttp"
 	"peekaping/internal/kumaimport/kumaimporttest"
 	"peekaping/internal/modules/events"
+	"peekaping/internal/modules/setting"
+	"peekaping/internal/modules/shared"
 	"peekaping/internal/modules/workspace"
 	"peekaping/internal/modules/workspaceport"
 
@@ -300,6 +303,42 @@ func TestKumaImport_SaysWhichSettingsItReplaces(t *testing.T) {
 	assert.Contains(t, report.Changes, workspaceport.Change{Kind: "retention_replaced", Record: "settings", Name: "dataRetentionDays", From: "180", To: "90"})
 	assert.Contains(t, report.Changes, workspaceport.Change{Kind: "cert_days_replaced", Record: "settings", Name: "certExpiryNotifyDays", From: "7, 14, 21", To: "3, 10"})
 	assert.Equal(t, 180, a.exportDocument(t, target.owner).Settings.DataRetentionDays)
+}
+
+// The owner agreed to a preview, so an import that would now replace other settings is refused
+func TestKumaImport_RefusesWhenTheSettingsChangedSinceThePreview(t *testing.T) {
+	parallel(t)
+	forEachDatabase(t, func(t *testing.T, a *app) {
+		target := a.emptyWorkspace(t, "Target", "target-owner@example.com")
+		db := kumaimporttest.New(t, "2.5.3")
+		db.Insert("setting", kumaimporttest.Row{"key": "keepDataPeriodDays", "value": "180", "type": "general"})
+		db.Insert("monitor", kumaimporttest.Row{"name": "API", "type": "http", "url": "https://example.com", "interval": 60})
+		file := fileContent(t, db.Path)
+		retention := func() int { return a.exportDocument(t, target.owner).Settings.DataRetentionDays }
+		agreed := func(preview kumaimporthttp.Report) credentials {
+			require.NotNil(t, preview.Replaces)
+			return func(req *http.Request) { req.URL.RawQuery += "&replaces=" + url.QueryEscape(*preview.Replaces) }
+		}
+		preview := a.kumaReport(t, file, true, target.owner)
+		assert.Empty(t, *preview.Replaces, "the file has the period the workspace has")
+		require.NoError(t, a.container.Invoke(func(settings setting.WorkspaceService) error {
+			_, err := settings.SetByKey(t.Context(), workspace.ID(target.id), workspace.DataRetentionPeriodKey, &shared.SettingModel{Value: "365", Type: "int"})
+			return err
+		}))
+
+		res := a.importKuma(t, file, false, target.owner, agreed(preview))
+
+		assert.Equal(t, http.StatusConflict, res.Code, res.Body.String())
+		assert.Contains(t, res.Body.String(), "KUMA_SETTINGS_CHANGED")
+		assert.Equal(t, 365, retention())
+		assert.Empty(t, a.exportDocument(t, target.owner).Monitors)
+
+		report := a.kumaReport(t, file, false, target.owner, agreed(a.kumaReport(t, file, true, target.owner)))
+
+		assert.Nil(t, report.Replaces)
+		assert.Contains(t, report.Changes, workspaceport.Change{Kind: "retention_replaced", Record: "settings", Name: "dataRetentionDays", From: "365", To: "180"})
+		assert.Equal(t, 180, retention())
+	})
 }
 
 // AC9: a setup of 60 monitors comes over at once, long names among them, and every active monitor

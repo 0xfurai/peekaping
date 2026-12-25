@@ -2098,8 +2098,10 @@
         "damaged": "Ši duomenų bazė sugadinta. Sustabdykite Uptime Kuma, dar kartą nukopijuokite jos kuma.db ir pasirinkite naująją kopiją.",
         "old_version": "Ši duomenų bazė yra iš Uptime Kuma 1.x. Pirmiausia atnaujinkite Uptime Kuma į 2.x, tada pasirinkite jos kuma.db.",
         "setup_too_large": "Šios duomenų bazės konfigūracija per didelė importuoti.",
-        "too_large": "Šis failas didesnis, nei priima šis serveris. Ribą nustato KUMA_IMPORT_MAX_MB.",
+        "too_large": "Šis failas didesnis, nei priima šis serveris. Ribą nustato KUMA_IMPORT_MAX_MB. Prieš jį esantis atvirkštinis tarpinis serveris gali turėti savo ribą.",
         "busy": "Serveris skaito kitą failą. Netrukus pabandykite dar kartą.",
+        "settings_changed": "Šios darbo erdvės nustatymai po peržiūros pasikeitė. Patikrinkite, kas keičiasi dabar, ir tada importuokite.",
+        "unknown": "Serverio atsakymas negautas, todėl importas galėjo baigtis. Prieš importuodami dar kartą patikrinkite monitorius, kitaip viskas bus pridėta du kartus.",
         "preview_title": "Kas bus perkelta iš {{file}}",
         "preview_description": "Dar niekas nepasikeitė. Importas prideda šiuos įrašus šalia jau esančių šioje darbo erdvėje, o aktyvūs monitoriai iškart pradeda veikti.",
         "comes_over": "Perkeliama",
@@ -2116,19 +2118,22 @@
           "apprise": "„Uptime Kuma“ pati paleidžia „Apprise“, o „Peekaping“ siunčia per „Apprise API“ serverį. Pridėkite „Apprise“ kanalą su savo serverio adresu.",
           "maintenance": "Šio priežiūros laikotarpio importuoti negalima: {{reason}}",
           "setting": "Peekaping neturi tokio nustatymo kaip „{{reason}}“, todėl jis praleidžiamas.",
+          "custom_css": "Pasirinktinis CSS praleidžiamas, nes jis parašytas Uptime Kuma puslapiui.",
           "domain_expiry": "Peekaping neįspėja, kai baigiasi domeno galiojimas. Monitoriai su įjungtu šiuo įspėjimu: {{number}}",
           "value": "Nustatymas „{{reason}}“ gauna kitą reikšmę.",
           "webhook_payload": "Webhook siunčia Peekaping, o ne Uptime Kuma duomenų formatą. Patikrinkite tai, kas jį gauna.",
           "page_group": "Monitorių grupės negali būti būsenos puslapyje, todėl vietoj grupės ten rodomi joje esantys monitoriai.",
           "name": "Pavadinimas pakeičiamas į tokį, kurį Peekaping priima.",
           "paused_by_group": "Pristabdyta, nes grupė „{{reason}}“ pristabdyta Uptime Kuma.",
-          "push_url": "Push raktas lieka tas pats, bet adresas šiame serveryje keičiasi iš /api/push/ į /api/v1/push/. Atnaujinkite tai, kas į jį kreipiasi.",
+          "push_url": "Adresas šiame serveryje keičiasi iš /api/push/ į /api/v1/push/. Atnaujinkite tai, kas į jį kreipiasi, push URL, kurį rodo importuotas monitorius.",
           "users": "Naudotojai: {{number}}. Vietoj to pakvieskite žmones į šią darbo erdvę.",
           "api_keys": "API raktai: {{number}}. Sukurkite naujus Peekaping.",
           "incidents": "Incidentai būsenos puslapiuose: {{number}}",
           "remote_browsers": "Nuotolinės naršyklės: {{number}}",
           "retention": "Ši darbo erdvė saugo istoriją {{to}} d. vietoj {{from}}.",
-          "cert_days": "Ši darbo erdvė įspėja apie besibaigiantį sertifikatą prieš {{to}} d. vietoj {{from}}."
+          "cert_days": "Ši darbo erdvė įspėja apie besibaigiantį sertifikatą prieš {{to}} d. vietoj {{from}}.",
+          "cert_days_on": "Ši darbo erdvė pradeda įspėti apie besibaigiantį sertifikatą prieš {{to}} d.",
+          "cert_days_off": "Ši darbo erdvė nebeįspėja apie besibaigiančius sertifikatus."
         }
       }
     }

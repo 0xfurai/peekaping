@@ -50,6 +50,12 @@ describe("KumaReport", () => {
     expect(render({ ...preview, preview: false, records: undefined })).toContain("settings.workspace_import.result_title");
   });
 
+  it("offers the import of a database that only replaces settings", () => {
+    const html = render({ preview: true, created: none, changes: [{ kind: "retention_replaced", record: "settings", from: "180", to: "90" }] });
+    expect(html).toContain("settings.workspace_import.confirm_button");
+    expect(html).not.toContain("settings.workspace_import.kuma.nothing");
+  });
+
   it("shows why an import failed beside the preview, to try again", () => {
     const html = renderToStaticMarkup(
       <Dialog open>

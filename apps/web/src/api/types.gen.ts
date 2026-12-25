@@ -724,6 +724,10 @@ export type KumaimporthttpReport = {
    * The records the import would make, in a preview only
    */
   records?: WorkspaceportPlannedRecords;
+  /**
+   * The settings of the workspace that the import would replace, as one text, in a preview only. Send it back as it is when you import.
+   */
+  replaces?: string;
 };
 
 export type LimitsReachedError = {
@@ -9257,6 +9261,10 @@ export type PostWorkspaceImportKumaData = {
      * true to answer what the import would do, and change nothing
      */
     preview?: boolean;
+    /**
+     * The replaces of the preview that the user agreed to, for the import after it. If the import would now replace the workspace's settings differently, it is refused with 409 (KUMA_SETTINGS_CHANGED). Without it nothing is compared.
+     */
+    replaces?: string;
   };
   url: "/api/v1/workspace/import/kuma";
 };
@@ -9282,6 +9290,10 @@ export type PostWorkspaceImportKumaErrors = {
    * Request Timeout
    */
   408: HttpxErrorBody;
+  /**
+   * Conflict
+   */
+  409: WorkspaceportImportRejectedResponse | HttpxErrorBody;
   /**
    * Request Entity Too Large
    */

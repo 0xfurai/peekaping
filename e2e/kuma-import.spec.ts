@@ -15,6 +15,7 @@ test('@critical an owner previews an Uptime Kuma database, imports it, and its m
   const [group, website, inverted, game] = [`Europe ${id}`, `Website ${id}`, `Must be down ${id}`, `Game ${id}`];
   const file = testInfo.outputPath('kuma.db');
   writeKumaDatabase(file, (insert) => {
+    insert('setting', { key: 'keepDataPeriodDays', value: '180', type: 'general' });
     const parent = insert('monitor', { name: group, type: 'group', interval: 60 });
     const http = { type: 'http', url: targetURL(id), interval: 20, retry_interval: 20, timeout: 16, maxretries: 0, parent };
     const monitor = insert('monitor', { name: website, ...http });
@@ -62,7 +63,20 @@ test('@critical an owner previews an Uptime Kuma database, imports it, and its m
     await expect(preview).toHaveCount(0);
     expect(await monitors()).toHaveLength(0);
 
+    // The history period changes after the preview, so the import shows a new preview instead
     await choose.setInputFiles(file);
+    await expect(preview.getByTestId('kuma-created')).toContainText('Monitors: 2');
+    await expect(preview.getByText('365')).toHaveCount(0);
+    const period = await api.put('settings/key/KEEP_DATA_PERIOD_DAYS', {
+      headers: { 'X-Workspace-ID': workspace },
+      data: { value: '365', type: 'int' },
+    });
+    expect(period.status(), await period.text()).toBe(200);
+    await preview.getByRole('button', { name: 'Import', exact: true }).click();
+    await expect(preview.getByText('have changed since the preview')).toBeVisible();
+    await expect(preview.getByTestId('kuma-changed')).toContainText('180 days instead of 365');
+    expect(await monitors()).toHaveLength(0);
+
     await preview.getByRole('button', { name: 'Import', exact: true }).click();
     const result = page.getByRole('dialog').filter({ hasText: 'Import finished' });
     await expect(result.getByTestId('kuma-created')).toContainText('Monitors: 2');

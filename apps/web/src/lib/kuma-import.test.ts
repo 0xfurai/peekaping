@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { AxiosError, AxiosHeaders, type AxiosResponse } from "axios";
 import type { WorkspaceportChange } from "@/api/types.gen";
 import en from "@/i18n/locales/en-US.json";
-import { isDatabase, kumaErrorMessage, noteLines, settingName } from "./kuma-import";
+import { isDatabase, kumaErrorMessage, noteLines, outcomeUnknown, settingName } from "./kuma-import";
 
 const t = (key: string, vars: Record<string, unknown> = {}): string => {
   const found = key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], en);
@@ -33,6 +33,7 @@ describe("kumaErrorMessage", () => {
     // A proxy's own answer is not JSON
     [refused(413, "<html>"), "KUMA_IMPORT_MAX_MB"],
     [refused(429), "reading another file"],
+    [refused(409, { error: { code: "KUMA_SETTINGS_CHANGED" } }), "changed since the preview"],
     [refused(400, { message: "The upload was cut off" }), "The upload was cut off"],
     [new Error("boom"), "Failed to import the file"],
   ])("words %s", (error, expected) => {
@@ -40,7 +41,22 @@ describe("kumaErrorMessage", () => {
   });
 });
 
+describe("outcomeUnknown", () => {
+  it("is an import without an answer of the server itself", () => {
+    expect([new AxiosError("Network Error"), refused(502), refused(504)].map(outcomeUnknown)).toEqual([true, true, true]);
+    expect([refused(400), refused(429), refused(500), new Error("boom")].map(outcomeUnknown)).toEqual([false, false, false, false]);
+  });
+});
+
 describe("noteLines", () => {
+  it("says when the warnings about certificates stop and start", () => {
+    const text = (from?: string, to?: string) =>
+      noteLines([{ kind: "cert_days_replaced", record: "settings", from, to }], t).changed[0].text;
+    expect(text("7, 14")).toBe("This workspace stops warning about expiring certificates.");
+    expect(text(undefined, "3")).toBe("This workspace starts to warn about an expiring certificate, 3 days ahead.");
+    expect(text("7", "3")).toContain("3 days ahead instead of 7");
+  });
+
   const note = (kind: string, rest: Partial<WorkspaceportChange> = {}): WorkspaceportChange => ({ kind, record: "monitor", ...rest });
 
   it("tells what is left out from what is changed, and says the same thing once", () => {

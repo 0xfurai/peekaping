@@ -10,8 +10,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { dismissWhileIdle } from "@/lib/admin-users";
-import { isDatabase, kumaErrorMessage, noteLines, type NoteLine } from "@/lib/kuma-import";
-import { affectedByImport, createdLines, importProblems, problemLine, type CreatedLine } from "@/lib/workspace-import";
+import {
+  isDatabase,
+  kumaErrorMessage,
+  noteLines,
+  outcomeUnknown,
+  replacesSettings,
+  settingsChanged,
+  type NoteLine,
+} from "@/lib/kuma-import";
+import { affectedByImport, createdLines, importProblems, latestOnly, problemLine, type CreatedLine } from "@/lib/workspace-import";
 
 const GUIDE_URL = "https://docs.peekaping.com/switch-from-uptime-kuma";
 
@@ -30,17 +38,31 @@ export function KumaImport() {
   // Apart from the file and the report, which the dialog still shows while it fades out
   const [open, setOpen] = useState(false);
   const upload = useRef<AbortController | null>(null);
+  // A file chosen while an earlier one is still being looked at takes its place
+  const [checkLatest] = useState(() => latestOnly(isDatabase));
+
+  const refresh = () => queryClient.invalidateQueries({ predicate: (query) => affectedByImport(query.queryKey) });
 
   const send = useMutation({
     ...postWorkspaceImportKumaMutation(),
     onSuccess: async (answer) => {
       setReport(answer);
       if (answer.preview) return;
-      await queryClient.invalidateQueries({ predicate: (query) => affectedByImport(query.queryKey) });
+      await refresh();
     },
-    onError: (error, { signal }) => {
+    onError: (error, { signal, body, query }) => {
       if (signal?.aborted) return;
       console.error(error);
+      if (!query?.preview && outcomeUnknown(error)) {
+        void refresh();
+        setFailure({ message: t("settings.workspace_import.kuma.unknown"), problems: [] });
+        return;
+      }
+      if (settingsChanged(error)) {
+        // The owner agreed to something else, so they see a new preview, under the reason
+        setReport(null);
+        start(body as File, true);
+      }
       const problems = (importProblems(error) ?? []).map(problemLine);
       setFailure({ message: kumaErrorMessage(error, t), problems });
       // With a preview to go back to, the dialog stays and shows the error, to try again
@@ -57,7 +79,8 @@ export function KumaImport() {
   const start = (chosen: File, preview: boolean) => {
     upload.current = new AbortController();
     setFailure(null);
-    send.mutate({ body: chosen, query: { preview }, signal: upload.current.signal });
+    const query = preview ? { preview } : { preview, replaces: report?.replaces };
+    send.mutate({ body: chosen, query, signal: upload.current.signal });
   };
 
   const choose = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -66,7 +89,9 @@ export function KumaImport() {
     event.target.value = "";
     if (!chosen) return;
     setFailure(null);
-    if (!(await isDatabase(chosen))) return setFailure({ message: t("settings.workspace_import.kuma.not_kuma"), problems: [] });
+    const valid = await checkLatest(chosen);
+    if (valid === undefined) return;
+    if (!valid) return setFailure({ message: t("settings.workspace_import.kuma.not_kuma"), problems: [] });
     setFile(chosen);
     setReport(null);
     setOpen(true);
@@ -148,7 +173,8 @@ export function KumaReport({
   }
   const created = createdLines(report.created, t);
   const notes = noteLines(report.changes ?? [], t);
-  const nothing = created.length === 0;
+  const settingsOnly = report.preview && created.length === 0 && replacesSettings(report.changes ?? []);
+  const nothing = created.length === 0 && !settingsOnly;
   return (
     <>
       <DialogHeader>
@@ -163,23 +189,25 @@ export function KumaReport({
             : t("settings.workspace_import.kuma.title")}
         </DialogDescription>
       </DialogHeader>
-      <Section
-        title={report.preview ? t("settings.workspace_import.kuma.comes_over") : t("settings.workspace_import.created_title")}
-      >
-        {nothing ? (
-          <p className="text-sm text-muted-foreground">
-            {report.preview ? t("settings.workspace_import.kuma.nothing") : t("settings.workspace_import.nothing_created")}
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-1 text-sm" data-testid="kuma-created">
-            {created.map((line) => (
-              <li key={line.key}>
-                <CreatedRecords line={line} records={report.records} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
+      {!settingsOnly && (
+        <Section
+          title={report.preview ? t("settings.workspace_import.kuma.comes_over") : t("settings.workspace_import.created_title")}
+        >
+          {nothing ? (
+            <p className="text-sm text-muted-foreground">
+              {report.preview ? t("settings.workspace_import.kuma.nothing") : t("settings.workspace_import.nothing_created")}
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-1 text-sm" data-testid="kuma-created">
+              {created.map((line) => (
+                <li key={line.key}>
+                  <CreatedRecords line={line} records={report.records} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+      )}
       {notes.leftOut.length > 0 && (
         <Section title={t("settings.workspace_import.kuma.left_out")}>
           <Notes lines={notes.leftOut} testId="kuma-left-out" />

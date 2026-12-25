@@ -2098,8 +2098,10 @@
         "damaged": "Ova baza podataka je oštećena. Zaustavite Uptime Kuma, ponovo kopirajte njegov kuma.db i izaberite novu kopiju.",
         "old_version": "Ova baza podataka je iz Uptime Kuma 1.x. Prvo nadogradite Uptime Kuma na 2.x, a zatim izaberite njegov kuma.db.",
         "setup_too_large": "Podešavanja u ovoj bazi podataka su prevelika za uvoz.",
-        "too_large": "Ova datoteka je veća od one koju ovaj server prihvata. Ograničenje se zadaje pomoću KUMA_IMPORT_MAX_MB.",
+        "too_large": "Ova datoteka je veća od one koju ovaj server prihvata. Ograničenje se zadaje pomoću KUMA_IMPORT_MAX_MB. Obrnuti proksi ispred njega može imati sopstveno ograničenje.",
         "busy": "Server čita drugu datoteku. Pokušajte ponovo za trenutak.",
+        "settings_changed": "Podešavanja ovog radnog prostora su se promenila od pregleda. Proverite šta se sada menja, pa uvezite.",
+        "unknown": "Odgovor servera nije stigao, pa je uvoz možda završen. Proverite svoje monitore pre ponovnog uvoza, inače će sve biti dodato dva puta.",
         "preview_title": "Šta se prenosi iz datoteke {{file}}",
         "preview_description": "Još ništa nije promenjeno. Uvoz dodaje ove zapise pored onih koji su već u ovom radnom prostoru, a aktivni monitori odmah počinju da rade.",
         "comes_over": "Prenosi se",
@@ -2116,19 +2118,22 @@
           "apprise": "Uptime Kuma sam pokreće Apprise, a Peekaping šalje preko servera Apprise API. Dodajte Apprise kanal sa adresom svog servera.",
           "maintenance": "Ovaj prozor održavanja ne može da se uveze: {{reason}}",
           "setting": "Peekaping nema podešavanje kao što je \"{{reason}}\", pa se izostavlja.",
+          "custom_css": "Prilagođeni CSS se izostavlja jer je napisan za stranicu Uptime Kuma.",
           "domain_expiry": "Peekaping ne upozorava kada domen uskoro ističe. Monitori sa uključenim tim upozorenjem: {{number}}",
           "value": "Podešavanje \"{{reason}}\" dobija drugu vrednost.",
           "webhook_payload": "Webhook šalje podatke u formatu Peekaping, a ne Uptime Kuma. Proverite ono što ih prima.",
           "page_group": "Grupa monitora ne može biti na statusnoj stranici, pa su umesto nje tamo monitori iz te grupe.",
           "name": "Naziv je promenjen u onaj koji Peekaping prihvata.",
           "paused_by_group": "Pauzirano, jer je grupa \"{{reason}}\" pauzirana u Uptime Kuma.",
-          "push_url": "Push token ostaje isti, ali se adresa na ovom serveru menja iz /api/push/ u /api/v1/push/. Ažurirajte sve što je poziva.",
+          "push_url": "Adresa se na ovom serveru menja iz /api/push/ u /api/v1/push/. Ažurirajte sve što je poziva push URL-om koji prikazuje uvezeni monitor.",
           "users": "Korisnici: {{number}}. Umesto toga pozovite ljude u ovaj radni prostor.",
           "api_keys": "API ključevi: {{number}}. Napravite nove u Peekaping.",
           "incidents": "Incidenti na statusnim stranicama: {{number}}",
           "remote_browsers": "Udaljeni pregledači: {{number}}",
           "retention": "Ovaj radni prostor čuva istoriju {{to}} dana umesto {{from}}.",
-          "cert_days": "Ovaj radni prostor upozorava na istek sertifikata {{to}} dana unapred umesto {{from}}."
+          "cert_days": "Ovaj radni prostor upozorava na istek sertifikata {{to}} dana unapred umesto {{from}}.",
+          "cert_days_on": "Ovaj radni prostor počinje da upozorava na istek sertifikata {{to}} dana unapred.",
+          "cert_days_off": "Ovaj radni prostor prestaje da upozorava na istek sertifikata."
         }
       }
     }

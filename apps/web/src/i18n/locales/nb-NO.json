@@ -2098,8 +2098,10 @@
         "damaged": "Denne databasen er skadet. Stopp Uptime Kuma, kopier kuma.db på nytt, og velg den nye kopien.",
         "old_version": "Denne databasen er fra Uptime Kuma 1.x. Oppgrader først Uptime Kuma til 2.x, og velg deretter kuma.db.",
         "setup_too_large": "Oppsettet i denne databasen er for stort til å importeres.",
-        "too_large": "Filen er større enn det denne serveren tar imot. KUMA_IMPORT_MAX_MB setter grensen.",
+        "too_large": "Filen er større enn det denne serveren tar imot. KUMA_IMPORT_MAX_MB setter grensen. En omvendt proxy foran den kan ha sin egen grense.",
         "busy": "Serveren leser en annen fil. Prøv igjen om et øyeblikk.",
+        "settings_changed": "Innstillingene for dette arbeidsområdet er endret siden forhåndsvisningen. Se hva som endres nå, og importer deretter.",
+        "unknown": "Svaret fra serveren kom ikke fram, så importen kan være fullført. Sjekk monitorene dine før du importerer igjen, ellers legges alt til to ganger.",
         "preview_title": "Dette blir med over fra {{file}}",
         "preview_description": "Ingenting er endret ennå. En import legger disse postene til ved siden av de som allerede er i dette arbeidsområdet, og aktive monitorer begynner å kjøre med en gang.",
         "comes_over": "Blir med over",
@@ -2116,19 +2118,22 @@
           "apprise": "Uptime Kuma kjører Apprise selv, mens Peekaping sender gjennom en Apprise API-server. Legg til en Apprise-kanal med adressen til din server.",
           "maintenance": "Dette vedlikeholdsvinduet kan ikke importeres: {{reason}}",
           "setting": "Peekaping har ingen innstilling som \"{{reason}}\", så den utelates.",
+          "custom_css": "Egendefinert CSS utelates, fordi den er skrevet for siden til Uptime Kuma.",
           "domain_expiry": "Peekaping varsler ikke når et domene snart utløper. Monitorer med dette varselet slått på: {{number}}",
           "value": "Innstillingen \"{{reason}}\" får en annen verdi.",
           "webhook_payload": "Webhooken sender Peekapings dataformat, ikke Uptime Kumas. Kontroller det som mottar den.",
           "page_group": "En monitorgruppe kan ikke ligge på en statusside, så monitorene i den ligger der i stedet.",
           "name": "Navnet endres til et som Peekaping godtar.",
           "paused_by_group": "Pauset fordi gruppen \"{{reason}}\" er pauset i Uptime Kuma.",
-          "push_url": "Push-tokenet er det samme, men adressen endres fra /api/push/ til /api/v1/push/ på denne serveren. Oppdater det som kaller den.",
+          "push_url": "Adressen endres fra /api/push/ til /api/v1/push/ på denne serveren. Oppdater det som kaller den, med push-URL-en som den importerte monitoren viser.",
           "users": "Brukere: {{number}}. Inviter heller folk til dette arbeidsområdet.",
           "api_keys": "API-nøkler: {{number}}. Opprett nye i Peekaping.",
           "incidents": "Hendelser på statussider: {{number}}",
           "remote_browsers": "Eksterne nettlesere: {{number}}",
           "retention": "Dette arbeidsområdet beholder historikken i {{to}} dager i stedet for {{from}}.",
-          "cert_days": "Dette arbeidsområdet varsler om et sertifikat som utløper {{to}} dager i forveien i stedet for {{from}}."
+          "cert_days": "Dette arbeidsområdet varsler om et sertifikat som utløper {{to}} dager i forveien i stedet for {{from}}.",
+          "cert_days_on": "Dette arbeidsområdet begynner å varsle om et sertifikat som utløper {{to}} dager i forveien.",
+          "cert_days_off": "Dette arbeidsområdet slutter å varsle om sertifikater som utløper."
         }
       }
     }

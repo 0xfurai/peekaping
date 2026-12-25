@@ -2097,8 +2097,10 @@
         "damaged": "Bu ma'lumotlar bazasi shikastlangan. Uptime Kuma'ni to'xtating, uning kuma.db faylini qaytadan nusxalang va yangi nusxani tanlang.",
         "old_version": "Bu ma'lumotlar bazasi Uptime Kuma 1.x dan. Avval Uptime Kuma'ni 2.x ga yangilang, so'ng uning kuma.db faylini tanlang.",
         "setup_too_large": "Bu ma'lumotlar bazasidagi sozlamalar import qilish uchun juda katta.",
-        "too_large": "Bu fayl bu server qabul qiladiganidan katta. Chegara KUMA_IMPORT_MAX_MB bilan belgilanadi.",
+        "too_large": "Bu fayl bu server qabul qiladiganidan katta. Chegara KUMA_IMPORT_MAX_MB bilan belgilanadi. Uning oldidagi teskari proksining o'z chegarasi bo'lishi mumkin.",
         "busy": "Server boshqa faylni o'qimoqda. Birozdan so'ng qayta urinib ko'ring.",
+        "settings_changed": "Bu ish maydonining sozlamalari oldindan ko'rishdan keyin o'zgargan. Endi nima o'zgarishini tekshiring, so'ng import qiling.",
+        "unknown": "Server javobi yetib kelmadi, shuning uchun import tugagan bo'lishi mumkin. Qayta import qilishdan oldin monitorlaringizni tekshiring, aks holda hammasi ikki marta qo'shiladi.",
         "preview_title": "{{file}} dan nimalar ko'chiriladi",
         "preview_description": "Hali hech narsa o'zgarmadi. Import bu yozuvlarni shu ish maydonida bor yozuvlar yoniga qo'shadi, faol kuzatishlar esa darhol ishlay boshlaydi.",
         "comes_over": "Ko'chiriladi",
@@ -2115,19 +2117,22 @@
           "apprise": "Uptime Kuma Apprise'ni o'zi ishga tushiradi, Peekaping esa Apprise API serveri orqali yuboradi. O'z serveringiz manzili bilan Apprise kanalini qo'shing.",
           "maintenance": "Bu texnik xizmat oynasini import qilib bo'lmaydi: {{reason}}",
           "setting": "Peekaping'da \"{{reason}}\" kabi sozlama yo'q, shuning uchun u qoldiriladi.",
+          "custom_css": "Maxsus CSS qoldirib ketiladi, chunki u Uptime Kuma sahifasi uchun yozilgan.",
           "domain_expiry": "Peekaping domen muddati tugashiga oz qolganda ogohlantirmaydi. Bu ogohlantirish yoqilgan kuzatishlar: {{number}}",
           "value": "\"{{reason}}\" sozlamasi boshqa qiymat oladi.",
           "webhook_payload": "Webhook Uptime Kuma'ning emas, Peekaping'ning ma'lumot formatini yuboradi. Uni qabul qiladigan tizimni tekshiring.",
           "page_group": "Monitor guruhi holat sahifasida bo'la olmaydi, shuning uchun uning o'rniga guruhdagi kuzatishlar turadi.",
           "name": "Nom Peekaping qabul qiladigan nomga o'zgartiriladi.",
           "paused_by_group": "To'xtatilgan, chunki Uptime Kuma'da \"{{reason}}\" guruhi to'xtatilgan.",
-          "push_url": "Push token o'zgarmaydi, lekin manzil bu serverda /api/push/ dan /api/v1/push/ ga o'zgaradi. Uni chaqiradigan hamma narsani yangilang.",
+          "push_url": "Manzil bu serverda /api/push/ dan /api/v1/push/ ga o'zgaradi. Uni chaqiradigan hamma narsani import qilingan monitor ko'rsatadigan push URL bilan yangilang.",
           "users": "Foydalanuvchilar: {{number}}. Buning o'rniga odamlarni bu ish maydoniga taklif qiling.",
           "api_keys": "API kalitlari: {{number}}. Peekaping'da yangilarini yarating.",
           "incidents": "Holat sahifalaridagi hodisalar: {{number}}",
           "remote_browsers": "Masofaviy brauzerlar: {{number}}",
           "retention": "Bu ish maydoni tarixini {{from}} o'rniga {{to}} kun saqlaydi.",
-          "cert_days": "Bu ish maydoni sertifikat muddati tugashi haqida {{from}} o'rniga {{to}} kun oldin ogohlantiradi."
+          "cert_days": "Bu ish maydoni sertifikat muddati tugashi haqida {{from}} o'rniga {{to}} kun oldin ogohlantiradi.",
+          "cert_days_on": "Bu ish maydoni sertifikat muddati tugashi haqida {{to}} kun oldin ogohlantira boshlaydi.",
+          "cert_days_off": "Bu ish maydoni sertifikatlar muddati tugashi haqida ogohlantirishni to'xtatadi."
         }
       }
     }

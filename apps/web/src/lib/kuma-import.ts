@@ -18,20 +18,32 @@ export const isDatabase = async (file: Blob): Promise<boolean> => {
   return start === SQLITE_HEADER;
 };
 
+const SETTINGS_CHANGED = "KUMA_SETTINGS_CHANGED";
+
+const errorCode = (error: unknown): string | undefined =>
+  isAxiosError(error) ? (error.response?.data as { error?: { code?: string } } | undefined)?.error?.code : undefined;
+
+/** Whether the import was refused because it would replace other settings than the preview showed */
+export const settingsChanged = (error: unknown): boolean => errorCode(error) === SETTINGS_CHANGED;
+
+/** Whether an import ended without an answer of the server, so that it may have been done all the same */
+export const outcomeUnknown = (error: unknown): boolean =>
+  isAxiosError(error) && (!error.response || error.response.status === 502 || error.response.status === 504);
+
 const REFUSALS: Record<string, string> = {
   NOT_KUMA_DATABASE: "not_kuma",
   KUMA_DATABASE_DAMAGED: "damaged",
   KUMA_VERSION_NOT_SUPPORTED: "old_version",
   KUMA_SETUP_TOO_LARGE: "setup_too_large",
+  [SETTINGS_CHANGED]: "settings_changed",
   413: "too_large",
   429: "busy",
 };
 
 /** Why an upload failed, in the user's language when it is a reason we know. */
 export const kumaErrorMessage = (error: unknown, t: Translate): string => {
-  const response = isAxiosError(error) ? error.response : undefined;
-  const code = (response?.data as { error?: { code?: string } } | undefined)?.error?.code;
-  const refusal = REFUSALS[code ?? ""] ?? REFUSALS[response?.status ?? ""];
+  const status = isAxiosError(error) ? error.response?.status : undefined;
+  const refusal = REFUSALS[errorCode(error) ?? ""] ?? REFUSALS[status ?? ""];
   return refusal ? t(`${PREFIX}.${refusal}`) : workspaceErrorMessage(error, t, t("settings.workspace_import.failed"));
 };
 
@@ -44,6 +56,7 @@ const NOTES: Record<string, string> = {
   kuma_maintenance_skipped: "notes.maintenance",
   kuma_setting_dropped: "notes.setting",
   "kuma_setting_dropped:domain_expiry_notification": "notes.domain_expiry",
+  "kuma_setting_dropped:custom_css": "notes.custom_css",
   kuma_value_changed: "notes.value",
   "kuma_value_changed:payload": "notes.webhook_payload",
   "kuma_value_changed:monitor_group": "notes.page_group",
@@ -91,12 +104,20 @@ const recordText = (change: WorkspaceportChange): string => {
   return change.name || values;
 };
 
+// With an empty list of days there is no warning at all
+const certDaysNote = ({ from, to }: WorkspaceportChange) => (!to ? "notes.cert_days_off" : !from ? "notes.cert_days_on" : undefined);
+
 const noteText = (change: WorkspaceportChange, t: Translate): string | undefined => {
-  const key = NOTES[`${change.kind}:${change.reason ?? ""}`] ?? NOTES[change.kind];
+  const key =
+    (change.kind === "cert_days_replaced" && certDaysNote(change)) || (NOTES[`${change.kind}:${change.reason ?? ""}`] ?? NOTES[change.kind]);
   if (!key) return undefined;
   const reason = NAMES_A_SETTING.has(change.kind) ? settingName(change.reason ?? "") : change.reason;
   return t(`${PREFIX}.${key}`, { reason, number: change.from, from: change.from, to: change.to });
 };
+
+/** Whether an import would replace a setting of the workspace, which is reason enough for one */
+export const replacesSettings = (changes: WorkspaceportChange[]): boolean =>
+  changes.some(({ kind }) => kind === "retention_replaced" || kind === "cert_days_replaced");
 
 /**
  * The changes of an import as two lists of sentences, each with the records it is about: the same

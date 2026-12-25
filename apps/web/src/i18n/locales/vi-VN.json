@@ -2098,8 +2098,10 @@
         "damaged": "Cơ sở dữ liệu này bị hỏng. Hãy dừng Uptime Kuma, sao chép lại tệp kuma.db rồi chọn bản sao mới.",
         "old_version": "Cơ sở dữ liệu này thuộc Uptime Kuma 1.x. Hãy nâng cấp Uptime Kuma lên 2.x trước, rồi chọn tệp kuma.db của nó.",
         "setup_too_large": "Cấu hình trong cơ sở dữ liệu này quá lớn nên không thể nhập.",
-        "too_large": "Tệp này lớn hơn mức máy chủ này chấp nhận. Giới hạn được đặt bằng KUMA_IMPORT_MAX_MB.",
+        "too_large": "Tệp này lớn hơn mức máy chủ này chấp nhận. Giới hạn được đặt bằng KUMA_IMPORT_MAX_MB. Reverse proxy phía trước có thể có giới hạn riêng.",
         "busy": "Máy chủ đang đọc một tệp khác. Hãy thử lại sau giây lát.",
+        "settings_changed": "Cài đặt của không gian làm việc này đã thay đổi kể từ bản xem trước. Hãy kiểm tra những gì sẽ thay đổi bây giờ rồi nhập.",
+        "unknown": "Câu trả lời của máy chủ không đến nơi, nên việc nhập có thể đã hoàn tất. Hãy kiểm tra các monitor của bạn trước khi nhập lại, nếu không mọi thứ sẽ được thêm hai lần.",
         "preview_title": "Những gì được chuyển sang từ {{file}}",
         "preview_description": "Chưa có gì thay đổi. Việc nhập sẽ thêm các bản ghi này cạnh những bản ghi đã có trong không gian làm việc này, và các giám sát đang hoạt động sẽ chạy ngay.",
         "comes_over": "Được chuyển sang",
@@ -2116,19 +2118,22 @@
           "apprise": "Uptime Kuma tự chạy Apprise, còn Peekaping gửi qua một máy chủ Apprise API. Hãy thêm một kênh Apprise với địa chỉ máy chủ của bạn.",
           "maintenance": "Không thể nhập lịch bảo trì này: {{reason}}",
           "setting": "Peekaping không có cài đặt nào như \"{{reason}}\", nên nó bị bỏ qua.",
+          "custom_css": "CSS tùy chỉnh bị bỏ qua vì nó được viết cho trang của Uptime Kuma.",
           "domain_expiry": "Peekaping không cảnh báo khi tên miền sắp hết hạn. Số giám sát đang bật cảnh báo đó: {{number}}",
           "value": "Cài đặt \"{{reason}}\" nhận một giá trị khác.",
           "webhook_payload": "Webhook gửi dữ liệu theo định dạng của Peekaping, không phải của Uptime Kuma. Hãy kiểm tra hệ thống nhận dữ liệu này.",
           "page_group": "Nhóm giám sát không thể nằm trên trang trạng thái, nên các giám sát trong nhóm được đưa lên đó thay thế.",
           "name": "Tên được đổi thành tên mà Peekaping chấp nhận.",
           "paused_by_group": "Tạm dừng, vì nhóm \"{{reason}}\" đang tạm dừng trong Uptime Kuma.",
-          "push_url": "Token đẩy giữ nguyên, nhưng địa chỉ trên máy chủ này đổi từ /api/push/ thành /api/v1/push/. Hãy cập nhật mọi nơi gọi đến nó.",
+          "push_url": "Địa chỉ trên máy chủ này đổi từ /api/push/ thành /api/v1/push/. Hãy cập nhật mọi nơi gọi đến nó bằng URL đẩy mà monitor đã nhập hiển thị.",
           "users": "Người dùng: {{number}}. Thay vào đó, hãy mời mọi người vào không gian làm việc này.",
           "api_keys": "Khóa API: {{number}}. Hãy tạo khóa mới trong Peekaping.",
           "incidents": "Sự cố trên các trang trạng thái: {{number}}",
           "remote_browsers": "Trình duyệt từ xa: {{number}}",
           "retention": "Không gian làm việc này giữ lịch sử trong {{to}} ngày thay vì {{from}}.",
-          "cert_days": "Không gian làm việc này cảnh báo chứng chỉ sắp hết hạn trước {{to}} ngày thay vì {{from}}."
+          "cert_days": "Không gian làm việc này cảnh báo chứng chỉ sắp hết hạn trước {{to}} ngày thay vì {{from}}.",
+          "cert_days_on": "Không gian làm việc này bắt đầu cảnh báo chứng chỉ sắp hết hạn trước {{to}} ngày.",
+          "cert_days_off": "Không gian làm việc này ngừng cảnh báo chứng chỉ sắp hết hạn."
         }
       }
     }

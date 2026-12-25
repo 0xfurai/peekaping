@@ -2098,8 +2098,10 @@
         "damaged": "See andmebaas on kahjustatud. Peata Uptime Kuma, kopeeri selle kuma.db uuesti ja vali uus koopia.",
         "old_version": "See andmebaas pärineb Uptime Kuma versioonist 1.x. Uuenda Uptime Kuma kõigepealt versioonile 2.x ja vali siis selle kuma.db.",
         "setup_too_large": "Selles andmebaasis olev seadistus on importimiseks liiga suur.",
-        "too_large": "See fail on suurem, kui see server vastu võtab. Piirangu määrab KUMA_IMPORT_MAX_MB.",
+        "too_large": "See fail on suurem, kui see server vastu võtab. Piirangu määrab KUMA_IMPORT_MAX_MB. Selle ees oleval pöördproksil võib olla oma piirang.",
         "busy": "Server loeb teist faili. Proovi hetke pärast uuesti.",
+        "settings_changed": "Selle tööruumi seaded on pärast eelvaadet muutunud. Vaata, mis nüüd muutub, ja impordi siis.",
+        "unknown": "Serveri vastus ei jõudnud kohale, seega võis import lõppeda. Kontrolli oma monitore enne uuesti importimist, muidu lisatakse kõik kaks korda.",
         "preview_title": "Mis failist {{file}} üle tuuakse",
         "preview_description": "Midagi pole veel muutunud. Import lisab need kirjed selles tööruumis juba olemasolevate kõrvale ja aktiivsed monitoorid hakkavad kohe tööle.",
         "comes_over": "Tuuakse üle",
@@ -2116,19 +2118,22 @@
           "apprise": "Uptime Kuma käivitab Apprise'i ise, Peekaping aga saadab Apprise API serveri kaudu. Lisa Apprise'i kanal oma serveri aadressiga.",
           "maintenance": "Seda hoolduse ajavahemikku ei saa importida: {{reason}}",
           "setting": "Peekapingis pole sellist seadet nagu \"{{reason}}\", seega jäetakse see välja.",
+          "custom_css": "Kohandatud CSS jäetakse välja, sest see on kirjutatud Uptime Kuma lehe jaoks.",
           "domain_expiry": "Peekaping ei hoiata, kui domeen hakkab aeguma. Monitoorid, millel see hoiatus on sisse lülitatud: {{number}}",
           "value": "Seade \"{{reason}}\" saab teise väärtuse.",
           "webhook_payload": "Webhook saadab andmeid Peekapingi vormingus, mitte Uptime Kuma omas. Kontrolli, mis neid vastu võtab.",
           "page_group": "Monitoride grupp ei saa olla olekusivul, seega on seal selle asemel grupis olevad monitoorid.",
           "name": "Nimi muudetakse selliseks, mille Peekaping vastu võtab.",
           "paused_by_group": "Peatatud, sest grupp \"{{reason}}\" on Uptime Kumas peatatud.",
-          "push_url": "Push-token jääb samaks, kuid aadress muutub selles serveris /api/push/ asemel /api/v1/push/. Uuenda seda, mis seda välja kutsub.",
+          "push_url": "Aadress muutub selles serveris /api/push/ asemel /api/v1/push/. Uuenda seda, mis seda välja kutsub, push-URL-iga, mida imporditud monitor näitab.",
           "users": "Kasutajad: {{number}}. Kutsu inimesed hoopis sellesse tööruumi.",
           "api_keys": "API võtmed: {{number}}. Loo Peekapingis uued.",
           "incidents": "Intsidendid olekusivudel: {{number}}",
           "remote_browsers": "Kaugbrauserid: {{number}}",
           "retention": "See tööruum säilitab ajalugu {{to}} päeva, mitte {{from}}.",
-          "cert_days": "See tööruum hoiatab aeguva sertifikaadi eest {{to}} päeva ette, mitte {{from}}."
+          "cert_days": "See tööruum hoiatab aeguva sertifikaadi eest {{to}} päeva ette, mitte {{from}}.",
+          "cert_days_on": "See tööruum hakkab aeguva sertifikaadi eest {{to}} päeva ette hoiatama.",
+          "cert_days_off": "See tööruum ei hoiata enam aeguvate sertifikaatide eest."
         }
       }
     }

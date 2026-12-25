@@ -25,22 +25,24 @@ type writer struct {
 	id     workspace.ID
 	userID string
 	plan   *importPlan
+	seen   *string
 
 	tagIDs, proxyIDs, channelIDs, groupIDs, monitorIDs map[string]string
 	created                                            Created
+	replaced                                           []Change
 	monitors                                           []*monitor.Model
 }
 
 // write makes the plan's records in one transaction. It returns the monitors it made, to be
 // published once the transaction has committed.
-func (s *ServiceImpl) write(ctx context.Context, id workspace.ID, userID string, plan *importPlan) (*ImportResult, []*monitor.Model, error) {
+func (s *ServiceImpl) write(ctx context.Context, id workspace.ID, userID string, plan *importPlan, seen *string) (*ImportResult, []*monitor.Model, error) {
 	w := &writer{
-		s: s, id: id, userID: userID, plan: plan,
+		s: s, id: id, userID: userID, plan: plan, seen: seen,
 		tagIDs: plan.reusedTags, proxyIDs: map[string]string{}, channelIDs: map[string]string{},
 		groupIDs: map[string]string{}, monitorIDs: map[string]string{},
 	}
 	err := s.deps.Transactor.WithTx(ctx, func(ctx context.Context) error {
-		steps := []func(context.Context) error{w.stillOwner, w.settings, w.tags, w.proxies, w.channels, w.groups, w.monitorRecords, w.maintenances, w.statusPages}
+		steps := []func(context.Context) error{w.stillOwner, w.stillReplaces, w.settings, w.tags, w.proxies, w.channels, w.groups, w.monitorRecords, w.maintenances, w.statusPages}
 		for _, step := range steps {
 			if err := step(ctx); err != nil {
 				return err
@@ -51,7 +53,7 @@ func (s *ServiceImpl) write(ctx context.Context, id workspace.ID, userID string,
 	if err != nil {
 		return nil, nil, err
 	}
-	return &ImportResult{Created: w.created, Changes: append([]Change{}, plan.changes...), ReplacedSettings: plan.replaced}, w.monitors, nil
+	return &ImportResult{Created: w.created, Changes: append([]Change{}, plan.changes...), ReplacedSettings: w.replaced}, w.monitors, nil
 }
 
 // stillOwner refuses a caller who lost the role after the request began. It holds the owners' rows
@@ -63,6 +65,20 @@ func (w *writer) stillOwner(ctx context.Context) error {
 	}
 	if !slices.Contains(owners, w.userID) {
 		return workspace.ErrForbidden
+	}
+	return nil
+}
+
+// stillReplaces finds which settings the import replaces now, and refuses if the caller agreed to
+// something else in the preview
+func (w *writer) stillReplaces(ctx context.Context) error {
+	current, err := w.s.currentSettings(ctx, w.id)
+	if err != nil {
+		return fmt.Errorf("read the settings of the workspace: %w", err)
+	}
+	w.replaced = w.plan.settings.replaced(current)
+	if w.seen != nil && *w.seen != summary(w.replaced) {
+		return ErrSettingsChanged
 	}
 	return nil
 }

@@ -147,7 +147,7 @@ func (c *Controller) Import(ctx context.Context, input *ImportInput) (*httpx.Out
 		return nil, rejected("The body is not a workspace document", []Problem{{Record: RecordFile, Message: err.Error()}})
 	}
 	userID, _ := httpx.Value(ctx, "userId").(string)
-	result, err := c.service.Import(ctx, userID, &doc)
+	result, err := c.service.Import(ctx, userID, &doc, nil)
 	if err != nil {
 		return nil, c.failImport(err)
 	}

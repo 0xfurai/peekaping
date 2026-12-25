@@ -43,7 +43,9 @@ type Service interface {
 	// and listed in the result. The monitors are published as created once the transaction has
 	// committed, so that none is scheduled before its row exists. userID is the caller, who must
 	// still own the workspace when the records are written: a file can take half an hour to arrive.
-	Import(ctx context.Context, userID string, doc *Document) (*ImportResult, error)
+	// seen is the ImportPreview.Replaces that the caller agreed to, and nil for one who saw no
+	// preview: ErrSettingsChanged if the import would now replace the settings differently.
+	Import(ctx context.Context, userID string, doc *Document, seen *string) (*ImportResult, error)
 	// Preview returns what Import would do with the document now, and writes nothing. It refuses what
 	// Import refuses.
 	Preview(ctx context.Context, doc *Document) (*ImportPreview, error)

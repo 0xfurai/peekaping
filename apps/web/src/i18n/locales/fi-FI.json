@@ -2098,8 +2098,10 @@
         "damaged": "Tämä tietokanta on vaurioitunut. Pysäytä Uptime Kuma, kopioi sen kuma.db uudelleen ja valitse uusi kopio.",
         "old_version": "Tämä tietokanta on Uptime Kuma 1.x -versiosta. Päivitä Uptime Kuma ensin versioon 2.x ja valitse sitten sen kuma.db.",
         "setup_too_large": "Tämän tietokannan kokoonpano on liian suuri tuotavaksi.",
-        "too_large": "Tiedosto on suurempi kuin tämä palvelin hyväksyy. KUMA_IMPORT_MAX_MB määrittää rajan.",
+        "too_large": "Tiedosto on suurempi kuin tämä palvelin hyväksyy. KUMA_IMPORT_MAX_MB määrittää rajan. Sen edessä olevalla käänteisellä välityspalvelimella voi olla oma rajansa.",
         "busy": "Palvelin lukee toista tiedostoa. Yritä hetken kuluttua uudelleen.",
+        "settings_changed": "Tämän työtilan asetukset ovat muuttuneet esikatselun jälkeen. Tarkista, mikä nyt muuttuu, ja tuo sitten.",
+        "unknown": "Palvelimen vastaus ei saapunut, joten tuonti on voinut valmistua. Tarkista valvontasi ennen kuin tuot uudelleen, muuten kaikki lisätään kahdesti.",
         "preview_title": "Mitä tiedostosta {{file}} siirtyy",
         "preview_description": "Mitään ei ole vielä muutettu. Tuonti lisää nämä tietueet tässä työtilassa jo olevien rinnalle, ja aktiiviset valvonnat alkavat toimia heti.",
         "comes_over": "Siirtyy",
@@ -2116,19 +2118,22 @@
           "apprise": "Uptime Kuma ajaa Apprisea itse, kun taas Peekaping lähettää Apprise API -palvelimen kautta. Lisää Apprise-kanava oman palvelimesi osoitteella.",
           "maintenance": "Tätä huolto-ikkunaa ei voi tuoda: {{reason}}",
           "setting": "Peekapingissa ei ole asetuksen \"{{reason}}\" kaltaista asetusta, joten se jätetään pois.",
+          "custom_css": "Mukautettu CSS jätetään pois, koska se on kirjoitettu Uptime Kuman sivulle.",
           "domain_expiry": "Peekaping ei varoita verkkotunnuksen lähestyvästä vanhenemisesta. Valvonnat, joissa tämä varoitus on käytössä: {{number}}",
           "value": "Asetus \"{{reason}}\" saa toisen arvon.",
           "webhook_payload": "Webhook lähettää tiedot Peekapingin muodossa, ei Uptime Kuman. Tarkista, mikä ne vastaanottaa.",
           "page_group": "Valvontaryhmä ei voi olla tilasivulla, joten siellä ovat sen sijaan ryhmän valvonnat.",
           "name": "Nimi muutetaan sellaiseksi, jonka Peekaping hyväksyy.",
           "paused_by_group": "Keskeytetty, koska ryhmä \"{{reason}}\" on keskeytetty Uptime Kumassa.",
-          "push_url": "Push-tunniste pysyy samana, mutta osoite muuttuu tällä palvelimella muodosta /api/push/ muotoon /api/v1/push/. Päivitä se, mikä kutsuu sitä.",
+          "push_url": "Osoite muuttuu tällä palvelimella muodosta /api/push/ muotoon /api/v1/push/. Päivitä sitä kutsuvaan se push-URL, jonka tuotu valvonta näyttää.",
           "users": "Käyttäjät: {{number}}. Kutsu sen sijaan ihmisiä tähän työtilaan.",
           "api_keys": "API-avaimet: {{number}}. Luo uudet Peekapingissa.",
           "incidents": "Tilasivujen häiriöt: {{number}}",
           "remote_browsers": "Etäselaimet: {{number}}",
           "retention": "Tämä työtila säilyttää historiansa {{to}} päivää aiemman {{from}} sijaan.",
-          "cert_days": "Tämä työtila varoittaa vanhenevasta varmenteesta {{to}} päivää etukäteen aiemman {{from}} sijaan."
+          "cert_days": "Tämä työtila varoittaa vanhenevasta varmenteesta {{to}} päivää etukäteen aiemman {{from}} sijaan.",
+          "cert_days_on": "Tämä työtila alkaa varoittaa vanhenevasta varmenteesta {{to}} päivää etukäteen.",
+          "cert_days_off": "Tämä työtila lakkaa varoittamasta vanhenevista varmenteista."
         }
       }
     }
