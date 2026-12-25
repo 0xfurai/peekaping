@@ -54,8 +54,8 @@ const (
 	// DefaultReconcileInterval is how often the scheduler reconciles its timers with its source
 	DefaultReconcileInterval = 30 * time.Second
 
-	// firstCheckGap is how far apart a reconcile starts the first checks of the monitors it adds,
-	// which at a start is all of them. Started together, they would record each other's CPU time as
+	// firstCheckGap is how far apart the first checks start of monitors that are added together:
+	// all of them at a start, a probe's first assignment, an import. Started together, they would record each other's CPU time as
 	// response time, as phaseOf explains. It makes 100 checks a second.
 	firstCheckGap = 10 * time.Millisecond
 
@@ -96,12 +96,14 @@ type Scheduler struct {
 
 	mu        sync.Mutex
 	schedules map[string]*schedule
-	checks    map[string]*checkRun // the monitors with a check running
-	ctx       context.Context      // the scheduler's lifetime; nil until it starts
-	cancel    context.CancelFunc
-	stopped   bool
-	stopping  chan struct{} // closed once the scheduler is stopped
-	wg        sync.WaitGroup
+	// nextFirstCheck is the earliest that the next monitor to be added gets its first check
+	nextFirstCheck time.Time
+	checks         map[string]*checkRun // the monitors with a check running
+	ctx            context.Context      // the scheduler's lifetime; nil until it starts
+	cancel         context.CancelFunc
+	stopped        bool
+	stopping       chan struct{} // closed once the scheduler is stopped
+	wg             sync.WaitGroup
 }
 
 // schedule is the timer of one monitor
@@ -117,7 +119,7 @@ type schedule struct {
 	// retrying is set while the timer is a retry timer: it is armed for a retry interval after a
 	// failed check, not for the monitor's next due time
 	retrying bool
-	// unchecked is set while the monitor waits for the first check that a reconcile gave it
+	// unchecked is set while the monitor waits for the first check that add gave it
 	unchecked bool
 }
 
@@ -160,7 +162,11 @@ func New(cfg Config) *Scheduler {
 func nextDue(after time.Time, period, phase time.Duration) time.Time {
 	ms := after.UnixMilli() - phase.Milliseconds()
 	p := period.Milliseconds()
-	return time.UnixMilli(((ms/p)+1)*p + phase.Milliseconds()).UTC()
+	periods := ms / p
+	if ms%p < 0 {
+		periods-- // the division rounds towards zero, and this must round down
+	}
+	return time.UnixMilli((periods+1)*p + phase.Milliseconds()).UTC()
 }
 
 // phaseOf is how far into its check interval a monitor falls due, from 0 up to the interval.
@@ -371,7 +377,7 @@ func (s *Scheduler) reconcileMonitor(mon *shared.Monitor, counts *reconciled) {
 
 	switch {
 	case sc == nil:
-		if s.add(mon, time.Duration(counts.added)*firstCheckGap) {
+		if s.add(mon) {
 			counts.added++
 		}
 	case sc.interval != checkInterval(mon):
@@ -386,32 +392,43 @@ func checkInterval(mon *shared.Monitor) time.Duration {
 	return time.Duration(mon.Interval) * time.Second
 }
 
-// schedulable reports whether a monitor gets checks: it is active and has a check interval
+// schedulable reports whether a monitor gets checks: it is active and has a check interval. An
+// interval too long for a duration overflows, to zero for one, and counts as none.
 func schedulable(mon *shared.Monitor) bool {
-	return mon != nil && mon.Active && mon.Interval > 0
+	return mon != nil && mon.Active && mon.Interval > 0 && checkInterval(mon) >= time.Second
 }
 
-// add schedules a monitor that has no timer, with its first check after the delay, or at its due
-// time if that comes sooner. It reports whether the scheduler is running.
-func (s *Scheduler) add(mon *shared.Monitor, delay time.Duration) bool {
-	if delay <= 0 {
-		return s.set(mon, true)
-	}
+// add schedules a monitor that has no timer. It checks the monitor right away, or, when other
+// monitors were added just before it, firstCheckGap after the one before it, or at its due time
+// if that comes sooner. It reports whether the scheduler is running.
+func (s *Scheduler) add(mon *shared.Monitor) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if !s.running() {
 		return false
 	}
-	sc := &schedule{interval: checkInterval(mon), unchecked: true}
-	s.schedules[mon.ID] = sc
 	now := time.Now()
-	wait := min(delay, s.nextDue(mon.ID, sc, now).Sub(now))
+	sc := &schedule{interval: checkInterval(mon)}
+	s.schedules[mon.ID] = sc
+
+	first := s.nextFirstCheck
+	if !first.After(now) {
+		s.nextFirstCheck = now.Add(firstCheckGap)
+		s.arm(mon.ID, sc, now)
+		s.startCheck(mon.ID)
+		return true
+	}
+	s.nextFirstCheck = first.Add(firstCheckGap)
+	sc.unchecked = true
+	wait := min(first.Sub(now), s.nextDue(mon.ID, sc, now).Sub(now))
 	sc.timer = time.AfterFunc(wait, func() { s.fire(mon.ID, sc) })
 	return true
 }
 
 // set gives the monitor a timer for its next due time, replacing any
-// it had, and runs a check now if asked, or if the monitor still waits for its first one. It reports whether the scheduler is running.
+// it had, and runs a check now if asked, or if the monitor still waits for its first one. A push
+// monitor that waits for its first check only gets one if asked: see onUpdated. It reports
+// whether the scheduler is running.
 func (s *Scheduler) set(mon *shared.Monitor, checkNow bool) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -423,7 +440,7 @@ func (s *Scheduler) set(mon *shared.Monitor, checkNow bool) bool {
 	if old := s.schedules[mon.ID]; old != nil {
 		old.timer.Stop()
 		sc.failures = old.failures
-		checkNow = checkNow || old.unchecked
+		checkNow = checkNow || (old.unchecked && mon.Type != "push")
 	}
 	s.schedules[mon.ID] = sc
 	s.arm(mon.ID, sc, time.Now())
@@ -688,7 +705,8 @@ func (s *Scheduler) loadCheck(ctx context.Context, monitorID string) (*job.Job, 
 // and gone. A signal is only a notice: the scheduler reads the monitor from the source, so it
 // acts on the monitor as it is now, whatever the signal says.
 
-// onCreated checks a new monitor right away
+// onCreated checks a new monitor right away. When many are created at once, as when a probe gets
+// its first assignment, their first checks start one after the other.
 func (s *Scheduler) onCreated(monitorID string) {
 	s.syncMu.Lock()
 	defer s.syncMu.Unlock()
@@ -700,7 +718,11 @@ func (s *Scheduler) onCreated(monitorID string) {
 	s.mu.Lock()
 	_, scheduled := s.schedules[monitorID]
 	s.mu.Unlock()
-	s.set(mon, !scheduled)
+	if scheduled {
+		s.set(mon, false)
+		return
+	}
+	s.add(mon)
 }
 
 // onUpdated reschedules a monitor, or stops scheduling it if it was paused or the source no

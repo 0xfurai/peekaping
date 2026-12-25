@@ -18,6 +18,17 @@ func (h *harness) withRealPhases() *harness {
 	return h
 }
 
+// dueInHalfAnInterval makes every monitor fall due half an interval from now, so that a monitor
+// with a long interval isn't due during the test, whatever time of day it runs
+func (h *harness) dueInHalfAnInterval() *harness {
+	now := time.Now().UnixMilli()
+	h.s.phase = func(_ string, interval time.Duration) time.Duration {
+		ms := interval.Milliseconds()
+		return time.Duration((now+ms/2)%ms) * time.Millisecond
+	}
+	return h
+}
+
 func TestScheduler_SpreadsMonitorsWithTheSameIntervalOverIt(t *testing.T) {
 	t.Parallel()
 	const monitors = 200
@@ -84,7 +95,7 @@ func TestScheduler_KeepsAMonitorsDueTimesOverARestartAndAnEdit(t *testing.T) {
 func TestScheduler_StartsTheFirstChecksOneAfterTheOther(t *testing.T) {
 	t.Parallel()
 	const monitors = 100
-	h := newHarness(t)
+	h := newHarness(t).dueInHalfAnInterval()
 	for i := range monitors {
 		h.db.put(monitorWith("mon-"+strconv.Itoa(i), withInterval(day)))
 	}
@@ -107,7 +118,7 @@ func TestScheduler_StartsTheFirstChecksOneAfterTheOther(t *testing.T) {
 
 func TestScheduler_ChecksAMonitorThatIsEditedBeforeItsFirstCheck(t *testing.T) {
 	t.Parallel()
-	h := newHarness(t)
+	h := newHarness(t).dueInHalfAnInterval()
 	for i := range 200 {
 		h.db.put(monitorWith("mon-"+strconv.Itoa(1000+i), withInterval(day)))
 	}
@@ -121,6 +132,83 @@ func TestScheduler_ChecksAMonitorThatIsEditedBeforeItsFirstCheck(t *testing.T) {
 	require.NoError(t, h.s.reconcile(t.Context()))
 
 	eventually(t, time.Second, func() bool { return h.exec.countFor(last) == 1 }, "the new schedule still gives it its first check")
+}
+
+func TestScheduler_StartsTheFirstChecksOfMonitorsCreatedTogetherOneAfterTheOther(t *testing.T) {
+	t.Parallel()
+	const monitors = 100
+	h := newHarness(t).dueInHalfAnInterval()
+	h.start()
+	ids := make([]string, monitors)
+	for i := range ids {
+		ids[i] = "mon-" + strconv.Itoa(i)
+		h.db.put(monitorWith(ids[i], withInterval(day)))
+	}
+	startedAt := time.Now()
+
+	for _, id := range ids {
+		h.s.onCreated(id) // as a probe's source calls it for each monitor of an assignment
+	}
+
+	eventually(t, 5*time.Second, func() bool { return h.exec.count() == monitors }, "every monitor is checked")
+	h.exec.mu.Lock()
+	defer h.exec.mu.Unlock()
+	early := 0
+	for _, call := range h.exec.calls {
+		if call.at.Sub(startedAt) < 500*time.Millisecond {
+			early++
+		}
+	}
+	assert.Less(t, early, 60, "the first checks take about a second to start, so about 50 in the first half")
+}
+
+func TestScheduler_ChecksAMonitorThatFallsDueBeforeItsTurn(t *testing.T) {
+	t.Parallel()
+	h := newHarness(t).dueInHalfAnInterval()
+	for i := range 200 {
+		h.db.put(monitorWith("mon-"+strconv.Itoa(1000+i), withInterval(day)))
+	}
+	const last = "mon-1199"
+	due := time.Now().Add(400 * time.Millisecond)
+	others := h.s.phase
+	h.s.phase = func(id string, interval time.Duration) time.Duration {
+		if id == last {
+			return time.Duration(due.UnixMilli()%interval.Milliseconds()) * time.Millisecond
+		}
+		return others(id, interval)
+	}
+
+	h.start()
+
+	eventually(t, 1500*time.Millisecond, func() bool { return h.exec.countFor(last) == 1 }, "it is due before its turn, 2 seconds away")
+}
+
+func TestScheduler_DoesNotCheckAPushMonitorThatIsEditedBeforeItsFirstCheck(t *testing.T) {
+	t.Parallel()
+	h := newHarness(t).dueInHalfAnInterval()
+	for i := range 50 {
+		h.db.put(monitorWith("mon-"+strconv.Itoa(1000+i), withInterval(day)))
+	}
+	const last = "mon-9999"
+	h.db.put(monitorWith(last, withInterval(day), ofType("push")))
+	h.start()
+	require.Zero(t, h.exec.countFor(last), "its first check is half a second away")
+
+	h.s.onUpdated(last) // as after a reset of its data
+
+	eventually(t, 5*time.Second, func() bool { return h.exec.count() >= 50 }, "the others are checked")
+	time.Sleep(200 * time.Millisecond)
+	assert.Zero(t, h.exec.countFor(last), "it waits for a push, or for its due time")
+}
+
+func TestScheduler_DoesNotScheduleAnIntervalThatOverflows(t *testing.T) {
+	t.Parallel()
+	for name, interval := range map[string]int{"to zero": 1 << 55, "to a negative": 1 << 34} {
+		mon := monitorWith("mon", withInterval(interval))
+		assert.False(t, schedulable(&mon), name)
+	}
+	mon := monitorWith("mon", withInterval(day))
+	assert.True(t, schedulable(&mon))
 }
 
 func TestNextDue(t *testing.T) {
@@ -147,4 +235,12 @@ func TestNextDue(t *testing.T) {
 			assert.Equal(t, at(tt.want), nextDue(at(tt.after), time.Minute, tt.phase))
 		})
 	}
+}
+
+func TestNextDue_WithAPhaseThatIsStillToCome(t *testing.T) {
+	t.Parallel()
+	const century = 100 * 365 * 24 * time.Hour
+	phase := 80 * 365 * 24 * time.Hour // 2049
+
+	assert.Equal(t, time.UnixMilli(phase.Milliseconds()).UTC(), nextDue(time.Now(), century, phase))
 }

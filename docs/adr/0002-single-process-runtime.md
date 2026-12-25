@@ -238,7 +238,7 @@ Date: 2026-12-25
 Each monitor has its own moment in its check interval. The PP-26 item under "Waiting tickets" says every monitor's first check is right away and later ones are on the next multiple of the interval; that no longer holds.
 
 - **Later checks** are on a multiple of the interval plus the monitor's phase, which is worked out from its ID (`phaseOf` in the scheduler). The multiples alone made every monitor with the same interval due at the same instant.
-- **First checks** when the scheduler starts begin 10 ms apart. A monitor that is created or edited is still checked right away.
+- **First checks** of monitors that are added together begin 10 ms apart: all of them when the scheduler starts, a probe's first assignment, an import. A single monitor that is created or edited is still checked right away.
 
 The reason is wrong response times. On one CPU core, the checks that were due together waited for each other's CPU time and recorded the wait: with 1,000 monitors, a target that answers in 20 ms was recorded at 118 ms or more. Spread out, it is recorded at 21 ms.
 
