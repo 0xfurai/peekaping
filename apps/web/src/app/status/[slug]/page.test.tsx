@@ -10,6 +10,7 @@ import {
 import type {
   StatusPageMonitorWithHeartbeatsAndUptimeDto,
   StatusPagePublicHeartbeatDto,
+  StatusPagePublicSectionDto,
 } from "@/api/types.gen";
 import { text } from "@/test-support/render-with-me";
 import { createCustomDomainUnavailableRoute } from "@/routes/public-routes";
@@ -130,19 +131,22 @@ const elementsWith = (html: string, testId: string) =>
     text: match[1],
   }));
 
-// The public page of /status/acme once both requests answered
-const pageWith = (monitors: StatusPageMonitorWithHeartbeatsAndUptimeDto[]) => {
+// The markup of /status/acme once both requests answered
+const markupOf = (
+  monitors: StatusPageMonitorWithHeartbeatsAndUptimeDto[],
+  sections: StatusPagePublicSectionDto[] = []
+) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const path = { slug: "acme" };
   queryClient.setQueryData(getStatusPagesSlugBySlugQueryKey({ path }), {
-    data: PAGE,
+    data: { ...PAGE, sections },
     message: "",
   });
   queryClient.setQueryData(getStatusPagesSlugBySlugMonitorsQueryKey({ path }), {
     data: monitors,
     message: "",
   });
-  const html = renderToStaticMarkup(
+  return renderToStaticMarkup(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={["/status/acme"]}>
         <Routes>
@@ -151,6 +155,10 @@ const pageWith = (monitors: StatusPageMonitorWithHeartbeatsAndUptimeDto[]) => {
       </MemoryRouter>
     </QueryClientProvider>
   );
+};
+
+const pageWith = (monitors: StatusPageMonitorWithHeartbeatsAndUptimeDto[]) => {
+  const html = markupOf(monitors);
   return {
     overall: elementsWith(html, "status-page-overall-status")[0]?.text,
     cards: html
@@ -248,6 +256,55 @@ describe("PublicStatusPage, a monitor that is checked and Pending", () => {
       text("monitors.view.status.pending"),
       text("status.messages.not_monitored"),
     ]);
+  });
+});
+
+describe("PublicStatusPage, sections", () => {
+  // The headings in the order the page has them: h2 names a section and h3 a monitor
+  const headings = (html: string) =>
+    [...html.matchAll(/<h([23])[^>]*>([^<]*)<\/h\1>/g)].map(([, level, name]) => `h${level} ${name}`);
+
+  const WEB = { id: "web", name: "Web" };
+  const DATA = { id: "data", name: "Databases" };
+
+  it("shows the monitors in no section first, and then each section under its heading", () => {
+    const html = markupOf(
+      [
+        monitor("blog", UP),
+        monitor("site", UP, { section_id: "web" }),
+        monitor("api", UP, { section_id: "web" }),
+        monitor("db", UP, { section_id: "data" }),
+      ],
+      [WEB, DATA]
+    );
+    expect(headings(html)).toEqual(["h3 blog", "h2 Web", "h3 site", "h3 api", "h2 Databases", "h3 db"]);
+  });
+
+  it("orders the sections as the page lists them", () => {
+    const html = markupOf(
+      [monitor("db", UP, { section_id: "data" }), monitor("site", UP, { section_id: "web" })],
+      [DATA, WEB]
+    );
+    expect(headings(html)).toEqual(["h2 Databases", "h3 db", "h2 Web", "h3 site"]);
+  });
+
+  it("leaves out a section with no monitor to show", () => {
+    const html = markupOf([monitor("site", UP, { section_id: "web" })], [DATA, WEB]);
+    expect(headings(html)).toEqual(["h2 Web", "h3 site"]);
+  });
+
+  // The page and its monitors are read by two requests, which a save can fall between
+  it("shows a monitor of a section the page doesn't name yet with those in none", () => {
+    const html = markupOf([monitor("new", UP, { section_id: "added" }), monitor("site", UP, { section_id: "web" })], [WEB]);
+    expect(headings(html)).toEqual(["h3 new", "h2 Web", "h3 site"]);
+  });
+
+  it("has no section or heading of its own on a page without sections", () => {
+    const html = markupOf([monitor("site", UP), monitor("api", UP)]);
+    expect(headings(html)).toEqual(["h3 site", "h3 api"]);
+    expect(html).not.toContain("<section");
+    // The cards are still the direct children of the monitor list
+    expect(html).toContain('<div class="space-y-4"><div data-slot="card"');
   });
 });
 
