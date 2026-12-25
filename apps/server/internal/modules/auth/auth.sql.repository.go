@@ -106,7 +106,7 @@ func (r *SQLRepositoryImpl) Create(ctx context.Context, user *Model) (*Model, er
 	return toDomainModelFromSQL(sm), nil
 }
 
-// firstAdminLockKey is the PostgreSQL advisory lock that CreateFirst takes. Any
+// firstAdminLockKey is the PostgreSQL advisory lock that CreateFirst and LockFirst take. Any
 // number would do; this one is just not used for anything else.
 const firstAdminLockKey = 0x70656b6166697273
 
@@ -169,12 +169,22 @@ func (r *SQLRepositoryImpl) CreateFirst(ctx context.Context, user *Model) (*Mode
 // so they take turns: the lock is held until the transaction ends, and the call that gets it
 // next sees the user the one before it created.
 func (r *SQLRepositoryImpl) createFirstIn(ctx context.Context, tx bun.Tx, insert func(bun.IDB) error) error {
-	if r.db.Dialect().Name() == dialect.PG {
-		if _, err := tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(?)", firstAdminLockKey); err != nil {
-			return err
-		}
+	if err := r.lockFirstIn(ctx, tx); err != nil {
+		return err
 	}
 	return insert(tx)
+}
+
+func (r *SQLRepositoryImpl) LockFirst(ctx context.Context) error {
+	return r.lockFirstIn(ctx, dbtx.DB(ctx, r.db))
+}
+
+func (r *SQLRepositoryImpl) lockFirstIn(ctx context.Context, db bun.IDB) error {
+	if r.db.Dialect().Name() != dialect.PG {
+		return nil
+	}
+	_, err := db.ExecContext(ctx, "SELECT pg_advisory_xact_lock(?)", firstAdminLockKey)
+	return err
 }
 
 func (r *SQLRepositoryImpl) FindByEmail(ctx context.Context, email string) (*Model, error) {

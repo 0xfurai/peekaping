@@ -35,7 +35,7 @@ Peekaping doesn't start with `DISABLE_AUTH=true` when:
 
 ## What changes
 
-Everyone who opens Peekaping acts as its one user, the owner. The web app hides what is about accounts and other people: members and invites, the password, two-factor authentication, the user list and logging out. The server refuses those too, and doesn't delete workspaces, so a visitor can't lock you out before you turn login on again.
+Everyone who opens Peekaping acts as its one user, the owner. The web app hides what is about accounts and other people: members and invites, the password, two-factor authentication, the user list and logging out. The server refuses to change any of those, and doesn't delete workspaces, so a visitor can't lock you out before you turn login on again.
 
 The API still needs an API key, which you make on the Security page. API keys stay valid when you turn login on again, so delete the ones you don't know then.
 

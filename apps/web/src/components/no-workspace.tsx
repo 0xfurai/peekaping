@@ -14,7 +14,7 @@ import { useAuthStore } from "@/store/auth";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 
 // What a signed-in user sees when they are a member of no workspace: they can make one, or sign out
-// (not on an install without login).
+// (on an install without login, get one by opening a new session).
 export function NoWorkspace() {
   const { t } = useLocalizedTranslation();
   const clearTokens = useAuthStore((state) => state.clearTokens);
@@ -32,16 +32,23 @@ export function NoWorkspace() {
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <CardTitle className="text-xl">{t("workspaces.none_title")}</CardTitle>
-          <CardDescription>{t("workspaces.none_description")}</CardDescription>
+          {!loginOff && <CardDescription>{t("workspaces.none_description")}</CardDescription>}
         </CardHeader>
         <CardContent className="grid gap-2">
-          <Button className="w-full" onClick={() => setCreating(true)}>
-            {t("workspaces.create_first")}
-          </Button>
-          {!loginOff && (
-            <Button variant="outline" className="w-full" onClick={handleLogout}>
-              {t("common.logout")}
+          {loginOff ? (
+            // The server gives the install's user a workspace when it opens a session
+            <Button className="w-full" onClick={clearTokens}>
+              {t("common.retry")}
             </Button>
+          ) : (
+            <>
+              <Button className="w-full" onClick={() => setCreating(true)}>
+                {t("workspaces.create_first")}
+              </Button>
+              <Button variant="outline" className="w-full" onClick={handleLogout}>
+                {t("common.logout")}
+              </Button>
+            </>
           )}
         </CardContent>
       </Card>

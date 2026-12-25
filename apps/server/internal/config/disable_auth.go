@@ -19,7 +19,7 @@ func ValidateDisableAuth(disableAuth bool, signupMode, oidcIssuerURL, corsOrigin
 		return fmt.Errorf("DISABLE_AUTH=true can't be combined with SSO: with login off nobody signs in, so unset the OIDC_* variables or DISABLE_AUTH")
 	}
 	// Any website open in a visitor's browser could read the session, and with it control Peekaping
-	if slices.Contains(strings.FieldsFunc(corsOrigins, func(r rune) bool { return r == ',' || r == ' ' }), "*") {
+	if slices.ContainsFunc(strings.Split(corsOrigins, ","), func(entry string) bool { return strings.TrimSpace(entry) == "*" }) {
 		return fmt.Errorf("DISABLE_AUTH=true can't be combined with CORS_ORIGINS=*: any website could control Peekaping through a visitor's browser. List the origins you use instead")
 	}
 	return nil

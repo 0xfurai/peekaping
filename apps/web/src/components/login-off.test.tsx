@@ -65,6 +65,7 @@ describe("without login", () => {
     ["the workspace's deletion", <DangerZoneCard />, text("settings.danger_zone.button")],
     ["the log out item", userMenu, text("common.logout")],
     ["the account's email in the menu", userMenu, EMAIL],
+    ["making a workspace, which the server does then", <NoWorkspace />, text("workspaces.create_first")],
     ["the log out button of a user without a workspace", <NoWorkspace />, text("common.logout")],
     ["the admin area's Users link", <SidebarProvider><AdminSidebar /></SidebarProvider>, 'href="/admin/users"'],
   ])("hides %s, which an install with login shows", (_, ui, shown) => {

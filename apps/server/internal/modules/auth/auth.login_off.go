@@ -73,12 +73,26 @@ func (s *ServiceImpl) openOwner(ctx context.Context) (*Model, error) {
 		}
 		return user, err
 	}
-	places, err := s.workspaces.ListMemberships(ctx, user.ID)
+	return user, s.ensureWorkspace(ctx, user.ID)
+}
+
+// ensureWorkspace gives the install's one user a workspace to act in when they have none, as after
+// the scheduled deletion of their only one
+func (s *ServiceImpl) ensureWorkspace(ctx context.Context, userID string) error {
+	places, err := s.workspaces.ListMemberships(ctx, userID)
 	if err != nil || len(places) > 0 {
-		return user, err
+		return err
 	}
-	return user, s.transactor.WithTx(ctx, func(ctx context.Context) error {
-		return s.joinFirstWorkspace(ctx, user.ID, false)
+	return s.transactor.WithTx(ctx, func(ctx context.Context) error {
+		if err := s.repo.LockFirst(ctx); err != nil {
+			return err
+		}
+		// Another api replica may have done it before this one got the lock
+		places, err := s.workspaces.ListMemberships(ctx, userID)
+		if err != nil || len(places) > 0 {
+			return err
+		}
+		return s.joinFirstWorkspace(ctx, userID, false)
 	})
 }
 
@@ -110,6 +124,9 @@ func (s *ServiceImpl) OpenSession(ctx context.Context) (*LoginResponse, error) {
 	}
 	if user == nil {
 		return nil, ErrUserNotFound
+	}
+	if err := s.ensureWorkspace(ctx, user.ID); err != nil {
+		return nil, err
 	}
 	s.recordLogin(ctx, user)
 	began := time.Now().UTC()

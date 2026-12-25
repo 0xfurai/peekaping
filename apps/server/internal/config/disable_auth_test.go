@@ -18,6 +18,7 @@ func TestValidateDisableAuth(t *testing.T) {
 		"with open signup":            {true, " Open ", "", "", "SIGNUP_MODE=open"},
 		"with SSO":                    {true, "invite", "https://id.example", "", "SSO"},
 		"with any origin":             {true, "invite", "", " * ", "CORS_ORIGINS=*"},
+		"with any origin, in tabs":    {true, "invite", "", "\t*\t", "CORS_ORIGINS=*"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			err := ValidateDisableAuth(tc.disable, tc.signupMode, tc.issuer, tc.origins)

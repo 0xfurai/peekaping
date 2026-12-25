@@ -13,6 +13,8 @@ import (
 // CORS_ORIGINS setting, parsed once at startup. The zero value and a nil *CORSOrigins allow
 // no origin.
 type CORSOrigins struct {
+	// client is the origin of CLIENT_URL beside a list of others, for AllowsLocalOrListed
+	client  string
 	any     bool
 	origins map[string]struct{}
 }
@@ -43,6 +45,10 @@ func ParseCORSOrigins(list, clientURL string) (*CORSOrigins, error) {
 	}
 
 	origins := &CORSOrigins{origins: map[string]struct{}{}}
+	// The list alone decides about CORS, so a CLIENT_URL that isn't a web URL is no error beside one
+	if client, err := clientOrigin(clientURL); err == nil {
+		origins.client = client
+	}
 	for _, entry := range entries {
 		if entry == "*" {
 			if len(entries) > 1 {
@@ -157,11 +163,11 @@ func (o *CORSOrigins) listed() bool {
 // (RFC 6762), home networks (RFC 8375), ICANN's private-use name, "localhost" and what routers use
 var localSuffixes = []string{".localhost", ".local", ".home.arpa", ".internal", ".lan"}
 
-// AllowsLocalOrListed is whether origin is in the set, or its host is one that no website can take:
+// AllowsLocalOrListed is whether origin is in the set or CLIENT_URL's, or its host is one that no website can take:
 // an IP address, a name without a dot, or a name under one of localSuffixes. It tells a page of the
 // install, opened by a home network's address, from a website whose domain points at that address.
 func (o *CORSOrigins) AllowsLocalOrListed(origin string) bool {
-	if o.AllowOrigin(origin) != "" {
+	if o.AllowOrigin(origin) != "" || o.isClient(origin) {
 		return true
 	}
 	u, err := url.Parse(origin)
@@ -181,4 +187,9 @@ func (o *CORSOrigins) AllowsLocalOrListed(origin string) bool {
 		}
 	}
 	return false
+}
+
+// isClient is whether origin is CLIENT_URL's, where CORS_ORIGINS lists others
+func (o *CORSOrigins) isClient(origin string) bool {
+	return o != nil && o.client != "" && origin == o.client
 }

@@ -32,3 +32,13 @@ func TestAllowsLocalOrListed(t *testing.T) {
 		assert.Equal(t, want, origins.AllowsLocalOrListed(origin), origin)
 	}
 }
+
+// CLIENT_URL is the install's own address, also when CORS_ORIGINS lists only others
+func TestAllowsLocalOrListed_ClientURLBesideAList(t *testing.T) {
+	origins, err := ParseCORSOrigins("https://dashboard.example.com", "https://peek.example.com")
+	require.NoError(t, err)
+	assert.True(t, origins.AllowsLocalOrListed("https://peek.example.com"))
+	assert.True(t, origins.AllowsLocalOrListed("https://dashboard.example.com"))
+	assert.False(t, origins.AllowsLocalOrListed("https://evil.example"))
+	assert.Empty(t, origins.AllowOrigin("https://peek.example.com"), "CORS stays with the list")
+}

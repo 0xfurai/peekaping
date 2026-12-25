@@ -151,6 +151,21 @@ func TestLoginOff_TheFirstSignupTakesOverOnceLoginIsOn(t *testing.T) {
 	})
 }
 
+// A deletion that was scheduled before login was turned off still happens
+func TestLoginOff_OpensAWorkspaceInPlaceOfADeletedOne(t *testing.T) {
+	parallel(t)
+	forEachBackend(t, func(t *testing.T, backend func(*config.Config)) {
+		a := newApp(t, selfHosted, backend, withLoginOff)
+		require.NoError(t, a.container.Invoke(func(db *bun.DB) error {
+			_, err := db.NewDelete().Table("workspaces").Where("1 = 1").Exec(context.Background())
+			return err
+		}))
+		me := a.signedInUser(t, decode[tokens](t, a.openSession(t), http.StatusOK).AccessToken)
+		require.Len(t, me.Workspaces, 1)
+		assert.Equal(t, "owner", me.Workspaces[0].Role)
+	})
+}
+
 func TestLoginOff_RefusesAnInstallWithSeveralUsers(t *testing.T) {
 	a := newAppWithAdmin(t, selfHosted)
 	require.NoError(t, a.container.Invoke(func(users auth.Repository) error {
@@ -222,6 +237,9 @@ func TestLoginOff_TheAccountCannotBeChanged(t *testing.T) {
 		{"admin changes a user", http.MethodPatch, "/api/v1/admin/users/" + id, map[string]any{"active": false}},
 		{"admin deletes a user", http.MethodDelete, "/api/v1/admin/users/" + id, nil},
 		{"invite", http.MethodPost, "/api/v1/workspace/invites", map[string]any{"email": "new@example.com", "role": "owner"}},
+		{"revoke an invite", http.MethodDelete, "/api/v1/workspace/invites/" + id, nil},
+		{"change a role", http.MethodPatch, "/api/v1/workspace/members/" + id, map[string]any{"role": "member"}},
+		{"remove a member", http.MethodDelete, "/api/v1/workspace/members/" + id, nil},
 		{"accept an invite", http.MethodPost, "/api/v1/invites/pki_x/accept", nil},
 		{"new workspace", http.MethodPost, workspacesPath, map[string]any{"name": "Second"}},
 		{"delete the workspace", http.MethodPost, "/api/v1/workspace/deletion", map[string]any{"name": "Main"}},
