@@ -80,7 +80,7 @@ func (t *TCPExecutor) Execute(ctx context.Context, m *Monitor, proxyModel *Proxy
 	// Close the connection immediately as we only need to test connectivity
 	conn.Close()
 
-	t.logger.Infof("TCP connection successful: %s", m.Name)
+	t.logger.Debugf("TCP connection successful: %s", m.Name)
 
 	return &Result{
 		Status:    shared.MonitorStatusUp,

@@ -42,20 +42,18 @@ func (s *PushExecutor) Execute(ctx context.Context, m *Monitor, proxyModel *Prox
 	var message string
 
 	if m.LastHeartbeat != nil {
-		s.logger.Infof("Latest heartbeat: %v", m.LastHeartbeat)
 		timeSince := time.Since(m.LastHeartbeat.Time)
-		s.logger.Infof("Time since last heartbeat: %v", timeSince)
 
 		if m.LastHeartbeat.Status == 1 && timeSince <= time.Duration(m.Interval)*time.Second {
-			s.logger.Infof("Push received in time")
+			s.logger.Debugf("Push received in time: %s, %v ago", m.Name, timeSince)
 			return nil
 		} else {
-			s.logger.Infof("Push received too late")
+			s.logger.Infof("No push received in time: %s, the last one %v ago", m.Name, timeSince)
 			status = shared.MonitorStatusDown
 			message = "No push received in time"
 		}
 	} else {
-		s.logger.Infof("No heartbeat found")
+		s.logger.Infof("No push received yet: %s", m.Name)
 		status = shared.MonitorStatusDown
 		message = "No push received yet"
 	}

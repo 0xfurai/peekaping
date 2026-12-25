@@ -697,12 +697,16 @@ func (h *HTTPExecutor) Execute(ctx context.Context, m *Monitor, proxyModel *Prox
 	}
 	defer resp.Body.Close()
 
-	h.logger.Infof("HTTP response status: %s, %d", m.Name, resp.StatusCode)
-
 	// Extract TLS information if available
 	tlsInfo := httpTLSInfo(cfg.Url, sender.interceptor)
 
-	return h.evaluateResponse(m, cfg, resp, startTime, endTime, tlsInfo)
+	result := h.evaluateResponse(m, cfg, resp, startTime, endTime, tlsInfo)
+	if result.Status == shared.MonitorStatusUp {
+		h.logger.Debugf("HTTP response status: %s, %d", m.Name, resp.StatusCode)
+	} else {
+		h.logger.Infof("HTTP response not accepted: %s, status %d", m.Name, resp.StatusCode)
+	}
+	return result
 }
 
 // newHTTPRequest builds the request the check sends, with its headers and body

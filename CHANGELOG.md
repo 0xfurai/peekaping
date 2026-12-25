@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- change: a check that succeeds no longer writes a line to the log. Failed checks still do, and `LOG_LEVEL=debug` brings the others back. With 1,000 monitors checked every 20 seconds, that was about 180,000 lines an hour
+
 ### Fixed
 
 ## [0.2.0] - 2026-12-14
