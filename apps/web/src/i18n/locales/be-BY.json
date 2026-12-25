@@ -1189,6 +1189,27 @@
       "title": "Няма каналаў апавяшчэння"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Ключ, пад якім канфігурацыя захавана на серверы Apprise.",
+        "config_key_label": "Ключ канфігурацыі",
+        "custom_message_description": "Карыстальніцкі шаблон паведамлення. Даступныя зменныя",
+        "custom_message_description_2": "Пакіньце пустым, каб выкарыстоўваць паведамленне па змаўчанні.",
+        "custom_message_label": "Сваё паведамленне",
+        "custom_title_description": "Карыстальніцкая назва апавяшчэння. Даступныя зменныя: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Пакіньце пустым, каб выкарыстоўваць назву па змаўчанні \"Peekaping\".",
+        "custom_title_label": "Індывідуальны загаловак",
+        "docs_link": "Як наладзіць",
+        "format_label": "Фармат паведамлення",
+        "format_text": "Звычайны тэкст",
+        "send_to_config_key": "Канфігурацыя, захаваная на серверы",
+        "send_to_label": "Адпраўляць у",
+        "server_url_description": "URL вашага сервера Apprise. Пераканайцеся, што ён даступны з гэтага прыкладання.",
+        "server_url_label": "URL сервера",
+        "services_link": "Падтрымліваныя сэрвісы і іх URL",
+        "tags_description": "Апавяшчаць толькі сэрвісы з гэтымі тэгамі. Коска азначае любы з тэгаў, прабел — усе адразу. Пакіньце пустым, каб апавяшчаць сэрвісы без тэгаў.",
+        "tags_label": "Тэгі",
+        "urls_description": "Адзін URL на радок, па адным для кожнага сэрвісу.",
+        "urls_label": "URL-адрасы Apprise"
+      },
       "discord": {
         "bot_display_name_description": "Імя, якое будзе з'яўляцца адпраўнікам паведамленняў Discord.",
         "bot_display_name_label": "Імя бота",

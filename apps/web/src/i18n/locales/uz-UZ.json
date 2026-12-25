@@ -1189,6 +1189,27 @@
       "title": "Bildirish kanallari topilmadi"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Konfiguratsiya Apprise serverida saqlangan kalit.",
+        "config_key_label": "Konfiguratsiya kaliti",
+        "custom_message_description": "Maxsus xabar shabloni. Mavjud o'zgaruvchilar",
+        "custom_message_description_2": "Standart xabarni qo‘llash uchun bo‘sh qoldiring.",
+        "custom_message_label": "Maxsus Xabar",
+        "custom_title_description": "Bildirishnoma uchun maxsus sarlavha. Mavjud o'zgaruvchilar: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Ushbu maydonni bo‘sh qoldiring, shunda standart \"Peekaping\" sarlavhasi ishlatiladi.",
+        "custom_title_label": "Maxsus sarlavha",
+        "docs_link": "Qanday sozlash kerak",
+        "format_label": "Xabar formati",
+        "format_text": "Oddiy matn",
+        "send_to_config_key": "Serverda saqlangan konfiguratsiya",
+        "send_to_label": "Qayerga yuborish",
+        "server_url_description": "Apprise serveringizning URL manzili. Ushbu ilovadan kirish mumkinligiga ishonch hosil qiling.",
+        "server_url_label": "Server URL",
+        "services_link": "Qo‘llab-quvvatlanadigan xizmatlar va ularning URL manzillari",
+        "tags_description": "Faqat shu etiketlarga ega xizmatlarga xabar berish. Vergul etiketlarning istalgan birini, bo‘sh joy esa hammasini bildiradi. Etiketsiz xizmatlarga xabar berish uchun bo‘sh qoldiring.",
+        "tags_label": "Etiketlar",
+        "urls_description": "Har qatorda bitta URL, har bir xizmat uchun alohida.",
+        "urls_label": "Apprise URL manzillari"
+      },
       "discord": {
         "bot_display_name_description": "Discord xabarlari yuboruvchisi sifatida paydo bo‘ladigan nom.",
         "bot_display_name_label": "Bot ko'rsatish nomi",

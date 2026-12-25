@@ -28,6 +28,7 @@ func TestProviderRegistry_CheckTargetsRefusesABlockedLiteral(t *testing.T) {
 		{"webhook on IPv6 loopback", "webhook", `{"webhook_url":"http://[::1]:8080/x","webhook_content_type":"json"}`, "::1"},
 		{"ntfy", "ntfy", `{"server_url":"http://10.0.0.5:8080","topic":"t","authentication_type":"none","priority":3}`, "10.0.0.5"},
 		{"gotify", "gotify", `{"server_url":"http://192.168.1.2","gotify_application_token":"x"}`, "192.168.1.2"},
+		{"apprise", "apprise", `{"server_url":"http://127.0.0.1:8000","send_to":"config_key","config_key":"k"}`, "127.0.0.1"},
 		{"matrix", "matrix", `{"homeserver_url":"http://172.16.0.9"}`, "172.16.0.9"},
 		{"signal", "signal", `{"signal_url":"http://127.0.0.1:8080"}`, "127.0.0.1"},
 		{"slack", "slack", `{"slack_webhook_url":"http://127.0.0.1/hook"}`, "127.0.0.1"},
