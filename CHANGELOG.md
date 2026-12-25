@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Upgrade note: the upgrade adds a `status_page_sections` table and the columns `monitor_status_pages.section_id` and `monitor_status_pages.position`.
 - feat: `DISABLE_AUTH=true` turns login off, for one person at home: the web app opens straight to the monitors, without an account, and hides what is about accounts and other people. Anyone who can reach the server then has full control of it, so never expose it to the internet. It needs an install with one user or none, and unsetting it brings back the account and its password. See [Run without login](apps/docs/docs/self-hosting/disable-login.md) (#177, PP-412)
 - feat: an Apprise notification channel sends through an [Apprise API](https://github.com/caronc/apprise-api) server you run, which reaches many services Peekaping has no channel type for. It sends to Apprise URLs typed in the channel, or to a configuration saved on the server, limited by tags if you like. See [Apprise](apps/docs/docs/notifications/apprise.md) (PP-415)
+- feat: a WebSocket monitor connects to a `ws://` or `wss://` URL and is Up when the server accepts the upgrade. It can send headers and subprotocols, ignore TLS errors, and ignore a wrong `Sec-WebSocket-Accept` header (PP-413)
+  - Upgrade note: update your remote probes as well before you run a WebSocket monitor from them. An older probe can't check one.
+- feat: a manual monitor has the status a person sets, for something Peekaping can't check. Set it to Up or Down in the form, or with the buttons on the monitor's page: it is recorded at once and sends notifications like any other status change (#199, PP-413)
 - feat: upside-down mode turns a monitor's results around: a check that fails counts as Up, and one that passes as Down, for a port that must stay closed, for example. An upside-down push monitor goes Down when a push arrives and is Up again after an interval without one. It is a switch in the monitor form and `upside_down` in the API, webhook payloads and the workspace export, and it can't be combined with slow response alerts. See [Upside-down mode](apps/docs/docs/upside-down-mode.md) (#275, PP-418)
   - Upgrade note: the upgrade adds the column `monitors.upside_down`.
 
@@ -26,6 +29,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - change: a check that succeeds no longer writes a line to the log. Failed checks still do, and `LOG_LEVEL=debug` brings the others back. With 1,000 monitors checked every 20 seconds, that was about 180,000 lines an hour
 
 ### Fixed
+
+- fix: the page of a new monitor, opened before its first check, shows its important notifications and uptime as the checks come in. They stayed empty until a reload (PP-413)
+- fix: the push URL of a monitor that was changed from push to another type answers 404. It still recorded heartbeats when the type was changed through the API (PP-413)
+- fix: a check, push or status that was on its way when a monitor was changed to another type is dropped. It could set the status of the monitor and notify (PP-413)
+- fix: a PagerDuty event names the monitor's URL without its credentials, query and fragment, as the other channels do. It sent the URL as it was typed (PP-413)
 
 ## [0.2.0] - 2026-12-14
 

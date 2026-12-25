@@ -16,6 +16,10 @@ var ErrWorkspaceSuspended = errors.New("monitor's workspace is suspended")
 // DISABLED_MONITOR_TYPES turns off returns: nothing is checked, stored or judged for it (PP-157)
 var ErrMonitorTypeDisabled = errors.New("monitor's type is disabled on this install")
 
+// ErrMonitorTypeChanged is what recording a result gives when the monitor has another type by then:
+// the result says nothing about the monitor as it is now
+var ErrMonitorTypeChanged = errors.New("monitor's type changed since the result was made")
+
 // ErrMonitorOverLimit is what loading a monitor that is past its workspace's limit of active
 // monitors returns (PP-160): it is kept, listed and editable, but nothing checks it
 var ErrMonitorOverLimit = errors.New("monitor is past its workspace's limit of active monitors")
@@ -318,7 +322,10 @@ type MonitorLocation struct {
 
 // LocationState is what a result leaves on a monitor's row for the probe that ran it
 type LocationState struct {
-	ProbeID         string
+	ProbeID string
+	// MonitorType is the type the monitor had when the result was made. Empty when it isn't known,
+	// and then the result is recorded whatever the type is now.
+	MonitorType     string
 	Status          *MonitorStatus
 	LastPing        *int
 	LastHeartbeatAt *time.Time

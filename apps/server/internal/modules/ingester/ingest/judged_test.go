@@ -40,3 +40,11 @@ func TestResult_Judged(t *testing.T) {
 		})
 	}
 }
+
+func TestResult_JudgedLeavesTheStatusOfAManualMonitor(t *testing.T) {
+	for _, set := range []shared.MonitorStatus{shared.MonitorStatusUp, shared.MonitorStatusDown} {
+		found := ingest.Result{MonitorType: shared.MonitorTypeManual, MonitorUpsideDown: true, Status: set, Message: "Set by hand"}
+
+		assert.Equal(t, found, *found.Judged())
+	}
+}

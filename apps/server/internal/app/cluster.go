@@ -38,7 +38,7 @@ const sqliteClusterDocsURL = "https://docs.peekaping.com/self-hosting/docker-wit
 // URL or the results of a probe, through ingest.NewInOrderService on the replica that took the
 // request, as single mode does (see provideInOrderIngester), and aggregates the stats of the
 // heartbeats it stored. And it runs the stale-monitor watchdog, the probe sweep and the timeout
-// checks of push monitors on the one replica that holds the leader lock (LeaderJobs).
+// checks of push and manual monitors on the one replica that holds the leader lock (LeaderJobs).
 func RegisterClusterAPI(container *dig.Container, cfg *config.Config) error {
 	return errors.Join(
 		registerCluster(container, cfg),
@@ -76,7 +76,7 @@ func provideAnnouncements(client *redis.Client) probe.Announcements {
 // provideSilentWatch provides what makes the sweep report the local probe offline when it has
 // monitors to run and no instance. A cluster upgraded without deploying probes has such a local
 // probe, which was never online, so the sweep would never see it go quiet. The monitors that need an
-// instance are the active monitors of the local probe that run checks, which a push monitor does not.
+// instance are the active monitors of the local probe that run checks, which push and manual monitors do not.
 func provideSilentWatch(source protocol.MonitorSource, announced probe.Announcements) *probe.SilentWatch {
 	return &probe.SilentWatch{
 		Monitors: func(ctx context.Context) (int, error) {
@@ -132,7 +132,7 @@ func provideLeaderJobs(elector *leader.Elector, watchdog *stale.Watchdog, sweep 
 	return NewLeaderJobs(elector, []LeaderJob{
 		{Name: "the stale-monitor watchdog", Run: watchdog.Run},
 		{Name: "the probe sweep", Run: sweep.Run},
-		{Name: "the push monitors' checks", Run: pushChecks.Run},
+		{Name: "the push and manual monitors' checks", Run: pushChecks.Run},
 		{Name: "the custom domain checks", Run: domains.Run},
 	})
 }

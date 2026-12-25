@@ -109,6 +109,7 @@ func TestMonitorService_AssignProbeToAllOnEverySQLBackend(t *testing.T) {
 		paused := f.insert(t, ctx, "tcp", false)
 		docker := f.insert(t, ctx, "docker", true)
 		push := f.insert(t, ctx, "push", true)
+		manual := f.insert(t, ctx, "manual", true)
 		wanted = append(wanted, paused)
 
 		added, err := f.service.AssignProbeToAllAnyWorkspace(ctx, f.probeID, []string{"http", "tcp"}, f.claimIt)
@@ -121,6 +122,7 @@ func TestMonitorService_AssignProbeToAllOnEverySQLBackend(t *testing.T) {
 		}
 		assert.Empty(t, f.probesOf(t, ctx, docker), "a type the instance doesn't run")
 		assert.Empty(t, f.probesOf(t, ctx, push))
+		assert.Empty(t, f.probesOf(t, ctx, manual))
 		count, err := db.NewSelect().Table("monitor_probes").Where("probe_id = ?", f.probeID).Count(ctx)
 		require.NoError(t, err)
 		assert.Equal(t, many+1, count)

@@ -61,10 +61,10 @@ type Result struct {
 // Judged is the result as the monitor counts it. For an upside-down monitor, a check that passed is
 // Down, and one that failed (a Pending one too, as everywhere in the ingest logic) is Up, without a
 // response time: nothing answered as it should. The message keeps what the check found and says that
-// the monitor is upside down. Maintenance is never turned, and any other monitor's result is returned as
-// it is. The result it is called on stays as it was, and calling it on a turned one changes nothing.
+// the monitor is upside down. Maintenance is never turned, nor is a manual monitor's status, which is
+// what a person said it is, and any other monitor's result is returned as it is. The result it is called on stays as it was, and calling it on a turned one changes nothing.
 func (r *Result) Judged() *Result {
-	if !r.MonitorUpsideDown || r.Status == shared.MonitorStatusMaintenance {
+	if !r.MonitorUpsideDown || r.MonitorType == shared.MonitorTypeManual || r.Status == shared.MonitorStatusMaintenance {
 		return r
 	}
 	judged := *r

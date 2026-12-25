@@ -64,6 +64,7 @@ import StaleMarker from "../components/stale-marker";
 import { getMonitorStatusView } from "../components/monitor-status";
 import { currentStatus, hasLocations, heartbeatsOfProbe, instanceToLookUp, monitorStatusOf, sortLocations } from "../locations";
 import LocationsSection from "./locations-section";
+import ManualStatus from "./manual-status";
 import { NoData } from "@/components/no-data";
 import { useWorkspacePath } from "@/hooks/useWorkspacePath";
 
@@ -348,7 +349,7 @@ const MonitorPageContent = () => {
         queryKey,
         (oldData: {
           pageParams: number[];
-          pages: { data: HeartbeatModel[] }[];
+          pages: { data: HeartbeatModel[] | null }[];
         }) => {
           if (!oldData) {
             // If no data, create a new structure
@@ -358,7 +359,8 @@ const MonitorPageContent = () => {
             };
           }
 
-          const flat = oldData.pages.flatMap((page) => page.data);
+          // The API answers null, not an empty list, for a monitor with no important heartbeats yet
+          const flat = oldData.pages.flatMap((page) => page.data ?? []);
           const filtered = flat.filter((hb) => hb.id !== newHeartbeat.id);
           const newData = [newHeartbeat, ...filtered];
 
@@ -493,7 +495,7 @@ const MonitorPageContent = () => {
               {monitorTarget.label}
             </span>
           ) : null}
-          {monitor?.upside_down && (
+          {monitor?.upside_down && monitor.type !== "manual" && (
             <Badge variant="outline" className="ml-2" data-testid="monitor-upside-down">
               {t("monitors.form.shared.upside_down.label")}
             </Badge>
@@ -613,6 +615,8 @@ const MonitorPageContent = () => {
             {t("monitors.over_limit")}
           </p>
         )}
+
+        {monitor?.type === "manual" && <ManualStatus monitor={monitor} />}
 
         <div className="text-white space-y-6 mt-4">
           <div className="grid grid-cols-4 gap-4 mb-4">
