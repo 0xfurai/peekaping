@@ -14,12 +14,14 @@ import { useMonitorGroups } from "./queries";
 import { buildGroupTree } from "./tree";
 import { useCollapsedGroups } from "./use-collapsed-groups";
 import { useGroupActions } from "./use-group-actions";
+import { useLiveGroupStatus } from "./use-live-group-status";
 
 // The monitor list as it is while nothing filters it: the groups first, then the ungrouped
 // monitors (GLOSSARY "Monitor group").
 const GroupedMonitors = ({ workspaceId }: { workspaceId: string }) => {
   const { t } = useLocalizedTranslation();
   const { data, isLoading, isError, refetch } = useMonitorGroups();
+  useLiveGroupStatus();
   const { collapsed, toggle } = useCollapsedGroups(workspaceId);
   const loading = useDelayedLoading(isLoading, 300);
   const groups = data?.data ?? [];
