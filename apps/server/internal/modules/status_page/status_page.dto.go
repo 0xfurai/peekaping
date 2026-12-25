@@ -6,6 +6,31 @@ import (
 	"time"
 )
 
+// StatusPageSectionDTO is a section as a create or an update gives it
+type StatusPageSectionDTO struct {
+	Name       string   `json:"name" validate:"required,max=150" doc:"1 to 150 characters, not blank" example:"Website"`
+	MonitorIDs []string `json:"monitor_ids,omitempty" doc:"The section's monitors in order. Each is on the page, whether monitor_ids lists it or not, and in one section only."`
+}
+
+// StatusPageSectionResponseDTO is a section of a page with its monitors, as a member reads it
+type StatusPageSectionResponseDTO struct {
+	ID         string   `json:"id"`
+	Name       string   `json:"name" example:"Website"`
+	MonitorIDs []string `json:"monitor_ids" nullable:"false" doc:"The section's monitors in order"`
+}
+
+// PublicSectionDTO is a section of a public page. The public monitors say which of them are in it.
+type PublicSectionDTO struct {
+	ID   string `json:"id"`
+	Name string `json:"name" example:"Website"`
+}
+
+// PublicStatusPageDTO is a published status page as a visitor reads it
+type PublicStatusPageDTO struct {
+	*Model
+	Sections []*PublicSectionDTO `json:"sections" nullable:"false" doc:"The page's sections in order"`
+}
+
 type CreateStatusPageDTO struct {
 	Slug                  string   `json:"slug" validate:"required,min=3"`
 	Title                 string   `json:"title" validate:"required,min=3"`
@@ -23,8 +48,10 @@ type CreateStatusPageDTO struct {
 	GoogleAnalyticsTagID  string   `json:"google_analytics_tag_id"`
 	ShowCertificateExpiry bool     `json:"show_certificate_expiry"`
 	AutoRefreshInterval   int      `json:"auto_refresh_interval"`
-	MonitorIDs            []string `json:"monitor_ids,omitempty"`
+	MonitorIDs            []string `json:"monitor_ids,omitempty" doc:"Every monitor of the page, in order"`
 	Domains               []string `json:"domains,omitempty"`
+	// Sections are the page's sections in order
+	Sections []StatusPageSectionDTO `json:"sections,omitempty" doc:"The page's sections in order"`
 }
 
 type UpdateStatusPageDTO struct {
@@ -44,8 +71,10 @@ type UpdateStatusPageDTO struct {
 	GoogleAnalyticsTagID  *string   `json:"google_analytics_tag_id,omitempty"`
 	ShowCertificateExpiry *bool     `json:"show_certificate_expiry,omitempty"`
 	AutoRefreshInterval   *int      `json:"auto_refresh_interval,omitempty"`
-	MonitorIDs            *[]string `json:"monitor_ids,omitempty"`
+	MonitorIDs            *[]string `json:"monitor_ids,omitempty" doc:"Every monitor of the page, in order. Without sections, those no longer listed leave the page and their section, and new ones are in no section."`
 	Domains               *[]string `json:"domains,omitempty"`
+	// Sections replace the page's sections
+	Sections *[]StatusPageSectionDTO `json:"sections,omitempty" doc:"Replaces the page's sections, in order; an empty list removes them. Without monitor_ids the page keeps its monitors. With monitor_ids the page holds the monitors either one lists."`
 }
 
 type StatusPageWithMonitorsResponseDTO struct {
@@ -68,8 +97,10 @@ type StatusPageWithMonitorsResponseDTO struct {
 	GoogleAnalyticsTagID  string    `json:"google_analytics_tag_id"`
 	ShowCertificateExpiry bool      `json:"show_certificate_expiry"`
 	AutoRefreshInterval   int       `json:"auto_refresh_interval"`
-	MonitorIDs            []string  `json:"monitor_ids"`
+	MonitorIDs            []string  `json:"monitor_ids" doc:"Every monitor of the page in the order it shows them: those in no section first, and then section by section"`
 	Domains               []string  `json:"domains"`
+	// Sections are the page's sections in order
+	Sections []*StatusPageSectionResponseDTO `json:"sections" nullable:"false" doc:"The page's sections in order"`
 }
 
 type PublicMonitorDTO struct {
@@ -80,6 +111,8 @@ type PublicMonitorDTO struct {
 	// Status is the monitor's own status, which is not the status of its latest heartbeat once the
 	// monitor runs on several probes.
 	Status shared.MonitorStatus `json:"status" doc:"The monitor's status: 0 Down, 1 Up, 2 Pending, 3 Maintenance" example:"1"`
+	// SectionID is the section of the page the monitor is in
+	SectionID string `json:"section_id" doc:"The section of the status page the monitor is in, empty for none"`
 }
 
 type PublicHeartbeatDTO struct {

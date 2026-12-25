@@ -69,6 +69,10 @@ func (c *Controller) Create(ctx context.Context, input *CreateInput) (*httpx.Out
 		if errors.As(err, &slugErr) {
 			return nil, httpx.Fail(http.StatusBadRequest, SlugErrorResponse{Error: slugErr})
 		}
+		var sectionsErr *InvalidSectionsError
+		if errors.As(err, &sectionsErr) {
+			return nil, httpx.Fail(http.StatusBadRequest, utils.NewFailResponse(sectionsErr.Error()))
+		}
 		c.logger.Errorw("Failed to create status page", "error", err)
 		return nil, httpx.Fail(http.StatusInternalServerError, utils.NewFailResponse("Internal server error"))
 	}
@@ -92,7 +96,7 @@ func (c *Controller) FindByID(ctx context.Context, input *FindByIDInput) (*httpx
 	}
 	return httpx.Reply(http.StatusOK, utils.NewSuccessResponse("success", page))
 }
-func (c *Controller) FindBySlug(ctx context.Context, input *FindBySlugInput) (*httpx.Output[utils.ApiResponse[*Model]], error) {
+func (c *Controller) FindBySlug(ctx context.Context, input *FindBySlugInput) (*httpx.Output[utils.ApiResponse[*PublicStatusPageDTO]], error) {
 	r := input.Request
 	slug := r.PathValue("slug")
 	page, err := c.service.FindPublishedBySlugAnyWorkspace(ctx, slug)
@@ -106,9 +110,9 @@ func (c *Controller) FindBySlug(ctx context.Context, input *FindBySlugInput) (*h
 	if page == nil {
 		return nil, httpx.Fail(http.StatusNotFound, utils.NewFailResponse("Status page not found"))
 	}
-	return httpx.Reply(http.StatusOK, utils.NewSuccessResponse("success", page))
+	return c.publicPage(ctx, page)
 }
-func (c *Controller) FindByDomain(ctx context.Context, input *FindByDomainInput) (*httpx.Output[utils.ApiResponse[*Model]], error) {
+func (c *Controller) FindByDomain(ctx context.Context, input *FindByDomainInput) (*httpx.Output[utils.ApiResponse[*PublicStatusPageDTO]], error) {
 	r := input.Request
 	domain := r.PathValue("domain")
 	page, err := c.service.FindPublishedByDomainAnyWorkspace(ctx, domain)
@@ -122,7 +126,21 @@ func (c *Controller) FindByDomain(ctx context.Context, input *FindByDomainInput)
 	if page == nil {
 		return nil, httpx.Fail(http.StatusNotFound, utils.NewFailResponse("Status page not found"))
 	}
-	return httpx.Reply(http.StatusOK, utils.NewSuccessResponse("success", page))
+	return c.publicPage(ctx, page)
+}
+
+// publicPage answers a published page with its sections
+func (c *Controller) publicPage(ctx context.Context, page *Model) (*httpx.Output[utils.ApiResponse[*PublicStatusPageDTO]], error) {
+	sections, err := c.service.GetSectionsForStatusPage(ctx, page.ID)
+	if err != nil {
+		c.logger.Errorw("Failed to get the sections of a status page", "error", err, "statusPageID", page.ID)
+		return nil, httpx.Fail(http.StatusInternalServerError, utils.NewFailResponse("Internal server error"))
+	}
+	public := &PublicStatusPageDTO{Model: page, Sections: make([]*PublicSectionDTO, len(sections))}
+	for i, section := range sections {
+		public.Sections[i] = &PublicSectionDTO{ID: section.ID, Name: section.Name}
+	}
+	return httpx.Reply(http.StatusOK, utils.NewSuccessResponse("success", public))
 }
 
 // TLSAsk answers Caddy's on_demand_tls ask: 200 and no body for a host on the custom domain list,
@@ -198,6 +216,10 @@ func (c *Controller) Update(ctx context.Context, input *UpdateInput) (*httpx.Out
 		var slugErr *SlugAlreadyUsedError
 		if errors.As(err, &slugErr) {
 			return nil, httpx.Fail(http.StatusBadRequest, SlugErrorResponse{Error: slugErr})
+		}
+		var sectionsErr *InvalidSectionsError
+		if errors.As(err, &sectionsErr) {
+			return nil, httpx.Fail(http.StatusBadRequest, utils.NewFailResponse(sectionsErr.Error()))
 		}
 		c.logger.Errorw("Failed to update status page", "error", err, "id", id)
 		return nil, httpx.Fail(http.StatusInternalServerError, utils.NewFailResponse("Internal server error"))
@@ -320,6 +342,7 @@ func (c *Controller) publicMonitors(ctx context.Context, slug string, heartbeatL
 			return nil, err
 		}
 		if monitorWithData != nil {
+			monitorWithData.SectionID = msp.SectionID
 			monitorModels = append(monitorModels, monitorWithData)
 		}
 	}

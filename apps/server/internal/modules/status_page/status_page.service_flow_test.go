@@ -56,6 +56,21 @@ type flowRepository struct {
 	domainErr    error
 	updated      *status_page.UpdateModel
 	created      *status_page.Model
+	sectionsErr  error
+}
+
+func (r *flowRepository) FindSections(_ context.Context, id string) ([]*status_page.Section, error) {
+	r.log.add("repo.find sections %s", id)
+	return nil, r.sectionsErr
+}
+
+func (r *flowRepository) ReplaceSections(_ context.Context, id string, names []string) ([]*status_page.Section, error) {
+	r.log.add("repo.replace sections %s %s", id, strings.Join(names, ","))
+	made := make([]*status_page.Section, len(names))
+	for i, name := range names {
+		made[i] = &status_page.Section{ID: "section-" + name, Name: name}
+	}
+	return made, r.sectionsErr
 }
 
 func (r *flowRepository) FindByID(_ context.Context, _ workspace.ID, id string) (*status_page.Model, error) {
@@ -118,6 +133,12 @@ type flowMonitors struct {
 	linkedErr  error
 	addErr     map[string]error
 	removeErr  map[string]error
+	placeErr   map[string]error
+}
+
+func (m *flowMonitors) PlaceMonitor(_ context.Context, id, monitorID, sectionID string, position int) error {
+	m.log.add("monitors.place %s %s %q %d", id, monitorID, sectionID, position)
+	return m.placeErr[monitorID]
 }
 
 func (m *flowMonitors) RequireMonitors(_ context.Context, _ workspace.ID, ids []string) error {
