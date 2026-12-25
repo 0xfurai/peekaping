@@ -20,6 +20,8 @@ User-Agent: Peekaping-Webhook/<version>
     "config": "",
     "proxy_id": "",
     "push_token": "",
+    "group_id": "",
+    "position": 0,
     "probe_ids": null,
     "locations": null,
     "created_at": "0001-01-01T00:00:00Z",

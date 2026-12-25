@@ -35,6 +35,8 @@ User-Agent: Peekaping-Webhook/<version>
     "config": "{\"url\":\"https://api.example.com/health\",\"method\":\"GET\"}",
     "proxy_id": "",
     "push_token": "",
+    "group_id": "",
+    "position": 0,
     "probe_ids": [
       "local"
     ],
