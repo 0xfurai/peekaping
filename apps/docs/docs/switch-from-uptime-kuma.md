@@ -65,7 +65,7 @@ The parameters `status`, `msg` and `ping` stay the same.
 
 | Uptime Kuma | Peekaping |
 |---|---|
-| Monitors | Monitors of the same type, with their intervals, retries and settings. A paused monitor stays paused, and one in upside down mode stays in [upside-down mode](upside-down-mode.md) |
+| Monitors | Monitors of the same type, with their intervals, retries and settings. A paused monitor stays paused, and one in upside down mode stays in [upside-down mode](upside-down-mode.md). A manual monitor keeps the status it shows, and one without a status comes over paused |
 | Groups | Monitor groups, nested and in the same order. A monitor in a paused group comes over paused |
 | Tags | Tags. A tag with a value becomes a tag of its own, such as `region: eu` |
 | Notifications | Notification channels, linked to the same monitors |
