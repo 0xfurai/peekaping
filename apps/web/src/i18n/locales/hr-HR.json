@@ -1012,6 +1012,12 @@
           "label": "Oznake",
           "no_tags": "Nema dostupnih oznaka",
           "placeholder": "Odaberi oznake"
+        },
+        "upside_down": {
+          "description": "Neuspjela provjera računa se kao „{{up}}”, a uspješna kao „{{down}}”. Na primjer, za port koji mora ostati zatvoren.",
+          "label": "Obrnuti način",
+          "push_description": "Push prebacuje monitor u „{{down}}”, a interval bez pusha vraća ga u „{{up}}”.",
+          "slow_response_off": "U obrnutom načinu upozorenja za spori odziv su isključena: monitor je „{{up}}” kada njegova provjera ne uspije."
         }
       },
       "snmp": {
@@ -2361,6 +2367,8 @@
     "reached": "Na ograničenju"
   },
   "monitor_groups": {
+    "edit": "Uredi grupe",
+    "edit_done": "Gotovo",
     "new_group": "Nova grupa",
     "new_group_inside": "Nova podgrupa",
     "rename": "Preimenuj",

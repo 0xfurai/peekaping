@@ -1012,6 +1012,12 @@
           "label": "Thẻ",
           "no_tags": "Không có thẻ",
           "placeholder": "Chọn thẻ"
+        },
+        "upside_down": {
+          "description": "Lần kiểm tra thất bại được tính là \"{{up}}\", còn thành công được tính là \"{{down}}\". Ví dụ, dùng cho một cổng phải luôn đóng.",
+          "label": "Chế độ đảo ngược",
+          "push_description": "Một lần push chuyển monitor sang \"{{down}}\", và một khoảng thời gian không có push đưa nó trở lại \"{{up}}\".",
+          "slow_response_off": "Trong chế độ đảo ngược, cảnh báo phản hồi chậm bị tắt: monitor ở trạng thái \"{{up}}\" khi kiểm tra thất bại."
         }
       },
       "snmp": {
@@ -2361,6 +2367,8 @@
     "reached": "Đã đạt giới hạn"
   },
   "monitor_groups": {
+    "edit": "Chỉnh sửa nhóm",
+    "edit_done": "Xong",
     "new_group": "Nhóm mới",
     "new_group_inside": "Nhóm con mới",
     "rename": "Đổi tên",

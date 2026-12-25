@@ -1012,6 +1012,12 @@
           "label": "标签",
           "no_tags": "暂无标签",
           "placeholder": "选择标签"
+        },
+        "upside_down": {
+          "description": "检查失败计为“{{up}}”，检查成功计为“{{down}}”。例如用于监控必须保持关闭的端口。",
+          "label": "反转模式",
+          "push_description": "收到推送时监控变为“{{down}}”，经过一个没有推送的间隔后恢复为“{{up}}”。",
+          "slow_response_off": "反转模式下慢响应告警会关闭：监控在检查失败时才是“{{up}}”。"
         }
       },
       "snmp": {
@@ -2361,6 +2367,8 @@
     "reached": "已达限额"
   },
   "monitor_groups": {
+    "edit": "编辑分组",
+    "edit_done": "完成",
     "new_group": "新建分组",
     "new_group_inside": "在其中新建分组",
     "rename": "重命名",

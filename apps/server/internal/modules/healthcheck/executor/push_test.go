@@ -281,3 +281,32 @@ func TestPushExecutor_Execute_WithProxy(t *testing.T) {
 	assert.Equal(t, shared.MonitorStatusDown, result.Status)
 	assert.Equal(t, "No push received yet", result.Message)
 }
+
+// A push takes an upside-down monitor Down, which is what its last heartbeat then says
+func TestPushExecutor_UpsideDown(t *testing.T) {
+	executor := NewPushExecutor(zap.NewNop().Sugar())
+	for name, tc := range map[string]struct {
+		last      shared.MonitorStatus
+		age       time.Duration
+		wantFound bool
+	}{
+		"a push within the interval":               {shared.MonitorStatusDown, 10 * time.Second, false},
+		"a push that is a retry":                   {shared.MonitorStatusPending, 10 * time.Second, false},
+		"a push longer ago than the interval":      {shared.MonitorStatusDown, 70 * time.Second, true},
+		"no push in the last interval either":      {shared.MonitorStatusUp, 10 * time.Second, true},
+		"the end of a maintenance window, no push": {shared.MonitorStatusMaintenance, 10 * time.Second, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			result := executor.Execute(context.Background(), &Monitor{
+				Type: "push", Interval: 60, UpsideDown: true,
+				LastHeartbeat: &shared.HeartBeatModel{Status: tc.last, Time: time.Now().Add(-tc.age)},
+			}, nil)
+
+			if !tc.wantFound {
+				assert.Nil(t, result, "the push still counts")
+				return
+			}
+			assert.Equal(t, shared.MonitorStatusDown, result.Status, "what it found: no push. The ingest logic turns it around")
+		})
+	}
+}
