@@ -92,7 +92,7 @@ func (c *converter) monitor(r row) (workspaceport.Monitor, bool) {
 	}
 	mark := len(c.notes)
 	m := workspaceport.Monitor{
-		Ref: r.ref(), Name: c.fitName(workspaceport.RecordMonitor, r.ref(), r.text("name"), kind.to, 3, 0), Type: kind.to,
+		Ref: r.ref(), Name: c.fitName(workspaceport.RecordMonitor, r.ref(), r.text("name"), kind.to, 3, maxMonitorName), Type: kind.to,
 		MaxRetries: atMost(r.integer("maxretries")), ResendInterval: atMost(r.integer("resend_interval")),
 		LocationRule: string(shared.LocationRuleAny),
 	}
@@ -111,6 +111,9 @@ func (c *converter) monitor(r row) (workspaceport.Monitor, bool) {
 	m.Config, _ = json.Marshal(b.config)
 	return m, true
 }
+
+// maxMonitorName is what the column of Peekaping holds
+const maxMonitorName = 150
 
 // The shortest times of Peekaping, and the longest that stays one in every calculation
 const (

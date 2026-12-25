@@ -21,6 +21,8 @@ import (
 const (
 	maxCell = 16 << 20
 	maxRead = 64 << 20
+	// maxRows is the most rows a table may have. The ones that are read hold a setup, not its history.
+	maxRows = 20_000
 )
 
 // row is one row of a table: the value of each column that was asked for and that the table has. A
@@ -213,6 +215,7 @@ func (s *source) rows(ctx context.Context, table string, wanted []string) ([]row
 	}
 	defer func() { _ = found.Close() }()
 	var all []row
+	ids := map[string]bool{}
 	for found.Next() {
 		r, err := s.scan(found, columns)
 		if errors.Is(err, ErrTooLarge) {
@@ -221,12 +224,29 @@ func (s *source) rows(ctx context.Context, table string, wanted []string) ([]row
 		if err != nil {
 			return nil, damaged(ctx, err)
 		}
+		if err := checkID(r, ids); err != nil {
+			return nil, err
+		}
 		all = append(all, r)
 	}
 	if err := found.Err(); err != nil {
 		return nil, damaged(ctx, err)
 	}
 	return all, nil
+}
+
+// checkID adds the row's id to the ones seen in its table. Every table that is read has an id, which
+// Kuma's schema keeps unique, and the walks through the groups and the links rely on it.
+func checkID(r row, seen map[string]bool) error {
+	ref := r.ref()
+	if ref == "" || seen[ref] {
+		return ErrDamaged
+	}
+	if len(seen) == maxRows {
+		return ErrTooLarge
+	}
+	seen[ref] = true
+	return nil
 }
 
 // scan reads one row and counts it into what the file has been read for
