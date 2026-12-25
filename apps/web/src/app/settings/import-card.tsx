@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 import { useCurrentAccess } from "@/hooks/useCurrentAccess";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { dismissWhileIdle } from "@/lib/admin-users";
@@ -23,6 +24,7 @@ import {
   readImportFile,
 } from "@/lib/workspace-import";
 import { workspaceErrorMessage } from "@/lib/workspace-errors";
+import { KumaImport } from "./kuma-import";
 
 type Chosen = { name: string; document: WorkspaceportDocument };
 
@@ -98,6 +100,8 @@ export function ImportCard() {
             <AlertDescription>{fileError}</AlertDescription>
           </Alert>
         )}
+        <Separator className="my-2" />
+        <KumaImport />
       </CardContent>
       <ConfirmImportDialog
         chosen={chosen}

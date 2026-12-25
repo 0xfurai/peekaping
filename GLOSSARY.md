@@ -265,6 +265,10 @@ _Avoid_: Soft delete, trash, pending deletion
 One JSON file with a workspace's setup: its settings, tags, proxies, notification channels, monitors, maintenance windows and status pages, and the links between them. It holds saved secrets in full and lists them as sensitive. Only an owner downloads it, and its heartbeat history is a file of its own. An owner can import it into a workspace on the same install or another one, which adds its records beside the ones there: a tag whose name is there already is reused, and what the target refuses or already holds elsewhere is changed or left out, and listed.
 _Avoid_: Backup (it holds no members, API keys or stats), dump
 
+**Uptime Kuma import**:
+Adding the setup in the `kuma.db` file of an Uptime Kuma install to a workspace, by an owner. A preview first names every record it would add, and every one that comes over changed or not at all. It goes through the import of a workspace export, so it follows the same rules.
+_Avoid_: Migration (that is a change of Peekaping's own database), sync
+
 **Account emails**:
 The emails an account gets: a password reset link, a verification link for its address, and an invite. It is also told, in a notice that carries no link, when an instance admin makes a password reset link for it or turns off its two-step verification. One sender sends them for the whole install, an install setting (`ACCOUNT_SMTP_*`); it is separate from the SMTP settings of an email notification channel, and an install email channel is the one notification channel that sends through it. Without a sender they are off: there is no "Forgot password", nobody is asked to verify and invites are copied. A reset link works once for an hour and ends every session of the user; a verification link works once for 3 days, and the account records when it was verified.
 _Avoid_: Transactional email, system email
