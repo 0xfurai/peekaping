@@ -4,6 +4,9 @@ import (
 	"time"
 )
 
+// TypeCertificate is the type of a certificate expiry notification record
+const TypeCertificate = "certificate"
+
 type Model struct {
 	ID        string    `json:"id"`
 	Type      string    `json:"type"` // "certificate", "monitor", etc.
