@@ -34,6 +34,17 @@ func (s *PushExecutor) Validate(configJSON string) error {
 	return GenericValidator(cfg.(*PushConfig))
 }
 
+// heardPush reports whether the monitor's last heartbeat is of a push that said Up, and not of one
+// that said Down or of an interval without a push. An upside-down monitor stores that push as Down,
+// or as Pending while its retries last, and stores the others as Up.
+func heardPush(m *Monitor) bool {
+	status := m.LastHeartbeat.Status
+	if m.UpsideDown {
+		return status == shared.MonitorStatusDown || status == shared.MonitorStatusPending
+	}
+	return status == shared.MonitorStatusUp
+}
+
 func (s *PushExecutor) Execute(ctx context.Context, m *Monitor, proxyModel *Proxy) *Result {
 	// Check for the latest heartbeat for this monitor
 	var startTime, endTime = time.Now(), time.Now()
@@ -46,7 +57,7 @@ func (s *PushExecutor) Execute(ctx context.Context, m *Monitor, proxyModel *Prox
 		timeSince := time.Since(m.LastHeartbeat.Time)
 		s.logger.Infof("Time since last heartbeat: %v", timeSince)
 
-		if m.LastHeartbeat.Status == 1 && timeSince <= time.Duration(m.Interval)*time.Second {
+		if heardPush(m) && timeSince <= time.Duration(m.Interval)*time.Second {
 			s.logger.Infof("Push received in time")
 			return nil
 		} else {

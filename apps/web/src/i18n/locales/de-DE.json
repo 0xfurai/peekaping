@@ -1012,6 +1012,12 @@
           "label": "Schlagwörter",
           "no_tags": "Keine Tags verfügbar",
           "placeholder": "Tags auswählen"
+        },
+        "upside_down": {
+          "description": "Eine fehlgeschlagene Prüfung zählt als „{{up}}“, eine erfolgreiche als „{{down}}“. Zum Beispiel für einen Port, der geschlossen bleiben muss.",
+          "label": "Umgekehrter Modus",
+          "push_description": "Ein Push setzt den Monitor auf „{{down}}“, ein Intervall ohne Push setzt ihn zurück auf „{{up}}“.",
+          "slow_response_off": "Im umgekehrten Modus sind Warnungen bei langsamer Antwortzeit aus: Der Monitor ist „{{up}}“, wenn seine Prüfung fehlschlägt."
         }
       },
       "snmp": {
@@ -2405,6 +2411,8 @@
     "reached": "Am Limit"
   },
   "monitor_groups": {
+    "edit": "Gruppen bearbeiten",
+    "edit_done": "Fertig",
     "new_group": "Neue Gruppe",
     "new_group_inside": "Neue Untergruppe",
     "rename": "Umbenennen",

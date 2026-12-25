@@ -959,6 +959,10 @@ export type MonitorCreateUpdateDto = {
   tag_ids?: Array<string> | null;
   timeout: number;
   type: string;
+  /**
+   * Whether a check that fails counts as Up and one that passes as Down. Omitted on create, it is false; omitted on update, the monitor keeps its setting. It can't be combined with slow response alerts.
+   */
+  upside_down?: boolean | null;
   [key: string]:
     | unknown
     | boolean
@@ -975,6 +979,7 @@ export type MonitorCreateUpdateDto = {
     | (number | null)
     | (number | null)
     | (Array<string> | null)
+    | (boolean | null)
     | undefined;
 };
 
@@ -1118,6 +1123,10 @@ export type MonitorMonitorResponseDto = {
    */
   type_disabled: boolean;
   updated_at: string;
+  /**
+   * Whether the monitor is upside down: a check that fails counts as Up, and one that passes as Down. For a push monitor, a push takes it Down and an interval without one brings it back Up.
+   */
+  upside_down: boolean;
 };
 
 export type MonitorMonitorTypeDisabledError = {
@@ -1201,6 +1210,10 @@ export type MonitorPartialUpdateDto = {
   tag_ids?: Array<string> | null;
   timeout?: number | null;
   type?: string | null;
+  /**
+   * Whether a check that fails counts as Up and one that passes as Down. Omitted, the monitor keeps its setting. It can't be combined with slow response alerts.
+   */
+  upside_down?: boolean | null;
   [key: string]:
     | unknown
     | (boolean | null)
@@ -1226,6 +1239,7 @@ export type MonitorPartialUpdateDto = {
     | (Array<string> | null)
     | (number | null)
     | (string | null)
+    | (boolean | null)
     | undefined;
 };
 
@@ -1547,6 +1561,7 @@ export type ProbeprotoMonitor = {
   timeout: number;
   type: string;
   updated_at: string;
+  upside_down?: boolean;
 };
 
 export type ProbeprotoProbeInfo = {
@@ -2578,6 +2593,7 @@ export type WorkspaceportMonitor = {
   tagRefs: Array<string> | null;
   timeout: number;
   type: string;
+  upsideDown?: boolean;
 };
 
 export type WorkspaceportMonitorGroup = {

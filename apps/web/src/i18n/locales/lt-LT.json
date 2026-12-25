@@ -1012,6 +1012,12 @@
           "label": "Žymės",
           "no_tags": "Nėra žymių",
           "placeholder": "Pasirinkite žymas"
+        },
+        "upside_down": {
+          "description": "Nepavykęs patikrinimas laikomas „{{up}}“, o pavykęs – „{{down}}“. Pavyzdžiui, prievadui, kuris turi likti uždarytas.",
+          "label": "Apverstas režimas",
+          "push_description": "Push užklausa perjungia monitorių į „{{down}}“, o intervalas be užklausos grąžina jį į „{{up}}“.",
+          "slow_response_off": "Apverstame režime lėto atsako įspėjimai išjungti: monitorius yra „{{up}}“, kai jo patikrinimas nepavyksta."
         }
       },
       "snmp": {
@@ -2405,6 +2411,8 @@
     "reached": "Pasiektas apribojimas"
   },
   "monitor_groups": {
+    "edit": "Redaguoti grupes",
+    "edit_done": "Baigta",
     "new_group": "Nauja grupė",
     "new_group_inside": "Nauja vidinė grupė",
     "rename": "Pervadinti",

@@ -1012,6 +1012,12 @@
           "label": "Tagy",
           "no_tags": "Žádné štítky nejsou k dispozici.",
           "placeholder": "Vyberte štítky"
+        },
+        "upside_down": {
+          "description": "Neúspěšná kontrola se počítá jako „{{up}}“ a úspěšná jako „{{down}}“. Například pro port, který má zůstat zavřený.",
+          "label": "Obrácený režim",
+          "push_description": "Push požadavek přepne monitor na „{{down}}“ a interval bez požadavku ho vrátí na „{{up}}“.",
+          "slow_response_off": "V obráceném režimu jsou upozornění na pomalou odezvu vypnutá: monitor je „{{up}}“, když jeho kontrola selže."
         }
       },
       "snmp": {
@@ -2405,6 +2411,8 @@
     "reached": "Na limitu"
   },
   "monitor_groups": {
+    "edit": "Upravit skupiny",
+    "edit_done": "Hotovo",
     "new_group": "Nová skupina",
     "new_group_inside": "Nová podskupina",
     "rename": "Přejmenovat",

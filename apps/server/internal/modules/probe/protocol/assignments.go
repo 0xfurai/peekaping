@@ -205,6 +205,7 @@ func toWireMonitor(m *monitor.Model, proxies map[string]*proxy.Model) probeproto
 		MaxRetries:     m.MaxRetries,
 		RetryInterval:  m.RetryInterval,
 		ResendInterval: m.ResendInterval,
+		UpsideDown:     m.UpsideDown,
 		Config:         m.Config,
 		UpdatedAt:      m.UpdatedAt.UTC(),
 	}

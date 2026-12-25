@@ -43,6 +43,7 @@ type sqlModel struct {
 	SlowResponseMultiplier  *float64             `bun:"slow_response_multiplier"`
 	SlowResponseMinMs       *int                 `bun:"slow_response_min_ms"`
 	SlowResponseConsecutive int                  `bun:"slow_response_consecutive,notnull"`
+	UpsideDown              bool                 `bun:"upside_down,notnull"`
 	Active                  bool                 `bun:"active,notnull"` // no Bun default: it would replace false with the column default
 	Status                  shared.MonitorStatus `bun:"status,notnull,default:0"`
 	CreatedAt               time.Time            `bun:"created_at,nullzero,notnull,default:current_timestamp"`
@@ -430,6 +431,7 @@ func toDomainModelFromSQL(sm *sqlModel) *Model {
 		SlowResponseMultiplier:  sm.SlowResponseMultiplier,
 		SlowResponseMinMs:       sm.SlowResponseMinMs,
 		SlowResponseConsecutive: slowResponseConsecutiveOrDefault(sm.SlowResponseConsecutive),
+		UpsideDown:              sm.UpsideDown,
 		Active:                  sm.Active,
 		Status:                  sm.Status,
 		CreatedAt:               sm.CreatedAt,
@@ -494,6 +496,7 @@ func toSQLModel(m *Model) *sqlModel {
 		SlowResponseMultiplier:  m.SlowResponseMultiplier,
 		SlowResponseMinMs:       m.SlowResponseMinMs,
 		SlowResponseConsecutive: slowResponseConsecutiveOrDefault(m.SlowResponseConsecutive),
+		UpsideDown:              m.UpsideDown,
 		Active:                  m.Active,
 		Status:                  m.Status,
 		CreatedAt:               m.CreatedAt,
@@ -1503,6 +1506,7 @@ func partialSets(monitor *UpdateModel) []columnSet {
 			sets = append(sets, columnSet{"slow_response_consecutive", *monitor.SlowResponseConsecutive})
 		}
 	}
+	sets = setIfGiven(sets, "upside_down", monitor.UpsideDown)
 	sets = setIfGiven(sets, "active", monitor.Active)
 	sets = setIfGiven(sets, "status", monitor.Status)
 	sets = setIfGiven(sets, "config", monitor.Config)

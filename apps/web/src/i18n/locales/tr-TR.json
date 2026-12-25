@@ -1012,6 +1012,12 @@
           "label": "Etiketler",
           "no_tags": "Etiket yok",
           "placeholder": "Etiketleri seç"
+        },
+        "upside_down": {
+          "description": "Başarısız olan kontrol \"{{up}}\", başarılı olan ise \"{{down}}\" sayılır. Örneğin kapalı kalması gereken bir port için.",
+          "label": "Ters mod",
+          "push_description": "Bir push monitörü \"{{down}}\" durumuna getirir, push gelmeyen bir aralık ise \"{{up}}\" durumuna döndürür.",
+          "slow_response_off": "Ters modda yavaş yanıt uyarıları kapalıdır: monitör, kontrolü başarısız olduğunda \"{{up}}\" durumundadır."
         }
       },
       "snmp": {
@@ -2405,6 +2411,8 @@
     "reached": "Sınırda"
   },
   "monitor_groups": {
+    "edit": "Grupları düzenle",
+    "edit_done": "Bitti",
     "new_group": "Yeni grup",
     "new_group_inside": "İçine yeni grup",
     "rename": "Yeniden adlandır",

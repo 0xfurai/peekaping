@@ -280,7 +280,7 @@ func exportedMonitor(m *monitor.Model) Monitor {
 		Ref: m.ID, Name: m.Name, Type: m.Type, Active: m.Active, Interval: m.Interval, Timeout: m.Timeout,
 		MaxRetries: m.MaxRetries, RetryInterval: m.RetryInterval, ResendInterval: m.ResendInterval,
 		LocationRule: string(m.LocationRule), LocationThreshold: m.LocationThreshold,
-		Config: objectConfig(m.Config), PushToken: m.PushToken,
+		UpsideDown: m.UpsideDown, Config: objectConfig(m.Config), PushToken: m.PushToken,
 	}
 	if m.SlowResponseMode != "" && m.SlowResponseMode != "off" {
 		consecutive := m.SlowResponseConsecutive

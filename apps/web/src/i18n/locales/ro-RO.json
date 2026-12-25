@@ -1012,6 +1012,12 @@
           "label": "Etichete",
           "no_tags": "Nu există etichete disponibile",
           "placeholder": "Selectează etichete"
+        },
+        "upside_down": {
+          "description": "O verificare care eșuează contează ca „{{up}}”, iar una care reușește ca „{{down}}”. De exemplu, pentru un port care trebuie să rămână închis.",
+          "label": "Mod inversat",
+          "push_description": "Un push trece monitorul în „{{down}}”, iar un interval fără push îl readuce în „{{up}}”.",
+          "slow_response_off": "În modul inversat, alertele de răspuns lent sunt oprite: monitorul este „{{up}}” când verificarea lui eșuează."
         }
       },
       "snmp": {
@@ -2404,6 +2410,8 @@
     "reached": "La limită"
   },
   "monitor_groups": {
+    "edit": "Editează grupurile",
+    "edit_done": "Gata",
     "new_group": "Grup nou",
     "new_group_inside": "Subgrup nou",
     "rename": "Redenumește",

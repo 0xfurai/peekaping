@@ -7,8 +7,6 @@ import "peekaping/internal/modules/workspaceport"
 const (
 	// NoteMonitorSkippedType is a monitor of a type Peekaping doesn't have; Reason is the type
 	NoteMonitorSkippedType = "kuma_monitor_skipped_type"
-	// NoteMonitorSkippedUpsideDown is a monitor in Kuma's upside down mode, which would alert the wrong way round
-	NoteMonitorSkippedUpsideDown = "kuma_monitor_skipped_upside_down"
 	// NoteSkippedInvalid is a record of any kind that Peekaping can't take; Reason says why
 	NoteSkippedInvalid = "kuma_skipped_invalid"
 	// NoteChannelSkippedProvider is a channel of a provider Peekaping doesn't have; Reason is Kuma's

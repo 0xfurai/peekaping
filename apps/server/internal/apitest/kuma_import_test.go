@@ -52,8 +52,8 @@ func fileContent(t *testing.T, path string) string {
 	return string(content)
 }
 
-// seedKuma makes a Kuma database with a group, two monitors in it, a tag, a channel that comes over
-// and one that doesn't, a status page, and a monitor in upside down mode
+// seedKuma makes a Kuma database with a group, three monitors in it (one in upside down mode), a tag,
+// a channel that comes over and two that don't, a status page, and a monitor of a type Peekaping lacks
 func seedKuma(t *testing.T, version string) string {
 	t.Helper()
 	type row = kumaimporttest.Row
@@ -68,7 +68,8 @@ func seedKuma(t *testing.T, version string) string {
 		return db.Insert("monitor", values)
 	}
 	api, worker := http("api", row{"weight": 1000}), http("worker", row{"active": 0, "weight": 2000})
-	http("inverted", row{"upside_down": 1})
+	http("inverted", row{"weight": 500, "upside_down": 1})
+	http("game server", row{"type": "steam"})
 	tag := db.Insert("tag", row{"name": "production", "color": "#DC2626"})
 	db.Insert("monitor_tag", row{"monitor_id": api, "tag_id": tag, "value": ""})
 	for _, channel := range []row{
@@ -108,11 +109,12 @@ func TestKumaImport_PreviewsAndThenImports(t *testing.T) {
 			preview := a.kumaReport(t, file, true, target.owner)
 
 			assert.True(t, preview.Preview)
-			assert.Equal(t, 2, preview.Created.Monitors)
+			assert.Equal(t, 3, preview.Created.Monitors)
 			assert.Equal(t, 1, preview.Created.MonitorGroups)
 			require.NotNil(t, preview.Records)
 			assert.Equal(t, []workspaceport.PlannedMonitor{
 				{Name: "api", Type: "http", Active: true, GroupRef: preview.Records.MonitorGroups[0].Ref},
+				{Name: "inverted", Type: "http", Active: true, GroupRef: preview.Records.MonitorGroups[0].Ref},
 				{Name: "worker", Type: "http", Active: false, GroupRef: preview.Records.MonitorGroups[0].Ref},
 			}, preview.Records.Monitors)
 			assert.Equal(t, "Backend", preview.Records.MonitorGroups[0].Name)
@@ -131,7 +133,11 @@ func TestKumaImport_PreviewsAndThenImports(t *testing.T) {
 			assert.Equal(t, preview.Created, report.Created)
 			assert.Equal(t, preview.Changes, report.Changes)
 			after := a.exportDocument(t, target.owner)
-			require.Len(t, after.Monitors, 2)
+			upsideDown := map[string]bool{}
+			for _, monitor := range after.Monitors {
+				upsideDown[monitor.Name] = monitor.UpsideDown
+			}
+			assert.Equal(t, map[string]bool{"api": false, "worker": false, "inverted": true}, upsideDown)
 			require.Len(t, after.MonitorGroups, 1)
 			assert.Equal(t, after.MonitorGroups[0].Ref, after.Monitors[0].GroupRef)
 			require.Len(t, after.StatusPages, 1)
@@ -143,7 +149,7 @@ func TestKumaImport_PreviewsAndThenImports(t *testing.T) {
 	}
 }
 
-// AC4 and AC6: what doesn't come over is named, a skipped channel with the monitors that used it
+// AC4: what doesn't come over is named, a skipped channel with the monitors that used it
 func TestKumaImport_NamesWhatDoesNotComeOver(t *testing.T) {
 	a := newAppWithAdmin(t)
 	target := a.emptyWorkspace(t, "Target", "target-owner@example.com")
@@ -158,8 +164,7 @@ func TestKumaImport_NamesWhatDoesNotComeOver(t *testing.T) {
 		skipped[change.Kind+" "+change.Name] = change
 	}
 	assert.Equal(t, []string{"api"}, skipped[kumaimport.NoteChannelSkippedProvider+" Unknown pager"].Monitors)
-	assert.Contains(t, skipped, kumaimport.NoteMonitorSkippedUpsideDown+" inverted")
-	assert.Equal(t, workspaceport.RecordMonitor, skipped[kumaimport.NoteMonitorSkippedUpsideDown+" inverted"].Record)
+	assert.Equal(t, workspaceport.RecordMonitor, skipped[kumaimport.NoteMonitorSkippedType+" game server"].Record)
 }
 
 // AC7: a file that can't be imported is refused with its reason, and nothing is written

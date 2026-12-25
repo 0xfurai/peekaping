@@ -1012,6 +1012,12 @@
           "label": "標籤",
           "no_tags": "無可用標籤",
           "placeholder": "選擇標籤"
+        },
+        "upside_down": {
+          "description": "檢查失敗會當作「{{up}}」，檢查成功就當作「{{down}}」。例如用嚟監控一個必須保持關閉嘅連接埠。",
+          "label": "反轉模式",
+          "push_description": "收到推送時監控會變成「{{down}}」，過咗一個冇推送嘅間隔就會變返「{{up}}」。",
+          "slow_response_off": "反轉模式下慢回應警示會關閉：監控喺檢查失敗時先係「{{up}}」。"
         }
       },
       "snmp": {
@@ -2405,6 +2411,8 @@
     "reached": "已達限額"
   },
   "monitor_groups": {
+    "edit": "編輯群組",
+    "edit_done": "完成",
     "new_group": "新增群組",
     "new_group_inside": "喺入面新增群組",
     "rename": "改名",

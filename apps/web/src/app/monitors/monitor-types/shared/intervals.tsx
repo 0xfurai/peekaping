@@ -6,6 +6,7 @@ import { useFormContext } from "react-hook-form";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useMinCheckInterval } from "@/hooks/useMinCheckInterval";
 import SlowResponse from "./slow-response";
+import UpsideDown from "./upside-down";
 
 const Intervals = () => {
   const { t } = useLocalizedTranslation();
@@ -108,6 +109,8 @@ const Intervals = () => {
           </FormItem>
         )}
       />
+
+      <UpsideDown />
 
       <Separator className="my-4" />
 
