@@ -1210,6 +1210,27 @@
       "title": "Nessun canale di notifica trovato"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "La chiave con cui la configurazione è salvata sul server Apprise.",
+        "config_key_label": "Chiave di configurazione",
+        "custom_message_description": "Modello di messaggio personalizzato. Variabili disponibili",
+        "custom_message_description_2": "Lascia vuoto per utilizzare il messaggio predefinito.",
+        "custom_message_label": "Messaggio personalizzato",
+        "custom_title_description": "Titolo personalizzato per la notifica. Variabili disponibili: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Lascia vuoto per usare il titolo predefinito \"Peekaping\".",
+        "custom_title_label": "Titolo Personalizzato",
+        "docs_link": "Come configurarlo",
+        "format_label": "Formato del messaggio",
+        "format_text": "Testo semplice",
+        "send_to_config_key": "Una configurazione salvata sul server",
+        "send_to_label": "Invia a",
+        "server_url_description": "L'URL del tuo server Apprise. Assicurati che sia accessibile da questa applicazione.",
+        "server_url_label": "URL del server",
+        "services_link": "Servizi supportati e relativi URL",
+        "tags_description": "Notifica solo i servizi con questi tag. Una virgola significa uno qualsiasi dei tag, uno spazio significa tutti. Lascia vuoto per notificare i servizi senza tag.",
+        "tags_label": "Tag",
+        "urls_description": "Un URL per riga, uno per ogni servizio da notificare.",
+        "urls_label": "URL di Apprise"
+      },
       "discord": {
         "bot_display_name_description": "Il nome che apparirà come mittente dei messaggi Discord.",
         "bot_display_name_label": "Nome visualizzato del bot",

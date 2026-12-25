@@ -1210,6 +1210,27 @@
       "title": "Teavituskanaleid ei leitud"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Võti, mille all on konfiguratsioon Apprise'i serverisse salvestatud.",
+        "config_key_label": "Konfiguratsiooni võti",
+        "custom_message_description": "Kohandatud sõnumimall. Saadaval olevad muutujad",
+        "custom_message_description_2": "Jäta tühjaks, et kasutada vaikimisi sõnumit.",
+        "custom_message_label": "Kohandatud sõnum",
+        "custom_title_description": "Teavituse kohandatud pealkiri. Saadaval olevad muutujad: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Jäta tühjaks, et kasutada vaikimisi \"Peekaping\" pealkirja.",
+        "custom_title_label": "Kohandatud pealkiri",
+        "docs_link": "Kuidas seadistada",
+        "format_label": "Sõnumi vorming",
+        "format_text": "Lihttekst",
+        "send_to_config_key": "Serverisse salvestatud konfiguratsioon",
+        "send_to_label": "Saada",
+        "server_url_description": "Teie Apprise-serveri URL. Veenduge, et see oleks selle rakenduse kaudu kättesaadav.",
+        "server_url_label": "Serveri URL",
+        "services_link": "Toetatud teenused ja nende URL-id",
+        "tags_description": "Teavita ainult nende märksõnadega teenuseid. Koma tähendab ükskõik millist märksõna, tühik kõiki. Jäta tühjaks, et teavitada märksõnadeta teenuseid.",
+        "tags_label": "Märksõnad",
+        "urls_description": "Üks URL rea kohta, iga teavitatava teenuse jaoks eraldi.",
+        "urls_label": "Apprise'i URL-id"
+      },
       "discord": {
         "bot_display_name_description": "Nimi, mis kuvatakse Discordi sõnumite saatjana.",
         "bot_display_name_label": "Boti kuvamisnimi",

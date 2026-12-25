@@ -1210,6 +1210,27 @@
       "title": "Inga notifieringskanaler hittades"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Nyckeln som konfigurationen är sparad under på Apprise-servern.",
+        "config_key_label": "Konfigurationsnyckel",
+        "custom_message_description": "Anpassad meddelandemall. Tillgängliga variabler",
+        "custom_message_description_2": "Lämna tomt för att använda standardmeddelandet.",
+        "custom_message_label": "Anpassat meddelande",
+        "custom_title_description": "Anpassad titel för meddelandet. Tillgängliga variabler: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Lämna tomt för att använda standardtiteln \"Peekaping\".",
+        "custom_title_label": "Anpassad titel",
+        "docs_link": "Så här konfigurerar du",
+        "format_label": "Meddelandeformat",
+        "format_text": "Oformaterad text",
+        "send_to_config_key": "En konfiguration sparad på servern",
+        "send_to_label": "Skicka till",
+        "server_url_description": "URL-adressen för din Apprise-server. Se till att den är åtkomlig från denna applikation.",
+        "server_url_label": "Server‑URL",
+        "services_link": "Tjänster som stöds och deras URL:er",
+        "tags_description": "Avisera bara tjänster med dessa taggar. Ett komma betyder någon av taggarna, ett mellanslag betyder alla. Lämna tomt för att avisera tjänster utan taggar.",
+        "tags_label": "Taggar",
+        "urls_description": "En URL per rad, en för varje tjänst som ska aviseras.",
+        "urls_label": "Apprise-URL:er"
+      },
       "discord": {
         "bot_display_name_description": "Det namn som kommer att visas som avsändare för Discord-meddelandena.",
         "bot_display_name_label": "Botens visningsnamn",

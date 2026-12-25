@@ -69,6 +69,7 @@ Prefer a managed host? [![Deploy on RepoCloud](https://d16t0pc4846x52.cloudfront
 | On-call & incidents | PagerDuty, Opsgenie, Grafana OnCall, PagerTree |
 | Email, SMS & webhooks | Email (SMTP), SendGrid, Twilio, Webhook |
 | Push notifications | ntfy, Gotify, Pushover, Pushbullet |
+| Many more services | [Apprise](https://docs.peekaping.com/notifications/apprise), through an Apprise API server you run |
 
 ### Everything else
 

@@ -1210,6 +1210,27 @@
       "title": "کوئی نوٹیفیکیشن چینل نہیں ملا"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "وہ کلید جس کے تحت کنفیگریشن Apprise سرور پر محفوظ ہے۔",
+        "config_key_label": "کنفیگریشن کلید",
+        "custom_message_description": "اپنی مرضی کے مطابق پیغام ٹیمپلیٹ۔ دستیاب متغیرات",
+        "custom_message_description_2": "خالی چھوڑیں تاکہ ڈیفالٹ پیغام استعمال ہو۔",
+        "custom_message_label": "حسبِ ضرورت پیغام",
+        "custom_title_description": "نوٹیفکیشن کے لیے اپنی مرضی کا عنوان۔ دستیاب متغیرات: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}۔ خالی چھوڑیں تاکہ ڈیفالٹ \"Peekaping\" عنوان استعمال ہو۔",
+        "custom_title_label": "اپنی مرضی کا عنوان",
+        "docs_link": "اسے ترتیب دینے کا طریقہ",
+        "format_label": "پیغام کا فارمیٹ",
+        "format_text": "سادہ متن",
+        "send_to_config_key": "سرور پر محفوظ کنفیگریشن",
+        "send_to_label": "بھیجیں",
+        "server_url_description": "آپ کے Apprise سرور کا URL۔ براہِ کرم اس ایپلیکیشن سے قابلِ رسائی ہونے کی تصدیق کریں۔",
+        "server_url_label": "سرور URL",
+        "services_link": "معاون سروسز اور ان کے URLs",
+        "tags_description": "صرف ان ٹیگز والی سروسز کو اطلاع دیں۔ انگریزی کوما (,) کا مطلب کوئی بھی ٹیگ ہے، اسپیس کا مطلب تمام ٹیگز۔ بغیر ٹیگ والی سروسز کو اطلاع دینے کے لیے خالی چھوڑیں۔",
+        "tags_label": "ٹیگز",
+        "urls_description": "ہر سطر میں ایک URL، ہر سروس کے لیے ایک جسے اطلاع دینی ہے۔",
+        "urls_label": "Apprise کے URLs"
+      },
       "discord": {
         "bot_display_name_description": "یہ نام ڈسکورڈ پیغامات کے بھیجنے والے کے طور پر ظاہر ہوگا۔",
         "bot_display_name_label": "بوت ڈسپلے نام",

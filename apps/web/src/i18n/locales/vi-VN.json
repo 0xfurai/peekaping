@@ -1210,6 +1210,27 @@
       "title": "Không tìm thấy kênh thông báo"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Khóa dùng để lưu cấu hình trên máy chủ Apprise.",
+        "config_key_label": "Khóa cấu hình",
+        "custom_message_description": "Mẫu tin nhắn tùy chỉnh. Các biến có sẵn",
+        "custom_message_description_2": "Để trống để sử dụng tin nhắn mặc định.",
+        "custom_message_label": "Thông điệp tùy chỉnh",
+        "custom_title_description": "Tiêu đề tùy chỉnh cho thông báo. Các biến có sẵn: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Để trống để sử dụng tiêu đề mặc định \"Peekaping\".",
+        "custom_title_label": "Tiêu đề tùy chỉnh",
+        "docs_link": "Cách thiết lập",
+        "format_label": "Định dạng tin nhắn",
+        "format_text": "Văn bản thuần",
+        "send_to_config_key": "Cấu hình đã lưu trên máy chủ",
+        "send_to_label": "Gửi đến",
+        "server_url_description": "URL của máy chủ Apprise của bạn. Hãy đảm bảo nó có thể truy cập được từ ứng dụng này.",
+        "server_url_label": "URL máy chủ",
+        "services_link": "Các dịch vụ được hỗ trợ và URL của chúng",
+        "tags_description": "Chỉ thông báo cho các dịch vụ có những thẻ này. Dấu phẩy nghĩa là bất kỳ thẻ nào, dấu cách nghĩa là tất cả. Để trống để thông báo cho các dịch vụ không có thẻ.",
+        "tags_label": "Thẻ",
+        "urls_description": "Mỗi dòng một URL, một URL cho mỗi dịch vụ cần thông báo.",
+        "urls_label": "URL Apprise"
+      },
       "discord": {
         "bot_display_name_description": "Tên sẽ hiển thị làm người gửi trong tin nhắn Discord.",
         "bot_display_name_label": "Tên hiển thị Bot",

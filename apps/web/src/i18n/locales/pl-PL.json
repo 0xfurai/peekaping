@@ -1210,6 +1210,27 @@
       "title": "Nie znaleziono kanałów powiadomień"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Klucz, pod którym konfiguracja jest zapisana na serwerze Apprise.",
+        "config_key_label": "Klucz konfiguracji",
+        "custom_message_description": "Niestandardowy szablon wiadomości. Dostępne zmienne.",
+        "custom_message_description_2": "Pozostaw puste, aby użyć domyślnej wiadomości.",
+        "custom_message_label": "Własna wiadomość",
+        "custom_title_description": "Niestandardowy tytuł powiadomienia. Dostępne zmienne: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Pozostaw puste, aby użyć domyślnego tytułu „Peekaping”.",
+        "custom_title_label": "Niestandardowy tytuł",
+        "docs_link": "Jak to skonfigurować",
+        "format_label": "Format wiadomości",
+        "format_text": "Zwykły tekst",
+        "send_to_config_key": "Konfiguracja zapisana na serwerze",
+        "send_to_label": "Wyślij do",
+        "server_url_description": "Adres URL Twojego serwera Apprise. Upewnij się, że jest dostępny z tej aplikacji.",
+        "server_url_label": "Adres URL serwera",
+        "services_link": "Obsługiwane usługi i ich adresy URL",
+        "tags_description": "Powiadamiaj tylko usługi z tymi tagami. Przecinek oznacza dowolny z tagów, spacja oznacza wszystkie. Pozostaw puste, aby powiadamiać usługi bez tagów.",
+        "tags_label": "Tagi",
+        "urls_description": "Jeden adres URL w wierszu, po jednym dla każdej usługi.",
+        "urls_label": "Adresy URL Apprise"
+      },
       "discord": {
         "bot_display_name_description": "Nazwa, która pojawi się jako nadawca wiadomości Discord.",
         "bot_display_name_label": "Wyświetlana nazwa bota",

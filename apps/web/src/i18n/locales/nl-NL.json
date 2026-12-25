@@ -1210,6 +1210,27 @@
       "title": "Geen notificatiekanalen gevonden"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "De sleutel waaronder de configuratie op de Apprise-server is opgeslagen.",
+        "config_key_label": "Configuratiesleutel",
+        "custom_message_description": "Aangepast berichtsjabloon. Beschikbare variabelen",
+        "custom_message_description_2": "Laat leeg om het standaardbericht te gebruiken.",
+        "custom_message_label": "Aangepast bericht",
+        "custom_title_description": "Aangepaste titel voor de notificatie. Beschikbare variabelen: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Laat leeg om de standaardtitel \"Peekaping\" te gebruiken.",
+        "custom_title_label": "Aangepaste titel",
+        "docs_link": "Zo stel je het in",
+        "format_label": "Berichtindeling",
+        "format_text": "Platte tekst",
+        "send_to_config_key": "Een configuratie die op de server is opgeslagen",
+        "send_to_label": "Verzenden naar",
+        "server_url_description": "De URL van je Apprise-server. Zorg ervoor dat deze toegankelijk is vanaf deze applicatie.",
+        "server_url_label": "Server-URL",
+        "services_link": "Ondersteunde diensten en hun URL's",
+        "tags_description": "Meld alleen aan diensten met deze etiketten. Een komma betekent een van de etiketten, een spatie betekent allemaal. Laat leeg om diensten zonder etiketten een melding te sturen.",
+        "tags_label": "Etiketten",
+        "urls_description": "Eén URL per regel, één voor elke dienst die een melding krijgt.",
+        "urls_label": "Apprise-URL's"
+      },
       "discord": {
         "bot_display_name_description": "De naam die als afzender van de Discord-berichten zal verschijnen.",
         "bot_display_name_label": "Weergavenaam van de bot",

@@ -1210,6 +1210,27 @@
       "title": "ไม่พบช่องทางการแจ้งเตือน"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "คีย์ที่ใช้บันทึกการกำหนดค่าบนเซิร์ฟเวอร์ Apprise",
+        "config_key_label": "คีย์การกำหนดค่า",
+        "custom_message_description": "เทมเพลตข้อความกำหนดเอง. ตัวแปรที่ใช้ได้",
+        "custom_message_description_2": "ปล่อยว่างเพื่อใช้ข้อความเริ่มต้น",
+        "custom_message_label": "ข้อความกำหนดเอง",
+        "custom_title_description": "ตั้งชื่อกำหนดเองสำหรับการแจ้งเตือน ตัวแปรที่ใช้ได้: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. เว้นว่างไว้เพื่อใช้ชื่อเริ่มต้น \"Peekaping\"",
+        "custom_title_label": "หัวข้อกำหนดเอง",
+        "docs_link": "วิธีตั้งค่า",
+        "format_label": "รูปแบบข้อความ",
+        "format_text": "ข้อความธรรมดา",
+        "send_to_config_key": "การกำหนดค่าที่บันทึกไว้บนเซิร์ฟเวอร์",
+        "send_to_label": "ส่งไปยัง",
+        "server_url_description": "URL ของเซิร์ฟเวอร์ Apprise ของคุณ โปรดตรวจสอบให้แน่ใจว่า URL นี้เข้าถึงได้จากแอปพลิเคชันนี้",
+        "server_url_label": "URL ของเซิร์ฟเวอร์",
+        "services_link": "บริการที่รองรับและ URL ของแต่ละบริการ",
+        "tags_description": "แจ้งเตือนเฉพาะบริการที่มีแท็กเหล่านี้ เครื่องหมายจุลภาคหมายถึงแท็กใดแท็กหนึ่ง ช่องว่างหมายถึงทุกแท็ก ปล่อยว่างเพื่อแจ้งเตือนบริการที่ไม่มีแท็ก",
+        "tags_label": "แท็ก",
+        "urls_description": "หนึ่ง URL ต่อบรรทัด สำหรับแต่ละบริการที่ต้องการแจ้งเตือน",
+        "urls_label": "URL ของ Apprise"
+      },
       "discord": {
         "bot_display_name_description": "ชื่อที่แสดงเป็นผู้ส่งข้อความ Discord",
         "bot_display_name_label": "ชื่อแสดงของบอท",

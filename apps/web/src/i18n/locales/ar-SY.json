@@ -1210,6 +1210,27 @@
       "title": "لم يتم العثور على قنوات الإشعارات"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "المفتاح الذي حُفظ الإعداد تحته على خادم Apprise.",
+        "config_key_label": "مفتاح الإعداد",
+        "custom_message_description": "قالب رسالة مخصص. المتغيرات المتاحة",
+        "custom_message_description_2": "اتركها فارغة لاستخدام الرسالة الافتراضية.",
+        "custom_message_label": "رسالة مخصصة",
+        "custom_title_description": "عنوان مخصص للإشعار. المتغيرات المتاحة: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. اتركه فارغاً لاستخدام العنوان الافتراضي \"Peekaping\".",
+        "custom_title_label": "عنوان مخصص",
+        "docs_link": "كيفية الإعداد",
+        "format_label": "تنسيق الرسالة",
+        "format_text": "نص عادي",
+        "send_to_config_key": "إعداد محفوظ على الخادم",
+        "send_to_label": "الإرسال إلى",
+        "server_url_description": "عنوان URL لخادم Apprise الخاص بك. تأكد من أنه يمكن الوصول إليه من هذا التطبيق.",
+        "server_url_label": "عنوان الخادم",
+        "services_link": "الخدمات المدعومة وعناوين URL الخاصة بها",
+        "tags_description": "إشعار الخدمات التي تحمل هذه الوسوم فقط. الفاصلة تعني أيًا من الوسوم، والمسافة تعني جميعها. اتركه فارغًا لإشعار الخدمات التي بلا وسوم.",
+        "tags_label": "الوسوم",
+        "urls_description": "عنوان URL واحد في كل سطر، لكل خدمة تريد إشعارها.",
+        "urls_label": "عناوين URL الخاصة بـ Apprise"
+      },
       "discord": {
         "bot_display_name_description": "الاسم الذي سيظهر كمرسل رسائل Discord.",
         "bot_display_name_label": "اسم البوت المعروض",

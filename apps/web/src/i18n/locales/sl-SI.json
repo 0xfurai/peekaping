@@ -1210,6 +1210,27 @@
       "title": "Ni najdenih kanalov za obvestila"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Ključ, pod katerim je konfiguracija shranjena na strežniku Apprise.",
+        "config_key_label": "Ključ konfiguracije",
+        "custom_message_description": "Lastni predlog sporočila. Razpoložljive spremenljivke",
+        "custom_message_description_2": "Pustite prazno, da uporabite privzeto sporočilo.",
+        "custom_message_label": "Prilagojeno sporočilo",
+        "custom_title_description": "Prilagojen naslov za obvestilo. Razpoložljive spremenljivke: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Pustite prazno, da uporabite privzeti naslov \"Peekaping\".",
+        "custom_title_label": "Prilagojen naslov",
+        "docs_link": "Kako nastaviti",
+        "format_label": "Oblika sporočila",
+        "format_text": "Navadno besedilo",
+        "send_to_config_key": "Konfiguracija, shranjena na strežniku",
+        "send_to_label": "Pošlji na",
+        "server_url_description": "URL vašega strežnika Apprise. Prepričajte se, da je dostopen iz te aplikacije.",
+        "server_url_label": "URL strežnika",
+        "services_link": "Podprte storitve in njihovi URL-ji",
+        "tags_description": "Obvesti samo storitve s temi oznakami. Vejica pomeni katero koli od oznak, presledek pomeni vse. Pustite prazno, da obvestite storitve brez oznak.",
+        "tags_label": "Oznake",
+        "urls_description": "En URL na vrstico, po eden za vsako storitev.",
+        "urls_label": "URL-ji Apprise"
+      },
       "discord": {
         "bot_display_name_description": "Ime, ki bo prikazano kot pošiljatelj Discord sporočil.",
         "bot_display_name_label": "Prikazno ime bota",

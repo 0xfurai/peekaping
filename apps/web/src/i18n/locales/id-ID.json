@@ -1210,6 +1210,27 @@
       "title": "Tidak ditemukan saluran notifikasi"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Kunci tempat konfigurasi disimpan di server Apprise.",
+        "config_key_label": "Kunci konfigurasi",
+        "custom_message_description": "Template pesan kustom. Variabel yang tersedia",
+        "custom_message_description_2": "Biarkan kosong untuk menggunakan pesan default.",
+        "custom_message_label": "Pesan Khusus",
+        "custom_title_description": "Judul khusus untuk notifikasi. Variabel yang tersedia: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Kosongkan untuk menggunakan judul default \"Peekaping\".",
+        "custom_title_label": "Judul Kustom",
+        "docs_link": "Cara menyiapkannya",
+        "format_label": "Format pesan",
+        "format_text": "Teks biasa",
+        "send_to_config_key": "Konfigurasi yang tersimpan di server",
+        "send_to_label": "Kirim ke",
+        "server_url_description": "URL server Apprise Anda. Pastikan dapat diakses dari aplikasi ini.",
+        "server_url_label": "URL Server",
+        "services_link": "Layanan yang didukung dan URL-nya",
+        "tags_description": "Beri tahu hanya layanan dengan tag ini. Koma berarti salah satu tag, spasi berarti semuanya. Biarkan kosong untuk memberi tahu layanan tanpa tag.",
+        "tags_label": "Tag",
+        "urls_description": "Satu URL per baris, satu untuk setiap layanan yang diberi tahu.",
+        "urls_label": "URL Apprise"
+      },
       "discord": {
         "bot_display_name_description": "Nama yang akan muncul sebagai pengirim pesan Discord.",
         "bot_display_name_label": "Nama Tampilan Bot",
