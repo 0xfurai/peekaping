@@ -2380,6 +2380,8 @@
     "reached": "Na omejitvi"
   },
   "monitor_groups": {
+    "edit": "Uredi skupine",
+    "edit_done": "Končano",
     "new_group": "Nova skupina",
     "new_group_inside": "Nova podskupina",
     "rename": "Preimenuj",

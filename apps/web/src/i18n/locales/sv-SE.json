@@ -2380,6 +2380,8 @@
     "reached": "Vid gränsen"
   },
   "monitor_groups": {
+    "edit": "Redigera grupper",
+    "edit_done": "Klar",
     "new_group": "Ny grupp",
     "new_group_inside": "Ny undergrupp",
     "rename": "Byt namn",

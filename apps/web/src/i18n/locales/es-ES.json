@@ -2380,6 +2380,8 @@
     "reached": "En el límite"
   },
   "monitor_groups": {
+    "edit": "Editar grupos",
+    "edit_done": "Listo",
     "new_group": "Nuevo grupo",
     "new_group_inside": "Nuevo subgrupo",
     "rename": "Cambiar nombre",

@@ -2380,6 +2380,8 @@
     "reached": "Op de limiet"
   },
   "monitor_groups": {
+    "edit": "Groepen bewerken",
+    "edit_done": "Klaar",
     "new_group": "Nieuwe groep",
     "new_group_inside": "Nieuwe subgroep",
     "rename": "Naam wijzigen",

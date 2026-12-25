@@ -2380,6 +2380,8 @@
     "reached": "한도에 도달함"
   },
   "monitor_groups": {
+    "edit": "그룹 편집",
+    "edit_done": "완료",
     "new_group": "새 그룹",
     "new_group_inside": "안에 새 그룹",
     "rename": "이름 변경",

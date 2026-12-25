@@ -6,6 +6,7 @@ import DragHandle from "./drag-handle";
 import { dropSide, useDragState } from "./drag-state";
 import type { DragItem } from "./drop";
 import DropLine from "./drop-line";
+import { useGroupList } from "./group-list-context";
 
 interface SortableMonitorCardProps {
   monitor: MonitorMonitorResponseDto;
@@ -19,6 +20,7 @@ interface SortableMonitorCardProps {
 export type MonitorDragData = Extract<DragItem, { kind: "monitor" }> & { monitor: MonitorMonitorResponseDto };
 
 const SortableMonitorCard = ({ monitor, index, ...probes }: SortableMonitorCardProps) => {
+  const { editing } = useGroupList();
   const data: MonitorDragData = {
     kind: "monitor",
     id: monitor.id,
@@ -30,6 +32,7 @@ const SortableMonitorCard = ({ monitor, index, ...probes }: SortableMonitorCardP
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } = useSortable({
     id: `monitor:${monitor.id}`,
     data,
+    disabled: !editing,
   });
   const drag = useDragState();
 
@@ -41,12 +44,14 @@ const SortableMonitorCard = ({ monitor, index, ...probes }: SortableMonitorCardP
         monitor={monitor}
         {...probes}
         dragHandle={
-          <DragHandle
-            name={monitor.name}
-            attributes={attributes}
-            listeners={listeners}
-            setActivatorNodeRef={setActivatorNodeRef}
-          />
+          editing && (
+            <DragHandle
+              name={monitor.name}
+              attributes={attributes}
+              listeners={listeners}
+              setActivatorNodeRef={setActivatorNodeRef}
+            />
+          )
         }
       />
     </div>

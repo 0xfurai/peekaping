@@ -2379,6 +2379,8 @@
     "reached": "Cheklovda"
   },
   "monitor_groups": {
+    "edit": "Guruhlarni tahrirlash",
+    "edit_done": "Tayyor",
     "new_group": "Yangi guruh",
     "new_group_inside": "Ichida yangi guruh",
     "rename": "Nomini o'zgartirish",
