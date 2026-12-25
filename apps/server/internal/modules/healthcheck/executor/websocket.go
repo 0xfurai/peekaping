@@ -150,15 +150,7 @@ func (s *WebSocketExecutor) upgrade(ctx context.Context, cfg *WebSocketConfig, t
 	if err != nil {
 		return err
 	}
-	// The dialer refuses a URL with credentials, so they go in the header they stand for
-	if target.User != nil {
-		if header.Get("Authorization") == "" {
-			password, _ := target.User.Password()
-			credentials := target.User.Username() + ":" + password
-			header.Set("Authorization", "Basic "+base64.StdEncoding.EncodeToString([]byte(credentials)))
-		}
-		target.User = nil
-	}
+	moveCredentials(target, header)
 
 	// The dialer heeds a cancelled context only until the connection is made, so a check that is
 	// cancelled while it waits for the server's answer closes the connection itself
@@ -197,6 +189,20 @@ func (s *WebSocketExecutor) upgrade(ctx context.Context, cfg *WebSocketConfig, t
 		return checkSubprotocol(offered, resp.Header.Get(protocolHeader))
 	}
 	return nil
+}
+
+// moveCredentials takes the credentials out of the URL, which the dialer refuses, and puts them in
+// the header they stand for, unless the config sets that header itself
+func moveCredentials(target *url.URL, header http.Header) {
+	if target.User == nil {
+		return
+	}
+	if header.Get("Authorization") == "" {
+		password, _ := target.User.Password()
+		credentials := target.User.Username() + ":" + password
+		header.Set("Authorization", "Basic "+base64.StdEncoding.EncodeToString([]byte(credentials)))
+	}
+	target.User = nil
 }
 
 // handshakeError says what is wrong with an answer the dialer didn't take as an upgrade. It is nil
