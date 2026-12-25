@@ -36,7 +36,7 @@ func register(t *testing.T, err error, token string) (status int, logs []observe
 	t.Helper()
 	validation.InitializeValidator()
 	core, recorded := observer.New(zapcore.DebugLevel)
-	controller := auth.NewController(registerFailing{err: err}, nil, nil, nil, zap.New(core).Sugar())
+	controller := auth.NewController(registerFailing{err: err}, nil, nil, nil, nil, zap.New(core).Sugar())
 	body := fmt.Sprintf(`{"email":"bob@example.com","password":"Correct-horse-1","inviteToken":%q}`, token)
 	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/register", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
@@ -98,7 +98,7 @@ func (s deleteFailing) DeleteAccount(context.Context, string, string) error { re
 func TestController_DeleteAccount_AUserWhoIsGoneIsUnauthorizedAsElsewhereInTheModule(t *testing.T) {
 	validation.InitializeValidator()
 	core, recorded := observer.New(zapcore.DebugLevel)
-	controller := auth.NewController(deleteFailing{err: auth.ErrUserNotFound}, nil, nil, nil, zap.New(core).Sugar())
+	controller := auth.NewController(deleteFailing{err: auth.ErrUserNotFound}, nil, nil, nil, nil, zap.New(core).Sugar())
 	req := httptest.NewRequest(http.MethodDelete, "/api/v1/auth/account", strings.NewReader(`{"password":"Correct-horse-1"}`))
 	req = httpx.WithValue(req, "userId", "6f0c9a52-0d37-4d3f-9a0e-4b5d4f1d9c11")
 

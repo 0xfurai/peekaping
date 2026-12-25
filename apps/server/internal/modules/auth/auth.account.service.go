@@ -312,6 +312,25 @@ func (s *AccountService) VerifyEmail(ctx context.Context, token string) error {
 	return nil
 }
 
+// ConfirmEmail records that the user's address is verified, for a caller that knows it from elsewhere
+// (the SSO provider), and lets their workspaces run, as a verification link does
+func (s *AccountService) ConfirmEmail(ctx context.Context, userID string) error {
+	var lifted []workspace.ID
+	err := s.transactor.WithTx(ctx, func(ctx context.Context) error {
+		if err := s.accounts.MarkEmailVerified(ctx, userID, s.now().UTC()); err != nil {
+			return err
+		}
+		var err error
+		lifted, err = s.workspaces.LiftUnverifiedOwnedBy(ctx, userID)
+		return err
+	})
+	if err != nil {
+		return err
+	}
+	s.wake(ctx, lifted)
+	return nil
+}
+
 // issue makes a token for the user and stores its hash. A verification link replaces the user's
 // earlier unused ones; reset links are all kept until one is used, which removes the others.
 func (s *AccountService) issue(ctx context.Context, userID, purpose, prefix string, lifetime time.Duration) (string, error) {
