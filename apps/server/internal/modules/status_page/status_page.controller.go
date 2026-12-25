@@ -53,8 +53,8 @@ func (c *Controller) Create(ctx context.Context, input *CreateInput) (*httpx.Out
 
 	created, err := c.service.Create(ctx, workspaceID, &dto)
 	if err != nil {
-		if errors.Is(err, monitor_status_page.ErrUnknownMonitor) {
-			return nil, unknownMonitorResponse()
+		if refused := refusedMonitors(err); refused != nil {
+			return nil, refused
 		}
 		// Surface domain uniqueness validation errors as 400
 		var reached *limits.ReachedError
@@ -68,10 +68,6 @@ func (c *Controller) Create(ctx context.Context, input *CreateInput) (*httpx.Out
 		var slugErr *SlugAlreadyUsedError
 		if errors.As(err, &slugErr) {
 			return nil, httpx.Fail(http.StatusBadRequest, SlugErrorResponse{Error: slugErr})
-		}
-		var sectionsErr *InvalidSectionsError
-		if errors.As(err, &sectionsErr) {
-			return nil, httpx.Fail(http.StatusBadRequest, utils.NewFailResponse(sectionsErr.Error()))
 		}
 		c.logger.Errorw("Failed to create status page", "error", err)
 		return nil, httpx.Fail(http.StatusInternalServerError, utils.NewFailResponse("Internal server error"))
@@ -201,8 +197,8 @@ func (c *Controller) Update(ctx context.Context, input *UpdateInput) (*httpx.Out
 		if errors.Is(err, ErrNotFound) {
 			return nil, statusPageNotFoundResponse()
 		}
-		if errors.Is(err, monitor_status_page.ErrUnknownMonitor) {
-			return nil, unknownMonitorResponse()
+		if refused := refusedMonitors(err); refused != nil {
+			return nil, refused
 		}
 		// Surface domain uniqueness validation errors as 400
 		var reached *limits.ReachedError
@@ -216,10 +212,6 @@ func (c *Controller) Update(ctx context.Context, input *UpdateInput) (*httpx.Out
 		var slugErr *SlugAlreadyUsedError
 		if errors.As(err, &slugErr) {
 			return nil, httpx.Fail(http.StatusBadRequest, SlugErrorResponse{Error: slugErr})
-		}
-		var sectionsErr *InvalidSectionsError
-		if errors.As(err, &sectionsErr) {
-			return nil, httpx.Fail(http.StatusBadRequest, utils.NewFailResponse(sectionsErr.Error()))
 		}
 		c.logger.Errorw("Failed to update status page", "error", err, "id", id)
 		return nil, httpx.Fail(http.StatusInternalServerError, utils.NewFailResponse("Internal server error"))
@@ -302,6 +294,19 @@ func findIn(service Service, workspaceID workspace.ID) func(context.Context, str
 // to another workspace, which a caller can't tell apart
 func statusPageNotFoundResponse() error {
 	return httpx.Fail(http.StatusNotFound, utils.NewFailResponse("Status page not found"))
+}
+
+// refusedMonitors is the 400 for a request whose monitors or sections the page can't have, and nil
+// for any other failure
+func refusedMonitors(err error) error {
+	if errors.Is(err, monitor_status_page.ErrUnknownMonitor) {
+		return unknownMonitorResponse()
+	}
+	var sections *InvalidSectionsError
+	if errors.As(err, &sections) {
+		return httpx.Fail(http.StatusBadRequest, utils.NewFailResponse(sections.Error()))
+	}
+	return nil
 }
 
 // unknownMonitorResponse is the 400 for a request that puts on the page a monitor that isn't in
