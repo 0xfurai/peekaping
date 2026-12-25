@@ -2576,6 +2576,10 @@ export type WorkspaceportChange = {
 };
 
 export type WorkspaceportCreated = {
+  /**
+   * The incidents of the status pages
+   */
+  incidents: number;
   maintenances: number;
   monitorGroups: number;
   monitors: number;
@@ -2726,6 +2730,18 @@ export type WorkspaceportPlannedGroup = {
   ref: string;
 };
 
+export type WorkspaceportPlannedIncident = {
+  /**
+   * The title of its status page
+   */
+  page: string;
+  /**
+   * Whether visitors see it right after the import: it is open and its status page is published
+   */
+  public: boolean;
+  title: string;
+};
+
 export type WorkspaceportPlannedMonitor = {
   /**
    * false for a monitor that comes in paused
@@ -2745,6 +2761,7 @@ export type WorkspaceportPlannedPage = {
 };
 
 export type WorkspaceportPlannedRecords = {
+  incidents: Array<WorkspaceportPlannedIncident> | null;
   maintenances: Array<string> | null;
   monitorGroups: Array<WorkspaceportPlannedGroup> | null;
   monitors: Array<WorkspaceportPlannedMonitor> | null;
@@ -2792,6 +2809,7 @@ export type WorkspaceportStatusPage = {
   domains: Array<string> | null;
   footerText: string;
   icon: string;
+  incidents?: Array<WorkspaceportStatusPageIncident> | null;
   monitorRefs: Array<string> | null;
   published: boolean;
   ref: string;
@@ -2800,6 +2818,15 @@ export type WorkspaceportStatusPage = {
   slug: string;
   theme: string;
   title: string;
+};
+
+export type WorkspaceportStatusPageIncident = {
+  createdAt: string;
+  message: string;
+  resolvedAt?: string;
+  severity: "info" | "warning" | "critical";
+  title: string;
+  updatedAt: string;
 };
 
 export type WorkspaceportStatusPageSection = {

@@ -2076,6 +2076,7 @@
         "monitors": "Giám sát",
         "maintenances": "Lịch bảo trì",
         "statusPages": "Trang trạng thái",
+        "incidents": "Sự cố",
         "monitorGroups": "Nhóm giám sát"
       },
       "changes": {
@@ -2121,6 +2122,7 @@
         "changed": "Được chuyển sang nhưng có thay đổi",
         "all": "Mọi thứ được chuyển sang đúng như trong Uptime Kuma.",
         "paused": "tạm dừng",
+        "open_incidents": "Sự cố đang mở sẽ được công khai cùng trang trạng thái khi bạn nhập: {{number}}",
         "loses_channel": "Các giám sát sẽ mất kênh này: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping không có giám sát loại {{reason}}.",

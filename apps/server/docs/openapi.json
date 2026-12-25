@@ -7823,6 +7823,11 @@
       "workspaceport.Created": {
         "additionalProperties": false,
         "properties": {
+          "incidents": {
+            "description": "The incidents of the status pages",
+            "format": "int64",
+            "type": "integer"
+          },
           "maintenances": {
             "format": "int64",
             "type": "integer"
@@ -7853,6 +7858,7 @@
           }
         },
         "required": [
+          "incidents",
           "maintenances",
           "monitorGroups",
           "monitors",
@@ -8341,6 +8347,28 @@
         ],
         "type": "object"
       },
+      "workspaceport.PlannedIncident": {
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "description": "The title of its status page",
+            "type": "string"
+          },
+          "public": {
+            "description": "Whether visitors see it right after the import: it is open and its status page is published",
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "public",
+          "title"
+        ],
+        "type": "object"
+      },
       "workspaceport.PlannedMonitor": {
         "additionalProperties": false,
         "properties": {
@@ -8385,6 +8413,15 @@
       "workspaceport.PlannedRecords": {
         "additionalProperties": false,
         "properties": {
+          "incidents": {
+            "items": {
+              "$ref": "#/components/schemas/workspaceport.PlannedIncident"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "maintenances": {
             "items": {
               "type": "string"
@@ -8451,6 +8488,7 @@
           }
         },
         "required": [
+          "incidents",
           "maintenances",
           "monitorGroups",
           "monitors",
@@ -8585,6 +8623,15 @@
           "icon": {
             "type": "string"
           },
+          "incidents": {
+            "items": {
+              "$ref": "#/components/schemas/workspaceport.StatusPageIncident"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "monitorRefs": {
             "items": {
               "type": "string"
@@ -8635,6 +8682,45 @@
           "slug",
           "theme",
           "title"
+        ],
+        "type": "object"
+      },
+      "workspaceport.StatusPageIncident": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "resolvedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "createdAt",
+          "message",
+          "severity",
+          "title",
+          "updatedAt"
         ],
         "type": "object"
       },

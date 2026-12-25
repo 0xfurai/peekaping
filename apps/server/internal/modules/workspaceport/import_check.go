@@ -264,6 +264,18 @@ func checkStatusPages(doc *Document, found *problems) {
 		if err := status_page.CheckSections(sectionDtos(p.Sections, func(refs []string) []string { return refs })); err != nil {
 			found.add(RecordStatusPage, p.Ref, "%s", err.Error())
 		}
+		for _, incident := range p.Incidents {
+			if err := status_page.CheckIncident(incident.record()); err != nil {
+				found.add(RecordStatusPage, p.Ref, "incident %q is invalid: %s", incident.Title, describe(err))
+			}
+		}
+	}
+}
+
+// record is the incident as the page stores it
+func (i StatusPageIncident) record() *status_page.Incident {
+	return &status_page.Incident{
+		Title: strings.TrimSpace(i.Title), Message: i.Message, Severity: i.Severity, ResolvedAt: i.ResolvedAt, CreatedAt: i.CreatedAt, UpdatedAt: i.UpdatedAt,
 	}
 }
 

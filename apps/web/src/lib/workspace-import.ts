@@ -94,6 +94,7 @@ const CREATED_KEYS = [
   "monitors",
   "maintenances",
   "statusPages",
+  "incidents",
 ] as const;
 
 export type CreatedLine = { key: (typeof CREATED_KEYS)[number]; label: string; count: number };

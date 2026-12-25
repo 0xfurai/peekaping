@@ -38,6 +38,12 @@ type PublicIncidentDTO struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
+// The most characters an incident's title and message may have, which the DTOs' tags repeat
+const (
+	MaxIncidentTitleLength   = 150
+	MaxIncidentMessageLength = 5000
+)
+
 // CreateIncidentDTO is a new incident
 type CreateIncidentDTO struct {
 	Title    string `json:"title" validate:"required,max=150" doc:"1 to 150 characters, not blank" example:"Payments are delayed"`
@@ -51,6 +57,11 @@ type UpdateIncidentDTO struct {
 	Message  *string `json:"message,omitempty" validate:"omitempty,max=5000" doc:"Plain text of at most 5000 characters, which may have line breaks"`
 	Severity *string `json:"severity,omitempty" validate:"omitempty,oneof=info warning critical" enum:"info,warning,critical"`
 	Resolved *bool   `json:"resolved,omitempty" doc:"True resolves the incident, which takes it off the public page, and false opens it again. Resolving a resolved incident keeps the time it was resolved."`
+}
+
+// CheckIncident returns what the create route would refuse the incident for, nil for nothing
+func CheckIncident(i *Incident) error {
+	return validation.Validate.Struct(&CreateIncidentDTO{Title: i.Title, Message: i.Message, Severity: i.Severity})
 }
 
 // InvalidIncidentError is an incident that no page can have

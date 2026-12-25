@@ -2076,6 +2076,7 @@
         "monitors": "モニター",
         "maintenances": "メンテナンス時間帯",
         "statusPages": "ステータスページ",
+        "incidents": "インシデント",
         "monitorGroups": "モニターグループ"
       },
       "changes": {
@@ -2121,6 +2122,7 @@
         "changed": "変更して移行されるもの",
         "all": "すべてUptime Kumaのとおりに移行されます。",
         "paused": "一時停止中",
+        "open_incidents": "インポートするとステータスページとともに公開される未解決のインシデント: {{number}}",
         "loses_channel": "この通知チャンネルが外れるモニター: {{monitors}}",
         "notes": {
           "monitor_type": "Peekapingには{{reason}}タイプのモニターがありません。",

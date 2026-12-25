@@ -2076,6 +2076,7 @@
         "monitors": "Monitors",
         "maintenances": "Onderhoudsvensters",
         "statusPages": "Statuspagina's",
+        "incidents": "Incidenten",
         "monitorGroups": "Monitorgroepen"
       },
       "changes": {
@@ -2121,6 +2122,7 @@
         "changed": "Wordt aangepast overgezet",
         "all": "Alles wordt overgezet zoals het in Uptime Kuma staat.",
         "paused": "gepauzeerd",
+        "open_incidents": "Open incidenten die bij het importeren openbaar worden met hun statuspagina: {{number}}",
         "loses_channel": "Monitors die het kwijtraken: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping heeft geen monitors van het type {{reason}}.",

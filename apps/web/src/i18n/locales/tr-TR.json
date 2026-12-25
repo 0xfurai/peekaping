@@ -2076,6 +2076,7 @@
         "monitors": "İzleyiciler",
         "maintenances": "Bakım pencereleri",
         "statusPages": "Durum sayfaları",
+        "incidents": "Olaylar",
         "monitorGroups": "İzleyici grupları"
       },
       "changes": {
@@ -2121,6 +2122,7 @@
         "changed": "Değiştirilerek aktarılanlar",
         "all": "Her şey Uptime Kuma'daki haliyle aktarılır.",
         "paused": "duraklatıldı",
+        "open_incidents": "İçe aktarınca durum sayfasıyla birlikte herkese açık olacak açık olaylar: {{number}}",
         "loses_channel": "Bunu kaybedecek izleyiciler: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping'de {{reason}} türünde izleyici yok.",

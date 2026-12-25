@@ -27,6 +27,7 @@ type Created struct {
 	Monitors             int `json:"monitors"`
 	Maintenances         int `json:"maintenances"`
 	StatusPages          int `json:"statusPages"`
+	Incidents            int `json:"incidents" doc:"The incidents of the status pages"`
 }
 
 // The kinds of change, and the records they are about

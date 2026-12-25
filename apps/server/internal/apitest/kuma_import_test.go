@@ -86,6 +86,10 @@ func seedKuma(t *testing.T, version string) string {
 		db.Insert("monitor_notification", row{"monitor_id": api, "notification_id": id})
 	}
 	page := db.Insert("status_page", row{"slug": "status", "title": "Status", "icon": "", "theme": "auto", "published": 1})
+	db.Insert("incident", row{"title": "Slow checkout", "content": "We are on it", "style": "danger", "status_page_id": page, "created_date": "2026-03-01 10:00:00"})
+	db.Insert("incident", row{"title": "Over", "content": "Fixed", "style": "info", "status_page_id": page, "active": 0, "pin": 0, "created_date": "2026-02-01 10:00:00"})
+	draft := db.Insert("status_page", row{"slug": "draft", "title": "Draft", "icon": "", "theme": "auto", "published": 0})
+	db.Insert("incident", row{"title": "Not published", "content": "Soon", "style": "info", "status_page_id": draft})
 	section := db.Insert("group", row{"name": "Services", "status_page_id": page, "public": 1, "active": 1, "weight": 1})
 	db.Insert("monitor_group", row{"monitor_id": worker, "group_id": section, "weight": 1})
 	return fileContent(t, db.Path)
@@ -123,7 +127,13 @@ func TestKumaImport_PreviewsAndThenImports(t *testing.T) {
 			}, preview.Records.Monitors)
 			assert.Equal(t, "Backend", preview.Records.MonitorGroups[0].Name)
 			assert.Equal(t, []string{"production"}, preview.Records.Tags)
-			assert.Equal(t, []workspaceport.PlannedPage{{Title: "Status", Slug: "status"}}, preview.Records.StatusPages)
+			assert.Equal(t, []workspaceport.PlannedPage{{Title: "Draft", Slug: "draft"}, {Title: "Status", Slug: "status"}}, preview.Records.StatusPages)
+			assert.Equal(t, 3, preview.Created.Incidents)
+			assert.Equal(t, []workspaceport.PlannedIncident{
+				{Title: "Not published", Page: "Draft"},
+				{Title: "Slow checkout", Page: "Status", Public: true},
+				{Title: "Over", Page: "Status"},
+			}, preview.Records.Incidents, "public are the open ones of a published page")
 			before := a.exportDocument(t, target.owner)
 			assert.Empty(t, before.Monitors, "a preview writes nothing")
 			assert.Empty(t, before.Tags)
@@ -144,9 +154,17 @@ func TestKumaImport_PreviewsAndThenImports(t *testing.T) {
 			assert.Equal(t, map[string]bool{"api": false, "worker": false, "inverted": true}, upsideDown)
 			require.Len(t, after.MonitorGroups, 1)
 			assert.Equal(t, after.MonitorGroups[0].Ref, after.Monitors[0].GroupRef)
-			require.Len(t, after.StatusPages, 1)
-			require.Len(t, after.StatusPages[0].Sections, 1)
-			assert.Equal(t, "Services", after.StatusPages[0].Sections[0].Name)
+			require.Len(t, after.StatusPages, 2)
+			page := after.StatusPages[1]
+			require.Len(t, page.Sections, 1)
+			assert.Equal(t, "Services", page.Sections[0].Name)
+			posted := time.Date(2026, 3, 1, 10, 0, 0, 0, time.UTC)
+			assert.Equal(t, []workspaceport.StatusPageIncident{
+				{Title: "Slow checkout", Message: "We are on it", Severity: "critical", CreatedAt: posted, UpdatedAt: posted},
+			}, page.Incidents[:1])
+			require.Len(t, page.Incidents, 2)
+			assert.Equal(t, "Over", page.Incidents[1].Title)
+			assert.NotNil(t, page.Incidents[1].ResolvedAt)
 			published.waitForMonitor(t, "api")
 			assert.Empty(t, uploadsLeft(t), "the uploads are deleted")
 		})
@@ -273,7 +291,7 @@ func TestKumaImport_StaysInItsWorkspace(t *testing.T) {
 	report := a.kumaReport(t, file, false, target.owner)
 
 	assert.Equal(t, 1, report.Created.Tags, "the tag of that name in the other workspace is not reused")
-	assert.Equal(t, 1, report.Created.StatusPages)
+	assert.Equal(t, 2, report.Created.StatusPages)
 	after := a.exportDocument(t, other.owner)
 	after.ExportedAt = before.ExportedAt
 	assert.Equal(t, before, after, "the other workspace is as it was")

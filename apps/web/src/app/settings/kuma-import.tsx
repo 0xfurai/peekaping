@@ -173,6 +173,7 @@ export function KumaReport({
   }
   const created = createdLines(report.created, t);
   const notes = noteLines(report.changes ?? [], t);
+  const publicIncidents = (report.records?.incidents ?? []).filter((incident) => incident.public).length;
   const settingsOnly = report.preview && created.length === 0 && replacesSettings(report.changes ?? []);
   const nothing = created.length === 0 && !settingsOnly;
   return (
@@ -205,6 +206,9 @@ export function KumaReport({
                 </li>
               ))}
             </ul>
+          )}
+          {publicIncidents > 0 && (
+            <p className="text-sm">{t("settings.workspace_import.kuma.open_incidents", { number: publicIncidents })}</p>
           )}
         </Section>
       )}
@@ -299,6 +303,8 @@ function recordNames(records: WorkspaceportPlannedRecords, key: CreatedLine["key
       return (records.notificationChannels ?? []).map((channel) => `${channel.name} (${channel.type})`);
     case "statusPages":
       return (records.statusPages ?? []).map((page) => `${page.title} (${page.slug})`);
+    case "incidents":
+      return (records.incidents ?? []).map((incident) => `${incident.title} (${incident.page})`);
     default:
       return records[key] ?? [];
   }

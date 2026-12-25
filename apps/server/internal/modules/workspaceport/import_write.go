@@ -245,8 +245,16 @@ func (w *writer) statusPages(ctx context.Context) error {
 	for _, p := range w.plan.pages {
 		p.dto.MonitorIDs = resolve(p.monitorRefs, w.monitorIDs)
 		p.dto.Sections = sectionDtos(p.sections, func(refs []string) []string { return resolve(refs, w.monitorIDs) })
-		if _, err := w.s.deps.StatusPageService.CreateWithLinks(ctx, w.id, p.dto); err != nil {
+		page, err := w.s.deps.StatusPageService.CreateWithLinks(ctx, w.id, p.dto)
+		if err != nil {
 			return fmt.Errorf("create status page %s: %w", p.ref, err)
+		}
+		for _, incident := range p.incidents {
+			// Not through the service, which posts an open incident as of now
+			if err := w.s.deps.Incidents.Create(ctx, page.ID, incident.record()); err != nil {
+				return fmt.Errorf("create an incident of status page %s: %w", p.ref, err)
+			}
+			w.created.Incidents++
 		}
 		w.created.StatusPages++
 	}

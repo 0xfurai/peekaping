@@ -59,6 +59,7 @@ func TestConvert_StatusPage(t *testing.T) {
 			Ref: ref(page), Slug: "public", Title: "Public", Description: "All we run", Theme: "auto", Published: true,
 			FooterText: "Since 2020", AutoRefreshInterval: 300, Domains: []string{"status.example.com"},
 			MonitorRefs: []string{ref(web), ref(api), ref(mail)},
+			Incidents:   []workspaceport.StatusPageIncident{},
 			Sections: []workspaceport.StatusPageSection{
 				{Name: "Services", MonitorRefs: []string{ref(web), ref(api)}},
 				{Name: "Internal", MonitorRefs: []string{ref(mail)}},
@@ -115,6 +116,7 @@ func TestConvert_StatusPageSettings(t *testing.T) {
 			want := workspaceport.StatusPage{
 				Ref: ref(page), Slug: "public", Title: "Public", Published: true, AutoRefreshInterval: 300,
 				Theme: "auto", Domains: []string{}, MonitorRefs: []string{}, Sections: []workspaceport.StatusPageSection{},
+				Incidents: []workspaceport.StatusPageIncident{},
 			}
 			tc.want(&want)
 			assert.Equal(t, []workspaceport.StatusPage{want}, result.Document.StatusPages)

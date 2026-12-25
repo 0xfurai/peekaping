@@ -3,8 +3,9 @@
 //
 // The records of a document point to each other by ref, not by database ID: a ref is the source
 // record's ID as a string, and only means something inside its document. A document holds no ID of
-// a database, no workspace ID, no timestamp of a record's own and no run state (a monitor's status
-// or last check). It holds saved secrets in full.
+// a database, no workspace ID, no timestamp of a record's own (an incident's aside, which visitors of
+// its status page read) and no run state (a monitor's status or last check). It holds saved secrets in
+// full.
 package workspaceport
 
 import (
@@ -194,12 +195,26 @@ type StatusPage struct {
 	Sections []StatusPageSection `json:"sections" required:"false"`
 	// CustomCSS is left out for a page that has none, as a file from before there was any does
 	CustomCSS string `json:"customCss,omitempty"`
+	// Incidents are the page's incidents: the open ones first, and each group newest first. Files
+	// exported before they were in it don't have them.
+	Incidents []StatusPageIncident `json:"incidents" required:"false"`
 }
 
 // StatusPageSection is a named part of a status page, with its monitors in order
 type StatusPageSection struct {
 	Name        string   `json:"name"`
 	MonitorRefs []string `json:"monitorRefs"`
+}
+
+// StatusPageIncident is a notice on a status page, with when it was posted, last changed and resolved
+type StatusPageIncident struct {
+	Title    string `json:"title"`
+	Message  string `json:"message"`
+	Severity string `json:"severity" enum:"info,warning,critical"`
+	// ResolvedAt is left out for an open incident
+	ResolvedAt *time.Time `json:"resolvedAt,omitempty"`
+	CreatedAt  time.Time  `json:"createdAt"`
+	UpdatedAt  time.Time  `json:"updatedAt"`
 }
 
 // HeartbeatHeader is the first line of a heartbeat file

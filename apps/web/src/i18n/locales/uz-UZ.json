@@ -2075,6 +2075,7 @@
         "monitors": "Kuzatishlar",
         "maintenances": "Texnik xizmat oynalari",
         "statusPages": "Holat sahifalari",
+        "incidents": "Hodisalar",
         "monitorGroups": "Monitor guruhlari"
       },
       "changes": {
@@ -2120,6 +2121,7 @@
         "changed": "O'zgartirilgan holda ko'chiriladi",
         "all": "Hammasi Uptime Kuma'dagidek ko'chiriladi.",
         "paused": "to'xtatilgan",
+        "open_incidents": "Import qilganda holat sahifasi bilan birga ommaga ochiladigan ochiq hodisalar: {{number}}",
         "loses_channel": "Uni yo'qotadigan kuzatishlar: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping'da {{reason}} turidagi kuzatishlar yo'q.",

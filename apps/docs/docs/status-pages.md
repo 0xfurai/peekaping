@@ -14,7 +14,7 @@ Open incidents show at the top of the public page, newest first, with when each 
 
 An incident is only what you write. A monitor going down doesn't post one, and an incident changes no monitor's status and sends no notification.
 
-In the API, `GET` and `POST /api/v1/status-pages/incidents/{id}` list and post the incidents of the status page with that ID, and `PATCH` and `DELETE /api/v1/status-pages/incidents/{id}/{incidentId}` change and delete one. The public page answers its open ones as `incidents`. The workspace export leaves incidents out.
+In the API, `GET` and `POST /api/v1/status-pages/incidents/{id}` list and post the incidents of the status page with that ID, and `PATCH` and `DELETE /api/v1/status-pages/incidents/{id}/{incidentId}` change and delete one. The public page answers its open ones as `incidents`. The workspace export holds the incidents of each page, open and resolved.
 
 ## Custom CSS
 
