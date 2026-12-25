@@ -5,6 +5,9 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
+
+	"peekaping/internal/modules/workspaceport"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
@@ -158,4 +161,57 @@ func TestStatusPageIncidents_BelongToTheirPage(t *testing.T) {
 		decode[any](t, a.request(t, http.MethodDelete, statusPagesPath+"/"+shop, nil, a.asAdmin), http.StatusOK)
 		assert.Equal(t, http.StatusNotFound, a.request(t, http.MethodGet, incidentsPath+shop, nil, a.asAdmin).Code)
 	})
+}
+
+// The workspace file holds the incidents of a page, open and resolved, with their times
+func TestWorkspaceImport_KeepsIncidentsWithTheirTimes(t *testing.T) {
+	parallel(t)
+	forEachDatabase(t, func(t *testing.T, a *app) {
+		target := a.emptyWorkspace(t, "Target", "target-owner@example.com")
+		posted := time.Date(2026, 3, 1, 10, 0, 0, 0, time.UTC)
+		resolved := posted.Add(2 * time.Hour)
+		page := docPage("p1", "shop")
+		page.Incidents = []workspaceport.StatusPageIncident{
+			{Title: "Slow checkout", Message: "Line one\nLine two", Severity: "warning", CreatedAt: posted, UpdatedAt: posted.Add(time.Hour)},
+			{Title: "Login fails", Severity: "critical", CreatedAt: posted, UpdatedAt: resolved, ResolvedAt: &resolved},
+		}
+		doc := docOf()
+		doc.StatusPages = []workspaceport.StatusPage{page}
+
+		a.imported(t, doc, target.owner)
+
+		stored := a.exportDocument(t, target.owner)
+		require.Len(t, stored.StatusPages, 1)
+		assert.Equal(t, page.Incidents, stored.StatusPages[0].Incidents)
+		type public struct {
+			Incidents []incident `json:"incidents"`
+		}
+		shown := decode[public](t, a.request(t, http.MethodGet, statusPagesPath+"/slug/shop", nil), http.StatusOK)
+		assert.Equal(t, []string{"Slow checkout"}, titles(shown.Incidents), "a resolved incident isn't public")
+	})
+}
+
+func TestWorkspaceImport_RefusesAnIncidentNoPageCanHave(t *testing.T) {
+	a := newAppWithAdmin(t)
+	target := a.emptyWorkspace(t, "Target", "target-owner@example.com")
+	now := time.Now().UTC()
+	for name, tc := range map[string]struct {
+		incident workspaceport.StatusPageIncident
+		want     string
+	}{
+		"blank title":      {workspaceport.StatusPageIncident{Title: "  ", Severity: "info"}, `incident "  " is invalid: Title fails required`},
+		"long message":     {workspaceport.StatusPageIncident{Title: "Down", Message: strings.Repeat("a", 5001), Severity: "info"}, `incident "Down" is invalid: Message fails max=5000`},
+		"unknown severity": {workspaceport.StatusPageIncident{Title: "Down", Severity: "fatal"}, `incident "Down" is invalid: Severity fails oneof`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			tc.incident.CreatedAt, tc.incident.UpdatedAt = now, now
+			page := docPage("p1", "shop")
+			page.Incidents = []workspaceport.StatusPageIncident{tc.incident}
+			doc := docOf()
+			doc.StatusPages = []workspaceport.StatusPage{page}
+
+			assertProblem(t, problemMessages(a.refused(t, doc, target.owner)), "statusPage", "p1", tc.want)
+			assert.Empty(t, a.exportDocument(t, target.owner).StatusPages, "nothing is written")
+		})
+	}
 }

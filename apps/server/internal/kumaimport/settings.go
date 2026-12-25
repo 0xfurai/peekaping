@@ -202,7 +202,7 @@ func (c *converter) noteNotImported() {
 		{"user", users},
 		// 3.0 runs the API keys of 2.x beside its own
 		{"api_key", counts["api_key"] + counts["better_auth_apikey"]},
-		{"incident", counts["incident"]},
+		{"incident", c.strayIncidents()},
 		{"remote_browser", counts["remote_browser"]},
 	}
 	for _, kind := range kinds {

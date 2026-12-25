@@ -8585,6 +8585,15 @@
           "icon": {
             "type": "string"
           },
+          "incidents": {
+            "items": {
+              "$ref": "#/components/schemas/workspaceport.StatusPageIncident"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "monitorRefs": {
             "items": {
               "type": "string"
@@ -8635,6 +8644,45 @@
           "slug",
           "theme",
           "title"
+        ],
+        "type": "object"
+      },
+      "workspaceport.StatusPageIncident": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "resolvedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "createdAt",
+          "message",
+          "severity",
+          "title",
+          "updatedAt"
         ],
         "type": "object"
       },

@@ -87,6 +87,7 @@ type Dependencies struct {
 	Maintenances         maintenance.Repository
 	MonitorMaintenances  monitor_maintenance.Repository
 	StatusPages          status_page.Repository
+	Incidents            status_page.IncidentRepository
 	Domains              domain_status_page.Repository
 	Heartbeats           heartbeat.Repository
 	Probes               probe.Repository

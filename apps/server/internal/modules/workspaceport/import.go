@@ -85,6 +85,7 @@ type plannedPage struct {
 	dto         *status_page.CreateStatusPageDTO
 	monitorRefs []string
 	sections    []StatusPageSection
+	incidents   []StatusPageIncident
 }
 
 func (p *importPlan) add(change Change) { p.changes = append(p.changes, change) }

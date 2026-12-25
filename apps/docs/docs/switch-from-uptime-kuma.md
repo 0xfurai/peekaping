@@ -72,6 +72,7 @@ The parameters `status`, `msg` and `ping` stay the same. The token usually stays
 | Proxies | Proxies |
 | Maintenance | Maintenance windows |
 | Status pages | Status pages, with their groups as sections, in the same order |
+| Incidents of status pages | Incidents with their dates. A red one is critical, a yellow one a warning, and any other information. One that Uptime Kuma no longer shows on the page comes over resolved |
 | Data retention and certificate warnings | The workspace's settings, in place of its own. They apply to all of its monitors, so a shorter retention period also deletes the older history of the monitors that were there before |
 
 ## What doesn't come over
@@ -79,7 +80,7 @@ The parameters `status`, `msg` and `ping` stay the same. The token usually stays
 - The **heartbeat history** and the uptime percentages. Peekaping starts counting on the day you switch.
 - **Users and API keys**. Invite people to the workspace, and create new keys.
 - Monitors of a type, and notification channels of a provider, that Peekaping doesn't have. The preview names each one.
-- Incidents of status pages, and their custom CSS, which is written for the page of Uptime Kuma. See [Custom CSS](./status-pages.md#custom-css) to write your own.
+- The custom CSS of status pages, which is written for the page of Uptime Kuma. See [Custom CSS](./status-pages.md#custom-css) to write your own.
 
 ## Small differences
 
@@ -87,7 +88,7 @@ Most differences are in the preview. These aren't:
 
 - An SMTP monitor without a security setting doesn't try STARTTLS.
 - A keyword monitor looks for the keyword in the response as it was sent. Uptime Kuma removes the spaces from a JSON response first.
-- Markdown in the description or footer of a status page is shown as plain text.
+- Markdown in the description or footer of a status page, or in an incident, is shown as plain text.
 
 ## Large files
 

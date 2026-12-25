@@ -121,12 +121,13 @@ func TestConvert_CountsWhatStaysBehind(t *testing.T) {
 		db := kumaimporttest.New(t, "2.5.3")
 		db.Exec(`INSERT INTO user (username) VALUES ('a')`)
 		db.Exec(`INSERT INTO api_key (key, name, user_id) VALUES ('k', 'one', 1), ('l', 'two', 1)`)
-		db.Exec(`INSERT INTO incident (title, content) VALUES ('t', 'c')`)
+		// one of no page, and one of a page that isn't there
+		db.Exec(`INSERT INTO incident (title, content, status_page_id) VALUES ('t', 'c', NULL), ('u', 'c', 7)`)
 		db.Exec(`INSERT INTO remote_browser (name, url) VALUES ('b', 'ws://b')`)
 
 		result := convert(t, db)
 
-		assert.Equal(t, []workspaceport.Change{left("user", "1"), left("api_key", "2"), left("incident", "1"), left("remote_browser", "1")}, result.Notes)
+		assert.Equal(t, []workspaceport.Change{left("user", "1"), left("api_key", "2"), left("incident", "2"), left("remote_browser", "1")}, result.Notes)
 	})
 	t.Run("3.0.0-beta.1", func(t *testing.T) {
 		db := kumaimporttest.New(t, "3.0.0-beta.1")

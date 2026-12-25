@@ -32,13 +32,14 @@ var readTables = map[string][]string{
 		"password", "footer_text", "custom_css", "show_powered_by", "google_analytics_tag_id", "analytics_id",
 		"analytics_script_url", "analytics_type", "show_certificate_expiry", "auto_refresh_interval", "show_only_last_heartbeat", "rss_title"},
 	"status_page_cname": {"id", "status_page_id", "domain"},
+	"incident":          {"id", "title", "content", "style", "created_date", "last_updated_date", "pin", "active", "status_page_id"},
 	"group":             {"id", "name", "public", "active", "weight", "status_page_id"},
 	"monitor_group":     {"id", "monitor_id", "group_id", "weight", "send_url", "custom_url"},
 	"setting":           {"id", "key", "value", "type"},
 }
 
 // notImported are the tables whose records stay behind: a note says how many there are
-var notImported = []string{"user", "better_auth_user", "api_key", "better_auth_apikey", "incident", "remote_browser"}
+var notImported = []string{"user", "better_auth_user", "api_key", "better_auth_apikey", "remote_browser"}
 
 // kumaTables are the tables that tell a Kuma database from any other. Every version has them.
 var kumaTables = []string{"monitor", "notification", "heartbeat", "setting", "status_page"}
