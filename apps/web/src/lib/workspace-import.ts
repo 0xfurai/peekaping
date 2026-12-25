@@ -86,7 +86,15 @@ export const changeMessage = (change: WorkspaceportChange, t: Translate): string
   return t(`${PREFIX}.unknown`, { subject, kind: change.kind });
 };
 
-const CREATED_KEYS = ["tags", "proxies", "notificationChannels", "monitors", "maintenances", "statusPages"] as const;
+const CREATED_KEYS = [
+  "tags",
+  "proxies",
+  "notificationChannels",
+  "monitorGroups",
+  "monitors",
+  "maintenances",
+  "statusPages",
+] as const;
 
 export type CreatedLine = { key: (typeof CREATED_KEYS)[number]; label: string; count: number };
 
@@ -117,6 +125,7 @@ export const problemLine = (problem: WorkspaceportProblem): string =>
 // The queries an import makes stale: the records it adds (and what hangs off a monitor), and the
 // settings it can cap, with the usage and retention the workspace limits report
 const IMPORTED_QUERIES = [
+  "getMonitorGroups",
   "getMonitors",
   "getNotificationChannels",
   "getTags",

@@ -71,10 +71,11 @@ describe("changeMessage", () => {
 describe("createdLines", () => {
   it("lists what was created, leaving out what wasn't", () => {
     expect(
-      createdLines({ tags: 1, proxies: 0, notificationChannels: 2, monitorGroups: 0, monitors: 3, maintenances: 0, statusPages: 1 }, t)
+      createdLines({ tags: 1, proxies: 0, notificationChannels: 2, monitorGroups: 4, monitors: 3, maintenances: 0, statusPages: 1 }, t)
     ).toEqual([
       { key: "tags", label: "Tags", count: 1 },
       { key: "notificationChannels", label: "Notification channels", count: 2 },
+      { key: "monitorGroups", label: "Monitor groups", count: 4 },
       { key: "monitors", label: "Monitors", count: 3 },
       { key: "statusPages", label: "Status pages", count: 1 },
     ]);
@@ -89,6 +90,12 @@ const rejected = (data: unknown, status = 400) => {
   const response = { status, data, statusText: "", headers: {}, config: { headers: new AxiosHeaders() } } as AxiosResponse;
   return new AxiosError("Request failed", "ERR_BAD_REQUEST", undefined, undefined, response);
 };
+
+describe("affectedByImport", () => {
+  it("reads the monitor groups again, which an import can add", () => {
+    expect(affectedByImport([{ _id: "getMonitorGroups" }])).toBe(true);
+  });
+});
 
 describe("importProblems", () => {
   it("is the problems of a rejected file", () => {
