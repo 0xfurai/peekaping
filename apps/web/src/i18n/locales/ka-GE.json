@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "აქტიური",
+    "add_monitors_with_tag": "ჭდის ყველა მონიტორის დამატება",
+    "add_monitors_with_tag_failed": "ჭდის მონიტორების დამატება ვერ მოხერხდა",
     "all": "ყველა",
     "back": "უკან",
     "cancel": "გაუქმება",

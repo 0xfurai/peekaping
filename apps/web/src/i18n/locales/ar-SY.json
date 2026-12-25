@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "نشط",
+    "add_monitors_with_tag": "إضافة كل المراقبين الذين يحملون علامة",
+    "add_monitors_with_tag_failed": "تعذّرت إضافة مراقبي العلامة",
     "all": "الكل",
     "back": "رجوع",
     "cancel": "إلغاء",

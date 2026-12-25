@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Актыўны",
+    "add_monitors_with_tag": "Дадаць усе маніторы з тэгам",
+    "add_monitors_with_tag_failed": "Не ўдалося дадаць маніторы тэга",
     "all": "Усе",
     "back": "Назад",
     "cancel": "Адмена",

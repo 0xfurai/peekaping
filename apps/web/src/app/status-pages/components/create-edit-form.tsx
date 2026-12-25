@@ -106,6 +106,7 @@ const CreateEditForm = ({
   const queryClient = useQueryClient();
   const verifyDomains = useVerifyCustomDomains();
   const [domainToHighlight, setDomainToHighlight] = useState<string | undefined>(undefined);
+  const [addingMonitors, setAddingMonitors] = useState(false);
 
   const form = useForm<StatusPageFormValues>({
     defaultValues: initialValues || statusPageDefaultValues,
@@ -278,6 +279,7 @@ const CreateEditForm = ({
                   onSelect={(value) => {
                     form.setValue("monitors", value);
                   }}
+                  onAddingChange={setAddingMonitors}
                 />
               </div>
             </div>
@@ -423,7 +425,7 @@ const CreateEditForm = ({
           >
             {t("actions.cancel")}
           </Button>
-          <Button type="submit" disabled={isPending}>
+          <Button type="submit" disabled={isPending || addingMonitors}>
             {isPending
               ? t("actions.saving")
               : mode === "create"

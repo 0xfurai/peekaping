@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktyvus",
+    "add_monitors_with_tag": "Pridėti visus etiketės monitorius",
+    "add_monitors_with_tag_failed": "Nepavyko pridėti etiketės monitorių",
     "all": "Visi",
     "back": "Atgal",
     "cancel": "Atšaukti",

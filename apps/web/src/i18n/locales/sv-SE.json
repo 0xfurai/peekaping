@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktiv",
+    "add_monitors_with_tag": "Lägg till alla övervakningar med en tagg",
+    "add_monitors_with_tag_failed": "Det gick inte att lägga till taggens övervakningar",
     "all": "Alla",
     "back": "Tillbaka",
     "cancel": "Avbryt",

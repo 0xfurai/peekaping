@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Form,
@@ -191,6 +191,7 @@ export default function CreateEditMaintenance({
   onSubmit: (data: MaintenanceFormValues) => void;
 }) {
   const { t } = useLocalizedTranslation();
+  const [addingMonitors, setAddingMonitors] = useState(false);
 
   const STRATEGY_OPTIONS = useMemo(() => [
     { value: "manual", label: t("maintenance.strategy.manual") },
@@ -266,6 +267,7 @@ export default function CreateEditMaintenance({
                 onSelect={(value) => {
                   form.setValue("monitors", value);
                 }}
+                onAddingChange={setAddingMonitors}
               />
             </div>
           </div>
@@ -310,7 +312,7 @@ export default function CreateEditMaintenance({
           </div>
 
           <div className="flex gap-2 pt-4">
-            <Button type="submit" disabled={isLoading}>
+            <Button type="submit" disabled={isLoading || addingMonitors}>
               {isLoading ? t("common.saving") : t("common.save")}
             </Button>
           </div>

@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktív",
+    "add_monitors_with_tag": "Egy címke összes monitorának hozzáadása",
+    "add_monitors_with_tag_failed": "A címke monitorait nem sikerült hozzáadni",
     "all": "Minden",
     "back": "Vissza",
     "cancel": "Mégse",

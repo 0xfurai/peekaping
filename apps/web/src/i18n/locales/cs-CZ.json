@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktivní",
+    "add_monitors_with_tag": "Přidat všechny monitory se štítkem",
+    "add_monitors_with_tag_failed": "Monitory štítku se nepodařilo přidat",
     "all": "Vše",
     "back": "Zpět",
     "cancel": "Zrušit",

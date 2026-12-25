@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "فعال",
+    "add_monitors_with_tag": "افزودن همه مانیتورهای دارای یک برچسب",
+    "add_monitors_with_tag_failed": "افزودن مانیتورهای برچسب ممکن نشد",
     "all": "همه",
     "back": "بازگشت",
     "cancel": "لغو",

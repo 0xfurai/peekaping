@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "啟用",
+    "add_monitors_with_tag": "加入帶某個標籤的所有監控項目",
+    "add_monitors_with_tag_failed": "無法加入該標籤的監控項目",
     "all": "全部",
     "back": "返回",
     "cancel": "取消",

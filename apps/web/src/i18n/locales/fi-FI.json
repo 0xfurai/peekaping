@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Käynnissä",
+    "add_monitors_with_tag": "Lisää kaikki tunnisteen valvontakohteet",
+    "add_monitors_with_tag_failed": "Tunnisteen valvontakohteita ei voitu lisätä",
     "all": "Kaikki",
     "back": "Takaisin",
     "cancel": "Peru",

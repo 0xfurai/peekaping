@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktiv",
+    "add_monitors_with_tag": "Alle Monitore mit einem Tag hinzufügen",
+    "add_monitors_with_tag_failed": "Die Monitore des Tags konnten nicht hinzugefügt werden",
     "all": "Alle",
     "back": "Zurück",
     "cancel": "Abbrechen",

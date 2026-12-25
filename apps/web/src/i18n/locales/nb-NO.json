@@ -355,6 +355,8 @@
   },
   "common": {
     "active": "Aktiv",
+    "add_monitors_with_tag": "Legg til alle overvåkningspunkter med en merkelapp",
+    "add_monitors_with_tag_failed": "Kunne ikke legge til merkelappens overvåkningspunkter",
     "all": "Alle",
     "back": "Tilbake",
     "cancel": "Avbryt",
