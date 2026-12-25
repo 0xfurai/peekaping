@@ -50,7 +50,7 @@ func TestStatusPageService_Update_Flow(t *testing.T) {
 			"repo.find page-1",
 			"monitors.require " + lowerMonitor + ",keep,new",
 			"repo.update page-1",
-			"monitors.get page-1",
+			"repo.lock page page-1", "monitors.get page-1",
 			"monitors.remove page-1 drop",
 			"monitors.add page-1 " + lowerMonitor + " 0 true",
 			`monitors.place page-1 keep "" 1`,
@@ -66,10 +66,10 @@ func TestStatusPageService_Update_Flow(t *testing.T) {
 		_, err := f.update(status_page.UpdateStatusPageDTO{MonitorIDs: strs()})
 
 		require.NoError(t, err)
-		require.Len(t, f.log.calls, 7)
-		assert.Equal(t, []string{"repo.find page-1", "monitors.require ", "repo.update page-1", "monitors.get page-1"}, f.log.calls[:4])
-		assert.ElementsMatch(t, []string{"monitors.remove page-1 a", "monitors.remove page-1 b"}, f.log.calls[4:6])
-		assert.Equal(t, "repo.find page-1", f.log.calls[6])
+		require.Len(t, f.log.calls, 8)
+		assert.Equal(t, []string{"repo.find page-1", "monitors.require ", "repo.update page-1", "repo.lock page page-1", "monitors.get page-1"}, f.log.calls[:5])
+		assert.ElementsMatch(t, []string{"monitors.remove page-1 a", "monitors.remove page-1 b"}, f.log.calls[5:7])
+		assert.Equal(t, "repo.find page-1", f.log.calls[7])
 	})
 
 	t.Run("a slug is checked against the other pages before anything is written", func(t *testing.T) {
@@ -79,7 +79,7 @@ func TestStatusPageService_Update_Flow(t *testing.T) {
 
 		require.NoError(t, err)
 		assert.Equal(t, []string{
-			"repo.find page-1", "monitors.require m1", "repo.slug shop", "repo.update page-1", "monitors.get page-1", "monitors.add page-1 m1 0 true", "repo.find page-1",
+			"repo.find page-1", "monitors.require m1", "repo.slug shop", "repo.update page-1", "repo.lock page page-1", "monitors.get page-1", "monitors.add page-1 m1 0 true", "repo.find page-1",
 		}, f.log.calls)
 	})
 
@@ -150,7 +150,7 @@ func TestStatusPageService_Update_Flow(t *testing.T) {
 			"repo.lock",
 			"repo.count domains",
 			"repo.update page-1",
-			"monitors.get page-1",
+			"repo.lock page page-1", "monitors.get page-1",
 			"monitors.remove page-1 gone",
 			"monitors.add page-1 m1 0 true",
 			"domains.add page-1 a.example.com",
@@ -167,7 +167,7 @@ func TestStatusPageService_Update_Flow(t *testing.T) {
 
 		require.NoError(t, err)
 		assert.Equal(t, []string{
-			"repo.find page-1", "monitors.require m1", "tx begin", "repo.update page-1", "monitors.get page-1", "monitors.add page-1 m1 0 true", "tx commit", "repo.find page-1",
+			"repo.find page-1", "monitors.require m1", "tx begin", "repo.update page-1", "repo.lock page page-1", "monitors.get page-1", "monitors.add page-1 m1 0 true", "tx commit", "repo.find page-1",
 		}, f.log.calls)
 	})
 }
@@ -239,7 +239,7 @@ func TestStatusPageService_Update_Refusals(t *testing.T) {
 	checked := append(append([]string{}, prefix...), "domains.find a.example.com", "domains.find b.example.com")
 	inTx := append(append([]string{}, checked...), "limits.for", "domains.get page-1", "repo.lock", "repo.count domains", "tx begin")
 	written := append(append([]string{}, inTx...), "domains.get page-1", "repo.lock", "repo.count domains", "repo.update page-1")
-	monitored := append(append([]string{}, written...), "monitors.get page-1")
+	monitored := append(append([]string{}, written...), "repo.lock page page-1", "monitors.get page-1")
 	domainLimit := limitsOf(nil, intPtr(10))
 
 	for _, tt := range []struct {
@@ -356,6 +356,13 @@ func TestStatusPageService_Update_Refusals(t *testing.T) {
 			calls: append(append([]string{}, written...), "tx rollback"),
 		},
 		{
+			name:    "a page that can't be locked",
+			limits:  domainLimit,
+			arrange: func(f *flow) { f.repo.lockPageErr = errBoom },
+			check:   func(t *testing.T, err error) { assert.Equal(t, errBoom, err) },
+			calls:   append(append([]string{}, written...), "repo.lock page page-1", "tx rollback"),
+		},
+		{
 			name:    "the monitors of the page that can't be read",
 			limits:  domainLimit,
 			arrange: func(f *flow) { f.monitors.linkedErr = errBoom },
@@ -444,7 +451,7 @@ func TestStatusPageService_Update_ReadsThePageBack(t *testing.T) {
 func TestStatusPageService_Update_Sections(t *testing.T) {
 	dto := status_page.UpdateStatusPageDTO{Sections: &[]status_page.StatusPageSectionDTO{{Name: "Web", MonitorIDs: []string{"m2"}}}}
 	written := []string{
-		"repo.find page-1", "monitors.require m2", "tx begin", "repo.update page-1", "monitors.get page-1",
+		"repo.find page-1", "monitors.require m2", "tx begin", "repo.update page-1", "repo.lock page page-1", "monitors.get page-1",
 		"repo.find sections page-1", "repo.replace sections page-1 Web", "monitors.add page-1 m2 1 true",
 		`monitors.place page-1 m2 "section-Web" 1`,
 	}

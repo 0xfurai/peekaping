@@ -2115,7 +2115,7 @@
       "add": "Bo'lim qo'shish",
       "add_group": "Guruhni bo'lim sifatida qo'shish",
       "add_group_failed": "Guruhni bo'lim sifatida qo'shib bo'lmadi",
-      "drag_outside": "{{name}} bo'limidan chiqariladi.",
+      "drag_outside": "{{name}} monitori o'z bo'limidan chiqariladi.",
       "empty": "Bu bo'limda monitorlar yo'q. Bu yerga torting yoki pastda qo'shing.",
       "move_down": "{{name}} bo'limini pastga surish",
       "move_up": "{{name}} bo'limini yuqoriga surish",

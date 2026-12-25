@@ -67,6 +67,8 @@ type Service interface {
 	// the request's workspace, or a published page. They are in the order the page shows them:
 	// those in no section first, and then section by section.
 	GetMonitorsForStatusPage(ctx context.Context, statusPageID string) ([]*monitor_status_page.Model, error)
+	// GetLayoutForStatusPage reads such a page's sections and links, both from the same save
+	GetLayoutForStatusPage(ctx context.Context, statusPageID string) ([]*Section, []*monitor_status_page.Model, error)
 	// GetSectionsForStatusPage lists such a page's sections in order
 	GetSectionsForStatusPage(ctx context.Context, statusPageID string) ([]*Section, error)
 	// IsMonitorPublishedAnyWorkspace serves the badges, which a visitor asks for
@@ -490,16 +492,9 @@ func (s *ServiceImpl) FindByIDWithMonitors(
 		return nil, nil
 	}
 
-	sections, err := s.repository.FindSections(ctx, id)
+	sections, monitors, err := s.GetLayoutForStatusPage(ctx, id)
 	if err != nil {
-		s.logger.Errorw("Failed to get the sections of a status page", "error", err, "statusPageID", id)
-		return nil, err
-	}
-
-	// Get the monitors for this status page
-	monitors, err := s.monitorStatusPageService.GetMonitorsForStatusPage(ctx, id)
-	if err != nil {
-		s.logger.Errorw("Failed to get monitors for status page", "error", err, "statusPageID", id)
+		s.logger.Errorw("Failed to get the monitors and sections of a status page", "error", err, "statusPageID", id)
 		return nil, err
 	}
 

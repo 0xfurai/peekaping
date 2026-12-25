@@ -393,11 +393,7 @@ func (s *ServiceImpl) pageDomains(ctx context.Context, pageID string) ([]string,
 // pageMonitors returns the refs of the monitors of a status page that the document holds, in the
 // order the page shows them, and the page's sections with the refs of theirs
 func (s *ServiceImpl) pageMonitors(ctx context.Context, pageID string, known map[string]bool) ([]string, []StatusPageSection, error) {
-	sections, err := s.deps.StatusPageService.GetSectionsForStatusPage(ctx, pageID)
-	if err != nil {
-		return nil, nil, err
-	}
-	links, err := s.deps.StatusPageService.GetMonitorsForStatusPage(ctx, pageID)
+	sections, links, err := s.deps.StatusPageService.GetLayoutForStatusPage(ctx, pageID)
 	if err != nil {
 		return nil, nil, err
 	}

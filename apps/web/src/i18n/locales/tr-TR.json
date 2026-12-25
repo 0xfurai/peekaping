@@ -2116,7 +2116,7 @@
       "add": "Bölüm ekle",
       "add_group": "Grubu bölüm olarak ekle",
       "add_group_failed": "Grup bölüm olarak eklenemedi",
-      "drag_outside": "{{name}} bölümünden çıkarılır.",
+      "drag_outside": "{{name}} izleyicisi bölümünden çıkarılır.",
       "empty": "Bu bölümde izleyici yok. Buraya bir tane sürükleyin veya aşağıdan ekleyin.",
       "move_down": "{{name}} bölümünü aşağı taşı",
       "move_up": "{{name}} bölümünü yukarı taşı",

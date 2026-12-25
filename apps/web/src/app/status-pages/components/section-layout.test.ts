@@ -96,6 +96,12 @@ describe("addSection", () => {
     const added = addSection(page(), { key: "new", name: "Europe", monitors: list("f", "b", "e") });
     expect(shape(added)).toBe("a | Web: c d | Db:  | Europe: f b e");
   });
+
+  // A group's monitors are read group by group, so one that moves meanwhile can come twice
+  it("takes a monitor it is given twice once", () => {
+    const added = addSection(page(), { key: "new", name: "Europe", monitors: list("f", "b", "f") });
+    expect(shape(added)).toBe("a | Web: c d | Db: e | Europe: f b");
+  });
 });
 
 describe("removeSection", () => {

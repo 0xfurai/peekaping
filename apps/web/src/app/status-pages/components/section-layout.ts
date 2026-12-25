@@ -77,12 +77,13 @@ export const addNewMonitors = (layout: PageLayout, monitors: Option[]): PageLayo
   return { ...layout, monitors: addMonitors(layout.monitors, found) };
 };
 
-// Adds a section after the others. Its monitors that were on the page move into it.
+// Adds a section after the others. Its monitors that were on the page move into it, and one that is
+// given twice is in it once.
 export const addSection = (layout: PageLayout, section: SectionDraft): PageLayout =>
   setMonitors(
     { ...layout, sections: [...layout.sections, { ...section, monitors: [] }] },
     section.key,
-    section.monitors
+    addMonitors([], section.monitors)
   );
 
 // Removes a section and keeps its monitors on the page, after those in no section

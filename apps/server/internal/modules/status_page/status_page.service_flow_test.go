@@ -57,11 +57,17 @@ type flowRepository struct {
 	updated      *status_page.UpdateModel
 	created      *status_page.Model
 	sectionsErr  error
+	lockPageErr  error
 }
 
 func (r *flowRepository) FindSections(_ context.Context, id string) ([]*status_page.Section, error) {
 	r.log.add("repo.find sections %s", id)
 	return nil, r.sectionsErr
+}
+
+func (r *flowRepository) LockPage(_ context.Context, id string) error {
+	r.log.add("repo.lock page %s", id)
+	return r.lockPageErr
 }
 
 func (r *flowRepository) ReplaceSections(_ context.Context, id string, names []string) ([]*status_page.Section, error) {

@@ -2541,7 +2541,7 @@ export type WorkspaceportStatusPage = {
   monitorRefs: Array<string> | null;
   published: boolean;
   ref: string;
-  sections: Array<WorkspaceportStatusPageSection> | null;
+  sections?: Array<WorkspaceportStatusPageSection> | null;
   showLocations: boolean;
   slug: string;
   theme: string;

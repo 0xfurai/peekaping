@@ -12,6 +12,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/uptrace/bun"
+	"github.com/uptrace/bun/dialect"
 )
 
 type sqlModel struct {
@@ -267,6 +268,17 @@ func (r *SQLRepositoryImpl) FindSections(ctx context.Context, statusPageID strin
 		return nil, err
 	}
 	return toSections(sms), nil
+}
+
+// LockPage holds the page's row on PostgreSQL, as an update of its columns does. SQLite has one
+// writer at a time, so there a transaction holds the page already (see limits.LockWorkspace).
+func (r *SQLRepositoryImpl) LockPage(ctx context.Context, statusPageID string) error {
+	if r.db.Dialect().Name() != dialect.PG {
+		return nil
+	}
+	var locked []string
+	return dbtx.DB(ctx, r.db).NewSelect().Model((*sqlModel)(nil)).Column("id").
+		Where("id = ?", statusPageID).For("NO KEY UPDATE").Scan(ctx, &locked)
 }
 
 func (r *SQLRepositoryImpl) ReplaceSections(ctx context.Context, statusPageID string, names []string) ([]*Section, error) {

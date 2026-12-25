@@ -184,8 +184,8 @@ type StatusPage struct {
 	AutoRefreshInterval int      `json:"autoRefreshInterval"`
 	Domains             []string `json:"domains"`
 	MonitorRefs         []string `json:"monitorRefs"`
-	// Sections are the page's sections
-	Sections []StatusPageSection `json:"sections"`
+	// Sections are the page's sections. Files exported before there were any don't have them.
+	Sections []StatusPageSection `json:"sections" required:"false"`
 }
 
 // StatusPageSection is a named part of a status page, with its monitors in order
