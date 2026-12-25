@@ -70,18 +70,6 @@ func (r *sqlIncidentRepository) list(ctx context.Context, statusPageID string, n
 	return incidents, nil
 }
 
-func (r *sqlIncidentRepository) find(ctx context.Context, statusPageID, id string) (*Incident, error) {
-	m := new(incidentModel)
-	err := dbtx.DB(ctx, r.db).NewSelect().Model(m).Where("id = ?", id).Where("status_page_id = ?", statusPageID).Scan(ctx)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil, ErrIncidentNotFound
-	}
-	if err != nil {
-		return nil, err
-	}
-	return m.incident(), nil
-}
-
 func (r *sqlIncidentRepository) Create(ctx context.Context, statusPageID string, incident *Incident) error {
 	incident.ID = uuid.NewString()
 	_, err := dbtx.DB(ctx, r.db).NewInsert().Model(toIncidentModel(statusPageID, incident)).Exec(ctx)
@@ -89,7 +77,11 @@ func (r *sqlIncidentRepository) Create(ctx context.Context, statusPageID string,
 }
 
 func (r *sqlIncidentRepository) Update(ctx context.Context, statusPageID, id string, change *UpdateIncidentDTO, now time.Time) (*Incident, error) {
-	query := dbtx.DB(ctx, r.db).NewUpdate().Model((*incidentModel)(nil)).Set("updated_at = ?", now).
+	if err := requireIncidentID(id); err != nil {
+		return nil, err
+	}
+	m := new(incidentModel)
+	query := dbtx.DB(ctx, r.db).NewUpdate().Model(m).Set("updated_at = ?", now).
 		Where("id = ?", id).Where("status_page_id = ?", statusPageID)
 	if change.Title != nil {
 		query.Set("title = ?", *change.Title)
@@ -108,22 +100,33 @@ func (r *sqlIncidentRepository) Update(ctx context.Context, statusPageID, id str
 			query.Set("resolved_at = NULL")
 		}
 	}
-	if err := requireIncident(requireOneRow(query.Exec(ctx))); err != nil {
+	err := query.Returning("*").Scan(ctx)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrIncidentNotFound
+	}
+	if err != nil {
 		return nil, err
 	}
-	return r.find(ctx, statusPageID, id)
+	return m.incident(), nil
 }
 
 func (r *sqlIncidentRepository) Delete(ctx context.Context, statusPageID, id string) error {
+	if err := requireIncidentID(id); err != nil {
+		return err
+	}
 	result, err := dbtx.DB(ctx, r.db).NewDelete().Model((*incidentModel)(nil)).
 		Where("id = ?", id).Where("status_page_id = ?", statusPageID).Exec(ctx)
-	return requireIncident(requireOneRow(result, err))
-}
-
-// requireIncident names the incident as what a write that changed no row didn't find
-func requireIncident(err error) error {
+	err = requireOneRow(result, err)
 	if errors.Is(err, ErrNotFound) {
 		return ErrIncidentNotFound
 	}
 	return err
+}
+
+// requireIncidentID answers an id that no incident can have, which PostgreSQL would refuse to compare
+func requireIncidentID(id string) error {
+	if _, err := uuid.Parse(id); err != nil {
+		return ErrIncidentNotFound
+	}
+	return nil
 }

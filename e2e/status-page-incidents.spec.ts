@@ -68,6 +68,7 @@ test('a visitor sees an incident from when it is posted until it is resolved', a
     });
     await incident.getByRole('button', { name: 'Edit incident' }).click();
     await dialog.getByRole('button', { name: 'Save' }).click();
+    for (const field of ['Title', 'Message', 'Severity']) await expect(dialog.getByLabel(field)).toBeDisabled();
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(incident.getByRole('button', { name: 'Edit incident' })).toBeFocused();
     await page.getByRole('button', { name: 'Post incident' }).click();

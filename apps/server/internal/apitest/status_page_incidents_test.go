@@ -146,7 +146,7 @@ func TestStatusPageIncidents_BelongToTheirPage(t *testing.T) {
 		shop, blog := a.createSectionedPage(t, "shop", nil), a.createSectionedPage(t, "blog", nil)
 		posted := a.postIncident(t, shop, map[string]any{"title": "Payments down"})
 
-		for _, path := range []string{blog + "/" + posted.ID, shop + "/" + uuid.NewString(), uuid.NewString() + "/" + posted.ID} {
+		for _, path := range []string{blog + "/" + posted.ID, shop + "/" + uuid.NewString(), shop + "/not-an-id", uuid.NewString() + "/" + posted.ID} {
 			assert.Equal(t, http.StatusNotFound, a.request(t, http.MethodPatch, incidentsPath+path, map[string]any{"resolved": true}, a.asAdmin).Code, path)
 			assert.Equal(t, http.StatusNotFound, a.request(t, http.MethodDelete, incidentsPath+path, nil, a.asAdmin).Code, path)
 		}

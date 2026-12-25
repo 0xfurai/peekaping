@@ -83,56 +83,59 @@ const IncidentDialog = ({
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="title"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("forms.labels.title")}</FormLabel>
-                  <FormControl>
-                    <Input maxLength={150} {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="message"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("status_pages.incidents.message")}</FormLabel>
-                  <FormControl>
-                    <Textarea className="max-h-72" rows={5} maxLength={5000} {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="severity"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("status_pages.incidents.severity")}</FormLabel>
-                  <Select value={field.value} onValueChange={field.onChange}>
+            {/* What is typed after the save was sent would go with the dialog */}
+            <fieldset disabled={isPending} className="min-w-0 space-y-4">
+              <FormField
+                control={form.control}
+                name="title"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("forms.labels.title")}</FormLabel>
                     <FormControl>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
+                      <Input maxLength={150} {...field} />
                     </FormControl>
-                    <SelectContent>
-                      {SEVERITIES.map((severity) => (
-                        <SelectItem key={severity} value={severity}>
-                          {t(`status_pages.incidents.severity_${severity}`)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="message"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("status_pages.incidents.message")}</FormLabel>
+                    <FormControl>
+                      <Textarea className="max-h-72" rows={5} maxLength={5000} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="severity"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("status_pages.incidents.severity")}</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {SEVERITIES.map((severity) => (
+                          <SelectItem key={severity} value={severity}>
+                            {t(`status_pages.incidents.severity_${severity}`)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </fieldset>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>
                 {t("common.cancel")}
