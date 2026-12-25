@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- fix: the web app opens faster. Every page load worked out the time zone list of the settings page, which held up the first paint for about half a second on a small machine, and each bar in the monitor list carried a tooltip it never showed. With 1,000 monitors, the list is on screen in 0.2 seconds instead of 1.0
+- fix: the server sends the web app gzipped, so a first visit loads 0.5 MB of script instead of 1.9 MB
 - fix: the page of a new monitor, opened before its first check, shows its important notifications and uptime as the checks come in. They stayed empty until a reload (PP-413)
 - fix: the push URL of a monitor that was changed from push to another type answers 404. It still recorded heartbeats when the type was changed through the API (PP-413)
 - fix: a check, push or status that was on its way when a monitor was changed to another type is dropped. It could set the status of the monitor and notify (PP-413)
