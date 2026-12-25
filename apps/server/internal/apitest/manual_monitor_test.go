@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"peekaping/internal/modules/heartbeat"
 	"peekaping/internal/modules/shared"
 
 	"github.com/stretchr/testify/assert"
@@ -31,18 +32,26 @@ func TestManualMonitor_TheStatusAPersonSetsIsRecordedRightAway(t *testing.T) {
 	a := newAppWithAdmin(t)
 	a.startLeaderJobs(t, "replica-a")
 	monitorID := decode[created](t, a.request(t, http.MethodPost, "/api/v1/monitors", manualMonitorBody("Office printer", "up"), a.asAdmin), http.StatusCreated).ID
+	// Only a change is important, so a periodic check that comes right after one doesn't count
+	changes := func() []*heartbeat.Model {
+		var important []*heartbeat.Model
+		for _, beat := range a.storedHeartbeats(t, monitorID) {
+			if beat.Important {
+				important = append(important, beat)
+			}
+		}
+		return important
+	}
+	seen := 0
 	becomes := func(status shared.MonitorStatus, message string) {
 		t.Helper()
-		require.Eventually(t, func() bool {
-			beats := a.storedHeartbeats(t, monitorID)
-			return len(beats) > 0 && beats[len(beats)-1].Status == status
-		}, 15*time.Second, 50*time.Millisecond)
-		beats := a.storedHeartbeats(t, monitorID)
-		latest := beats[len(beats)-1]
-		assert.Equal(t, message, latest.Msg)
-		assert.Equal(t, shared.LocalProbeID, latest.ProbeID)
-		assert.True(t, latest.Important)
-		assert.True(t, latest.Notified, "a change a person makes notifies like any other")
+		seen++
+		require.Eventually(t, func() bool { return len(changes()) == seen }, 15*time.Second, 50*time.Millisecond)
+		change := changes()[seen-1]
+		assert.Equal(t, status, change.Status)
+		assert.Equal(t, message, change.Msg)
+		assert.Equal(t, shared.LocalProbeID, change.ProbeID)
+		assert.True(t, change.Notified, "a change a person makes notifies like any other")
 	}
 
 	becomes(shared.MonitorStatusUp, "Set to Up by hand")

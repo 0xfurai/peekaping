@@ -10,6 +10,7 @@ import (
 	"peekaping/internal/netguard"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/gorilla/websocket"
 	"github.com/stretchr/testify/assert"
@@ -114,6 +115,19 @@ func TestWebSocketExecutor_Execute_DownWhenTheServerNeverAnswers(t *testing.T) {
 
 	assert.Equal(t, shared.MonitorStatusDown, result.Status)
 	assert.Contains(t, result.Message, "timeout")
+}
+
+func TestWebSocketExecutor_Execute_StopsWaitingWhenTheCheckIsCancelled(t *testing.T) {
+	address, _ := silentServer(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	time.AfterFunc(100*time.Millisecond, cancel)
+	monitor := &Monitor{ID: "ws", Type: "websocket", Name: "Socket", Timeout: 30, Config: `{"url":"ws://` + address + `"}`}
+
+	started := time.Now()
+	result := NewWebSocketExecutor(zap.NewNop().Sugar()).Execute(ctx, monitor, nil)
+
+	assert.Equal(t, shared.MonitorStatusDown, result.Status)
+	assert.Less(t, time.Since(started), 10*time.Second)
 }
 
 func TestWebSocketExecutor_Execute_Subprotocols(t *testing.T) {

@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - feat: `DISABLE_AUTH=true` turns login off, for one person at home: the web app opens straight to the monitors, without an account, and hides what is about accounts and other people. Anyone who can reach the server then has full control of it, so never expose it to the internet. It needs an install with one user or none, and unsetting it brings back the account and its password. See [Run without login](apps/docs/docs/self-hosting/disable-login.md) (#177, PP-412)
 - feat: an Apprise notification channel sends through an [Apprise API](https://github.com/caronc/apprise-api) server you run, which reaches many services Peekaping has no channel type for. It sends to Apprise URLs typed in the channel, or to a configuration saved on the server, limited by tags if you like. See [Apprise](apps/docs/docs/notifications/apprise.md) (PP-415)
 - feat: a WebSocket monitor connects to a `ws://` or `wss://` URL and is Up when the server accepts the upgrade. It can send headers and subprotocols, ignore TLS errors, and ignore a wrong `Sec-WebSocket-Accept` header (PP-413)
+  - Upgrade note: update your remote probes as well before you run a WebSocket monitor from them. An older probe can't check one.
 - feat: a manual monitor has the status a person sets, for something Peekaping can't check. Set it to Up or Down in the form, or with the buttons on the monitor's page: it is recorded at once and sends notifications like any other status change (#199, PP-413)
 
 ### Changed
@@ -22,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - fix: the page of a new monitor, opened before its first check, shows its important notifications and uptime as the checks come in. They stayed empty until a reload (PP-413)
+- fix: a PagerDuty event names the monitor's URL without its credentials, query and fragment, as the other channels do. It sent the URL as it was typed (PP-413)
 
 ## [0.2.0] - 2026-12-14
 

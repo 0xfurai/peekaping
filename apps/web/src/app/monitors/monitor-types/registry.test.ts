@@ -334,6 +334,17 @@ describe("monitor type registry", () => {
     expect(accepts("wss://example.com")).toBe(true);
     expect(accepts("https://example.com")).toBe(false);
     expect(accepts("example.com")).toBe(false);
+    expect(accepts("wss:example.com/feed")).toBe(false);
+  });
+
+  it("takes only an object with text values as the headers of a WebSocket monitor", () => {
+    const websocket = monitorTypes.find((definition) => definition.type === "websocket")!;
+    const accepts = (headers: string) => websocket.schema.safeParse({ ...websocket.defaultValues, headers }).success;
+    expect(accepts("")).toBe(true);
+    expect(accepts('{"X-Test":"1"}')).toBe(true);
+    expect(accepts('{"X-Test":1}')).toBe(false);
+    expect(accepts('["X-Test"]')).toBe(false);
+    expect(accepts("{")).toBe(false);
   });
 
   it("reads and writes the status of a manual monitor", () => {

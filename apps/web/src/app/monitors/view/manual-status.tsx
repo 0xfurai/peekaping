@@ -48,10 +48,8 @@ const ManualStatus = ({ monitor }: { monitor: MonitorMonitorResponseDto }) => {
           variant={current === status ? "default" : "outline"}
           aria-pressed={current === status}
           disabled={mutation.isPending || monitor.type_disabled}
-          onClick={() => {
-            if (current === status) return;
-            mutation.mutate({ path: { id: monitor.id }, body: { config: manualConfig(status) } });
-          }}
+          // Sent even when it is the status shown, since someone else may have changed it meanwhile
+          onClick={() => mutation.mutate({ path: { id: monitor.id }, body: { config: manualConfig(status) } })}
         >
           {label}
         </Button>

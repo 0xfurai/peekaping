@@ -160,9 +160,21 @@ func (s *WebSocketExecutor) upgrade(ctx context.Context, cfg *WebSocketConfig, t
 		target.User = nil
 	}
 
+	// The dialer heeds a cancelled context only until the connection is made, so a check that is
+	// cancelled while it waits for the server's answer closes the connection itself
+	dial := s.dialer(&net.Dialer{}).DialContext
+	stopWatching := func() bool { return true }
+	defer func() { stopWatching() }()
+
 	offered := cfg.subprotocols()
 	dialer := websocket.Dialer{
-		NetDialContext:   s.dialer(&net.Dialer{}).DialContext,
+		NetDialContext: func(dialCtx context.Context, network, addr string) (net.Conn, error) {
+			conn, err := dial(dialCtx, network, addr)
+			if err == nil {
+				stopWatching = context.AfterFunc(ctx, func() { _ = conn.Close() })
+			}
+			return conn, err
+		},
 		TLSClientConfig:  &tls.Config{InsecureSkipVerify: cfg.IgnoreTlsErrors}, // #nosec G402 -- the monitor's own setting
 		HandshakeTimeout: timeout,
 		Subprotocols:     offered,
