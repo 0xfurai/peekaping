@@ -293,6 +293,13 @@ type Config struct {
 	// in. It needs SSO to be set up.
 	DisablePasswordLogin bool `env:"DISABLE_PASSWORD_LOGIN" default:"false"`
 
+	// DisableAuth turns login off (PP-412), for an install one person uses at home or behind a proxy
+	// that handles login: the web app gets a session of the install's one user from
+	// POST /auth/open-session without credentials. Whoever can reach the address controls the
+	// install. Off by default, and read from the environment only, so that nobody can turn login off
+	// from a browser. Checked by ValidateDisableAuth, and at startup by auth.Service.ApplyLoginMode.
+	DisableAuth bool `env:"DISABLE_AUTH" default:"false"`
+
 	// InstallSettingsCacheLifetime is how long a process keeps the install settings it read from the
 	// database (package installsettings), so a change saved on another api replica takes effect
 	// within it. It has no environment variable: it is installsettings.DefaultCacheLifetime unless a

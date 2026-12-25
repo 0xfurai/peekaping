@@ -110,16 +110,18 @@ export type NextStepLink = {
 };
 
 // Where step 4 leads: the new monitor (or the list, when step 2 made none), status pages and
-// members, and for an instance admin the admin area's probes.
+// members (not without login), and for an instance admin the admin area's probes.
 export const nextStepLinks = ({
   monitorId,
   instanceAdmin,
+  loginOff = false,
 }: {
   monitorId: string | null;
   instanceAdmin: boolean;
+  loginOff?: boolean;
 }): NextStepLink[] => [
   monitorId ? { key: "monitor", path: `/monitors/${monitorId}` } : { key: "monitors", path: "/monitors" },
   { key: "status_pages", path: "/status-pages" },
-  { key: "members", path: "/settings/members" },
+  ...(loginOff ? [] : [{ key: "members", path: "/settings/members" } as const]),
   ...(instanceAdmin ? [{ key: "probes", path: "/admin/probes", outsideWorkspace: true } as const] : []),
 ];

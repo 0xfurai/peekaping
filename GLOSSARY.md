@@ -253,6 +253,10 @@ _Avoid_: Registration mode, signup policy
 The one OpenID Connect provider an install lets people sign in through, set in its environment (`OIDC_*`). The first sign-in links a person at the provider to the account with their verified email address, and the link decides from then on. Someone without an account is refused unless they come with an invite, the signup mode lets them in, or the install makes accounts for everyone the provider signs in. An account that SSO made has no password.
 _Avoid_: Identity provider, IdP, social login
 
+**Login off**:
+An install that opens without a login page (`DISABLE_AUTH`), for one person at home. Everyone who opens it acts as its one user. A new install gets a user without a password for that, which is deleted when login is turned on again, so that the first signup owns the install's workspace.
+_Avoid_: No-auth mode, anonymous access, guest mode
+
 **Suspension**:
 A workspace held back with a reason. Its monitors are kept, listed and editable, but none runs: no checks, no missed-push detection, no notifications, and a push to one of them answers 403. The reason `unverified` is for a workspace made by an open signup, and it ends when an owner of the workspace has a verified email address: when its owner verifies theirs, or when a user with a verified address becomes an owner. The reason `admin` is for a workspace an instance admin suspended, and it ends when an instance admin resumes it. The two are holds of their own, and a workspace under both is told as `admin` (a scheduled deletion is a third hold, told before them): each lifts only itself, so resuming leaves a workspace that still waits for verification waiting. A suspended workspace's public status pages and badges answer "unavailable" without saying why. Nothing is suspended on an install that runs `invite` or was upgraded to workspaces, until an instance admin suspends a workspace.
 _Avoid_: Disabled, frozen, paused (that's a monitor switched off by a person)

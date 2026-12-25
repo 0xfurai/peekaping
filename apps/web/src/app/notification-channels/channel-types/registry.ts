@@ -11,6 +11,7 @@ import { googleChatChannelType } from "./google-chat";
 import { grafanaOncallChannelType } from "./grafana-oncall";
 import { signalChannelType } from "./signal";
 import { gotifyChannelType } from "./gotify";
+import { appriseChannelType } from "./apprise";
 import { pushoverChannelType } from "./pushover";
 import { mattermostChannelType } from "./mattermost";
 import { matrixChannelType } from "./matrix";
@@ -44,6 +45,7 @@ export const channelTypes = [
   grafanaOncallChannelType,
   signalChannelType,
   gotifyChannelType,
+  appriseChannelType,
   pushoverChannelType,
   mattermostChannelType,
   matrixChannelType,

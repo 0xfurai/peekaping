@@ -31,6 +31,7 @@ var publicRoutes = map[string]string{
 	"POST /api/v1/auth/reset-password":  "authenticated by the single-use reset token in the body",
 	"POST /api/v1/auth/verify-email":    "authenticated by the single-use verification token in the body",
 	"GET /api/v1/api-keys/config":       "the API key prefix",
+	"POST /api/v1/auth/open-session":    "a session while login is off (DISABLE_AUTH): answers 404 otherwise",
 	"POST /api/v1/auth/sso/start":       "starts an SSO sign-in: a visitor has no session, and it answers 404 without a provider",
 	"POST /api/v1/auth/sso/callback":    "authenticated by the SSO provider's code and the flow token of the browser that started the sign-in",
 	"POST /api/v1/auth/sso/2fa":         "authenticated by the token an SSO sign-in gave and the account's 2FA code",
