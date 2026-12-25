@@ -2367,6 +2367,8 @@
     "reached": "عند الحد"
   },
   "monitor_groups": {
+    "edit": "تعديل المجموعات",
+    "edit_done": "تم",
     "new_group": "مجموعة جديدة",
     "new_group_inside": "مجموعة جديدة بداخلها",
     "rename": "إعادة تسمية",

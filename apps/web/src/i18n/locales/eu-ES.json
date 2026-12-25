@@ -2367,6 +2367,8 @@
     "reached": "Mugan"
   },
   "monitor_groups": {
+    "edit": "Editatu taldeak",
+    "edit_done": "Eginda",
     "new_group": "Talde berria",
     "new_group_inside": "Azpitalde berria",
     "rename": "Aldatu izena",

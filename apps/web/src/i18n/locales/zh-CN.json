@@ -2367,6 +2367,8 @@
     "reached": "已达限额"
   },
   "monitor_groups": {
+    "edit": "编辑分组",
+    "edit_done": "完成",
     "new_group": "新建分组",
     "new_group_inside": "在其中新建分组",
     "rename": "重命名",

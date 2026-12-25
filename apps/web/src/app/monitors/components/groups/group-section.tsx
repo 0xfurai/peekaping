@@ -2,6 +2,7 @@ import { useDroppable } from "@dnd-kit/core";
 import { SortableContext } from "@dnd-kit/sortable";
 import { useId } from "react";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
+import { cn } from "@/lib/utils";
 import { dropSide, useDragState } from "./drag-state";
 import type { DropTarget } from "./drop";
 import DropLine from "./drop-line";
@@ -12,10 +13,17 @@ import type { GroupNode } from "./tree";
 
 const EmptyGroup = ({ groupId }: { groupId: string }) => {
   const { t } = useLocalizedTranslation();
+  const { editing } = useGroupList();
   const data: DropTarget = { kind: "into", id: groupId };
   const { setNodeRef } = useDroppable({ id: `empty:${groupId}`, data });
   return (
-    <p ref={setNodeRef} className="mb-2 rounded-xl border border-dashed px-3 py-3 text-sm text-muted-foreground">
+    <p
+      ref={setNodeRef}
+      className={cn(
+        "mb-2 rounded-xl border border-dashed border-transparent px-3 py-3 text-sm text-muted-foreground",
+        editing && "border-border"
+      )}
+    >
       {t("monitor_groups.empty")}
     </p>
   );

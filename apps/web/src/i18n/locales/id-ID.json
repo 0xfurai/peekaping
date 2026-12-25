@@ -2367,6 +2367,8 @@
     "reached": "Mencapai batas"
   },
   "monitor_groups": {
+    "edit": "Edit grup",
+    "edit_done": "Selesai",
     "new_group": "Grup baru",
     "new_group_inside": "Grup baru di dalam",
     "rename": "Ganti nama",

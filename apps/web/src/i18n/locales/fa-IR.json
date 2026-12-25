@@ -2367,6 +2367,8 @@
     "reached": "به محدودیت رسیده"
   },
   "monitor_groups": {
+    "edit": "ویرایش گروه‌ها",
+    "edit_done": "انجام شد",
     "new_group": "گروه جدید",
     "new_group_inside": "گروه جدید در داخل",
     "rename": "تغییر نام",

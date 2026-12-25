@@ -2367,6 +2367,8 @@
     "reached": "Đã đạt giới hạn"
   },
   "monitor_groups": {
+    "edit": "Chỉnh sửa nhóm",
+    "edit_done": "Xong",
     "new_group": "Nhóm mới",
     "new_group_inside": "Nhóm con mới",
     "rename": "Đổi tên",
