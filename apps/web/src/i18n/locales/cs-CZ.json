@@ -2143,7 +2143,6 @@
           "maintenance": "Toto okno údržby nelze importovat: {{reason}}",
           "setting": "Peekaping nemá nastavení jako \"{{reason}}\", proto se vynechá.",
           "custom_css": "Vlastní CSS se vynechá, protože je napsané pro stránku Uptime Kuma.",
-          "domain_expiry": "Peekaping neupozorňuje na blížící se vypršení domény. Monitory se zapnutým tímto upozorněním: {{number}}",
           "value": "Nastavení \"{{reason}}\" dostane jinou hodnotu.",
           "webhook_payload": "Webhook odesílá data ve formátu Peekaping, ne Uptime Kuma. Zkontrolujte, co je přijímá.",
           "page_group": "Skupina monitorů nemůže být na stránce stavu, proto jsou tam místo ní monitory, které obsahuje.",

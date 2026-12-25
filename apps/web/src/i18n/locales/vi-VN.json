@@ -2143,7 +2143,6 @@
           "maintenance": "Không thể nhập lịch bảo trì này: {{reason}}",
           "setting": "Peekaping không có cài đặt nào như \"{{reason}}\", nên nó bị bỏ qua.",
           "custom_css": "CSS tùy chỉnh bị bỏ qua vì nó được viết cho trang của Uptime Kuma.",
-          "domain_expiry": "Peekaping không cảnh báo khi tên miền sắp hết hạn. Số giám sát đang bật cảnh báo đó: {{number}}",
           "value": "Cài đặt \"{{reason}}\" nhận một giá trị khác.",
           "webhook_payload": "Webhook gửi dữ liệu theo định dạng của Peekaping, không phải của Uptime Kuma. Hãy kiểm tra hệ thống nhận dữ liệu này.",
           "page_group": "Nhóm giám sát không thể nằm trên trang trạng thái, nên các giám sát trong nhóm được đưa lên đó thay thế.",

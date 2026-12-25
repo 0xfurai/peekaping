@@ -2143,7 +2143,6 @@
           "maintenance": "无法导入此维护窗口：{{reason}}",
           "setting": "Peekaping 没有类似“{{reason}}”的设置，因此将其略过。",
           "custom_css": "自定义 CSS 不会导入，因为它是为 Uptime Kuma 的页面编写的。",
-          "domain_expiry": "Peekaping 不会在域名即将到期时发出警告。开启了该警告的监控：{{number}}",
           "value": "设置“{{reason}}”会改用另一个值。",
           "webhook_payload": "Webhook 发送的是 Peekaping 的数据格式，而不是 Uptime Kuma 的。请检查接收端。",
           "page_group": "监控分组不能放在状态页面上，因此改为放置分组中的监控。",

@@ -2143,7 +2143,6 @@
           "maintenance": "이 유지보수 창은 가져올 수 없습니다: {{reason}}",
           "setting": "Peekaping에는 \"{{reason}}\" 같은 설정이 없으므로 제외됩니다.",
           "custom_css": "사용자 지정 CSS는 Uptime Kuma 페이지용으로 작성되어 가져오지 않습니다.",
-          "domain_expiry": "Peekaping은 도메인 만료가 임박해도 경고하지 않습니다. 이 경고가 켜져 있는 모니터: {{number}}",
           "value": "\"{{reason}}\" 설정은 다른 값으로 바뀝니다.",
           "webhook_payload": "웹훅은 Uptime Kuma가 아닌 Peekaping의 데이터 형식으로 전송합니다. 웹훅을 받는 쪽을 확인하세요.",
           "page_group": "모니터 그룹은 상태 페이지에 표시할 수 없으므로 그룹에 속한 모니터가 대신 표시됩니다.",

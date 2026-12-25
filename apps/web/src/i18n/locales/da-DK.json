@@ -2143,7 +2143,6 @@
           "maintenance": "Dette vedligeholdelsesvindue kan ikke importeres: {{reason}}",
           "setting": "Peekaping har ingen indstilling som \"{{reason}}\", så den udelades.",
           "custom_css": "Brugerdefineret CSS udelades, fordi den er skrevet til Uptime Kumas side.",
-          "domain_expiry": "Peekaping advarer ikke, når et domæne er ved at udløbe. Monitorer med den advarsel slået til: {{number}}",
           "value": "Indstillingen \"{{reason}}\" får en anden værdi.",
           "webhook_payload": "Webhooken sender data i Peekapings format, ikke Uptime Kumas. Kontrollér det, der modtager dem.",
           "page_group": "En monitorgruppe kan ikke være på en statusside, så monitorerne i den er der i stedet.",

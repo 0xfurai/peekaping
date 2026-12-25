@@ -2143,7 +2143,6 @@
           "maintenance": "Dit onderhoudsvenster kan niet worden geïmporteerd: {{reason}}",
           "setting": "Peekaping heeft geen instelling zoals \"{{reason}}\", dus die wordt weggelaten.",
           "custom_css": "Aangepaste CSS wordt weggelaten, omdat die voor de pagina van Uptime Kuma is geschreven.",
-          "domain_expiry": "Peekaping waarschuwt niet wanneer een domein bijna verloopt. Monitors met die waarschuwing aan: {{number}}",
           "value": "De instelling \"{{reason}}\" krijgt een andere waarde.",
           "webhook_payload": "De webhook verstuurt het gegevensformaat van Peekaping, niet dat van Uptime Kuma. Controleer wat hem ontvangt.",
           "page_group": "Een monitorgroep kan niet op een statuspagina staan, dus de monitors uit die groep staan er in plaats daarvan.",

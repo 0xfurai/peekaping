@@ -2143,7 +2143,6 @@
           "maintenance": "Seda hoolduse ajavahemikku ei saa importida: {{reason}}",
           "setting": "Peekapingis pole sellist seadet nagu \"{{reason}}\", seega jäetakse see välja.",
           "custom_css": "Kohandatud CSS jäetakse välja, sest see on kirjutatud Uptime Kuma lehe jaoks.",
-          "domain_expiry": "Peekaping ei hoiata, kui domeen hakkab aeguma. Monitoorid, millel see hoiatus on sisse lülitatud: {{number}}",
           "value": "Seade \"{{reason}}\" saab teise väärtuse.",
           "webhook_payload": "Webhook saadab andmeid Peekapingi vormingus, mitte Uptime Kuma omas. Kontrolli, mis neid vastu võtab.",
           "page_group": "Monitoride grupp ei saa olla olekusivul, seega on seal selle asemel grupis olevad monitoorid.",

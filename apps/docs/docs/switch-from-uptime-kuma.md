@@ -65,7 +65,7 @@ The parameters `status`, `msg` and `ping` stay the same. The token usually stays
 
 | Uptime Kuma | Peekaping |
 |---|---|
-| Monitors | Monitors of the same type, with their intervals, retries and settings. A paused monitor stays paused, and one in upside down mode stays in [upside-down mode](upside-down-mode.md). A manual monitor keeps the status it shows, and one without a status comes over paused |
+| Monitors | Monitors of the same type, with their intervals, retries and settings. A paused monitor stays paused, and one in upside down mode stays in [upside-down mode](upside-down-mode.md). A manual monitor keeps the status it shows, and one without a status comes over paused. One that warns before its [domain expires](./domain-expiry.md) still does |
 | Groups | Monitor groups, nested and in the same order. A monitor in a paused group comes over paused |
 | Tags | Tags. A tag with a value becomes a tag of its own, such as `region: eu` |
 | Notifications | Notification channels, linked to the same monitors |
@@ -86,6 +86,7 @@ The parameters `status`, `msg` and `ping` stay the same. The token usually stays
 
 Most differences are in the preview. These aren't:
 
+- The warnings about an expiring domain come 30, 14, 7 and 1 days before, and once it has expired. The days can't be changed. If you chose your own in Uptime Kuma, the preview names them.
 - An SMTP monitor without a security setting doesn't try STARTTLS.
 - A keyword monitor looks for the keyword in the response as it was sent. Uptime Kuma removes the spaces from a JSON response first.
 - Markdown in the description or footer of a status page, or in an incident, is shown as plain text.

@@ -2143,7 +2143,6 @@
           "maintenance": "Šio priežiūros laikotarpio importuoti negalima: {{reason}}",
           "setting": "Peekaping neturi tokio nustatymo kaip „{{reason}}“, todėl jis praleidžiamas.",
           "custom_css": "Pasirinktinis CSS praleidžiamas, nes jis parašytas Uptime Kuma puslapiui.",
-          "domain_expiry": "Peekaping neįspėja, kai baigiasi domeno galiojimas. Monitoriai su įjungtu šiuo įspėjimu: {{number}}",
           "value": "Nustatymas „{{reason}}“ gauna kitą reikšmę.",
           "webhook_payload": "Webhook siunčia Peekaping, o ne Uptime Kuma duomenų formatą. Patikrinkite tai, kas jį gauna.",
           "page_group": "Monitorių grupės negali būti būsenos puslapyje, todėl vietoj grupės ten rodomi joje esantys monitoriai.",

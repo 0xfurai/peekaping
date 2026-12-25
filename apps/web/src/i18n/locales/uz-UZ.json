@@ -2142,7 +2142,6 @@
           "maintenance": "Bu texnik xizmat oynasini import qilib bo'lmaydi: {{reason}}",
           "setting": "Peekaping'da \"{{reason}}\" kabi sozlama yo'q, shuning uchun u qoldiriladi.",
           "custom_css": "Maxsus CSS qoldirib ketiladi, chunki u Uptime Kuma sahifasi uchun yozilgan.",
-          "domain_expiry": "Peekaping domen muddati tugashiga oz qolganda ogohlantirmaydi. Bu ogohlantirish yoqilgan kuzatishlar: {{number}}",
           "value": "\"{{reason}}\" sozlamasi boshqa qiymat oladi.",
           "webhook_payload": "Webhook Uptime Kuma'ning emas, Peekaping'ning ma'lumot formatini yuboradi. Uni qabul qiladigan tizimni tekshiring.",
           "page_group": "Monitor guruhi holat sahifasida bo'la olmaydi, shuning uchun uning o'rniga guruhdagi kuzatishlar turadi.",

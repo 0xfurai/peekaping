@@ -18,7 +18,7 @@ test('@critical an owner previews an Uptime Kuma database, imports it, and its m
     insert('setting', { key: 'keepDataPeriodDays', value: '180', type: 'general' });
     const parent = insert('monitor', { name: group, type: 'group', interval: 60 });
     const http = { type: 'http', url: targetURL(id), interval: 20, retry_interval: 20, timeout: 16, maxretries: 0, parent };
-    const monitor = insert('monitor', { name: website, ...http });
+    const monitor = insert('monitor', { name: website, ...http, domain_expiry_notification: 1 });
     insert('monitor', { name: inverted, ...http, upside_down: 1 });
     insert('monitor', { name: game, type: 'steam', interval: 60 });
     for (const [name, config] of [
@@ -37,7 +37,7 @@ test('@critical an owner previews an Uptime Kuma database, imports it, and its m
   const workspace = (await created.json()).data.id as string;
   const monitors = async () => {
     const response = await api.get('monitors', { headers: { 'X-Workspace-ID': workspace } });
-    return ((await response.json()).data ?? []) as { name: string }[];
+    return ((await response.json()).data ?? []) as { name: string; domain_expiry_notification: boolean }[];
   };
 
   try {
@@ -81,7 +81,9 @@ test('@critical an owner previews an Uptime Kuma database, imports it, and its m
     const result = page.getByRole('dialog').filter({ hasText: 'Import finished' });
     await expect(result.getByTestId('kuma-created')).toContainText('Monitors: 2');
     await result.getByRole('button', { name: 'Close' }).first().click();
-    expect((await monitors()).map((monitor) => monitor.name).sort()).toEqual([inverted, website]);
+    const imports = await monitors();
+    expect(imports.map((monitor) => monitor.name).sort()).toEqual([inverted, website]);
+    expect(imports.filter((monitor) => monitor.domain_expiry_notification).map((monitor) => monitor.name)).toEqual([website]);
 
     // The monitors are in their group, and run: the target answers, so the upside down one is Down
     await page.goto(`/w/${workspace}/monitors`);

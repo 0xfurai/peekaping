@@ -2143,7 +2143,6 @@
           "maintenance": "呢個維護時段匯入唔到：{{reason}}",
           "setting": "Peekaping 冇好似「{{reason}}」咁嘅設定，所以會略過。",
           "custom_css": "自訂 CSS 唔會匯入，因為佢係為 Uptime Kuma 嘅頁面而寫。",
-          "domain_expiry": "Peekaping 唔會喺網域就快到期時發出警告。開咗呢個警告嘅監控：{{number}}",
           "value": "設定「{{reason}}」會用另一個值。",
           "webhook_payload": "Webhook 傳送嘅係 Peekaping 嘅資料格式，唔係 Uptime Kuma 嘅。請檢查接收嗰邊。",
           "page_group": "監控器群組唔可以放喺狀態頁面，所以會改為放群組入面嘅監控。",

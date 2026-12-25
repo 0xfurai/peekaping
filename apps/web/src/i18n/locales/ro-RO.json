@@ -2142,7 +2142,6 @@
           "maintenance": "Această fereastră de întreținere nu poate fi importată: {{reason}}",
           "setting": "Peekaping nu are o setare precum \"{{reason}}\", așa că este omisă.",
           "custom_css": "CSS-ul personalizat este omis, pentru că este scris pentru pagina Uptime Kuma.",
-          "domain_expiry": "Peekaping nu avertizează când un domeniu este pe cale să expire. Monitoare cu această avertizare activată: {{number}}",
           "value": "Setarea \"{{reason}}\" primește altă valoare.",
           "webhook_payload": "Webhook-ul trimite formatul de date al Peekaping, nu pe cel al Uptime Kuma. Verificați ce îl primește.",
           "page_group": "Un grup de monitoare nu poate fi pe o pagină de stare, așa că monitoarele din el apar acolo în locul lui.",

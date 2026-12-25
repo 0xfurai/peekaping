@@ -55,7 +55,6 @@ const NOTES: Record<string, string> = {
   "kuma_channel_skipped_provider:apprise": "notes.apprise",
   kuma_maintenance_skipped: "notes.maintenance",
   kuma_setting_dropped: "notes.setting",
-  "kuma_setting_dropped:domain_expiry_notification": "notes.domain_expiry",
   "kuma_setting_dropped:custom_css": "notes.custom_css",
   kuma_value_changed: "notes.value",
   "kuma_value_changed:payload": "notes.webhook_payload",
@@ -85,7 +84,7 @@ export const settingName = (setting: string): string =>
     .toLowerCase();
 
 // The kinds and reasons whose sentence holds the values itself
-const IN_ITS_SENTENCE = new Set(["domain_expiry_notification", "retention_replaced", "cert_days_replaced"]);
+const IN_ITS_SENTENCE = new Set(["retention_replaced", "cert_days_replaced"]);
 
 export type NoteLine = {
   key: string;

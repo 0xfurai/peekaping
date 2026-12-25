@@ -79,8 +79,8 @@ func (b *monitorBuild) fail(problem string) { b.problem = problem }
 
 // monitor maps one row of the monitor table that is not a group, and says false for one that doesn't
 // come over, which it has added a note for. It gives the monitor's Ref, Name, Type, intervals,
-// retries, UpsideDown, Config and PushToken. The links, the group, the position and whether the monitor is
-// active are the caller's (arrange.go).
+// retries, UpsideDown, DomainExpiryNotification, Config and PushToken. The links, the group, the
+// position and whether the monitor is active are the caller's (arrange.go).
 func (c *converter) monitor(r row) (workspaceport.Monitor, bool) {
 	kind, known := monitorKinds[r.text("type")]
 	original := c.about(workspaceport.RecordMonitor, r.ref(), r.text("name"))
@@ -93,6 +93,7 @@ func (c *converter) monitor(r row) (workspaceport.Monitor, bool) {
 		Ref: r.ref(), Name: c.fitName(workspaceport.RecordMonitor, r.ref(), r.text("name"), kind.to, 3, maxMonitorName), Type: kind.to,
 		MaxRetries: atMost(r.integer("maxretries")), ResendInterval: atMost(r.integer("resend_interval")),
 		LocationRule: string(shared.LocationRuleAny), UpsideDown: r.flag("upside_down"),
+		DomainExpiryNotification: r.flag("domain_expiry_notification"),
 	}
 	b := &monitorBuild{about: c.about(workspaceport.RecordMonitor, m.Ref, m.Name), r: r, out: &m, config: map[string]any{}}
 	b.times(kind.timeout)

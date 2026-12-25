@@ -2143,7 +2143,6 @@
           "maintenance": "Esta janela de manutenção não pode ser importada: {{reason}}",
           "setting": "O Peekaping não tem uma configuração como \"{{reason}}\", então ela é deixada de fora.",
           "custom_css": "O CSS personalizado fica de fora, porque foi escrito para a página do Uptime Kuma.",
-          "domain_expiry": "O Peekaping não avisa quando um domínio está prestes a expirar. Monitores com esse aviso ativado: {{number}}",
           "value": "A configuração \"{{reason}}\" recebe outro valor.",
           "webhook_payload": "O webhook envia o formato de dados do Peekaping, não o do Uptime Kuma. Verifique o que o recebe.",
           "page_group": "Um grupo de monitores não pode estar em uma página de status, então os monitores dele aparecem lá no lugar.",

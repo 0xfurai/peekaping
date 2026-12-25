@@ -2142,7 +2142,6 @@
           "maintenance": "Ní féidir an fhuinneog chothromaíochta seo a iompórtáil: {{reason}}",
           "setting": "Níl aon socrú cosúil le \"{{reason}}\" ag Peekaping, mar sin fágtar ar lár é.",
           "custom_css": "Fágtar CSS saincheaptha ar lár, mar gur scríobhadh é do leathanach Uptime Kuma.",
-          "domain_expiry": "Ní thugann Peekaping rabhadh nuair atá fearann ar tí dul in éag. Monatóirí a bhfuil an rabhadh sin curtha ar siúl iontu: {{number}}",
           "value": "Faigheann an socrú \"{{reason}}\" luach eile.",
           "webhook_payload": "Seolann an webhook formáid sonraí Peekaping, ní formáid Uptime Kuma. Seiceáil cibé rud a fhaigheann é.",
           "page_group": "Ní féidir grúpa monatóirí a bheith ar leathanach stádais, mar sin tá na monatóirí atá ann ansin ina ionad.",

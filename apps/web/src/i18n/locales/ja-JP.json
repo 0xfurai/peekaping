@@ -2143,7 +2143,6 @@
           "maintenance": "このメンテナンス時間帯はインポートできません: {{reason}}",
           "setting": "Peekapingには「{{reason}}」のような設定がないため、除外されます。",
           "custom_css": "カスタムCSSはUptime Kumaのページ用に書かれているため、取り込まれません。",
-          "domain_expiry": "Peekapingはドメインの有効期限が近づいても警告しません。この警告が有効になっているモニター: {{number}}",
           "value": "設定「{{reason}}」は別の値になります。",
           "webhook_payload": "WebhookはUptime KumaではなくPeekapingのデータ形式で送信します。受信側を確認してください。",
           "page_group": "モニターグループはステータスページに表示できないため、代わりにグループ内のモニターが表示されます。",
