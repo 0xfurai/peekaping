@@ -89,6 +89,8 @@ func pagerTreeAlertID(mon *monitor.Model, hb *heartbeat.Model, isProbeEvent bool
 	case isProbeEvent:
 		// Alerts of one probe are one alert: the same ID, in the form of PagerDuty's dedup key
 		return fmt.Sprintf("Peekaping/%s", mon.ID)
+	case hb == nil && mon.IsDomainExpiry():
+		return domainAlertID(mon)
 	case hb == nil:
 		// A certificate-expiry warning gets a new alert each time: PP-136 gives it its own identity
 		return fmt.Sprintf("monitor-%s-%d", mon.ID, time.Now().Unix())
@@ -107,6 +109,9 @@ func pagerTreeTitle(mon *monitor.Model, hb *heartbeat.Model, isProbeEvent bool) 
 			statusText = "online"
 		}
 		return fmt.Sprintf("%s is %s", mon.Name, statusText)
+	}
+	if hb == nil && mon.IsDomainExpiry() {
+		return domainAlertTitle(mon)
 	}
 	if hb != nil {
 		statusText := "DOWN"

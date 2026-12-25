@@ -937,6 +937,10 @@
         "title": "Konfiguracja Redis"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Wysyła powiadomienie 30, 14, 7 i 1 dzień przed wygaśnięciem rejestracji domeny oraz raz, gdy wygaśnie.",
+          "label": "Powiadom przed wygaśnięciem domeny"
+        },
         "intervals": {
           "heartbeat_retry": "Interwał ponownego próby (ponawiaj co {{seconds}} sekund)",
           "interval_too_short": "Nie może być mniejszy niż {{minimum}} s",
@@ -1125,6 +1129,16 @@
           "description": "Ta czynność trwale usunie całą historię pomiarów heartbeat oraz statystyki dostępności dla tego monitoru. Monitor będzie wyglądał tak, jakby został właśnie utworzony. Nie można cofnąć tej akcji.",
           "title": "Resetuj dane monitora"
         }
+      },
+      "domain": {
+        "checking": "Sprawdzanie domeny…",
+        "expired": "Wygasła",
+        "lookup_failed": "Ostatnie sprawdzenie nie powiodło się. Zostanie ponowione w ciągu godziny.",
+        "no_domain": "Ten cel nie ma zarejestrowanej domeny.",
+        "no_expiry_date": "Rejestr nie podaje daty wygaśnięcia tej domeny.",
+        "not_found": "Rejestr nie zna tej domeny.",
+        "title": "Domena",
+        "unsupported_tld": "Rejestr tej domeny nie publikuje dat wygaśnięcia przez RDAP."
       },
       "expiring_soon": "Wygasa wkrótce",
       "for": "dla",

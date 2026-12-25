@@ -937,6 +937,10 @@
         "title": "Redis-asetukset"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Lähettää ilmoituksen 30, 14, 7 ja 1 päivää ennen verkkotunnuksen rekisteröinnin päättymistä sekä kerran, kun se on vanhentunut.",
+          "label": "Ilmoita ennen verkkotunnuksen vanhenemista"
+        },
         "intervals": {
           "heartbeat_retry": "Sydämen tarkistuksen uudelleenyritysaika (Uudelleenyrittää joka {{seconds}} sekuntia)",
           "interval_too_short": "Ei voi olla alle {{minimum}} sekuntia",
@@ -1125,6 +1129,16 @@
           "description": "Tämä poistaa pysyvästi tämän monitorin heartbeat-historian ja uptime-tilastot. Tarkkailija näyttää siltä, kuin se olisi juuri luotu. Tätä toimintoa ei voi peruuttaa.",
           "title": "Nollaa monitorin tiedot"
         }
+      },
+      "domain": {
+        "checking": "Haetaan verkkotunnuksen tietoja…",
+        "expired": "Vanhentunut",
+        "lookup_failed": "Viimeisin haku epäonnistui. Sitä yritetään uudelleen tunnin sisällä.",
+        "no_domain": "Tällä kohteella ei ole rekisteröityä verkkotunnusta.",
+        "no_expiry_date": "Rekisteri ei ilmoita tämän verkkotunnuksen vanhenemispäivää.",
+        "not_found": "Rekisteri ei tunne tätä verkkotunnusta.",
+        "title": "Verkkotunnus",
+        "unsupported_tld": "Tämän verkkotunnuksen rekisteri ei julkaise vanhenemispäiviä RDAP:n kautta."
       },
       "expiring_soon": "Viemässä pian",
       "for": "jolle",

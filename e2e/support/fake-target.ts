@@ -40,3 +40,11 @@ export async function receivedWebhooks(request: APIRequestContext, id: string): 
   expect(response.ok(), `read webhooks ${id} from the e2e target`).toBeTruthy();
   return response.json();
 }
+
+// Sets when a domain under .test expires, as its registry answers the server (RDAP_BOOTSTRAP_URL)
+export async function setDomainExpiry(request: APIRequestContext, domain: string, expiresAt: Date) {
+  const response = await request.put(`${targetControlURL}/domains/${domain}`, {
+    data: { expiresAt: expiresAt.toISOString() },
+  });
+  expect(response.ok(), `set when ${domain} expires`).toBeTruthy();
+}

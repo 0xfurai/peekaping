@@ -937,6 +937,10 @@
         "title": "Configuración de Redis"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Envía una notificación 30, 14, 7 y 1 día antes de que venza el registro del dominio, y una vez cuando ha caducado.",
+          "label": "Avisar antes de que caduque el dominio"
+        },
         "intervals": {
           "heartbeat_retry": "Intervalo de reintentos de latido (Reintentar cada {{seconds}} segundos)",
           "interval_too_short": "No puede ser menos de {{minimum}} segundos",
@@ -1125,6 +1129,16 @@
           "description": "Esto eliminará permanentemente todo el historial de latidos y las estadísticas de tiempo de actividad de este monitor. El monitor aparecerá como si acabara de crearse. Esta acción no se puede deshacer.",
           "title": "Restablecer datos del monitor"
         }
+      },
+      "domain": {
+        "checking": "Consultando el dominio…",
+        "expired": "Caducado",
+        "lookup_failed": "La última consulta falló. Se volverá a intentar en menos de una hora.",
+        "no_domain": "Este objetivo no tiene un dominio registrado.",
+        "no_expiry_date": "El registro no indica la fecha de caducidad de este dominio.",
+        "not_found": "El registro no conoce este dominio.",
+        "title": "Dominio",
+        "unsupported_tld": "El registro de este dominio no publica fechas de caducidad por RDAP."
       },
       "expiring_soon": "Vencimiento próximo",
       "for": "para",

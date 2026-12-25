@@ -20,6 +20,7 @@ const savedMonitor = (body: ReturnType<typeof serializeMonitor>): MonitorMonitor
   resend_interval: body.resend_interval ?? 0,
   location_rule: body.location_rule ?? "any",
   location_threshold: body.location_threshold ?? null,
+  domain_expiry_notification: body.domain_expiry_notification ?? false,
   proxy_id: body.proxy_id ?? "",
   push_token: body.push_token ?? "",
   probe_ids: body.probe_ids ?? ["local"],
@@ -111,6 +112,13 @@ describe("monitor type registry", () => {
           expect(body.location_rule).toBe(location_rule);
           expect(body.location_threshold).toBeNull();
         }
+      });
+
+      it("reads back the domain expiry setting it writes", () => {
+        const body = definition.serialize({ ...definition.defaultValues, domain_expiry_notification: true } as never);
+        expect(body.domain_expiry_notification).toBe(true);
+        expect(deserializeMonitor(savedMonitor(body)).domain_expiry_notification).toBe(true);
+        expect(definition.defaultValues.domain_expiry_notification).toBe(false);
       });
 
       it("starts on the any rule", () => {

@@ -38,6 +38,7 @@ import (
 	"testing"
 	"time"
 
+	"peekaping/internal/modules/domain_expiry"
 	"peekaping/internal/modules/monitor_tls_info"
 	"peekaping/internal/modules/workspace"
 	"peekaping/internal/modules/workspaceport"
@@ -154,8 +155,9 @@ var isolationCases = map[string]isolationCase{
 	"GET /api/v1/monitors/{id}/stats/points": byID("monitor", func(isolationIDs) []isolationRequest {
 		return []isolationRequest{{query: "?granularity=hour&since=" + isolationSince, status: http.StatusNotFound}}
 	}),
-	"GET /api/v1/monitors/{id}/stats/uptime": byID("monitor", plain),
-	"GET /api/v1/monitors/{id}/tls":          byID("monitor", plain),
+	"GET /api/v1/monitors/{id}/stats/uptime":  byID("monitor", plain),
+	"GET /api/v1/monitors/{id}/tls":           byID("monitor", plain),
+	"GET /api/v1/monitors/{id}/domain-expiry": byID("monitor", plain),
 
 	"GET /api/v1/notification-channels": byID("", listOf()),
 	"POST /api/v1/notification-channels": byID("", func(isolationIDs) []isolationRequest {
@@ -465,7 +467,10 @@ func newIsolationWorld(t *testing.T, a *app) *isolationWorld {
 	proxy := decode[created](t, a.request(t, http.MethodPost, "/api/v1/proxies", proxyBody(aliceOnly+".example"), a.asAdmin), http.StatusCreated).ID
 	tag := decode[created](t, a.request(t, http.MethodPost, "/api/v1/tags", tagBody(aliceOnly+"-tag"), a.asAdmin), http.StatusCreated).ID
 	monitor := a.createMonitorWithHistory(t, aliceOnly+" monitor", channel, tag)
-	require.NoError(t, a.container.Invoke(func(tls monitor_tls_info.Repository) error {
+	require.NoError(t, a.container.Invoke(func(tls monitor_tls_info.Repository, domains domain_expiry.Repository) error {
+		if err := domains.Save(context.Background(), &domain_expiry.State{MonitorID: monitor, Domain: aliceOnly + ".example", NextLookupAt: time.Now()}); err != nil {
+			return err
+		}
 		_, err := tls.Upsert(context.Background(), monitor, `{"valid":true}`)
 		return err
 	}))
@@ -606,6 +611,7 @@ func (w *isolationWorld) apiView(t *testing.T) map[string]string {
 	paths := []string{
 		"/api/v1/monitors", "/api/v1/monitors/" + w.ids["monitor"], "/api/v1/monitors/" + w.ids["monitor"] + "/heartbeats",
 		"/api/v1/monitors/" + w.ids["monitor"] + "/stats/uptime", "/api/v1/monitors/" + w.ids["monitor"] + "/tls",
+		"/api/v1/monitors/" + w.ids["monitor"] + "/domain-expiry",
 		"/api/v1/notification-channels", "/api/v1/notification-channels/" + w.ids["channel"],
 		"/api/v1/proxies", "/api/v1/proxies/" + w.ids["proxy"],
 		"/api/v1/tags", "/api/v1/tags/" + w.ids["tag"],
@@ -724,6 +730,7 @@ func TestIsolation_AMemberOfAnotherWorkspaceReachesNothingOfThisOne(t *testing.T
 		require.NotEmpty(t, before.db["monitors"])
 		require.NotEmpty(t, before.db["heartbeats"])
 		require.NotEmpty(t, before.db["monitor_tls_info"])
+		require.NotEmpty(t, before.db["monitor_domain_expiry"])
 
 		t.Run("as a member", func(t *testing.T) {
 			w.walk(t, w.bob, false, func(string) bool { return false })

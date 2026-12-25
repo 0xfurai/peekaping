@@ -937,6 +937,10 @@
         "title": "Redis 設定"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "在網域註冊到期前 30、14、7 及 1 日各傳送一次通知，到期後再傳送一次。",
+          "label": "網域到期前通知"
+        },
         "intervals": {
           "heartbeat_retry": "心跳重試間隔（每 {{seconds}} 秒重試）",
           "interval_too_short": "不能少於 {{minimum}} 秒",
@@ -1125,6 +1129,16 @@
           "description": "此操作將永久刪除該監控的所有心跳歷史與正常運行時間統計資料。該監控將看起來就像剛建立時一樣。此操作無法撤銷。",
           "title": "重設監控資料"
         }
+      },
+      "domain": {
+        "checking": "正在查詢網域…",
+        "expired": "已到期",
+        "lookup_failed": "上次查詢失敗，將於一小時內重試。",
+        "no_domain": "此目標沒有已註冊的網域。",
+        "no_expiry_date": "註冊局沒有提供此網域的到期日。",
+        "not_found": "註冊局沒有此網域的記錄。",
+        "title": "網域",
+        "unsupported_tld": "此網域的註冊局沒有透過 RDAP 公佈到期日。"
       },
       "expiring_soon": "即將到期",
       "for": "用於",

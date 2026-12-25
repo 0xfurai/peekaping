@@ -937,6 +937,10 @@
         "title": "Configuração do Redis"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Envia uma notificação 30, 14, 7 e 1 dia antes de o registro do domínio vencer, e uma vez quando ele expirar.",
+          "label": "Avisar antes que o domínio expire"
+        },
         "intervals": {
           "heartbeat_retry": "Intervalo de reenvio do heartbeat (Reenviar a cada {{seconds}} segundos)",
           "interval_too_short": "Não pode ser menor que {{minimum}} segundos",
@@ -1125,6 +1129,16 @@
           "description": "Esta ação excluirá permanentemente todo o histórico de heartbeats e as estatísticas de tempo de atividade deste monitor. O monitor aparecerá como se fosse recém‑criado. Esta ação não pode ser desfeita.",
           "title": "Redefinir Dados do Monitor"
         }
+      },
+      "domain": {
+        "checking": "Consultando o domínio…",
+        "expired": "Expirado",
+        "lookup_failed": "A última consulta falhou. Ela será repetida em até uma hora.",
+        "no_domain": "Este alvo não tem um domínio registrado.",
+        "no_expiry_date": "O registro não informa a data de expiração deste domínio.",
+        "not_found": "O registro não conhece este domínio.",
+        "title": "Domínio",
+        "unsupported_tld": "O registro deste domínio não publica datas de expiração via RDAP."
       },
       "expiring_soon": "Expira em breve",
       "for": "para",

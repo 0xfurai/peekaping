@@ -79,6 +79,11 @@ type GetTLSInfoParams struct {
 }
 type GetTLSInfoInput = httpx.Input[httpx.NoBody, GetTLSInfoParams]
 
+type GetDomainExpiryParams struct {
+	Id string `path:"id" doc:"Monitor ID" required:"true"`
+}
+type GetDomainExpiryInput = httpx.Input[httpx.NoBody, GetDomainExpiryParams]
+
 // MonitorTypeDisabledResponse is the answer to a write that gives a monitor a type this install
 // turns off. It is a 400 with the usual message, which names the type, and the reason in a code.
 type MonitorTypeDisabledResponse struct {

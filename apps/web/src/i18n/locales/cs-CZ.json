@@ -937,6 +937,10 @@
         "title": "Nastavení Redis"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Odešle oznámení 30, 14, 7 a 1 den před vypršením registrace domény a jednou po jejím vypršení.",
+          "label": "Upozornit před vypršením domény"
+        },
         "intervals": {
           "heartbeat_retry": "Interval opětovného heartbeat (Opakovat každých {{seconds}} sekund)",
           "interval_too_short": "Nesmí být menší než {{minimum}} s",
@@ -1125,6 +1129,16 @@
           "description": "To způsobí trvalé smazání veškeré historie heartbeat a statistik doby provozu tohoto monitoru. Monitor bude vypadat jako by byl právě vytvořen. Tuto akci nelze vzít zpět.",
           "title": "Resetovat data monitoru"
         }
+      },
+      "domain": {
+        "checking": "Vyhledávání domény…",
+        "expired": "Vypršela",
+        "lookup_failed": "Poslední dotaz selhal. Do hodiny se zopakuje.",
+        "no_domain": "Tento cíl nemá registrovanou doménu.",
+        "no_expiry_date": "Registr neuvádí datum vypršení této domény.",
+        "not_found": "Registr tuto doménu nezná.",
+        "title": "Doména",
+        "unsupported_tld": "Registr této domény nezveřejňuje data vypršení přes RDAP."
       },
       "expiring_soon": "Brzy vyprší",
       "for": "pro",

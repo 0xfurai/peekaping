@@ -219,3 +219,15 @@ func humanReadableStatusColor(status int) int {
 		return 7041664
 	}
 }
+
+// domainAlertID identifies the incident of a domain's expiry, in the form of PagerDuty's dedup key.
+// It isn't the monitor's: the monitor's recovery must not resolve it, and the notifications for the
+// same domain on its later days add to it.
+func domainAlertID(m *monitor.Model) string {
+	return "Peekaping/domain/" + m.ExpiringDomain
+}
+
+// domainAlertTitle is the title of the incident of a domain's expiry
+func domainAlertTitle(m *monitor.Model) string {
+	return "Domain expiry: " + m.ExpiringDomain
+}

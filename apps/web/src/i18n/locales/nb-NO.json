@@ -937,6 +937,10 @@
         "title": "Redis-konfigurasjon"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Sender et varsel 30, 14, 7 og 1 dag før registreringen av domenet utløper, og én gang når den har utløpt.",
+          "label": "Varsle før domenet utløper"
+        },
         "intervals": {
           "heartbeat_retry": "Heartbeat-retryintervall (forsøk hver {{seconds}} sekund)",
           "interval_too_short": "Kan ikke være under {{minimum}} sekunder",
@@ -1125,6 +1129,16 @@
           "description": "Dette vil permanent slette all heartbeat‑historikk og oppetidstatistikk for denne monitoren. Monitoren vil se ut som om den nettopp ble opprettet. Denne handlingen kan ikke angres.",
           "title": "Tilbakestill overvåkningsdata"
         }
+      },
+      "domain": {
+        "checking": "Slår opp domenet…",
+        "expired": "Utløpt",
+        "lookup_failed": "Det siste oppslaget mislyktes. Det prøves igjen innen en time.",
+        "no_domain": "Dette målet har ikke noe registrert domene.",
+        "no_expiry_date": "Registeret oppgir ingen utløpsdato for dette domenet.",
+        "not_found": "Registeret kjenner ikke dette domenet.",
+        "title": "Domene",
+        "unsupported_tld": "Registeret for dette domenet publiserer ikke utløpsdatoer via RDAP."
       },
       "expiring_soon": "Utløper snart",
       "for": "for",

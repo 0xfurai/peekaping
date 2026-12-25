@@ -186,6 +186,9 @@ import type {
   PutMonitorsByIdData,
   PutMonitorsByIdResponses,
   PutMonitorsByIdErrors,
+  GetMonitorsByIdDomainExpiryData,
+  GetMonitorsByIdDomainExpiryResponses,
+  GetMonitorsByIdDomainExpiryErrors,
   GetMonitorsByIdHeartbeatsData,
   GetMonitorsByIdHeartbeatsResponses,
   GetMonitorsByIdHeartbeatsErrors,
@@ -1931,6 +1934,36 @@ export const putMonitorsById = <ThrowOnError extends boolean = false>(
       "Content-Type": "application/json",
       ...options.headers,
     },
+  });
+};
+
+/**
+ * Get when the domain of a monitor's target expires
+ * The data is null until the domain was looked up, which happens within a minute or so of turning domain_expiry_notification on. It stays as it was last read when the setting is turned off.
+ */
+export const getMonitorsByIdDomainExpiry = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<GetMonitorsByIdDomainExpiryData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).get<
+    GetMonitorsByIdDomainExpiryResponses,
+    GetMonitorsByIdDomainExpiryErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/monitors/{id}/domain-expiry",
+    ...options,
   });
 };
 

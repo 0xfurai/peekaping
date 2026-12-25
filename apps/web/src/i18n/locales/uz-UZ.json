@@ -937,6 +937,10 @@
         "title": "Redis Konfiguratsiyasi"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Domen roʻyxati tugashidan 30, 14, 7 va 1 kun oldin hamda muddati tugaganda bir marta bildirishnoma yuboradi.",
+          "label": "Domen muddati tugashidan oldin xabar berish"
+        },
         "intervals": {
           "heartbeat_retry": "Qayta urinish intervali (Har {{seconds}} soniyada qayta urinib ko'rish)",
           "interval_too_short": "{{minimum}} soniyadan kam bo'lmasligi kerak",
@@ -1125,6 +1129,16 @@
           "description": "Bu amal ushbu monitor uchun barcha yurak urishi tarixi va tizim holati statistikalarini doimiy ravishda o'chiradi. Monitor yangi yaratilganidek ko'rinishga ega bo'ladi. Ushbu harakatni bekor qilish mumkin emas.",
           "title": "Monitor ma'lumotlarini tozalash"
         }
+      },
+      "domain": {
+        "checking": "Domen qidirilmoqda…",
+        "expired": "Muddati tugagan",
+        "lookup_failed": "Oxirgi soʻrov muvaffaqiyatsiz tugadi. Bir soat ichida qayta uriniladi.",
+        "no_domain": "Bu nishonning roʻyxatdan oʻtgan domeni yoʻq.",
+        "no_expiry_date": "Reyestr bu domen uchun tugash sanasini bermaydi.",
+        "not_found": "Reyestr bu domenni bilmaydi.",
+        "title": "Domen",
+        "unsupported_tld": "Bu domen reyestri tugash sanalarini RDAP orqali eʼlon qilmaydi."
       },
       "expiring_soon": "Yaqin muddatda tugaydi",
       "for": "uchun",

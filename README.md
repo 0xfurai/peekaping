@@ -76,7 +76,7 @@ Prefer a managed host? [![Deploy on RepoCloud](https://d16t0pc4846x52.cloudfront
 - **SVG status badges** for your READMEs and dashboards
 - **Maintenance windows**, once or on a schedule, so planned work doesn't page anyone
 - **Two-factor authentication** and **brute-force login protection**
-- **TLS certificate expiry** notifications
+- **TLS certificate expiry** and **domain expiry** notifications
 - **API keys** and a REST API with an OpenAPI spec for everything in the app
 - **Proxies** and **tags** to organize monitors
 - A community **[Terraform provider](https://registry.terraform.io/providers/tafaust/peekaping/latest)**

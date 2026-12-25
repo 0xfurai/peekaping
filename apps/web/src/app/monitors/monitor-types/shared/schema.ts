@@ -100,12 +100,21 @@ export const locationRuleDefaultValues = {
   location_threshold: null as number | null,
 };
 
-// The fields every monitor type has: the general, intervals, notifications, tags, probe and
-// location rule sections. A type's schema merges this and adds its own fields; proxies are added by the types
+export const domainExpirySchema = z.object({
+  domain_expiry_notification: z.boolean(),
+});
+
+export const domainExpiryDefaultValues = {
+  domain_expiry_notification: false,
+};
+
+// The fields every monitor type has: the general, intervals, notifications, domain expiry, tags,
+// probe and location rule sections. A type's schema merges this and adds its own fields; proxies are added by the types
 // that use one.
 export const monitorBaseSchema = generalSchema
   .merge(intervalsSchema)
   .merge(notificationsSchema)
+  .merge(domainExpirySchema)
   .merge(tagsSchema)
   .merge(probeSchema)
   .merge(locationRuleSchema);
@@ -116,6 +125,7 @@ export const monitorBaseDefaultValues: MonitorBaseValues = {
   ...generalDefaultValues,
   ...intervalsDefaultValues,
   ...notificationsDefaultValues,
+  ...domainExpiryDefaultValues,
   ...tagsDefaultValues,
   ...probeDefaultValues,
   ...locationRuleDefaultValues,

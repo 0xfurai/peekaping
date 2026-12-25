@@ -55,7 +55,8 @@ func setupTestDB(t *testing.T) *bun.DB {
 			push_token TEXT,
 			locations_status INTEGER,
 			location_rule TEXT NOT NULL DEFAULT 'any',
-			location_threshold INTEGER
+			location_threshold INTEGER,
+			domain_expiry_notification BOOLEAN NOT NULL DEFAULT FALSE
 		)
 	`)
 	require.NoError(t, err)

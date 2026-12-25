@@ -210,6 +210,10 @@ type Config struct {
 	// setting is on or the server's is, which the server states in hello.
 	BlockPrivateTargets bool `env:"BLOCK_PRIVATE_TARGETS" default:"false"`
 
+	// RDAPBootstrapURL is IANA's list of the servers that say when a domain expires, for the domain
+	// expiry notifications. An install that can't reach it can name a copy.
+	RDAPBootstrapURL string `env:"RDAP_BOOTSTRAP_URL" default:"https://data.iana.org/rdap/dns.json" validate:"required,url"`
+
 	// VerifyCustomDomains makes a custom domain serve its status page only once its owner has
 	// proved the domain points at this install (PP-165): a TXT record at _peekaping-verify.<domain>
 	// holding the domain's token, or a CNAME to CustomDomainCNAMETarget. Off by default, since a

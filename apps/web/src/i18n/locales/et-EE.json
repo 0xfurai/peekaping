@@ -937,6 +937,10 @@
         "title": "Redis'i konfiguratsioon"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Saadab teavituse 30, 14, 7 ja 1 päev enne domeeni registreeringu aegumist ning ühe korra, kui see on aegunud.",
+          "label": "Teavita enne domeeni aegumist"
+        },
         "intervals": {
           "heartbeat_retry": "Püütise taaste intervall (Taasta iga {{seconds}} sekundit)",
           "interval_too_short": "Ei tohi olla alla {{minimum}} sekundi",
@@ -1125,6 +1129,16 @@
           "description": "See kustutab püsivalt selle monitori südameütlite ajalugu ja tööaegade statistika. Monitor näeb välja, nagu oleks just loodud. Seda toimingut ei saa tagasi võtta.",
           "title": "Lähtesta jälgimise andmed"
         }
+      },
+      "domain": {
+        "checking": "Domeeni päring…",
+        "expired": "Aegunud",
+        "lookup_failed": "Viimane päring ebaõnnestus. Seda proovitakse tunni jooksul uuesti.",
+        "no_domain": "Sellel sihtmärgil pole registreeritud domeeni.",
+        "no_expiry_date": "Register ei anna selle domeeni aegumiskuupäeva.",
+        "not_found": "Register ei tunne seda domeeni.",
+        "title": "Domeen",
+        "unsupported_tld": "Selle domeeni register ei avalda aegumiskuupäevi RDAP-i kaudu."
       },
       "expiring_soon": "Aegumine varsti",
       "for": "selleks",

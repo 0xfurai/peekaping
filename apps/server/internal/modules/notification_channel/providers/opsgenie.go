@@ -91,6 +91,10 @@ func (o *OpsgenieSender) Send(
 		return o.sendProbeAlert(ctx, cfg, baseURL, message, monitor, textMsg)
 	}
 
+	if heartbeat == nil && monitor.IsDomainExpiry() {
+		return o.sendDownAlert(ctx, cfg, baseURL, message, domainAlertTitle(monitor), domainAlertID(monitor), textMsg)
+	}
+
 	// Handle test notification (when heartbeat is nil)
 	if heartbeat == nil {
 		return o.sendTestNotification(ctx, cfg, baseURL, message)

@@ -937,6 +937,10 @@
         "title": "Redis 설정"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "도메인 등록이 만료되기 30일, 14일, 7일, 1일 전과 만료되었을 때 한 번 알림을 보냅니다.",
+          "label": "도메인 만료 전에 알림"
+        },
         "intervals": {
           "heartbeat_retry": "하트비트 재시도 간격 ({{seconds}}초마다 재시도)",
           "interval_too_short": "{{minimum}}초 미만일 수 없습니다",
@@ -1125,6 +1129,16 @@
           "description": "이 작업은 이 모니터의 모든 하트비트 기록과 가동 시간 통계 데이터를 영구적으로 삭제합니다. 모니터는 새로 생성된 것처럼 보이게 됩니다. 이 동작은 복구할 수 없습니다.",
           "title": "모니터 데이터 초기화"
         }
+      },
+      "domain": {
+        "checking": "도메인 조회 중…",
+        "expired": "만료됨",
+        "lookup_failed": "마지막 조회에 실패했습니다. 한 시간 안에 다시 시도합니다.",
+        "no_domain": "이 대상에는 등록된 도메인이 없습니다.",
+        "no_expiry_date": "레지스트리가 이 도메인의 만료일을 제공하지 않습니다.",
+        "not_found": "레지스트리에 이 도메인이 없습니다.",
+        "title": "도메인",
+        "unsupported_tld": "이 도메인의 레지스트리는 RDAP로 만료일을 공개하지 않습니다."
       },
       "expiring_soon": "만료 임박",
       "for": "대상",

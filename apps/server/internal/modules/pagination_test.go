@@ -128,10 +128,10 @@ func TestListEndpointsPagination(t *testing.T) {
 			httpx.Register(router, "GET", "/", httpx.Operation{Errors: []int{400, 500}}, status_page.NewController(&statusPagePaginationService{paginationCall: call}, nil, nil, logger).FindAll)
 		}, ""},
 		{"monitors", 10, func(router *httpx.Router, call *paginationCall) {
-			httpx.Register(router, "GET", "/", httpx.Operation{Errors: []int{400, 500}}, monitor.NewMonitorController(&monitorPaginationService{paginationCall: call}, logger, nil, nil, nil, nil).FindAll)
+			httpx.Register(router, "GET", "/", httpx.Operation{Errors: []int{400, 500}}, monitor.NewMonitorController(&monitorPaginationService{paginationCall: call}, logger, nil, nil, nil, nil, nil).FindAll)
 		}, ""},
 		{"heartbeats", 50, func(router *httpx.Router, call *paginationCall) {
-			httpx.Register(router, "GET", "/{id}", httpx.Operation{Errors: []int{400, 500}}, monitor.NewMonitorController(&monitorPaginationService{paginationCall: call}, logger, nil, nil, nil, nil).FindByMonitorIDPaginated)
+			httpx.Register(router, "GET", "/{id}", httpx.Operation{Errors: []int{400, 500}}, monitor.NewMonitorController(&monitorPaginationService{paginationCall: call}, logger, nil, nil, nil, nil, nil).FindByMonitorIDPaginated)
 		}, "/m1"},
 	}
 	cases := []struct {

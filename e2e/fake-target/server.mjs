@@ -9,6 +9,10 @@
 //   *    /targets/<id>   answers with that code (200 until set)
 //   POST /webhooks/<id>  records the request: headers, parsed body and raw body
 //   GET  /webhooks/<id>  the recorded requests, oldest first
+//   GET  /rdap-servers   the list of RDAP servers RDAP_BOOTSTRAP_URL points at: this one,
+//                        for every domain under .test
+//   PUT  /domains/<name> {"expiresAt": "2027-01-31T00:00:00Z"} sets when the domain expires
+//   GET  /domain/<name>  the domain as its registry answers it (404 until set)
 //
 // Tests pick a random id each, so they don't see each other's state.
 import { createServer } from "node:http";
@@ -16,6 +20,7 @@ import { createServer } from "node:http";
 const port = Number(process.env.PORT ?? 3033);
 const targetConfig = new Map();
 const webhookRequests = new Map();
+const domainExpiries = new Map();
 
 const readBody = async (req) => {
   const chunks = [];
@@ -41,6 +46,9 @@ const handle = async (req, res) => {
   const body = await readBody(req);
 
   if (resource === "health" && !id) return send(res, 200, { status: "ok" });
+  if (resource === "rdap-servers" && !id) {
+    return send(res, 200, { services: [[["test"], [`http://${req.headers.host}/`]]] });
+  }
   if (!id || rest.length > 0) return send(res, 404, { error: "not found" });
 
   if (resource === "targets") {
@@ -63,6 +71,16 @@ const handle = async (req, res) => {
       return send(res, 400, { error: "bodyless request must not send Content-Type" });
     }
     return send(res, status, { status });
+  }
+
+  if (resource === "domains" && req.method === "PUT") {
+    domainExpiries.set(id, parseJSON(body).expiresAt);
+    return send(res, 200, { ok: true });
+  }
+  if (resource === "domain" && req.method === "GET") {
+    const eventDate = domainExpiries.get(id);
+    if (!eventDate) return send(res, 404, { errorCode: 404 });
+    return send(res, 200, { ldhName: id, events: [{ eventAction: "expiration", eventDate }] });
   }
 
   if (resource === "webhooks") {

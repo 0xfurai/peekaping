@@ -937,6 +937,10 @@
         "title": "Redis konfiguracija"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Pošlje obvestilo 30, 14, 7 in 1 dan pred potekom registracije domene ter enkrat, ko poteče.",
+          "label": "Obvesti pred potekom domene"
+        },
         "intervals": {
           "heartbeat_retry": "Interval ponovnega poskusa srčnega signala (ponovite vsaki {{seconds}} sekund)",
           "interval_too_short": "Ne sme biti manjša od {{minimum}} s",
@@ -1125,6 +1129,16 @@
           "description": "To bo trajno izbrisalo vso zgodovino heartbeat in statistike dobe delovanja za ta monitor. Monitor bo izgledal, kot bi bil pravkar ustvarjen. To dejanje ne more biti razveljavljeno.",
           "title": "Ponastavi podatke nadzora"
         }
+      },
+      "domain": {
+        "checking": "Poizvedovanje o domeni…",
+        "expired": "Potekla",
+        "lookup_failed": "Zadnja poizvedba ni uspela. Ponovljena bo v eni uri.",
+        "no_domain": "Ta cilj nima registrirane domene.",
+        "no_expiry_date": "Register ne navaja datuma poteka te domene.",
+        "not_found": "Register ne pozna te domene.",
+        "title": "Domena",
+        "unsupported_tld": "Register te domene ne objavlja datumov poteka prek RDAP."
       },
       "expiring_soon": "Skoraj izteče",
       "for": "za",

@@ -167,6 +167,10 @@ _Avoid_: Reminder interval, repeat alert
 A notification sent when a monitor's TLS certificate is close to expiring, once for each configured threshold (for example 21, 14 and 7 days before).
 _Avoid_: TLS alert, cert warning
 
+**Domain expiry notification**:
+A notification sent when the registration of the domain a monitor's target is on is close to running out: 30, 14, 7 and 1 days before, and once when it has expired. It is a setting of the monitor, off by default. The date comes from the domain's registry over RDAP, looked up once a day apart from the monitor's checks, so it never changes the monitor's status. A channel gets one notification for a domain, however many of its monitors are on it.
+_Avoid_: WHOIS alert, domain check
+
 ### Maintenance
 
 **Maintenance window**:

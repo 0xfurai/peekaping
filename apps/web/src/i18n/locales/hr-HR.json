@@ -937,6 +937,10 @@
         "title": "Redis konfiguracija"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Šalje obavijest 30, 14, 7 i 1 dan prije isteka registracije domene te jednom kada istekne.",
+          "label": "Obavijesti prije isteka domene"
+        },
         "intervals": {
           "heartbeat_retry": "Interval ponovnog pokušaja sržega (ponovite svake {{seconds}} sekunde)",
           "interval_too_short": "Ne smije biti manje od {{minimum}} sekundi",
@@ -1125,6 +1129,16 @@
           "description": "Ovo će trajno izbrisati cijelu povijest otisaka i statistike dostupnosti za ovaj monitor. Monitor će se pojaviti kao da je upravo stvoren. Ovu radnju nije moguće poništiti.",
           "title": "Resetiraj podatke monitora"
         }
+      },
+      "domain": {
+        "checking": "Dohvaćanje podataka o domeni…",
+        "expired": "Istekla",
+        "lookup_failed": "Zadnji upit nije uspio. Ponovit će se unutar sat vremena.",
+        "no_domain": "Ovaj cilj nema registriranu domenu.",
+        "no_expiry_date": "Registar ne navodi datum isteka ove domene.",
+        "not_found": "Registar ne poznaje ovu domenu.",
+        "title": "Domena",
+        "unsupported_tld": "Registar ove domene ne objavljuje datume isteka putem RDAP-a."
       },
       "expiring_soon": "Uskoro isteka",
       "for": "za",

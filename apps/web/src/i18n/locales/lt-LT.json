@@ -937,6 +937,10 @@
         "title": "Redis konfigūracija"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Siunčia pranešimą likus 30, 14, 7 ir 1 dienai iki domeno registracijos pabaigos ir vieną kartą, kai ji pasibaigia.",
+          "label": "Pranešti prieš baigiantis domeno galiojimui"
+        },
         "intervals": {
           "heartbeat_retry": "Širdies ritmų bandymo intervalas (bandykite kas {{seconds}} sekundžių)",
           "interval_too_short": "Negali būti mažesnis nei {{minimum}} s",
@@ -1125,6 +1129,16 @@
           "description": "Tai negrįžtamai ištrins visą šio stebėtuvo širdinio veikimo istoriją ir veikimo laiko statistiką. Stebėtojas atrodo, tarsi būtų tik sukurtas. Ši operacija negali būti atšaukta.",
           "title": "Atstatyti monitoro duomenis"
         }
+      },
+      "domain": {
+        "checking": "Ieškoma domeno…",
+        "expired": "Nebegalioja",
+        "lookup_failed": "Paskutinė užklausa nepavyko. Ji bus pakartota per valandą.",
+        "no_domain": "Šis taikinys neturi registruoto domeno.",
+        "no_expiry_date": "Registras nepateikia šio domeno galiojimo pabaigos datos.",
+        "not_found": "Registras nežino šio domeno.",
+        "title": "Domenas",
+        "unsupported_tld": "Šio domeno registras neskelbia galiojimo pabaigos datų per RDAP."
       },
       "expiring_soon": "Artėja baigti",
       "for": "skirta",

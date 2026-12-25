@@ -139,6 +139,10 @@ type Config struct {
 	// and cloud metadata. Off by default: a self-hosted install monitors its own network.
 	BlockPrivateTargets bool `env:"BLOCK_PRIVATE_TARGETS" default:"false"`
 
+	// RDAPBootstrapURL is IANA's list of the servers that say when a domain expires, for the domain
+	// expiry notifications. An install that can't reach it can name a copy.
+	RDAPBootstrapURL string `env:"RDAP_BOOTSTRAP_URL" default:"https://data.iana.org/rdap/dns.json" validate:"required,url"`
+
 	// VerifyCustomDomains makes a custom domain serve only once its owner has proved, by a TXT
 	// record or a CNAME, that it points at this install. Off by default.
 	VerifyCustomDomains bool `env:"VERIFY_CUSTOM_DOMAINS" default:"false"`
@@ -417,6 +421,7 @@ func (c *Config) ToInternalConfig() *config.Config {
 		SignupTurnstileSecret:          c.SignupTurnstileSecret,
 		DisabledMonitorTypes:           c.DisabledMonitorTypes,
 		BlockPrivateTargets:            c.BlockPrivateTargets,
+		RDAPBootstrapURL:               c.RDAPBootstrapURL,
 		VerifyCustomDomains:            c.VerifyCustomDomains,
 		CustomDomainCNAMETarget:        c.CustomDomainCNAMETarget,
 		APIRateLimitPerWorkspace:       c.APIRateLimitPerWorkspace,

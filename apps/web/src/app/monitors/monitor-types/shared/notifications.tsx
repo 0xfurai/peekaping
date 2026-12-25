@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useFormContext } from "react-hook-form";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import type { NotificationChannelModel } from "@/api/types.gen";
+import DomainExpiry from "./domain-expiry";
 import { allNotificationChannelsOptions, availableChannels } from "./channel-support";
 
 // What stands in the place of the channel select when the channels could not be loaded, so that
@@ -161,6 +162,8 @@ const Notifications = ({ onNewNotifier }: { onNewNotifier?: () => void }) => {
           </Button>
         )}
       </div>
+
+      <DomainExpiry />
     </div>
   );
 };

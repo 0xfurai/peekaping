@@ -42,6 +42,9 @@ type MonitorRepository interface {
 	FindAllAnyWorkspace(ctx context.Context, page int, limit int) ([]*Model, error)
 	FindActiveAnyWorkspace(ctx context.Context) ([]*Model, error)
 	FindActivePaginatedAnyWorkspace(ctx context.Context, page int, limit int) ([]*Model, error)
+	// FindDomainExpiryPaginatedAnyWorkspace returns a page of the active monitors that have the
+	// domain expiry notifications on, without those that don't run
+	FindDomainExpiryPaginatedAnyWorkspace(ctx context.Context, page int, limit int) ([]*Model, error)
 	// FindActiveByProbeAnyWorkspace returns a page of the active monitors the probe runs. A probe
 	// belongs to the install, so it runs the monitors of every workspace.
 	FindActiveByProbeAnyWorkspace(ctx context.Context, probeID string, page int, limit int) ([]*Model, error)

@@ -937,6 +937,10 @@
         "title": "Redis-konfiguration"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Skickar en avisering 30, 14, 7 och 1 dag innan domänens registrering löper ut, och en gång när den har löpt ut.",
+          "label": "Meddela innan domänen löper ut"
+        },
         "intervals": {
           "heartbeat_retry": "Livssignalåterkopplingsintervall (Upprepa var {{seconds}} sekund)",
           "interval_too_short": "Får inte vara mindre än {{minimum}} sekunder",
@@ -1125,6 +1129,16 @@
           "description": "Detta kommer permanent att radera all heartbeat-historik och uppetidstatistik för denna monitor. Monitorn kommer att se ut som om den just skapats. Denna åtgärd kan inte ångras.",
           "title": "Återställ övervakningsdata"
         }
+      },
+      "domain": {
+        "checking": "Slår upp domänen…",
+        "expired": "Har löpt ut",
+        "lookup_failed": "Den senaste sökningen misslyckades. Den görs om inom en timme.",
+        "no_domain": "Det här målet har ingen registrerad domän.",
+        "no_expiry_date": "Registret anger inget utgångsdatum för den här domänen.",
+        "not_found": "Registret känner inte till den här domänen.",
+        "title": "Domän",
+        "unsupported_tld": "Registret för den här domänen publicerar inte utgångsdatum via RDAP."
       },
       "expiring_soon": "Utgår snart",
       "for": "för",

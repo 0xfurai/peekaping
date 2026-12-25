@@ -452,6 +452,8 @@ func newCreateModel(workspaceID workspace.ID, monitorCreateDto *CreateUpdateDto)
 
 		LocationRule:      locationRuleOrAny(monitorCreateDto.LocationRule),
 		LocationThreshold: monitorCreateDto.LocationThreshold,
+
+		DomainExpiryNotification: monitorCreateDto.DomainExpiryNotification != nil && *monitorCreateDto.DomainExpiryNotification,
 	}
 }
 
@@ -670,13 +672,17 @@ func (mr *MonitorServiceImpl) storeFullUpdate(ctx context.Context, workspaceID w
 }
 
 // validateFullShape checks the probes and the location rule against the monitor as it will be, and
-// sets the rule the update writes
+// sets the rule and the domain expiry setting the update writes: a request without one keeps the
+// monitor's
 func (mr *MonitorServiceImpl) validateFullShape(ctx context.Context, current *Model, monitor *CreateUpdateDto, model *Model) error {
 	if err := mr.validateFullProbes(ctx, current, monitor); err != nil {
 		return err
 	}
-	// The rule is checked against the probes the monitor will have, and a request without one
-	// keeps the monitor's
+	model.DomainExpiryNotification = current.DomainExpiryNotification
+	if monitor.DomainExpiryNotification != nil {
+		model.DomainExpiryNotification = *monitor.DomainExpiryNotification
+	}
+	// The rule is checked against the probes the monitor will have
 	var err error
 	model.LocationRule, model.LocationThreshold, err = validateFullLocationRule(current, monitor)
 	return err
@@ -813,6 +819,8 @@ func newPartialUpdateModel(id string, monitor *PartialUpdateDto) *UpdateModel {
 		ProxyId:        monitor.ProxyId,
 		PushToken:      monitor.PushToken,
 		ProbeIDs:       monitor.ProbeIDs,
+
+		DomainExpiryNotification: monitor.DomainExpiryNotification,
 	}
 }
 

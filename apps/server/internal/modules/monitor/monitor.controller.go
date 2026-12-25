@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"peekaping/internal/httpx"
 	"peekaping/internal/limits"
+	"peekaping/internal/modules/domain_expiry"
 	"peekaping/internal/modules/heartbeat"
 	"peekaping/internal/modules/monitor_notification"
 	"peekaping/internal/modules/monitor_tag"
@@ -33,6 +34,7 @@ type MonitorController struct {
 	monitorTagService          monitor_tag.Service
 	tlsInfoService             monitor_tls_info.Service
 	staleStore                 stale.Store
+	domainExpiryService        domain_expiry.Service
 }
 
 func NewMonitorController(
@@ -42,6 +44,7 @@ func NewMonitorController(
 	monitorTagService monitor_tag.Service,
 	tlsInfoService monitor_tls_info.Service,
 	staleStore stale.Store,
+	domainExpiryService domain_expiry.Service,
 ) *MonitorController {
 	registerDtoRules()
 
@@ -52,6 +55,7 @@ func NewMonitorController(
 		monitorTagService,
 		tlsInfoService,
 		staleStore,
+		domainExpiryService,
 	}
 }
 
@@ -807,6 +811,30 @@ func (ic *MonitorController) GetTLSInfo(ctx context.Context, input *GetTLSInfoIn
 	}
 
 	return httpx.Reply(http.StatusOK, utils.NewNullableSuccessResponse("success", tlsInfo))
+}
+
+// GetDomainExpiry answers when the domain of the monitor's target expires, null until it was looked up
+func (ic *MonitorController) GetDomainExpiry(ctx context.Context, input *GetDomainExpiryInput) (*httpx.Output[utils.NullableApiResponse[*domain_expiry.Info]], error) {
+	workspaceID, err := workspacehttp.Scope(ctx)
+	if err != nil {
+		return nil, err
+	}
+	id := input.Request.PathValue("id")
+
+	// The domain is read by the monitor's id, so the monitor is loaded in the workspace first
+	findInWorkspace := func(ctx context.Context, id string) (*Model, error) {
+		return ic.monitorService.FindByID(ctx, workspaceID, id)
+	}
+	if _, err := utils.RequireRecord(ctx, ic.logger, "Monitor", findInWorkspace, id); err != nil {
+		return nil, err
+	}
+
+	info, err := ic.domainExpiryService.Get(ctx, id)
+	if err != nil {
+		ic.logger.Errorw("Failed to get the domain's expiry", "monitorID", id, "error", err)
+		return nil, httpx.Fail(http.StatusInternalServerError, utils.NewFailResponse("Internal server error"))
+	}
+	return httpx.Reply(http.StatusOK, utils.NewNullableSuccessResponse("success", info))
 }
 
 // invalidLocationRuleResponse tells the client why the location rule it sent doesn't fit the monitor

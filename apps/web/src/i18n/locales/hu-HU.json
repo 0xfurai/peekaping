@@ -937,6 +937,10 @@
         "title": "Redis konfiguráció"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Értesítést küld 30, 14, 7 és 1 nappal a domain regisztrációjának lejárata előtt, és egyszer, amikor lejárt.",
+          "label": "Értesítés a domain lejárata előtt"
+        },
         "intervals": {
           "heartbeat_retry": "Szívverés újrapróbálkozási intervallum (újrapróbálkozás minden {{seconds}} másodpercben)",
           "interval_too_short": "Nem lehet kevesebb {{minimum}} másodpercnél",
@@ -1125,6 +1129,16 @@
           "description": "Ez véglegesen törli a szívverési előzményeket és az uptime statisztikákat ehhez a monitorhoz. A monitor úgy fog kinézni, mintha most hozták volna létre. Ezt a műveletet nem lehet visszavonni.",
           "title": "Monitoradatok visszaállítása"
         }
+      },
+      "domain": {
+        "checking": "Domain lekérdezése…",
+        "expired": "Lejárt",
+        "lookup_failed": "A legutóbbi lekérdezés sikertelen volt. Egy órán belül újrapróbáljuk.",
+        "no_domain": "Ennek a célnak nincs regisztrált domainje.",
+        "no_expiry_date": "A nyilvántartó nem ad meg lejárati dátumot ehhez a domainhez.",
+        "not_found": "A nyilvántartó nem ismeri ezt a domaint.",
+        "title": "Domain",
+        "unsupported_tld": "Ennek a domainnek a nyilvántartója nem tesz közzé lejárati dátumokat RDAP-on."
       },
       "expiring_soon": "Szorosan lejár",
       "for": "höz",

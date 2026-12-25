@@ -15,6 +15,7 @@ User-Agent: Peekaping-Webhook/<version>
     "resend_interval": 0,
     "location_rule": "",
     "location_threshold": null,
+    "domain_expiry_notification": false,
     "active": false,
     "status": 1,
     "config": "",

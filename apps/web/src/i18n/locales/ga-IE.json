@@ -937,6 +937,10 @@
         "title": "Cumraíocht Redis"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Seolann sé fógra 30, 14, 7 agus 1 lá sula rachaidh clárú an fhearainn in éag, agus uair amháin nuair atá sé imithe in éag.",
+          "label": "Tabhair fógra sula rachaidh an fearann in éag"
+        },
         "intervals": {
           "heartbeat_retry": "Titim Athsheachadán Lorglanna (Athsheachadú gach {{seconds}} soicind)",
           "interval_too_short": "Ní féidir leis a bheith níos lú ná {{minimum}} soicind",
@@ -1125,6 +1129,16 @@
           "description": "Scriosfar go daingean gach stair na clochbhrú agus staitisticí airdte don mhonatóireacht seo. Cuirfear don mhonatóireacht ag léiriú mar go bhfuil sé cruthaithe díreach. Ní féidir é a cealú.",
           "title": "Athshocraigh Sonraí an mhonatóra"
         }
+      },
+      "domain": {
+        "checking": "Fearann á chuardach…",
+        "expired": "Imithe in éag",
+        "lookup_failed": "Theip ar an gcuardach deireanach. Déanfar iarracht eile laistigh d'uair an chloig.",
+        "no_domain": "Níl aon fhearann cláraithe ag an sprioc seo.",
+        "no_expiry_date": "Ní thugann an chlárlann dáta éaga don fhearann seo.",
+        "not_found": "Ní aithníonn an chlárlann an fearann seo.",
+        "title": "Fearann",
+        "unsupported_tld": "Ní fhoilsíonn clárlann an fhearainn seo dátaí éaga trí RDAP."
       },
       "expiring_soon": "Ag léiriú go luath",
       "for": "do",

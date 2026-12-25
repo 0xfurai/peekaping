@@ -937,6 +937,10 @@
         "title": "Cấu hình Redis"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Gửi thông báo trước 30, 14, 7 và 1 ngày khi đăng ký tên miền hết hạn, và một lần khi đã hết hạn.",
+          "label": "Thông báo trước khi tên miền hết hạn"
+        },
         "intervals": {
           "heartbeat_retry": "Khoảng thời gian thử lại nhịp tim (Thử lại mỗi {{seconds}} giây)",
           "interval_too_short": "Không được nhỏ hơn {{minimum}} giây",
@@ -1125,6 +1129,16 @@
           "description": "Thao tác này sẽ xoá vĩnh viễn toàn bộ lịch sử nhịp tim và thống kê thời gian hoạt động của điểm giám sát này. Điểm giám sát sẽ xuất hiện như mới được tạo. Hành động này không thể hoàn tác.",
           "title": "Đặt lại dữ liệu giám sát"
         }
+      },
+      "domain": {
+        "checking": "Đang tra cứu tên miền…",
+        "expired": "Đã hết hạn",
+        "lookup_failed": "Lần tra cứu gần nhất thất bại. Sẽ thử lại trong vòng một giờ.",
+        "no_domain": "Mục tiêu này không có tên miền đã đăng ký.",
+        "no_expiry_date": "Cơ quan quản lý không cung cấp ngày hết hạn cho tên miền này.",
+        "not_found": "Cơ quan quản lý không biết tên miền này.",
+        "title": "Tên miền",
+        "unsupported_tld": "Cơ quan quản lý tên miền này không công bố ngày hết hạn qua RDAP."
       },
       "expiring_soon": "Sắp hết hạn",
       "for": "cho",

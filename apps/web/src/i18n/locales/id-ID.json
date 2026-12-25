@@ -937,6 +937,10 @@
         "title": "Konfigurasi Redis"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Mengirim notifikasi 30, 14, 7, dan 1 hari sebelum registrasi domain berakhir, dan sekali setelah kedaluwarsa.",
+          "label": "Beri tahu sebelum domain kedaluwarsa"
+        },
         "intervals": {
           "heartbeat_retry": "Interval Ulang Heartbeat (Ulang setiap {{seconds}} detik)",
           "interval_too_short": "Tidak boleh kurang dari {{minimum}} detik",
@@ -1125,6 +1129,16 @@
           "description": "Tindakan ini akan menghapus secara permanen semua riwayat heartbeat dan statistik ketersediaan untuk monitor ini. Monitor akan muncul seolah-olah baru saja dibuat. Tindakan ini tidak dapat dibatalkan.",
           "title": "Reset Data Monitor"
         }
+      },
+      "domain": {
+        "checking": "Mencari informasi domain…",
+        "expired": "Kedaluwarsa",
+        "lookup_failed": "Pencarian terakhir gagal. Akan dicoba lagi dalam satu jam.",
+        "no_domain": "Target ini tidak memiliki domain terdaftar.",
+        "no_expiry_date": "Registri tidak memberikan tanggal kedaluwarsa untuk domain ini.",
+        "not_found": "Registri tidak mengenal domain ini.",
+        "title": "Domain",
+        "unsupported_tld": "Registri domain ini tidak memublikasikan tanggal kedaluwarsa melalui RDAP."
       },
       "expiring_soon": "Segera kedaluwarsa",
       "for": "untuk",

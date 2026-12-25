@@ -57,11 +57,13 @@ import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useProbes } from "@/hooks/useProbes";
 import clsx from "clsx";
 import { formatMonitorTarget } from "../monitor-types/registry";
+import { watchesDomain } from "../monitor-types/shared/domain-expiry-support";
 import { monitorTypeDisabledReason } from "../monitor-types/disabled";
 import { parseMonitorConfig } from "../monitor-types/monitor-target";
 import StaleMarker from "../components/stale-marker";
 import { getMonitorStatusView } from "../components/monitor-status";
 import { currentStatus, hasLocations, heartbeatsOfProbe, instanceToLookUp, monitorStatusOf, sortLocations } from "../locations";
+import DomainCard from "./domain-card";
 import LocationsSection from "./locations-section";
 import { NoData } from "@/components/no-data";
 import { useWorkspacePath } from "@/hooks/useWorkspacePath";
@@ -173,6 +175,8 @@ const MonitorPageContent = () => {
     if (!monitorType?.startsWith("http") && monitorType !== "smtp") return false;
     return config.check_cert_expiry === true;
   }, [monitor?.type, config]);
+
+  const showDomain = monitor?.domain_expiry_notification === true && watchesDomain(monitor.type);
 
   // Fetch TLS info for HTTP and SMTP monitors using React Query
   // Only fetch when certificate expiry checking is enabled
@@ -708,10 +712,12 @@ const MonitorPageContent = () => {
               </Card>
             )}
 
+            {showDomain && id && <DomainCard monitorId={id} running={running} />}
+
             <Card
               className={clsx(
                 "p-4 rounded-xl gap-2 col-span-4",
-                hasCertCheckExpire ? "lg:col-span-2" : "lg:col-span-3"
+                ["lg:col-span-3", "lg:col-span-2", "lg:col-span-1"][Number(hasCertCheckExpire) + Number(showDomain)]
               )}
             >
               {showLocations && id ? (

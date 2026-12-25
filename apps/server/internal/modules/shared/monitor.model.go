@@ -103,6 +103,10 @@ type Monitor struct {
 	// LocationThreshold is the number of Down locations at_least asks for, and nil with any other rule
 	LocationThreshold *int `json:"location_threshold" nullable:"true" doc:"With the at_least rule, how many locations must be Down: from 1 to the number of probes the monitor runs on. Null with any other rule." example:"2"`
 
+	// DomainExpiryNotification is whether the monitor's channels are told before the registration of
+	// its target's domain runs out
+	DomainExpiryNotification bool `json:"domain_expiry_notification" doc:"Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired." example:"false"`
+
 	Active bool          `json:"active"`
 	Status MonitorStatus `json:"status"`
 
@@ -120,6 +124,11 @@ type Monitor struct {
 	// Names of the monitor's tags. Only the notification listener fills them in,
 	// for the providers to send; the API returns tag IDs instead.
 	Tags []string `json:"-"`
+
+	// ExpiringDomain is the domain a domain expiry notification is about. Only the notification
+	// listener fills it in: a channel type that keeps incidents gives the domain one of its own, so
+	// that the monitor's recovery doesn't resolve it.
+	ExpiringDomain string `json:"-"`
 
 	// Last heartbeat for push monitors
 	LastHeartbeat *HeartBeatModel `json:"last_heartbeat,omitempty"`
@@ -171,6 +180,11 @@ func (m *Monitor) IsProbeEvent() bool {
 	return m != nil && m.Type == MonitorTypeProbe
 }
 
+// IsDomainExpiry reports whether the monitor carries a domain expiry notification
+func (m *Monitor) IsDomainExpiry() bool {
+	return m != nil && m.ExpiringDomain != ""
+}
+
 // LocationThresholdValue is the threshold of the monitor's location rule, 0 for a rule that has none
 func (m *Monitor) LocationThresholdValue() int {
 	if m.LocationThreshold == nil {
@@ -205,13 +219,15 @@ type UpdateMonitor struct {
 	ResendInterval *int    `json:"resend_interval"`
 	// LocationRule and LocationThreshold replace the monitor's location rule when LocationRule is
 	// set: the threshold goes with it, nil for any rule but at_least.
-	LocationRule      *LocationRule  `json:"location_rule"`
-	LocationThreshold *int           `json:"location_threshold"`
-	Active            *bool          `json:"active"`
-	Status            *MonitorStatus `json:"status"`
-	Config            *string        `json:"config"`
-	ProxyId           *string        `json:"proxy_id"`
-	PushToken         *string        `json:"push_token"`
+	LocationRule      *LocationRule `json:"location_rule"`
+	LocationThreshold *int          `json:"location_threshold"`
+	// DomainExpiryNotification replaces the setting. Nil leaves it as it is.
+	DomainExpiryNotification *bool          `json:"domain_expiry_notification"`
+	Active                   *bool          `json:"active"`
+	Status                   *MonitorStatus `json:"status"`
+	Config                   *string        `json:"config"`
+	ProxyId                  *string        `json:"proxy_id"`
+	PushToken                *string        `json:"push_token"`
 	// ProbeIDs replace the probes that run the monitor. Nil leaves them as they are.
 	ProbeIDs []string `json:"probe_ids"`
 

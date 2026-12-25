@@ -937,6 +937,10 @@
         "title": "Redis-Konfiguration"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Sendet 30, 14, 7 und 1 Tag vor Ablauf der Domainregistrierung eine Benachrichtigung sowie einmal nach dem Ablauf.",
+          "label": "Vor Ablauf der Domain benachrichtigen"
+        },
         "intervals": {
           "heartbeat_retry": "Lebenszeichen-Wiederholungsintervall (Wiederhole alle {{seconds}} Sekunden)",
           "interval_too_short": "Darf nicht weniger als {{minimum}} Sekunden betragen",
@@ -1125,6 +1129,16 @@
           "description": "Dies löscht dauerhaft die gesamte Lebenszeichenhistorie und Verfügbarkeitsstatistiken dieses Monitors. Danach wird der Monitor so erscheinen, als wäre er gerade erst erstellt worden. Diese Aktion kann nicht rückgängig gemacht werden.",
           "title": "Monitor-Daten zurücksetzen"
         }
+      },
+      "domain": {
+        "checking": "Domain wird abgefragt…",
+        "expired": "Abgelaufen",
+        "lookup_failed": "Die letzte Abfrage ist fehlgeschlagen. Sie wird innerhalb einer Stunde wiederholt.",
+        "no_domain": "Dieses Ziel hat keine registrierte Domain.",
+        "no_expiry_date": "Die Registry gibt für diese Domain kein Ablaufdatum an.",
+        "not_found": "Die Registry kennt diese Domain nicht.",
+        "title": "Domain",
+        "unsupported_tld": "Die Registry dieser Domain veröffentlicht keine Ablaufdaten über RDAP."
       },
       "expiring_soon": "Läuft bald ab",
       "for": "für",

@@ -84,6 +84,11 @@ func (m *MockMonitorRepository) FindActivePaginatedAnyWorkspace(ctx context.Cont
 	return args.Get(0).([]*Model), args.Error(1)
 }
 
+func (m *MockMonitorRepository) FindDomainExpiryPaginatedAnyWorkspace(ctx context.Context, page int, limit int) ([]*Model, error) {
+	args := m.Called(ctx, page, limit)
+	return args.Get(0).([]*Model), args.Error(1)
+}
+
 func (m *MockMonitorRepository) FindActiveByProbeAnyWorkspace(ctx context.Context, probeID string, page int, limit int) ([]*Model, error) {
 	args := m.Called(ctx, probeID, page, limit)
 	return args.Get(0).([]*Model), args.Error(1)

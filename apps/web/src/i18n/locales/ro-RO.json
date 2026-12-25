@@ -937,6 +937,10 @@
         "title": "Configurare Redis"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Trimite o notificare cu 30, 14, 7 și 1 zi înainte de expirarea înregistrării domeniului și o dată când a expirat.",
+          "label": "Notifică înainte de expirarea domeniului"
+        },
         "intervals": {
           "heartbeat_retry": "Interval de reîncercare a semnalului de viață (reîncearcă la fiecare {{seconds}} secunde)",
           "interval_too_short": "Nu poate fi mai mic de {{minimum}} secunde",
@@ -1125,6 +1129,16 @@
           "description": "Aceasta va șterge permanent tot istoricul de heartbeat și statisticile de uptime pentru acest monitor. Monitorul va apărea ca și cum ar fi fost tocmai creat. Această acțiune nu poate fi anulată.",
           "title": "Resetează datele monitorului"
         }
+      },
+      "domain": {
+        "checking": "Se caută domeniul…",
+        "expired": "Expirat",
+        "lookup_failed": "Ultima căutare a eșuat. Va fi reîncercată în cel mult o oră.",
+        "no_domain": "Această țintă nu are un domeniu înregistrat.",
+        "no_expiry_date": "Registrul nu oferă o dată de expirare pentru acest domeniu.",
+        "not_found": "Registrul nu cunoaște acest domeniu.",
+        "title": "Domeniu",
+        "unsupported_tld": "Registrul acestui domeniu nu publică datele de expirare prin RDAP."
       },
       "expiring_soon": "În curând expiră",
       "for": "pentru",

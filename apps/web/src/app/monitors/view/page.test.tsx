@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { Route, Routes } from "react-router-dom";
 import type { QueryClient } from "@tanstack/react-query";
-import type { HeartbeatModel, MonitorMonitorResponseDto } from "@/api";
-import { getMonitorsByIdHeartbeatsInfiniteQueryKey, getMonitorsByIdQueryKey } from "@/api/@tanstack/react-query.gen";
+import type { DomainExpiryInfo, HeartbeatModel, MonitorMonitorResponseDto } from "@/api";
+import { getMonitorsByIdDomainExpiryQueryKey, getMonitorsByIdHeartbeatsInfiniteQueryKey, getMonitorsByIdQueryKey } from "@/api/@tanstack/react-query.gen";
 import { renderAs, text, WORKSPACE_ID } from "@/test-support/render-with-me";
 import MonitorPage from "./page";
 
@@ -128,5 +128,55 @@ describe("the monitor page", () => {
 
     expect(cache.getQueryState(all)?.isInvalidated).toBe(true);
     expect(cache.getQueryState(important)?.isInvalidated).toBe(false);
+  });
+});
+
+describe("the domain card", () => {
+  const card = (info: DomainExpiryInfo | null, over: Partial<MonitorMonitorResponseDto> = {}) =>
+    page(monitor({ type: "tcp", config: '{"host":"www.example.com","port":443}', domain_expiry_notification: true, ...over }), (queryClient) =>
+      queryClient.setQueryData(getMonitorsByIdDomainExpiryQueryKey({ path: { id: MONITOR_ID } }), { message: "success", data: info })
+    ).match(/data-testid="domain-card".*?data-slot="card"|data-testid="domain-card".*/s)?.[0] ?? "";
+  const info = (over: Partial<DomainExpiryInfo>): DomainExpiryInfo => ({
+    domain: "example.com",
+    expires_at: "2027-08-13T12:00:00Z",
+    days_remaining: 200,
+    checked_at: "2027-01-25T12:00:00Z",
+    reason: "",
+    ...over,
+  });
+
+  it("shows the domain and when it expires", () => {
+    const html = card(info({}));
+    expect(html).toContain("example.com");
+    expect(html).toContain("200 days");
+    expect(html).toContain("Aug 13, 2027");
+    expect(html).not.toContain(text("monitors.view.expiring_soon"));
+  });
+
+  it("warns in the last 30 days, and says so once the domain has expired", () => {
+    expect(card(info({ days_remaining: 30 }))).toContain(text("monitors.view.expiring_soon"));
+    const expired = card(info({ days_remaining: 0 }));
+    expect(expired).toContain(text("monitors.view.domain.expired"));
+    expect(expired).not.toContain("0 days");
+  });
+
+  it("says why there is no date, and keeps the last one when a lookup failed", () => {
+    const none = { expires_at: null, days_remaining: null, checked_at: null };
+    for (const reason of ["no_domain", "unsupported_tld", "not_found", "no_expiry_date", "lookup_failed"] as const) {
+      expect(card(info({ ...none, reason }))).toContain(text(`monitors.view.domain.${reason}`).replace(/'/g, "&#x27;"));
+    }
+    const failed = card(info({ reason: "lookup_failed" }));
+    expect(failed).toContain("200 days");
+    expect(failed).toContain(text("monitors.view.domain.lookup_failed"));
+  });
+
+  it("waits for the first lookup of a monitor that runs, and not for a paused one", () => {
+    expect(card(null)).toContain(text("monitors.view.domain.checking"));
+    expect(card(null, { active: false })).not.toContain(text("monitors.view.domain.checking"));
+  });
+
+  it("is there only with the setting on, for a type that has a domain", () => {
+    expect(card(info({}), { domain_expiry_notification: false })).toBe("");
+    expect(card(info({}), { type: "redis" })).toBe("");
   });
 });

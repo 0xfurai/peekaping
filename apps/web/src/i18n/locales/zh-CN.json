@@ -937,6 +937,10 @@
         "title": "Redis 配置"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "在域名注册到期前 30、14、7 和 1 天各发送一次通知，到期后再发送一次。",
+          "label": "域名到期前通知"
+        },
         "intervals": {
           "heartbeat_retry": "心跳重试间隔 (每 {{seconds}} 秒重试)",
           "interval_too_short": "不能少于 {{minimum}} 秒",
@@ -1125,6 +1129,16 @@
           "description": "此操作将永久删除该监控的所有心跳历史和在线时间统计。监控将像刚创建一样显示。此操作无法撤销。",
           "title": "重置监控数据"
         }
+      },
+      "domain": {
+        "checking": "正在查询域名…",
+        "expired": "已过期",
+        "lookup_failed": "上次查询失败，将在一小时内重试。",
+        "no_domain": "此目标没有注册域名。",
+        "no_expiry_date": "注册局未提供此域名的到期日期。",
+        "not_found": "注册局中没有此域名。",
+        "title": "域名",
+        "unsupported_tld": "此域名的注册局未通过 RDAP 公布到期日期。"
       },
       "expiring_soon": "即将到期",
       "for": "针对",

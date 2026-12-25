@@ -109,6 +109,13 @@ func (g *GrafanaOncallSender) buildPayload(message string, m *monitor.Model, hb 
 			g.logger.Warnf("Unknown probe status: %d", m.Status)
 			return nil
 		}
+	case hb == nil && m.IsDomainExpiry():
+		payload = map[string]interface{}{
+			"title":     domainAlertTitle(m),
+			"message":   message,
+			"state":     "alerting",
+			"alert_uid": domainAlertID(m),
+		}
 	case hb == nil:
 		// General notification
 		payload = map[string]interface{}{
@@ -121,7 +128,7 @@ func (g *GrafanaOncallSender) buildPayload(message string, m *monitor.Model, hb 
 		payload = grafanaOncallHeartbeatPayload(m, hb)
 	}
 
-	// Certificate expiry notifications come with the monitor but no heartbeat
+	// Certificate and domain expiry notifications come with the monitor but no heartbeat
 	if m != nil {
 		addGrafanaOncallMonitorFields(payload, m)
 	}

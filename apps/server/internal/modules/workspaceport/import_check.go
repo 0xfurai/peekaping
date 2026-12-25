@@ -231,6 +231,7 @@ func monitorDto(m Monitor) (*monitor.CreateUpdateDto, error) {
 		Type: m.Type, Name: m.Name, Interval: m.Interval, MaxRetries: m.MaxRetries, RetryInterval: m.RetryInterval,
 		Timeout: m.Timeout, ResendInterval: m.ResendInterval, Active: m.Active, NotificationIds: []string{}, TagIds: []string{},
 		Config: config, PushToken: m.PushToken, LocationRule: shared.LocationRule(m.LocationRule), LocationThreshold: m.LocationThreshold,
+		DomainExpiryNotification: &m.DomainExpiryNotification,
 	}
 	dto.ApplyPushToken()
 	return dto, nil

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"peekaping/internal/config"
+	"peekaping/internal/modules/domain_expiry"
 	"peekaping/internal/modules/events"
 	"peekaping/internal/modules/heartbeat"
 	"peekaping/internal/modules/monitor_tls_info"
@@ -43,7 +44,7 @@ type seededWorkspace struct {
 }
 
 // seedWorkspace makes a workspace with an owner and a member, two monitors with heartbeats, stats,
-// TLS information, a sent-notification record and links, a channel (that a probe also notifies
+// TLS information, a domain's expiry, a sent-notification record and links, a channel (that a probe also notifies
 // through), a proxy, a tag, a maintenance window, a status page with a custom domain, an API key,
 // an invite and a retention setting
 func (a *app) seedWorkspace(t *testing.T, name, slug string) seededWorkspace {
@@ -61,7 +62,7 @@ func (a *app) seedWorkspace(t *testing.T, name, slug string) seededWorkspace {
 		body := monitorWithLinksBody(monitorName, []string{channel}, []string{tag})
 		w.monitors = append(w.monitors, decode[created](t, a.request(t, http.MethodPost, monitorsPath, body, w.owner), http.StatusCreated).ID)
 	}
-	require.NoError(t, a.container.Invoke(func(db *bun.DB, heartbeats heartbeat.Service, statService stats.Service, tls monitor_tls_info.Repository) error {
+	require.NoError(t, a.container.Invoke(func(db *bun.DB, heartbeats heartbeat.Service, statService stats.Service, tls monitor_tls_info.Repository, domains domain_expiry.Repository) error {
 		ctx := context.Background()
 		for _, id := range w.monitors {
 			if _, err := heartbeats.Create(ctx, &heartbeat.CreateUpdateDto{MonitorID: id, Status: 1, Ping: 20, Time: time.Now()}); err != nil {
@@ -71,6 +72,9 @@ func (a *app) seedWorkspace(t *testing.T, name, slug string) seededWorkspace {
 				return err
 			}
 			if _, err := tls.Upsert(ctx, id, `{"valid":true}`); err != nil {
+				return err
+			}
+			if err := domains.Save(ctx, &domain_expiry.State{MonitorID: id, Domain: "example.com", NextLookupAt: time.Now()}); err != nil {
 				return err
 			}
 			if _, err := db.ExecContext(ctx, "INSERT INTO notification_sent_history (id, type, monitor_id, days) VALUES (?, 'certificate', ?, 7)", uuid.NewString(), id); err != nil {
@@ -135,7 +139,7 @@ var everyTableOfAWorkspace = []string{
 	"workspaces", "workspace_members", "workspace_settings", "workspace_invites", "api_keys",
 	"monitors", "notification_channels", "proxies", "tags", "maintenances", "status_pages",
 	"heartbeats", "stat_minutely", "stat_hourly", "stat_daily", "monitor_notifications",
-	"monitor_maintenances", "monitor_status_pages", "monitor_tags", "monitor_probes", "monitor_tls_info",
+	"monitor_maintenances", "monitor_status_pages", "monitor_tags", "monitor_probes", "monitor_tls_info", "monitor_domain_expiry",
 	"notification_sent_history", "domain_status_page", "probe_notification_channels",
 }
 

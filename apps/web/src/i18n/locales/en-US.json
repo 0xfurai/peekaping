@@ -937,6 +937,10 @@
         "title": "Redis Configuration"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Sends a notification 30, 14, 7 and 1 days before the registration of the domain runs out, and once it has expired.",
+          "label": "Notify before the domain expires"
+        },
         "intervals": {
           "heartbeat_retry": "Heartbeat Retry Interval (Retry every {{seconds}} seconds)",
           "interval_too_short": "Can't be less than {{minimum}} seconds",
@@ -1125,6 +1129,16 @@
           "description": "This will permanently delete all heartbeat history and uptime statistics for this monitor. The monitor will appear as if it was just created. This action cannot be undone.",
           "title": "Reset Monitor Data"
         }
+      },
+      "domain": {
+        "checking": "Looking up the domain…",
+        "expired": "Expired",
+        "lookup_failed": "The last lookup failed. It will be tried again within the hour.",
+        "no_domain": "This target has no registered domain.",
+        "no_expiry_date": "The registry gives no expiry date for this domain.",
+        "not_found": "The registry doesn't know this domain.",
+        "title": "Domain",
+        "unsupported_tld": "The registry of this domain doesn't publish expiry dates over RDAP."
       },
       "expiring_soon": "Expiring soon",
       "for": "for",

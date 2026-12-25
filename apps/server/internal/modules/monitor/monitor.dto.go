@@ -32,7 +32,10 @@ type CreateUpdateDto struct {
 	// it to be Down. Without a rule a create is any and an update keeps the monitor's rule.
 	LocationRule      shared.LocationRule `json:"location_rule,omitempty" enum:"any,all,at_least" doc:"How many of the monitor's locations must be Down for the monitor to be Down: any (one is enough), all (every location that counts) or at_least (location_threshold of them). Omitted on create, the rule is any; omitted on update, the monitor keeps its rule. Locations whose probe is offline, or that haven't reported, don't count." example:"any"`
 	LocationThreshold *int                `json:"location_threshold,omitempty" doc:"With the at_least rule, how many locations must be Down: from 1 to the number of probes the monitor runs on. Required with at_least and not allowed with any other rule." example:"2"`
-	activeSet         bool
+	// DomainExpiryNotification is off on a create without it, and an update without it keeps the
+	// monitor's setting.
+	DomainExpiryNotification *bool `json:"domain_expiry_notification,omitempty" doc:"Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp and mqtt. Omitted on create, it is off; omitted on update, the monitor keeps its setting." example:"true"`
+	activeSet                bool
 }
 
 // UnmarshalJSON records whether active was present so create requests can apply
@@ -152,6 +155,8 @@ type PartialUpdateDto struct {
 	// its rule, which is checked against the probes it has after the update.
 	LocationRule      *shared.LocationRule `json:"location_rule,omitempty" enum:"any,all,at_least" doc:"How many of the monitor's locations must be Down for the monitor to be Down: any, all or at_least. Omitted, the monitor keeps its rule." example:"any"`
 	LocationThreshold *int                 `json:"location_threshold,omitempty" doc:"With the at_least rule, how many locations must be Down: from 1 to the number of probes the monitor runs on. Sent with a rule other than at_least it is rejected; a rule sent without it has none." example:"2"`
+	// DomainExpiryNotification replaces the setting. Without it the monitor keeps its own.
+	DomainExpiryNotification *bool `json:"domain_expiry_notification,omitempty" doc:"Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp and mqtt. Omitted, the monitor keeps its setting." example:"true"`
 }
 
 // UptimeStatsDto represents uptime percentages for various periods

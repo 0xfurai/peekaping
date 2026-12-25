@@ -16,6 +16,7 @@ export const deserializeMonitorBase = (data: MonitorMonitorResponseDto): Monitor
   retry_interval: data.retry_interval ?? 60,
   resend_interval: data.resend_interval ?? 10,
   notification_ids: data.notification_ids ?? [],
+  domain_expiry_notification: data.domain_expiry_notification ?? false,
   tag_ids: data.tag_ids ?? [],
   probe_ids: monitorProbeIds(data),
   location_rule: data.location_rule ?? "any",
@@ -34,6 +35,7 @@ export const serializeMonitorBase = (
   | "retry_interval"
   | "resend_interval"
   | "notification_ids"
+  | "domain_expiry_notification"
   | "tag_ids"
   | "probe_ids"
   | "location_rule"
@@ -46,6 +48,7 @@ export const serializeMonitorBase = (
   retry_interval: values.retry_interval,
   resend_interval: values.resend_interval,
   notification_ids: values.notification_ids,
+  domain_expiry_notification: values.domain_expiry_notification,
   tag_ids: values.tag_ids,
   // None ticked is no probe_ids rather than an empty list: a new monitor then runs on the default
   // probes, and the API refuses an empty list

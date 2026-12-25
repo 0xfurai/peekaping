@@ -937,6 +937,10 @@
         "title": "Redis-configuratie"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Stuurt een melding 30, 14, 7 en 1 dag voordat de registratie van het domein verloopt, en één keer wanneer die is verlopen.",
+          "label": "Melden voordat het domein verloopt"
+        },
         "intervals": {
           "heartbeat_retry": "Heartbeat-herhaalinterval (Herhaal elke {{seconds}} seconden)",
           "interval_too_short": "Mag niet minder zijn dan {{minimum}} seconden",
@@ -1125,6 +1129,16 @@
           "description": "Dit zal permanent alle heartbeat-geschiedenis en uptime-statistieken van deze monitor verwijderen. De monitor zal eruit zien alsof hij net is aangemaakt. Deze handeling kan niet worden ongedaan gemaakt.",
           "title": "Monitorgegevens resetten"
         }
+      },
+      "domain": {
+        "checking": "Domein opzoeken…",
+        "expired": "Verlopen",
+        "lookup_failed": "De laatste zoekopdracht is mislukt. Deze wordt binnen een uur opnieuw geprobeerd.",
+        "no_domain": "Dit doel heeft geen geregistreerd domein.",
+        "no_expiry_date": "Het register geeft geen verloopdatum voor dit domein.",
+        "not_found": "Het register kent dit domein niet.",
+        "title": "Domein",
+        "unsupported_tld": "Het register van dit domein publiceert geen verloopdatums via RDAP."
       },
       "expiring_soon": "Verloopt binnenkort",
       "for": "voor",

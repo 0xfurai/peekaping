@@ -102,6 +102,11 @@ const goldenCertMessage = "🚨 Certificate Expiry Warning\n\n" +
 	"Valid for: api.example.com\n" +
 	"Issuer: CN=R11,O=Let's Encrypt,C=US"
 
+// goldenDomainMessage is the message the listener builds for a domain expiry notification
+const goldenDomainMessage = "Domain example.com expires in 14 days\n\n" +
+	"Expires on: 2026-10-31 09:30 UTC\n" +
+	"Monitor: Public API"
+
 // goldenEvent is what triggers a golden case's notification
 type goldenEvent int
 
@@ -112,6 +117,8 @@ const (
 	upEvent
 	// certExpiryEvent is a certificate expiry notification, which carries no heartbeat
 	certExpiryEvent
+	// domainExpiryEvent is a domain expiry notification, which carries no heartbeat
+	domainExpiryEvent
 	// probeOfflineEvent is a probe going offline, sent with a stand-in monitor and no heartbeat
 	probeOfflineEvent
 	// probeOnlineEvent is a probe coming back online, sent with a stand-in monitor and no heartbeat
@@ -220,6 +227,8 @@ var goldenCases = []goldenCase{
 		config: `{"webhook_url": "https://discord.com/api/webhooks/123/token", "message_type": "send_to_new_forum_post", "thread_name": "API outage"}`},
 	{name: "discord_certificate_expiry", sender: discord, event: certExpiryEvent,
 		config: `{"webhook_url": "https://discord.com/api/webhooks/123/token"}`},
+	{name: "discord_domain_expiry", sender: discord, event: domainExpiryEvent,
+		config: `{"webhook_url": "https://discord.com/api/webhooks/123/token"}`},
 	// Without a thread ID the webhook URL stays as it is
 	{name: "discord_thread_without_id_down", sender: discord, event: downEvent,
 		config: `{"webhook_url": "https://discord.com/api/webhooks/123/token", "message_type": "send_to_thread"}`},
@@ -260,6 +269,9 @@ var goldenCases = []goldenCase{
 		config: `{"grafana_oncall_url": "https://oncall.example.com/integrations/v1/formatted_webhook/abc/"}`},
 	// Known issue: without a heartbeat the alert is titled "General notification"
 	{name: "grafana_oncall_certificate_expiry", sender: grafanaOncall, event: certExpiryEvent,
+		config: `{"grafana_oncall_url": "https://oncall.example.com/integrations/v1/formatted_webhook/abc/"}`},
+	// The domain has an alert group of its own, which the monitor's Up leaves open
+	{name: "grafana_oncall_domain_expiry", sender: grafanaOncall, event: domainExpiryEvent,
 		config: `{"grafana_oncall_url": "https://oncall.example.com/integrations/v1/formatted_webhook/abc/"}`},
 
 	{name: "grafana_oncall_pending", sender: grafanaOncall, event: pendingEvent,
@@ -362,6 +374,9 @@ var goldenCases = []goldenCase{
 	// P5, so every monitor's certificate expiry notification merges into one alert
 	{name: "opsgenie_certificate_expiry", sender: opsgenie, event: certExpiryEvent,
 		config: `{"region": "us", "api_key": "genie-key", "priority": 3}`},
+	// The domain has an alert of its own, which the monitor's Up leaves open
+	{name: "opsgenie_domain_expiry", sender: opsgenie, event: domainExpiryEvent,
+		config: `{"region": "us", "api_key": "genie-key", "priority": 3}`},
 
 	{name: "pagerduty_down", sender: pagerDuty, event: downEvent,
 		config: `{"pagerduty_integration_key": "routing-key", "pagerduty_integration_url": "https://events.pagerduty.com/v2/enqueue", "pagerduty_priority": "critical"}`},
@@ -381,6 +396,9 @@ var goldenCases = []goldenCase{
 	// Known issue: the dedup key is the monitor's, so this merges into an open Down incident
 	// and the next Up resolves it
 	{name: "pagerduty_certificate_expiry", sender: pagerDuty, event: certExpiryEvent,
+		config: `{"pagerduty_integration_key": "routing-key", "pagerduty_integration_url": "https://events.pagerduty.com/v2/enqueue"}`},
+	// The domain has an incident of its own, which the monitor's Up leaves open
+	{name: "pagerduty_domain_expiry", sender: pagerDuty, event: domainExpiryEvent,
 		config: `{"pagerduty_integration_key": "routing-key", "pagerduty_integration_url": "https://events.pagerduty.com/v2/enqueue"}`},
 	{name: "pagerduty_pending", sender: pagerDuty, event: pendingEvent,
 		config: `{"pagerduty_integration_key": "routing-key", "pagerduty_integration_url": "https://events.pagerduty.com/v2/enqueue"}`},
@@ -405,6 +423,9 @@ var goldenCases = []goldenCase{
 	{name: "pagertree_probe_online_without_auto_resolve", sender: pagerTree, event: probeOnlineEvent,
 		config: `{"integrationUrl": "https://api.pagertree.com/integration/int_123"}`},
 	{name: "pagertree_certificate_expiry", sender: pagerTree, event: certExpiryEvent,
+		config: `{"integrationUrl": "https://api.pagertree.com/integration/int_123"}`},
+	// The domain has an alert of its own, which the monitor's Up leaves open
+	{name: "pagertree_domain_expiry", sender: pagerTree, event: domainExpiryEvent,
 		config: `{"integrationUrl": "https://api.pagertree.com/integration/int_123"}`},
 	// Only a Down, or an Up with auto-resolve, sends an alert
 	{name: "pagertree_pending", sender: pagerTree, event: pendingEvent,
@@ -713,6 +734,8 @@ func goldenNotification(event goldenEvent) (string, *monitor.Model, *heartbeat.M
 		return goldenUp.Msg, goldenMonitor, goldenUp
 	case certExpiryEvent:
 		return goldenCertMessage, goldenMonitor, nil
+	case domainExpiryEvent:
+		return goldenDomainMessage, goldenMonitorWith(func(m *monitor.Model) { m.ExpiringDomain = "example.com" }), nil
 	case probeOfflineEvent:
 		return goldenProbeOfflineMessage, goldenProbeOffline, nil
 	case probeOnlineEvent:

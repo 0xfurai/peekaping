@@ -937,6 +937,10 @@
         "title": "Redis Konfigurazioa"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Jakinarazpen bat bidaltzen du domeinuaren erregistroa iraungi baino 30, 14, 7 eta 1 egun lehenago, eta behin iraungi denean.",
+          "label": "Jakinarazi domeinua iraungi aurretik"
+        },
         "intervals": {
           "heartbeat_retry": "Bizikuntza berriztaiteko tartea (Berriztaiteko {{seconds}} segundo)",
           "interval_too_short": "Ezin da {{minimum}} segundo baino txikiagoa izan",
@@ -1125,6 +1129,16 @@
           "description": "Eguneroko ezabatuko da monitor honen biziketa historia eta egonaldia estatistikak. Monitorak sortua bezalako egoeran agertuko da. Ekintza honek ezin da desegin.",
           "title": "Monitoreko datuak berrezarri"
         }
+      },
+      "domain": {
+        "checking": "Domeinua kontsultatzen…",
+        "expired": "Iraungita",
+        "lookup_failed": "Azken kontsultak huts egin du. Ordubete barru berriro saiatuko da.",
+        "no_domain": "Helburu honek ez du erregistratutako domeinurik.",
+        "no_expiry_date": "Erregistroak ez du domeinu honen iraungitze-datarik ematen.",
+        "not_found": "Erregistroak ez du domeinu hau ezagutzen.",
+        "title": "Domeinua",
+        "unsupported_tld": "Domeinu honen erregistroak ez du iraungitze-datarik argitaratzen RDAP bidez."
       },
       "expiring_soon": "Iraungitzen ari da",
       "for": "etarako",

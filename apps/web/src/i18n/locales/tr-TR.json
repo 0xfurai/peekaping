@@ -937,6 +937,10 @@
         "title": "Redis Yapılandırması"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Alan adı kaydının süresi dolmadan 30, 14, 7 ve 1 gün önce ve süresi dolduğunda bir kez bildirim gönderir.",
+          "label": "Alan adının süresi dolmadan bildir"
+        },
         "intervals": {
           "heartbeat_retry": "Kalp Atışı Tekrar Aralığı (her {{seconds}} saniyede bir yeniden dene)",
           "interval_too_short": "{{minimum}} saniyeden az olamaz",
@@ -1125,6 +1129,16 @@
           "description": "Bu işlem, bu monitör için tüm kalp atışı geçmişini ve çalışma süresi istatistiklerini kalıcı olarak siler. Monitör, yeni oluşturulmuş gibi görünecektir. Bu işlem geri alınamaz.",
           "title": "İzleyici Verilerini Sıfırla"
         }
+      },
+      "domain": {
+        "checking": "Alan adı sorgulanıyor…",
+        "expired": "Süresi doldu",
+        "lookup_failed": "Son sorgu başarısız oldu. Bir saat içinde yeniden denenecek.",
+        "no_domain": "Bu hedefin kayıtlı bir alan adı yok.",
+        "no_expiry_date": "Kayıt otoritesi bu alan adı için bitiş tarihi vermiyor.",
+        "not_found": "Kayıt otoritesi bu alan adını tanımıyor.",
+        "title": "Alan adı",
+        "unsupported_tld": "Bu alan adının kayıt otoritesi bitiş tarihlerini RDAP üzerinden yayımlamıyor."
       },
       "expiring_soon": "Süresi yakında dolacak",
       "for": "için",
