@@ -2239,6 +2239,12 @@
       "remove_hint": "Kun osio poistetaan, sen valvonnat jäävät sivulle osioiden ulkopuolelle.",
       "remove_monitor": "Poista {{name}}",
       "unnamed": "Osio {{number}}"
+    },
+    "custom_css": {
+      "label": "Mukautettu CSS",
+      "info": "Muotoilee vain julkisen sivun. Se ei voi ladata fontteja, kuvia tai tyylitiedostoja muista osoitteista.",
+      "docs_link": "Luokkien nimet ja säännöt",
+      "too_long": "Mukautetussa CSS:ssä voi olla enintään {{max}} merkkiä"
     }
   },
   "tags": {

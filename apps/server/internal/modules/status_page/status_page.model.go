@@ -29,6 +29,7 @@ type Model struct {
 	Published           bool           `json:"published"`
 	ShowLocations       bool           `json:"show_locations"`
 	FooterText          string         `json:"footer_text"`
+	CustomCSS           string         `json:"custom_css"`
 	AutoRefreshInterval int            `json:"auto_refresh_interval"`
 
 	CreatedAt time.Time `json:"created_at"`
@@ -50,5 +51,6 @@ type UpdateModel struct {
 	Published           *bool   `json:"published,omitempty"`
 	ShowLocations       *bool   `json:"show_locations,omitempty"`
 	FooterText          *string `json:"footer_text,omitempty"`
+	CustomCSS           *string `json:"custom_css,omitempty"`
 	AutoRefreshInterval *int    `json:"auto_refresh_interval,omitempty"`
 }

@@ -2239,6 +2239,12 @@
       "remove_hint": "移除分節之後，入面嘅監控器仍然留喺頁面，唔屬於任何分節。",
       "remove_monitor": "移除 {{name}}",
       "unnamed": "分節 {{number}}"
+    },
+    "custom_css": {
+      "label": "自訂 CSS",
+      "info": "只會套用到公開頁面。唔可以由其他網址載入字型、圖片或者樣式表。",
+      "docs_link": "類別名稱同規則",
+      "too_long": "自訂 CSS 最多可以有 {{max}} 個字元"
     }
   },
   "tags": {

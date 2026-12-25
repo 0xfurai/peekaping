@@ -2239,6 +2239,12 @@
       "remove_hint": "移除分区后，其中的监控仍保留在页面上，不属于任何分区。",
       "remove_monitor": "移除 {{name}}",
       "unnamed": "分区 {{number}}"
+    },
+    "custom_css": {
+      "label": "自定义 CSS",
+      "info": "仅应用于公开页面。不能从其他地址加载字体、图片或样式表。",
+      "docs_link": "类名和规则",
+      "too_long": "自定义 CSS 最多可包含 {{max}} 个字符"
     }
   },
   "tags": {

@@ -2239,6 +2239,12 @@
       "remove_hint": "Wird ein Abschnitt entfernt, bleiben seine Monitore außerhalb der Abschnitte auf der Seite.",
       "remove_monitor": "{{name}} entfernen",
       "unnamed": "Abschnitt {{number}}"
+    },
+    "custom_css": {
+      "label": "Eigenes CSS",
+      "info": "Gestaltet nur die öffentliche Seite. Es kann keine Schriften, Bilder oder Stylesheets von anderen Adressen laden.",
+      "docs_link": "Klassennamen und Regeln",
+      "too_long": "Eigenes CSS darf höchstens {{max}} Zeichen haben"
     }
   },
   "tags": {

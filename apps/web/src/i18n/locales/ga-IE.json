@@ -2238,6 +2238,12 @@
       "remove_hint": "Nuair a bhaintear rannóg, fanann a monatóirí ar an leathanach, lasmuigh de na rannóga.",
       "remove_monitor": "Bain {{name}}",
       "unnamed": "Rannóg {{number}}"
+    },
+    "custom_css": {
+      "label": "CSS saincheaptha",
+      "info": "Ní stílíonn sé ach an leathanach poiblí. Ní féidir leis clónna, íomhánna ná stílbhileoga a lódáil ó sheoltaí eile.",
+      "docs_link": "Ainmneacha aicmí agus rialacha",
+      "too_long": "Is féidir {{max}} carachtar ar a mhéad a bheith i CSS saincheaptha"
     }
   },
   "tags": {

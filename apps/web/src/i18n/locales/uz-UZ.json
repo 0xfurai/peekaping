@@ -2238,6 +2238,12 @@
       "remove_hint": "Bo'lim olib tashlansa, uning monitorlari sahifada bo'limlardan tashqarida qoladi.",
       "remove_monitor": "{{name}}ni olib tashlash",
       "unnamed": "{{number}}-bo'lim"
+    },
+    "custom_css": {
+      "label": "Maxsus CSS",
+      "info": "Faqat ommaviy sahifani bezaydi. Boshqa manzillardan shrift, rasm yoki uslublar jadvalini yuklay olmaydi.",
+      "docs_link": "Klass nomlari va qoidalar",
+      "too_long": "Maxsus CSS ko‘pi bilan {{max}} belgidan iborat bo‘lishi mumkin"
     }
   },
   "tags": {

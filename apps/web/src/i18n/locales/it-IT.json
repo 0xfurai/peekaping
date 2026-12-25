@@ -2239,6 +2239,12 @@
       "remove_hint": "Rimuovendo una sezione, i suoi monitor restano nella pagina, fuori dalle sezioni.",
       "remove_monitor": "Rimuovi {{name}}",
       "unnamed": "Sezione {{number}}"
+    },
+    "custom_css": {
+      "label": "CSS personalizzato",
+      "info": "Applica lo stile solo alla pagina pubblica. Non può caricare font, immagini o fogli di stile da altri indirizzi.",
+      "docs_link": "Nomi delle classi e regole",
+      "too_long": "Il CSS personalizzato può avere al massimo {{max}} caratteri"
     }
   },
   "tags": {

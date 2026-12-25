@@ -2239,6 +2239,12 @@
       "remove_hint": "Når du fjerner en seksjon, blir overvåkerne stående på siden utenfor seksjonene.",
       "remove_monitor": "Fjern {{name}}",
       "unnamed": "Seksjon {{number}}"
+    },
+    "custom_css": {
+      "label": "Egendefinert CSS",
+      "info": "Stiler bare den offentlige siden. Den kan ikke laste inn skrifter, bilder eller stilark fra andre adresser.",
+      "docs_link": "Klassenavn og regler",
+      "too_long": "Egendefinert CSS kan ha maks. {{max}} tegn"
     }
   },
   "tags": {

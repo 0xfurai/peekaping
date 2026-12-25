@@ -387,7 +387,7 @@ func (s *ServiceImpl) addStatusPages(ctx context.Context, id workspace.ID, doc *
 func exportedStatusPage(p *status_page.Model) StatusPage {
 	return StatusPage{
 		Ref: p.ID, Slug: p.Slug, Title: p.Title, Description: p.Description, Icon: p.Icon, Theme: p.Theme,
-		Published: p.Published, ShowLocations: p.ShowLocations, FooterText: p.FooterText, AutoRefreshInterval: p.AutoRefreshInterval,
+		Published: p.Published, ShowLocations: p.ShowLocations, FooterText: p.FooterText, CustomCSS: p.CustomCSS, AutoRefreshInterval: p.AutoRefreshInterval,
 	}
 }
 

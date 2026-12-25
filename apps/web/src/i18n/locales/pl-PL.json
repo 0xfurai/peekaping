@@ -2239,6 +2239,12 @@
       "remove_hint": "Po usunięciu sekcji jej monitory zostają na stronie poza sekcjami.",
       "remove_monitor": "Usuń {{name}}",
       "unnamed": "Sekcja {{number}}"
+    },
+    "custom_css": {
+      "label": "Własny CSS",
+      "info": "Zmienia wygląd tylko strony publicznej. Nie może wczytywać czcionek, obrazów ani arkuszy stylów z innych adresów.",
+      "docs_link": "Nazwy klas i zasady",
+      "too_long": "Własny CSS może mieć najwyżej {{max}} znaków"
     }
   },
   "tags": {

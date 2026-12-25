@@ -2239,6 +2239,12 @@
       "remove_hint": "Po odebrání sekce zůstanou její monitory na stránce mimo sekce.",
       "remove_monitor": "Odebrat {{name}}",
       "unnamed": "Sekce {{number}}"
+    },
+    "custom_css": {
+      "label": "Vlastní CSS",
+      "info": "Upravuje vzhled pouze veřejné stránky. Nemůže načítat písma, obrázky ani styly z jiných adres.",
+      "docs_link": "Názvy tříd a pravidla",
+      "too_long": "Vlastní CSS může mít nejvýše {{max}} znaků"
     }
   },
   "tags": {

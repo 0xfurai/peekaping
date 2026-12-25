@@ -207,7 +207,10 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
   const overallStatus = getOverallStatus();
 
   return (
-    <div className="min-h-screen bg-background">
+    // The status-page-* classes are for the page's custom CSS (apps/docs/docs/status-pages.md)
+    <div className="status-page min-h-screen bg-background text-foreground">
+      {/* The server refuses CSS that loads anything. The element leaves with the page. */}
+      {statusPage.custom_css && <style data-testid="status-page-custom-css">{statusPage.custom_css}</style>}
       <div className="max-w-4xl mx-auto p-4">
         <div className="text-center mb-8">
           {statusPage.icon && (
@@ -215,7 +218,7 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
               <img
                 src={statusPage.icon}
                 alt="Status Page Icon"
-                className="h-16 w-16 mx-auto"
+                className="status-page-icon h-16 w-16 mx-auto"
                 onError={(e) => {
                   e.currentTarget.style.display = "none";
                 }}
@@ -223,10 +226,10 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
             </div>
           )}
 
-          <h1 className="text-3xl font-bold mb-2">{statusPage.title}</h1>
+          <h1 className="status-page-title text-3xl font-bold mb-2">{statusPage.title}</h1>
 
           {statusPage.description && (
-            <p className="text-muted-foreground mb-4">
+            <p className="status-page-description text-muted-foreground mb-4">
               {statusPage.description}
             </p>
           )}
@@ -237,7 +240,7 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
           </div>
 
           {/* Overall Status */}
-          <div className="flex items-center justify-center gap-2 mb-6">
+          <div className="status-page-overall flex items-center justify-center gap-2 mb-6">
             <StatusIcon status={overallStatus.status} />
             <span
               className="text-lg font-semibold"
@@ -273,7 +276,7 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
                   <StatusPageMonitorCard key={monitor.id} monitor={monitor} />
                 ))}
                 {sections.map((section) => (
-                  <section key={section.id} className="space-y-4" data-testid="status-page-section">
+                  <section key={section.id} className="status-page-section space-y-4" data-testid="status-page-section">
                     <h2 className="break-words pt-2 text-left text-xl font-semibold">{section.name}</h2>
                     {section.monitors.map((monitor) => (
                       <StatusPageMonitorCard key={monitor.id} monitor={monitor} />
@@ -285,7 +288,7 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
           </div>
 
           {statusPage.footer_text && (
-            <div className="mt-8 pt-8 border-t text-center">
+            <div className="status-page-footer mt-8 pt-8 border-t text-center">
               <p className="text-sm text-muted-foreground">
                 {statusPage.footer_text}
               </p>
