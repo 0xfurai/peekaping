@@ -95,7 +95,7 @@ With `WEB_DIR` set, only `/api/*`, `/socket.io/*` and, when `METRICS_ENABLED` is
 | `DB_USER` | string | Conditional | - | Database username (not required for SQLite) |
 | `DB_PASS` | string | Conditional | - | Database password (not required for SQLite) |
 
-For PostgreSQL and MySQL, set `DB_URI` and `DB_NAME`, or the individual `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASS` variables. When `DB_URI` is set, it takes precedence over those individual variables. SQLite uses `DB_NAME` and does not accept `DB_URI`.
+For PostgreSQL and MySQL, set `DB_URI` and `DB_NAME`, or the individual `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASS` variables. When `DB_URI` is set, it takes precedence over those individual variables. SQLite uses `DB_NAME` and does not accept `DB_URI`. Special characters in `DB_USER`, `DB_PASS` and `DB_NAME`, such as `@`, `:`, `/` and `#`, need no escaping: Peekaping escapes them when it builds the connection. Write the plain value: an install that percent-encoded one of them by hand must change it. A `DB_NAME` is only a name, so options after a `?` (such as `peekaping?sslmode=require`) no longer work: use `DB_SSLMODE` or `DB_URI`. Inside a PostgreSQL `DB_URI`, the user name and password must be percent-encoded (`p@ss` becomes `p%40ss`), since Peekaping uses that value as it is. In a MySQL `DB_URI`, the user name and password are not percent-encoded: write them as they are, and use `DB_USER` and `DB_PASS` for a user name with a `:`.
 
 ### Redis Configuration
 
@@ -347,7 +347,7 @@ Every hour, at the top of the hour in UTC, the API server deletes the heartbeats
 
 | Variable | Type | Required | Default | Description |
 |----------|------|----------|---------|-------------|
-| `NOTIFICATION_HISTORY_RETENTION_DAYS` | int | No | `90` | How many days notification history is kept. At least `30`: the history stops a certificate expiry notification from being sent twice, and the default thresholds are 21, 14 and 7 days before expiry. If you set a threshold above this value, that notification can be sent again |
+| `NOTIFICATION_HISTORY_RETENTION_DAYS` | int | No | `90` | How many days notification history is kept. At least `30`. Certificate expiry records, which stop a certificate expiry notification from being sent twice, are not deleted by age: they are kept until the certificate changes or the monitor is deleted, so a threshold of any number of days is safe. The setting applies to other record types |
 | `TLS_INFO_RETENTION_DAYS` | int | No | `30` | How many days monitors' TLS information is kept. At least `1` |
 
 A value below its minimum stops startup with a configuration error. `0` counts as unset and gives the default.
@@ -422,6 +422,8 @@ const socket = io("http://localhost:8034", { auth: { token: accessToken } });
 ```
 
 The server checks the token when the socket connects, and then keeps checking that the user's session is still open. A refresh token, an API key or a token in the query string doesn't work, since proxies write query strings to their access logs. The connection is refused with the `connect_error` message `access_token is required` when there is no token, and `Unauthorized` when the token is not a valid access token. When the user's session ends (the account is disabled or deleted, or the sessions are ended, as by a password reset), the server closes the socket, and the client has to connect again with a new token.
+
+The server also closes the socket when the access token it connected with expires, at the moment given by the token's `exp` claim, since the token is checked only once, at connect. It closes the transport with no `DISCONNECT` packet, so a socket.io client sees the disconnect reason `transport close`, and its own reconnect tries again with the token it still holds. A token that has expired is refused at connect with `Unauthorized`, even within the few seconds of clock difference the API allows. A client must therefore refresh its access token with the refresh token when it gets `Unauthorized`, connect again with the new token, and join its rooms again, since a new socket starts outside every room. A client that gets the disconnect reason `io server disconnect` has to call `connect()` itself: socket.io-client does not reconnect after that reason. The web app does all of this.
 
 ### Rooms
 
@@ -550,7 +552,7 @@ In single mode, the `peekaping` binary has one port unless you set `METRICS_PORT
 
 ### How it works
 
-The API server keeps the latest heartbeat of each active monitor in memory, fed by the heartbeat and monitor events on the event bus (Redis pub/sub in cluster mode, in memory in single mode). It sees heartbeats whichever probe ran the check and whichever replica stored it, and a scrape reads that memory only: no database queries and no calls to a probe.
+The API server keeps the latest heartbeat of each active monitor in memory, fed by the heartbeat and monitor events on the event bus (Redis pub/sub in cluster mode, in memory in single mode). It sees heartbeats whichever probe ran the check and whichever replica stored it, and a scrape reads that memory only for the monitor metrics: no database queries and no calls to a probe. The two watchdog metrics below are read from the stale-monitor store (Redis in cluster mode) at each scrape, the same values as `/api/v1/health`.
 
 - After a restart, the metrics come back from each monitor's latest heartbeat without waiting for its next check.
 - Every 5 minutes the API server re-checks the active monitors. A pause, rename or delete whose event was missed is corrected, and a monitor with no metrics gets its latest heartbeat loaded.
@@ -568,6 +570,8 @@ Each monitor metric carries the labels `monitor_id`, `monitor_name` and `monitor
 | `peekaping_monitor_status` | gauge | Status: `0` Down, `1` Up, `2` Pending, `3` Maintenance |
 | `peekaping_monitor_response_seconds` | gauge | Response time, in seconds. Only present while the status is Up |
 | `peekaping_monitor_last_heartbeat_timestamp_seconds` | gauge | Unix time of the heartbeat. Use it to catch a stale monitor, one Peekaping has stopped checking |
+| `peekaping_stale_monitors` | gauge | How many active monitors Peekaping has stopped checking, across the install. It has no labels. Monitors whose probes are all offline are not counted. Left out until the watchdog has had a successful run, and when the API server can't read it |
+| `peekaping_watchdog_last_run_timestamp_seconds` | gauge | Unix time the stale-monitor watchdog's last successful run started. It has no labels. Left out until the watchdog has had a successful run (in single mode that includes the time after a restart), and when the API server can't read it |
 | `peekaping_build_info` | gauge | Always `1`; the server version is in the `version` label |
 
 The standard Go runtime and process metrics (`go_*`, `process_*`) are also exposed.
@@ -595,9 +599,22 @@ groups:
       - alert: PeekapingMonitorStale
         expr: time() - peekaping_monitor_last_heartbeat_timestamp_seconds > 300
         for: 1m
+      - alert: PeekapingWatchdogStopped
+        expr: time() - peekaping_watchdog_last_run_timestamp_seconds > 300
+        for: 1m
+      - alert: PeekapingWatchdogNoData
+        expr: absent(peekaping_watchdog_last_run_timestamp_seconds)
+        for: 5m
+      - alert: PeekapingMonitorsStale
+        expr: max(peekaping_stale_monitors) > 0
+        for: 2m
 ```
 
 The second rule fires for a monitor whose latest heartbeat is more than 5 minutes old. Raise `300` above the check interval of your slowest monitor.
+
+The watchdog rules read the watchdog's last successful run, which the watchdog runs every minute. `PeekapingWatchdogStopped` fires when it is more than 5 minutes old. It cannot fire when the series is missing, and the API server leaves the series out when no run has succeeded yet (after a restart in single mode, or while every run fails) or when it can't read the store (Redis down in cluster mode). `PeekapingWatchdogNoData` covers those cases. `for: 5m` lets a restart pass.
+
+`PeekapingMonitorsStale` fires when monitors have been stale for 2 minutes. Every API server replica exports the same install-wide value, so aggregate it with `max()`, not `sum()`, which counts each stale monitor once per replica. The count leaves out monitors whose probes are all offline: the probe's own notification reports those.
 
 ## Related Components
 

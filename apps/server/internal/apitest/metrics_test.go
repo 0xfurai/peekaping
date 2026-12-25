@@ -15,6 +15,7 @@ import (
 	"peekaping/internal/modules/metrics"
 	"peekaping/internal/modules/monitor"
 	"peekaping/internal/modules/shared"
+	"peekaping/internal/modules/stale"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -138,10 +139,10 @@ func TestMetrics_StartupLoadsTheNewestHeartbeatOfARealRepository(t *testing.T) {
 
 	// A collector started now missed both events, so what it shows comes from the repository
 	var handler http.HandlerFunc
-	require.NoError(t, a.container.Invoke(func(monitors monitor.Service, heartbeats heartbeat.Service, bus events.EventBus, logger *zap.SugaredLogger) {
+	require.NoError(t, a.container.Invoke(func(monitors monitor.Service, heartbeats heartbeat.Service, store stale.Store, bus events.EventBus, logger *zap.SugaredLogger) {
 		ctx, stop := context.WithCancel(context.Background())
 		t.Cleanup(stop)
-		collector := metrics.NewCollector(monitors, heartbeats, logger)
+		collector := metrics.NewCollector(monitors, heartbeats, store, logger)
 		collector.Start(ctx, bus)
 		handler = collector.Handler()
 	}))

@@ -25,6 +25,7 @@ import (
 	"peekaping/internal/limits"
 	"peekaping/internal/mailer"
 	"peekaping/internal/modules/auth"
+	"peekaping/internal/modules/bruteforce"
 	"peekaping/internal/modules/cleanup"
 	"peekaping/internal/modules/domain_status_page"
 	"peekaping/internal/modules/error_reporting"
@@ -132,6 +133,7 @@ type parts struct {
 	NotificationHistory  notification_sent_history.Service
 	TLSInfo              monitor_tls_info.Service
 	AccountTokens        auth.AccountRepository
+	LoginState           *bruteforce.StateCleaner
 	CleanupLock          cleanup.RunLock
 	Monitors             monitor.Service
 	NotificationListener *notification_channel.NotificationEventListener
@@ -336,7 +338,7 @@ func startJobs(ctx context.Context, p parts, cfg *Config, logger *zap.SugaredLog
 		TLSInfoDays:             cfg.TLSInfoRetentionDays,
 	}
 	var err error
-	j.cleanup, err = cleanup.StartCleanupCron(p.Heartbeats, p.Workspaces, p.WorkspaceSettings, p.Limits, p.Stats, p.NotificationHistory, p.TLSInfo, p.Probes, p.AccountTokens, p.WorkspaceService, p.CleanupLock, retention, logger)
+	j.cleanup, err = cleanup.StartCleanupCron(p.Heartbeats, p.Workspaces, p.WorkspaceSettings, p.Limits, p.Stats, p.NotificationHistory, p.TLSInfo, p.Probes, p.AccountTokens, p.LoginState, p.WorkspaceService, p.CleanupLock, retention, logger)
 	if err != nil {
 		return nil, fmt.Errorf("failed to start the hourly cleanup: %w", err)
 	}
