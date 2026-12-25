@@ -2079,6 +2079,7 @@
         "monitors": "Monitoriai",
         "maintenances": "Priežiūros laikotarpiai",
         "statusPages": "Būsenos puslapiai",
+        "incidents": "Incidentai",
         "monitorGroups": "Monitorių grupės"
       },
       "changes": {
@@ -2124,6 +2125,7 @@
         "changed": "Perkeliama su pakeitimais",
         "all": "Viskas perkeliama taip, kaip yra Uptime Kuma.",
         "paused": "pristabdyta",
+        "open_incidents": "Atviri incidentai, kurie importuojant taps vieši kartu su savo būsenos puslapiu: {{number}}",
         "loses_channel": "Jo neteksiantys monitoriai: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping neturi šio tipo monitorių: {{reason}}.",

@@ -2078,6 +2078,7 @@
         "monitors": "Monatóirí",
         "maintenances": "Fuinneoga cothromaíochta",
         "statusPages": "Leathanaigh stádais",
+        "incidents": "Teagmhais",
         "monitorGroups": "Grúpaí monatóirí"
       },
       "changes": {
@@ -2123,6 +2124,7 @@
         "changed": "Tiocfaidh anall le hathruithe",
         "all": "Tiocfaidh gach rud anall mar atá sé in Uptime Kuma.",
         "paused": "ar sos",
+        "open_incidents": "Teagmhais oscailte a bheidh poiblí lena leathanach stádais nuair a iompórtálann tú: {{number}}",
         "loses_channel": "Monatóirí a chaillfidh é: {{monitors}}",
         "notes": {
           "monitor_type": "Níl monatóirí de chineál {{reason}} ag Peekaping.",

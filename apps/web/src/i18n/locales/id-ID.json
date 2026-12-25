@@ -2079,6 +2079,7 @@
         "monitors": "Monitor",
         "maintenances": "Jendela pemeliharaan",
         "statusPages": "Halaman status",
+        "incidents": "Insiden",
         "monitorGroups": "Grup monitor"
       },
       "changes": {
@@ -2124,6 +2125,7 @@
         "changed": "Dipindahkan dengan perubahan",
         "all": "Semuanya dipindahkan persis seperti di Uptime Kuma.",
         "paused": "dijeda",
+        "open_incidents": "Insiden terbuka yang menjadi publik bersama halaman statusnya saat Anda mengimpor: {{number}}",
         "loses_channel": "Monitor yang kehilangan saluran ini: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping tidak memiliki monitor bertipe {{reason}}.",

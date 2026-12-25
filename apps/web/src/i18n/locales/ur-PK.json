@@ -2078,6 +2078,7 @@
         "monitors": "مانیٹرز",
         "maintenances": "رکھ رکھاؤ کی ونڈوز",
         "statusPages": "حیثیت صفحات",
+        "incidents": "واقعات",
         "monitorGroups": "مانیٹر گروپس"
       },
       "changes": {
@@ -2123,6 +2124,7 @@
         "changed": "تبدیلی کے ساتھ منتقل ہوگا",
         "all": "سب کچھ ویسا ہی منتقل ہوگا جیسا Uptime Kuma میں ہے۔",
         "paused": "رکا ہوا",
+        "open_incidents": "کھلے واقعات جو درآمد کرنے پر اپنے اسٹیٹس صفحے کے ساتھ عوامی ہو جائیں گے: {{number}}",
         "loses_channel": "وہ مانیٹرز جن سے یہ ہٹ جائے گا: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping میں {{reason}} قسم کے مانیٹرز نہیں ہیں۔",

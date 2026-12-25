@@ -2078,6 +2078,7 @@
         "monitors": "Monitoare",
         "maintenances": "Ferestre de întreținere",
         "statusPages": "Pagini de stare",
+        "incidents": "Incidente",
         "monitorGroups": "Grupuri de monitoare"
       },
       "changes": {
@@ -2123,6 +2124,7 @@
         "changed": "Se preia cu modificări",
         "all": "Totul se preia așa cum este în Uptime Kuma.",
         "paused": "în pauză",
+        "open_incidents": "Incidente deschise care devin publice odată cu pagina lor de stare la import: {{number}}",
         "loses_channel": "Monitoare care îl pierd: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping nu are monitoare de tip {{reason}}.",

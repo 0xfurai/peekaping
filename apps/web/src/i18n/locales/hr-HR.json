@@ -2079,6 +2079,7 @@
         "monitors": "Nadzori",
         "maintenances": "Okviri održavanja",
         "statusPages": "Statusne stranice",
+        "incidents": "Incidenti",
         "monitorGroups": "Grupe monitora"
       },
       "changes": {
@@ -2124,6 +2125,7 @@
         "changed": "Prenosi se s izmjenama",
         "all": "Sve se prenosi onako kako je u aplikaciji Uptime Kuma.",
         "paused": "pauzirano",
+        "open_incidents": "Otvoreni incidenti koji uvozom postaju javni sa svojom statusnom stranicom: {{number}}",
         "loses_channel": "Nadzori koji ga gube: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping nema nadzore vrste {{reason}}.",

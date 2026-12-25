@@ -4,12 +4,17 @@ import type { KumaimporthttpReport } from "@/api/types.gen";
 import { Dialog } from "@/components/ui/dialog";
 
 vi.mock("@/hooks/useTranslation", () => ({
-  useLocalizedTranslation: () => ({ t: (key: string, vars?: { file?: string }) => (vars?.file ? `${key}(${vars.file})` : key) }),
+  useLocalizedTranslation: () => ({
+    t: (key: string, vars?: { file?: string; number?: number }) => {
+      const value = vars?.file ?? vars?.number;
+      return value === undefined ? key : `${key}(${value})`;
+    },
+  }),
 }));
 
 import { KumaReport } from "./kuma-import";
 
-const none = { tags: 0, proxies: 0, notificationChannels: 0, monitorGroups: 0, monitors: 0, maintenances: 0, statusPages: 0 };
+const none = { tags: 0, proxies: 0, notificationChannels: 0, monitorGroups: 0, monitors: 0, maintenances: 0, statusPages: 0, incidents: 0 };
 
 const render = (report: KumaimporthttpReport | null, importing = false) =>
   renderToStaticMarkup(
@@ -22,7 +27,7 @@ const preview: KumaimporthttpReport = {
   preview: true,
   created: { ...none, monitorGroups: 1, monitors: 2 },
   records: {
-    tags: [], proxies: [], notificationChannels: [], maintenances: [], statusPages: [],
+    tags: [], proxies: [], notificationChannels: [], maintenances: [], statusPages: [], incidents: [],
     monitorGroups: [{ ref: "1", name: "Backend" }],
     monitors: [
       { name: "API", type: "http", active: true, groupRef: "1" },
@@ -40,6 +45,26 @@ describe("KumaReport", () => {
     expect(html).toContain("Game");
     expect(html).toContain("settings.workspace_import.confirm_button");
     expect(html).not.toContain("settings.workspace_import.result_title");
+  });
+
+  it("names the incidents, and counts the ones that become public", () => {
+    const withIncidents = (open: boolean): KumaimporthttpReport => ({
+      ...preview,
+      created: { ...none, statusPages: 1, incidents: 2 },
+      records: {
+        ...preview.records!,
+        statusPages: [{ title: "Status", slug: "status" }],
+        incidents: [
+          { title: "Slow checkout", page: "Status", public: open },
+          { title: "Over", page: "Status", public: false },
+        ],
+      },
+    });
+    const html = render(withIncidents(true));
+    expect(html).toContain("settings.workspace_import.created.incidents: 2");
+    expect(html).toContain("Slow checkout (Status)");
+    expect(html).toContain("settings.workspace_import.kuma.open_incidents(1)");
+    expect(render(withIncidents(false))).not.toContain("open_incidents");
   });
 
   it("offers no import while there is no preview, for an empty one, and after the import", () => {

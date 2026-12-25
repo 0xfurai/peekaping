@@ -2079,6 +2079,7 @@
         "monitors": "Monitorer",
         "maintenances": "Vedligeholdelsesvinduer",
         "statusPages": "Statussider",
+        "incidents": "Hændelser",
         "monitorGroups": "Monitorgrupper"
       },
       "changes": {
@@ -2124,6 +2125,7 @@
         "changed": "Kommer med i ændret form",
         "all": "Alt kommer med over, som det er i Uptime Kuma.",
         "paused": "sat på pause",
+        "open_incidents": "Åbne hændelser, der bliver offentlige med deres statusside ved importen: {{number}}",
         "loses_channel": "Monitorer, der mister den: {{monitors}}",
         "notes": {
           "monitor_type": "Peekaping har ingen monitorer af typen {{reason}}.",

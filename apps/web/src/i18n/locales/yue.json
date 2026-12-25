@@ -2079,6 +2079,7 @@
         "monitors": "監控",
         "maintenances": "維護時段",
         "statusPages": "狀態頁面",
+        "incidents": "事故",
         "monitorGroups": "監控器群組"
       },
       "changes": {
@@ -2124,6 +2125,7 @@
         "changed": "改咗之後搬過嚟",
         "all": "所有嘢都會照 Uptime Kuma 入面咁搬過嚟。",
         "paused": "暫停",
+        "open_incidents": "匯入後會連同狀態頁面一齊公開嘅未解決事故：{{number}}",
         "loses_channel": "會冇咗呢個渠道嘅監控：{{monitors}}",
         "notes": {
           "monitor_type": "Peekaping 冇 {{reason}} 類型嘅監控。",
