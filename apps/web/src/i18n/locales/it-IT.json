@@ -1012,6 +1012,12 @@
           "label": "Tag",
           "no_tags": "Nessun tag disponibile",
           "placeholder": "Seleziona etichette"
+        },
+        "upside_down": {
+          "description": "Un controllo che fallisce conta come \"{{up}}\" e uno che riesce come \"{{down}}\". Ad esempio, per una porta che deve restare chiusa.",
+          "label": "Modalità invertita",
+          "push_description": "Un push porta il monitor a \"{{down}}\" e un intervallo senza push lo riporta a \"{{up}}\".",
+          "slow_response_off": "In modalità invertita gli avvisi di risposta lenta sono disattivati: il monitor è \"{{up}}\" quando il suo controllo fallisce."
         }
       },
       "snmp": {
@@ -2361,6 +2367,8 @@
     "reached": "Al limite"
   },
   "monitor_groups": {
+    "edit": "Modifica gruppi",
+    "edit_done": "Fine",
     "new_group": "Nuovo gruppo",
     "new_group_inside": "Nuovo sottogruppo",
     "rename": "Rinomina",

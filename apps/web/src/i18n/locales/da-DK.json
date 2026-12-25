@@ -1012,6 +1012,12 @@
           "label": "Etiketter",
           "no_tags": "Ingen tags tilgængelige",
           "placeholder": "Vælg tags"
+        },
+        "upside_down": {
+          "description": "Et tjek, der fejler, tæller som \"{{up}}\", og et, der lykkes, som \"{{down}}\". For eksempel til en port, der skal forblive lukket.",
+          "label": "Omvendt tilstand",
+          "push_description": "Et push sætter monitoren til \"{{down}}\", og et interval uden push sætter den tilbage til \"{{up}}\".",
+          "slow_response_off": "I omvendt tilstand er advarsler om langsom svartid slået fra: monitoren er \"{{up}}\", når dens tjek fejler."
         }
       },
       "snmp": {
@@ -2361,6 +2367,8 @@
     "reached": "På grænsen"
   },
   "monitor_groups": {
+    "edit": "Rediger grupper",
+    "edit_done": "Færdig",
     "new_group": "Ny gruppe",
     "new_group_inside": "Ny undergruppe",
     "rename": "Omdøb",

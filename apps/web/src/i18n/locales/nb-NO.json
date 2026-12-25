@@ -1012,6 +1012,12 @@
           "label": "Tagger",
           "no_tags": "Ingen tagger tilgjengelig",
           "placeholder": "Velg merkelapper"
+        },
+        "upside_down": {
+          "description": "En sjekk som feiler, teller som «{{up}}», og en som lykkes, som «{{down}}». For eksempel for en port som må forbli lukket.",
+          "label": "Omvendt modus",
+          "push_description": "En push setter monitoren til «{{down}}», og et intervall uten push setter den tilbake til «{{up}}».",
+          "slow_response_off": "I omvendt modus er varsler om treg svartid av: monitoren er «{{up}}» når sjekken feiler."
         }
       },
       "snmp": {
@@ -2361,6 +2367,8 @@
     "reached": "På grensen"
   },
   "monitor_groups": {
+    "edit": "Rediger grupper",
+    "edit_done": "Ferdig",
     "new_group": "Ny gruppe",
     "new_group_inside": "Ny undergruppe",
     "rename": "Gi nytt navn",

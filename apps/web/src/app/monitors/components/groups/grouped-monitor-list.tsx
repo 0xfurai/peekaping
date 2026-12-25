@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { useLocation } from "react-router-dom";
-import { FolderPlus } from "lucide-react";
+import { Check, FolderPlus, Pencil } from "lucide-react";
 import { LoadError } from "@/components/load-error";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -25,6 +26,8 @@ const GroupedMonitors = ({ workspaceId }: { workspaceId: string }) => {
   const { data, isLoading, isError, refetch } = useMonitorGroups();
   useLiveGroupStatus();
   const { collapsed, toggle } = useCollapsedGroups(workspaceId);
+  // Not remembered: a visit starts with a list that only shows
+  const [editing, setEditing] = useState(false);
   const loading = useDelayedLoading(isLoading, 300);
   const groups = data?.data ?? [];
   const { actions, createTopLevel, newGroupButton, dialogs } = useGroupActions((parentId) => {
@@ -43,11 +46,17 @@ const GroupedMonitors = ({ workspaceId }: { workspaceId: string }) => {
   }
 
   return (
-    <GroupListContext.Provider value={{ groups, collapsed, toggle, actions }}>
-      <div className="mb-2 flex justify-end">
-        <Button ref={newGroupButton} variant="outline" size="sm" onClick={createTopLevel}>
-          <FolderPlus aria-hidden />
-          {t("monitor_groups.new_group")}
+    <GroupListContext.Provider value={{ groups, editing, collapsed, toggle, actions }}>
+      <div className="mb-2 flex justify-end gap-2">
+        {editing && (
+          <Button ref={newGroupButton} variant="outline" size="sm" onClick={createTopLevel}>
+            <FolderPlus aria-hidden />
+            {t("monitor_groups.new_group")}
+          </Button>
+        )}
+        <Button variant={editing ? "default" : "ghost"} size="sm" onClick={() => setEditing(!editing)}>
+          {editing ? <Check aria-hidden /> : <Pencil aria-hidden />}
+          {t(editing ? "monitor_groups.edit_done" : "monitor_groups.edit")}
         </Button>
       </div>
       <MonitorDragAndDrop groups={groups}>

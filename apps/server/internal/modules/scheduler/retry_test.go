@@ -222,3 +222,19 @@ func TestScheduler_AnEditKeepsTheCountOfFailedChecks(t *testing.T) {
 	require.Equal(t, 2, calls[1].n)
 	onGrid(t, calls[2], 3)
 }
+
+// An upside-down monitor is Pending when its check passes, so that is what it retries
+func TestScheduler_AnUpsideDownMonitorRetriesAfterACheckThatPassed(t *testing.T) {
+	t.Parallel()
+	h := newHarness(t)
+	h.db.put(monitorWith("mon", withInterval(3), withRetries(1, 1), func(m *shared.Monitor) { m.UpsideDown = true }))
+	h.failing(false, true)
+
+	h.startMidSecond()
+
+	eventually(t, 20*time.Second, func() bool { return h.exec.countFor("mon") >= 4 }, "four checks")
+	calls := h.exec.callsFor("mon")
+	onGrid(t, calls[1], 3) // check 1 failed, which is Up
+	retryGap(t, calls, 2, "check 2 passed, which is Pending: check 3 is a retry interval after it")
+	onGrid(t, calls[3], 3) // check 3 used up the retries
+}

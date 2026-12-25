@@ -1012,6 +1012,12 @@
           "label": "Tunnisteet",
           "no_tags": "Ei tagoja saatavilla",
           "placeholder": "Valitse tunnisteet"
+        },
+        "upside_down": {
+          "description": "Epäonnistunut tarkistus lasketaan tilaksi \"{{up}}\" ja onnistunut tilaksi \"{{down}}\". Esimerkiksi portille, jonka on pysyttävä suljettuna.",
+          "label": "Käänteinen tila",
+          "push_description": "Push-pyyntö vie monitorin tilaan \"{{down}}\", ja aikaväli ilman pyyntöä palauttaa sen tilaan \"{{up}}\".",
+          "slow_response_off": "Käänteisessä tilassa hitaan vasteajan hälytykset ovat pois päältä: monitori on tilassa \"{{up}}\", kun sen tarkistus epäonnistuu."
         }
       },
       "snmp": {
@@ -2361,6 +2367,8 @@
     "reached": "Rajalla"
   },
   "monitor_groups": {
+    "edit": "Muokkaa ryhmiä",
+    "edit_done": "Valmis",
     "new_group": "Uusi ryhmä",
     "new_group_inside": "Uusi aliryhmä",
     "rename": "Nimeä uudelleen",
