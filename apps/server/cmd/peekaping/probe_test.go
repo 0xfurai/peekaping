@@ -170,7 +170,7 @@ func TestRun_ShutsDownWithinSecondsWhileAProbeHoldsAnAssignmentPoll(t *testing.T
 	took := time.Since(startedAt)
 	t.Logf("shut down in %s", took.Round(time.Millisecond))
 
-	assert.Less(t, took, 5*time.Second, "the poll doesn't hold up the shutdown")
+	assert.Less(t, took, shutdownBound, "the poll doesn't hold up the shutdown")
 	select {
 	case got := <-answered:
 		require.NoError(t, got.err)
