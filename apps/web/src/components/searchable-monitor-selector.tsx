@@ -2,7 +2,7 @@ import { getMonitors, type TagModel } from "@/api";
 import { getMonitorsInfiniteOptions, getTagsOptions } from "@/api/@tanstack/react-query.gen";
 import { SearchableMultiSelect, type Option } from "./searchable-multi-select";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -14,9 +14,12 @@ const INITIAL_LOAD_SIZE = 20;
 const SearchableMonitorSelector = ({
   value,
   onSelect,
+  onAddingChange,
 }: {
   value: Option[];
   onSelect: (value: Option[]) => void;
+  // Told when a tag's monitors start and finish loading, so the form can hold its save until then
+  onAddingChange?: (adding: boolean) => void;
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebounce(searchQuery, 300);
@@ -68,20 +71,27 @@ const SearchableMonitorSelector = ({
   });
   const tags = ((tagsData?.data || []) as TagModel[]).filter((tag) => Boolean(tag.id));
   const [addingTag, setAddingTag] = useState(false);
+  // The selection as it is when the tag's monitors arrive: it can change while they load
+  const latestValue = useRef(value);
+  useEffect(() => {
+    latestValue.current = value;
+  }, [value]);
 
   const handleAddTag = async (tagId: string) => {
     setAddingTag(true);
+    onAddingChange?.(true);
     try {
       const tagged = await readMonitorsWithTag(
         async (page, limit) =>
           (await getMonitors({ query: { page, limit, tag_ids: tagId }, throwOnError: true })).data.data ?? [],
         t("common.unnamed_monitor")
       );
-      onSelect(addMonitors(value, tagged));
+      onSelect(addMonitors(latestValue.current, tagged));
     } catch (error) {
       commonMutationErrorHandler(t("common.add_monitors_with_tag_failed"))(error);
     } finally {
       setAddingTag(false);
+      onAddingChange?.(false);
     }
   };
 
