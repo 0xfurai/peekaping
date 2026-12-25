@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { getMonitorsBatchQueryKey } from "@/api/@tanstack/react-query.gen";
 import { MONITORS_BATCH_SIZE, useMonitorsByIds } from "./useMonitorsByIds";
 
@@ -48,5 +48,14 @@ describe("useMonitorsByIds", () => {
     await queryClient.prefetchQuery({ queryKey: key(second), queryFn: () => Promise.reject(new Error("400")) });
 
     expect(read(queryClient, [...first, ...second])).toMatchObject({ isLoading: false, isError: true });
+  });
+
+  it("is loading while a batch waits for the network", () => {
+    onlineManager.setOnline(false);
+    try {
+      expect(read(new QueryClient(), ids(0, 1))).toMatchObject({ isLoading: true, isError: false });
+    } finally {
+      onlineManager.setOnline(true);
+    }
   });
 });

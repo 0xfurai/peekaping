@@ -17,7 +17,8 @@ export const useMonitorsByIds = (saved: string[] | null | undefined) => {
 
   return {
     monitors: queries.flatMap((query) => query.data?.data ?? []),
-    isLoading: queries.some((query) => query.isLoading),
+    // Pending rather than isLoading, which is false for a read that waits for the network
+    isLoading: queries.some((query) => query.isPending),
     isError: queries.some((query) => query.isLoadingError),
     refetch: () => queries.filter((query) => query.isError).forEach((query) => void query.refetch()),
   };
