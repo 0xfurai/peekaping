@@ -8,6 +8,7 @@ import type { Move } from "./drop";
 import { moveGroup, moveMonitorInList } from "./move-cache";
 import { NO_GROUP } from "./queries";
 import { refreshAfterGroupChange } from "./refresh";
+import { takeSnapshot } from "./snapshot";
 
 type MonitorPages = InfiniteData<UtilsApiResponseArrayMonitorMonitorResponseDto>;
 
@@ -37,7 +38,7 @@ export const useMove = () => {
       const groups = { queryKey: getMonitorGroupsQueryKey() };
       // So that an answer already on its way doesn't undo what is shown
       await Promise.all([queryClient.cancelQueries(lists), queryClient.cancelQueries(groups)]);
-      const before = [...queryClient.getQueriesData(lists), ...queryClient.getQueriesData(groups)];
+      const restore = takeSnapshot(queryClient, lists, groups);
 
       if (move.kind === "group") {
         queryClient.setQueryData<UtilsApiResponseArrayMonitorGroupModel>(
@@ -55,10 +56,10 @@ export const useMove = () => {
           );
         }
       }
-      return { before };
+      return { restore };
     },
     onError: (error, _moving, context) => {
-      for (const [key, data] of context?.before ?? []) queryClient.setQueryData(key, data);
+      context?.restore();
       commonMutationErrorHandler(t("monitor_groups.move_failed"))(error);
     },
     onSettled: () => refreshAfterGroupChange(queryClient),

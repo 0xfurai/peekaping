@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
+import { useReturnFocus } from "./use-return-focus";
 
 const NAME_MAX = 150;
 
@@ -34,6 +35,7 @@ const GroupNameDialog = ({
   onClose,
 }: GroupNameDialogProps) => {
   const { t } = useLocalizedTranslation();
+  const returnFocus = useReturnFocus();
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: { name: initialName },
@@ -41,7 +43,7 @@ const GroupNameDialog = ({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent {...(description ? {} : { "aria-describedby": undefined })}>
+      <DialogContent onCloseAutoFocus={returnFocus} {...(description ? {} : { "aria-describedby": undefined })}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription className="break-words">{description}</DialogDescription>}

@@ -288,6 +288,70 @@ test("a maintenance window takes a group's monitors, inner groups included", asy
   }
 });
 
+test('an answer closes only the dialog that asked, and focus goes back to the menu', async ({ page }) => {
+  const id = randomID();
+  const [europe, berlin] = [`Europe ${id}`, `Berlin ${id}`];
+  const api = await adminAPI(page);
+  try {
+    const europeId = await createGroup(api, europe);
+    await createGroup(api, berlin);
+    await page.goto('/monitors');
+    await expect(group(page, berlin)).toBeVisible();
+
+    // The first rename is answered only once another dialog is open
+    let answer = () => {};
+    const held = new Promise<void>((resolve) => (answer = resolve));
+    await page.route(`**/monitor-groups/${europeId}`, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await chooseFromMenu(page, europe, 'Rename');
+    const name = page.getByRole('textbox', { name: 'Group name' });
+    await name.fill(`Europa ${id}`);
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await chooseFromMenu(page, berlin, 'Rename');
+    await name.fill('Half typed');
+    answer();
+    await expect(page.getByTestId('monitor-group-header').getByText(`Europa ${id}`)).toBeAttached();
+    await expect(name).toHaveValue('Half typed');
+
+    await page.keyboard.press('Escape');
+    await expect(name).toBeHidden();
+    await expect(page.getByRole('button', { name: `Actions for ${berlin}`, exact: true })).toBeFocused();
+    await chooseFromMenu(page, berlin, 'Delete');
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByRole('button', { name: `Actions for ${berlin}`, exact: true })).toBeFocused();
+  } finally {
+    await cleanUp(api, id, []);
+  }
+});
+
+test("a group whose monitors can't be read says so and offers to try again", async ({ page }) => {
+  const id = randomID();
+  const [europe, website] = [`Europe ${id}`, `Website ${id}`];
+  const api = await adminAPI(page);
+  const monitors: string[] = [];
+  try {
+    const europeId = await createGroup(api, europe);
+    const monitor = await createHTTPMonitor(api, website, targetURL(id));
+    monitors.push(monitor.id);
+    await api.patch(`monitors/${monitor.id}`, { data: { group_id: europeId } });
+    const list = (url: URL) => url.searchParams.get('group_id') === europeId;
+    await page.route(list, (route) => route.fulfill({ status: 500, json: {} }));
+    await page.goto('/monitors');
+
+    const retry = group(page, europe).getByRole('alert').getByRole('button', { name: 'Retry' });
+    await expect(retry).toBeVisible();
+    await expect(group(page, europe).getByText('No monitors in this group')).toBeHidden();
+    await page.unroute(list);
+    await retry.click();
+    await expect(namesIn(group(page, europe))).toHaveText([website]);
+  } finally {
+    await cleanUp(api, id, monitors);
+  }
+});
+
 test("a group's status follows live results without a reload", async ({ page, request }) => {
   test.setTimeout(120_000);
   const id = randomID();

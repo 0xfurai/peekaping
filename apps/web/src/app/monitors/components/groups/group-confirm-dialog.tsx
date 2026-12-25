@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
+import { useReturnFocus } from "./use-return-focus";
 
 interface GroupConfirmDialogProps {
   title: string;
@@ -31,9 +32,10 @@ const GroupConfirmDialog = ({
   onClose,
 }: GroupConfirmDialogProps) => {
   const { t } = useLocalizedTranslation();
+  const returnFocus = useReturnFocus();
   return (
     <AlertDialog open onOpenChange={(open) => !open && onClose()}>
-      <AlertDialogContent>
+      <AlertDialogContent onCloseAutoFocus={returnFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle className="break-words">{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>

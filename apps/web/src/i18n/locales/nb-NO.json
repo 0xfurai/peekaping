@@ -2328,7 +2328,7 @@
     "drag_cancelled": "Flyttingen av {{name}} ble avbrutt.",
     "group": "Gruppe",
     "none": "Ingen gruppe",
-    "add_monitors": "Legg til monitorene i en gruppe",
+    "add_monitors": "Legg til monitorer fra en gruppe",
     "add_monitors_failed": "Kunne ikke legge til gruppens monitorer"
   }
 }
