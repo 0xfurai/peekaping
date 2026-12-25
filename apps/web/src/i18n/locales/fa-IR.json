@@ -1189,6 +1189,27 @@
       "title": "هیچ کانالی برای اعلان پیدا نشد"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "کلیدی که پیکربندی با آن روی سرور Apprise ذخیره شده است.",
+        "config_key_label": "کلید پیکربندی",
+        "custom_message_description": "قالب پیام سفارشی. متغیرهای موجود",
+        "custom_message_description_2": "اگر خالی بگذارید، پیام پیش‌فرض استفاده می‌شود.",
+        "custom_message_label": "پیام سفارشی",
+        "custom_title_description": "عنوان سفارشی برای اعلان. متغیرهای موجود: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. اگر خالی بگذارید، عنوان پیش‌فرض \"Peekaping\" استفاده می‌شود.",
+        "custom_title_label": "عنوان سفارشی",
+        "docs_link": "روش راه‌اندازی",
+        "format_label": "قالب پیام",
+        "format_text": "متن ساده",
+        "send_to_config_key": "پیکربندی ذخیره‌شده روی سرور",
+        "send_to_label": "ارسال به",
+        "server_url_description": "آدرس URL سرور Apprise خودتان. مطمئن شوید که از این برنامه قابل دسترسی است.",
+        "server_url_label": "آدرس سرور",
+        "services_link": "سرویس‌های پشتیبانی‌شده و آدرس‌های آن‌ها",
+        "tags_description": "فقط سرویس‌های دارای این برچسب‌ها مطلع شوند. ویرگول انگلیسی (,) یعنی هرکدام از برچسب‌ها و فاصله یعنی همهٔ آن‌ها. برای اطلاع به سرویس‌های بدون برچسب خالی بگذارید.",
+        "tags_label": "برچسب‌ها",
+        "urls_description": "در هر خط یک آدرس URL، برای هر سرویسی که باید مطلع شود.",
+        "urls_label": "آدرس‌های Apprise"
+      },
       "discord": {
         "bot_display_name_description": "نامی که به عنوان فرستنده پیام‌های Discord نمایش داده می‌شود.",
         "bot_display_name_label": "نام نمایشی ربات",

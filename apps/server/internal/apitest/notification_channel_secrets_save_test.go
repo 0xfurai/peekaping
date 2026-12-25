@@ -20,6 +20,7 @@ var optionalSecrets = map[string][]string{
 	"slack":     {"slack_webhook_url", "slack_bot_token"},
 	"ntfy":      {"password", "token"},
 	"pagertree": {"authToken"},
+	"apprise":   {"config_key"},
 	"twilio":    {"twilio_api_key"},
 	"whatsapp":  {"api_key"},
 }
@@ -29,6 +30,7 @@ var optionalSecrets = map[string][]string{
 var visibleEndpoints = map[string]map[string]any{
 	"smtp":      {"smtp_host": "127.0.0.2", "smtp_port": 2, "smtp_secure": true},
 	"telegram":  {"server_url": "http://127.0.0.1:2"},
+	"apprise":   {"server_url": "http://127.0.0.1:2"},
 	"gotify":    {"server_url": "http://127.0.0.1:2"},
 	"matrix":    {"homeserver_url": "http://127.0.0.1:2"},
 	"ntfy":      {"server_url": "http://127.0.0.1:2"},

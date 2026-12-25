@@ -1189,6 +1189,27 @@
       "title": "Ingen varslingkanaler funnet"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Nøkkelen konfigurasjonen er lagret under på Apprise-serveren.",
+        "config_key_label": "Konfigurasjonsnøkkel",
+        "custom_message_description": "Egendefinert meldingsmal. Tilgjengelige variabler",
+        "custom_message_description_2": "La stå tomt for å bruke standardmeldingen.",
+        "custom_message_label": "Tilpasset melding",
+        "custom_title_description": "Egendefinert tittel for varselet. Tilgjengelige variabler: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. La stå tomt for å bruke standard \"Peekaping\"-tittel.",
+        "custom_title_label": "Tilpasset tittel",
+        "docs_link": "Slik setter du det opp",
+        "format_label": "Meldingsformat",
+        "format_text": "Ren tekst",
+        "send_to_config_key": "En konfigurasjon lagret på serveren",
+        "send_to_label": "Send til",
+        "server_url_description": "URL-en til Apprise-serveren din. Sørg for at den er tilgjengelig fra denne applikasjonen.",
+        "server_url_label": "Server-URL",
+        "services_link": "Støttede tjenester og URL-ene deres",
+        "tags_description": "Varsle bare tjenester med disse taggene. Komma betyr en hvilken som helst av taggene, mellomrom betyr alle. La stå tomt for å varsle tjenester uten tagger.",
+        "tags_label": "Tagger",
+        "urls_description": "Én URL per linje, en for hver tjeneste som skal varsles.",
+        "urls_label": "Apprise-URL-er"
+      },
       "discord": {
         "bot_display_name_description": "Navnet som vises som avsender i Discord-meldingene.",
         "bot_display_name_label": "Bot-visningsnavn",

@@ -1189,6 +1189,27 @@
       "title": "Keine Benachrichtigungskanäle gefunden"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Der Schlüssel, unter dem die Konfiguration auf dem Apprise-Server gespeichert ist.",
+        "config_key_label": "Konfigurationsschlüssel",
+        "custom_message_description": "Benutzerdefinierte Nachrichtenvorlage. Verfügbare Variablen",
+        "custom_message_description_2": "Leer lassen, um die Standardnachricht zu verwenden.",
+        "custom_message_label": "Benutzerdefinierte Nachricht",
+        "custom_title_description": "Eigener Titel für die Benachrichtigung. Verfügbare Variablen: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Leer lassen, um den Standardtitel „Peekaping“ zu verwenden.",
+        "custom_title_label": "Eigener Titel",
+        "docs_link": "So richten Sie es ein",
+        "format_label": "Nachrichtenformat",
+        "format_text": "Reiner Text",
+        "send_to_config_key": "Eine auf dem Server gespeicherte Konfiguration",
+        "send_to_label": "Senden an",
+        "server_url_description": "Die URL Ihres Apprise-Servers. Bitte stellen Sie sicher, dass sie von dieser Anwendung aus erreichbar ist.",
+        "server_url_label": "Server-URL",
+        "services_link": "Unterstützte Dienste und ihre URLs",
+        "tags_description": "Nur Dienste mit diesen Schlagwörtern benachrichtigen. Ein Komma bedeutet eines der Schlagwörter, ein Leerzeichen alle. Leer lassen, um die Dienste ohne Schlagwörter zu benachrichtigen.",
+        "tags_label": "Schlagwörter",
+        "urls_description": "Eine URL pro Zeile, je eine für jeden Dienst.",
+        "urls_label": "Apprise-URLs"
+      },
       "discord": {
         "bot_display_name_description": "Der Name, der als Absender der Discord-Nachrichten angezeigt wird.",
         "bot_display_name_label": "Bot-Anzeigename",

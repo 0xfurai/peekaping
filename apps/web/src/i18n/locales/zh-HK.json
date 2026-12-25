@@ -1189,6 +1189,27 @@
       "title": "未找到通知頻道"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "設定在 Apprise 伺服器上儲存時使用的金鑰。",
+        "config_key_label": "設定金鑰",
+        "custom_message_description": "自訂訊息模板。可用變數",
+        "custom_message_description_2": "若留空，將使用預設訊息。",
+        "custom_message_label": "自訂訊息",
+        "custom_title_description": "通知的自訂標題。可用變數：{{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}。留空以使用預設的「Peekaping」標題。",
+        "custom_title_label": "自訂標題",
+        "docs_link": "如何設定",
+        "format_label": "訊息格式",
+        "format_text": "純文字",
+        "send_to_config_key": "儲存在伺服器上的設定",
+        "send_to_label": "傳送至",
+        "server_url_description": "Apprise 伺服器的網址。請確保該網址能被本應用程式存取。",
+        "server_url_label": "伺服器網址",
+        "services_link": "支援的服務及其網址",
+        "tags_description": "只通知帶有這些標籤的服務。逗號代表任何一個標籤，空格代表全部標籤。留空則通知沒有標籤的服務。",
+        "tags_label": "標籤",
+        "urls_description": "每行一個網址，每個要通知的服務各一個。",
+        "urls_label": "Apprise 網址"
+      },
       "discord": {
         "bot_display_name_description": "在 Discord 訊息中顯示為發件人的名稱。",
         "bot_display_name_label": "機器人顯示名稱",
