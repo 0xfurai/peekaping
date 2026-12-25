@@ -5080,6 +5080,7 @@
             "type": "integer"
           },
           "custom_css": {
+            "description": "CSS the public page applies, at most 50000 characters. It can't load anything: @import, image-set(), image(), src() and a url() that is not a data: URL or a #fragment answer 400.",
             "type": "string"
           },
           "description": {
@@ -5221,6 +5222,9 @@
             "format": "date-time",
             "type": "string"
           },
+          "custom_css": {
+            "type": "string"
+          },
           "description": {
             "type": "string"
           },
@@ -5256,6 +5260,7 @@
         "required": [
           "auto_refresh_interval",
           "created_at",
+          "custom_css",
           "description",
           "footer_text",
           "icon",
@@ -5448,6 +5453,9 @@
             "format": "date-time",
             "type": "string"
           },
+          "custom_css": {
+            "type": "string"
+          },
           "description": {
             "type": "string"
           },
@@ -5490,6 +5498,7 @@
         "required": [
           "auto_refresh_interval",
           "created_at",
+          "custom_css",
           "description",
           "footer_text",
           "icon",
@@ -5749,6 +5758,7 @@
             ]
           },
           "custom_css": {
+            "description": "CSS the public page applies, at most 50000 characters. It can't load anything: @import, image-set(), image(), src() and a url() that is not a data: URL or a #fragment answer 400.",
             "type": [
               "string",
               "null"
@@ -8091,6 +8101,9 @@
           "autoRefreshInterval": {
             "format": "int64",
             "type": "integer"
+          },
+          "customCss": {
+            "type": "string"
           },
           "description": {
             "type": "string"

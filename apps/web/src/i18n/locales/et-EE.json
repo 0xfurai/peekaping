@@ -2177,6 +2177,12 @@
       "remove_hint": "Jaotise eemaldamisel jäävad selle monitorid lehele väljapoole jaotisi.",
       "remove_monitor": "Eemalda {{name}}",
       "unnamed": "Jaotis {{number}}"
+    },
+    "custom_css": {
+      "label": "Kohandatud CSS",
+      "info": "Kujundab ainult avalikku lehte. See ei saa laadida fonte, pilte ega laadilehti teistelt aadressidelt.",
+      "docs_link": "Klassinimed ja reeglid",
+      "too_long": "Kohandatud CSS-is võib olla kuni {{max}} märki"
     }
   },
   "tags": {

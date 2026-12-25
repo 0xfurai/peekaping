@@ -2177,6 +2177,12 @@
       "remove_hint": "Ao remover uma secção, os seus monitores continuam na página, fora das secções.",
       "remove_monitor": "Remover {{name}}",
       "unnamed": "Secção {{number}}"
+    },
+    "custom_css": {
+      "label": "CSS personalizado",
+      "info": "Aplica estilos apenas à página pública. Não pode carregar tipos de letra, imagens ou folhas de estilo de outros endereços.",
+      "docs_link": "Nomes das classes e regras",
+      "too_long": "O CSS personalizado pode ter no máximo {{max}} caracteres"
     }
   },
   "tags": {

@@ -2177,6 +2177,12 @@
       "remove_hint": "Als je een sectie verwijdert, blijven de monitoren op de pagina, buiten de secties.",
       "remove_monitor": "{{name}} verwijderen",
       "unnamed": "Sectie {{number}}"
+    },
+    "custom_css": {
+      "label": "Aangepaste CSS",
+      "info": "Geldt alleen voor de openbare pagina. Kan geen lettertypen, afbeeldingen of stylesheets van andere adressen laden.",
+      "docs_link": "Klassenamen en regels",
+      "too_long": "Aangepaste CSS mag maximaal {{max}} tekens bevatten"
     }
   },
   "tags": {

@@ -2177,6 +2177,12 @@
       "remove_hint": "Når du fjerner en sektion, bliver dens monitorer på siden uden for sektionerne.",
       "remove_monitor": "Fjern {{name}}",
       "unnamed": "Sektion {{number}}"
+    },
+    "custom_css": {
+      "label": "Brugerdefineret CSS",
+      "info": "Styler kun den offentlige side. Den kan ikke indlæse skrifttyper, billeder eller stylesheets fra andre adresser.",
+      "docs_link": "Klassenavne og regler",
+      "too_long": "Brugerdefineret CSS må højst have {{max}} tegn"
     }
   },
   "tags": {

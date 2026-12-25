@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Upgrade note: the upgrade adds a `status_page_sections` table and the columns `monitor_status_pages.section_id` and `monitor_status_pages.position`.
 - feat: `DISABLE_AUTH=true` turns login off, for one person at home: the web app opens straight to the monitors, without an account, and hides what is about accounts and other people. Anyone who can reach the server then has full control of it, so never expose it to the internet. It needs an install with one user or none, and unsetting it brings back the account and its password. See [Run without login](apps/docs/docs/self-hosting/disable-login.md) (#177, PP-412)
 - feat: an Apprise notification channel sends through an [Apprise API](https://github.com/caronc/apprise-api) server you run, which reaches many services Peekaping has no channel type for. It sends to Apprise URLs typed in the channel, or to a configuration saved on the server, limited by tags if you like. See [Apprise](apps/docs/docs/notifications/apprise.md) (PP-415)
+- feat: custom CSS for a status page, in the status page form and as `custom_css` in the API, which accepted the field before and dropped it. The public page applies it, on its slug and its custom domains, and has [class names that stay the same](apps/docs/docs/status-pages.md) to style. The CSS can't load anything from another address: `@import`, `image-set()`, `image()`, `src()` and a `url()` that is not a `data:` URL or a `#fragment` answer 400, and so does CSS of more than 50,000 characters. The workspace export and import keep it, and files exported earlier still import (#233, PP-419)
+  - Upgrade note: the upgrade adds the column `status_pages.custom_css`.
 
 ### Changed
 

@@ -1673,6 +1673,9 @@ export type SharedTlsInfo = {
 
 export type StatusPageCreateStatusPageDto = {
   auto_refresh_interval?: number;
+  /**
+   * CSS the public page applies, at most 50000 characters. It can't load anything: @import, image-set(), image(), src() and a url() that is not a data: URL or a #fragment answer 400.
+   */
   custom_css?: string;
   description?: string;
   domains?: Array<string> | null;
@@ -1728,6 +1731,7 @@ export type StatusPageDomainStatusesDto = {
 export type StatusPageModel = {
   auto_refresh_interval: number;
   created_at: string;
+  custom_css: string;
   description: string;
   footer_text: string;
   icon: string;
@@ -1796,6 +1800,7 @@ export type StatusPagePublicSectionDto = {
 export type StatusPagePublicStatusPageDto = {
   auto_refresh_interval: number;
   created_at: string;
+  custom_css: string;
   description: string;
   footer_text: string;
   icon: string;
@@ -1884,6 +1889,9 @@ export type StatusPageUnavailableResponse = {
 
 export type StatusPageUpdateStatusPageDto = {
   auto_refresh_interval?: number | null;
+  /**
+   * CSS the public page applies, at most 50000 characters. It can't load anything: @import, image-set(), image(), src() and a url() that is not a data: URL or a #fragment answer 400.
+   */
   custom_css?: string | null;
   description?: string | null;
   domains?: Array<string> | null;
@@ -2610,6 +2618,7 @@ export type WorkspaceportSettings = {
 
 export type WorkspaceportStatusPage = {
   autoRefreshInterval: number;
+  customCss?: string;
   description: string;
   domains: Array<string> | null;
   footerText: string;

@@ -2177,6 +2177,12 @@
       "remove_hint": "Atal bat kentzean, bere monitoreak orrian geratzen dira, ataletatik kanpo.",
       "remove_monitor": "Kendu {{name}}",
       "unnamed": "{{number}}. atala"
+    },
+    "custom_css": {
+      "label": "CSS pertsonalizatua",
+      "info": "Orri publikoari bakarrik ematen dio estiloa. Ezin du letra-tipo, irudi edo estilo-orririk kargatu beste helbide batzuetatik.",
+      "docs_link": "Klase-izenak eta arauak",
+      "too_long": "CSS pertsonalizatuak {{max}} karaktere izan ditzake gehienez"
     }
   },
   "tags": {

@@ -3660,6 +3660,7 @@ components:
           format: int64
           type: integer
         custom_css:
+          description: 'CSS the public page applies, at most 50000 characters. It can''t load anything: @import, image-set(), image(), src() and a url() that is not a data: URL or a #fragment answer 400.'
           type: string
         description:
           type: string
@@ -3757,6 +3758,8 @@ components:
         created_at:
           format: date-time
           type: string
+        custom_css:
+          type: string
         description:
           type: string
         footer_text:
@@ -3781,6 +3784,7 @@ components:
       required:
         - auto_refresh_interval
         - created_at
+        - custom_css
         - description
         - footer_text
         - icon
@@ -3923,6 +3927,8 @@ components:
         created_at:
           format: date-time
           type: string
+        custom_css:
+          type: string
         description:
           type: string
         footer_text:
@@ -3952,6 +3958,7 @@ components:
       required:
         - auto_refresh_interval
         - created_at
+        - custom_css
         - description
         - footer_text
         - icon
@@ -4140,6 +4147,7 @@ components:
             - integer
             - "null"
         custom_css:
+          description: 'CSS the public page applies, at most 50000 characters. It can''t load anything: @import, image-set(), image(), src() and a url() that is not a data: URL or a #fragment answer 400.'
           type:
             - string
             - "null"
@@ -5788,6 +5796,8 @@ components:
         autoRefreshInterval:
           format: int64
           type: integer
+        customCss:
+          type: string
         description:
           type: string
         domains:

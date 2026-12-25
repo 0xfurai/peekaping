@@ -2177,6 +2177,12 @@
       "remove_hint": "När ett avsnitt tas bort ligger dess övervakningar kvar på sidan, utanför avsnitten.",
       "remove_monitor": "Ta bort {{name}}",
       "unnamed": "Avsnitt {{number}}"
+    },
+    "custom_css": {
+      "label": "Anpassad CSS",
+      "info": "Formger bara den offentliga sidan. Den kan inte läsa in typsnitt, bilder eller stilmallar från andra adresser.",
+      "docs_link": "Klassnamn och regler",
+      "too_long": "Anpassad CSS får ha högst {{max}} tecken"
     }
   },
   "tags": {
