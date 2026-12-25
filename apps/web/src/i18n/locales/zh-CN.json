@@ -481,6 +481,12 @@
       "unknown": "此邀请无法使用，请重新索取。"
     }
   },
+  "login_off": {
+    "address_not_allowed": "登录已关闭，因此 Peekaping 只能通过本地地址或其自身地址打开。如果 {{origin}} 是您的地址，请将 CLIENT_URL 设为该地址并重启 Peekaping。",
+    "docs_link": "详细了解免登录运行",
+    "title": "登录已关闭",
+    "warning": "任何能打开此地址的人都能完全控制 Peekaping，包括已保存的密码和密钥。切勿将其暴露到互联网。"
+  },
   "maintenance": {
     "card": {
       "aria": {
@@ -978,6 +984,26 @@
           "selected_proxy": "已选代理",
           "title": "代理"
         },
+        "slow_response": {
+          "consecutive_description": "发送通知前需要连续出现多少次较慢的正常 (Up) 检查。响应时间恢复正常后会发送恢复通知。",
+          "consecutive_invalid": "请输入不小于 1 的整数",
+          "consecutive_label": "连续慢响应次数",
+          "description": "当检查成功 (Up) 但耗时超出预期时发送通知。不会更改监控状态或在线率 %。",
+          "min_ms_description": "可选的下限值（毫秒）。快于此值的响应不会触发告警（建议：100 ms）。",
+          "min_ms_invalid": "请输入不小于 0 的整数",
+          "min_ms_label": "最小阈值下限 (ms)",
+          "mode_baseline": "比平时更慢（24小时平均值的倍数）",
+          "mode_fixed": "固定阈值 (ms)",
+          "mode_label": "慢响应告警模式",
+          "mode_off": "关闭",
+          "multiplier_description": "当响应时间超过 24 小时平均值的此倍数时告警（24 小时内至少需要 10 次检查记录）。",
+          "multiplier_invalid": "请输入大于 1 的数字",
+          "multiplier_label": "24小时平均值倍数",
+          "threshold_description": "当响应时间超过此毫秒值时告警。",
+          "threshold_invalid": "请输入不小于 1 ms 的整数",
+          "threshold_label": "响应时间阈值 (ms)",
+          "title": "慢响应告警"
+        },
         "run_from": {
           "default_locations": "在默认位置运行",
           "label": "运行位置"
@@ -1135,6 +1161,7 @@
       "monitor_for": "监测",
       "no_certificate_data": "无证书数据",
       "seconds": "秒",
+      "slow_response_threshold_line": "阈值：{{ms}} ms",
       "stats": {
         "last_24_hours": "最近24小时",
         "last_30_days": "最近30天",
@@ -1183,6 +1210,27 @@
       "title": "未找到通知渠道"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "配置在 Apprise 服务器上保存时使用的键。",
+        "config_key_label": "配置键",
+        "custom_message_description": "自定义消息模板。可用变量",
+        "custom_message_description_2": "留空以使用默认消息。",
+        "custom_message_label": "自定义消息",
+        "custom_title_description": "自定义通知标题。可用变量：{{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}。留空则使用默认“Peekaping”标题。",
+        "custom_title_label": "自定义标题",
+        "docs_link": "如何设置",
+        "format_label": "消息格式",
+        "format_text": "纯文本",
+        "send_to_config_key": "保存在服务器上的配置",
+        "send_to_label": "发送到",
+        "server_url_description": "您的 Apprise 服务器的 URL。请确保它可从此应用程序访问。",
+        "server_url_label": "服务器 URL",
+        "services_link": "支持的服务及其 URL",
+        "tags_description": "仅通知带有这些标签的服务。逗号表示任意一个标签，空格表示所有标签。留空则通知没有标签的服务。",
+        "tags_label": "标签",
+        "urls_description": "每行一个 URL，每个要通知的服务对应一个。",
+        "urls_label": "Apprise URL"
+      },
       "discord": {
         "bot_display_name_description": "此名称将作为 Discord 消息的发送者显示。",
         "bot_display_name_label": "机器人显示名称",

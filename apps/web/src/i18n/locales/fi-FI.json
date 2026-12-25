@@ -481,6 +481,12 @@
       "unknown": "Tätä kutsua ei voi käyttää. Pyydä uusi."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Kirjautuminen on pois käytöstä, joten Peekaping avautuu vain paikallisessa tai omassa osoitteessaan. Jos {{origin}} on sinun, aseta se CLIENT_URL-muuttujaan ja käynnistä Peekaping uudelleen.",
+    "docs_link": "Lue lisää käytöstä ilman kirjautumista",
+    "title": "Kirjautuminen on pois käytöstä",
+    "warning": "Kuka tahansa, joka voi avata tämän osoitteen, hallitsee Peekapingia täysin, myös tallennettuja salasanoja ja avaimia. Älä koskaan avaa sitä internetiin."
+  },
   "maintenance": {
     "card": {
       "aria": {
@@ -978,6 +984,26 @@
           "selected_proxy": "Valittu välityspalvelin",
           "title": "Välityspalvelin"
         },
+        "slow_response": {
+          "consecutive_description": "Kuinka monta peräkkäistä hidasta Up-tarkistusta tarvitaan ennen ilmoituksen lähettämistä. Palautumisviesti lähetetään vasteajan normalisoituessa.",
+          "consecutive_invalid": "Syötä kokonaisluku, vähintään 1",
+          "consecutive_label": "Peräkkäiset hitaat tarkistukset",
+          "description": "Lähetä ilmoitus, kun tarkistukset onnistuvat (Up) mutta kestävät odotettua kauemmin. Ei muuta monitorin tilaa tai käytettävyys-%.",
+          "min_ms_description": "Valinnainen alaraja millisekunteina. Tätä nopeammat vasteet eivät laukaise hälytystä (suositus: 100 ms).",
+          "min_ms_invalid": "Syötä kokonaisluku, vähintään 0",
+          "min_ms_label": "Vähimmäisraja (ms)",
+          "mode_baseline": "Tavallista hitaampi (24 h keskiarvon kerroin)",
+          "mode_fixed": "Kiinteä raja (ms)",
+          "mode_label": "Hitaan vasteen hälytystila",
+          "mode_off": "Pois päältä",
+          "multiplier_description": "Hälytä, kun vasteaika ylittää tämän kertoimen 24 h keskiarvosta (vaatii vähintään 10 tarkistusta 24 h aikana).",
+          "multiplier_invalid": "Syötä luku, joka on suurempi kuin 1",
+          "multiplier_label": "24 h keskiarvon kerroin",
+          "threshold_description": "Hälytä, kun vasteaika ylittää tämän arvon millisekunteina.",
+          "threshold_invalid": "Syötä kokonaisluku, vähintään 1 ms",
+          "threshold_label": "Vasteajan raja (ms)",
+          "title": "Hitaan vasteajan hälytys"
+        },
         "run_from": {
           "default_locations": "Suoritetaan oletussijainneissa",
           "label": "Suorita sijainneista"
@@ -1135,6 +1161,7 @@
       "monitor_for": "seuraa",
       "no_certificate_data": "Ei sertifikaattitietoja",
       "seconds": "sekuntia",
+      "slow_response_threshold_line": "Raja: {{ms}} ms",
       "stats": {
         "last_24_hours": "Viimeiset 24 tuntia",
         "last_30_days": "Viimeiset 30 päivää",
@@ -1183,6 +1210,27 @@
       "title": "Ilmoituskanavia ei löytynyt"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Avain, jolla määritys on tallennettu Apprise-palvelimelle.",
+        "config_key_label": "Määrityksen avain",
+        "custom_message_description": "Mukautettu viestimalli. Saatavilla olevat muuttujat.",
+        "custom_message_description_2": "Jätä tyhjäksi, jolloin käytetään oletusviestiä.",
+        "custom_message_label": "Mukautettu viesti",
+        "custom_title_description": "Mukautettu otsikko ilmoitukselle. Saatavilla olevat muuttujat: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Jätä tyhjäksi, jotta käytetään oletusotsikkoa \"Peekaping\".",
+        "custom_title_label": "Mukautettu otsikko",
+        "docs_link": "Käyttöönotto-ohje",
+        "format_label": "Viestin muoto",
+        "format_text": "Pelkkä teksti",
+        "send_to_config_key": "Palvelimelle tallennettu määritys",
+        "send_to_label": "Lähetä kohteeseen",
+        "server_url_description": "Apprise-palvelimesi URL-osoite. Varmista, että se on saavutettavissa tästä sovelluksesta.",
+        "server_url_label": "Palvelimen URL",
+        "services_link": "Tuetut palvelut ja niiden URL-osoitteet",
+        "tags_description": "Ilmoita vain palveluille, joilla on nämä tagit. Pilkku tarkoittaa mitä tahansa tageista, välilyönti kaikkia. Jätä tyhjäksi, jos haluat ilmoittaa palveluille, joilla ei ole tageja.",
+        "tags_label": "Tagit",
+        "urls_description": "Yksi URL-osoite riviä kohden, yksi kullekin palvelulle.",
+        "urls_label": "Apprise-URL-osoitteet"
+      },
       "discord": {
         "bot_display_name_description": "Nimi, joka näkyy Discord-viestien lähettäjänä.",
         "bot_display_name_label": "Botin näyttönimi",

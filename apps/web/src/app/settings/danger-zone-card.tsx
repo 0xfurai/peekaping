@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { useTimezone } from "@/context/timezone-context";
 import { useCancelWorkspaceDeletion } from "@/hooks/useCancelWorkspaceDeletion";
 import { useCurrentWorkspace } from "@/hooks/useCurrentWorkspace";
+import { useLoginOff } from "@/hooks/useLoginOff";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { dismissWhileIdle } from "@/lib/admin-users";
 import { canDeleteWorkspace } from "@/lib/admin-workspaces";
@@ -22,13 +23,12 @@ import { deletionNotice, formatDeletionDate } from "@/lib/workspace-deletion";
 // until it is gone. An admin or a member doesn't get the card; the banner tells them the date.
 export function DangerZoneCard() {
   const workspace = useCurrentWorkspace();
+  const loginOff = useLoginOff();
   if (workspace?.role !== "owner") return null;
   const notice = deletionNotice(workspace);
-  return notice ? (
-    <ScheduledDeletionCard scheduledAt={notice.scheduledAt} />
-  ) : (
-    <DeleteWorkspaceCard name={workspace.name} />
-  );
+  if (notice) return <ScheduledDeletionCard scheduledAt={notice.scheduledAt} />;
+  // Without login the install needs its workspace, and nobody has shown that they own it
+  return loginOff ? null : <DeleteWorkspaceCard name={workspace.name} />;
 }
 
 function ScheduledDeletionCard({ scheduledAt }: { scheduledAt: string }) {

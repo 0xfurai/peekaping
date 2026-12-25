@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
+import { useLoginOff } from "@/hooks/useLoginOff";
 import { useMe } from "@/hooks/useMe";
 import { ABSOLUTE_MIN_CHECK_INTERVAL } from "@/hooks/useMinCheckInterval";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
@@ -371,7 +372,9 @@ function InstallSettingsForm({ settings }: { settings: AdminInstallSettingsRespo
 // It sits in the settings form but sends nothing of it: Enter in its field sends the test email.
 function TestEmailCard({ unsaved }: { unsaved: boolean }) {
   const { t } = useLocalizedTranslation();
-  const ownEmail = useMe().data?.data?.user.email ?? "";
+  const own = useMe().data?.data?.user.email ?? "";
+  // The account that an install without login makes has no address to send to
+  const ownEmail = useLoginOff() && own.endsWith(".invalid") ? "" : own;
   const [to, setTo] = useState<string | null>(null);
   const address = to ?? ownEmail;
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);

@@ -208,7 +208,7 @@ func TestNotificationChannelsAPI_TestFailureDoesNotEchoASavedSecret(t *testing.T
 	sendsToItsOwnAddress := map[string]bool{
 		"smtp": true, "telegram": true, "webhook": true, "ntfy": true, "pagerduty": true,
 		"google_chat": true, "grafana_oncall": true, "gotify": true, "mattermost": true, "matrix": true,
-		"discord": true, "wecom": true, "whatsapp": true, "pagertree": true, "teams": true,
+		"discord": true, "wecom": true, "whatsapp": true, "pagertree": true, "teams": true, "apprise": true,
 	}
 	for _, c := range secretChannels {
 		if !sendsToItsOwnAddress[c.channelType] {

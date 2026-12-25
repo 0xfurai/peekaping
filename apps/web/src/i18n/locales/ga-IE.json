@@ -481,6 +481,12 @@
       "unknown": "Ní féidir an cuireadh seo a úsáid. Iarr ceann nua."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Tá an logáil isteach múchta, mar sin ní osclaíonn Peekaping ach ag seoladh logánta nó ag a sheoladh féin. Más leatsa {{origin}}, socraigh CLIENT_URL chuige agus atosaigh Peekaping.",
+    "docs_link": "Léigh tuilleadh faoi úsáid gan logáil isteach",
+    "title": "Tá an logáil isteach múchta",
+    "warning": "Tá smacht iomlán ar Peekaping ag aon duine atá in ann an seoladh seo a oscailt, na pasfhocail agus na heochracha sábháilte san áireamh. Ná nocht don idirlíon é choíche."
+  },
   "maintenance": {
     "card": {
       "aria": {
@@ -978,6 +984,26 @@
           "selected_proxy": "Próiseálaí roghnaithe",
           "title": "Próiseas"
         },
+        "slow_response": {
+          "consecutive_description": "Cé mhéad seiceáil mhall Up as a chéile atá ag teastáil sula seoltar fógra. Seoltar teachtaireacht téarnaimh nuair a fhilleann an t-am freagartha ar an ngnáthleibhéal.",
+          "consecutive_invalid": "Cuir isteach slánuimhir, 1 nó níos mó",
+          "consecutive_label": "Seiceálacha malla as a chéile",
+          "description": "Seol fógra nuair a éiríonn le seiceálacha (Up) ach go dtógann siad níos faide ná mar a bhíothas ag súil leis. Ní athraíonn sé stádas an mhonatóra ná % aga fónaimh.",
+          "min_ms_description": "Íostairseach roghnach i milleasoicindí. Ní spreagfar foláirimh do fhreagraí níos tapúla ná an luach seo (molta: 100 ms).",
+          "min_ms_invalid": "Cuir isteach slánuimhir, 0 nó níos mó",
+          "min_ms_label": "Íostairseach (ms)",
+          "mode_baseline": "Níos moille ná mar is gnách (iolraitheoir ar mheán 24u)",
+          "mode_fixed": "Tairseach shocraithe (ms)",
+          "mode_label": "Mód foláirimh freagartha mhaill",
+          "mode_off": "As",
+          "multiplier_description": "Foláireamh nuair a sháraíonn an t-am freagartha an t-iolraitheoir seo ar an meán 24u (éilíonn 10 seiceáil ar a laghad i stair 24u).",
+          "multiplier_invalid": "Cuir isteach uimhir níos mó ná 1",
+          "multiplier_label": "Iolraitheoir ar mheán 24u",
+          "threshold_description": "Foláireamh nuair a sháraíonn an t-am freagartha an luach seo i milleasoicindí.",
+          "threshold_invalid": "Cuir isteach slánuimhir, 1 ms nó níos mó",
+          "threshold_label": "Tairseach ama freagartha (ms)",
+          "title": "Foláireamh Freagartha Mhaill"
+        },
         "run_from": {
           "default_locations": "Ritheann sé ar na suíomhanna réamhshocraithe",
           "label": "Rith ó"
@@ -1135,6 +1161,7 @@
       "monitor_for": "monatóireacht ar",
       "no_certificate_data": "Níl sonraí ar an gceartúireacht",
       "seconds": "soicindí",
+      "slow_response_threshold_line": "Tairseach: {{ms}} ms",
       "stats": {
         "last_24_hours": "24 uair an chloig anuas",
         "last_30_days": "30 lá deireanach",
@@ -1183,6 +1210,27 @@
       "title": "Níor aimsíodh aon chánál nuachainte"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "An eochair faoina bhfuil an chumraíocht sábháilte ar an bhfreastalaí Apprise.",
+        "config_key_label": "Eochair chumraíochta",
+        "custom_message_description": "Teimpléad teachtaireachta shaincheaptha. Athróga atá ar fáil",
+        "custom_message_description_2": "Fág folamh chun úsáid a bhaint as an teachtaireacht réamhshocraithe.",
+        "custom_message_label": "Teachtaireacht Saincheaptha",
+        "custom_title_description": "Teideal saincheaptha do an t-leanúint. Tá na hamháin ar fáil: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Fág bán chun an teideal réamhshocraithe \"Peekaping\" a úsáid.",
+        "custom_title_label": "Teideal Saincheaptha",
+        "docs_link": "Conas é a shocrú",
+        "format_label": "Formáid na teachtaireachta",
+        "format_text": "Gnáth-théacs",
+        "send_to_config_key": "Cumraíocht sábháilte ar an bhfreastalaí",
+        "send_to_label": "Seol chuig",
+        "server_url_description": "An URL de do fhreastalaí Apprise. Déan cinnte go bhfuil sé inúsáidte ón aip seo.",
+        "server_url_label": "URL an fhreastalaí",
+        "services_link": "Seirbhísí a dtacaítear leo agus a URLanna",
+        "tags_description": "Ná cuir ar an eolas ach na seirbhísí a bhfuil na clibeanna seo orthu. Ciallaíonn camóg ceann ar bith de na clibeanna, ciallaíonn spás iad go léir. Fág folamh chun seirbhísí gan chlibeanna a chur ar an eolas.",
+        "tags_label": "Clibeanna",
+        "urls_description": "URL amháin in aghaidh na líne, ceann do gach seirbhís le cur ar an eolas.",
+        "urls_label": "URLanna Apprise"
+      },
       "discord": {
         "bot_display_name_description": "An t-ainm a thaispeántar mar tharlóra na n-isteachta Discord.",
         "bot_display_name_label": "Ainm Taispeántais Bóta",

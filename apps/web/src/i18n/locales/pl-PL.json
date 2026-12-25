@@ -481,6 +481,12 @@
       "unknown": "Tego zaproszenia nie można użyć. Poproś o nowe."
     }
   },
+  "login_off": {
+    "address_not_allowed": "Logowanie jest wyłączone, więc Peekaping otwiera się tylko pod adresem lokalnym lub własnym. Jeśli {{origin}} należy do Ciebie, ustaw go w CLIENT_URL i uruchom Peekaping ponownie.",
+    "docs_link": "Dowiedz się więcej o działaniu bez logowania",
+    "title": "Logowanie jest wyłączone",
+    "warning": "Każdy, kto może otworzyć ten adres, ma pełną kontrolę nad Peekaping, w tym nad zapisanymi hasłami i kluczami. Nigdy nie udostępniaj go w internecie."
+  },
   "maintenance": {
     "card": {
       "aria": {
@@ -978,6 +984,26 @@
           "selected_proxy": "Wybrany Proxy",
           "title": "Proxy"
         },
+        "slow_response": {
+          "consecutive_description": "Liczba kolejnych wolnych udanych sprawdzeń (Up) wymaganych przed wysłaniem powiadomienia. Po powrocie do normy wysyłana jest wiadomość o przywróceniu.",
+          "consecutive_invalid": "Wpisz liczbę całkowitą równą 1 lub większą",
+          "consecutive_label": "Kolejne wolne sprawdzenia",
+          "description": "Wysyła powiadomienie, gdy sprawdzenia kończą się powodzeniem (Up), ale trwają dłużej niż oczekiwano. Nie zmienia statusu monitora ani % dostępności.",
+          "min_ms_description": "Opcjonalny dolny próg w milisekundach. Szybsze odpowiedzi nie wywołają alertu (zalecane: 100 ms).",
+          "min_ms_invalid": "Wpisz liczbę całkowitą równą 0 lub większą",
+          "min_ms_label": "Minimalny próg (ms)",
+          "mode_baseline": "Wolniej niż zwykle (mnożnik średniej z 24h)",
+          "mode_fixed": "Stały próg (ms)",
+          "mode_label": "Tryb alertu wolnej odpowiedzi",
+          "mode_off": "Wyłączony",
+          "multiplier_description": "Alertuj, gdy czas odpowiedzi przekroczy ten mnożnik średniej z 24h (wymaga co najmniej 10 sprawdzeń w ciągu 24h).",
+          "multiplier_invalid": "Wpisz liczbę większą niż 1",
+          "multiplier_label": "Mnożnik średniej z 24h",
+          "threshold_description": "Alertuj, gdy czas odpowiedzi przekroczy tę wartość w milisekundach.",
+          "threshold_invalid": "Wpisz liczbę całkowitą równą co najmniej 1 ms",
+          "threshold_label": "Próg czasu odpowiedzi (ms)",
+          "title": "Alert wolnej odpowiedzi"
+        },
         "run_from": {
           "default_locations": "Działa w domyślnych lokalizacjach",
           "label": "Uruchamiaj z"
@@ -1135,6 +1161,7 @@
       "monitor_for": "Monitoruj",
       "no_certificate_data": "Brak danych certyfikatu",
       "seconds": "sekundy",
+      "slow_response_threshold_line": "Próg: {{ms}} ms",
       "stats": {
         "last_24_hours": "Ostatnie 24 godziny",
         "last_30_days": "Ostatnie 30 dni",
@@ -1183,6 +1210,27 @@
       "title": "Nie znaleziono kanałów powiadomień"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Klucz, pod którym konfiguracja jest zapisana na serwerze Apprise.",
+        "config_key_label": "Klucz konfiguracji",
+        "custom_message_description": "Niestandardowy szablon wiadomości. Dostępne zmienne.",
+        "custom_message_description_2": "Pozostaw puste, aby użyć domyślnej wiadomości.",
+        "custom_message_label": "Własna wiadomość",
+        "custom_title_description": "Niestandardowy tytuł powiadomienia. Dostępne zmienne: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Pozostaw puste, aby użyć domyślnego tytułu „Peekaping”.",
+        "custom_title_label": "Niestandardowy tytuł",
+        "docs_link": "Jak to skonfigurować",
+        "format_label": "Format wiadomości",
+        "format_text": "Zwykły tekst",
+        "send_to_config_key": "Konfiguracja zapisana na serwerze",
+        "send_to_label": "Wyślij do",
+        "server_url_description": "Adres URL Twojego serwera Apprise. Upewnij się, że jest dostępny z tej aplikacji.",
+        "server_url_label": "Adres URL serwera",
+        "services_link": "Obsługiwane usługi i ich adresy URL",
+        "tags_description": "Powiadamiaj tylko usługi z tymi tagami. Przecinek oznacza dowolny z tagów, spacja oznacza wszystkie. Pozostaw puste, aby powiadamiać usługi bez tagów.",
+        "tags_label": "Tagi",
+        "urls_description": "Jeden adres URL w wierszu, po jednym dla każdej usługi.",
+        "urls_label": "Adresy URL Apprise"
+      },
       "discord": {
         "bot_display_name_description": "Nazwa, która pojawi się jako nadawca wiadomości Discord.",
         "bot_display_name_label": "Wyświetlana nazwa bota",
