@@ -17,11 +17,13 @@ import (
 	"peekaping/internal/modules/heartbeat"
 	"peekaping/internal/modules/monitor"
 	"peekaping/internal/modules/shared"
+	"peekaping/internal/modules/stale"
 	"peekaping/internal/version"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"
+	"go.uber.org/zap/zaptest/observer"
 )
 
 // fakeMonitors is the monitor service over a map of Monitors. Any call but
@@ -141,14 +143,15 @@ type rig struct {
 	monitors   *fakeMonitors
 	heartbeats *fakeHeartbeats
 	bus        *eventstest.Bus
+	stale      stale.Store
 	collector  *Collector
 	handler    http.HandlerFunc
 }
 
 func newRig(t *testing.T) *rig {
 	t.Helper()
-	r := &rig{t: t, monitors: &fakeMonitors{}, heartbeats: &fakeHeartbeats{}, bus: eventstest.NewBus()}
-	r.collector = NewCollector(r.monitors, r.heartbeats, zap.NewNop().Sugar())
+	r := &rig{t: t, monitors: &fakeMonitors{}, heartbeats: &fakeHeartbeats{}, bus: eventstest.NewBus(), stale: stale.NewMemoryStore()}
+	r.collector = NewCollector(r.monitors, r.heartbeats, r.stale, zap.NewNop().Sugar())
 	r.handler = r.collector.Handler()
 	return r
 }
@@ -612,7 +615,7 @@ func TestStartReportsWhenTheSyncHasStopped(t *testing.T) {
 	assert.Equal(t, calls, r.monitors.calls.Load()+r.heartbeats.calls.Load(), "no reads once it reported stopped")
 }
 
-func TestScrapeReadsMemoryOnly(t *testing.T) {
+func TestScrapeMakesNoMonitorOrHeartbeatServiceCalls(t *testing.T) {
 	r := newRig(t)
 	r.activeMonitor("m1", "API", "http")
 	r.setLatest("m1", shared.MonitorStatusUp, 250, at100)
@@ -631,4 +634,106 @@ peekaping_monitor_response_seconds{` + api + `} 0.25
 
 	assert.Equal(t, monitorCalls, r.monitors.calls.Load())
 	assert.Equal(t, heartbeatCalls, r.heartbeats.calls.Load())
+}
+
+// watchdogSeries parses the watchdog series out of an exposition, keyed by name.
+func watchdogSeries(t *testing.T, exposition string) map[string]float64 {
+	t.Helper()
+	parsed := map[string]float64{}
+	for line := range strings.SplitSeq(exposition, "\n") {
+		if !strings.HasPrefix(line, "peekaping_stale_monitors") && !strings.HasPrefix(line, "peekaping_watchdog_") {
+			continue
+		}
+		cut := strings.LastIndex(line, " ")
+		require.Positive(t, cut, line)
+		value, err := strconv.ParseFloat(line[cut+1:], 64)
+		require.NoError(t, err, line)
+		parsed[line[:cut]] = value
+	}
+	return parsed
+}
+
+func (r *rig) requireWatchdogSeries(want string) {
+	r.t.Helper()
+	require.Equal(r.t, watchdogSeries(r.t, want), watchdogSeries(r.t, r.body()))
+}
+
+func TestScrapeExportsTheStaleMonitorsAndWhenTheWatchdogLastRan(t *testing.T) {
+	r := newRig(t)
+	ctx := context.Background()
+	require.NoError(t, r.stale.Put(ctx, stale.Entry{MonitorID: "m1"}))
+	require.NoError(t, r.stale.Put(ctx, stale.Entry{MonitorID: "m2"}))
+	require.NoError(t, r.stale.SetRanAt(ctx, time.UnixMilli(1700000100500)))
+
+	r.requireWatchdogSeries(`
+peekaping_stale_monitors 2
+peekaping_watchdog_last_run_timestamp_seconds 1700000100.5
+`)
+}
+
+func TestScrapeBeforeTheWatchdogRanLeavesOutBothWatchdogSeries(t *testing.T) {
+	r := newRig(t)
+	// A stale monitor is recorded, but the count reads 0 or old until a run has finished
+	require.NoError(t, r.stale.Put(context.Background(), stale.Entry{MonitorID: "m1"}))
+
+	r.requireWatchdogSeries("")
+}
+
+// failingStore is a stale.Store whose reads fail where an error is set
+type failingStore struct {
+	stale.Store
+	countErr, ranAtErr error
+}
+
+func (s failingStore) Count(ctx context.Context) (int64, error) {
+	if s.countErr != nil {
+		return 0, s.countErr
+	}
+	return s.Store.Count(ctx)
+}
+
+func (s failingStore) RanAt(ctx context.Context) (*time.Time, error) {
+	if s.ranAtErr != nil {
+		return nil, s.ranAtErr
+	}
+	return s.Store.RanAt(ctx)
+}
+
+func TestScrapeLeavesOutTheWatchdogSeriesWhenTheStoreCannotBeRead(t *testing.T) {
+	r := newRig(t)
+	r.activeMonitor("m1", "API", "http")
+	r.setLatest("m1", shared.MonitorStatusUp, 250, at100)
+	down := errors.New("redis is down")
+	core, logs := observer.New(zap.WarnLevel)
+	store := failingStore{Store: r.stale, countErr: down, ranAtErr: down}
+	r.collector = NewCollector(r.monitors, r.heartbeats, store, zap.New(core).Sugar())
+	r.handler = r.collector.Handler()
+	r.start()
+
+	// The rest of the scrape still works
+	r.eventuallySeries(`
+peekaping_monitor_status{` + api + `} 1
+peekaping_monitor_last_heartbeat_timestamp_seconds{` + api + `} 1700000100
+peekaping_monitor_response_seconds{` + api + `} 0.25
+`)
+	r.requireWatchdogSeries("")
+	for _, entry := range logs.All() {
+		assert.Equal(t, zap.WarnLevel, entry.Level)
+	}
+	assert.Equal(t, "Failed to read when the stale-monitor watchdog last ran", logs.All()[0].Message)
+}
+
+func TestScrapeKeepsTheRunTimeWhenOnlyTheCountCannotBeRead(t *testing.T) {
+	r := newRig(t)
+	require.NoError(t, r.stale.SetRanAt(context.Background(), time.UnixMilli(1700000100500)))
+	core, logs := observer.New(zap.WarnLevel)
+	store := failingStore{Store: r.stale, countErr: errors.New("redis is down")}
+	r.collector = NewCollector(r.monitors, r.heartbeats, store, zap.New(core).Sugar())
+	r.handler = r.collector.Handler()
+
+	r.requireWatchdogSeries(`
+peekaping_watchdog_last_run_timestamp_seconds 1700000100.5
+`)
+	require.Equal(t, 1, logs.Len())
+	assert.Equal(t, "Failed to read the stale monitor count", logs.All()[0].Message)
 }

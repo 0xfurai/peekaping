@@ -165,6 +165,20 @@ func cleanupAccountTokens(tokens AccountTokens, now time.Time, logger *zap.Sugar
 	logger.Infow("Deleted spent account tokens", "count", deleted, "cutoff", cutoff)
 }
 
+// cleanupLoginState deletes the login state whose failure window and lock have both ended. A nil
+// loginState deletes nothing.
+func cleanupLoginState(ctx context.Context, loginState LoginState, now time.Time, logger *zap.SugaredLogger) {
+	if loginState == nil {
+		return
+	}
+	deleted, err := loginState.DeleteExpired(ctx, now)
+	if err != nil {
+		logger.Errorw("Failed to delete expired login state", "error", err)
+		return
+	}
+	logger.Infow("Deleted expired login state", "count", deleted)
+}
+
 // hourlySpec is when the cleanup runs: at minute 0 of every hour. It is a variable so that a
 // test can make the scheduling fail.
 var hourlySpec = "0 * * * *"
@@ -172,7 +186,7 @@ var hourlySpec = "0 * * * *"
 // StartCleanupCron schedules the hourly cleanup: the heartbeats past the data retention period of
 // their workspace, capped by its limits (caps, nil for none), the probes' status changes past the longest of those periods, the expired
 // stats, the old notification history, the old TLS info, the account tokens spent for more than
-// a day and the workspaces whose scheduled deletion is due. It returns an error if the cleanup
+// a day, the login state whose window and lock have ended and the workspaces whose scheduled deletion is due. It returns an error if the cleanup
 // can't be scheduled, and then nothing runs.
 //
 // Every process that calls it fires at the top of the hour, so in cluster mode, where several
@@ -191,6 +205,7 @@ func StartCleanupCron(
 	tlsInfoService monitor_tls_info.Service,
 	probeService probe.Service,
 	accountTokens AccountTokens,
+	loginState LoginState,
 	workspaceDeleter WorkspaceDeleter,
 	lock RunLock,
 	retention Retention,
@@ -206,6 +221,7 @@ func StartCleanupCron(
 		tlsInfo:             tlsInfoService,
 		probes:              probeService,
 		accountTokens:       accountTokens,
+		loginState:          loginState,
 		workspaceDeleter:    workspaceDeleter,
 		lock:                lock,
 		retention:           retention,
