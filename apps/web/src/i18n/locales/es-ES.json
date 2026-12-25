@@ -1153,6 +1153,7 @@
       "test": "Probar",
       "testing": "Probando..."
     },
+    "all_checks": "Todas las comprobaciones",
     "aria": {
       "delete": "Eliminar {{name}}"
     },

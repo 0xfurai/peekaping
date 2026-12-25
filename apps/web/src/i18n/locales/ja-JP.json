@@ -1153,6 +1153,7 @@
       "test": "テスト",
       "testing": "テスト中…"
     },
+    "all_checks": "すべてのチェック",
     "aria": {
       "delete": "削除 {{name}}"
     },

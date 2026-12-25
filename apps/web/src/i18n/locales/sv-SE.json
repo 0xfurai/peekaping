@@ -1153,6 +1153,7 @@
       "test": "Testa",
       "testing": "Testar..."
     },
+    "all_checks": "Alla kontroller",
     "aria": {
       "delete": "Ta bort {{name}}"
     },

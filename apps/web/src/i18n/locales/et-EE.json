@@ -1153,6 +1153,7 @@
       "test": "Testi",
       "testing": "Testimine..."
     },
+    "all_checks": "Kõik kontrollid",
     "aria": {
       "delete": "Kustuta {{name}}"
     },

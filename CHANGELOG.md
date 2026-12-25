@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- feat: an "All checks" switch on the monitor page's list of important notifications shows every heartbeat with its message (#235, #761)
+
 ### Changed
 
 ### Fixed

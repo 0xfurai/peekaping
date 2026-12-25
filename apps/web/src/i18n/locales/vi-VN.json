@@ -1153,6 +1153,7 @@
       "test": "Kiểm tra",
       "testing": "Đang kiểm tra…"
     },
+    "all_checks": "Tất cả lượt kiểm tra",
     "aria": {
       "delete": "Xóa {{name}}"
     },

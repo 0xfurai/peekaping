@@ -1153,6 +1153,7 @@
       "test": "Testuoti",
       "testing": "Testuojama..."
     },
+    "all_checks": "Visos patikros",
     "aria": {
       "delete": "Ištrinti {{name}}"
     },

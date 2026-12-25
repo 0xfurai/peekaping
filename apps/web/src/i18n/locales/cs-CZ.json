@@ -1153,6 +1153,7 @@
       "test": "Otestovat",
       "testing": "Probíhá testování..."
     },
+    "all_checks": "Všechny kontroly",
     "aria": {
       "delete": "Smazat {{name}}"
     },

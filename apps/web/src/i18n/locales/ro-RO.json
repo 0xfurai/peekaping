@@ -1153,6 +1153,7 @@
       "test": "Testează",
       "testing": "Testare..."
     },
+    "all_checks": "Toate verificările",
     "aria": {
       "delete": "Șterge {{name}}"
     },

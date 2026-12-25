@@ -1153,6 +1153,7 @@
       "test": "Test",
       "testing": "Bezig met testen..."
     },
+    "all_checks": "Alle controles",
     "aria": {
       "delete": "Verwijder {{name}}"
     },

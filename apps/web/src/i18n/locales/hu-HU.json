@@ -1153,6 +1153,7 @@
       "test": "Teszt",
       "testing": "Tesztelés…"
     },
+    "all_checks": "Minden ellenőrzés",
     "aria": {
       "delete": "Töröld {{name}}"
     },

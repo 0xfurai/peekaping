@@ -1153,6 +1153,7 @@
       "test": "Tester",
       "testing": "Test en cours..."
     },
+    "all_checks": "Toutes les vérifications",
     "aria": {
       "delete": "Supprimer {{name}}"
     },

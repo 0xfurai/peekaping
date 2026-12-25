@@ -1153,6 +1153,7 @@
       "test": "Test",
       "testing": "Test ediliyor..."
     },
+    "all_checks": "Tüm kontroller",
     "aria": {
       "delete": "Sil {{name}}"
     },

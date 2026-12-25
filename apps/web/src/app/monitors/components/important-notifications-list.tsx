@@ -3,6 +3,8 @@ import { getMonitorsByIdHeartbeatsInfiniteOptions } from "@/api/@tanstack/react-
 import { useRef, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { TypographyH4 } from "@/components/ui/typography";
 import { formatDateToTimezone } from "../../../lib/formatDateToTimezone";
 import { useTimezone } from "../../../context/timezone-context";
@@ -12,12 +14,15 @@ import { instanceLabel } from "../locations";
 
 type ImportantNotificationsListProps = {
   monitorId: string;
+  // Lists every heartbeat, not only the important ones
+  showAll: boolean;
+  onShowAllChange: (showAll: boolean) => void;
   // The hostname of every probe instance on record, by id. A heartbeat names its instance by the
   // hostname here, else by the first 8 characters of the id.
   instanceHostnames?: ReadonlyMap<string, string>;
 };
 
-const ImportantNotificationsList = ({ monitorId, instanceHostnames }: ImportantNotificationsListProps) => {
+const ImportantNotificationsList = ({ monitorId, showAll, onShowAllChange, instanceHostnames }: ImportantNotificationsListProps) => {
   const { t } = useLocalizedTranslation();
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const { timezone } = useTimezone();
@@ -25,7 +30,7 @@ const ImportantNotificationsList = ({ monitorId, instanceHostnames }: ImportantN
     useInfiniteQuery({
       ...getMonitorsByIdHeartbeatsInfiniteOptions({
         path: { id: monitorId },
-        query: { important: true, limit: 20 },
+        query: showAll ? { limit: 20 } : { important: true, limit: 20 },
       }),
       getNextPageParam: (lastPage, pages) => {
         if ((lastPage.data?.length ?? 0) < 20) return undefined;
@@ -52,24 +57,31 @@ const ImportantNotificationsList = ({ monitorId, instanceHostnames }: ImportantN
     return () => observer.unobserve(node);
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
-  const importantHeartbeats =
-    data?.pages.flatMap((page) => page.data || []) ?? [];
+  // A check that ran between two page loads shifts the pages, so a heartbeat can be in both
+  const loaded = data?.pages.flatMap((page) => page.data || []) ?? [];
+  const heartbeats = [...new Map(loaded.map((hb) => [hb.id, hb])).values()];
 
   return (
     <div className="mb-6 mt-6">
-      <TypographyH4 className="mb-2">
-        {t("notifications.important")}
-      </TypographyH4>
-      {importantHeartbeats.length === 0 && isLoading && (
+      <div className="mb-2 flex items-center justify-between gap-4">
+        <TypographyH4>
+          {showAll ? t("notifications.all_checks") : t("notifications.important")}
+        </TypographyH4>
+        <div className="flex items-center gap-2">
+          <Switch id="show-all-checks" checked={showAll} onCheckedChange={onShowAllChange} />
+          <Label htmlFor="show-all-checks">{t("notifications.all_checks")}</Label>
+        </div>
+      </div>
+      {heartbeats.length === 0 && isLoading && (
         <div>{t("common.loading")}</div>
       )}
-      {importantHeartbeats.length === 0 && !isLoading && (
+      {heartbeats.length === 0 && !isLoading && (
         <div className="text-muted-foreground">
-          {t("notifications.no_important")}
+          {showAll ? t("common.no_data") : t("notifications.no_important")}
         </div>
       )}
 
-      {importantHeartbeats.map((hb) => (
+      {heartbeats.map((hb) => (
         <Card key={hb.id} className="mb-2 p-4">
           <CardContent className="p-0 flex flex-col gap-2">
             <div className="flex items-center gap-2">
@@ -83,7 +95,7 @@ const ImportantNotificationsList = ({ monitorId, instanceHostnames }: ImportantN
               >
                 {hb.status === 1 && t("common.up")}
                 {hb.status === 0 && t("common.down")}
-                {hb.status === 2 && t("common.unknown")}
+                {hb.status === 2 && t("monitors.view.status.pending")}
                 {hb.status === 3 && t("common.maintenance")}
               </Badge>
               <span className="text-xs text-muted-foreground">

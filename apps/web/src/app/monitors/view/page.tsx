@@ -127,6 +127,7 @@ const MonitorPageContent = () => {
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
   const [showConfirmPause, setShowConfirmPause] = useState(false);
   const [showConfirmReset, setShowConfirmReset] = useState(false);
+  const [showAllChecks, setShowAllChecks] = useState(false);
 
   const [heartbeatData, setHeartbeatData] = useState<HeartbeatModel[]>([]);
   // The heartbeats of every location that arrived since the page loaded, for a monitor on more
@@ -373,6 +374,13 @@ const MonitorPageContent = () => {
         }
       );
     }
+
+    // The list of all checks reads its pages again. The match is exact, since the key of the
+    // important heartbeats contains this one.
+    queryClient.invalidateQueries({
+      queryKey: getMonitorsByIdHeartbeatsInfiniteQueryKey({ path: { id: id! }, query: { limit: 20 } }),
+      exact: true,
+    });
 
     refetchUptimeStats();
     refetchLastImportantHeartbeat();
@@ -761,7 +769,14 @@ const MonitorPageContent = () => {
 
         <Chart id={id!} locations={showLocations ? locations : undefined} />
 
-        {id && <ImportantNotificationsList monitorId={id} instanceHostnames={instanceHostnames} />}
+        {id && (
+          <ImportantNotificationsList
+            monitorId={id}
+            showAll={showAllChecks}
+            onShowAllChange={setShowAllChecks}
+            instanceHostnames={instanceHostnames}
+          />
+        )}
       </div>
 
       <AlertDialog open={showConfirmDelete}>

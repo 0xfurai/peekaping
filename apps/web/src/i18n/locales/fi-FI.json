@@ -1153,6 +1153,7 @@
       "test": "Testaa",
       "testing": "Testataan..."
     },
+    "all_checks": "Kaikki tarkistukset",
     "aria": {
       "delete": "Poista {{name}}"
     },
