@@ -373,6 +373,7 @@ The API server exposes the following endpoint groups:
 
 - `/api/v1/auth` - Authentication (login, register, logout, 2FA), and with [account emails](#account-emails-configuration) the password reset (`forgot-password`, `reset-password`) and email verification (`verify-email`, `verify-email/resend`) routes. `GET /api/v1/auth/config` is public and says whether account emails are on
 - `/api/v1/monitors` - Monitor management
+- `/api/v1/monitor-groups` - Monitor groups: nested groups of monitors, their order, and pause and resume for everything inside one
 - `/api/v1/heartbeats` - Heartbeat data retrieval
 - `/api/v1/notification-channels` - Notification channel configuration
 - `/api/v1/status-pages` - Status page management

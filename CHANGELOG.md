@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - feat: an "All checks" switch on the monitor page's list of important notifications shows every heartbeat with its message (#235, #761)
+- feat: monitor groups in the API (`/api/v1/monitor-groups`). Members of a workspace create, rename, nest, move and delete groups. A monitor is in one group or none, and deleting a group moves its monitors and inner groups up one level. A group shows the worst status among its running monitors and pauses or resumes all of them at once; a resume over the limit of active monitors changes nothing. Groups and the monitors in them can be put in an order. `GET /api/v1/monitors` takes `group_id`, and without it lists as before. The workspace export and import keep groups and order, and files exported earlier still import. Nothing changes in the app yet
+  - Upgrade note: the upgrade adds a `monitor_groups` table and the columns `monitors.group_id` and `monitors.position`.
 
 ### Changed
 

@@ -197,6 +197,10 @@ _Avoid_: Shield, widget
 
 ### Organizing
 
+**Monitor group**:
+A named container of a workspace that holds monitors and other monitor groups. A monitor is in one group or none. A group's status is the worst among its running monitors, those of the groups inside it included: Down, then Pending, then Maintenance, then Up.
+_Avoid_: Folder, category, tag
+
 **Tag**:
 A named, colored label attached to monitors for filtering.
 _Avoid_: Label, group, category
