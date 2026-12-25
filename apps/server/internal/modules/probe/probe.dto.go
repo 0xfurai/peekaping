@@ -11,7 +11,7 @@ type CreateProbeDto struct {
 	NotificationIDs []string `json:"notification_ids,omitempty" validate:"omitempty"`
 	// AssignAllMonitors makes the probe take over every monitor it can run when its first
 	// instance says hello. Left out, the probe has no monitors until some are assigned to it.
-	AssignAllMonitors bool `json:"assign_all_monitors,omitempty" doc:"Assign the probe every monitor it can run (push monitors excepted) when its first instance says hello. Defaults to false." default:"false"`
+	AssignAllMonitors bool `json:"assign_all_monitors,omitempty" doc:"Assign the probe every monitor it can run (push and manual monitors excepted) when its first instance says hello. Defaults to false." default:"false"`
 }
 
 // UpdateProbeDto represents the request to update a probe. A field left out stays as it is.

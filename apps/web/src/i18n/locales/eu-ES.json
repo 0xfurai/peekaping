@@ -856,6 +856,9 @@
         "security_title": "Segurtasuna",
         "topic_description": "Kafka-ren gaia mezuak bidaltzeko"
       },
+      "manual": {
+        "description": "Peekaping-ek ez du ezer egiaztatzen. Monitoreak hemen edo bere orrian aukeratzen duzun egoera mantentzen du."
+      },
       "mongodb": {
         "command_description": "MongoDB komandoa JSON gisa exekutatzeko. Espezifikatu ez bada, berezko balioa ping da.",
         "command_label": "Komandoa (Aukerazkoa)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - JSON kontsulta",
         "http_keyword": "HTTP(s) - Gako-hitza",
         "kafka": "Kafka Erretzale Monitor",
+        "manual": "Eskuzko monitorea (zuk ezartzen duzu egoera)",
         "mongodb": "MongoDB datu-basearen monitorea",
         "mqtt": "MQTT Broker Monitorea",
         "mysql": "MySQL/MariaDB monitoratzaile",
@@ -1052,7 +1056,15 @@
         "snmp": "SNMP Monitorea",
         "sqlserver": "Microsoft SQL Server Monitorea",
         "tcp": "TCP atalearen monitorea",
+        "websocket": "WebSocket Monitorea",
         "smtp": "SMTP posta zerbitzariaren monitorea"
+      },
+      "websocket": {
+        "ignore_accept": "Ez ikusi egin Sec-WebSocket-Accept goiburu okerrari",
+        "ignore_accept_description": "Konexioa ireki arren handshake-ari gaizki erantzuten dion zerbitzari baterako.",
+        "subprotocols": "Azpiprotokoloak",
+        "subprotocols_description": "Bereizi bat baino gehiago komaz. Monitorea behera dago zerbitzariak bat ere onartzen ez badu.",
+        "title": "WebSocket konexioa"
       },
       "smtp": {
         "authentication_title": "Autentifikazioa (Aukerakoa)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "monitoratu",
       "no_certificate_data": "Ez dago ziurtagiri daturik",
       "seconds": "segundoak",
+      "set_status": "Ezarri egoera",
       "stats": {
         "last_24_hours": "Azken 24 ordu",
         "last_30_days": "Azken 30 egun",

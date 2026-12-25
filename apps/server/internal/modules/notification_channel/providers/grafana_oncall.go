@@ -211,7 +211,7 @@ func addGrafanaOncallMonitorFields(payload map[string]interface{}, m *monitor.Mo
 	addGrafanaOncallTarget(payload, m)
 }
 
-// addGrafanaOncallTarget adds what the monitor checks to the payload: the URL of an HTTP monitor,
+// addGrafanaOncallTarget adds what the monitor checks to the payload: the URL of an HTTP or WebSocket monitor,
 // or the host of a TCP, ping, DNS or gRPC one
 func addGrafanaOncallTarget(payload map[string]interface{}, m *monitor.Model) {
 	var cfg struct {
@@ -225,7 +225,7 @@ func addGrafanaOncallTarget(payload map[string]interface{}, m *monitor.Model) {
 
 	// Other monitor types are left out: their config, such as a database DSN, can hold credentials
 	switch m.Type {
-	case "http", "http-keyword", "http-json-query":
+	case "http", "http-keyword", "http-json-query", "websocket":
 		setIfNotEmpty(payload, "monitor_url", urlWithoutSecrets(cfg.URL))
 	case "tcp", "ping", "dns":
 		setIfNotEmpty(payload, "monitor_host", cfg.Host)

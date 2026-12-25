@@ -461,6 +461,18 @@ func TestIngester_StatusTransitions(t *testing.T) {
 	}
 }
 
+// A person said a manual monitor is Down, so there is nothing to try again
+func TestIngester_AManualMonitorIsDownWithoutRetries(t *testing.T) {
+	ti := newTestIngester()
+	result := checkResult(monitorSettings{maxRetries: 3}, down)
+	result.MonitorType = "manual"
+
+	require.NoError(t, ti.ingest(t, result))
+
+	require.Len(t, ti.heartbeats.stored, 1)
+	assert.Equal(t, down, ti.heartbeats.stored[0].Status)
+}
+
 func TestIngester_MaxRetries(t *testing.T) {
 	runSequences(t, []sequence{
 		{

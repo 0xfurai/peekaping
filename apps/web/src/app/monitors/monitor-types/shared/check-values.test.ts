@@ -85,3 +85,14 @@ describe("checkMonitorValues, with the install's minimum check interval", () => 
     expect((await check(push, false, 60)).errors).toHaveProperty("interval");
   });
 });
+
+describe("checkMonitorValues, for a manual monitor", () => {
+  it("ignores the retries and the timeout, which its form doesn't show", async () => {
+    const manual = monitorTypes.find((definition) => definition.type === "manual")!.defaultValues;
+    // What a switch from another type can leave behind: a timeout too long for the new interval
+    const leftovers = { ...manual, interval: 60, retry_interval: 5, max_retries: 3, timeout: 400 } as MonitorFormValues;
+    const result = await check(leftovers, false, 60);
+    expect(result.errors).toEqual({});
+    expect(result.values).toMatchObject({ interval: 60, retry_interval: 60, max_retries: 0, timeout: 16 });
+  });
+});

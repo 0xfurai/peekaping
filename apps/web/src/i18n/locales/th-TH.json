@@ -856,6 +856,9 @@
         "security_title": "ความปลอดภัย",
         "topic_description": "หัวข้อ Kafka ที่ใช้ส่งข้อความ"
       },
+      "manual": {
+        "description": "Peekaping ไม่ตรวจสอบสิ่งใด มอนิเตอร์จะคงสถานะที่คุณเลือกที่นี่หรือในหน้าของมอนิเตอร์"
+      },
       "mongodb": {
         "command_description": "คำสั่ง MongoDB ที่จะดำเนินการเป็น JSON. หากไม่ได้ระบุ จะใช้ ping เป็นค่าปริยาย.",
         "command_label": "คำสั่ง (ไม่บังคับ)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - คิวรี JSON",
         "http_keyword": "HTTP(s) - คำสำคัญ",
         "kafka": "ตัวตรวจสอบผู้ผลิต Kafka",
+        "manual": "มอนิเตอร์แบบกำหนดเอง (คุณตั้งสถานะเอง)",
         "mongodb": "ตัวตรวจสอบฐานข้อมูล MongoDB",
         "mqtt": "ตัวตรวจสอบบูร์เกอร์ MQTT",
         "mysql": "ตัวตรวจสอบ MySQL/MariaDB",
@@ -1052,7 +1056,15 @@
         "snmp": "ตัวตรวจสอบ SNMP",
         "sqlserver": "ตัวตรวจสอบ Microsoft SQL Server",
         "tcp": "ตัวตรวจสอบพอร์ต TCP",
+        "websocket": "ตรวจสอบ WebSocket",
         "smtp": "ตัวตรวจสอบเซิร์ฟเวอร์อีเมล SMTP"
+      },
+      "websocket": {
+        "ignore_accept": "ละเว้นส่วนหัว Sec-WebSocket-Accept ที่ไม่ถูกต้อง",
+        "ignore_accept_description": "สำหรับเซิร์ฟเวอร์ที่เปิดการเชื่อมต่อแต่ตอบแฮนด์เชกไม่ถูกต้อง",
+        "subprotocols": "โปรโตคอลย่อย",
+        "subprotocols_description": "คั่นหลายรายการด้วยจุลภาค มอนิเตอร์จะหยุดทำงานหากเซิร์ฟเวอร์ไม่ยอมรับรายการใดเลย",
+        "title": "การเชื่อมต่อ WebSocket"
       },
       "smtp": {
         "authentication_title": "การยืนยันตัวตน (ไม่บังคับ)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "ตรวจสอบ",
       "no_certificate_data": "ไม่มีข้อมูลใบรับรอง",
       "seconds": "วินาที",
+      "set_status": "ตั้งสถานะ",
       "stats": {
         "last_24_hours": "24 ชั่วโมงที่ผ่านมา",
         "last_30_days": "30 วันล่าสุด",

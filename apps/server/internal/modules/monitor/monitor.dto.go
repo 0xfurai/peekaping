@@ -27,7 +27,7 @@ type CreateUpdateDto struct {
 	// ProbeIDs are the probes that run the monitor, one or more. A create without it runs on the
 	// default probes that run its type, the local probe when there are none, and an update without
 	// it keeps the monitor's probes.
-	ProbeIDs []string `json:"probe_ids" doc:"The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted on create (not an empty list), the monitor runs on the default probes that aren't disabled and run its type, which an instance admin chooses and which is local until then; omitted on update, it keeps its probes. A push monitor runs on local only." example:"local"`
+	ProbeIDs []string `json:"probe_ids" doc:"The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted on create (not an empty list), the monitor runs on the default probes that aren't disabled and run its type, which an instance admin chooses and which is local until then; omitted on update, it keeps its probes. A push or manual monitor runs on local only." example:"local"`
 	// LocationRule and LocationThreshold are how many of the monitor's locations must be Down for
 	// it to be Down. Without a rule a create is any and an update keeps the monitor's rule.
 	LocationRule      shared.LocationRule `json:"location_rule,omitempty" enum:"any,all,at_least" doc:"How many of the monitor's locations must be Down for the monitor to be Down: any (one is enough), all (every location that counts) or at_least (location_threshold of them). Omitted on create, the rule is any; omitted on update, the monitor keeps its rule. Locations whose probe is offline, or that haven't reported, don't count." example:"any"`
@@ -146,7 +146,7 @@ type PartialUpdateDto struct {
 	PushToken       *string                  `json:"push_token,omitempty"`
 	// ProbeIDs are the probes that run the monitor, one or more. Without it the monitor keeps its
 	// probes.
-	ProbeIDs []string `json:"probe_ids,omitempty" doc:"The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted, the monitor keeps its probes. A push monitor runs on local only." example:"local"`
+	ProbeIDs []string `json:"probe_ids,omitempty" doc:"The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted, the monitor keeps its probes. A push or manual monitor runs on local only." example:"local"`
 	// LocationRule and LocationThreshold replace the monitor's location rule. Sent alone, a
 	// threshold changes the one the monitor's at_least rule has. Without either, the monitor keeps
 	// its rule, which is checked against the probes it has after the update.

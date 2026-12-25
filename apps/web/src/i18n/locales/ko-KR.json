@@ -856,6 +856,9 @@
         "security_title": "보안",
         "topic_description": "메시지를 전송할 Kafka 토픽"
       },
+      "manual": {
+        "description": "Peekaping은 아무것도 확인하지 않습니다. 모니터는 여기 또는 모니터 페이지에서 선택한 상태를 유지합니다."
+      },
       "mongodb": {
         "command_description": "실행할 MongoDB 명령을 JSON으로 지정합니다. 지정하지 않으면 기본값은 ping입니다.",
         "command_label": "명령 (선택 사항)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - JSON 쿼리",
         "http_keyword": "HTTP(s) - 키워드",
         "kafka": "카프카 프로듀서 모니터",
+        "manual": "수동 모니터 (상태를 직접 설정)",
         "mongodb": "MongoDB 데이터베이스 모니터",
         "mqtt": "MQTT 브로커 모니터",
         "mysql": "MySQL/MariaDB 모니터",
@@ -1052,7 +1056,15 @@
         "snmp": "SNMP 모니터",
         "sqlserver": "Microsoft SQL Server 모니터",
         "tcp": "TCP 포트 모니터",
+        "websocket": "WebSocket 모니터",
         "smtp": "SMTP 메일 서버 모니터"
+      },
+      "websocket": {
+        "ignore_accept": "잘못된 Sec-WebSocket-Accept 헤더 무시",
+        "ignore_accept_description": "연결은 열지만 핸드셰이크에 올바르게 응답하지 않는 서버에 사용합니다.",
+        "subprotocols": "하위 프로토콜",
+        "subprotocols_description": "여러 개는 쉼표로 구분합니다. 서버가 하나도 수락하지 않으면 모니터는 다운입니다.",
+        "title": "WebSocket 연결"
       },
       "smtp": {
         "authentication_title": "인증 (선택사항)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "모니터링 대상",
       "no_certificate_data": "인증서 데이터 없음",
       "seconds": "초",
+      "set_status": "상태 설정",
       "stats": {
         "last_24_hours": "지난 24시간",
         "last_30_days": "최근 30일",

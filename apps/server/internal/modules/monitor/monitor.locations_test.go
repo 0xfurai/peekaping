@@ -153,7 +153,7 @@ func TestSQLRepository_InClusterModeAPushMonitorsLocalLocationIsOnlineWithoutIns
 		ctx := context.Background()
 		setProbeStatus(t, db, "local", "offline")
 		push := monitorOn("Nightly backup", true, "local")
-		push.Type = pushType
+		push.Type = shared.MonitorTypePush
 		created, err := repo.Create(ctx, testWorkspace, push)
 		require.NoError(t, err)
 		checked, err := repo.Create(ctx, testWorkspace, monitorOn("Checkout", true, "local"))

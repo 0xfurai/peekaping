@@ -856,6 +856,9 @@
         "security_title": "Saugumas",
         "topic_description": "Kafka tema, į kurią bus siunčiami pranešimai"
       },
+      "manual": {
+        "description": "Peekaping nieko netikrina. Stebėtojas išlaiko būseną, kurią pasirenkate čia arba jo puslapyje."
+      },
       "mongodb": {
         "command_description": "MongoDB komanda, kurią vykdyti JSON formatu. Jei neapibrėžta, numatyta ping.",
         "command_label": "Komanda (neprivaloma)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - JSON užklausa",
         "http_keyword": "HTTP(s) - Raktinis žodis",
         "kafka": "Kafka gamintojo monitorius",
+        "manual": "Rankinis stebėtojas (būseną nustatote patys)",
         "mongodb": "MongoDB duomenų bazės monitorius",
         "mqtt": "MQTT brokerio monitorius",
         "mysql": "MySQL/MariaDB stebėtojas",
@@ -1052,7 +1056,15 @@
         "snmp": "SNMP stebėjas",
         "sqlserver": "Microsoft SQL Server stebėjas",
         "tcp": "TCP prievadų monitorius",
+        "websocket": "WebSocket stebėtojas",
         "smtp": "SMTP pašto serverio stebėjimas"
+      },
+      "websocket": {
+        "ignore_accept": "Ignoruoti neteisingą Sec-WebSocket-Accept antraštę",
+        "ignore_accept_description": "Serveriui, kuris atidaro ryšį, bet neteisingai atsako į rankos paspaudimą.",
+        "subprotocols": "Subprotokolai",
+        "subprotocols_description": "Kelis atskirkite kableliais. Stebėtojas neveikia, jei serveris nepriima nė vieno iš jų.",
+        "title": "WebSocket ryšys"
       },
       "smtp": {
         "authentication_title": "Autentifikacija (Neprivaloma)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "Steigti",
       "no_certificate_data": "Nėra sertifikato duomenų",
       "seconds": "sekundės",
+      "set_status": "Nustatyti būseną",
       "stats": {
         "last_24_hours": "Paskutinės 24 valandos",
         "last_30_days": "Pastarųjų 30 dienų",

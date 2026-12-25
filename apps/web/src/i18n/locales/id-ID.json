@@ -856,6 +856,9 @@
         "security_title": "Keamanan",
         "topic_description": "Topik Kafka untuk mengirim pesan"
       },
+      "manual": {
+        "description": "Peekaping tidak memeriksa apa pun. Monitor mempertahankan status yang Anda pilih di sini atau di halamannya."
+      },
       "mongodb": {
         "command_description": "Perintah MongoDB yang akan dijalankan dalam format JSON. Secara default, menggunakan ping jika tidak ditentukan.",
         "command_label": "Perintah (Opsional)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - Kueri JSON",
         "http_keyword": "HTTP(s) - Kata Kunci",
         "kafka": "Pemantau Produser Kafka",
+        "manual": "Monitor manual (Anda sendiri yang mengatur status)",
         "mongodb": "Pemantau Database MongoDB",
         "mqtt": "Pemantau Broker MQTT",
         "mysql": "Monitor MySQL/MariaDB",
@@ -1052,7 +1056,15 @@
         "snmp": "Monitor SNMP",
         "sqlserver": "Pemantau Microsoft SQL Server",
         "tcp": "Monitor Port TCP",
+        "websocket": "Monitor WebSocket",
         "smtp": "Monitor server email SMTP"
+      },
+      "websocket": {
+        "ignore_accept": "Abaikan header Sec-WebSocket-Accept yang salah",
+        "ignore_accept_description": "Untuk server yang membuka koneksi tetapi menjawab handshake dengan tidak benar.",
+        "subprotocols": "Subprotokol",
+        "subprotocols_description": "Pisahkan beberapa dengan koma. Monitor dianggap offline jika server tidak menerima satu pun.",
+        "title": "Koneksi WebSocket"
       },
       "smtp": {
         "authentication_title": "Autentikasi (Opsional)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "Pantau untuk",
       "no_certificate_data": "Tidak ada data sertifikat",
       "seconds": "detik",
+      "set_status": "Atur status",
       "stats": {
         "last_24_hours": "24 jam terakhir",
         "last_30_days": "30 hari terakhir",

@@ -856,6 +856,9 @@
         "security_title": "Сигурност",
         "topic_description": "Kafka темата, към която се изпращат съобщения"
       },
+      "manual": {
+        "description": "Peekaping не проверява нищо. Мониторът запазва статуса, който изберете тук или на страницата му."
+      },
       "mongodb": {
         "command_description": "MongoDB команда за изпълнение като JSON. По подразбиране се използва ping, ако не е посочена.",
         "command_label": "Команда (по избор)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - JSON заявка",
         "http_keyword": "HTTP(s) - Ключова дума",
         "kafka": "Монитор за Kafka производител",
+        "manual": "Ръчен монитор (вие задавате статуса)",
         "mongodb": "Монитор за база данни MongoDB",
         "mqtt": "MQTT Брокер Монитор",
         "mysql": "Монитор за MySQL/MariaDB",
@@ -1052,7 +1056,15 @@
         "snmp": "SNMP монитор",
         "sqlserver": "Монитор на Microsoft SQL Server",
         "tcp": "Монитор за TCP порт",
+        "websocket": "WebSocket монитор",
         "smtp": "Монитор на SMTP пощенски сървър"
+      },
+      "websocket": {
+        "ignore_accept": "Игнориране на грешен хедър Sec-WebSocket-Accept",
+        "ignore_accept_description": "За сървър, който отваря връзката, но отговаря неправилно на ръкостискането.",
+        "subprotocols": "Подпротоколи",
+        "subprotocols_description": "Разделете няколко със запетаи. Мониторът е неработещ, ако сървърът не приеме нито един от тях.",
+        "title": "WebSocket връзка"
       },
       "smtp": {
         "authentication_title": "Удостоверяване (По избор)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "Следи за",
       "no_certificate_data": "Няма данни за сертификат",
       "seconds": "секунди",
+      "set_status": "Задаване на статус",
       "stats": {
         "last_24_hours": "Последните 24 часа",
         "last_30_days": "Последните 30 дни",

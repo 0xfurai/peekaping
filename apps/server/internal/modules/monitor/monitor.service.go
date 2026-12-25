@@ -111,7 +111,7 @@ type Service interface {
 	// workspace
 	RepairStoredStatusesAnyWorkspace(ctx context.Context) (int, error)
 	// AssignProbeToAllAnyWorkspace adds the probe to every monitor of the install that isn't a
-	// push monitor, paused ones included, of one of the types (every type when there are none)
+	// push or manual monitor, paused ones included, of one of the types (every type when there are none)
 	// and doesn't run on it yet, and returns how many it added. A probe belongs to the install, so
 	// it is assigned the monitors of every workspace. The monitors keep their other probes and
 	// their location rule. A monitor that runs on as many probes as its workspace's limit allows

@@ -10,6 +10,7 @@ import {
   cloneMonitor,
 } from "./registry";
 import { withEffectiveProbes } from "./shared/probe-support";
+import { isServerType } from "./shared/server-types";
 
 // What the API returns for a monitor saved from the given request body
 const savedMonitor = (body: ReturnType<typeof serializeMonitor>): MonitorMonitorResponseDto => ({
@@ -71,16 +72,16 @@ describe("monitor type registry", () => {
       });
 
       it("reads back the probe it writes", () => {
-        // A push monitor runs on the local probe whichever probe the form holds
-        const probe = type === "push" ? LOCAL_PROBE_ID : "probe-1";
+        // A push or manual monitor runs on the local probe whichever probe the form holds
+        const probe = isServerType(type) ? LOCAL_PROBE_ID : "probe-1";
         const body = definition.serialize({ ...definition.defaultValues, probe_ids: ["probe-1"] } as never);
         expect(body.probe_ids).toEqual([probe]);
         expect(deserializeMonitor(savedMonitor(body)).probe_ids).toEqual([probe]);
       });
 
       it("reads back several probes in the order it writes them", () => {
-        // A push monitor runs on the local probe whichever probes the form holds
-        const probes = type === "push" ? [LOCAL_PROBE_ID] : ["probe-2", LOCAL_PROBE_ID, "probe-1"];
+        // A push or manual monitor runs on the local probe whichever probes the form holds
+        const probes = isServerType(type) ? [LOCAL_PROBE_ID] : ["probe-2", LOCAL_PROBE_ID, "probe-1"];
         const body = definition.serialize({
           ...definition.defaultValues,
           probe_ids: ["probe-2", LOCAL_PROBE_ID, "probe-1"],
@@ -90,8 +91,8 @@ describe("monitor type registry", () => {
       });
 
       it("reads back the location rule it writes", () => {
-        // A push monitor runs on the local probe alone, so its rule is always any
-        const rule = type === "push" ? ["any", null] : ["at_least", 2];
+        // A push or manual monitor runs on the local probe alone, so its rule is always any
+        const rule = isServerType(type) ? ["any", null] : ["at_least", 2];
         const body = definition.serialize({
           ...definition.defaultValues,
           probe_ids: ["probe-1", "probe-2", "probe-3"],
@@ -104,8 +105,8 @@ describe("monitor type registry", () => {
       });
 
       it("sends no threshold unless the rule is at least", () => {
-        // A push monitor is always on the any rule
-        for (const location_rule of type === "push" ? [] : (["any", "all"] as const)) {
+        // A push or manual monitor is always on the any rule
+        for (const location_rule of isServerType(type) ? [] : (["any", "all"] as const)) {
           // The threshold a user typed before switching rules stays in the form
           const body = definition.serialize({ ...definition.defaultValues, location_rule, location_threshold: 3 } as never);
           expect(body.location_rule).toBe(location_rule);
@@ -124,7 +125,7 @@ describe("monitor type registry", () => {
           checkedMonitorFormSchema
             .safeParse({ ...values, location_threshold })
             .error?.issues.filter((issue) => issue.path[0] === "location_threshold") ?? [];
-        if (type === "push") {
+        if (isServerType(type)) {
           // Fixed to the local probe and the any rule, whatever the form holds
           expect(thresholdIssues(3)).toHaveLength(0);
           return;
@@ -151,7 +152,7 @@ describe("monitor type registry", () => {
       it("saves a leftover threshold of another rule as no threshold", () => {
         // A user types a bad N under "at least", then switches to a rule with no number input
         const probe_ids = ["probe-1", "probe-2"];
-        for (const location_rule of type === "push" ? [] : (["any", "all"] as const)) {
+        for (const location_rule of isServerType(type) ? [] : (["any", "all"] as const)) {
           for (const location_threshold of [0, 3, "0", "", null]) {
             const values = { ...definition.defaultValues, probe_ids, location_rule, location_threshold };
             const result = checkedMonitorFormSchema.safeParse(values);
@@ -248,9 +249,9 @@ describe("monitor type registry", () => {
     expect(deserializeMonitor({ ...saved, probe_ids: [] }).probe_ids).toEqual([LOCAL_PROBE_ID]);
   });
 
-  it("keeps a push monitor on the local probe", () => {
-    const push = monitorTypes.find((definition) => definition.type === "push")!;
-    const body = push.serialize({ ...push.defaultValues, probe_ids: ["probe-1"] });
+  it.each(["push", "manual"])("keeps a %s monitor on the local probe", (type) => {
+    const definition = monitorTypes.find((candidate) => candidate.type === type)!;
+    const body = definition.serialize({ ...definition.defaultValues, probe_ids: ["probe-1"] } as never);
     expect(body.probe_ids).toEqual([LOCAL_PROBE_ID]);
   });
 
@@ -266,6 +267,22 @@ describe("monitor type registry", () => {
     expect(monitorFormSchema.safeParse(withEffectiveProbes({ ...http.defaultValues, probe_ids: [] })).success).toBe(
       false
     );
+  });
+
+  it("takes only a ws or wss URL for a WebSocket monitor", () => {
+    const websocket = monitorTypes.find((definition) => definition.type === "websocket")!;
+    const accepts = (url: string) => websocket.schema.safeParse({ ...websocket.defaultValues, url }).success;
+    expect(accepts("ws://localhost:8080/feed")).toBe(true);
+    expect(accepts("wss://example.com")).toBe(true);
+    expect(accepts("https://example.com")).toBe(false);
+    expect(accepts("example.com")).toBe(false);
+  });
+
+  it("reads and writes the status of a manual monitor", () => {
+    const manual = monitorTypes.find((definition) => definition.type === "manual")!;
+    const body = manual.serialize({ ...manual.defaultValues, manual_status: "down" });
+    expect(JSON.parse(body.config!)).toEqual({ status: "down" });
+    expect(deserializeMonitor(savedMonitor(body))).toMatchObject({ manual_status: "down" });
   });
 
   it("refuses a monitor of an unknown type", () => {

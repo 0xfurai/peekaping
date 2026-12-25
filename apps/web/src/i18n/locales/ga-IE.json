@@ -856,6 +856,9 @@
         "security_title": "Slándáil",
         "topic_description": "An t-ábhar Kafka le teachtaireachtaí a chur isteach"
       },
+      "manual": {
+        "description": "Ní sheiceálann Peekaping aon rud. Coinníonn an monatóir an stádas a roghnaíonn tú anseo nó ar a leathanach."
+      },
       "mongodb": {
         "command_description": "Ordú MongoDB a rith mar JSON. Mura bhfuil sé shainithe, úsáidfear ping de réir réamhshocraithe.",
         "command_label": "Ordú (roghnach)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - Iarratas JSON",
         "http_keyword": "HTTP(s) - Eochairfhocal",
         "kafka": "Monaitéir Fhuirceora Kafka",
+        "manual": "Monatóir láimhe (socraíonn tú féin an stádas)",
         "mongodb": "Monaitéir Bunachar Sonraí MongoDB",
         "mqtt": "Monaitéir Broker MQTT",
         "mysql": "Monaitéir MySQL/MariaDB",
@@ -1052,7 +1056,15 @@
         "snmp": "Monaitéir SNMP",
         "sqlserver": "Monataoir Microsoft SQL Server",
         "tcp": "Monaitir Port TCP",
+        "websocket": "Monatóireacht WebSocket",
         "smtp": "Monatóir freastalaí ríomhphoist SMTP"
+      },
+      "websocket": {
+        "ignore_accept": "Déan neamhaird de cheanntásc Sec-WebSocket-Accept mícheart",
+        "ignore_accept_description": "Le haghaidh freastalaí a osclaíonn an ceangal ach a fhreagraíonn an croitheadh láimhe go mícheart.",
+        "subprotocols": "Fophrótacail",
+        "subprotocols_description": "Scar cinn éagsúla le camóga. Tá an monatóir síos mura nglacann an freastalaí le ceann ar bith díobh.",
+        "title": "Ceangal WebSocket"
       },
       "smtp": {
         "authentication_title": "Fíordheimhniú (Roghnach)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "monatóireacht ar",
       "no_certificate_data": "Níl sonraí ar an gceartúireacht",
       "seconds": "soicindí",
+      "set_status": "Socraigh an stádas",
       "stats": {
         "last_24_hours": "24 uair an chloig anuas",
         "last_30_days": "30 lá deireanach",

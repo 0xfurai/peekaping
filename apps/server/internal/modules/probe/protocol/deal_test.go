@@ -145,13 +145,14 @@ func TestDeal_SkipsPushAndUnsupportedTypes(t *testing.T) {
 		monitorWith("http-1", "http"),
 		monitorWith("tcp-1", "tcp"),
 		monitorWith("push-1", "push"),
+		monitorWith("manual-1", "manual"),
 		monitorWith("dns-1", "dns"),
 		paused,
 	}
 
-	got := protocol.Dealable(monitors, []string{"http", "tcp", "push"})
+	got := protocol.Dealable(monitors, []string{"http", "tcp", "push", "manual"})
 
-	assert.Equal(t, []string{"http-1", "tcp-1"}, idsOf(got), "no push monitor, even for a probe that lists push; no type it can't run; no paused monitor")
+	assert.Equal(t, []string{"http-1", "tcp-1"}, idsOf(got), "no push or manual monitor, even for a probe that lists them; no type it can't run; no paused monitor")
 }
 
 func TestDeal_EmptySupportedTypesMeansEveryType(t *testing.T) {
@@ -161,6 +162,7 @@ func TestDeal_EmptySupportedTypesMeansEveryType(t *testing.T) {
 		monitorWith("http-1", "http"),
 		monitorWith("tcp-1", "tcp"),
 		monitorWith("push-1", "push"),
+		monitorWith("manual-1", "manual"),
 		paused,
 	}
 

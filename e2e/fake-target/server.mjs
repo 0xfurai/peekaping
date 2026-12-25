@@ -7,11 +7,13 @@
 //                        /targets/<id> answers with and optionally rejects a
 //                        bodyless request that carries Content-Type
 //   *    /targets/<id>   answers with that code (200 until set)
+//                        A WebSocket upgrade is accepted, unless another code is set
 //   POST /webhooks/<id>  records the request: headers, parsed body and raw body
 //   GET  /webhooks/<id>  the recorded requests, oldest first
 //
 // Tests pick a random id each, so they don't see each other's state.
-import { createServer } from "node:http";
+import { createHash } from "node:crypto";
+import { STATUS_CODES, createServer } from "node:http";
 
 const port = Number(process.env.PORT ?? 3033);
 const targetConfig = new Map();
@@ -90,6 +92,23 @@ const server = createServer((req, res) =>
     if (!res.headersSent) send(res, 500, { error: String(err) });
   }),
 );
+
+// Accepts the WebSocket handshake (RFC 6455, 4.2.2) and hangs up at the client's first frame.
+server.on("upgrade", (req, socket) => {
+  socket.on("error", () => socket.destroy());
+  const [, resource, id] = new URL(req.url, "http://localhost").pathname.split("/");
+  const status = resource === "targets" && id ? (targetConfig.get(id)?.status ?? 200) : 404;
+  if (status !== 200) {
+    return socket.end(`HTTP/1.1 ${status} ${STATUS_CODES[status] ?? ""}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n`);
+  }
+  const accept = createHash("sha1")
+    .update(`${req.headers["sec-websocket-key"]}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`)
+    .digest("base64");
+  socket.write(
+    `HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`,
+  );
+  socket.once("data", () => socket.end());
+});
 
 server.listen(port, () => console.log(`e2e target listening on :${port}`));
 

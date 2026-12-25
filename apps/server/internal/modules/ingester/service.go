@@ -359,6 +359,12 @@ func judgePendingStatus(hb *heartbeat.CreateUpdateDto, maxRetries int) {
 // judgeLocationStatus sets the status and the retries of the heartbeat, which are the monitor's
 // location on the probe, from the result and the previous heartbeat of the probe
 func judgeLocationStatus(hb *heartbeat.CreateUpdateDto, r *Result, previousBeat *heartbeat.Model) {
+	maxRetries := r.MonitorMaxRetries
+	if r.MonitorType == shared.MonitorTypeManual {
+		// A person said it is Down: there is nothing to try again
+		maxRetries = 0
+	}
+
 	// A location whose previous heartbeat is Down stays Down until a result is Up
 	if previousBeat != nil && previousBeat.Status == shared.MonitorStatusDown && isFailedCheck(r.Status) {
 		// A failed check keeps it Down, whatever max retries is now: raised since it went Down, it
@@ -373,12 +379,12 @@ func judgeLocationStatus(hb *heartbeat.CreateUpdateDto, r *Result, previousBeat 
 	case shared.MonitorStatusDown:
 		// Mark as pending if max retries is set and retries is less than max retries. The first
 		// heartbeat on the probe has no retries behind it, so its first failed check is Pending too.
-		if r.MonitorMaxRetries > 0 && hb.Retries < r.MonitorMaxRetries {
+		if maxRetries > 0 && hb.Retries < maxRetries {
 			hb.Status = shared.MonitorStatusPending
 		}
 		hb.Retries++
 	case shared.MonitorStatusPending:
-		judgePendingStatus(hb, r.MonitorMaxRetries)
+		judgePendingStatus(hb, maxRetries)
 	default:
 		hb.Retries = 0
 	}

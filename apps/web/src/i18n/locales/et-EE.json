@@ -856,6 +856,9 @@
         "security_title": "Turvalisus",
         "topic_description": "Kafka teema, kuhu sõnumeid toimetada"
       },
+      "manual": {
+        "description": "Peekaping ei kontrolli midagi. Jälgija hoiab olekut, mille valid siin või selle lehel."
+      },
       "mongodb": {
         "command_description": "MongoDB käsk, mis täidetakse JSONina. Kui pole määratud, kasutatakse vaikimisi ping.",
         "command_label": "Käsk (valikuline)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - JSON-päring",
         "http_keyword": "HTTP(s) - Märksõna",
         "kafka": "Kafka tootja monitor",
+        "manual": "Käsitsi jälgija (määrad oleku ise)",
         "mongodb": "MongoDB andmebaasi jälgija",
         "mqtt": "MQTT Brokeri jälgija",
         "mysql": "MySQL/MariaDB jälgija",
@@ -1052,7 +1056,15 @@
         "snmp": "SNMP jälgimine",
         "sqlserver": "Microsoft SQL Serveri jälgija",
         "tcp": "TCP-porti jälgija",
+        "websocket": "WebSocket jälgija",
         "smtp": "SMTP meiliserveri monitor"
+      },
+      "websocket": {
+        "ignore_accept": "Ignoreeri vale Sec-WebSocket-Accept päist",
+        "ignore_accept_description": "Serverile, mis avab ühenduse, kuid vastab kätlusele valesti.",
+        "subprotocols": "Alamprotokollid",
+        "subprotocols_description": "Eralda mitu komadega. Jälgija on maas, kui server ei aktsepteeri ühtegi neist.",
+        "title": "WebSocket-ühendus"
       },
       "smtp": {
         "authentication_title": "Autentimine (Valikuline)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "Monitoorimiseks",
       "no_certificate_data": "Sertifikaatiandmeid pole",
       "seconds": "sekundit",
+      "set_status": "Määra olek",
       "stats": {
         "last_24_hours": "Viimased 24 tundi",
         "last_30_days": "Viimased 30 päeva",

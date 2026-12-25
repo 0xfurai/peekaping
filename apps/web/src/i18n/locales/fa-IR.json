@@ -856,6 +856,9 @@
         "security_title": "امنیت",
         "topic_description": "موضوع Kafka برای تولید پیام‌ها"
       },
+      "manual": {
+        "description": "Peekaping چیزی را بررسی نمی‌کند. مانیتور وضعیتی را که اینجا یا در صفحه‌اش انتخاب می‌کنید نگه می‌دارد."
+      },
       "mongodb": {
         "command_description": "دستوری MongoDB برای اجرای به صورت JSON. پیش‌فرض ping است، در صورت عدم مشخص کردن.",
         "command_label": "دستور (اختیاری)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - کوئری JSON",
         "http_keyword": "HTTP(s) - کلیدواژه",
         "kafka": "مانیتور تولیدکننده کافکا",
+        "manual": "مانیتور دستی (وضعیت را خودتان تعیین می‌کنید)",
         "mongodb": "مانیتور پایگاه داده MongoDB",
         "mqtt": "نظارت بر کارگزار MQTT",
         "mysql": "مانیتور MySQL/MariaDB",
@@ -1052,7 +1056,15 @@
         "snmp": "مانیتور SNMP",
         "sqlserver": "نظارت‌گر سرور SQL مایکروسافت",
         "tcp": "مانیتور پورت TCP",
+        "websocket": "مانیتور WebSocket",
         "smtp": "نظارت سرور ایمیل SMTP"
+      },
+      "websocket": {
+        "ignore_accept": "نادیده گرفتن هدر نادرست Sec-WebSocket-Accept",
+        "ignore_accept_description": "برای سروری که اتصال را باز می‌کند اما به دست‌دهی پاسخ نادرست می‌دهد.",
+        "subprotocols": "زیرپروتکل‌ها",
+        "subprotocols_description": "چند مورد را با ویرگول انگلیسی (,) جدا کنید. اگر سرور هیچ‌کدام را نپذیرد، مانیتور خاموش محسوب می‌شود.",
+        "title": "اتصال WebSocket"
       },
       "smtp": {
         "authentication_title": "احراز هویت (اختیاری)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "نظارت بر",
       "no_certificate_data": "داده گواهی وجود ندارد",
       "seconds": "ثانیه",
+      "set_status": "تعیین وضعیت",
       "stats": {
         "last_24_hours": "آخرین ۲۴ ساعت",
         "last_30_days": "آخرین ۳۰ روز",

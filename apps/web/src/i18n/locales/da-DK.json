@@ -856,6 +856,9 @@
         "security_title": "Sikkerhed",
         "topic_description": "Kafka-emne, som beskeder skal produceres til"
       },
+      "manual": {
+        "description": "Peekaping kontrollerer ingenting. Overvågningen beholder den status, du vælger her eller på dens side."
+      },
       "mongodb": {
         "command_description": "MongoDB-kommando, der køres som JSON. Standard er ping, hvis ingen angives.",
         "command_label": "Kommando (valgfri)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - JSON-forespørgsel",
         "http_keyword": "HTTP(s) - Nøgleord",
         "kafka": "Kafka-producentovervågning",
+        "manual": "Manuel overvågning (du angiver selv status)",
         "mongodb": "MongoDB-databasemonitor",
         "mqtt": "MQTT-brokerovervågning",
         "mysql": "MySQL/MariaDB Overvågning",
@@ -1052,7 +1056,15 @@
         "snmp": "SNMP-overvågning",
         "sqlserver": "Microsoft SQL Server-overvågning",
         "tcp": "TCP-portovervågning",
+        "websocket": "WebSocket-overvågning",
         "smtp": "SMTP-mailserverovervågning"
+      },
+      "websocket": {
+        "ignore_accept": "Ignorer en forkert Sec-WebSocket-Accept-header",
+        "ignore_accept_description": "Til en server, der åbner forbindelsen, men besvarer handshaket forkert.",
+        "subprotocols": "Underprotokoller",
+        "subprotocols_description": "Adskil flere med kommaer. Overvågningen er nede, hvis serveren ikke accepterer nogen af dem.",
+        "title": "WebSocket-forbindelse"
       },
       "smtp": {
         "authentication_title": "Godkendelse (Valgfrit)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "overvåg for",
       "no_certificate_data": "Ingen certifikatdata",
       "seconds": "sekunder",
+      "set_status": "Angiv status",
       "stats": {
         "last_24_hours": "Seneste 24 timer",
         "last_30_days": "Seneste 30 dage",

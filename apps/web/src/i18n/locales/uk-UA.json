@@ -856,6 +856,9 @@
         "security_title": "Безпека",
         "topic_description": "Топік Kafka для відправки повідомлень"
       },
+      "manual": {
+        "description": "Peekaping нічого не перевіряє. Монітор зберігає статус, який ви вибираєте тут або на його сторінці."
+      },
       "mongodb": {
         "command_description": "Команда MongoDB для виконання у форматі JSON. За замовчуванням ping, якщо не вказано.",
         "command_label": "Команда (Необов'язково)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - JSON-запит",
         "http_keyword": "HTTP(s) - Ключове слово",
         "kafka": "Монітор Kafka-продусера",
+        "manual": "Ручний монітор (ви самі задаєте статус)",
         "mongodb": "Монітор бази даних MongoDB",
         "mqtt": "Монітор брокера MQTT",
         "mysql": "Монітор MySQL/MariaDB",
@@ -1052,7 +1056,15 @@
         "snmp": "Монітор SNMP",
         "sqlserver": "Монітор Microsoft SQL Server",
         "tcp": "Монітор TCP‑портів",
+        "websocket": "Монітор WebSocket",
         "smtp": "Монітор поштового сервера SMTP"
+      },
+      "websocket": {
+        "ignore_accept": "Ігнорувати неправильний заголовок Sec-WebSocket-Accept",
+        "ignore_accept_description": "Для сервера, який відкриває з'єднання, але неправильно відповідає на рукостискання.",
+        "subprotocols": "Субпротоколи",
+        "subprotocols_description": "Кілька розділяйте комами. Монітор не працює, якщо сервер не приймає жодного з них.",
+        "title": "WebSocket з'єднання"
       },
       "smtp": {
         "authentication_title": "Автентифікація (Необов'язково)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "монітор для",
       "no_certificate_data": "Немає даних сертифіката",
       "seconds": "секунд",
+      "set_status": "Задати статус",
       "stats": {
         "last_24_hours": "Останні 24 години",
         "last_30_days": "Останні 30 днів",

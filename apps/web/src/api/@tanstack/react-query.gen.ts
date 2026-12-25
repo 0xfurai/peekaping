@@ -3517,7 +3517,7 @@ export const postProbesByIdAssignAllMonitorsQueryKey = (
 
 /**
  * Assign all monitors to a probe
- * Only an instance admin may do this: any other user and any API key get 403. Adds the probe to every monitor it can run now: push monitors are left out, and so are the types the probe's online instances don't run. A probe with no instance yet is assigned every monitor by its first hello instead, and the answer says it is pending.
+ * Only an instance admin may do this: any other user and any API key get 403. Adds the probe to every monitor it can run now: push and manual monitors are left out, and so are the types the probe's online instances don't run. A probe with no instance yet is assigned every monitor by its first hello instead, and the answer says it is pending.
  */
 export const postProbesByIdAssignAllMonitorsOptions = (
   options: Options<PostProbesByIdAssignAllMonitorsData>
@@ -3538,7 +3538,7 @@ export const postProbesByIdAssignAllMonitorsOptions = (
 
 /**
  * Assign all monitors to a probe
- * Only an instance admin may do this: any other user and any API key get 403. Adds the probe to every monitor it can run now: push monitors are left out, and so are the types the probe's online instances don't run. A probe with no instance yet is assigned every monitor by its first hello instead, and the answer says it is pending.
+ * Only an instance admin may do this: any other user and any API key get 403. Adds the probe to every monitor it can run now: push and manual monitors are left out, and so are the types the probe's online instances don't run. A probe with no instance yet is assigned every monitor by its first hello instead, and the answer says it is pending.
  */
 export const postProbesByIdAssignAllMonitorsMutation = (
   options?: Partial<Options<PostProbesByIdAssignAllMonitorsData>>
@@ -5270,7 +5270,7 @@ export const probeGetAssignmentsQueryKey = (
 
 /**
  * Get the monitors this instance runs
- * A long poll. The answer is the monitors this instance of the probe runs, and a version that names the probe's assignment: its active monitors that are not push monitors and are of a type the probe supports, with their proxies, dealt among the probe's instances seen in the last 60 seconds so that each monitor runs on exactly one of them. Send the version you hold. If it is not the current one, or you send none, the server answers 200 at once. If it is, the server holds the request until a monitor of the probe is created, updated or deleted, or an instance of the probe joins or leaves, and answers 200 then; after 25 seconds without a change it answers 304 with no body, and the instance polls again. The reply is gzipped when Accept-Encoding allows it.
+ * A long poll. The answer is the monitors this instance of the probe runs, and a version that names the probe's assignment: its active monitors that are not push or manual monitors and are of a type the probe supports, with their proxies, dealt among the probe's instances seen in the last 60 seconds so that each monitor runs on exactly one of them. Send the version you hold. If it is not the current one, or you send none, the server answers 200 at once. If it is, the server holds the request until a monitor of the probe is created, updated or deleted, or an instance of the probe joins or leaves, and answers 200 then; after 25 seconds without a change it answers 304 with no body, and the instance polls again. The reply is gzipped when Accept-Encoding allows it.
  */
 export const probeGetAssignmentsOptions = (
   options: Options<ProbeGetAssignmentsData>

@@ -15,8 +15,8 @@ func TestExecutorRegistry_Types_Slim(t *testing.T) {
 	registry := NewExecutorRegistry(zap.NewNop().Sugar())
 
 	assert.Equal(t, []string{
-		"dns", "http", "http-json-query", "http-keyword", "mqtt", "mysql", "ping", "postgres", "push",
-		"rabbitmq", "redis", "smtp", "snmp", "tcp",
+		"dns", "http", "http-json-query", "http-keyword", "manual", "mqtt", "mysql", "ping", "postgres", "push",
+		"rabbitmq", "redis", "smtp", "snmp", "tcp", "websocket",
 	}, registry.Types())
 }
 

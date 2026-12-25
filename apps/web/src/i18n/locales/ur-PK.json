@@ -856,6 +856,9 @@
         "security_title": "حفاظت",
         "topic_description": "پیغامات پیدا کرنے کے لیے Kafka ٹاپک"
       },
+      "manual": {
+        "description": "Peekaping کچھ چیک نہیں کرتا۔ مانیٹر وہی حالت رکھتا ہے جو آپ یہاں یا اس کے صفحے پر منتخب کریں۔"
+      },
       "mongodb": {
         "command_description": "MongoDB کمانڈ جسے JSON کے طور پر چلایا جائے۔ اگر مخصوص نہ ہو تو ڈیفالٹ پنگ ہوتا ہے۔",
         "command_label": "کمانڈ (اختیاری)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - JSON کوئری",
         "http_keyword": "HTTP(s) - کلیدی لفظ",
         "kafka": "کافکا پروڈیوسر مانیٹر",
+        "manual": "دستی مانیٹر (حالت آپ خود مقرر کرتے ہیں)",
         "mongodb": "MongoDB ڈیٹا بیس مانیٹر",
         "mqtt": "MQTT بروکر مانیٹر",
         "mysql": "MySQL/MariaDB مانیٹر",
@@ -1052,7 +1056,15 @@
         "snmp": "SNMP مانیٹر",
         "sqlserver": "Microsoft SQL سرور مانیٹر",
         "tcp": "ٹی سی پی پورٹ مانیٹر",
+        "websocket": "WebSocket مانیٹر",
         "smtp": "SMTP میل سرور مانیٹر"
+      },
+      "websocket": {
+        "ignore_accept": "غلط Sec-WebSocket-Accept ہیڈر کو نظر انداز کریں",
+        "ignore_accept_description": "ایسے سرور کے لیے جو کنکشن کھولتا ہے لیکن ہینڈ شیک کا غلط جواب دیتا ہے۔",
+        "subprotocols": "ذیلی پروٹوکول",
+        "subprotocols_description": "ایک سے زیادہ کو کوما (,) سے الگ کریں۔ اگر سرور ان میں سے کوئی قبول نہ کرے تو مانیٹر ڈاؤن ہوگا۔",
+        "title": "WebSocket کنکشن"
       },
       "smtp": {
         "authentication_title": "تصدیق (اختیاری)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "نگرانی کریں",
       "no_certificate_data": "کوئی سرٹیفکیٹ ڈیٹا نہیں",
       "seconds": "ثانیہ",
+      "set_status": "حالت مقرر کریں",
       "stats": {
         "last_24_hours": "آخری 24 گھنٹے",
         "last_30_days": "آخری 30 دن",

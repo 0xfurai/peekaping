@@ -35,9 +35,9 @@ type assignment struct {
 //     an instance of the probe joining or leaving) and the answer is the new assignment, or until
 //     the poll times out, and the answer is 304 with no body.
 //
-// The instance's monitors are the probe's active monitors that are not push monitors, each dealt to
-// one of the instances of the probe seen in the last minute that run its type: a probe whose
-// instances are on different builds (the full image and the slim one) deals a monitor to the builds
+// The instance's monitors are the probe's active monitors that are not push or manual monitors,
+// each dealt to one of the instances of the probe seen in the last minute that run its type: a
+// probe whose instances are on different builds (the full image and the slim one) deals a monitor to the builds
 // that have its executor. A monitor that none of them runs is dealt to nobody.
 func (c *Controller) Assignments(ctx context.Context, input *AssignmentsInput) (*httpx.Output[probeproto.AssignmentsResponse], error) {
 	// MARK: Assignments

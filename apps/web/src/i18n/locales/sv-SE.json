@@ -856,6 +856,9 @@
         "security_title": "Säkerhet",
         "topic_description": "Kafka‑ämnet för att producera meddelanden"
       },
+      "manual": {
+        "description": "Peekaping kontrollerar ingenting. Övervakningen behåller den status du väljer här eller på dess sida."
+      },
       "mongodb": {
         "command_description": "MongoDB‑kommando att köra som JSON. Standard är ping om inget anges.",
         "command_label": "Kommando (valfritt)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - JSON-fråga",
         "http_keyword": "HTTP(s) - Nyckelord",
         "kafka": "Kafka-producentövervakning",
+        "manual": "Manuell övervakning (du anger statusen själv)",
         "mongodb": "MongoDB-databasövervakning",
         "mqtt": "MQTT-brokerövervakning",
         "mysql": "MySQL/MariaDB‑övervakning",
@@ -1052,7 +1056,15 @@
         "snmp": "SNMP-övervakning",
         "sqlserver": "Microsoft SQL Server-övervakning",
         "tcp": "TCP-portövervakning",
+        "websocket": "WebSocket-övervakning",
         "smtp": "SMTP-mailservermonitor"
+      },
+      "websocket": {
+        "ignore_accept": "Ignorera en felaktig Sec-WebSocket-Accept-header",
+        "ignore_accept_description": "För en server som öppnar anslutningen men svarar felaktigt på handskakningen.",
+        "subprotocols": "Underprotokoll",
+        "subprotocols_description": "Avgränsa flera med kommatecken. Övervakningen är nere om servern inte godtar något av dem.",
+        "title": "WebSocket-anslutning"
       },
       "smtp": {
         "authentication_title": "Autentisering (Valfritt)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "Övervaka för",
       "no_certificate_data": "Ingen certifikatdata",
       "seconds": "sekunder",
+      "set_status": "Ange status",
       "stats": {
         "last_24_hours": "Senaste 24 timmar",
         "last_30_days": "Senaste 30 dagar",

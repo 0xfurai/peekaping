@@ -856,6 +856,9 @@
         "security_title": "Bezpieczeństwo",
         "topic_description": "Temat Kafka, do którego publikowane są wiadomości"
       },
+      "manual": {
+        "description": "Peekaping niczego nie sprawdza. Monitor zachowuje status wybrany tutaj lub na jego stronie."
+      },
       "mongodb": {
         "command_description": "Polecenie MongoDB do wykonania w formacie JSON. Domyślnie używa ping, jeśli nie zostanie podane.",
         "command_label": "Polecenie (opcjonalnie)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - Zapytanie JSON",
         "http_keyword": "HTTP(s) - Słowo kluczowe",
         "kafka": "Monitor producenta Kafki",
+        "manual": "Monitor ręczny (sam ustawiasz status)",
         "mongodb": "Monitor bazy danych MongoDB",
         "mqtt": "Monitor brokera MQTT",
         "mysql": "Monitor MySQL/MariaDB",
@@ -1052,7 +1056,15 @@
         "snmp": "Monitor SNMP",
         "sqlserver": "Monitor Microsoft SQL Server",
         "tcp": "Monitor portu TCP",
+        "websocket": "Monitor WebSocket",
         "smtp": "Monitor serwera pocztowego SMTP"
+      },
+      "websocket": {
+        "ignore_accept": "Ignoruj błędny nagłówek Sec-WebSocket-Accept",
+        "ignore_accept_description": "Dla serwera, który otwiera połączenie, ale niepoprawnie odpowiada na handshake.",
+        "subprotocols": "Podprotokoły",
+        "subprotocols_description": "Kilka oddziel przecinkami. Monitor nie działa, jeśli serwer nie zaakceptuje żadnego z nich.",
+        "title": "Połączenie WebSocket"
       },
       "smtp": {
         "authentication_title": "Uwierzytelnianie (Opcjonalne)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "Monitoruj",
       "no_certificate_data": "Brak danych certyfikatu",
       "seconds": "sekundy",
+      "set_status": "Ustaw status",
       "stats": {
         "last_24_hours": "Ostatnie 24 godziny",
         "last_30_days": "Ostatnie 30 dni",

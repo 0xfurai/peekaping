@@ -856,6 +856,9 @@
         "security_title": "Güvenlik",
         "topic_description": "Mesajların üretileceği Kafka konusu"
       },
+      "manual": {
+        "description": "Peekaping hiçbir şeyi denetlemez. İzleyici, burada veya kendi sayfasında seçtiğiniz durumu korur."
+      },
       "mongodb": {
         "command_description": "JSON olarak çalıştırılacak MongoDB komutu. Belirtilmezse varsayılan olarak ping.",
         "command_label": "Komut (İsteğe Bağlı)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - JSON Sorgusu",
         "http_keyword": "HTTP(s) - Anahtar Kelime",
         "kafka": "Kafka Üretici İzleyici",
+        "manual": "Manuel İzleyici (durumu siz belirlersiniz)",
         "mongodb": "MongoDB Veri Tabanı İzleyici",
         "mqtt": "MQTT Broker İzleyici",
         "mysql": "MySQL/MariaDB İzleyici",
@@ -1052,7 +1056,15 @@
         "snmp": "SNMP İzleyici",
         "sqlserver": "Microsoft SQL Server İzleyicisi",
         "tcp": "TCP Port İzleyici",
+        "websocket": "WebSocket İzleyici",
         "smtp": "SMTP Posta Sunucusu Monitörü"
+      },
+      "websocket": {
+        "ignore_accept": "Yanlış Sec-WebSocket-Accept başlığını yok say",
+        "ignore_accept_description": "Bağlantıyı açan ancak el sıkışmaya yanlış yanıt veren bir sunucu için.",
+        "subprotocols": "Alt protokoller",
+        "subprotocols_description": "Birden fazlasını virgülle ayırın. Sunucu hiçbirini kabul etmezse izleyici çalışmıyor sayılır.",
+        "title": "WebSocket Bağlantısı"
       },
       "smtp": {
         "authentication_title": "Kimlik Doğrulama (İsteğe Bağlı)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "İzlenecek",
       "no_certificate_data": "Sertifika verisi yok",
       "seconds": "saniye",
+      "set_status": "Durumu ayarla",
       "stats": {
         "last_24_hours": "Son 24 saat",
         "last_30_days": "Son 30 gün",

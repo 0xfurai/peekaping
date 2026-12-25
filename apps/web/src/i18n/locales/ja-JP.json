@@ -856,6 +856,9 @@
         "security_title": "セキュリティ",
         "topic_description": "メッセージを送信する Kafka トピック"
       },
+      "manual": {
+        "description": "Peekaping は何もチェックしません。モニターは、ここまたはモニターのページで選んだステータスを保ちます。"
+      },
       "mongodb": {
         "command_description": "MongoDB コマンドを JSON 形式で実行します。指定がない場合はデフォルトで ping が使用されます。",
         "command_label": "コマンド（任意）",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - JSON クエリ",
         "http_keyword": "HTTP(s) - キーワード",
         "kafka": "Kafkaプロデューサー監視",
+        "manual": "手動モニター（ステータスを自分で設定）",
         "mongodb": "MongoDB データベースモニター",
         "mqtt": "MQTTブローカー監視",
         "mysql": "MySQL/MariaDB 監視",
@@ -1052,7 +1056,15 @@
         "snmp": "SNMP監視",
         "sqlserver": "Microsoft SQL Server 監視",
         "tcp": "TCPポートモニター",
+        "websocket": "WebSocketモニター",
         "smtp": "SMTPメールサーバー監視"
+      },
+      "websocket": {
+        "ignore_accept": "誤った Sec-WebSocket-Accept ヘッダーを無視する",
+        "ignore_accept_description": "接続は開くものの、ハンドシェイクに正しく応答しないサーバー向けです。",
+        "subprotocols": "サブプロトコル",
+        "subprotocols_description": "複数ある場合はカンマで区切ります。サーバーがどれも受け入れない場合、モニターは停止になります。",
+        "title": "WebSocket接続"
       },
       "smtp": {
         "authentication_title": "認証（オプション）",
@@ -1141,6 +1153,7 @@
       "monitor_for": "監視対象",
       "no_certificate_data": "証明書データなし",
       "seconds": "秒",
+      "set_status": "ステータスを設定",
       "stats": {
         "last_24_hours": "過去 24 時間",
         "last_30_days": "過去30日",

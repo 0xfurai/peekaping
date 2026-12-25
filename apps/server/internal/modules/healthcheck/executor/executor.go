@@ -145,6 +145,8 @@ func NewExecutorRegistry(
 	registry["http-keyword"] = NewHTTPExecutor(logger)
 	registry["http-json-query"] = NewHTTPExecutor(logger)
 	registry["push"] = NewPushExecutor(logger)
+	registry["manual"] = NewManualExecutor(logger)
+	registry["websocket"] = NewWebSocketExecutor(logger)
 	registry["tcp"] = NewTCPExecutor(logger)
 	registry["ping"] = NewPingExecutor(logger)
 	registry["dns"] = NewDNSExecutor(logger)
@@ -210,7 +212,7 @@ func (er *ExecutorRegistry) ValidateConfig(monitorType string, configJSON string
 }
 
 // Targets lists the hosts a check of the monitor type with this config dials. It lists none for a
-// type that dials nothing (push), a type the registry doesn't know and a config that can't be read:
+// type that dials nothing (push, manual), a type the registry doesn't know and a config that can't be read:
 // those are left to their own checks to report. It is what the per-host spacing (PP-159) counts a
 // check against.
 func (er *ExecutorRegistry) Targets(monitorType, configJSON string) []string {

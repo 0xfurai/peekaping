@@ -856,6 +856,9 @@
         "security_title": "Zabezpečení",
         "topic_description": "Kafka téma, do kterého se budou posílat zprávy"
       },
+      "manual": {
+        "description": "Peekaping nic nekontroluje. Monitor si ponechá stav, který zvolíte zde nebo na jeho stránce."
+      },
       "mongodb": {
         "command_description": "Příkaz MongoDB, který se provede ve formátu JSON. Ve výchozím nastavení se použije ping, pokud není zadán.",
         "command_label": "Příkaz (nepovinný)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - JSON dotaz",
         "http_keyword": "HTTP(s) - Klíčové slovo",
         "kafka": "Monitor producenta Kafka",
+        "manual": "Ruční monitor (stav nastavujete sami)",
         "mongodb": "Databázový monitor MongoDB",
         "mqtt": "Monitor brokera MQTT",
         "mysql": "Monitor MySQL/MariaDB",
@@ -1052,7 +1056,15 @@
         "snmp": "Monitor SNMP",
         "sqlserver": "Monitor Microsoft SQL Server",
         "tcp": "TCP portový monitor",
+        "websocket": "Monitor WebSocket",
         "smtp": "Monitor SMTP poštovního serveru"
+      },
+      "websocket": {
+        "ignore_accept": "Ignorovat chybnou hlavičku Sec-WebSocket-Accept",
+        "ignore_accept_description": "Pro server, který spojení otevře, ale na handshake odpoví nesprávně.",
+        "subprotocols": "Subprotokoly",
+        "subprotocols_description": "Více subprotokolů oddělte čárkami. Pokud server nepřijme žádný z nich, monitor je nedostupný.",
+        "title": "WebSocket spojení"
       },
       "smtp": {
         "authentication_title": "Autentizace (Volitelné)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "monitor pro",
       "no_certificate_data": "Žádná data o certifikátu",
       "seconds": "sekundy",
+      "set_status": "Nastavit stav",
       "stats": {
         "last_24_hours": "Posledních 24 hodin",
         "last_30_days": "Posledních 30 dní",

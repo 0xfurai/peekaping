@@ -856,6 +856,9 @@
         "security_title": "Turvallisuus",
         "topic_description": "Kafka-teema, johon viestit julkaistaan"
       },
+      "manual": {
+        "description": "Peekaping ei tarkista mitään. Valvonta säilyttää tilan, jonka valitset tässä tai sen sivulla."
+      },
       "mongodb": {
         "command_description": "MongoDB-komento suoritettavaksi JSON-muodossa. Oletuksena käytetään ping, jos ei ole määritelty.",
         "command_label": "Komento (Valinnainen)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - JSON-kysely",
         "http_keyword": "HTTP(s) - Avainsana",
         "kafka": "Kafka-tuottajamonitori",
+        "manual": "Manuaalinen valvonta (asetat tilan itse)",
         "mongodb": "MongoDB-tietokannan valvonta",
         "mqtt": "MQTT-välittäjän valvonta",
         "mysql": "MySQL/MariaDB -monitori",
@@ -1052,7 +1056,15 @@
         "snmp": "SNMP-valvonta",
         "sqlserver": "Microsoft SQL Server -seurantatyökalu",
         "tcp": "TCP-portin valvonta",
+        "websocket": "WebSocket-valvonta",
         "smtp": "SMTP-postipalvelinmonitori"
+      },
+      "websocket": {
+        "ignore_accept": "Ohita virheellinen Sec-WebSocket-Accept-otsake",
+        "ignore_accept_description": "Palvelimelle, joka avaa yhteyden mutta vastaa kättelyyn väärin.",
+        "subprotocols": "Aliprotokollat",
+        "subprotocols_description": "Erota useat pilkuilla. Valvonta on alhaalla, jos palvelin ei hyväksy niistä yhtäkään.",
+        "title": "WebSocket-yhteys"
       },
       "smtp": {
         "authentication_title": "Todennus (Valinnainen)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "seuraa",
       "no_certificate_data": "Ei sertifikaattitietoja",
       "seconds": "sekuntia",
+      "set_status": "Aseta tila",
       "stats": {
         "last_24_hours": "Viimeiset 24 tuntia",
         "last_30_days": "Viimeiset 30 päivää",

@@ -856,6 +856,9 @@
         "security_title": "Bảo mật",
         "topic_description": "Chủ đề Kafka để gửi tin nhắn"
       },
+      "manual": {
+        "description": "Peekaping không kiểm tra gì cả. Giám sát giữ trạng thái bạn chọn ở đây hoặc trên trang của nó."
+      },
       "mongodb": {
         "command_description": "Lệnh MongoDB cần thực thi dưới dạng JSON. Mặc định là ping nếu không được chỉ định.",
         "command_label": "Lệnh (Tùy chọn)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - Truy vấn JSON",
         "http_keyword": "HTTP(s) - Từ khóa",
         "kafka": "Giám sát Producer Kafka",
+        "manual": "Giám sát thủ công (bạn tự đặt trạng thái)",
         "mongodb": "Giám sát Cơ sở dữ liệu MongoDB",
         "mqtt": "Giám sát MQTT Broker",
         "mysql": "Giám sát MySQL/MariaDB",
@@ -1052,7 +1056,15 @@
         "smtp": "Giám sát máy chủ thư SMTP",
         "snmp": "Giám sát SNMP",
         "sqlserver": "Giám sát Microsoft SQL Server",
-        "tcp": "Giám sát cổng TCP"
+        "tcp": "Giám sát cổng TCP",
+        "websocket": "Giám sát WebSocket"
+      },
+      "websocket": {
+        "ignore_accept": "Bỏ qua tiêu đề Sec-WebSocket-Accept sai",
+        "ignore_accept_description": "Dành cho máy chủ mở kết nối nhưng trả lời bắt tay không đúng.",
+        "subprotocols": "Giao thức con",
+        "subprotocols_description": "Phân tách nhiều mục bằng dấu phẩy. Giám sát bị ngừng nếu máy chủ không chấp nhận mục nào.",
+        "title": "Kết nối WebSocket"
       },
       "smtp": {
         "authentication_title": "Xác thực (Tùy chọn)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "Giám sát",
       "no_certificate_data": "Không có dữ liệu chứng chỉ",
       "seconds": "giây",
+      "set_status": "Đặt trạng thái",
       "stats": {
         "last_24_hours": "24 giờ qua",
         "last_30_days": "30 ngày gần đây",

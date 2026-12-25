@@ -906,7 +906,7 @@ export type MonitorCreateUpdateDto = {
   name: string;
   notification_ids: Array<string>;
   /**
-   * The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted on create (not an empty list), the monitor runs on the default probes that aren't disabled and run its type, which an instance admin chooses and which is local until then; omitted on update, it keeps its probes. A push monitor runs on local only.
+   * The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted on create (not an empty list), the monitor runs on the default probes that aren't disabled and run its type, which an instance admin chooses and which is local until then; omitted on update, it keeps its probes. A push or manual monitor runs on local only.
    */
   probe_ids?: Array<string> | null;
   proxy_id?: string;
@@ -1076,7 +1076,7 @@ export type MonitorPartialUpdateDto = {
   name?: string | null;
   notification_ids?: Array<string> | null;
   /**
-   * The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted, the monitor keeps its probes. A push monitor runs on local only.
+   * The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted, the monitor keeps its probes. A push or manual monitor runs on local only.
    */
   probe_ids?: Array<string> | null;
   proxy_id?: string | null;
@@ -1200,7 +1200,7 @@ export type ProbeAssignAllMonitorsResponse = {
 
 export type ProbeCreateProbeDto = {
   /**
-   * Assign the probe every monitor it can run (push monitors excepted) when its first instance says hello. Defaults to false.
+   * Assign the probe every monitor it can run (push and manual monitors excepted) when its first instance says hello. Defaults to false.
    */
   assign_all_monitors?: boolean;
   location?: string;

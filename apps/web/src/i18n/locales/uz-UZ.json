@@ -856,6 +856,9 @@
         "security_title": "Xavfsizlik",
         "topic_description": "Xabar yuborish uchun Kafka mavzusi"
       },
+      "manual": {
+        "description": "Peekaping hech narsani tekshirmaydi. Monitor shu yerda yoki o‘z sahifasida tanlagan holatingizni saqlaydi."
+      },
       "mongodb": {
         "command_description": "MongoDB buyrug'ini JSON shaklida bajarish. Ko'rsatilmasa, 'ping' bo'ladi.",
         "command_label": "Buyruq (ixtiyoriy)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - JSON soʻrovi",
         "http_keyword": "HTTP(s) - Kalit soʻz",
         "kafka": "Kafka ishlab chiqaruvchisi monitoringi",
+        "manual": "Qo‘lda boshqariladigan monitor (holatni o‘zingiz belgilaysiz)",
         "mongodb": "MongoDB ma'lumotlar bazasini kuzatuvchi",
         "mqtt": "MQTT broker nazorati",
         "mysql": "MySQL/MariaDB kuzatuvchi",
@@ -1052,7 +1056,15 @@
         "snmp": "SNMP nazorati",
         "sqlserver": "Microsoft SQL Server nazorati",
         "tcp": "TCP Port monitori",
+        "websocket": "WebSocket Kuzatuvchisi",
         "smtp": "SMTP pochta serveri monitor"
+      },
+      "websocket": {
+        "ignore_accept": "Noto‘g‘ri Sec-WebSocket-Accept sarlavhasini e’tiborsiz qoldirish",
+        "ignore_accept_description": "Ulanishni ochadigan, lekin qo‘l siqishga noto‘g‘ri javob beradigan server uchun.",
+        "subprotocols": "Subprotokollar",
+        "subprotocols_description": "Bir nechtasini vergul bilan ajrating. Server ularning hech birini qabul qilmasa, monitor o‘chirilgan hisoblanadi.",
+        "title": "WebSocket Ulanishi"
       },
       "smtp": {
         "authentication_title": "Autentifikatsiya (Ixtiyoriy)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "monitor qilish uchun",
       "no_certificate_data": "Sertifikat ma'lumotlari yo'q",
       "seconds": "soniyalar",
+      "set_status": "Holatni belgilash",
       "stats": {
         "last_24_hours": "Oxirgi 24 soat",
         "last_30_days": "So'nggi 30 kun",

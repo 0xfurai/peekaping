@@ -856,6 +856,9 @@
         "security_title": "Sicherheit",
         "topic_description": "Das Kafka-Thema, in das Nachrichten produziert werden."
       },
+      "manual": {
+        "description": "Peekaping prüft nichts. Der Monitor behält den Status, den du hier oder auf seiner Seite wählst."
+      },
       "mongodb": {
         "command_description": "MongoDB-Befehl, der als JSON ausgeführt wird. Falls nicht angegeben, wird standardmäßig Ping verwendet.",
         "command_label": "Kommando (optional)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - JSON-Abfrage",
         "http_keyword": "HTTP(s) - Schlüsselwort",
         "kafka": "Kafka-Producer-Monitor",
+        "manual": "Manueller Monitor (du legst den Status selbst fest)",
         "mongodb": "MongoDB-Datenbank-Monitor",
         "mqtt": "MQTT-Broker-Überwachung",
         "mysql": "MySQL/MariaDB-Monitor",
@@ -1052,7 +1056,15 @@
         "snmp": "SNMP-Monitor",
         "sqlserver": "Microsoft SQL Server Überwachung",
         "tcp": "TCP-Port-Überwachung",
+        "websocket": "WebSocket-Überwachung",
         "smtp": "SMTP-Mailserver-Monitor"
+      },
+      "websocket": {
+        "ignore_accept": "Falschen Sec-WebSocket-Accept-Header ignorieren",
+        "ignore_accept_description": "Für einen Server, der die Verbindung öffnet, aber den Handshake fehlerhaft beantwortet.",
+        "subprotocols": "Subprotokolle",
+        "subprotocols_description": "Mehrere durch Kommas trennen. Der Monitor gilt als ausgefallen, wenn der Server keines davon akzeptiert.",
+        "title": "WebSocket-Verbindung"
       },
       "smtp": {
         "authentication_title": "Authentifizierung (Optional)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "Überwachung auf",
       "no_certificate_data": "Keine Zertifikatsdaten vorhanden",
       "seconds": "Sekunden",
+      "set_status": "Status festlegen",
       "stats": {
         "last_24_hours": "Letzte 24 Stunden",
         "last_30_days": "Letzte 30 Tage",

@@ -5,7 +5,8 @@ import { useFormContext } from "react-hook-form";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useMinCheckInterval } from "@/hooks/useMinCheckInterval";
 
-const Intervals = () => {
+// noChecks leaves out the retries and the timeout, for a type that checks nothing
+const Intervals = ({ noChecks = false }: { noChecks?: boolean }) => {
   const { t } = useLocalizedTranslation();
   const form = useFormContext();
   const minimum = useMinCheckInterval();
@@ -43,53 +44,57 @@ const Intervals = () => {
         )}
       />
 
-      <FormField
-        control={form.control}
-        name="max_retries"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>{t("forms.labels.retries")}</FormLabel>
-            <FormControl>
-              <Input placeholder="60" {...field} type="number" />
-            </FormControl>
+      {!noChecks && (
+        <>
+          <FormField
+            control={form.control}
+            name="max_retries"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("forms.labels.retries")}</FormLabel>
+                <FormControl>
+                  <Input placeholder="60" {...field} type="number" />
+                </FormControl>
 
-            <FormDescription>
-              {t("monitors.form.shared.intervals.max_retries_description")}
-            </FormDescription>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+                <FormDescription>
+                  {t("monitors.form.shared.intervals.max_retries_description")}
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-      <FormField
-        control={form.control}
-        name="retry_interval"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>
-              {t("monitors.form.shared.intervals.heartbeat_retry", { seconds: field.value || 60 })}
-            </FormLabel>
-            <FormControl>
-              <Input placeholder="60" {...field} type="number" />
-            </FormControl>
-            <FormMessage values={{ minimum }} />
-          </FormItem>
-        )}
-      />
+          <FormField
+            control={form.control}
+            name="retry_interval"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>
+                  {t("monitors.form.shared.intervals.heartbeat_retry", { seconds: field.value || 60 })}
+                </FormLabel>
+                <FormControl>
+                  <Input placeholder="60" {...field} type="number" />
+                </FormControl>
+                <FormMessage values={{ minimum }} />
+              </FormItem>
+            )}
+          />
 
-      <FormField
-        control={form.control}
-        name="timeout"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>{t("monitors.form.shared.intervals.request_timeout", { seconds: field.value || 48 })}</FormLabel>
-            <FormControl>
-              <Input placeholder="60" {...field} type="number" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+          <FormField
+            control={form.control}
+            name="timeout"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("monitors.form.shared.intervals.request_timeout", { seconds: field.value || 48 })}</FormLabel>
+                <FormControl>
+                  <Input placeholder="60" {...field} type="number" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </>
+      )}
 
       <FormField
         control={form.control}

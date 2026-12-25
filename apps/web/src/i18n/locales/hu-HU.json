@@ -856,6 +856,9 @@
         "security_title": "Biztonság",
         "topic_description": "A Kafka téma, ahová üzeneteket küldünk"
       },
+      "manual": {
+        "description": "A Peekaping semmit sem ellenőriz. A monitor megtartja az itt vagy az oldalán kiválasztott állapotot."
+      },
       "mongodb": {
         "command_description": "MongoDB parancs JSON formátumban, amelyet végrehajtanak. Ha nincs megadva, alapértelmezés szerint ping kerül futtatásra.",
         "command_label": "Parancs (opcionális)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - JSON lekérdezés",
         "http_keyword": "HTTP(s) - Kulcsszó",
         "kafka": "Kafka Termelő Monitor",
+        "manual": "Kézi monitorozó (Ön állítja be az állapotot)",
         "mongodb": "MongoDB adatbázis monitor",
         "mqtt": "MQTT Broker figyelő",
         "mysql": "MySQL/MariaDB monitor",
@@ -1052,7 +1056,15 @@
         "snmp": "SNMP-figyelő",
         "sqlserver": "Microsoft SQL Server figyelő",
         "tcp": "TCP port figyelő",
+        "websocket": "WebSocket monitorozó",
         "smtp": "SMTP levelezőszerver monitor"
+      },
+      "websocket": {
+        "ignore_accept": "Hibás Sec-WebSocket-Accept fejléc figyelmen kívül hagyása",
+        "ignore_accept_description": "Olyan szerverhez, amely megnyitja a kapcsolatot, de hibásan válaszol a kézfogásra.",
+        "subprotocols": "Alprotokollok",
+        "subprotocols_description": "Többet vesszővel válasszon el. A monitor leállt állapotú, ha a szerver egyiket sem fogadja el.",
+        "title": "WebSocket kapcsolat"
       },
       "smtp": {
         "authentication_title": "Hitelesítés (Opcionális)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "Figyelés",
       "no_certificate_data": "Nincs tanúsítvány adat",
       "seconds": "másodperc",
+      "set_status": "Állapot beállítása",
       "stats": {
         "last_24_hours": "Utolsó 24 óra",
         "last_30_days": "Utolsó 30 nap",

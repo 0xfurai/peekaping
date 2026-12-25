@@ -2731,7 +2731,7 @@
             "type": "array"
           },
           "probe_ids": {
-            "description": "The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted on create (not an empty list), the monitor runs on the default probes that aren't disabled and run its type, which an instance admin chooses and which is local until then; omitted on update, it keeps its probes. A push monitor runs on local only.",
+            "description": "The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted on create (not an empty list), the monitor runs on the default probes that aren't disabled and run its type, which an instance admin chooses and which is local until then; omitted on update, it keeps its probes. A push or manual monitor runs on local only.",
             "examples": [
               [
                 "local"
@@ -3305,7 +3305,7 @@
             ]
           },
           "probe_ids": {
-            "description": "The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted, the monitor keeps its probes. A push monitor runs on local only.",
+            "description": "The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted, the monitor keeps its probes. A push or manual monitor runs on local only.",
             "examples": [
               [
                 "local"
@@ -3701,7 +3701,7 @@
         "properties": {
           "assign_all_monitors": {
             "default": false,
-            "description": "Assign the probe every monitor it can run (push monitors excepted) when its first instance says hello. Defaults to false.",
+            "description": "Assign the probe every monitor it can run (push and manual monitors excepted) when its first instance says hello. Defaults to false.",
             "type": "boolean"
           },
           "location": {
@@ -15790,7 +15790,7 @@
     },
     "/api/v1/probes/{id}/assign-all-monitors": {
       "post": {
-        "description": "Only an instance admin may do this: any other user and any API key get 403. Adds the probe to every monitor it can run now: push monitors are left out, and so are the types the probe's online instances don't run. A probe with no instance yet is assigned every monitor by its first hello instead, and the answer says it is pending.",
+        "description": "Only an instance admin may do this: any other user and any API key get 403. Adds the probe to every monitor it can run now: push and manual monitors are left out, and so are the types the probe's online instances don't run. A probe with no instance yet is assigned every monitor by its first hello instead, and the answer says it is pending.",
         "operationId": "postProbesByIdAssignAllMonitors",
         "parameters": [
           {
@@ -20768,7 +20768,7 @@
     },
     "/probe/v1/assignments": {
       "get": {
-        "description": "A long poll. The answer is the monitors this instance of the probe runs, and a version that names the probe's assignment: its active monitors that are not push monitors and are of a type the probe supports, with their proxies, dealt among the probe's instances seen in the last 60 seconds so that each monitor runs on exactly one of them. Send the version you hold. If it is not the current one, or you send none, the server answers 200 at once. If it is, the server holds the request until a monitor of the probe is created, updated or deleted, or an instance of the probe joins or leaves, and answers 200 then; after 25 seconds without a change it answers 304 with no body, and the instance polls again. The reply is gzipped when Accept-Encoding allows it.",
+        "description": "A long poll. The answer is the monitors this instance of the probe runs, and a version that names the probe's assignment: its active monitors that are not push or manual monitors and are of a type the probe supports, with their proxies, dealt among the probe's instances seen in the last 60 seconds so that each monitor runs on exactly one of them. Send the version you hold. If it is not the current one, or you send none, the server answers 200 at once. If it is, the server holds the request until a monitor of the probe is created, updated or deleted, or an instance of the probe joins or leaves, and answers 200 then; after 25 seconds without a change it answers 304 with no body, and the instance polls again. The reply is gzipped when Accept-Encoding allows it.",
         "operationId": "probeGetAssignments",
         "parameters": [
           {

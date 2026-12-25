@@ -856,6 +856,9 @@
         "security_title": "Ασφάλεια",
         "topic_description": "Το Kafka topic στο οποίο θα στέλνονται μηνύματα"
       },
+      "manual": {
+        "description": "Το Peekaping δεν ελέγχει τίποτα. Η παρακολούθηση διατηρεί την κατάσταση που επιλέγετε εδώ ή στη σελίδα της."
+      },
       "mongodb": {
         "command_description": "Εντολή MongoDB για εκτέλεση ως JSON. Προεπιλέγεται ping αν δεν οριστεί.",
         "command_label": "Εντολή (Προαιρετικό)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - Ερώτημα JSON",
         "http_keyword": "HTTP(s) - Λέξη-κλειδί",
         "kafka": "Παρακολούθηση Παραγωγού Kafka",
+        "manual": "Χειροκίνητη παρακολούθηση (ορίζετε εσείς την κατάσταση)",
         "mongodb": "Παρακολούθηση βάσης δεδομένων MongoDB",
         "mqtt": "Παρακολούθηση MQTT Broker",
         "mysql": "Παρακολούθηση MySQL/MariaDB",
@@ -1052,7 +1056,15 @@
         "snmp": "Παρακολούθηση SNMP",
         "sqlserver": "Παρακολούθηση Microsoft SQL Server",
         "tcp": "Παρακολούθηση θύρας TCP",
+        "websocket": "Παρακολούθηση WebSocket",
         "smtp": "Παρακολούθηση διακομιστή email SMTP"
+      },
+      "websocket": {
+        "ignore_accept": "Αγνόηση λανθασμένης κεφαλίδας Sec-WebSocket-Accept",
+        "ignore_accept_description": "Για διακομιστή που ανοίγει τη σύνδεση αλλά απαντά λανθασμένα στη χειραψία.",
+        "subprotocols": "Υποπρωτόκολλα",
+        "subprotocols_description": "Διαχωρίστε τα με κόμματα. Η παρακολούθηση θεωρείται εκτός λειτουργίας αν ο διακομιστής δεν δεχτεί κανένα.",
+        "title": "Σύνδεση WebSocket"
       },
       "smtp": {
         "authentication_title": "Επαλήθευση (Προαιρετικό)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "παρακολούθηση για",
       "no_certificate_data": "Δεν υπάρχουν δεδομένα πιστοποιητικού",
       "seconds": "δευτερόλεπτα",
+      "set_status": "Ορισμός κατάστασης",
       "stats": {
         "last_24_hours": "Τελευταίες 24 ώρες",
         "last_30_days": "Τελευταίες 30 ημέρες",

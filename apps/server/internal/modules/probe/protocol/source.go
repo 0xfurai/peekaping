@@ -9,8 +9,8 @@ import (
 // MonitorSource lists the monitors assigned to a probe.
 //
 // It is the seam the handlers ask which monitors are a probe's, and know nothing about how they
-// are assigned. What it returns is every monitor of the probe that is active, push monitors and
-// types the probe can't run included. Dealable picks the ones to deal.
+// are assigned. What it returns is every monitor of the probe that is active, push and manual
+// monitors and types the probe can't run included. Dealable picks the ones to deal.
 type MonitorSource interface {
 	FindActiveByProbeAnyWorkspace(ctx context.Context, probeID string) ([]*monitor.Model, error)
 }

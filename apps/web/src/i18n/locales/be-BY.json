@@ -856,6 +856,9 @@
         "security_title": "Бяспека",
         "topic_description": "Тэма Kafka, у якую будуць адпраўляцца паведамленні"
       },
+      "manual": {
+        "description": "Peekaping нічога не правярае. Манітор захоўвае статус, які вы выбіраеце тут або на яго старонцы."
+      },
       "mongodb": {
         "command_description": "Каманда MongoDB для выканання ў фармаце JSON. Па змаўчанні — ping, калі не ўказана.",
         "command_label": "Каманда (апцыянальна)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - JSON-запыт",
         "http_keyword": "HTTP(s) - Ключавое слова",
         "kafka": "Манітор прадуктара Kafka",
+        "manual": "Ручны манітор (вы самі задаяце статус)",
         "mongodb": "Манітор базы дадзеных MongoDB",
         "mqtt": "Манітор MQTT-брокера",
         "mysql": "Манітор MySQL/MariaDB",
@@ -1052,7 +1056,15 @@
         "snmp": "Манітор SNMP",
         "sqlserver": "Манітор Microsoft SQL Server",
         "tcp": "Манітор TCP-порта",
+        "websocket": "Манітор WebSocket",
         "smtp": "Монітор паштовага сервера SMTP"
+      },
+      "websocket": {
+        "ignore_accept": "Ігнараваць няправільны загаловак Sec-WebSocket-Accept",
+        "ignore_accept_description": "Для сервера, які адкрывае злучэнне, але няправільна адказвае на рукапацісканне.",
+        "subprotocols": "Субпратаколы",
+        "subprotocols_description": "Некалькі раздзяляйце коскамі. Манітор лічыцца недаступным, калі сервер не прымае ніводнага з іх.",
+        "title": "WebSocket-злучэнне"
       },
       "smtp": {
         "authentication_title": "Аўтэнтыфікацыя (Неабавязкова)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "Манітор для",
       "no_certificate_data": "Няма дадзеных аб сертыфікаце",
       "seconds": "sekundy",
+      "set_status": "Задаць статус",
       "stats": {
         "last_24_hours": "Апошнія 24 гадзіны",
         "last_30_days": "Апошнія 30 дзён",

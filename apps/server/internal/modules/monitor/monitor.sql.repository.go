@@ -363,13 +363,13 @@ const probeOnline = "online"
 // online reports whether the probe the row names counts as online for the monitor. The local
 // probe's checks run in the Peekaping process itself, whether or not any instance ever said hello,
 // unless the install has no process of its own that runs checks (the cluster on SQLite and
-// PostgreSQL): there its instances do, and it is online like a remote probe. A push monitor runs no
-// checks, though: its pushes arrive at the api, so it needs no instance.
+// PostgreSQL): there its instances do, and it is online like a remote probe. A push or
+// manual monitor needs no instance, though: the api judges it itself.
 func (l *sqlLocation) online(local shared.LocalProbeLiveness) bool {
 	if l.ProbeStatus == probeOnline || !local.FollowsItsStatus(l.ProbeID) {
 		return true
 	}
-	return l.ProbeID == shared.LocalProbeID && l.MonitorType == pushType
+	return l.ProbeID == shared.LocalProbeID && shared.IsServerType(l.MonitorType)
 }
 
 func (l *sqlLocation) toLocation(local shared.LocalProbeLiveness) shared.MonitorLocation {
@@ -639,7 +639,7 @@ func (r *SQLRepositoryImpl) AddProbeToAllAnyWorkspace(ctx context.Context, probe
 // every workspace (ADR 0005 section 10).
 func assignCandidates(db bun.IDB, probeID string, supportedTypes []string) *bun.SelectQuery {
 	query := db.NewSelect().Model((*sqlModel)(nil)).
-		Where("m.type <> ?", pushType).
+		Where("m.type NOT IN (?)", bun.In(shared.ServerTypes)).
 		Where("NOT EXISTS (SELECT 1 FROM monitor_probes WHERE monitor_id = m.id AND probe_id = ?)", probeID)
 	if len(supportedTypes) > 0 {
 		query = query.Where("m.type IN (?)", bun.In(supportedTypes))

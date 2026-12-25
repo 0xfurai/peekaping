@@ -15,8 +15,8 @@ func TestExecutorRegistry_Types(t *testing.T) {
 	registry := NewExecutorRegistry(zap.NewNop().Sugar())
 
 	assert.Equal(t, []string{
-		"dns", "docker", "grpc-keyword", "http", "http-json-query", "http-keyword", "kafka-producer", "mongodb", "mqtt",
-		"mysql", "ping", "postgres", "push", "rabbitmq", "redis", "smtp", "snmp", "sqlserver", "tcp",
+		"dns", "docker", "grpc-keyword", "http", "http-json-query", "http-keyword", "kafka-producer", "manual", "mongodb", "mqtt",
+		"mysql", "ping", "postgres", "push", "rabbitmq", "redis", "smtp", "snmp", "sqlserver", "tcp", "websocket",
 	}, registry.Types())
 }
 

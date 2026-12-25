@@ -856,6 +856,9 @@
         "security_title": "უსაფრთხოება",
         "topic_description": "Kafka-თემა, რომელზედაც შეტყობინებები გამოაქვეყნება"
       },
+      "manual": {
+        "description": "Peekaping არაფერს ამოწმებს. მონიტორი ინარჩუნებს სტატუსს, რომელსაც აქ ან მის გვერდზე აირჩევთ."
+      },
       "mongodb": {
         "command_description": "MongoDB‑ის ბრძანება, რომელიც შესრულდება JSON‑ად. ნაგულისხმევად გამოიყენება ping, თუ არ მიუთითებთ.",
         "command_label": "ბრძანება (არასავალდებულო)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - JSON მოთხოვნა",
         "http_keyword": "HTTP(s) - საკვანძო სიტყვა",
         "kafka": "Kafka პროდიუსერის მონიტორი",
+        "manual": "ხელით მართული მონიტორი (სტატუსს თავად აყენებთ)",
         "mongodb": "MongoDB მონაცემთა ბაზის მონიტორი",
         "mqtt": "MQTT ბროკერის მონიტორი",
         "mysql": "MySQL/MariaDB მონიტორი",
@@ -1052,7 +1056,15 @@
         "snmp": "SNMP მონიტორი",
         "sqlserver": "Microsoft SQL Server მონიტორი",
         "tcp": "TCP პორტის მონიტორი",
+        "websocket": "WebSocket მონიტორი",
         "smtp": "SMTP ფოსტის სერვერის მონიტორი"
+      },
+      "websocket": {
+        "ignore_accept": "არასწორი Sec-WebSocket-Accept სათაურის იგნორირება",
+        "ignore_accept_description": "სერვერისთვის, რომელიც კავშირს ხსნის, მაგრამ ხელის ჩამორთმევას არასწორად პასუხობს.",
+        "subprotocols": "ქვეპროტოკოლები",
+        "subprotocols_description": "რამდენიმე გამოყავით მძიმეებით. მონიტორი გათიშულია, თუ სერვერი არცერთს არ მიიღებს.",
+        "title": "WebSocket კავშირი"
       },
       "smtp": {
         "authentication_title": "ავთენტიფიკაცია (არასავალდებულო)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "მონიტორირება",
       "no_certificate_data": "სერტიფიკატის მონაცემები არ არის",
       "seconds": "წამები",
+      "set_status": "სტატუსის დაყენება",
       "stats": {
         "last_24_hours": "ბოლო 24 საათი",
         "last_30_days": "ბოლო 30 დღე",

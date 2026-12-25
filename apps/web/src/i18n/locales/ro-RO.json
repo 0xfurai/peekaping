@@ -856,6 +856,9 @@
         "security_title": "Securitate",
         "topic_description": "Topicul Kafka în care se produc mesaje"
       },
+      "manual": {
+        "description": "Peekaping nu verifică nimic. Monitorul păstrează starea pe care o alegeți aici sau pe pagina lui."
+      },
       "mongodb": {
         "command_description": "Comandă MongoDB de executat în format JSON. În mod implicit, este ping dacă nu este specificat.",
         "command_label": "Comandă (Opțional)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - Interogare JSON",
         "http_keyword": "HTTP(s) - Cuvânt cheie",
         "kafka": "Monitor de producător Kafka",
+        "manual": "Monitor manual (setați singur starea)",
         "mongodb": "Monitor bază de date MongoDB",
         "mqtt": "Monitor broker MQTT",
         "mysql": "Monitor MySQL/MariaDB",
@@ -1052,7 +1056,15 @@
         "snmp": "Monitor SNMP",
         "sqlserver": "Monitor Microsoft SQL Server",
         "tcp": "Monitor de port TCP",
+        "websocket": "Monitorare WebSocket",
         "smtp": "Monitor server de e-mail SMTP"
+      },
+      "websocket": {
+        "ignore_accept": "Ignoră un antet Sec-WebSocket-Accept greșit",
+        "ignore_accept_description": "Pentru un server care deschide conexiunea, dar răspunde incorect la handshake.",
+        "subprotocols": "Subprotocoale",
+        "subprotocols_description": "Separați mai multe prin virgule. Monitorul este nefuncțional dacă serverul nu acceptă niciunul dintre ele.",
+        "title": "Conexiune WebSocket"
       },
       "smtp": {
         "authentication_title": "Autentificare (Opțional)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "Monitorizare pentru",
       "no_certificate_data": "Fără date despre certificat",
       "seconds": "secunde",
+      "set_status": "Setează starea",
       "stats": {
         "last_24_hours": "Ultimele 24 de ore",
         "last_30_days": "Ultimele 30 de zile",

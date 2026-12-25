@@ -856,6 +856,9 @@
         "security_title": "安全",
         "topic_description": "用于发布消息的 Kafka 主题"
       },
+      "manual": {
+        "description": "Peekaping 不做任何检查。监控项会保持您在此处或其页面上选择的状态。"
+      },
       "mongodb": {
         "command_description": "MongoDB 命令，以 JSON 格式执行。若未指定，默认使用 ping。",
         "command_label": "命令（可选）",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - JSON 查询",
         "http_keyword": "HTTP(s) - 关键字",
         "kafka": "Kafka 生产者监控",
+        "manual": "手动监控（由您自行设置状态）",
         "mongodb": "MongoDB 数据库监控",
         "mqtt": "MQTT 代理监控",
         "mysql": "MySQL / MariaDB 监控",
@@ -1052,7 +1056,15 @@
         "snmp": "SNMP 监控",
         "sqlserver": "微软 SQL Server 监控",
         "tcp": "TCP 端口监控",
+        "websocket": "WebSocket 监控",
         "smtp": "SMTP 邮件服务器监控"
+      },
+      "websocket": {
+        "ignore_accept": "忽略错误的 Sec-WebSocket-Accept 标头",
+        "ignore_accept_description": "适用于会打开连接、但握手响应不正确的服务器。",
+        "subprotocols": "子协议",
+        "subprotocols_description": "多个子协议用英文逗号分隔。如果服务器一个都不接受，监控项即为离线。",
+        "title": "WebSocket 连接"
       },
       "smtp": {
         "authentication_title": "身份验证（可选）",
@@ -1141,6 +1153,7 @@
       "monitor_for": "监测",
       "no_certificate_data": "无证书数据",
       "seconds": "秒",
+      "set_status": "设置状态",
       "stats": {
         "last_24_hours": "最近24小时",
         "last_30_days": "最近30天",

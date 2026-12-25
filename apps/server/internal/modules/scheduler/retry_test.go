@@ -171,6 +171,10 @@ func TestScheduler_ChecksAtTheIntervalWhenThereAreNoRetries(t *testing.T) {
 		"max retries is 0":      withRetries(0, 1),
 		"retry interval is 0":   withRetries(3, 0),
 		"neither is set (zero)": withRetries(0, 0),
+		"a manual monitor, which has no retries": func(m *shared.Monitor) {
+			withRetries(3, 1)(m)
+			m.Type = shared.MonitorTypeManual
+		},
 	}
 	for name, retries := range tests {
 		t.Run(name, func(t *testing.T) {

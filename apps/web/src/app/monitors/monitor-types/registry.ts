@@ -4,10 +4,12 @@ import type { MonitorConfig, MonitorTarget } from "./monitor-target";
 import { httpMonitorType } from "./http";
 import { httpKeywordMonitorType } from "./http-keyword";
 import { httpJsonQueryMonitorType } from "./http-json-query";
+import { websocketMonitorType } from "./websocket";
 import { tcpMonitorType } from "./tcp";
 import { pingMonitorType } from "./ping";
 import { dnsMonitorType } from "./dns";
 import { pushMonitorType } from "./push";
+import { manualMonitorType } from "./manual";
 import { dockerMonitorType } from "./docker";
 import { grpcKeywordMonitorType } from "./grpc-keyword";
 import { snmpMonitorType } from "./snmp";
@@ -33,10 +35,12 @@ export const monitorTypes = [
   httpMonitorType,
   httpKeywordMonitorType,
   httpJsonQueryMonitorType,
+  websocketMonitorType,
   tcpMonitorType,
   pingMonitorType,
   dnsMonitorType,
   pushMonitorType,
+  manualMonitorType,
   dockerMonitorType,
   grpcKeywordMonitorType,
   snmpMonitorType,

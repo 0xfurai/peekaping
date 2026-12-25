@@ -856,6 +856,9 @@
         "security_title": "Sigurnost",
         "topic_description": "Kafka tema na koju se šalju poruke"
       },
+      "manual": {
+        "description": "Peekaping ništa ne provjerava. Nadzor zadržava status koji odaberete ovdje ili na njegovoj stranici."
+      },
       "mongodb": {
         "command_description": "MongoDB naredba za izvršavanje u JSON formatu. Zadano je ping ako nije navedeno.",
         "command_label": "Naredba (neobavezno)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - JSON upit",
         "http_keyword": "HTTP(s) - Ključna riječ",
         "kafka": "Monitor Kafka producenta",
+        "manual": "Ručni nadzor (sami postavljate status)",
         "mongodb": "MongoDB monitor baze podataka",
         "mqtt": "Nadzor MQTT posrednika",
         "mysql": "MySQL/MariaDB monitor",
@@ -1052,7 +1056,15 @@
         "snmp": "SNMP nadzor",
         "sqlserver": "Nadzor Microsoft SQL Servera",
         "tcp": "Nadzor TCP porta",
+        "websocket": "Nadzor WebSocket",
         "smtp": "SMTP monitor poslužitelja e-pošte"
+      },
+      "websocket": {
+        "ignore_accept": "Zanemari pogrešno zaglavlje Sec-WebSocket-Accept",
+        "ignore_accept_description": "Za poslužitelj koji otvara vezu, ali neispravno odgovara na rukovanje.",
+        "subprotocols": "Podprotokoli",
+        "subprotocols_description": "Više njih odvojite zarezima. Nadzor ne radi ako poslužitelj ne prihvati nijedan od njih.",
+        "title": "WebSocket veza"
       },
       "smtp": {
         "authentication_title": "Autentifikacija (Opcionalno)",
@@ -1141,6 +1153,7 @@
       "monitor_for": "nadgledaj za",
       "no_certificate_data": "Nema podataka o certifikatu",
       "seconds": "sekunde",
+      "set_status": "Postavi status",
       "stats": {
         "last_24_hours": "Zadnjih 24 sata",
         "last_30_days": "Zadnjih 30 dana",

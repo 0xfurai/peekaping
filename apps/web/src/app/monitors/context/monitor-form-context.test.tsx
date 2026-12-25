@@ -119,6 +119,6 @@ describe("The type a new monitor form starts on", () => {
 
   it("is the first type the install doesn't turn off", () => {
     expect(create(["http"])).toBe("<output>http-keyword</output>");
-    expect(create(["http", "http-keyword", "http-json-query", "docker"])).toBe("<output>tcp</output>");
+    expect(create(["http", "http-keyword", "http-json-query", "docker"])).toBe("<output>websocket</output>");
   });
 });

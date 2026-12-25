@@ -63,6 +63,7 @@ import StaleMarker from "../components/stale-marker";
 import { getMonitorStatusView } from "../components/monitor-status";
 import { currentStatus, hasLocations, heartbeatsOfProbe, instanceToLookUp, monitorStatusOf, sortLocations } from "../locations";
 import LocationsSection from "./locations-section";
+import ManualStatus from "./manual-status";
 import { NoData } from "@/components/no-data";
 import { useWorkspacePath } from "@/hooks/useWorkspacePath";
 
@@ -607,6 +608,8 @@ const MonitorPageContent = () => {
             {t("monitors.over_limit")}
           </p>
         )}
+
+        {monitor?.type === "manual" && <ManualStatus monitor={monitor} />}
 
         <div className="text-white space-y-6 mt-4">
           <div className="grid grid-cols-4 gap-4 mb-4">

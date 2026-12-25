@@ -856,6 +856,9 @@
         "security_title": "安全",
         "topic_description": "要產出訊息的 Kafka 主題"
       },
+      "manual": {
+        "description": "Peekaping 不做任何檢查。監控會保持您在此處或其頁面上選擇的狀態。"
+      },
       "mongodb": {
         "command_description": "要以 JSON 執行的 MongoDB 命令。若未指定，預設為 ping。",
         "command_label": "指令 (可選)",
@@ -1041,6 +1044,7 @@
         "http_json_query": "HTTP(s) - JSON 查詢",
         "http_keyword": "HTTP(s) - 關鍵字",
         "kafka": "Kafka 產生器監控",
+        "manual": "手動監控（由您自行設定狀態）",
         "mongodb": "MongoDB 資料庫監控",
         "mqtt": "MQTT 代理監控",
         "mysql": "MySQL/MariaDB 監控",
@@ -1052,7 +1056,15 @@
         "snmp": "SNMP 監控",
         "sqlserver": "Microsoft SQL Server 監控",
         "tcp": "TCP 端口監控",
+        "websocket": "WebSocket 監控",
         "smtp": "SMTP 郵件伺服器監控"
+      },
+      "websocket": {
+        "ignore_accept": "忽略錯誤的 Sec-WebSocket-Accept 標頭",
+        "ignore_accept_description": "適用於會開啟連線、但交握回應不正確的伺服器。",
+        "subprotocols": "子協定",
+        "subprotocols_description": "多個子協定以逗號分隔。如果伺服器全都不接受，監控即為停機。",
+        "title": "WebSocket 連線"
       },
       "smtp": {
         "authentication_title": "身份驗證（選填）",
@@ -1141,6 +1153,7 @@
       "monitor_for": "監控對象",
       "no_certificate_data": "無憑證資料",
       "seconds": "秒",
+      "set_status": "設定狀態",
       "stats": {
         "last_24_hours": "最近24小時",
         "last_30_days": "最近 30 天",

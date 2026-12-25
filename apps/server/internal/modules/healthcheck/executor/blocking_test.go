@@ -387,6 +387,7 @@ func TestExecutorRegistry_RefusesBlockedLiteralTargets(t *testing.T) {
 		{"http url on a private IPv6 address", "http", httpConfig("http://[fd00::1]/"), "fd00::1"},
 		{"http oauth token url", "http", oauthConfig, "169.254.169.254"},
 		{"tcp host", "tcp", `{"host": "10.0.0.5", "port": 22}`, "10.0.0.5"},
+		{"websocket url", "websocket", `{"url": "wss://10.0.0.5/feed"}`, "10.0.0.5"},
 		{"ping host", "ping", `{"host": "192.168.1.1"}`, "192.168.1.1"},
 		{"dns resolver", "dns", `{"host": "example.com", "resolver_server": "127.0.0.1", "port": 53, "resolve_type": "A"}`, "127.0.0.1"},
 		{"smtp host", "smtp", `{"host": "100.64.0.1", "port": 25}`, "100.64.0.1"},
