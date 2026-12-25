@@ -125,7 +125,7 @@ func (d *DNSExecutor) Execute(ctx context.Context, m *Monitor, proxyModel *Proxy
 		}
 	}
 
-	d.logger.Infof("DNS lookup successful: %s, %s", m.Name, message)
+	d.logger.Debugf("DNS lookup successful: %s, %s", m.Name, message)
 
 	return &Result{
 		Status:    shared.MonitorStatusUp,

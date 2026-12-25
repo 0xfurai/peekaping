@@ -341,7 +341,7 @@ func (k *KafkaProducerExecutor) sendMessage(checkCtx context.Context, producer s
 			}
 		}
 
-		k.logger.Infof("Kafka message sent successfully: %s, partition: %d, offset: %d", monitor.Name, partition, offset)
+		k.logger.Debugf("Kafka message sent successfully: %s, partition: %d, offset: %d", monitor.Name, partition, offset)
 		return &Result{
 			Status:    shared.MonitorStatusUp,
 			Message:   fmt.Sprintf("Message sent successfully to topic '%s' (partition: %d, offset: %d)", cfg.Topic, partition, offset),
