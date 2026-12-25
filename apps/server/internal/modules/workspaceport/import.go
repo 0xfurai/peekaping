@@ -5,6 +5,7 @@ import (
 
 	"peekaping/internal/modules/monitor"
 	"peekaping/internal/modules/status_page"
+	"peekaping/internal/modules/workspace"
 )
 
 // ImportPath is the route of an import, under /api/v1
@@ -58,19 +59,29 @@ type plannedPage struct {
 
 func (p *importPlan) add(change Change) { p.changes = append(p.changes, change) }
 
-func (s *ServiceImpl) Import(ctx context.Context, doc *Document) (*ImportResult, error) {
+// plan checks the document and fits it to the workspace of the context, for an owner of it. It
+// writes nothing.
+func (s *ServiceImpl) plan(ctx context.Context, doc *Document) (workspace.ID, *importPlan, error) {
 	id, err := owner(ctx)
 	if err != nil {
-		return nil, err
+		return "", nil, err
 	}
 	var found problems
 	s.checkFile(doc, &found)
 	plan, err := s.fit(ctx, id, doc, &found)
 	if err != nil {
-		return nil, err
+		return "", nil, err
 	}
 	if len(found) > 0 {
-		return nil, &InvalidFileError{Problems: found}
+		return "", nil, &InvalidFileError{Problems: found}
+	}
+	return id, plan, nil
+}
+
+func (s *ServiceImpl) Import(ctx context.Context, doc *Document) (*ImportResult, error) {
+	id, plan, err := s.plan(ctx, doc)
+	if err != nil {
+		return nil, err
 	}
 	result, created, err := s.write(ctx, id, plan)
 	if err != nil {

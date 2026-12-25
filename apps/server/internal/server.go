@@ -7,6 +7,7 @@ import (
 
 	"peekaping/internal/config"
 	"peekaping/internal/httpx"
+	"peekaping/internal/kumaimport/kumaimporthttp"
 	"peekaping/internal/modules/admin"
 	"peekaping/internal/modules/api_key"
 	"peekaping/internal/modules/auth"
@@ -83,16 +84,22 @@ type Server struct {
 }
 
 // maxRequestBody is the most a request to the API may send, 1 MiB: no route takes more but the
-// import of a workspace (requestBodyLimit). A route with a smaller limit of its own keeps it.
+// imports of a workspace (requestBodyLimit). A route with a smaller limit of its own keeps it.
 const maxRequestBody = 1 << 20
 
-// requestBodyLimit is the most the request may send: maxRequestBody, and more for the import of a
+// requestBodyLimit is the most a request may send: maxRequestBody, and more for the imports of a
 // workspace, whose body is the whole setup in one file
-func requestBodyLimit(r *http.Request) int64 {
-	if r.Method == http.MethodPost && r.URL.Path == "/api/v1/"+workspaceport.ImportPath {
-		return workspaceport.MaxImportBody
+func requestBodyLimit(cfg *config.Config) func(*http.Request) int64 {
+	limits := map[string]int64{
+		"/api/v1/" + workspaceport.ImportPath: workspaceport.MaxImportBody,
+		"/api/v1/" + kumaimporthttp.Path:      int64(cfg.KumaImportMaxMB) << 20,
 	}
-	return maxRequestBody
+	return func(r *http.Request) int64 {
+		if limit, ok := limits[r.URL.Path]; ok && r.Method == http.MethodPost {
+			return limit
+		}
+		return maxRequestBody
+	}
 }
 
 // ProvideTrustedProxies parses TRUSTED_PROXIES, which stops startup when an entry is invalid.
@@ -149,12 +156,14 @@ func ProvideServer(
 	workspaceController *workspacehttp.Controller,
 	workspacePortRoute *workspaceport.Route,
 	workspacePortController *workspaceport.Controller,
+	kumaImportRoute *kumaimporthttp.Route,
+	kumaImportController *kumaimporthttp.Controller,
 	adminRoute *admin.Route,
 	adminController *admin.Controller,
 	staleStore stale.Store,
 	metricsCollector *metrics.Collector,
 ) *Server {
-	server := httpx.NewRouter(httpx.RequestID, httpx.Logger(logger, trustedProxies), httpx.Recovery(logger), httpx.CORS(corsOrigins), httpx.LimitBodyBy(requestBodyLimit))
+	server := httpx.NewRouter(httpx.RequestID, httpx.Logger(logger, trustedProxies), httpx.Recovery(logger), httpx.CORS(corsOrigins), httpx.LimitBodyBy(requestBodyLimit(cfg)))
 
 	healthHandler := newHealthHandler(staleStore, logger)
 	httpx.Register(server, "GET", "/health", httpx.Operation{Summary: "Get server health", Tags: []string{"System"}}, healthHandler)
@@ -185,6 +194,7 @@ func ProvideServer(
 	apiKeyRoute.ConnectRoute(router, apiKeyController)
 	workspaceRoute.ConnectRoute(router, workspaceController)
 	workspacePortRoute.ConnectRoute(router, workspacePortController)
+	kumaImportRoute.ConnectRoute(router, kumaImportController)
 	adminRoute.ConnectRoute(router, adminController)
 	probeRoute.ConnectRoute(router, probeController)
 

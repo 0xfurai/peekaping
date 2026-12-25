@@ -74,6 +74,10 @@ type Config struct {
 	// Empty allows the origin of CLIENT_URL. Validated in Validate().
 	CORSOrigins string `env:"CORS_ORIGINS"`
 
+	// The largest Uptime Kuma database an owner may upload to import, in MiB. The upload is kept in
+	// the temporary directory (TMPDIR) until it is read, so that needs as much free space.
+	KumaImportMaxMB int `env:"KUMA_IMPORT_MAX_MB" validate:"min=1,max=102400" default:"1024"`
+
 	ServiceName string `env:"SERVICE_NAME" validate:"required,min=1" default:"peekaping"`
 
 	// Prometheus metrics
@@ -416,6 +420,7 @@ func (c *Config) ToInternalConfig() *config.Config {
 		BruteforceAccountLockout:       c.BruteforceAccountLockout,
 		TrustedProxies:                 c.TrustedProxies,
 		CORSOrigins:                    c.CORSOrigins,
+		KumaImportMaxMB:                c.KumaImportMaxMB,
 		ServiceName:                    c.ServiceName,
 		MetricsEnabled:                 c.MetricsEnabled,
 		MetricsPort:                    c.MetricsPort,

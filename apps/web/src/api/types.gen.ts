@@ -709,6 +709,22 @@ export type InternalVersionResponse = {
   version: string;
 };
 
+export type KumaimporthttpReport = {
+  /**
+   * Everything that comes over differently from how Uptime Kuma has it, or doesn't come over
+   */
+  changes: Array<WorkspaceportChange> | null;
+  created: WorkspaceportCreated;
+  /**
+   * Whether this is a preview, which changed nothing
+   */
+  preview: boolean;
+  /**
+   * The records the import would make, in a preview only
+   */
+  records?: WorkspaceportPlannedRecords;
+};
+
 export type LimitsReachedError = {
   code: string;
   /**
@@ -2508,6 +2524,51 @@ export type WorkspaceportNotificationChannel = {
   ref: string;
   sensitiveFields: Array<string> | null;
   type: string;
+};
+
+export type WorkspaceportPlannedChannel = {
+  name: string;
+  type: string;
+};
+
+export type WorkspaceportPlannedGroup = {
+  name: string;
+  /**
+   * The ref of the group it is in
+   */
+  parentRef?: string;
+  ref: string;
+};
+
+export type WorkspaceportPlannedMonitor = {
+  /**
+   * false for a monitor that comes in paused
+   */
+  active: boolean;
+  /**
+   * The ref of the group it is in
+   */
+  groupRef?: string;
+  name: string;
+  type: string;
+};
+
+export type WorkspaceportPlannedPage = {
+  slug: string;
+  title: string;
+};
+
+export type WorkspaceportPlannedRecords = {
+  maintenances: Array<string> | null;
+  monitorGroups: Array<WorkspaceportPlannedGroup> | null;
+  monitors: Array<WorkspaceportPlannedMonitor> | null;
+  notificationChannels: Array<WorkspaceportPlannedChannel> | null;
+  /**
+   * Each proxy's address
+   */
+  proxies: Array<string> | null;
+  statusPages: Array<WorkspaceportPlannedPage> | null;
+  tags: Array<string> | null;
 };
 
 export type WorkspaceportProblem = {
@@ -9025,6 +9086,72 @@ export type PostWorkspaceImportResponses = {
 
 export type PostWorkspaceImportResponse =
   PostWorkspaceImportResponses[keyof PostWorkspaceImportResponses];
+
+export type PostWorkspaceImportKumaData = {
+  body: Blob | File;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * true to answer what the import would do, and change nothing
+     */
+    preview?: boolean;
+  };
+  url: "/api/v1/workspace/import/kuma";
+};
+
+export type PostWorkspaceImportKumaErrors = {
+  /**
+   * Bad Request
+   */
+  400: WorkspaceportImportRejectedResponse | HttpxErrorBody;
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Forbidden
+   */
+  403: LimitsReachedResponse | HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Request Timeout
+   */
+  408: HttpxErrorBody;
+  /**
+   * Request Entity Too Large
+   */
+  413: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostWorkspaceImportKumaError =
+  PostWorkspaceImportKumaErrors[keyof PostWorkspaceImportKumaErrors];
+
+export type PostWorkspaceImportKumaResponses = {
+  /**
+   * OK
+   */
+  200: KumaimporthttpReport;
+};
+
+export type PostWorkspaceImportKumaResponse =
+  PostWorkspaceImportKumaResponses[keyof PostWorkspaceImportKumaResponses];
 
 export type GetWorkspaceInvitesData = {
   body?: never;

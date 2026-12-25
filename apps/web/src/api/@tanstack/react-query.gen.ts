@@ -131,6 +131,7 @@ import {
   getWorkspaceExport,
   getWorkspaceExportHeartbeats,
   postWorkspaceImport,
+  postWorkspaceImportKuma,
   getWorkspaceInvites,
   postWorkspaceInvites,
   deleteWorkspaceInvitesById,
@@ -452,6 +453,9 @@ import type {
   PostWorkspaceImportData,
   PostWorkspaceImportError,
   PostWorkspaceImportResponse,
+  PostWorkspaceImportKumaData,
+  PostWorkspaceImportKumaError,
+  PostWorkspaceImportKumaResponse,
   GetWorkspaceInvitesData,
   PostWorkspaceInvitesData,
   PostWorkspaceInvitesError,
@@ -5250,6 +5254,59 @@ export const postWorkspaceImportMutation = (
   > = {
     mutationFn: async (localOptions) => {
       const { data } = await postWorkspaceImport({
+        ...options,
+        ...localOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+export const postWorkspaceImportKumaQueryKey = (
+  options: Options<PostWorkspaceImportKumaData>
+) => createQueryKey("postWorkspaceImportKuma", options);
+
+/**
+ * Import an Uptime Kuma database
+ * An owner of the workspace uploads the kuma.db file of an Uptime Kuma 2.x or 3.0 install, and its monitors, groups, tags, notification channels, proxies, maintenance windows and status pages are added to the workspace in one transaction, beside the records there. The body is the file as it is. With preview=true nothing changes, and the answer is what the import would do, with the records by name. The server doesn't keep the file: to import after a preview, send it again. Everything that comes over changed, or not at all, is listed in changes: the kinds that start with kuma_ are about what Peekaping has no equivalent for, such as a monitor of a type it doesn't have, one in upside down mode, or a channel of a provider it doesn't have, with the monitors that used it; the others are those of the workspace import. The heartbeat history, the users and the API keys don't come over. A file that is no Uptime Kuma database (NOT_KUMA_DATABASE), is damaged (KUMA_DATABASE_DAMAGED), is from Uptime Kuma 1.x (KUMA_VERSION_NOT_SUPPORTED) or holds too large a setup (KUMA_SETUP_TOO_LARGE) is refused with 400. The file may be up to KUMA_IMPORT_MAX_MB, 1024 MiB by default. The server reads one file at a time, and answers 429 meanwhile. Only a signed-in owner may import: an admin or a member is refused (403), and so is an API key (401).
+ */
+export const postWorkspaceImportKumaOptions = (
+  options: Options<PostWorkspaceImportKumaData>
+) => {
+  return queryOptions({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await postWorkspaceImportKuma({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: postWorkspaceImportKumaQueryKey(options),
+  });
+};
+
+/**
+ * Import an Uptime Kuma database
+ * An owner of the workspace uploads the kuma.db file of an Uptime Kuma 2.x or 3.0 install, and its monitors, groups, tags, notification channels, proxies, maintenance windows and status pages are added to the workspace in one transaction, beside the records there. The body is the file as it is. With preview=true nothing changes, and the answer is what the import would do, with the records by name. The server doesn't keep the file: to import after a preview, send it again. Everything that comes over changed, or not at all, is listed in changes: the kinds that start with kuma_ are about what Peekaping has no equivalent for, such as a monitor of a type it doesn't have, one in upside down mode, or a channel of a provider it doesn't have, with the monitors that used it; the others are those of the workspace import. The heartbeat history, the users and the API keys don't come over. A file that is no Uptime Kuma database (NOT_KUMA_DATABASE), is damaged (KUMA_DATABASE_DAMAGED), is from Uptime Kuma 1.x (KUMA_VERSION_NOT_SUPPORTED) or holds too large a setup (KUMA_SETUP_TOO_LARGE) is refused with 400. The file may be up to KUMA_IMPORT_MAX_MB, 1024 MiB by default. The server reads one file at a time, and answers 429 meanwhile. Only a signed-in owner may import: an admin or a member is refused (403), and so is an API key (401).
+ */
+export const postWorkspaceImportKumaMutation = (
+  options?: Partial<Options<PostWorkspaceImportKumaData>>
+): UseMutationOptions<
+  PostWorkspaceImportKumaResponse,
+  AxiosError<PostWorkspaceImportKumaError>,
+  Options<PostWorkspaceImportKumaData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    PostWorkspaceImportKumaResponse,
+    AxiosError<PostWorkspaceImportKumaError>,
+    Options<PostWorkspaceImportKumaData>
+  > = {
+    mutationFn: async (localOptions) => {
+      const { data } = await postWorkspaceImportKuma({
         ...options,
         ...localOptions,
         throwOnError: true,

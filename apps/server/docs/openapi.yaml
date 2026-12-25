@@ -1509,6 +1509,29 @@ components:
       required:
         - version
       type: object
+    kumaimporthttp.Report:
+      additionalProperties: false
+      properties:
+        changes:
+          description: Everything that comes over differently from how Uptime Kuma has it, or doesn't come over
+          items:
+            $ref: '#/components/schemas/workspaceport.Change'
+          type:
+            - array
+            - "null"
+        created:
+          $ref: '#/components/schemas/workspaceport.Created'
+        preview:
+          description: Whether this is a preview, which changed nothing
+          type: boolean
+        records:
+          $ref: '#/components/schemas/workspaceport.PlannedRecords'
+          description: The records the import would make, in a preview only
+      required:
+        - changes
+        - created
+        - preview
+      type: object
     limits.ReachedError:
       additionalProperties: false
       properties:
@@ -5576,6 +5599,115 @@ components:
         - ref
         - sensitiveFields
         - type
+      type: object
+    workspaceport.PlannedChannel:
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+      required:
+        - name
+        - type
+      type: object
+    workspaceport.PlannedGroup:
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        parentRef:
+          description: The ref of the group it is in
+          type: string
+        ref:
+          type: string
+      required:
+        - name
+        - ref
+      type: object
+    workspaceport.PlannedMonitor:
+      additionalProperties: false
+      properties:
+        active:
+          description: false for a monitor that comes in paused
+          type: boolean
+        groupRef:
+          description: The ref of the group it is in
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+      required:
+        - active
+        - name
+        - type
+      type: object
+    workspaceport.PlannedPage:
+      additionalProperties: false
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+      required:
+        - slug
+        - title
+      type: object
+    workspaceport.PlannedRecords:
+      additionalProperties: false
+      properties:
+        maintenances:
+          items:
+            type: string
+          type:
+            - array
+            - "null"
+        monitorGroups:
+          items:
+            $ref: '#/components/schemas/workspaceport.PlannedGroup'
+          type:
+            - array
+            - "null"
+        monitors:
+          items:
+            $ref: '#/components/schemas/workspaceport.PlannedMonitor'
+          type:
+            - array
+            - "null"
+        notificationChannels:
+          items:
+            $ref: '#/components/schemas/workspaceport.PlannedChannel'
+          type:
+            - array
+            - "null"
+        proxies:
+          description: Each proxy's address
+          items:
+            type: string
+          type:
+            - array
+            - "null"
+        statusPages:
+          items:
+            $ref: '#/components/schemas/workspaceport.PlannedPage'
+          type:
+            - array
+            - "null"
+        tags:
+          items:
+            type: string
+          type:
+            - array
+            - "null"
+      required:
+        - maintenances
+        - monitorGroups
+        - monitors
+        - notificationChannels
+        - proxies
+        - statusPages
+        - tags
       type: object
     workspaceport.Problem:
       additionalProperties: false
@@ -13682,6 +13814,99 @@ paths:
       security:
         - JwtAuth: []
       summary: Import a workspace's setup
+      tags:
+        - workspace
+  /api/v1/workspace/import/kuma:
+    post:
+      description: 'An owner of the workspace uploads the kuma.db file of an Uptime Kuma 2.x or 3.0 install, and its monitors, groups, tags, notification channels, proxies, maintenance windows and status pages are added to the workspace in one transaction, beside the records there. The body is the file as it is. With preview=true nothing changes, and the answer is what the import would do, with the records by name. The server doesn''t keep the file: to import after a preview, send it again. Everything that comes over changed, or not at all, is listed in changes: the kinds that start with kuma_ are about what Peekaping has no equivalent for, such as a monitor of a type it doesn''t have, one in upside down mode, or a channel of a provider it doesn''t have, with the monitors that used it; the others are those of the workspace import. The heartbeat history, the users and the API keys don''t come over. A file that is no Uptime Kuma database (NOT_KUMA_DATABASE), is damaged (KUMA_DATABASE_DAMAGED), is from Uptime Kuma 1.x (KUMA_VERSION_NOT_SUPPORTED) or holds too large a setup (KUMA_SETUP_TOO_LARGE) is refused with 400. The file may be up to KUMA_IMPORT_MAX_MB, 1024 MiB by default. The server reads one file at a time, and answers 429 meanwhile. Only a signed-in owner may import: an admin or a member is refused (403), and so is an API key (401).'
+      operationId: postWorkspaceImportKuma
+      parameters:
+        - description: The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+          in: header
+          name: X-Workspace-ID
+          schema:
+            format: uuid
+            type: string
+        - description: true to answer what the import would do, and change nothing
+          in: query
+          name: preview
+          schema:
+            description: true to answer what the import would do, and change nothing
+            type: boolean
+      requestBody:
+        content:
+          application/octet-stream:
+            schema:
+              format: binary
+              type: string
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/kumaimporthttp.Report'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: '#/components/schemas/workspaceport.ImportRejectedResponse'
+                  - $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: '#/components/schemas/limits.ReachedResponse'
+                  - $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Not Found
+        "408":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Request Timeout
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Request Entity Too Large
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              description: Seconds to wait before sending the request again.
+              schema:
+                type: integer
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpx.ErrorBody'
+          description: Internal Server Error
+      security:
+        - JwtAuth: []
+      summary: Import an Uptime Kuma database
       tags:
         - workspace
   /api/v1/workspace/invites:

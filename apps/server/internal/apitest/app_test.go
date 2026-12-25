@@ -105,6 +105,8 @@ func newAppDecorated(t *testing.T, decorate func(*dig.Container) error, options 
 		BruteforceAccountWindow:      10 * time.Minute,
 		BruteforceAccountLockout:     time.Minute,
 
+		KumaImportMaxMB: 2,
+
 		ServiceName: "peekaping:apitest",
 	}
 	if cloudRun() {

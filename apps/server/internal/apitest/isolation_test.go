@@ -292,6 +292,11 @@ var isolationCases = map[string]isolationCase{
 		doc.StatusPages = []workspaceport.StatusPage{docPage("p1", aliceOnly+"-page")}
 		return []isolationRequest{{name: "named like A's", body: doc, status: http.StatusOK, own: true, sameName: true}}
 	}),
+	"POST /api/v1/workspace/import/kuma": byID("", func(isolationIDs) []isolationRequest {
+		// The file goes through the import above once it is read, and TestKumaImport_StaysInItsWorkspace
+		// sends one named like another workspace's records
+		return []isolationRequest{{name: "not a database", body: "not a database", status: http.StatusBadRequest, own: true}}
+	}),
 	"GET /api/v1/workspace/export/heartbeats": byID("", func(isolationIDs) []isolationRequest {
 		// B's file holds the heartbeats of B's monitors: none of A's, which A's monitor IDs would show
 		return []isolationRequest{{own: true, status: http.StatusOK}}

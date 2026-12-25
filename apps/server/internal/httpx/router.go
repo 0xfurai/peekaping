@@ -17,7 +17,9 @@ type registry struct {
 	// requestTypes are the struct types of request bodies, which document the validator's rules
 	requestTypes map[reflect.Type]bool
 	// descriptions are the responses that have their own description
-	descriptions     map[responseKey]string
+	descriptions map[responseKey]string
+	// binaryBodies are the operations with a BinaryBody
+	binaryBodies     []operationKey
 	mux              *http.ServeMux
 	routes           []Route
 	middleware       []Middleware

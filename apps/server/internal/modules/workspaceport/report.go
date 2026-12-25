@@ -64,7 +64,7 @@ type Change struct {
 	From   string `json:"from,omitempty" doc:"The value in the file, when a value changed"`
 	To     string `json:"to,omitempty" doc:"The value the import stored, when a value changed"`
 	Reason string `json:"reason,omitempty" doc:"Why, when the kind doesn't say: the code of the refusal of a skipped channel, or the field whose value was raised (interval or retryInterval)"`
-	// Monitors is set by an import from Uptime Kuma, whose skipped channels name who loses them
+	// Monitors names who loses a skipped channel
 	Monitors []string `json:"monitors,omitempty" doc:"The names of the monitors the change also affects, for example those that used a skipped channel"`
 }
 

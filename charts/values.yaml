@@ -314,7 +314,8 @@ ingress:
   # host: "mydomain.com"
   # The probe protocol (/probe) sends bodies of up to about 1 MiB (a little more when
   # compressed). ingress-nginx refuses bodies over 1m by default, so with that controller
-  # set the proxy-body-size annotation below.
+  # set the proxy-body-size annotation below. Importing an Uptime Kuma database sends the whole
+  # file, up to KUMA_IMPORT_MAX_MB (1024 by default), so allow that much while you import one.
   # annotations:
   #   nginx.ingress.kubernetes.io/proxy-body-size: "2m"
   #   alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:000000000000:certificate/my-certificate-arn

@@ -43,6 +43,9 @@ type Service interface {
 	// and listed in the result. The monitors are published as created once the transaction has
 	// committed, so that none is scheduled before its row exists.
 	Import(ctx context.Context, doc *Document) (*ImportResult, error)
+	// Preview returns what Import would do with the document now, and writes nothing. It refuses what
+	// Import refuses.
+	Preview(ctx context.Context, doc *Document) (*ImportPreview, error)
 	// Check returns everything that is wrong with the document in itself, whatever workspace it goes
 	// to: what Import refuses it for before it looks at the workspace. It reads no database.
 	Check(doc *Document) []Problem

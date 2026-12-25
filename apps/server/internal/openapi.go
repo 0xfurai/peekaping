@@ -2,6 +2,7 @@ package internal
 
 import (
 	"peekaping/internal/config"
+	"peekaping/internal/kumaimport/kumaimporthttp"
 	"peekaping/internal/modules/admin"
 	"peekaping/internal/modules/api_key"
 	"peekaping/internal/modules/auth"
@@ -52,6 +53,7 @@ func OpenAPI() *oasome.Doc {
 		protocol.NewRoute(nil, nil), nil,
 		workspacehttp.NewRoute(nil, (*middleware.AuthChain)(nil)), nil,
 		workspaceport.NewRoute(nil, (*middleware.AuthChain)(nil)), nil,
+		kumaimporthttp.NewRoute((*middleware.AuthChain)(nil)), nil,
 		admin.NewRoute(nil, (*middleware.AuthChain)(nil)), nil,
 		nil, nil,
 	)

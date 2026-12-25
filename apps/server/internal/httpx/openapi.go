@@ -20,6 +20,9 @@ type operationDoc struct {
 	body reflect.Type
 }
 
+// operationKey names an operation in the document
+type operationKey struct{ path, method string }
+
 // responseKey names a response of an operation in the document
 type responseKey struct {
 	path, method string
@@ -64,6 +67,9 @@ func (reg *registry) document(method, pattern string, op operationDoc) {
 			reg.descriptions[responseKey{pattern, strings.ToLower(method), status}] = response.Description
 		}
 	}
+	if op.body == reflect.TypeFor[BinaryBody]() {
+		reg.binaryBodies = append(reg.binaryBodies, operationKey{pattern, strings.ToLower(method)})
+	}
 	options := append(op.options, oasome.OperationID(operationID(method, pattern)))
 	doc.RouteHandler(method+" "+pattern, http.NotFoundHandler(), options...)
 }
@@ -75,7 +81,7 @@ func (op operationDoc) bodyType() reflect.Type {
 		return nil
 	}
 	t := derefType(op.body)
-	if t.Kind() != reflect.Struct || t.Name() == "" || t == reflect.TypeFor[NoBody]() {
+	if t.Kind() != reflect.Struct || t.Name() == "" || t == reflect.TypeFor[NoBody]() || t == reflect.TypeFor[BinaryBody]() {
 		return nil
 	}
 	return t
@@ -111,11 +117,22 @@ func (reg *registry) extend(spec map[string]any) {
 			response["description"] = description
 		}
 	}
+	for _, key := range reg.binaryBodies {
+		if operation, ok := dig(spec, "paths", key.path, key.method).(map[string]any); ok {
+			operation["requestBody"] = binaryBody()
+		}
+	}
 	paths, _ := spec["paths"].(map[string]any)
 	for _, item := range paths {
 		dropParameterExamples(item)
 		requireBodies(item)
 	}
+}
+
+// binaryBody is the request body of an operation with a BinaryBody
+func binaryBody() map[string]any {
+	schema := map[string]any{"type": "string", "format": "binary"}
+	return map[string]any{"required": true, "content": map[string]any{"application/octet-stream": map[string]any{"schema": schema}}}
 }
 
 // requireBodies documents the request body of each of a path's operations as its value alone: a

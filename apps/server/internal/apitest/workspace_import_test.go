@@ -324,7 +324,7 @@ func TestWorkspaceImport_AChannelTheInstallRefusesIsSkippedWithItsReasonAndItsLi
 		result := a.imported(t, doc, target.owner)
 
 		assert.Equal(t, workspaceport.Created{NotificationChannels: 1, Monitors: 1}, result.Created)
-		assert.Equal(t, workspaceport.Change{Kind: "channel_skipped", Record: "notificationChannel", Ref: "c-metadata", Name: "c-metadata", Reason: "target_not_allowed"},
+		assert.Equal(t, workspaceport.Change{Kind: "channel_skipped", Record: "notificationChannel", Ref: "c-metadata", Name: "c-metadata", Reason: "target_not_allowed", Monitors: []string{"Site"}},
 			changeOf(t, result, "channel_skipped", "c-metadata"))
 		assert.Equal(t, "no_install_sender", changeOf(t, result, "channel_skipped", "c-mail").Reason, "an install without a sender for account emails")
 		assert.Len(t, result.Changes, 2)

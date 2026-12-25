@@ -27,6 +27,7 @@ import (
 	"peekaping/internal/config"
 	"peekaping/internal/infra"
 	"peekaping/internal/installsettings"
+	"peekaping/internal/kumaimport/kumaimporthttp"
 	"peekaping/internal/limits"
 	"peekaping/internal/mailer"
 	"peekaping/internal/modules/admin"
@@ -129,6 +130,7 @@ func Register(container *dig.Container, cfg *config.Config) error {
 		workspace.RegisterDependencies(container),
 		workspacehttp.RegisterDependencies(container),
 		workspaceport.RegisterDependencies(container),
+		kumaimporthttp.RegisterDependencies(container),
 		admin.RegisterDependencies(container),
 		middleware.RegisterDependencies(container),
 		metrics.RegisterDependencies(container),

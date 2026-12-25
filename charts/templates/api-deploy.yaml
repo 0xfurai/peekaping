@@ -146,3 +146,12 @@ spec:
               port: {{ .Values.api.service.port }}
             failureThreshold: {{ .Values.api.probes.startup.failureThreshold }}
             periodSeconds: {{ .Values.api.probes.startup.periodSeconds }}
+
+          volumeMounts:
+            # An uploaded Uptime Kuma database is kept in /tmp until it is read
+            - name: tmp
+              mountPath: /tmp
+
+      volumes:
+        - name: tmp
+          emptyDir: {}

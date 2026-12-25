@@ -3,6 +3,7 @@ package workspaceport
 import (
 	"context"
 	"errors"
+	"slices"
 	"strconv"
 
 	"peekaping/internal/limits"
@@ -86,10 +87,13 @@ func (f *fitter) fitTags(ctx context.Context) error {
 	return nil
 }
 
+// address tells a proxy by, since it has no name
+func (p Proxy) address() string { return p.Protocol + "://" + p.Host + ":" + strconv.Itoa(p.Port) }
+
 // fitProxies leaves out a proxy at an address the private target block refuses
 func (f *fitter) fitProxies(context.Context) error {
 	for _, p := range f.doc.Proxies {
-		address := p.Protocol + "://" + p.Host + ":" + strconv.Itoa(p.Port)
+		address := p.address()
 		var blocked *netguard.TargetError
 		if err := f.s.deps.Guard.CheckLiteral(p.Host); errors.As(err, &blocked) {
 			f.skippedProxies[p.Ref] = address
@@ -115,10 +119,21 @@ func (f *fitter) fitChannels(ctx context.Context) error {
 			return err
 		}
 		if reason != "" {
-			f.plan.add(Change{Kind: ChangeChannelSkipped, Record: RecordNotificationChannel, Ref: c.Ref, Name: c.Name, Reason: reason})
+			f.plan.add(Change{Kind: ChangeChannelSkipped, Record: RecordNotificationChannel, Ref: c.Ref, Name: c.Name, Reason: reason, Monitors: f.usersOf(c.Ref)})
 			continue
 		}
 		f.plan.channels = append(f.plan.channels, c)
 	}
 	return nil
+}
+
+// usersOf are the names of the file's monitors that notify the channel
+func (f *fitter) usersOf(channelRef string) []string {
+	var names []string
+	for _, m := range f.doc.Monitors {
+		if slices.Contains(m.NotificationChannelRefs, channelRef) {
+			names = append(names, m.Name)
+		}
+	}
+	return names
 }
