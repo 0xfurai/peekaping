@@ -1012,6 +1012,12 @@
           "label": "標籤",
           "no_tags": "尚無標籤",
           "placeholder": "選擇標籤"
+        },
+        "upside_down": {
+          "description": "檢查失敗會計為「{{up}}」，檢查成功則計為「{{down}}」。例如用於監控必須保持關閉的連接埠。",
+          "label": "反轉模式",
+          "push_description": "收到推送時監控會變為「{{down}}」，經過一個沒有推送的間隔後恢復為「{{up}}」。",
+          "slow_response_off": "反轉模式下慢回應警示會關閉：監控在檢查失敗時才是「{{up}}」。"
         }
       },
       "snmp": {
@@ -2045,7 +2051,8 @@
         "notificationChannels": "通知頻道",
         "monitors": "監控",
         "maintenances": "維護時段",
-        "statusPages": "狀態頁面"
+        "statusPages": "狀態頁面",
+        "monitorGroups": "監控群組"
       },
       "changes": {
         "tag_reused": "標籤「{{name}}」已存在於此工作區，因此其監控會使用它。",
@@ -2158,7 +2165,25 @@
     "show_locations_info": "對於從多個位置檢查的監控項目，顯示每個位置的狀態與歷史記錄",
     "slug_already_used": "另一個狀態頁面已在使用此地址",
     "update_status_page": "更新狀態頁面",
-    "view_page": "查看頁面"
+    "view_page": "查看頁面",
+    "sections": {
+      "add": "新增區段",
+      "add_group": "將群組新增為區段",
+      "add_group_failed": "無法將群組新增為區段",
+      "drag_outside": "{{name}} 將移出區段。",
+      "empty": "此區段沒有監控項目。將監控項目拖到這裡，或在下方新增。",
+      "move_down": "下移區段 {{name}}",
+      "move_up": "上移區段 {{name}}",
+      "name": "區段名稱",
+      "name_required": "請輸入此區段的名稱",
+      "name_too_long": "區段名稱最多 {{max}} 個字元",
+      "outside": "不屬於任何區段的監控項目",
+      "outside_empty": "將監控項目拖到這裡即可移出其區段。",
+      "remove": "移除區段 {{name}}",
+      "remove_hint": "移除區段後，其中的監控項目仍保留在頁面上，不屬於任何區段。",
+      "remove_monitor": "移除 {{name}}",
+      "unnamed": "區段 {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "此操作無法復原。這將永久刪除標籤「{{name}}」並將其從所有監控中移除。",
@@ -2340,5 +2365,44 @@
     "days": "{{value}} 天",
     "near": "接近限額",
     "reached": "已達限額"
+  },
+  "monitor_groups": {
+    "edit": "編輯群組",
+    "edit_done": "完成",
+    "new_group": "新增群組",
+    "new_group_inside": "在其中新增群組",
+    "rename": "重新命名",
+    "move_to": "移至",
+    "top_level": "最上層",
+    "pause_all": "全部暫停",
+    "resume_all": "全部恢復",
+    "resume_all_hint": "個別暫停的監控項目也會恢復。",
+    "actions": "{{name}} 的操作",
+    "running_count": "{{total}} 個中有 {{running}} 個執行中",
+    "nothing_running": "沒有執行中的監控項目",
+    "empty": "此群組中沒有監控項目",
+    "drop_ungrouped": "拖到這裡即可移出群組",
+    "move_inside": "移入其中",
+    "name": "群組名稱",
+    "pause_title": "暫停 {{name}} 中的所有監控項目？",
+    "pause_description": "恢復之前，此群組及其子群組中的監控項目都不會被檢查。",
+    "delete_title": "刪除群組 {{name}}？",
+    "delete_description": "其中的監控項目和子群組會保留，並上移一層。",
+    "save_failed": "無法變更群組",
+    "move_failed": "移動失敗，已恢復原位",
+    "reorder": "調整 {{name}} 的順序",
+    "drag_instructions": "若要移動項目，請按空白鍵或 Enter 鍵。用上下方向鍵選擇位置，再按空白鍵或 Enter 鍵放下，或按 Esc 鍵取消。",
+    "drag_picked_up": "已拿起 {{name}}。",
+    "drag_no_change": "{{name}} 維持原位。",
+    "drag_before": "{{name}} 將移到 {{target}} 之前。",
+    "drag_after": "{{name}} 將移到 {{target}} 之後。",
+    "drag_into": "{{name}} 將移入 {{target}}。",
+    "drag_ungroup": "{{name}} 將移出群組。",
+    "drag_top_level": "{{name}} 將移到最上層。",
+    "drag_cancelled": "已取消移動 {{name}}。",
+    "group": "群組",
+    "none": "無群組",
+    "add_monitors": "加入某個群組的監控項目",
+    "add_monitors_failed": "無法加入該群組的監控項目"
   }
 }

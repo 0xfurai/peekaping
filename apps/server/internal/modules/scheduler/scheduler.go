@@ -662,7 +662,8 @@ func (s *Scheduler) runCheck(ctx context.Context, monitorID string) {
 	if err != nil {
 		s.logger.Errorw("Failed to ingest the result of a check", "monitor_id", monitorID, "error", err)
 	}
-	s.afterCheck(ctx, mon, result.Status, err == nil)
+	// The retries follow the status the monitor counts, which an upside-down one turns around
+	s.afterCheck(ctx, mon, result.Judged().Status, err == nil)
 }
 
 // skippedChecks are the refusals of the source's Load that end a check without an error, with how

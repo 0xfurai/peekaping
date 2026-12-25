@@ -1012,6 +1012,12 @@
           "label": "Thẻ",
           "no_tags": "Không có thẻ",
           "placeholder": "Chọn thẻ"
+        },
+        "upside_down": {
+          "description": "Lần kiểm tra thất bại được tính là \"{{up}}\", còn thành công được tính là \"{{down}}\". Ví dụ, dùng cho một cổng phải luôn đóng.",
+          "label": "Chế độ đảo ngược",
+          "push_description": "Một lần push chuyển monitor sang \"{{down}}\", và một khoảng thời gian không có push đưa nó trở lại \"{{up}}\".",
+          "slow_response_off": "Trong chế độ đảo ngược, cảnh báo phản hồi chậm bị tắt: monitor ở trạng thái \"{{up}}\" khi kiểm tra thất bại."
         }
       },
       "snmp": {
@@ -2045,7 +2051,8 @@
         "notificationChannels": "Kênh thông báo",
         "monitors": "Giám sát",
         "maintenances": "Lịch bảo trì",
-        "statusPages": "Trang trạng thái"
+        "statusPages": "Trang trạng thái",
+        "monitorGroups": "Nhóm giám sát"
       },
       "changes": {
         "tag_reused": "Thẻ \"{{name}}\" đã có trong không gian làm việc này, nên các giám sát của nó dùng thẻ đó.",
@@ -2158,7 +2165,25 @@
     "show_locations_info": "Với các monitor được kiểm tra từ nhiều vị trí, hiển thị trạng thái và lịch sử của từng vị trí",
     "slug_already_used": "Một trang trạng thái khác đã sử dụng địa chỉ này",
     "update_status_page": "Cập nhật trang trạng thái",
-    "view_page": "Xem trang"
+    "view_page": "Xem trang",
+    "sections": {
+      "add": "Thêm mục",
+      "add_group": "Thêm nhóm thành một mục",
+      "add_group_failed": "Không thể thêm nhóm thành một mục",
+      "drag_outside": "{{name}} được đưa ra khỏi mục.",
+      "empty": "Mục này chưa có bộ giám sát. Kéo một bộ vào đây hoặc thêm ở bên dưới.",
+      "move_down": "Chuyển mục {{name}} xuống",
+      "move_up": "Chuyển mục {{name}} lên",
+      "name": "Tên mục",
+      "name_required": "Nhập tên cho mục này",
+      "name_too_long": "Tên mục có tối đa {{max}} ký tự",
+      "outside": "Bộ giám sát không thuộc mục nào",
+      "outside_empty": "Kéo một bộ giám sát vào đây để đưa nó ra khỏi mục.",
+      "remove": "Xóa mục {{name}}",
+      "remove_hint": "Khi xóa một mục, các bộ giám sát của mục vẫn ở trên trang, ngoài các mục.",
+      "remove_monitor": "Gỡ {{name}}",
+      "unnamed": "Mục {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Hành động này không thể hoàn tác. Thao tác này sẽ xóa vĩnh viễn thẻ \"{{name}}\" và loại bỏ nó khỏi tất cả các giám sát.",
@@ -2340,5 +2365,44 @@
     "days": "{{value}} ngày",
     "near": "Gần đến giới hạn",
     "reached": "Đã đạt giới hạn"
+  },
+  "monitor_groups": {
+    "edit": "Chỉnh sửa nhóm",
+    "edit_done": "Xong",
+    "new_group": "Nhóm mới",
+    "new_group_inside": "Nhóm con mới",
+    "rename": "Đổi tên",
+    "move_to": "Chuyển đến",
+    "top_level": "Cấp cao nhất",
+    "pause_all": "Tạm dừng tất cả",
+    "resume_all": "Tiếp tục tất cả",
+    "resume_all_hint": "Các bộ giám sát đã tạm dừng từng cái cũng được tiếp tục.",
+    "actions": "Thao tác cho {{name}}",
+    "running_count": "{{running}}/{{total}} đang chạy",
+    "nothing_running": "Không có gì đang chạy",
+    "empty": "Không có bộ giám sát nào trong nhóm này",
+    "drop_ungrouped": "Thả vào đây để đưa ra khỏi nhóm",
+    "move_inside": "Chuyển vào trong",
+    "name": "Tên nhóm",
+    "pause_title": "Tạm dừng mọi bộ giám sát trong {{name}}?",
+    "pause_description": "Không bộ giám sát nào trong nhóm này hoặc nhóm con được kiểm tra cho đến khi được tiếp tục.",
+    "delete_title": "Xóa nhóm {{name}}?",
+    "delete_description": "Các bộ giám sát và nhóm con được giữ lại và chuyển lên một cấp.",
+    "save_failed": "Không thể thay đổi nhóm",
+    "move_failed": "Không thể di chuyển nên mọi thứ đã trở về chỗ cũ",
+    "reorder": "Sắp xếp lại {{name}}",
+    "drag_instructions": "Để di chuyển, nhấn phím Cách hoặc Enter. Chọn vị trí bằng phím mũi tên lên và xuống, rồi nhấn phím Cách hoặc Enter để thả, hoặc Escape để hủy.",
+    "drag_picked_up": "Đã nhấc {{name}}.",
+    "drag_no_change": "{{name}} giữ nguyên vị trí.",
+    "drag_before": "{{name}} sẽ đứng trước {{target}}.",
+    "drag_after": "{{name}} sẽ đứng sau {{target}}.",
+    "drag_into": "{{name}} sẽ vào {{target}}.",
+    "drag_ungroup": "{{name}} được đưa ra khỏi nhóm.",
+    "drag_top_level": "{{name}} chuyển lên cấp cao nhất.",
+    "drag_cancelled": "Đã hủy di chuyển {{name}}.",
+    "group": "Nhóm",
+    "none": "Không có nhóm",
+    "add_monitors": "Thêm các bộ giám sát của một nhóm",
+    "add_monitors_failed": "Không thể thêm các bộ giám sát của nhóm"
   }
 }

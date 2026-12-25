@@ -35,6 +35,7 @@ User-Agent: Peekaping-Webhook/<version>
     "slow_response_multiplier": null,
     "slow_response_min_ms": null,
     "slow_response_consecutive": 3,
+    "upside_down": false,
     "active": true,
     "status": 0,
     "config": "{\"url\":\"https://api.example.com/health\",\"method\":\"GET\"}",

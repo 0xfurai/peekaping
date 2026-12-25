@@ -1012,6 +1012,12 @@
           "label": "Tag",
           "no_tags": "Tidak ada tag yang tersedia",
           "placeholder": "Pilih tag"
+        },
+        "upside_down": {
+          "description": "Pemeriksaan yang gagal dihitung sebagai \"{{up}}\", dan yang berhasil sebagai \"{{down}}\". Misalnya untuk port yang harus tetap tertutup.",
+          "label": "Mode terbalik",
+          "push_description": "Sebuah push mengubah monitor menjadi \"{{down}}\", dan satu interval tanpa push mengembalikannya ke \"{{up}}\".",
+          "slow_response_off": "Dalam mode terbalik, peringatan respons lambat nonaktif: monitor berstatus \"{{up}}\" saat pemeriksaannya gagal."
         }
       },
       "snmp": {
@@ -2045,7 +2051,8 @@
         "notificationChannels": "Saluran pemberitahuan",
         "monitors": "Monitor",
         "maintenances": "Jendela pemeliharaan",
-        "statusPages": "Halaman status"
+        "statusPages": "Halaman status",
+        "monitorGroups": "Grup monitor"
       },
       "changes": {
         "tag_reused": "Tag \"{{name}}\" sudah ada di ruang kerja ini, jadi monitornya memakai tag tersebut.",
@@ -2158,7 +2165,25 @@
     "show_locations_info": "Untuk monitor yang diperiksa dari beberapa lokasi, tampilkan status dan riwayat setiap lokasi",
     "slug_already_used": "Halaman status lain sudah menggunakan alamat ini",
     "update_status_page": "Perbarui Halaman Status",
-    "view_page": "Lihat Halaman"
+    "view_page": "Lihat Halaman",
+    "sections": {
+      "add": "Tambah bagian",
+      "add_group": "Tambah grup sebagai bagian",
+      "add_group_failed": "Gagal menambahkan grup sebagai bagian",
+      "drag_outside": "{{name}} dikeluarkan dari bagiannya.",
+      "empty": "Belum ada monitor di bagian ini. Seret ke sini atau tambahkan di bawah.",
+      "move_down": "Turunkan bagian {{name}}",
+      "move_up": "Naikkan bagian {{name}}",
+      "name": "Nama bagian",
+      "name_required": "Masukkan nama untuk bagian ini",
+      "name_too_long": "Nama bagian paling banyak {{max}} karakter",
+      "outside": "Monitor tanpa bagian",
+      "outside_empty": "Seret monitor ke sini untuk mengeluarkannya dari bagiannya.",
+      "remove": "Hapus bagian {{name}}",
+      "remove_hint": "Saat bagian dihapus, monitornya tetap ada di halaman, di luar bagian mana pun.",
+      "remove_monitor": "Hapus {{name}}",
+      "unnamed": "Bagian {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Tindakan ini tidak dapat dibalik. Ini akan secara permanen menghapus tag \"{{name}}\" dan menghapusnya dari semua monitor.",
@@ -2340,5 +2365,44 @@
     "days": "{{value}} hari",
     "near": "Mendekati batas",
     "reached": "Mencapai batas"
+  },
+  "monitor_groups": {
+    "edit": "Edit grup",
+    "edit_done": "Selesai",
+    "new_group": "Grup baru",
+    "new_group_inside": "Grup baru di dalam",
+    "rename": "Ganti nama",
+    "move_to": "Pindahkan ke",
+    "top_level": "Tingkat teratas",
+    "pause_all": "Jeda semua",
+    "resume_all": "Lanjutkan semua",
+    "resume_all_hint": "Monitor yang dijeda satu per satu juga dilanjutkan.",
+    "actions": "Tindakan untuk {{name}}",
+    "running_count": "{{running}} dari {{total}} berjalan",
+    "nothing_running": "Tidak ada yang berjalan",
+    "empty": "Tidak ada monitor di grup ini",
+    "drop_ungrouped": "Lepaskan di sini untuk mengeluarkannya dari grup",
+    "move_inside": "Pindahkan ke dalam",
+    "name": "Nama grup",
+    "pause_title": "Jeda semua monitor di {{name}}?",
+    "pause_description": "Tidak ada monitor di grup ini atau subgrupnya yang diperiksa sampai dilanjutkan.",
+    "delete_title": "Hapus grup {{name}}?",
+    "delete_description": "Monitor dan subgrupnya dipertahankan dan naik satu tingkat.",
+    "save_failed": "Gagal mengubah grup",
+    "move_failed": "Gagal memindahkan, jadi semuanya kembali ke tempatnya",
+    "reorder": "Urutkan ulang {{name}}",
+    "drag_instructions": "Untuk memindahkan item, tekan Spasi atau Enter. Pilih tempatnya dengan tombol panah atas dan bawah, lalu tekan Spasi atau Enter untuk melepasnya, atau Escape untuk batal.",
+    "drag_picked_up": "{{name}} diangkat.",
+    "drag_no_change": "{{name}} tetap di tempatnya.",
+    "drag_before": "{{name}} akan berada sebelum {{target}}.",
+    "drag_after": "{{name}} akan berada setelah {{target}}.",
+    "drag_into": "{{name}} akan masuk ke {{target}}.",
+    "drag_ungroup": "{{name}} dikeluarkan dari grupnya.",
+    "drag_top_level": "{{name}} pindah ke tingkat teratas.",
+    "drag_cancelled": "Pemindahan {{name}} dibatalkan.",
+    "group": "Grup",
+    "none": "Tanpa grup",
+    "add_monitors": "Tambahkan monitor dari grup",
+    "add_monitors_failed": "Gagal menambahkan monitor dari grup"
   }
 }

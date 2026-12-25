@@ -1012,6 +1012,12 @@
           "label": "Etiketter",
           "no_tags": "Ingen tags tilgængelige",
           "placeholder": "Vælg tags"
+        },
+        "upside_down": {
+          "description": "Et tjek, der fejler, tæller som \"{{up}}\", og et, der lykkes, som \"{{down}}\". For eksempel til en port, der skal forblive lukket.",
+          "label": "Omvendt tilstand",
+          "push_description": "Et push sætter monitoren til \"{{down}}\", og et interval uden push sætter den tilbage til \"{{up}}\".",
+          "slow_response_off": "I omvendt tilstand er advarsler om langsom svartid slået fra: monitoren er \"{{up}}\", når dens tjek fejler."
         }
       },
       "snmp": {
@@ -2045,7 +2051,8 @@
         "notificationChannels": "Notifikationskanaler",
         "monitors": "Monitorer",
         "maintenances": "Vedligeholdelsesvinduer",
-        "statusPages": "Statussider"
+        "statusPages": "Statussider",
+        "monitorGroups": "Monitorgrupper"
       },
       "changes": {
         "tag_reused": "Tagget \"{{name}}\" findes allerede i dette arbejdsområde, så monitorerne bruger det.",
@@ -2158,7 +2165,25 @@
     "show_locations_info": "For overvågninger, der kontrolleres fra flere placeringer, vises status og historik for hver placering",
     "slug_already_used": "En anden statusside bruger allerede denne adresse",
     "update_status_page": "Opdater Statusside",
-    "view_page": "Vis side"
+    "view_page": "Vis side",
+    "sections": {
+      "add": "Tilføj sektion",
+      "add_group": "Tilføj gruppe som sektion",
+      "add_group_failed": "Gruppen kunne ikke tilføjes som sektion",
+      "drag_outside": "{{name}} tages ud af sin sektion.",
+      "empty": "Ingen monitorer i denne sektion. Træk en hertil, eller tilføj en nedenfor.",
+      "move_down": "Flyt sektionen {{name}} ned",
+      "move_up": "Flyt sektionen {{name}} op",
+      "name": "Sektionsnavn",
+      "name_required": "Angiv et navn til sektionen",
+      "name_too_long": "Et sektionsnavn må højst have {{max}} tegn",
+      "outside": "Monitorer uden sektion",
+      "outside_empty": "Træk en monitor hertil for at tage den ud af sin sektion.",
+      "remove": "Fjern sektionen {{name}}",
+      "remove_hint": "Når du fjerner en sektion, bliver dens monitorer på siden uden for sektionerne.",
+      "remove_monitor": "Fjern {{name}}",
+      "unnamed": "Sektion {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Denne handling kan ikke fortrydes. Dette vil permanent slette taggen \"{{name}}\" og fjerne den fra alle monitorer.",
@@ -2340,5 +2365,44 @@
     "days": "{{value}} dage",
     "near": "Tæt på grænsen",
     "reached": "På grænsen"
+  },
+  "monitor_groups": {
+    "edit": "Rediger grupper",
+    "edit_done": "Færdig",
+    "new_group": "Ny gruppe",
+    "new_group_inside": "Ny undergruppe",
+    "rename": "Omdøb",
+    "move_to": "Flyt til",
+    "top_level": "Øverste niveau",
+    "pause_all": "Sæt alle på pause",
+    "resume_all": "Genoptag alle",
+    "resume_all_hint": "Monitorer, der er sat på pause enkeltvis, genoptages også.",
+    "actions": "Handlinger for {{name}}",
+    "running_count": "{{running}} af {{total}} kører",
+    "nothing_running": "Intet kører",
+    "empty": "Ingen monitorer i denne gruppe",
+    "drop_ungrouped": "Slip her for at tage den ud af gruppen",
+    "move_inside": "Flyt ind i",
+    "name": "Gruppenavn",
+    "pause_title": "Sæt alle monitorer i {{name}} på pause?",
+    "pause_description": "Ingen monitor i denne gruppe eller dens undergrupper tjekkes, før den genoptages.",
+    "delete_title": "Slet gruppen {{name}}?",
+    "delete_description": "Dens monitorer og undergrupper beholdes og rykker et niveau op.",
+    "save_failed": "Gruppen kunne ikke ændres",
+    "move_failed": "Flytningen mislykkedes, så alt er tilbage på plads",
+    "reorder": "Omarranger {{name}}",
+    "drag_instructions": "Tryk på mellemrum eller Enter for at flytte. Vælg placeringen med pil op og pil ned, og tryk på mellemrum eller Enter for at slippe, eller Escape for at annullere.",
+    "drag_picked_up": "{{name}} er taget op.",
+    "drag_no_change": "{{name}} bliver, hvor den er.",
+    "drag_before": "{{name}} flyttes før {{target}}.",
+    "drag_after": "{{name}} flyttes efter {{target}}.",
+    "drag_into": "{{name}} flyttes ind i {{target}}.",
+    "drag_ungroup": "{{name}} tages ud af sin gruppe.",
+    "drag_top_level": "{{name}} flyttes til øverste niveau.",
+    "drag_cancelled": "Flytningen af {{name}} blev annulleret.",
+    "group": "Gruppe",
+    "none": "Ingen gruppe",
+    "add_monitors": "Tilføj en gruppes monitorer",
+    "add_monitors_failed": "Gruppens monitorer kunne ikke tilføjes"
   }
 }

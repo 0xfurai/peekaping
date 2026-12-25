@@ -1012,6 +1012,12 @@
           "label": "Etiquetas",
           "no_tags": "Nenhuma tag disponível",
           "placeholder": "Selecione tags"
+        },
+        "upside_down": {
+          "description": "Uma verificação que falha conta como \"{{up}}\", e uma que tem sucesso como \"{{down}}\". Por exemplo, para uma porta que deve permanecer fechada.",
+          "label": "Modo invertido",
+          "push_description": "Um push coloca o monitor em \"{{down}}\", e um intervalo sem push o traz de volta para \"{{up}}\".",
+          "slow_response_off": "No modo invertido, os alertas de resposta lenta ficam desativados: o monitor está em \"{{up}}\" quando a verificação falha."
         }
       },
       "snmp": {
@@ -2045,7 +2051,8 @@
         "notificationChannels": "Canais de notificação",
         "monitors": "Monitores",
         "maintenances": "Janelas de manutenção",
-        "statusPages": "Páginas de status"
+        "statusPages": "Páginas de status",
+        "monitorGroups": "Grupos de monitores"
       },
       "changes": {
         "tag_reused": "A tag \"{{name}}\" já existe neste espaço de trabalho, então os monitores dela a usam.",
@@ -2158,7 +2165,25 @@
     "show_locations_info": "Para monitores verificados de várias localizações, mostra o status e o histórico de cada uma",
     "slug_already_used": "Outra página de status já usa este endereço",
     "update_status_page": "Atualizar Página de Status",
-    "view_page": "Ver Página"
+    "view_page": "Ver Página",
+    "sections": {
+      "add": "Adicionar seção",
+      "add_group": "Adicionar grupo como seção",
+      "add_group_failed": "Não foi possível adicionar o grupo como seção",
+      "drag_outside": "{{name}} sai da sua seção.",
+      "empty": "Nenhum monitor nesta seção. Arraste um para cá ou adicione um abaixo.",
+      "move_down": "Mover a seção {{name}} para baixo",
+      "move_up": "Mover a seção {{name}} para cima",
+      "name": "Nome da seção",
+      "name_required": "Digite um nome para esta seção",
+      "name_too_long": "O nome de uma seção pode ter no máximo {{max}} caracteres",
+      "outside": "Monitores sem seção",
+      "outside_empty": "Arraste um monitor para cá para tirá-lo da seção.",
+      "remove": "Remover a seção {{name}}",
+      "remove_hint": "Ao remover uma seção, os monitores dela continuam na página, fora das seções.",
+      "remove_monitor": "Remover {{name}}",
+      "unnamed": "Seção {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Esta ação não pode ser desfeita. Isso excluirá permanentemente a tag \"{{name}}\" e a removerá de todos os monitores.",
@@ -2340,5 +2365,44 @@
     "days": "{{value}} dias",
     "near": "Perto do limite",
     "reached": "No limite"
+  },
+  "monitor_groups": {
+    "edit": "Editar grupos",
+    "edit_done": "Concluir",
+    "new_group": "Novo grupo",
+    "new_group_inside": "Novo subgrupo",
+    "rename": "Renomear",
+    "move_to": "Mover para",
+    "top_level": "Nível superior",
+    "pause_all": "Pausar todos",
+    "resume_all": "Retomar todos",
+    "resume_all_hint": "Os monitores pausados um a um também são retomados.",
+    "actions": "Ações de {{name}}",
+    "running_count": "{{running}} de {{total}} em execução",
+    "nothing_running": "Nada em execução",
+    "empty": "Nenhum monitor neste grupo",
+    "drop_ungrouped": "Solte aqui para tirar do grupo",
+    "move_inside": "Mover para dentro",
+    "name": "Nome do grupo",
+    "pause_title": "Pausar todos os monitores de {{name}}?",
+    "pause_description": "Nenhum monitor deste grupo ou dos subgrupos é verificado até ser retomado.",
+    "delete_title": "Excluir o grupo {{name}}?",
+    "delete_description": "Os monitores e subgrupos são mantidos e sobem um nível.",
+    "save_failed": "Não foi possível alterar o grupo",
+    "move_failed": "Não foi possível mover, então voltou para o lugar",
+    "reorder": "Reordenar {{name}}",
+    "drag_instructions": "Para mover um item, pressione Espaço ou Enter. Escolha o destino com as setas para cima e para baixo e pressione Espaço ou Enter para soltar, ou Escape para cancelar.",
+    "drag_picked_up": "{{name}} selecionado.",
+    "drag_no_change": "{{name}} fica onde está.",
+    "drag_before": "{{name}} vai para antes de {{target}}.",
+    "drag_after": "{{name}} vai para depois de {{target}}.",
+    "drag_into": "{{name}} vai para dentro de {{target}}.",
+    "drag_ungroup": "{{name}} sai do grupo.",
+    "drag_top_level": "{{name}} vai para o nível superior.",
+    "drag_cancelled": "A movimentação de {{name}} foi cancelada.",
+    "group": "Grupo",
+    "none": "Sem grupo",
+    "add_monitors": "Adicionar os monitores de um grupo",
+    "add_monitors_failed": "Não foi possível adicionar os monitores do grupo"
   }
 }

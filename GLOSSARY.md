@@ -112,6 +112,10 @@ _Avoid_: Online, healthy
 The monitor's checks are failing and its max retries are used up.
 _Avoid_: Offline, failed
 
+**Upside-down monitor**:
+A monitor whose results are turned around: a check that fails counts as Up, and one that passes as Down. A push takes an upside-down push monitor Down, and an interval without one brings it back Up. Retries, the location rule and notifications follow the turned-around status, and Maintenance is never turned. It has no slow response alerts, since it is Up when its check fails. A probe reports what its check found, and the server turns it around.
+_Avoid_: Inverted, reversed, negated
+
 **Pending**:
 The monitor's latest check failed, but it still has retries left before it counts as Down. Pending is also the status of a new monitor before its first check.
 _Avoid_: Degraded, warning, retrying
@@ -182,6 +186,10 @@ _Avoid_: Schedule type
 **Status page**:
 A public page showing the status and uptime of a chosen set of monitors. Once published, it's served at its slug and at any custom domains.
 _Avoid_: Dashboard, public page
+
+**Status page section**:
+A named part of a status page that holds some of its monitors. A page lists its sections in order, and each section its monitors in order. A monitor on a page is in one section of it or none, and the page shows those in none first. A section belongs to one page and says nothing about monitor groups.
+_Avoid_: Group (that's a monitor group), category, component
 
 **Custom domain**:
 A domain name that serves a status page, such as `status.example.com`.

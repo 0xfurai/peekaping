@@ -1012,6 +1012,12 @@
           "label": "Oznake",
           "no_tags": "Nobene oznake ni na voljo",
           "placeholder": "Izberi oznake"
+        },
+        "upside_down": {
+          "description": "Neuspešno preverjanje šteje kot »{{up}}«, uspešno pa kot »{{down}}«. Na primer za vrata, ki morajo ostati zaprta.",
+          "label": "Obrnjeni način",
+          "push_description": "Push preklopi monitor v »{{down}}«, interval brez pusha pa ga vrne v »{{up}}«.",
+          "slow_response_off": "V obrnjenem načinu so opozorila za počasen odziv izklopljena: monitor je »{{up}}«, ko njegovo preverjanje ne uspe."
         }
       },
       "snmp": {
@@ -2045,7 +2051,8 @@
         "notificationChannels": "Kanali za obvestila",
         "monitors": "Monitorji",
         "maintenances": "Okna vzdrževanja",
-        "statusPages": "Statusne strani"
+        "statusPages": "Statusne strani",
+        "monitorGroups": "Skupine monitorjev"
       },
       "changes": {
         "tag_reused": "Oznaka \"{{name}}\" je v tem delovnem prostoru že na voljo, zato jo uporabljajo njeni monitorji.",
@@ -2158,7 +2165,25 @@
     "show_locations_info": "Pri monitorjih, ki se preverjajo z več lokacij, prikaže stanje in zgodovino vsake lokacije",
     "slug_already_used": "Ta naslov že uporablja druga stran stanja",
     "update_status_page": "Posodobi statusno stran",
-    "view_page": "Ogled strani"
+    "view_page": "Ogled strani",
+    "sections": {
+      "add": "Dodaj razdelek",
+      "add_group": "Dodaj skupino kot razdelek",
+      "add_group_failed": "Skupine ni bilo mogoče dodati kot razdelek",
+      "drag_outside": "{{name}} bo odstranjen iz razdelka.",
+      "empty": "V tem razdelku ni monitorjev. Povlecite ga sem ali ga dodajte spodaj.",
+      "move_down": "Premakni razdelek {{name}} navzdol",
+      "move_up": "Premakni razdelek {{name}} navzgor",
+      "name": "Ime razdelka",
+      "name_required": "Vnesite ime tega razdelka",
+      "name_too_long": "Ime razdelka ima lahko največ {{max}} znakov",
+      "outside": "Monitorji brez razdelka",
+      "outside_empty": "Povlecite monitor sem, da ga odstranite iz razdelka.",
+      "remove": "Odstrani razdelek {{name}}",
+      "remove_hint": "Če odstranite razdelek, njegovi monitorji ostanejo na strani zunaj razdelkov.",
+      "remove_monitor": "Odstrani {{name}}",
+      "unnamed": "Razdelek {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Ta dejanje ni mogoče povrniti. S tem bo tag \"{{name}}\" trajno izbrisan in odstranjen iz vseh monitorjev.",
@@ -2340,5 +2365,44 @@
     "days": "{{value}} d",
     "near": "Blizu omejitve",
     "reached": "Na omejitvi"
+  },
+  "monitor_groups": {
+    "edit": "Uredi skupine",
+    "edit_done": "Končano",
+    "new_group": "Nova skupina",
+    "new_group_inside": "Nova podskupina",
+    "rename": "Preimenuj",
+    "move_to": "Premakni v",
+    "top_level": "Najvišja raven",
+    "pause_all": "Zaustavi vse",
+    "resume_all": "Nadaljuj vse",
+    "resume_all_hint": "Nadaljujejo se tudi monitorji, zaustavljeni posamično.",
+    "actions": "Dejanja za {{name}}",
+    "running_count": "Deluje {{running}} od {{total}}",
+    "nothing_running": "Nič ne deluje",
+    "empty": "V tej skupini ni monitorjev",
+    "drop_ungrouped": "Spustite sem, da ga odstranite iz skupine",
+    "move_inside": "Premakni noter",
+    "name": "Ime skupine",
+    "pause_title": "Zaustavim vse monitorje v {{name}}?",
+    "pause_description": "Noben monitor v tej skupini ali njenih podskupinah se ne preverja, dokler ga ne nadaljujete.",
+    "delete_title": "Izbrišem skupino {{name}}?",
+    "delete_description": "Njeni monitorji in podskupine ostanejo in se premaknejo raven višje.",
+    "save_failed": "Skupine ni bilo mogoče spremeniti",
+    "move_failed": "Premik ni uspel, zato je vse spet na svojem mestu",
+    "reorder": "Prerazporedi {{name}}",
+    "drag_instructions": "Za premik pritisnite preslednico ali Enter. Mesto izberite s puščicama gor in dol, nato pritisnite preslednico ali Enter, da element spustite, ali Escape za preklic.",
+    "drag_picked_up": "Izbrano: {{name}}.",
+    "drag_no_change": "{{name}} ostane na mestu.",
+    "drag_before": "{{name}} bo pred {{target}}.",
+    "drag_after": "{{name}} bo za {{target}}.",
+    "drag_into": "{{name}} bo v {{target}}.",
+    "drag_ungroup": "{{name}} bo odstranjen iz skupine.",
+    "drag_top_level": "{{name}} gre na najvišjo raven.",
+    "drag_cancelled": "Premik elementa {{name}} je preklican.",
+    "group": "Skupina",
+    "none": "Brez skupine",
+    "add_monitors": "Dodaj monitorje skupine",
+    "add_monitors_failed": "Monitorjev skupine ni bilo mogoče dodati"
   }
 }

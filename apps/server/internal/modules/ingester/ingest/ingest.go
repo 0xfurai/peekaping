@@ -6,6 +6,7 @@ package ingest
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"peekaping/internal/modules/shared"
@@ -43,15 +44,39 @@ type Result struct {
 	MonitorSlowResponseMultiplier  *float64
 	MonitorSlowResponseMinMs       *int
 	MonitorSlowResponseConsecutive int
-	MonitorConfig                  string
-	Status                         shared.MonitorStatus
-	Message                        string
-	PingMs                         int
-	StartTime                      time.Time
-	EndTime                        time.Time
-	IsUnderMaintenance             bool
-	TLSInfo                        *shared.TLSInfo
-	CheckCertExpiry                bool
+	// MonitorUpsideDown is whether the monitor turns its results around. Status, Message and PingMs
+	// are what the check found all the same: Judged has them turned.
+	MonitorUpsideDown  bool
+	MonitorConfig      string
+	Status             shared.MonitorStatus
+	Message            string
+	PingMs             int
+	StartTime          time.Time
+	EndTime            time.Time
+	IsUnderMaintenance bool
+	TLSInfo            *shared.TLSInfo
+	CheckCertExpiry    bool
+}
+
+// Judged is the result as the monitor counts it. For an upside-down monitor, a check that passed is
+// Down, and one that failed (a Pending one too, as everywhere in the ingest logic) is Up, without a
+// response time: nothing answered as it should. The message keeps what the check found and says that
+// the monitor is upside down. Maintenance is never turned, and any other monitor's result is returned as
+// it is. The result it is called on stays as it was, and calling it on a turned one changes nothing.
+func (r *Result) Judged() *Result {
+	if !r.MonitorUpsideDown || r.Status == shared.MonitorStatusMaintenance {
+		return r
+	}
+	judged := *r
+	judged.MonitorUpsideDown = false
+	if r.Status == shared.MonitorStatusUp {
+		judged.Status = shared.MonitorStatusDown
+	} else {
+		judged.Status = shared.MonitorStatusUp
+		judged.PingMs = 0
+	}
+	judged.Message = strings.TrimSpace(r.Message + " (upside down)")
+	return &judged
 }
 
 // Service turns check results into heartbeats: ADR 0002's "ingest a result". Package ingester's

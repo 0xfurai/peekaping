@@ -143,6 +143,11 @@ type Monitor struct {
 	SlowResponseMinMs       *int             `json:"slow_response_min_ms" nullable:"true" doc:"With baseline slow response mode, the minimum response time floor in milliseconds below which no slow response alert is sent. Null with any other mode." example:"100"`
 	SlowResponseConsecutive int              `json:"slow_response_consecutive" doc:"How many consecutive slow Up checks are required before a slow response notification is sent." example:"3"`
 
+	// UpsideDown is whether the monitor's results are turned around: a failed check is Up and one
+	// that passes is Down. The ingest logic turns them (ingest.Result.Judged); what runs the check
+	// reports what it found.
+	UpsideDown bool `json:"upside_down" doc:"Whether the monitor is upside down: a check that fails counts as Up, and one that passes as Down. For a push monitor, a push takes it Down and an interval without one brings it back Up." example:"false"`
+
 	Active bool          `json:"active"`
 	Status MonitorStatus `json:"status"`
 
@@ -285,6 +290,7 @@ type UpdateMonitor struct {
 	SlowResponseMultiplier  *float64          `json:"slow_response_multiplier"`
 	SlowResponseMinMs       *int              `json:"slow_response_min_ms"`
 	SlowResponseConsecutive *int              `json:"slow_response_consecutive"`
+	UpsideDown              *bool             `json:"upside_down"`
 	Active                  *bool             `json:"active"`
 	Status                  *MonitorStatus    `json:"status"`
 	Config                  *string           `json:"config"`

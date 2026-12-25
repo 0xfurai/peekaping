@@ -1012,6 +1012,12 @@
           "label": "標籤",
           "no_tags": "無可用標籤",
           "placeholder": "選擇標籤"
+        },
+        "upside_down": {
+          "description": "檢查失敗會當作「{{up}}」，檢查成功就當作「{{down}}」。例如用嚟監控一個必須保持關閉嘅連接埠。",
+          "label": "反轉模式",
+          "push_description": "收到推送時監控會變成「{{down}}」，過咗一個冇推送嘅間隔就會變返「{{up}}」。",
+          "slow_response_off": "反轉模式下慢回應警示會關閉：監控喺檢查失敗時先係「{{up}}」。"
         }
       },
       "snmp": {
@@ -2045,7 +2051,8 @@
         "notificationChannels": "通知渠道",
         "monitors": "監控",
         "maintenances": "維護時段",
-        "statusPages": "狀態頁面"
+        "statusPages": "狀態頁面",
+        "monitorGroups": "監控器群組"
       },
       "changes": {
         "tag_reused": "標籤「{{name}}」已經喺呢個工作區入面，所以佢嘅監控會用佢。",
@@ -2158,7 +2165,25 @@
     "show_locations_info": "對於由多個位置檢查嘅監測，會顯示每個位置嘅狀態同歷史",
     "slug_already_used": "另一個狀態頁已經用緊呢個地址",
     "update_status_page": "更新狀態頁面",
-    "view_page": "查看頁面"
+    "view_page": "查看頁面",
+    "sections": {
+      "add": "加分節",
+      "add_group": "將群組加做分節",
+      "add_group_failed": "加唔到群組做分節",
+      "drag_outside": "{{name}} 會移出分節。",
+      "empty": "呢個分節冇監控器。拖一個嚟呢度，或者喺下面加。",
+      "move_down": "將分節 {{name}} 移落",
+      "move_up": "將分節 {{name}} 移上",
+      "name": "分節名",
+      "name_required": "請輸入呢個分節嘅名",
+      "name_too_long": "分節名最多 {{max}} 個字元",
+      "outside": "唔屬於任何分節嘅監控器",
+      "outside_empty": "拖監控器嚟呢度，就可以移出佢嘅分節。",
+      "remove": "移除分節 {{name}}",
+      "remove_hint": "移除分節之後，入面嘅監控器仍然留喺頁面，唔屬於任何分節。",
+      "remove_monitor": "移除 {{name}}",
+      "unnamed": "分節 {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "此操作無法復原。將永久刪除標籤「{{name}}」，並從所有監控中移除。",
@@ -2340,5 +2365,44 @@
     "days": "{{value}} 日",
     "near": "接近限額",
     "reached": "已達限額"
+  },
+  "monitor_groups": {
+    "edit": "編輯群組",
+    "edit_done": "完成",
+    "new_group": "新增群組",
+    "new_group_inside": "喺入面新增群組",
+    "rename": "改名",
+    "move_to": "搬去",
+    "top_level": "最頂層",
+    "pause_all": "全部暫停",
+    "resume_all": "全部恢復",
+    "resume_all_hint": "逐個暫停咗嘅監控器都會恢復。",
+    "actions": "{{name}} 嘅操作",
+    "running_count": "{{total}} 個入面有 {{running}} 個運行緊",
+    "nothing_running": "冇嘢運行緊",
+    "empty": "呢個群組冇監控器",
+    "drop_ungrouped": "拖嚟呢度就可以移出群組",
+    "move_inside": "搬入去",
+    "name": "群組名",
+    "pause_title": "暫停晒 {{name}} 入面嘅監控器？",
+    "pause_description": "未恢復之前，呢個群組同子群組入面嘅監控器都唔會檢查。",
+    "delete_title": "刪除群組 {{name}}？",
+    "delete_description": "入面嘅監控器同子群組會保留，並且上移一層。",
+    "save_failed": "改唔到群組",
+    "move_failed": "搬唔到，所以已經放返原位",
+    "reorder": "調整 {{name}} 嘅次序",
+    "drag_instructions": "要搬項目，就撳空白鍵或者 Enter。用上下箭嘴鍵揀位置，再撳空白鍵或者 Enter 放低，或者撳 Esc 取消。",
+    "drag_picked_up": "拎起咗 {{name}}。",
+    "drag_no_change": "{{name}} 留喺原位。",
+    "drag_before": "{{name}} 會搬到 {{target}} 前面。",
+    "drag_after": "{{name}} 會搬到 {{target}} 後面。",
+    "drag_into": "{{name}} 會搬入 {{target}}。",
+    "drag_ungroup": "{{name}} 會移出群組。",
+    "drag_top_level": "{{name}} 會搬到最頂層。",
+    "drag_cancelled": "取消咗搬 {{name}}。",
+    "group": "群組",
+    "none": "冇群組",
+    "add_monitors": "加入某個群組嘅監控器",
+    "add_monitors_failed": "加唔到群組嘅監控器"
   }
 }

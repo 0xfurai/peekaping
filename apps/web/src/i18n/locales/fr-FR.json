@@ -1012,6 +1012,12 @@
           "label": "Étiquettes",
           "no_tags": "Aucun tag disponible",
           "placeholder": "Sélectionner des étiquettes"
+        },
+        "upside_down": {
+          "description": "Une vérification qui échoue compte comme « {{up}} », et une qui réussit comme « {{down}} ». Par exemple, pour un port qui doit rester fermé.",
+          "label": "Mode inversé",
+          "push_description": "Un push fait passer le moniteur à « {{down}} », et un intervalle sans push le ramène à « {{up}} ».",
+          "slow_response_off": "En mode inversé, les alertes de réponse lente sont désactivées : le moniteur est « {{up}} » quand sa vérification échoue."
         }
       },
       "snmp": {
@@ -2045,7 +2051,8 @@
         "notificationChannels": "Canaux de notification",
         "monitors": "Moniteurs",
         "maintenances": "Fenêtres de maintenance",
-        "statusPages": "Pages d'état"
+        "statusPages": "Pages d'état",
+        "monitorGroups": "Groupes de moniteurs"
       },
       "changes": {
         "tag_reused": "Le tag \"{{name}}\" existe déjà dans cet espace de travail, donc ses moniteurs l'utilisent.",
@@ -2158,7 +2165,25 @@
     "show_locations_info": "Pour les moniteurs vérifiés depuis plusieurs emplacements, affiche l'état et l'historique de chacun",
     "slug_already_used": "Une autre page d'état utilise déjà cette adresse",
     "update_status_page": "Mettre à jour la page de statut",
-    "view_page": "Afficher la page"
+    "view_page": "Afficher la page",
+    "sections": {
+      "add": "Ajouter une section",
+      "add_group": "Ajouter un groupe comme section",
+      "add_group_failed": "Impossible d'ajouter le groupe comme section",
+      "drag_outside": "{{name}} sort de sa section.",
+      "empty": "Aucun moniteur dans cette section. Faites-en glisser un ici ou ajoutez-en un ci-dessous.",
+      "move_down": "Descendre la section {{name}}",
+      "move_up": "Monter la section {{name}}",
+      "name": "Nom de la section",
+      "name_required": "Saisissez un nom pour cette section",
+      "name_too_long": "Le nom d'une section peut contenir {{max}} caractères au maximum",
+      "outside": "Moniteurs hors section",
+      "outside_empty": "Faites glisser un moniteur ici pour le sortir de sa section.",
+      "remove": "Retirer la section {{name}}",
+      "remove_hint": "Retirer une section garde ses moniteurs sur la page, hors de toute section.",
+      "remove_monitor": "Retirer {{name}}",
+      "unnamed": "Section {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Cette action ne peut pas être annulée. Cela supprimera définitivement l'étiquette \"{{name}}\" et la retirera de tous les moniteurs.",
@@ -2340,5 +2365,44 @@
     "days": "{{value}} jours",
     "near": "Proche de la limite",
     "reached": "Limite atteinte"
+  },
+  "monitor_groups": {
+    "edit": "Modifier les groupes",
+    "edit_done": "Terminé",
+    "new_group": "Nouveau groupe",
+    "new_group_inside": "Nouveau sous-groupe",
+    "rename": "Renommer",
+    "move_to": "Déplacer vers",
+    "top_level": "Niveau supérieur",
+    "pause_all": "Tout mettre en pause",
+    "resume_all": "Tout reprendre",
+    "resume_all_hint": "Les moniteurs mis en pause un par un reprennent aussi.",
+    "actions": "Actions pour {{name}}",
+    "running_count": "{{running}} sur {{total}} en cours",
+    "nothing_running": "Rien en cours",
+    "empty": "Aucun moniteur dans ce groupe",
+    "drop_ungrouped": "Déposez ici pour le sortir de son groupe",
+    "move_inside": "Placer dedans",
+    "name": "Nom du groupe",
+    "pause_title": "Mettre en pause tous les moniteurs de {{name}} ?",
+    "pause_description": "Aucun moniteur de ce groupe ni de ses sous-groupes n'est vérifié tant qu'il n'est pas repris.",
+    "delete_title": "Supprimer le groupe {{name}} ?",
+    "delete_description": "Ses moniteurs et sous-groupes sont conservés et remontent d'un niveau.",
+    "save_failed": "Impossible de modifier le groupe",
+    "move_failed": "Déplacement impossible, tout est revenu à sa place",
+    "reorder": "Réorganiser {{name}}",
+    "drag_instructions": "Pour déplacer un élément, appuyez sur Espace ou Entrée. Choisissez sa place avec les flèches haut et bas, puis appuyez sur Espace ou Entrée pour le déposer, ou sur Échap pour annuler.",
+    "drag_picked_up": "{{name}} saisi.",
+    "drag_no_change": "{{name}} reste à sa place.",
+    "drag_before": "{{name}} passe avant {{target}}.",
+    "drag_after": "{{name}} passe après {{target}}.",
+    "drag_into": "{{name}} va dans {{target}}.",
+    "drag_ungroup": "{{name}} sort de son groupe.",
+    "drag_top_level": "{{name}} passe au niveau supérieur.",
+    "drag_cancelled": "Déplacement de {{name}} annulé.",
+    "group": "Groupe",
+    "none": "Aucun groupe",
+    "add_monitors": "Ajouter les moniteurs d'un groupe",
+    "add_monitors_failed": "Impossible d'ajouter les moniteurs du groupe"
   }
 }
