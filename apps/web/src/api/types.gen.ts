@@ -2430,6 +2430,10 @@ export type WorkspaceportChange = {
    */
   kind: string;
   /**
+   * The names of the monitors the change also affects, for example those that used a skipped channel
+   */
+  monitors?: Array<string> | null;
+  /**
    * The record's name, title, slug, domain or address, to tell it by
    */
   name?: string;
@@ -2444,11 +2448,13 @@ export type WorkspaceportChange = {
     | "tag"
     | "proxy"
     | "notificationChannel"
+    | "monitorGroup"
     | "monitor"
     | "maintenance"
     | "statusPage"
     | "customDomain"
-    | "settings";
+    | "settings"
+    | "file";
   /**
    * The record's ref in the file
    */
