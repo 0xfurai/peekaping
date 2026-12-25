@@ -146,7 +146,7 @@ type HTTPConfig struct {
 	Headers             string   `json:"headers" validate:"omitempty,json"`
 	Encoding            string   `json:"encoding" validate:"required,oneof=json form xml text"`
 	Body                string   `json:"body" validate:"omitempty"`
-	AcceptedStatusCodes []string `json:"accepted_statuscodes" validate:"required,dive,oneof=2XX 3XX 4XX 5XX"`
+	AcceptedStatusCodes []string `json:"accepted_statuscodes" validate:"required,dive,accepted_statuscode"`
 	MaxRedirects        *int     `json:"max_redirects,omitempty" validate:"omitempty,min=0"` // nil: defaultMaxRedirects; 0: follow none
 	IgnoreTlsErrors     bool     `json:"ignore_tls_errors"`
 	CheckCertExpiry     bool     `json:"check_cert_expiry"`
@@ -233,7 +233,7 @@ func (t *TLSInterceptor) Reset() {
 	t.tlsInfo = nil
 }
 
-// registerConfigValidation registers the config's rule on the shared validator once. The
+// registerConfigValidation registers the config's rules on the shared validator once. The
 // validator's Register methods are not safe while another goroutine validates, and the API tests
 // build many servers in one process while others check monitors.
 var registerConfigValidation sync.Once
@@ -241,6 +241,7 @@ var registerConfigValidation sync.Once
 func NewHTTPExecutor(logger *zap.SugaredLogger) *HTTPExecutor {
 	registerConfigValidation.Do(func() {
 		validation.Validate.RegisterStructValidation(HTTPConfigStructLevelValidation, HTTPConfig{})
+		validation.Validate.RegisterValidation("accepted_statuscode", validateAcceptedStatusCode)
 	})
 
 	return &HTTPExecutor{
@@ -338,10 +339,34 @@ var statusPatternRanges = map[string][2]int{
 	"5XX": {500, 600},
 }
 
-// Helper to check if status code matches accepted patterns
+// acceptedStatusRange is the codes an accepted status covers, from the first to the one after the
+// last: a pattern such as "2XX" covers its hundred codes, and a code from 100 to 599, such as "204",
+// covers itself. ok is false for anything else.
+func acceptedStatusRange(accepted string) (from, to int, ok bool) {
+	if codes, ok := statusPatternRanges[accepted]; ok {
+		return codes[0], codes[1], true
+	}
+	if len(accepted) != 3 {
+		return 0, 0, false
+	}
+	code, err := strconv.Atoi(accepted)
+	if err != nil || code < 100 || code > 599 {
+		return 0, 0, false
+	}
+	return code, code + 1, true
+}
+
+// validateAcceptedStatusCode is the accepted_statuscode rule: a status pattern such as "2XX", or one
+// status code from 100 to 599
+func validateAcceptedStatusCode(fl validator.FieldLevel) bool {
+	_, _, ok := acceptedStatusRange(fl.Field().String())
+	return ok
+}
+
+// isStatusAccepted reports whether the status code is one that a pattern or a code in accepted covers
 func isStatusAccepted(statusCode int, accepted []string) bool {
-	for _, pattern := range accepted {
-		if codes, ok := statusPatternRanges[pattern]; ok && statusCode >= codes[0] && statusCode < codes[1] {
+	for _, status := range accepted {
+		if from, to, ok := acceptedStatusRange(status); ok && statusCode >= from && statusCode < to {
 			return true
 		}
 	}
@@ -1022,11 +1047,10 @@ func (h *HTTPExecutor) evaluateResponse(m *Monitor, cfg *HTTPConfig, resp *http.
 	}
 
 	// Read response body for content validation
-	bodyBytes, err := io.ReadAll(resp.Body)
+	responseBody, err := readResponseBody(resp)
 	if err != nil {
 		return down(fmt.Sprintf("Failed to read response body: %v", err))
 	}
-	var responseBody = string(bodyBytes)
 	h.logger.Debugf("Response body length: %d", len(responseBody))
 
 	// Check keyword if specified
@@ -1048,6 +1072,18 @@ func (h *HTTPExecutor) evaluateResponse(m *Monitor, cfg *HTTPConfig, resp *http.
 		EndTime:   endTime,
 		TLSInfo:   tlsInfo,
 	}
+}
+
+// readResponseBody reads the body the keyword and JSON query checks look at. A 101 Switching
+// Protocols response, which a check can accept, has no body: its Body is the upgraded connection,
+// which stays open until the peer closes it, so it is closed unread and the checks see no body.
+func readResponseBody(resp *http.Response) (string, error) {
+	if resp.StatusCode == http.StatusSwitchingProtocols {
+		_ = resp.Body.Close()
+		return "", nil
+	}
+	body, err := io.ReadAll(resp.Body)
+	return string(body), err
 }
 
 // httpKeywordFailure describes how the body fails the keyword check, or is empty when it passes

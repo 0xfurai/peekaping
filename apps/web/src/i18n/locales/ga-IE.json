@@ -750,6 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Códanna Stádais Ghabhann",
+          "accepted_status_codes_description": "Roghnaigh aicme mar 2XX, nó cuardaigh cód mar 200 nó 301 agus roghnaigh é. Chun glacadh leis an gcód sin amháin, bain na roghanna eile.",
           "ignore_tls": "Déan neamhaird de earráidí TLS/SSL ar shuíomhanna HTTPS",
           "ignore_tls_description": "Scipeáil bhailíocht teastais TLS. Bain úsáid leis le cúram – torthaíonn sé nascanna níos neamhshábháilte.",
           "max_redirects": "Athruithe Uachtair",

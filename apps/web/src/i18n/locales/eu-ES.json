@@ -750,6 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Onartutako egoera kodeak",
+          "accepted_status_codes_description": "Aukeratu klase bat, adibidez 2XX, edo bilatu kode bat, adibidez 200 edo 301, eta hautatu. Kode hori bakarrik onartzeko, kendu beste hautapenak.",
           "ignore_tls": "Ez kontuan hartu TLS/SSL akatsak HTTPS webguneetan",
           "ignore_tls_description": "Saltatu TLS ziurtagiriaren balidazioa. Kontuz erabili - honek konekzioak segurtasun gutxiagoa egiten du.",
           "max_redirects": "Gehieneko birbideraketak",

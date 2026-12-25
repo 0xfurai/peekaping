@@ -750,6 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Mã trạng thái được chấp nhận",
+          "accepted_status_codes_description": "Chọn một nhóm như 2XX, hoặc tìm một mã như 200 hay 301 rồi chọn nó. Để chỉ chấp nhận mã đó, hãy bỏ các lựa chọn khác.",
           "ignore_tls": "Bỏ qua lỗi TLS/SSL cho trang web HTTPS",
           "ignore_tls_description": "Bỏ qua xác thực chứng chỉ TLS. Sử dụng cẩn thận – điều này làm cho kết nối kém an toàn hơn.",
           "max_redirects": "Số lần chuyển hướng tối đa",

@@ -1866,6 +1866,82 @@ func TestHTTPExecutor_Execute_NullMaxRedirectsFollowsUpToTen(t *testing.T) {
 	assert.Equal(t, shared.MonitorStatusUp, result.Status, result.Message)
 }
 
+// A monitor that accepts one status code is Up on that code and Down on any other, also on another
+// code of the same class
+func TestHTTPExecutor_Execute_AcceptsASpecificStatusCode(t *testing.T) {
+	executor := NewHTTPExecutor(zap.NewNop().Sugar())
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusAccepted)
+	}))
+	defer server.Close()
+
+	tests := []struct {
+		name     string
+		accepted string
+		want     shared.MonitorStatus
+	}{
+		{"the code itself", `["202"]`, shared.MonitorStatusUp},
+		{"another code of the same class", `["200"]`, shared.MonitorStatusDown},
+		{"a code beside a pattern that doesn't cover it", `["4XX", "202"]`, shared.MonitorStatusUp},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result := executor.Execute(context.Background(), redirectMonitor(server.URL, tt.accepted, ""), nil)
+			assert.Equal(t, tt.want, result.Status, result.Message)
+		})
+	}
+}
+
+// With max_redirects 0 the redirect response itself is judged, so a monitor can require one redirect
+// code, such as a permanent 301, and go Down when the site answers with a temporary 302
+func TestHTTPExecutor_Execute_AcceptsOneRedirectCodeAtMaxRedirectsZero(t *testing.T) {
+	executor := NewHTTPExecutor(zap.NewNop().Sugar())
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/elsewhere", http.StatusMovedPermanently)
+	}))
+	defer server.Close()
+
+	up := executor.Execute(context.Background(), redirectMonitor(server.URL, `["301"]`, `, "max_redirects": 0`), nil)
+	assert.Equal(t, shared.MonitorStatusUp, up.Status, up.Message)
+
+	down := executor.Execute(context.Background(), redirectMonitor(server.URL, `["302"]`, `, "max_redirects": 0`), nil)
+	assert.Equal(t, shared.MonitorStatusDown, down.Status, down.Message)
+	assert.Contains(t, down.Message, "301")
+}
+
+// A server that upgrades the connection answers 101 and keeps it open. A check that accepts 101
+// is Up at once: it closes the upgraded connection instead of reading it until the peer closes it.
+func TestHTTPExecutor_Execute_AcceptsASwitchingProtocolsUpgradeWithoutWaitingForTheConnection(t *testing.T) {
+	executor := NewHTTPExecutor(zap.NewNop().Sugar())
+	release := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		conn, buf, err := w.(http.Hijacker).Hijack()
+		if !assert.NoError(t, err) {
+			return
+		}
+		defer conn.Close()
+		_, _ = buf.WriteString("HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: peekaping-test\r\n\r\n")
+		_ = buf.Flush()
+		<-release // the upgraded connection stays open until the test ends
+	}))
+	defer server.Close()
+	defer close(release)
+
+	done := make(chan *Result, 1)
+	go func() {
+		done <- executor.Execute(context.Background(), redirectMonitor(server.URL, `["101"]`, ""), nil)
+	}()
+
+	select {
+	case result := <-done:
+		assert.Equal(t, shared.MonitorStatusUp, result.Status, result.Message)
+		assert.Contains(t, result.Message, "101")
+	case <-time.After(3 * time.Second):
+		t.Fatal("the check waited on the upgraded connection")
+	}
+}
+
 func TestIsStatusAccepted(t *testing.T) {
 	tests := []struct {
 		name           string
@@ -1893,8 +1969,19 @@ func TestIsStatusAccepted(t *testing.T) {
 		{"599 with 5XX", 599, []string{"5XX"}, true},
 		{"600 with 5XX", 600, []string{"5XX"}, false},
 		{"200 with no patterns", 200, nil, false},
-		{"200 with an unknown pattern", 200, []string{"200", "2xx", "6XX"}, false},
+		{"200 with an unknown pattern", 200, []string{"2xx", "6XX", "1XX"}, false},
 		{"500 with an unknown pattern first", 500, []string{"6XX", "5XX"}, true},
+		{"200 with 200", 200, []string{"200"}, true},
+		{"201 with 200", 201, []string{"200"}, false},
+		{"301 with 301", 301, []string{"301"}, true},
+		{"302 with 301", 302, []string{"301"}, false},
+		{"404 with 2XX,404", 404, []string{"2XX", "404"}, true},
+		{"418 with 2XX,404", 418, []string{"2XX", "404"}, false},
+		{"100 with 100", 100, []string{"100"}, true},
+		{"599 with 599", 599, []string{"599"}, true},
+		{"600 with 600", 600, []string{"600"}, false},
+		{"99 with 099", 99, []string{"099"}, false},
+		{"200 with a code that isn't three digits", 200, []string{"0200", "+20", " 200", "200 "}, false},
 	}
 
 	for _, tt := range tests {

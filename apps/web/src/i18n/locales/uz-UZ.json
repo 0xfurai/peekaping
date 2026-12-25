@@ -750,6 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Qabul qilingan holat kodlari",
+          "accepted_status_codes_description": "2XX kabi sinfni tanlang yoki 200 yoki 301 kabi kodni qidirib tanlang. Faqat shu kodni qabul qilish uchun boshqa tanlovlarni olib tashlang.",
           "ignore_tls": "HTTPS saytlar uchun TLS/SSL xatolarini e’tiborsiz qoldiring",
           "ignore_tls_description": "TLS sertifikat tasdiqlashini o'tkazib yuboring. Diqqat bilan foydalaning – bu ulanishlarni xavfsizsiz qiladi.",
           "max_redirects": "Maksimum yo‘naltirishlar",

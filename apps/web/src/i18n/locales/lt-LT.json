@@ -750,6 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Priimti būsenos kodai",
+          "accepted_status_codes_description": "Pasirinkite klasę, pvz., 2XX, arba suraskite kodą, pvz., 200 ar 301, ir jį pasirinkite. Kad būtų priimamas tik tas kodas, pašalinkite kitus pasirinkimus.",
           "ignore_tls": "Ignoruoti TLS/SSL klaidas HTTPS svetainėms",
           "ignore_tls_description": "Praleisti TLS sertifikato patikrinimą. Naudokite atsargiai – tai sumažina ryšių saugumą.",
           "max_redirects": "Maksimalus nukreipimų skaičius",

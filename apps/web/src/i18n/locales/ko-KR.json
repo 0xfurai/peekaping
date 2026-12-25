@@ -750,6 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "허용된 상태 코드",
+          "accepted_status_codes_description": "2XX 같은 클래스를 선택하거나, 200이나 301 같은 코드를 검색해 선택하세요. 그 코드만 허용하려면 다른 선택을 지우세요.",
           "ignore_tls": "HTTPS 웹사이트에서 TLS/SSL 오류 무시",
           "ignore_tls_description": "TLS 인증서 검증을 건너뜁니다. 주의해서 사용하세요 - 연결이 덜 안전해집니다.",
           "max_redirects": "최대 리다이렉션",

@@ -750,6 +750,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "可接受的状态码",
+          "accepted_status_codes_description": "选择 2XX 等类别，或搜索 200、301 等状态码并选中。若只接受该状态码，请移除其他选项。",
           "ignore_tls": "忽略 HTTPS 网站的 TLS/SSL 错误",
           "ignore_tls_description": "跳过 TLS 证书验证。请谨慎使用——此操作会降低连接安全性。",
           "max_redirects": "最大重定向次数",

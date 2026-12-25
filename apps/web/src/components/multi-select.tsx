@@ -182,9 +182,10 @@ export const MultiSelect = React.forwardRef<
 
     // Filter options based on search while keeping selected items visible
     const filteredOptions = React.useMemo(() => {
-      if (!search) return options;
+      // Spaces around the search, as in a pasted value, don't hide the options it matches
+      const searchLower = search.trim().toLowerCase();
+      if (!searchLower) return options;
 
-      const searchLower = search.toLowerCase();
       return options.filter(
         (option) =>
           option.label.toLowerCase().includes(searchLower) ||
