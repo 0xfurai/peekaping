@@ -665,6 +665,7 @@
     "version_mismatch": "버전 불일치가 감지되었습니다"
   },
   "monitors": {
+    "tile_view": "타일 보기",
     "card": {
       "check_interval": "검사 간격:",
       "loading_more": "더 불러오는 중..."

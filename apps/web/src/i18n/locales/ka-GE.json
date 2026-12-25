@@ -665,6 +665,7 @@
     "version_mismatch": "ვერსიის არეკლება აღმოაჩინილია"
   },
   "monitors": {
+    "tile_view": "ფილების ხედი",
     "card": {
       "check_interval": "შემოწმების ინტერვალი:",
       "loading_more": "იტვირთება მეტი..."

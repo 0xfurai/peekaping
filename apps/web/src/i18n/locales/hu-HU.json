@@ -665,6 +665,7 @@
     "version_mismatch": "Verzióeltérés észlelve"
   },
   "monitors": {
+    "tile_view": "Csempenézet",
     "card": {
       "check_interval": "Ellenőrzési időköz:",
       "loading_more": "Több betöltése..."

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- feat: add a live tile view to the monitor list with check details and 24-hour uptime on hover or focus.
+
 ### Changed
 
 ### Fixed

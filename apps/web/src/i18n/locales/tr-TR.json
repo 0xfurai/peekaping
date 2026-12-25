@@ -665,6 +665,7 @@
     "version_mismatch": "Sürüm uyuşmazlığı tespit edildi."
   },
   "monitors": {
+    "tile_view": "Döşeme görünümü",
     "card": {
       "check_interval": "Kontrol aralığı:",
       "loading_more": "Daha fazla yükleniyor…"

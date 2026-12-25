@@ -665,6 +665,7 @@
     "version_mismatch": "Versio-epäyhtenäisyys havaittu"
   },
   "monitors": {
+    "tile_view": "Ruutunäkymä",
     "card": {
       "check_interval": "Tarkistusväli:",
       "loading_more": "Ladataan lisää…"

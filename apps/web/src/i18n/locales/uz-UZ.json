@@ -665,6 +665,7 @@
     "version_mismatch": "Versiya mos emas aniqlangan"
   },
   "monitors": {
+    "tile_view": "Plitka ko‘rinishi",
     "card": {
       "check_interval": "Tekshirish intervali:",
       "loading_more": "Ko'proq yuklanmoqda..."

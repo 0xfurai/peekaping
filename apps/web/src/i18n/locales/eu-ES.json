@@ -665,6 +665,7 @@
     "version_mismatch": "Bertsio desbatetzea detektatu da"
   },
   "monitors": {
+    "tile_view": "Lauza-ikuspegia",
     "card": {
       "check_interval": "Egiaztapen tartea:",
       "loading_more": "Kargatzen gehiago..."

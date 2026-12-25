@@ -665,6 +665,7 @@
     "version_mismatch": "Versiooni übereastmatus avastatud"
   },
   "monitors": {
+    "tile_view": "Paanivaade",
     "card": {
       "check_interval": "Kontrollintervall:",
       "loading_more": "Laadimine jätkub..."

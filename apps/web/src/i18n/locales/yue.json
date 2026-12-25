@@ -665,6 +665,7 @@
     "version_mismatch": "偵測到版本不匹配"
   },
   "monitors": {
+    "tile_view": "方格檢視",
     "card": {
       "check_interval": "檢查間隔：",
       "loading_more": "載入更多..."

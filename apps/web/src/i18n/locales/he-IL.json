@@ -665,6 +665,7 @@
     "version_mismatch": "זיהתה אי התאמה בגרסה"
   },
   "monitors": {
+    "tile_view": "תצוגת אריחים",
     "card": {
       "check_interval": "מרווח בדיקה:",
       "loading_more": "טוען עוד…"

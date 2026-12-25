@@ -665,6 +665,7 @@
     "version_mismatch": "Versi tidak cocok terdeteksi"
   },
   "monitors": {
+    "tile_view": "Tampilan ubin",
     "card": {
       "check_interval": "Interval pemeriksaan:",
       "loading_more": "Memuat lebih banyak..."

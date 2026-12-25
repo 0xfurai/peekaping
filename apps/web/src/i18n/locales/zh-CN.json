@@ -665,6 +665,7 @@
     "version_mismatch": "检测到版本不匹配"
   },
   "monitors": {
+    "tile_view": "平铺视图",
     "card": {
       "check_interval": "检查间隔：",
       "loading_more": "加载更多..."

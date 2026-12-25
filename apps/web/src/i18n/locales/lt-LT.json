@@ -665,6 +665,7 @@
     "version_mismatch": "Versijos neatitikimas aptiktas"
   },
   "monitors": {
+    "tile_view": "Plytelių rodinys",
     "card": {
       "check_interval": "Patikrinimo intervalas:",
       "loading_more": "Įkeliama daugiau..."

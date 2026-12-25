@@ -665,6 +665,7 @@
     "version_mismatch": "Nesoulad verzí byl zjištěn"
   },
   "monitors": {
+    "tile_view": "Zobrazení dlaždic",
     "card": {
       "check_interval": "Interval kontroly:",
       "loading_more": "Načítám další..."
