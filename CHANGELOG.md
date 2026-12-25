@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- fix: the page of a new monitor, opened before its first check, shows its important notifications and uptime as the checks come in. They stayed empty until a reload (PP-413)
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

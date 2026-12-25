@@ -348,7 +348,7 @@ const MonitorPageContent = () => {
         queryKey,
         (oldData: {
           pageParams: number[];
-          pages: { data: HeartbeatModel[] }[];
+          pages: { data: HeartbeatModel[] | null }[];
         }) => {
           if (!oldData) {
             // If no data, create a new structure
@@ -358,7 +358,8 @@ const MonitorPageContent = () => {
             };
           }
 
-          const flat = oldData.pages.flatMap((page) => page.data);
+          // The API answers null, not an empty list, for a monitor with no important heartbeats yet
+          const flat = oldData.pages.flatMap((page) => page.data ?? []);
           const filtered = flat.filter((hb) => hb.id !== newHeartbeat.id);
           const newData = [newHeartbeat, ...filtered];
 
