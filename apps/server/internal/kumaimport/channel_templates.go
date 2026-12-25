@@ -1,6 +1,7 @@
 package kumaimport
 
 import (
+	"cmp"
 	"regexp"
 	"strings"
 )
@@ -87,6 +88,10 @@ func (k kumaChannel) lineTemplate(key, template string) string {
 	translated := k.template(key, strings.NewReplacer("\r\n", " ", "\n", " ", "\r", " ").Replace(template))
 	return strings.ReplaceAll(translated, "{{ msg }}", "{{ msg | strip_newlines }}")
 }
+
+// orMessage is the template, or without one the message as Kuma sends it. Peekaping's own message
+// of most channels doesn't name the monitor, and Kuma's does.
+func orMessage(template string) string { return cmp.Or(template, templateMessage) }
 
 // templateWhen is the template of a field that Kuma uses only when the switch is on
 func (k kumaChannel) templateWhen(use, key string) string {

@@ -40,7 +40,8 @@ func New(t testing.TB, version string) *DB {
 	schema := map[string]string{"2.5.3": schema2, "3.0.0-beta.1": schema3}[version]
 	require.NotEmpty(t, schema, "no schema of Uptime Kuma %s", version)
 	path := filepath.Join(t.TempDir(), "kuma.db")
-	db, err := sql.Open("sqlite", path)
+	// The file needs to survive the test and not a crash
+	db, err := sql.Open("sqlite", path+"?_pragma=synchronous(OFF)&_pragma=journal_mode(MEMORY)")
 	require.NoError(t, err)
 	db.SetMaxOpenConns(1)
 	t.Cleanup(func() { _ = db.Close() })

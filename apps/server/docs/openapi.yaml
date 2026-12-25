@@ -5210,6 +5210,13 @@ components:
           examples:
             - monitor_interval_raised
           type: string
+        monitors:
+          description: The names of the monitors the change also affects, for example those that used a skipped channel
+          items:
+            type: string
+          type:
+            - array
+            - "null"
         name:
           description: The record's name, title, slug, domain or address, to tell it by
           type: string
@@ -5222,11 +5229,13 @@ components:
             - tag
             - proxy
             - notificationChannel
+            - monitorGroup
             - monitor
             - maintenance
             - statusPage
             - customDomain
             - settings
+            - file
           type: string
         ref:
           description: The record's ref in the file

@@ -119,7 +119,7 @@ func gotifyChannel(k kumaChannel) map[string]any {
 	priority := k.within("gotifyPriority", cmp.Or(k.number("gotifyPriority"), 8), 0, 10)
 	return map[string]any{
 		"server_url": k.trimmed("gotifyserverurl"), "application_token": k.text("gotifyapplicationToken"),
-		"priority": priority, "title": "", "custom_message": "",
+		"priority": priority, "title": "", "custom_message": templateMessage,
 	}
 }
 

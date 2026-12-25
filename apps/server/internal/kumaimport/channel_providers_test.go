@@ -95,7 +95,7 @@ var providerCases = []providerCase{
 		},
 		want: map[string]any{
 			"smtp_host": "relay.example.com", "smtp_port": 587, "smtp_secure": false, "username": "mailer", "password": "S3CRET-smtp",
-			"from": "kuma@example.com", "to": "cc@corp.example", "cc": "", "bcc": "", "custom_subject": "", "custom_body": "",
+			"from": "kuma@example.com", "to": "cc@corp.example", "cc": "", "bcc": "", "custom_subject": "", "custom_body": kumaMessage,
 		},
 		notes: []string{"changed smtpTo  -> cc@corp.example", "dropped smtpIgnoreSTARTTLS=true"},
 	},
@@ -107,7 +107,7 @@ var providerCases = []providerCase{
 		},
 		want: map[string]any{
 			"smtp_host": "smtp.example.com", "smtp_port": 25, "smtp_secure": false, "username": "mailer", "password": "S3CRET-smtp",
-			"from": "kuma@example.com", "to": "kuma@example.com", "cc": "", "bcc": "hidden@corp.example", "custom_subject": "", "custom_body": "",
+			"from": "kuma@example.com", "to": "kuma@example.com", "cc": "", "bcc": "hidden@corp.example", "custom_subject": "", "custom_body": kumaMessage,
 		},
 		notes: []string{"changed smtpTo  -> kuma@example.com", "dropped customBody="},
 	},
@@ -132,7 +132,7 @@ var providerCases = []providerCase{
 		},
 		want: map[string]any{
 			"bot_token": "S3CRET-bot", "chat_id": "123", "message_thread_id": "", "server_url": "https://api.telegram.org",
-			"use_template": false, "template_parse_mode": "plain", "template": "", "send_silently": false, "protect_content": false,
+			"use_template": true, "template_parse_mode": "plain", "template": kumaMessage, "send_silently": false, "protect_content": false,
 		},
 		notes: []string{"dropped telegramTemplate="},
 	},
@@ -200,6 +200,16 @@ var providerCases = []providerCase{
 		want: map[string]any{
 			"slack_webhook_url": "https://hooks.slack.com/services/S3CRET", "slack_bot_token": "", "slack_username": "kuma",
 			"slack_icon_emoji": ":robot:", "slack_channel": "#ops", "slack_rich_message": true, "slack_channel_notify": true,
+		},
+	},
+	{
+		// A plain message names the monitor only through a template
+		name: "slack plain", provider: "slack", wantType: "slack",
+		kuma: map[string]any{"slackwebhookURL": "https://hooks.slack.com/services/S3CRET", "slackrichmessage": false},
+		want: map[string]any{
+			"slack_webhook_url": "https://hooks.slack.com/services/S3CRET", "slack_bot_token": "", "slack_username": "",
+			"slack_icon_emoji": "", "slack_channel": "", "slack_rich_message": false, "slack_channel_notify": false,
+			"use_template": true, "template": kumaMessage,
 		},
 	},
 	{
@@ -309,14 +319,14 @@ var providerCases = []providerCase{
 		name: "gotify", provider: "gotify", wantType: "gotify",
 		kuma: map[string]any{"gotifyapplicationToken": "S3CRET-gotify", "gotifyserverurl": "https://gotify.example.com/", "gotifyPriority": 0},
 		want: map[string]any{
-			"server_url": "https://gotify.example.com/", "application_token": "S3CRET-gotify", "priority": 8, "title": "", "custom_message": "",
+			"server_url": "https://gotify.example.com/", "application_token": "S3CRET-gotify", "priority": 8, "title": "", "custom_message": kumaMessage,
 		},
 	},
 	{
 		name: "gotify with a priority out of range", provider: "gotify", wantType: "gotify",
 		kuma: map[string]any{"gotifyapplicationToken": "S3CRET-gotify", "gotifyserverurl": "https://gotify.example.com", "gotifyPriority": 12},
 		want: map[string]any{
-			"server_url": "https://gotify.example.com", "application_token": "S3CRET-gotify", "priority": 10, "title": "", "custom_message": "",
+			"server_url": "https://gotify.example.com", "application_token": "S3CRET-gotify", "priority": 10, "title": "", "custom_message": kumaMessage,
 		},
 		notes: []string{"changed gotifyPriority 12 -> 10"},
 	},
@@ -480,7 +490,7 @@ var providerCases = []providerCase{
 		},
 		want: map[string]any{
 			"server_url": "http://waha:3000/", "api_key": "S3CRET-waha", "session": "default", "phone_number": "15550001111@c.us",
-			"use_template": false, "template": "", "custom_message": "",
+			"use_template": false, "template": "", "custom_message": kumaMessage,
 		},
 	},
 }

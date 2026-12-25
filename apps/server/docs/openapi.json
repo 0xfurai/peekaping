@@ -7292,6 +7292,16 @@
             ],
             "type": "string"
           },
+          "monitors": {
+            "description": "The names of the monitors the change also affects, for example those that used a skipped channel",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "name": {
             "description": "The record's name, title, slug, domain or address, to tell it by",
             "type": "string"
@@ -7306,11 +7316,13 @@
               "tag",
               "proxy",
               "notificationChannel",
+              "monitorGroup",
               "monitor",
               "maintenance",
               "statusPage",
               "customDomain",
-              "settings"
+              "settings",
+              "file"
             ],
             "type": "string"
           },

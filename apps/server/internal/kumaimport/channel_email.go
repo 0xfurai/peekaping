@@ -20,7 +20,7 @@ func smtpChannel(k kumaChannel) map[string]any {
 	return map[string]any{
 		"smtp_host": k.trimmed("smtpHost"), "smtp_port": smtpPort(k, secure), "smtp_secure": secure,
 		"username": k.text("smtpUsername"), "password": k.text("smtpPassword"),
-		"from": from, "to": to, "cc": cc, "bcc": bcc, "custom_subject": subject, "custom_body": body,
+		"from": from, "to": to, "cc": cc, "bcc": bcc, "custom_subject": subject, "custom_body": orMessage(body),
 	}
 }
 

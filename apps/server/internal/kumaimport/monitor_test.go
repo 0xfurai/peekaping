@@ -23,7 +23,7 @@ func kumaRow(kumaType string, more kumaimporttest.Row) kumaimporttest.Row {
 	}
 	r := kumaimporttest.Row{
 		"name": "a " + kumaType + " monitor", "type": kumaType, "interval": 60, "retry_interval": 60, "timeout": timeout,
-		"url": "https://", "method": "GET", "expiry_notification": 0, "domain_expiry_notification": 1,
+		"url": "https://", "method": "GET", "expiry_notification": 0, "domain_expiry_notification": 0,
 		"accepted_statuscodes_json": `["200-299"]`, "maxredirects": 10, "dns_resolve_type": "A", "dns_resolve_server": "1.1.1.1",
 		"oauth_auth_method": "client_secret_basic", "http_body_encoding": "json", "mqtt_check_type": "keyword",
 		"snmp_version": "2c", "json_path": "$", "json_path_operator": "==", "conditions": "[]",

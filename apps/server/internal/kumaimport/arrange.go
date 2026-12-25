@@ -3,6 +3,7 @@ package kumaimport
 import (
 	"cmp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -131,6 +132,7 @@ func (c *converter) document() *workspaceport.Document {
 	doc.MonitorGroups = c.groups()
 	doc.Proxies = c.proxies()
 	doc.Monitors = c.monitors()
+	c.noteDomainExpiry()
 	c.linkProxies(doc)
 	c.linkChannels(doc)
 	c.linkTags(doc)
@@ -229,36 +231,58 @@ func usesProxy(monitorType string) bool { return strings.HasPrefix(monitorType, 
 // Peekaping doesn't have.
 func (c *converter) linkChannels(doc *workspaceport.Document) {
 	doc.NotificationChannels = []workspaceport.NotificationChannel{}
-	skipped := map[string]*workspaceport.Change{}
-	channels := map[string]string{}
+	names, users := map[string]string{}, c.channelLinks()
 	for _, r := range c.data.rows("notification") {
-		channel, note := c.channel(r)
-		if note != nil {
-			skipped[r.ref()] = note
+		channel, skipped := c.channel(r)
+		if skipped != nil {
+			skipped.Monitors = users[r.ref()]
+			c.note(*skipped)
 			continue
 		}
-		channels[r.ref()] = channel.Name
+		names[r.ref()] = channel.Name
 		doc.NotificationChannels = append(doc.NotificationChannels, channel)
 	}
 	monitors := monitorsByRef(doc)
 	for _, link := range c.data.rows("monitor_notification") {
 		monitorRef, channelRef := link.text("monitor_id"), link.text("notification_id")
-		m, name := monitors[monitorRef], channels[channelRef]
-		switch note := skipped[channelRef]; {
-		case note != nil && c.monitorRows[monitorRef] != nil:
-			note.Monitors = append(note.Monitors, c.names[monitorRef])
-		case name != "" && c.isGroup(monitorRef):
-			c.about(workspaceport.RecordMonitorGroup, monitorRef, c.names[monitorRef]).dropped("notification", name)
-		case name != "" && m != nil:
-			m.NotificationChannelRefs = append(m.NotificationChannelRefs, channelRef)
+		if names[channelRef] == "" {
+			continue
+		}
+		if m := monitors[monitorRef]; m != nil {
+			m.NotificationChannelRefs = appendNew(m.NotificationChannelRefs, channelRef)
+		} else if c.isGroup(monitorRef) {
+			c.about(workspaceport.RecordMonitorGroup, monitorRef, c.names[monitorRef]).dropped("notification", names[channelRef])
 		}
 	}
-	for _, r := range c.data.rows("notification") {
-		if note := skipped[r.ref()]; note != nil {
-			slices.Sort(note.Monitors)
-			note.Monitors = slices.Compact(note.Monitors)
-			c.note(*note)
+}
+
+// channelLinks are the names of the monitors and groups that use each channel in Kuma, sorted
+func (c *converter) channelLinks() map[string][]string {
+	users := map[string][]string{}
+	for _, link := range c.data.rows("monitor_notification") {
+		if ref := link.text("monitor_id"); c.monitorRows[ref] != nil {
+			channel := link.text("notification_id")
+			users[channel] = append(users[channel], c.names[ref])
 		}
+	}
+	for channel := range users {
+		slices.Sort(users[channel])
+		users[channel] = slices.Compact(users[channel])
+	}
+	return users
+}
+
+// noteDomainExpiry says once that Kuma's warning of an expiring domain stays behind. Kuma's form
+// turns it on for every new monitor, so a note on each would say nothing.
+func (c *converter) noteDomainExpiry() {
+	n := 0
+	for ref := range c.imported {
+		if c.monitorRows[ref].flag("domain_expiry_notification") {
+			n++
+		}
+	}
+	if n > 0 {
+		c.about(workspaceport.RecordSettings, "", "").dropped("domain_expiry_notification", strconv.Itoa(n))
 	}
 }
 

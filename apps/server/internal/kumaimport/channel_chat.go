@@ -12,7 +12,7 @@ func telegramChannel(k kumaChannel) map[string]any {
 		"bot_token": k.text("telegramBotToken"), "chat_id": k.text("telegramChatID"),
 		"message_thread_id": k.text("telegramMessageThreadID"),
 		"server_url":        cmp.Or(k.trimmed("telegramServerUrl"), "https://api.telegram.org"),
-		"use_template":      template != "", "template": template, "template_parse_mode": mode,
+		"use_template":      true, "template": orMessage(template), "template_parse_mode": mode,
 		"send_silently": k.on("telegramSendSilently"), "protect_content": k.on("telegramProtectContent"),
 	}
 }
@@ -47,9 +47,9 @@ func slackChannel(k kumaChannel) map[string]any {
 		// Kuma sends a template's text alone, without the blocks of a rich message
 		"slack_rich_message": k.on("slackrichmessage") && template == "",
 	}
-	// The web form has no field for a template, so only a channel with one carries it
-	if template != "" {
-		config["use_template"], config["template"] = true, template
+	// A rich message names the monitor. The web form has no field for a template.
+	if template != "" || !k.on("slackrichmessage") {
+		config["use_template"], config["template"] = true, orMessage(template)
 	}
 	return config
 }
@@ -70,7 +70,7 @@ func mattermostChannel(k kumaChannel) map[string]any {
 func matrixChannel(k kumaChannel) map[string]any {
 	return map[string]any{
 		"homeserver_url": k.trimmed("homeserverUrl"), "internal_room_id": k.text("internalRoomId"),
-		"access_token": k.text("accessToken"), "custom_message": k.templateWhen("matrixUseTemplate", "matrixTemplate"),
+		"access_token": k.text("accessToken"), "custom_message": orMessage(k.templateWhen("matrixUseTemplate", "matrixTemplate")),
 	}
 }
 
@@ -147,7 +147,7 @@ func lineChannel(k kumaChannel) map[string]any {
 func signalChannel(k kumaChannel) map[string]any {
 	return map[string]any{
 		"signal_url": k.trimmed("signalURL"), "signal_number": k.text("signalNumber"),
-		"signal_recipients": k.text("signalRecipients"), "custom_message": k.templateWhen("signalUseTemplate", "signalTemplate"),
+		"signal_recipients": k.text("signalRecipients"), "custom_message": orMessage(k.templateWhen("signalUseTemplate", "signalTemplate")),
 	}
 }
 
@@ -155,7 +155,7 @@ func signalChannel(k kumaChannel) map[string]any {
 func wahaChannel(k kumaChannel) map[string]any {
 	return map[string]any{
 		"server_url": k.trimmed("wahaApiUrl"), "api_key": k.text("wahaApiKey"), "session": k.text("wahaSession"),
-		"phone_number": k.text("wahaChatId"), "use_template": false, "template": "", "custom_message": "",
+		"phone_number": k.text("wahaChatId"), "use_template": false, "template": "", "custom_message": templateMessage,
 	}
 }
 
