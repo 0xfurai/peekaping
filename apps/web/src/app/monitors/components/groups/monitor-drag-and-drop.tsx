@@ -33,6 +33,7 @@ const MonitorDragAndDrop = ({ groups, children }: { groups: MonitorGroupModel[];
   const keyboardTarget = useRef<string | number | null>(null);
   // Whether the drag has been over anything but where it started
   const left = useRef(false);
+  const pointer = useRef<{ x: number; y: number } | null>(null);
   const latestGroups = useRef(groups);
   latestGroups.current = groups;
 
@@ -48,13 +49,8 @@ const MonitorDragAndDrop = ({ groups, children }: { groups: MonitorGroupModel[];
   const read = (dragged: Active, over: Over | null) => {
     const item = dragged.data.current as DragItem;
     const target = (over?.data.current ?? null) as DropTarget | null;
-    const rect = dragged.rect.current.translated;
-    // Over the target's lower half? The keyboard puts the two on top of each other: not.
-    const below =
-      keyboardTarget.current === null &&
-      !!rect &&
-      !!over &&
-      rect.top + rect.height / 2 > over.rect.top + over.rect.height / 2;
+    // Is the pointer over the target's lower half? A keyboard drag has no pointer: before it.
+    const below = !!pointer.current && !!over && pointer.current.y > over.rect.top + over.rect.height / 2;
     return { item, target, move: target ? resolveDrop(item, target, latestGroups.current, below) : null };
   };
 
@@ -86,7 +82,7 @@ const MonitorDragAndDrop = ({ groups, children }: { groups: MonitorGroupModel[];
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={collisionDetectionFor(keyboardTarget)}
+      collisionDetection={collisionDetectionFor(keyboardTarget, pointer)}
       measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
       accessibility={{
         screenReaderInstructions: { draggable: t("monitor_groups.drag_instructions") },
@@ -111,8 +107,9 @@ const MonitorDragAndDrop = ({ groups, children }: { groups: MonitorGroupModel[];
     >
       <DragStateContext.Provider value={{ active, move }}>{children}</DragStateContext.Provider>
       <DragOverlay dropAnimation={null}>
+        {/* Set off the pointer, so that what it is over stays in sight */}
         {active && (
-          <div className="flex h-12 w-fit max-w-full cursor-grabbing items-center gap-2 rounded-xl border bg-card px-3 font-bold shadow-lg">
+          <div className="flex h-12 w-fit max-w-full translate-x-4 translate-y-4 cursor-grabbing items-center gap-2 rounded-xl border bg-card px-3 font-bold shadow-lg">
             <GripVertical className="h-4 w-4 shrink-0" aria-hidden />
             <span className="truncate">{active.name}</span>
           </div>

@@ -26,7 +26,8 @@ const MoveInside = ({ groupId }: { groupId: string }) => {
       )}
     >
       <CornerDownRight className="h-3 w-3" aria-hidden />
-      {t("monitor_groups.move_inside")}
+      {/* The icon alone on a narrow screen, so that the headers don't grow as a drag starts */}
+      <span className="sr-only sm:not-sr-only">{t("monitor_groups.move_inside")}</span>
     </span>
   );
 };
@@ -67,16 +68,21 @@ const GroupHeader = ({ group, open, bodyId, onToggle }: GroupHeaderProps) => {
       />
       <button
         type="button"
-        className="flex min-w-0 flex-1 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-md py-1 text-left"
+        className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md py-1 text-left"
         aria-expanded={open}
         aria-controls={open ? bodyId : undefined}
         onClick={onToggle}
       >
         <Chevron className="w-4 h-4 shrink-0" aria-hidden />
-        <span className="min-w-0 flex-1 truncate font-bold">{group.name}</span>
-        <GroupStatus status={group.status} />
-        <span className="text-sm text-muted-foreground">
-          {t("monitor_groups.running_count", { running: group.running_monitor_count, total: group.monitor_count })}
+        {/* On a narrow screen the status goes under the name, which keeps the whole line */}
+        <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-3">
+          <span className="min-w-0 truncate font-bold sm:flex-1">{group.name}</span>
+          <span className="flex flex-wrap items-center gap-x-3 text-sm">
+            <GroupStatus status={group.status} />
+            <span className="text-muted-foreground">
+              {t("monitor_groups.running_count", { running: group.running_monitor_count, total: group.monitor_count })}
+            </span>
+          </span>
         </span>
       </button>
       {draggedGroup && draggedGroup !== group.id && <MoveInside groupId={group.id} />}

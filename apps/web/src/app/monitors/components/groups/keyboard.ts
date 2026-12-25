@@ -6,11 +6,15 @@ import { resolveDrop, type DragItem, type DropTarget } from "./drop";
 // The drop area the keyboard has moved to, or null while it hasn't left where it started
 export type KeyboardTarget = MutableRefObject<string | number | null>;
 
+// Where the pointer of a mouse or touch drag is, or null for a keyboard drag
+export type Pointer = MutableRefObject<{ x: number; y: number } | null>;
+
 // What a drag is over. With a pointer it is the smallest area under it, so a card wins over the
 // area around it. With the keyboard there is no pointer: it is the area the arrow keys chose.
 export const collisionDetectionFor =
-  (target: KeyboardTarget): CollisionDetection =>
+  (target: KeyboardTarget, pointer: Pointer): CollisionDetection =>
   (args) => {
+    pointer.current = args.pointerCoordinates;
     if (!args.pointerCoordinates) return [{ id: target.current ?? args.active.id }];
     const area = (id: string | number) => {
       const rect = args.droppableRects.get(id);
