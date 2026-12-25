@@ -53,17 +53,23 @@ func CheckCustomCSS(css string) error {
 	return nil
 }
 
-// unescapeCSS replaces each CSS escape with the character it stands for
+// unescapeCSS replaces each CSS escape with the character it stands for. An escaped quote never opens
+// or closes a string, so it becomes a character that isn't a quote: url(\"data:x) names the relative
+// address "data:x, not a data: URL.
 func unescapeCSS(css string) string {
 	return cssEscape.ReplaceAllStringFunc(css, func(escape string) string {
 		parts := cssEscape.FindStringSubmatch(escape)
-		if parts[1] == "" {
-			return strings.Trim(parts[2], "\r\n\f") // an escaped line break stands for nothing
+		plain := strings.Trim(parts[2], "\r\n\f") // an escaped line break stands for nothing
+		if parts[1] != "" {
+			code, err := strconv.ParseInt(parts[1], 16, 32)
+			if err != nil || code == 0 || !utf8.ValidRune(rune(code)) {
+				return string(utf8.RuneError)
+			}
+			plain = string(rune(code))
 		}
-		code, err := strconv.ParseInt(parts[1], 16, 32)
-		if err != nil || code == 0 || !utf8.ValidRune(rune(code)) {
+		if plain == `"` || plain == "'" {
 			return string(utf8.RuneError)
 		}
-		return string(rune(code))
+		return plain
 	})
 }

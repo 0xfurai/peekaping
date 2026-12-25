@@ -208,7 +208,7 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
 
   return (
     // The status-page-* classes are for the page's custom CSS (apps/docs/docs/status-pages.md)
-    <div className="status-page min-h-screen bg-background">
+    <div className="status-page min-h-screen bg-background text-foreground">
       {/* The server refuses CSS that loads anything. The element leaves with the page. */}
       {statusPage.custom_css && <style data-testid="status-page-custom-css">{statusPage.custom_css}</style>}
       <div className="max-w-4xl mx-auto p-4">

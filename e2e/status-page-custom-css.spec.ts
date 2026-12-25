@@ -14,7 +14,7 @@ test('the public page wears its custom CSS, which can load nothing', async ({ pa
     await page.locator('input[name="title"]').fill(`Styled ${id}`);
     await page.locator('input[name="slug"]').fill(`styled-${id}`);
     const css = page.getByRole('textbox', { name: 'Custom CSS' });
-    const styles = 'h1, .status-page-title { color: rgb(1, 2, 3); }\n.status-page { --background: rgb(4, 5, 6); }';
+    const styles = 'h1, .status-page-title { color: rgb(1, 2, 3); }\n.status-page { --background: rgb(4, 5, 6); --foreground: rgb(7, 8, 9); }';
 
     // Refused with the reason, and the form keeps what was typed
     await css.fill(`${styles}\nbody { background: url(https://example.com/a.png); }`);
@@ -39,6 +39,7 @@ test('the public page wears its custom CSS, which can load nothing', async ({ pa
     await visitorPage.goto(`/status/styled-${id}`);
     await expect(visitorPage.getByRole('heading', { level: 1 })).toHaveCSS('color', 'rgb(1, 2, 3)');
     await expect(visitorPage.locator('.status-page')).toHaveCSS('background-color', 'rgb(4, 5, 6)');
+    await expect(visitorPage.locator('.status-page')).toHaveCSS('color', 'rgb(7, 8, 9)');
 
     // The dashboard doesn't wear it, and the form shows what was saved
     await page.goto(`/status-pages/${statusPageID}/edit`);

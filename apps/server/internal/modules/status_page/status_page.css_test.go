@@ -20,6 +20,7 @@ func TestCheckCustomCSS(t *testing.T) {
 		"the longest":        strings.Repeat("é", MaxCustomCSSLength),
 		"a trailing slash":   `.a { color: red } \`,
 		"an escaped newline": ".a { content: 'one\\\ntwo' }",
+		"an escaped quote":   `.a { content: "\"" }`,
 	} {
 		t.Run("takes "+name, func(t *testing.T) {
 			assert.NoError(t, CheckCustomCSS(css))
@@ -42,6 +43,9 @@ func TestCheckCustomCSS(t *testing.T) {
 		"a url after a data URL":         ".a { background: url(" + pixel + "), url(https://example.com/a.png) }",
 		"a url behind a comment":         ".a { background: url(/**/data:,https://example.com) }",
 		"a url after an escaped newline": ".a { background: url(\"\\\nhttps://example.com/a.png\") }",
+		"an escaped double quote":        `.a { background: url(\"data:/../../api/v1/health) }`,
+		"an escaped single quote":        `.a { background: url(\'data:/../../api/v1/health) }`,
+		"a quote escaped by its number":  `.a { background: url(\22 data:/../../api/v1/health) }`,
 		"a font":                         "@font-face { font-family: a; src: url(https://example.com/a.woff2) }",
 		"an image set":                   `.a { background: image-set("https://example.com/a.png" 1x) }`,
 		"a prefixed image set":           `.a { background: -webkit-image-set("https://example.com/a.png" 1x) }`,
