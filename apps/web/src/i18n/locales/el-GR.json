@@ -1241,6 +1241,24 @@
         "user_id_label": "Το ID του χρήστη σας",
         "user_id_placeholder": "Εισάγετε το ID χρήστη LINE σας"
       },
+      "mailkube": {
+        "api_key_label": "Κλειδί API",
+        "api_key_description": "Το κλειδί API του Mailkube, που ξεκινά με mk_. Δημιουργήστε ένα στον πίνακα ελέγχου του Mailkube, στην ενότητα Κλειδιά API. Κάθε κλειδί στέλνει μόνο από τον τομέα για τον οποίο δημιουργήθηκε.",
+        "from_email_label": "Από e‑mail",
+        "from_email_description": "Η διεύθυνση αποστολέα. Πρέπει να ανήκει στον τομέα του κλειδιού API σας.",
+        "to_email_label": "Προς email",
+        "to_email_description": "Διευθύνσεις παραληπτών. Διαχωρίστε πολλές με κόμματα.",
+        "cc_email_label": "CC Email (Προαιρετικό)",
+        "cc_email_description": "Παραλήπτες CC. Διαχωρίστε πολλές διευθύνσεις email με κόμματα.",
+        "bcc_email_label": "BCC Email (Προαιρετικό)",
+        "bcc_email_description": "Παραλήπτες ανώνυμης αντιγραφής. Διαχωρίστε πολλαπλά email με κόμμα.",
+        "subject_label": "Προσαρμοσμένο Θέμα (Προαιρετικό)",
+        "subject_description": "Θέμα για το email. Υποστηρίζει Liquid templating. Αποστέλλεται ως μία γραμμή έως 255 χαρακτήρων.",
+        "subject_variables_label": "Διαθέσιμες μεταβλητές:",
+        "subject_variables_msg": "Μήνυμα ειδοποίησης",
+        "subject_variables_name": "όνομα υπηρεσίας",
+        "subject_variables_status": "Κατάσταση υπηρεσίας (ΕΝΕΡΓΟΣ/ΚΑΤΑΒΑΘΜΟΣ)"
+      },
       "matrix": {
         "access_token_description": "Το token πρόσβασης Matrix για την ταυτοποίηση",
         "access_token_label": "Token πρόσβασης",

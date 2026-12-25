@@ -1241,6 +1241,24 @@
         "user_id_label": "Ваш ID користувача",
         "user_id_placeholder": "Введіть ваш ID користувача LINE"
       },
+      "mailkube": {
+        "api_key_label": "Ключ API",
+        "api_key_description": "Ваш ключ API Mailkube, який починається з mk_. Створіть його в панелі Mailkube у розділі «Ключі API». Ключ надсилає лише з того домену, для якого його створено.",
+        "from_email_label": "Від Email",
+        "from_email_description": "Адреса відправника. Вона має належати до домену вашого ключа API.",
+        "to_email_label": "На Email",
+        "to_email_description": "Адреси одержувачів. Розділяйте кілька адрес комами.",
+        "cc_email_label": "CC Email (Опціонально)",
+        "cc_email_description": "Копії відправлення. Розділяйте адреси електронної пошти комами.",
+        "bcc_email_label": "BCC Email (Опціонально)",
+        "bcc_email_description": "Сховані копії відправлення. Розділяйте адреси електронної пошти комами.",
+        "subject_label": "Власна тема (Опціонально)",
+        "subject_description": "Тема електронного листа. Підтримує шаблони Liquid. Надсилається одним рядком до 255 символів.",
+        "subject_variables_label": "Доступні змінні:",
+        "subject_variables_msg": "повідомлення сповіщення",
+        "subject_variables_name": "назва сервісу",
+        "subject_variables_status": "статус сервісу (UP/DOWN)"
+      },
       "matrix": {
         "access_token_description": "Ваш токен доступу Matrix для автентифікації",
         "access_token_label": "Токен доступу",

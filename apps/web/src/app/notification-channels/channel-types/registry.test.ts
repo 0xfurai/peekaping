@@ -31,6 +31,7 @@ describe("notification channel type registry", () => {
       "Gotify",
       "Grafana OnCall",
       "LINE messaging",
+      "Mailkube",
       "Matrix",
       "Mattermost",
       "Microsoft Teams",

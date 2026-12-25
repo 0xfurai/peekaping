@@ -1241,6 +1241,24 @@
         "user_id_label": "Votre identifiant",
         "user_id_placeholder": "Entrez votre ID utilisateur LINE"
       },
+      "mailkube": {
+        "api_key_label": "Clé API",
+        "api_key_description": "Votre clé API Mailkube, qui commence par mk_. Créez-en une dans le tableau de bord Mailkube, sous Clés API. Une clé envoie depuis le seul domaine pour lequel elle a été créée.",
+        "from_email_label": "E-mail de l'expéditeur",
+        "from_email_description": "L'adresse de l'expéditeur. Elle doit appartenir au domaine de votre clé API.",
+        "to_email_label": "E-mail du destinataire",
+        "to_email_description": "Adresses des destinataires. Séparez-les par des virgules.",
+        "cc_email_label": "Courriel CC (Optionnel)",
+        "cc_email_description": "Destinataires en copie carbone. Séparez plusieurs adresses e‑mail par des virgules.",
+        "bcc_email_label": "E-mail Cci (facultatif)",
+        "bcc_email_description": "Destinataires en copie carbone invisible. Séparez plusieurs adresses e‑mail par des virgules.",
+        "subject_label": "Sujet personnalisé (facultatif)",
+        "subject_description": "Sujet du courriel. Prise en charge du templating Liquid. Il est envoyé sur une seule ligne de 255 caractères au plus.",
+        "subject_variables_label": "Variables disponibles :",
+        "subject_variables_msg": "message de la notification",
+        "subject_variables_name": "Nom du service",
+        "subject_variables_status": "statut du service (UP/DOWN)"
+      },
       "matrix": {
         "access_token_description": "Votre jeton d'accès Matrix pour l'authentification",
         "access_token_label": "Jeton d'accès",

@@ -190,6 +190,7 @@ var (
 	gotify           = func(c *http.Client) goldenSender { return NewGotifySender(nopLogger(), c) }
 	grafanaOncall    = func(c *http.Client) goldenSender { return NewGrafanaOncallSender(nopLogger(), c) }
 	line             = func(c *http.Client) goldenSender { return NewLineSender(nopLogger(), c) }
+	mailkubeChannel  = func(c *http.Client) goldenSender { return NewMailkubeSender(nopLogger(), c) }
 	matrix           = func(c *http.Client) goldenSender { return NewMatrixSender(nopLogger(), c) }
 	mattermost       = func(c *http.Client) goldenSender { return NewMattermostSender(nopLogger(), c) }
 	ntfy             = func(c *http.Client) goldenSender { return NewNTFYSender(nopLogger(), c) }
@@ -210,6 +211,9 @@ var (
 	weCom            = func(c *http.Client) goldenSender { return NewWeComSender(nopLogger(), c) }
 	whatsApp         = func(c *http.Client) goldenSender { return NewWhatsAppSender(nopLogger(), c) }
 )
+
+// mailkubeAccepted is what the Mailkube API answers a send it accepted with
+const mailkubeAccepted = `{"id": "8f1d2c3b-4a5e-6f70-8910-a1b2c3d4e5f6", "message_id": "<8f1d2c3b-4a5e-6f70-8910-a1b2c3d4e5f6@msg.mailkube.com>"}`
 
 var goldenCases = []goldenCase{
 	{name: "discord_down", sender: discord, event: downEvent,
@@ -492,6 +496,21 @@ var goldenCases = []goldenCase{
 	{name: "sendgrid_blank_recipients_down", sender: sendGrid, event: downEvent,
 		config: `{"api_key": "SG.key", "from_email": "alerts@example.com", "to_email": "oncall@example.com", "cc_email": " , a@example.com,, ", "bcc_email": " , "}`},
 
+	{name: "mailkube_down", sender: mailkubeChannel, event: downEvent, response: mailkubeAccepted,
+		config: `{"api_key": "mk_test_key", "from_email": "alerts@example.com", "to_email": "oncall@example.com, second@example.com", "cc_email": "a@example.com, b@example.com", "bcc_email": "c@example.com", "subject": "{{ name }} is {{ status }}"}`},
+	{name: "mailkube_certificate_expiry", sender: mailkubeChannel, event: certExpiryEvent, response: mailkubeAccepted,
+		config: `{"api_key": "mk_test_key", "from_email": "alerts@example.com", "to_email": "oncall@example.com"}`},
+
+	// Mailkube refuses a subject with a line break, so the message's lines are joined
+	{name: "mailkube_subject_with_line_breaks_certificate_expiry", sender: mailkubeChannel, event: certExpiryEvent, response: mailkubeAccepted,
+		config: `{"api_key": "mk_test_key", "from_email": "alerts@example.com", "to_email": "oncall@example.com", "subject": "{{ msg }}"}`},
+	// A template that can't be rendered gives way to the default subject
+	{name: "mailkube_invalid_subject_down", sender: mailkubeChannel, event: downEvent, response: mailkubeAccepted,
+		config: `{"api_key": "mk_test_key", "from_email": "alerts@example.com", "to_email": "oncall@example.com", "subject": "{{ name | nofilter }}"}`},
+	// Blank entries of the recipient lists are left out
+	{name: "mailkube_blank_recipients_down", sender: mailkubeChannel, event: downEvent, response: mailkubeAccepted,
+		config: `{"api_key": "mk_test_key", "from_email": "alerts@example.com", "to_email": " , oncall@example.com,, ", "cc_email": " , "}`},
+
 	{name: "signal_down", sender: signal, event: downEvent,
 		config: `{"signal_url": "https://signal.example.com/v2/send", "signal_number": "+15550000001", "signal_recipients": "+15550000002, +15550000003"}`},
 	{name: "signal_custom_message_up", sender: signal, event: upEvent,
@@ -766,6 +785,8 @@ var goldenScrubs = []struct {
 }{
 	// The app version is in User-Agent headers
 	{regexp.MustCompile(regexp.QuoteMeta("/" + version.Version)), "/<version>"},
+	// The Mailkube SDK's version is in its User-Agent too
+	{regexp.MustCompile(`mailkube-go/[0-9A-Za-z.+-]+`), "mailkube-go/<sdk-version>"},
 	// Matrix picks a random transaction ID for each message
 	{regexp.MustCompile(`/send/m\.room\.message/[A-Za-z0-9_-]{20}\n`), "/send/m.room.message/<txn-id>\n"},
 	// A certificate-expiry alert's ID ends with the send time

@@ -1241,6 +1241,24 @@
         "user_id_label": "Twój identyfikator użytkownika",
         "user_id_placeholder": "Wprowadź swój ID użytkownika LINE"
       },
+      "mailkube": {
+        "api_key_label": "Klucz API",
+        "api_key_description": "Twój klucz API Mailkube, zaczynający się od mk_. Utwórz go w panelu Mailkube w sekcji Klucze API. Klucz wysyła tylko z domeny, dla której został utworzony.",
+        "from_email_label": "Email nadawcy",
+        "from_email_description": "Adres nadawcy. Musi należeć do domeny, do której przypisany jest Twój klucz API.",
+        "to_email_label": "Do e‑mailu",
+        "to_email_description": "Adresy odbiorców. Oddzielaj kolejne adresy przecinkami.",
+        "cc_email_label": "E-mail CC (opcjonalnie)",
+        "cc_email_description": "Odbiorcy w kopii. Oddzielaj kolejne adresy e‑mail przecinkami.",
+        "bcc_email_label": "E‑mail DW (opcjonalnie)",
+        "bcc_email_description": "Odbiorcy BCC. Oddzielaj kilka adresów e‑mail przecinkami.",
+        "subject_label": "Temat niestandardowy (opcjonalnie)",
+        "subject_description": "Temat wiadomości e‑mail. Obsługuje szablony Liquid. Jest wysyłany jako jeden wiersz o długości do 255 znaków.",
+        "subject_variables_label": "Dostępne zmienne:",
+        "subject_variables_msg": "wiadomość powiadomienia",
+        "subject_variables_name": "nazwa usługi",
+        "subject_variables_status": "status usługi (DOSTĘPNA/NIEDOSTĘPNA)"
+      },
       "matrix": {
         "access_token_description": "Twój token dostępu Matrix do uwierzytelniania",
         "access_token_label": "Token dostępu",

@@ -29,6 +29,7 @@ export const configFieldKeys: Record<string, ConfigFieldKeys> = {
   gotify: { secrets: ["application_token"], endpoints: ["server_url"], urls: ["server_url"] },
   grafana_oncall: { secrets: ["grafana_oncall_url"], endpoints: ["grafana_oncall_url"], urls: [] },
   line: { secrets: ["channel_access_token"], endpoints: [], urls: [] },
+  mailkube: { secrets: ["api_key"], endpoints: [], urls: [] },
   matrix: { secrets: ["access_token"], endpoints: ["homeserver_url"], urls: ["homeserver_url"] },
   mattermost: { secrets: ["webhook_url"], endpoints: ["webhook_url"], urls: [] },
   ntfy: { secrets: ["password", "token"], endpoints: ["server_url"], urls: ["server_url"] },

@@ -53,6 +53,7 @@ func NewProviderRegistry(logger *zap.SugaredLogger, settings *installsettings.Re
 		"whatsapp":       providers.NewWhatsAppSender(logger, client),
 		"twilio":         providers.NewTwilioSender(logger, client),
 		"sendgrid":       providers.NewSendGridSender(logger, client),
+		"mailkube":       providers.NewMailkubeSender(logger, client),
 		"pushbullet":     providers.NewPushbulletSender(logger, client),
 		"pagertree":      providers.NewPagerTreeSender(logger, client),
 		"line":           providers.NewLineSender(logger, client),

@@ -1241,6 +1241,24 @@
         "user_id_label": "آپ کا صارف ID",
         "user_id_placeholder": "اپنا LINE یوزر آئی ڈی درج کریں"
       },
+      "mailkube": {
+        "api_key_label": "API کلید",
+        "api_key_description": "آپ کی Mailkube API کلید، جو mk_ سے شروع ہوتی ہے۔ Mailkube ڈیش بورڈ میں API کلیدیں کے تحت ایک کلید بنائیں۔ ہر کلید صرف اسی ڈومین سے بھیجتی ہے جس کے لیے وہ بنائی گئی تھی۔",
+        "from_email_label": "بھیجنے والا ای میل",
+        "from_email_description": "بھیجنے والے کا پتہ۔ یہ اسی ڈومین پر ہونا چاہیے جس سے آپ کی API کلید تعلق رکھتی ہے۔",
+        "to_email_label": "ای میل کو",
+        "to_email_description": "وصول کنندگان کے پتے۔ متعدد پتوں کو کوما سے الگ کریں۔",
+        "cc_email_label": "CC ای میل (اختیاری)",
+        "cc_email_description": "کاربن کاپی کے وصول کنندگان۔ متعدد ای میلز کو کمہ سے الگ کریں۔",
+        "bcc_email_label": "BCC ای میل (اختیاری)",
+        "bcc_email_description": "BCC وصول کنندگان۔ متعدد ای میلز کو کامہ سے جدا کریں۔",
+        "subject_label": "مخصوص موضوع (اختیاری)",
+        "subject_description": "ای میل کا عنوان۔ لیکویڈ ٹیمپلیٹنگ کی حمایت کرتا ہے۔ یہ ایک سطر میں زیادہ سے زیادہ 255 حروف کے ساتھ بھیجا جاتا ہے۔",
+        "subject_variables_label": "دستیاب متغیرات:",
+        "subject_variables_msg": "اطلاع کا پیغام",
+        "subject_variables_name": "سروس کا نام",
+        "subject_variables_status": "سروس کی حیثیت (اپ/ڈاؤن)"
+      },
       "matrix": {
         "access_token_description": "آپ کا Matrix رسائی ٹوکن تصدیق کے لیے",
         "access_token_label": "ایکسس ٹوکن",

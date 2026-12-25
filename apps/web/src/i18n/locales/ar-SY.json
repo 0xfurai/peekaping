@@ -1241,6 +1241,24 @@
         "user_id_label": "معرّف المستخدم الخاص بك",
         "user_id_placeholder": "أدخل معرف المستخدم في LINE"
       },
+      "mailkube": {
+        "api_key_label": "مفتاح API",
+        "api_key_description": "مفتاح API الخاص بك في Mailkube، ويبدأ بـ mk_. أنشئ مفتاحًا من لوحة تحكم Mailkube ضمن مفاتيح API. يرسل كل مفتاح من النطاق الوحيد الذي أُنشئ له.",
+        "from_email_label": "البريد الإلكتروني للمرسل",
+        "from_email_description": "عنوان المرسل. يجب أن يكون ضمن النطاق الذي ينتمي إليه مفتاح API.",
+        "to_email_label": "البريد الإلكتروني للمستلم",
+        "to_email_description": "عناوين المستلمين. افصل بين العناوين المتعددة بفواصل.",
+        "cc_email_label": "نسخة إلى البريد الإلكتروني (اختياري)",
+        "cc_email_description": "المستلمون بنسخ كربونية. افصل عناوين البريد الإلكتروني المتعددة بفواصل.",
+        "bcc_email_label": "البريد الإلكتروني بنسخة مخفية (اختياري)",
+        "bcc_email_description": "المستلمون بنسخ مخفية. افصل عناوين البريد الإلكتروني المتعددة بفواصل.",
+        "subject_label": "عنوان الرسالة المخصص (اختياري)",
+        "subject_description": "سطر موضوع البريد الإلكتروني. يدعم قوالب Liquid. يُرسل في سطر واحد بحد أقصى 255 حرفًا.",
+        "subject_variables_label": "المتغيرات المتاحة:",
+        "subject_variables_msg": "رسالة الإخطار",
+        "subject_variables_name": "اسم الخدمة",
+        "subject_variables_status": "حالة الخدمة (UP/DOWN)"
+      },
       "matrix": {
         "access_token_description": "رمز وصول Matrix للمصادقة الخاص بحسابك",
         "access_token_label": "رمز الوصول",

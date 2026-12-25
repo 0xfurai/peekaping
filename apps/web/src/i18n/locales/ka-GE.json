@@ -1241,6 +1241,24 @@
         "user_id_label": "თქვენი მომხმარებლის ID",
         "user_id_placeholder": "შეიყვანეთ თქვენი LINE მომხმარებლის ID"
       },
+      "mailkube": {
+        "api_key_label": "API გასაღები",
+        "api_key_description": "თქვენი Mailkube API გასაღები, რომელიც იწყება mk_-ით. შექმენით ის Mailkube-ის მართვის პანელში, განყოფილებაში API გასაღებები. გასაღები აგზავნის მხოლოდ იმ დომენიდან, რომლისთვისაც შეიქმნა.",
+        "from_email_label": "ელფოსტიდან",
+        "from_email_description": "გამგზავნის მისამართი. ის უნდა იყოს იმ დომენზე, რომელსაც თქვენი API გასაღები ეკუთვნის.",
+        "to_email_label": "ელფოსტაზე",
+        "to_email_description": "მიმღებთა მისამართები. რამდენიმე მისამართი გამოყავით მძიმეებით.",
+        "cc_email_label": "CC ელფოსტა (არასავალდებულო)",
+        "cc_email_description": "კოპი (CC) მიმღები. მრავალ ელფოსტას გამოყოფეთ მძიმებით.",
+        "bcc_email_label": "BCC ელფოსტა (არასავალდებულო)",
+        "bcc_email_description": "BCC მიმღები. მრავალ ელფოსტის მისამართების გამოყოფა მძიმით.",
+        "subject_label": "მორგებული თემა (არავალდებულო)",
+        "subject_description": "ელ‑ფოსტის სათაური. მხარს უჭერს Liquid შაბლონებს. იგზავნება ერთ სტრიქონად, მაქსიმუმ 255 სიმბოლო.",
+        "subject_variables_label": "ხელმისაწვდომი ცვლადები:",
+        "subject_variables_msg": "შეტყობინების ტექსტი",
+        "subject_variables_name": "სერვისის სახელი",
+        "subject_variables_status": "სერვისის სტატუსი (UP/DOWN)"
+      },
       "matrix": {
         "access_token_description": "თქვენი Matrix‑ის ავტორიზაციისთვის საჭირო წვდომის ნიშანი",
         "access_token_label": "წვდომის ტოკენი",

@@ -1241,6 +1241,24 @@
         "user_id_label": "Do ID Úsáideora",
         "user_id_placeholder": "Iontráil d'ID úsáideora LINE"
       },
+      "mailkube": {
+        "api_key_label": "Eochair API",
+        "api_key_description": "D'eochair API Mailkube, a thosaíonn le mk_. Cruthaigh ceann i bpainéal Mailkube faoi eochracha API. Seolann eochair ón aon fhearann amháin ar cruthaíodh í dó.",
+        "from_email_label": "Eómail ó",
+        "from_email_description": "Seoladh an tseoltóra. Caithfidh sé a bheith ar an bhfearann lena mbaineann d'eochair API.",
+        "to_email_label": "Chuig ríomhphost",
+        "to_email_description": "Seoltaí na bhfaighteoirí. Deighil iad le camóga.",
+        "cc_email_label": "Ríomhphost CC (Roghnach)",
+        "cc_email_description": "Réitithe cóip carbón. Deighil na seoltaí ríomhphoist le comhaí.",
+        "bcc_email_label": "Ríomhphost BCC (Roghnach)",
+        "bcc_email_description": "Faighteoirí cóip bhán. Sarraidh na seoltaí ríomhphoist le camóg.",
+        "subject_label": "Ábhar Saincheaptha (Roghnach)",
+        "subject_description": "Ábhar na ríomhphoist. Tacaíonn sé le teimpléadáil Liquid. Seoltar é mar líne amháin suas le 255 carachtar.",
+        "subject_variables_label": "Athraitheoirí atá ar fáil:",
+        "subject_variables_msg": "teachtaireacht an fhógra",
+        "subject_variables_name": "ainm seirbhíse",
+        "subject_variables_status": "Stádas an tseirbhis (Ar líne/As líne)"
+      },
       "matrix": {
         "access_token_description": "Teacún rochtana Matrix le haghaidh fíordheimhniú",
         "access_token_label": "Token rochtana",

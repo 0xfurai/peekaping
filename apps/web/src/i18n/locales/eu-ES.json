@@ -1241,6 +1241,24 @@
         "user_id_label": "Zure erabiltzaile IDa",
         "user_id_placeholder": "Sartu zure LINE erabiltzailearen IDa"
       },
+      "mailkube": {
+        "api_key_label": "API gakoa",
+        "api_key_description": "Zure Mailkube API gakoa, mk_ aurrizkiarekin hasten dena. Sortu bat Mailkube panelean, API gakoak atalean. Gako batek sortu zen domeinu bakarretik bidaltzen du.",
+        "from_email_label": "Jatorrizko eposta",
+        "from_email_description": "Igorlearen helbidea. Zure API gakoaren domeinukoa izan behar du.",
+        "to_email_label": "Helbide elektronikoa",
+        "to_email_description": "Hartzaileen helbideak. Bereizi hainbat helbide komekin.",
+        "cc_email_label": "CC E-posta (Aukerakoa)",
+        "cc_email_description": "Kopiaren hartzaileak. Bikoiztutako e-postak koma bidez banatu.",
+        "bcc_email_label": "BCC eposta (aukera)",
+        "bcc_email_description": "Blindeatutako kopi karbono hartzaileak. Hainbat eposta komaz banatu.",
+        "subject_label": "Gaia pertsonalizatua (Aukerakoa)",
+        "subject_description": "Epostaren izenburua. Liquid txantilariak onartzen ditu. Lerro bakar batean bidaltzen da, gehienez 255 karaktere.",
+        "subject_variables_label": "Eskuragarri dauden aldagaiak:",
+        "subject_variables_msg": "berriokiaren mezua",
+        "subject_variables_name": "zerbitzu izena",
+        "subject_variables_status": "zerbitzuaren egoera (GOREAN/BEHEAN)"
+      },
       "matrix": {
         "access_token_description": "Zure Matrix sarbide tokena autentifikatzeko",
         "access_token_label": "Tokena sarbide",

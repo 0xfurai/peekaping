@@ -1241,6 +1241,24 @@
         "user_id_label": "Sizning Foydalanuvchi ID",
         "user_id_placeholder": "LINE foydalanuvchi ID sini kiriting"
       },
+      "mailkube": {
+        "api_key_label": "API Kaliti",
+        "api_key_description": "mk_ bilan boshlanadigan Mailkube API kalitingiz. Uni Mailkube boshqaruv panelidagi API kalitlari bo‘limida yarating. Kalit faqat u yaratilgan domendan yuboradi.",
+        "from_email_label": "Yuboruvchi email",
+        "from_email_description": "Yuboruvchi manzili. U API kalitingiz tegishli bo‘lgan domenda bo‘lishi kerak.",
+        "to_email_label": "E-pochta",
+        "to_email_description": "Qabul qiluvchilar manzillari. Bir nechta manzilni vergul bilan ajrating.",
+        "cc_email_label": "CC Email (ixtiyoriy)",
+        "cc_email_description": "CC (Carbon Copy) qabul qiluvchilari. Bir nechta emailni vergul bilan ajrating.",
+        "bcc_email_label": "BCC Email (Ixtiyoriy)",
+        "bcc_email_description": "Bcc qabul qiluvchilar. Bir nechta elektron pochta manzillarini vergul bilan ajrating.",
+        "subject_label": "Maxsus Mavzu (Ixtiyoriy)",
+        "subject_description": "E‑pochtaning mavzu satri. Liquid shablonlashni qo‘llab‑quvvatlaydi. U bitta qatorda, ko‘pi bilan 255 belgi sifatida yuboriladi.",
+        "subject_variables_label": "Mavjud o'zgaruvchilar:",
+        "subject_variables_msg": "xabarning matni",
+        "subject_variables_name": "xizmat nomi",
+        "subject_variables_status": "Xizmat holati (Yuqorida/Quyida)"
+      },
       "matrix": {
         "access_token_description": "Autentifikatsiya uchun Matrix kirish tokeningiz",
         "access_token_label": "Kirish tokeni",

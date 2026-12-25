@@ -1241,6 +1241,24 @@
         "user_id_label": "Your User ID",
         "user_id_placeholder": "Enter your LINE User ID"
       },
+      "mailkube": {
+        "api_key_label": "API Key",
+        "api_key_description": "Your Mailkube API key, which starts with mk_. Create one in the Mailkube dashboard under API keys. A key sends from the one domain it was created for.",
+        "from_email_label": "From Email",
+        "from_email_description": "The sender address. It must be on the domain your API key belongs to.",
+        "to_email_label": "To Email",
+        "to_email_description": "Recipient addresses. Separate several with commas.",
+        "cc_email_label": "CC Email (Optional)",
+        "cc_email_description": "Carbon copy recipients. Separate multiple emails with commas.",
+        "bcc_email_label": "BCC Email (Optional)",
+        "bcc_email_description": "Blind carbon copy recipients. Separate multiple emails with commas.",
+        "subject_label": "Custom Subject (Optional)",
+        "subject_description": "Subject line for the email. Supports Liquid templating. It is sent as one line of up to 255 characters.",
+        "subject_variables_label": "Available variables:",
+        "subject_variables_msg": "message of the notification",
+        "subject_variables_name": "service name",
+        "subject_variables_status": "service status (UP/DOWN)"
+      },
       "matrix": {
         "access_token_description": "Your Matrix access token for authentication",
         "access_token_label": "Access Token",

@@ -1241,6 +1241,24 @@
         "user_id_label": "Dit bruger-ID",
         "user_id_placeholder": "Indtast dit LINE-bruger-ID"
       },
+      "mailkube": {
+        "api_key_label": "API-nøgle",
+        "api_key_description": "Din Mailkube API-nøgle, som starter med mk_. Opret en i Mailkube-dashboardet under API-nøgler. En nøgle sender fra det ene domæne, den blev oprettet til.",
+        "from_email_label": "Fra e-mail",
+        "from_email_description": "Afsenderadressen. Den skal være på det domæne, din API-nøgle hører til.",
+        "to_email_label": "Til e-mail",
+        "to_email_description": "Modtageradresser. Adskil flere med kommaer.",
+        "cc_email_label": "Cc e-mail (valgfri)",
+        "cc_email_description": "Kopi-modtagere. Adskil flere e-mails med kommaer.",
+        "bcc_email_label": "Blindkopi e-mail (valgfri)",
+        "bcc_email_description": "Blindkopi modtagere. Adskil flere e-mails med kommaer.",
+        "subject_label": "Brugerdefineret emne (Valgfri)",
+        "subject_description": "Emnelinje for e‑mail. Understøtter Liquid‑skabeloner. Det sendes som én linje på op til 255 tegn.",
+        "subject_variables_label": "Tilgængelige variabler:",
+        "subject_variables_msg": "meddelelsens besked",
+        "subject_variables_name": "tjenestenavn",
+        "subject_variables_status": "Tjeneste status (OP/NED)"
+      },
       "matrix": {
         "access_token_description": "Din Matrix-adgangstoken til autentificering",
         "access_token_label": "Adgangstoken",

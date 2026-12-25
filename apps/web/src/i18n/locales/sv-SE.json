@@ -1241,6 +1241,24 @@
         "user_id_label": "Ditt användar-ID",
         "user_id_placeholder": "Ange ditt LINE-användar-ID"
       },
+      "mailkube": {
+        "api_key_label": "API‑nyckel",
+        "api_key_description": "Din Mailkube API-nyckel, som börjar med mk_. Skapa en i Mailkube-instrumentpanelen under API-nycklar. En nyckel skickar från den enda domän den skapades för.",
+        "from_email_label": "Från e-post",
+        "from_email_description": "Avsändaradressen. Den måste ligga på domänen som din API-nyckel hör till.",
+        "to_email_label": "Till e-post",
+        "to_email_description": "Mottagaradresser. Separera flera med kommatecken.",
+        "cc_email_label": "CC e-post (valfritt)",
+        "cc_email_description": "Kopimottagare. Separera flera e-postadresser med kommatecken.",
+        "bcc_email_label": "Blindkopia e-post (valfritt)",
+        "bcc_email_description": "Blindkopier. Separera flera e-postadresser med kommatecken.",
+        "subject_label": "Anpassat ämne (valfritt)",
+        "subject_description": "Ämnesrad för e-postmeddelandet. Stöder Liquid-mallning. Den skickas som en rad på högst 255 tecken.",
+        "subject_variables_label": "Tillgängliga variabler:",
+        "subject_variables_msg": "meddelandet i aviseringen",
+        "subject_variables_name": "tjänstnamn",
+        "subject_variables_status": "tjänststatus (UP/DOWN)"
+      },
       "matrix": {
         "access_token_description": "Din Matrix-åtkomsttoken för autentisering",
         "access_token_label": "Åtkomsttoken",

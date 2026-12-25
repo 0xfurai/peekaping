@@ -245,6 +245,42 @@ func TestEmailSender_DoesNotPrintOrLogTheMessage(t *testing.T) {
 	assert.Contains(t, <-server.sessions, "secret-email-body", "the message still reaches the SMTP server")
 }
 
+// A Mailkube send must leave the message (recipients, subject and body) and the key out of its
+// logs, at every level, whether Mailkube accepts it or not
+func TestMailkubeSender_DoesNotLogTheMessage(t *testing.T) {
+	config := `{"api_key": "mk_secret_key", "from_email": "alerts@example.com", "to_email": "oncall@example.com", "subject": "secret-subject"}`
+	answers := []struct {
+		status int
+		body   string
+		log    string
+	}{
+		{http.StatusOK, `{"id": "email-1"}`, "Mailkube email sent"},
+		{http.StatusUnprocessableEntity, `{"name": "from_domain_not_allowed", "message": "From domain not allowed", "statusCode": 422}`, "from_domain_not_allowed"},
+	}
+	for _, answer := range answers {
+		t.Run(http.StatusText(answer.status), func(t *testing.T) {
+			endpoint := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(answer.status)
+				_, _ = io.WriteString(w, answer.body)
+			}))
+			defer endpoint.Close()
+			client := &http.Client{Transport: &recordingTransport{endpoint: endpoint}}
+			core, logs := observer.New(zap.DebugLevel)
+
+			stdout := captureStdout(t, func() {
+				_ = NewMailkubeSender(zap.New(core).Sugar(), client).Send(context.Background(), config, "secret-message-body", testMonitor(), testHeartbeat())
+			})
+
+			assert.Empty(t, stdout)
+			logged := loggedText(logs)
+			for _, secret := range []string{"secret-message-body", "secret-subject", "oncall@example.com", "mk_secret_key"} {
+				assert.NotContains(t, logged, secret)
+			}
+			assert.Contains(t, logged, answer.log)
+		})
+	}
+}
+
 // captureStdout returns what fn wrote to os.Stdout
 func captureStdout(t *testing.T, fn func()) string {
 	t.Helper()
