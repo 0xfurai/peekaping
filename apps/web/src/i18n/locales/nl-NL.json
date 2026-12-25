@@ -2111,7 +2111,25 @@
     "show_locations_info": "Toont bij monitors die vanaf meerdere locaties worden gecontroleerd de status en geschiedenis van elke locatie",
     "slug_already_used": "Een andere statuspagina gebruikt dit adres al",
     "update_status_page": "Statuspagina bijwerken",
-    "view_page": "Pagina bekijken"
+    "view_page": "Pagina bekijken",
+    "sections": {
+      "add": "Sectie toevoegen",
+      "add_group": "Groep als sectie toevoegen",
+      "add_group_failed": "Kon de groep niet als sectie toevoegen",
+      "drag_outside": "{{name}} wordt uit de sectie gehaald.",
+      "empty": "Geen monitoren in deze sectie. Sleep er een hierheen of voeg er hieronder een toe.",
+      "move_down": "Sectie {{name}} omlaag verplaatsen",
+      "move_up": "Sectie {{name}} omhoog verplaatsen",
+      "name": "Sectienaam",
+      "name_required": "Geef deze sectie een naam",
+      "name_too_long": "Een sectienaam mag hoogstens {{max}} tekens hebben",
+      "outside": "Monitoren zonder sectie",
+      "outside_empty": "Sleep een monitor hierheen om die uit de sectie te halen.",
+      "remove": "Sectie {{name}} verwijderen",
+      "remove_hint": "Als je een sectie verwijdert, blijven de monitoren op de pagina, buiten de secties.",
+      "remove_monitor": "{{name}} verwijderen",
+      "unnamed": "Sectie {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Deze handeling kan niet ongedaan gemaakt worden. Hiermee wordt de tag \\\"{{name}}\\\" permanent verwijderd en uit alle monitors verwijderd.",

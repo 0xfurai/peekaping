@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  addNewMonitors,
   addSection,
   layoutFromStatusPage,
   moveMonitor,
@@ -81,6 +82,12 @@ describe("setMonitors", () => {
 
   it("takes a monitor that is no longer listed off the page", () => {
     expect(shape(setMonitors(page(), "web", list("d")))).toBe("a b | Web: d | Db: e");
+  });
+});
+
+describe("addNewMonitors", () => {
+  it("adds only the monitors that aren't on the page, once, in no section", () => {
+    expect(shape(addNewMonitors(page(), list("c", "f", "a", "f", "g")))).toBe("a b f g | Web: c d | Db: e");
   });
 });
 

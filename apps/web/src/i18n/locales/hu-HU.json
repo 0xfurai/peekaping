@@ -2111,7 +2111,25 @@
     "show_locations_info": "A több helyszínről ellenőrzött monitorok esetén minden helyszín állapotát és előzményeit megjeleníti",
     "slug_already_used": "Egy másik állapotoldal már használja ezt a címet",
     "update_status_page": "Állapotlap frissítése",
-    "view_page": "Oldal megtekintése"
+    "view_page": "Oldal megtekintése",
+    "sections": {
+      "add": "Szakasz hozzáadása",
+      "add_group": "Csoport hozzáadása szakaszként",
+      "add_group_failed": "A csoportot nem sikerült szakaszként hozzáadni",
+      "drag_outside": "{{name}} kikerül a szakaszából.",
+      "empty": "Ebben a szakaszban nincs monitor. Húzzon ide egyet, vagy adjon hozzá lent.",
+      "move_down": "{{name}} szakasz mozgatása lefelé",
+      "move_up": "{{name}} szakasz mozgatása felfelé",
+      "name": "Szakasz neve",
+      "name_required": "Adjon nevet ennek a szakasznak",
+      "name_too_long": "Egy szakasz neve legfeljebb {{max}} karakter lehet",
+      "outside": "Szakaszon kívüli monitorok",
+      "outside_empty": "Húzzon ide egy monitort, hogy kivegye a szakaszából.",
+      "remove": "{{name}} szakasz eltávolítása",
+      "remove_hint": "Szakasz eltávolításakor a monitorai az oldalon maradnak, a szakaszokon kívül.",
+      "remove_monitor": "{{name}} eltávolítása",
+      "unnamed": "{{number}}. szakasz"
+    }
   },
   "tags": {
     "confirm_delete_description": "Ez a művelet nem vonható vissza. A \"{{name}}\" címke véglegesen törlődik, és minden monitorból eltávolításra kerül.",

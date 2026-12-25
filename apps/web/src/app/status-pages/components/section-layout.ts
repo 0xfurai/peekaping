@@ -1,4 +1,5 @@
 import type { StatusPageStatusPageSectionResponseDto } from "@/api/types.gen";
+import { addMonitors } from "@/components/monitors-by-tag";
 import type { Option } from "@/components/searchable-multi-select";
 
 // The monitors of a status page as its editor holds them: those in no section, and then the
@@ -17,13 +18,16 @@ export interface PageLayout {
   sections: SectionDraft[];
 }
 
+// The most characters a section's name has, as the server counts them
+export const MAX_SECTION_NAME_LENGTH = 150;
+
 // The key of the list of monitors in no section
 export const OUTSIDE = "";
 
 const listOf = (layout: PageLayout, key: string): Option[] =>
   key === OUTSIDE ? layout.monitors : (layout.sections.find((section) => section.key === key)?.monitors ?? []);
 
-const containerOf = (layout: PageLayout, monitorId: string): string | undefined =>
+export const containerOf = (layout: PageLayout, monitorId: string): string | undefined =>
   [OUTSIDE, ...layout.sections.map((section) => section.key)].find((key) =>
     listOf(layout, key).some((monitor) => monitor.value === monitorId)
   );
@@ -65,6 +69,12 @@ export const toPayload = ({ monitors, sections }: PageLayout) => {
 export const setMonitors = (layout: PageLayout, key: string, monitors: Option[]): PageLayout => {
   const taken = new Set(monitors.map((monitor) => monitor.value));
   return mapLists(layout, (list, listKey) => (listKey === key ? monitors : without(list, taken)));
+};
+
+// Adds to the monitors in no section those that aren't on the page yet. The others stay where they are.
+export const addNewMonitors = (layout: PageLayout, monitors: Option[]): PageLayout => {
+  const found = monitors.filter((monitor) => containerOf(layout, monitor.value) === undefined);
+  return { ...layout, monitors: addMonitors(layout.monitors, found) };
 };
 
 // Adds a section after the others. Its monitors that were on the page move into it.

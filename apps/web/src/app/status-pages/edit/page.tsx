@@ -1,5 +1,6 @@
 import Layout from "@/layout";
 import CreateEditForm from "../components/create-edit-form";
+import { layoutFromStatusPage } from "../components/section-layout";
 import { useParams } from "react-router-dom";
 import { BackButton } from "@/components/back-button";
 import { useQuery } from "@tanstack/react-query";
@@ -71,10 +72,12 @@ const EditStatusPageContent = () => {
             published: Boolean(statusPageData?.published),
             show_locations: Boolean(statusPageData?.show_locations),
             domains: statusPageData.domains || [],
-            monitors: monitors.map((monitor) => ({
-              label: monitor.name || "",
-              value: monitor.id || "",
-            })),
+            // In the server's order, whatever order the monitors were read in
+            ...layoutFromStatusPage(
+              statusPageData.monitor_ids ?? [],
+              statusPageData.sections,
+              monitors.map((monitor) => ({ label: monitor.name || "", value: monitor.id || "" }))
+            ),
           }}
         />
       </div>

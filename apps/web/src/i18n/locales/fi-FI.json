@@ -2111,7 +2111,25 @@
     "show_locations_info": "Useasta sijainnista tarkistettaville valvonnoille näytetään kunkin sijainnin tila ja historia",
     "slug_already_used": "Toinen tilasivu käyttää jo tätä osoitetta",
     "update_status_page": "Päivitä tilasivu",
-    "view_page": "Näytä sivu"
+    "view_page": "Näytä sivu",
+    "sections": {
+      "add": "Lisää osio",
+      "add_group": "Lisää ryhmä osiona",
+      "add_group_failed": "Ryhmää ei voitu lisätä osiona",
+      "drag_outside": "{{name}} poistetaan osiostaan.",
+      "empty": "Tässä osiossa ei ole valvontoja. Vedä valvonta tähän tai lisää alta.",
+      "move_down": "Siirrä osio {{name}} alas",
+      "move_up": "Siirrä osio {{name}} ylös",
+      "name": "Osion nimi",
+      "name_required": "Anna osiolle nimi",
+      "name_too_long": "Osion nimessä voi olla enintään {{max}} merkkiä",
+      "outside": "Valvonnat ilman osiota",
+      "outside_empty": "Vedä valvonta tähän poistaaksesi sen osiostaan.",
+      "remove": "Poista osio {{name}}",
+      "remove_hint": "Kun osio poistetaan, sen valvonnat jäävät sivulle osioiden ulkopuolelle.",
+      "remove_monitor": "Poista {{name}}",
+      "unnamed": "Osio {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Tätä toimintoa ei voi perua. Tämä poistaa tunnisteen \"{{name}}\" pysyvästi ja poistaa sen kaikista valvonnista.",

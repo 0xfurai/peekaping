@@ -2111,7 +2111,25 @@
     "show_locations_info": "U monitorů kontrolovaných z více umístění zobrazí stav a historii každého z nich",
     "slug_already_used": "Tuto adresu už používá jiná stavová stránka",
     "update_status_page": "Aktualizovat stránku stavu",
-    "view_page": "Zobrazit stránku"
+    "view_page": "Zobrazit stránku",
+    "sections": {
+      "add": "Přidat sekci",
+      "add_group": "Přidat skupinu jako sekci",
+      "add_group_failed": "Skupinu se nepodařilo přidat jako sekci",
+      "drag_outside": "{{name}} bude vyjmuto ze sekce.",
+      "empty": "V této sekci nejsou žádné monitory. Přetáhněte sem monitor nebo ho přidejte níže.",
+      "move_down": "Posunout sekci {{name}} dolů",
+      "move_up": "Posunout sekci {{name}} nahoru",
+      "name": "Název sekce",
+      "name_required": "Zadejte název této sekce",
+      "name_too_long": "Název sekce může mít nejvýše {{max}} znaků",
+      "outside": "Monitory mimo sekce",
+      "outside_empty": "Přetažením sem vyjmete monitor ze sekce.",
+      "remove": "Odebrat sekci {{name}}",
+      "remove_hint": "Po odebrání sekce zůstanou její monitory na stránce mimo sekce.",
+      "remove_monitor": "Odebrat {{name}}",
+      "unnamed": "Sekce {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Tuto akci nelze vrátit zpět. Tímto trvale smažete štítek \"{{name}}\" ze všech monitorů.",

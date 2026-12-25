@@ -2111,7 +2111,25 @@
     "show_locations_info": "Mitmest asukohast kontrollitavate monitooride puhul näidatakse iga asukoha olekut ja ajalugu",
     "slug_already_used": "Teine olekuleht kasutab seda aadressi juba",
     "update_status_page": "Uuenda olekulehte",
-    "view_page": "Vaata lehte"
+    "view_page": "Vaata lehte",
+    "sections": {
+      "add": "Lisa jaotis",
+      "add_group": "Lisa grupp jaotisena",
+      "add_group_failed": "Gruppi ei õnnestunud jaotisena lisada",
+      "drag_outside": "{{name}} eemaldatakse oma jaotisest.",
+      "empty": "Selles jaotises pole monitore. Lohista mõni siia või lisa allpool.",
+      "move_down": "Liiguta jaotis {{name}} alla",
+      "move_up": "Liiguta jaotis {{name}} üles",
+      "name": "Jaotise nimi",
+      "name_required": "Sisesta jaotisele nimi",
+      "name_too_long": "Jaotise nimes võib olla kuni {{max}} märki",
+      "outside": "Jaotisteta monitorid",
+      "outside_empty": "Lohista monitor siia, et see jaotisest eemaldada.",
+      "remove": "Eemalda jaotis {{name}}",
+      "remove_hint": "Jaotise eemaldamisel jäävad selle monitorid lehele väljapoole jaotisi.",
+      "remove_monitor": "Eemalda {{name}}",
+      "unnamed": "Jaotis {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "See tegevus pole tagasivõetav. See kustutab sildi \"{{name}}\" jäädavalt ja eemaldab selle kõikidest monitoritest.",

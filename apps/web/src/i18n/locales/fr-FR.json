@@ -2111,7 +2111,25 @@
     "show_locations_info": "Pour les moniteurs vérifiés depuis plusieurs emplacements, affiche l'état et l'historique de chacun",
     "slug_already_used": "Une autre page d'état utilise déjà cette adresse",
     "update_status_page": "Mettre à jour la page de statut",
-    "view_page": "Afficher la page"
+    "view_page": "Afficher la page",
+    "sections": {
+      "add": "Ajouter une section",
+      "add_group": "Ajouter un groupe comme section",
+      "add_group_failed": "Impossible d'ajouter le groupe comme section",
+      "drag_outside": "{{name}} sort de sa section.",
+      "empty": "Aucun moniteur dans cette section. Faites-en glisser un ici ou ajoutez-en un ci-dessous.",
+      "move_down": "Descendre la section {{name}}",
+      "move_up": "Monter la section {{name}}",
+      "name": "Nom de la section",
+      "name_required": "Saisissez un nom pour cette section",
+      "name_too_long": "Le nom d'une section peut contenir {{max}} caractères au maximum",
+      "outside": "Moniteurs hors section",
+      "outside_empty": "Faites glisser un moniteur ici pour le sortir de sa section.",
+      "remove": "Retirer la section {{name}}",
+      "remove_hint": "Retirer une section garde ses moniteurs sur la page, hors de toute section.",
+      "remove_monitor": "Retirer {{name}}",
+      "unnamed": "Section {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Cette action ne peut pas être annulée. Cela supprimera définitivement l'étiquette \"{{name}}\" et la retirera de tous les moniteurs.",

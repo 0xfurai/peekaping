@@ -2111,7 +2111,25 @@
     "show_locations_info": "Hainbat kokalekutatik egiaztatzen diren monitoreetan, kokaleku bakoitzaren egoera eta historia erakusten dira",
     "slug_already_used": "Beste egoera-orri batek helbide hau erabiltzen du dagoeneko",
     "update_status_page": "Egoera orria eguneratu",
-    "view_page": "Orria ikusi"
+    "view_page": "Orria ikusi",
+    "sections": {
+      "add": "Gehitu atala",
+      "add_group": "Gehitu taldea atal gisa",
+      "add_group_failed": "Ezin izan da taldea atal gisa gehitu",
+      "drag_outside": "{{name}} bere ataletik aterako da.",
+      "empty": "Ez dago monitorerik atal honetan. Arrastatu bat hona edo gehitu bat behean.",
+      "move_down": "Eraman {{name}} atala behera",
+      "move_up": "Eraman {{name}} atala gora",
+      "name": "Atalaren izena",
+      "name_required": "Idatzi atal honen izena",
+      "name_too_long": "Atalaren izenak {{max}} karaktere izan ditzake gehienez",
+      "outside": "Atalik gabeko monitoreak",
+      "outside_empty": "Arrastatu monitore bat hona bere ataletik ateratzeko.",
+      "remove": "Kendu {{name}} atala",
+      "remove_hint": "Atal bat kentzean, bere monitoreak orrian geratzen dira, ataletatik kanpo.",
+      "remove_monitor": "Kendu {{name}}",
+      "unnamed": "{{number}}. atala"
+    }
   },
   "tags": {
     "confirm_delete_description": "Ekintza hau ezin da desegin. Honek izen-etiketa {{name}} betirako ezabatuko du eta monitore guztietatik kenduko da.",

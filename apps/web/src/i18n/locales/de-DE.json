@@ -2111,7 +2111,25 @@
     "show_locations_info": "Bei Monitoren, die von mehreren Standorten aus geprüft werden, Status und Verlauf jedes Standorts anzeigen",
     "slug_already_used": "Eine andere Statusseite verwendet diese Adresse bereits",
     "update_status_page": "Statusseite aktualisieren",
-    "view_page": "Seite anzeigen"
+    "view_page": "Seite anzeigen",
+    "sections": {
+      "add": "Abschnitt hinzufügen",
+      "add_group": "Gruppe als Abschnitt hinzufügen",
+      "add_group_failed": "Die Gruppe konnte nicht als Abschnitt hinzugefügt werden",
+      "drag_outside": "{{name}} wird aus dem Abschnitt genommen.",
+      "empty": "Keine Monitore in diesem Abschnitt. Ziehen Sie einen hierher oder fügen Sie unten einen hinzu.",
+      "move_down": "Abschnitt {{name}} nach unten verschieben",
+      "move_up": "Abschnitt {{name}} nach oben verschieben",
+      "name": "Abschnittsname",
+      "name_required": "Geben Sie diesem Abschnitt einen Namen",
+      "name_too_long": "Ein Abschnittsname darf höchstens {{max}} Zeichen haben",
+      "outside": "Monitore ohne Abschnitt",
+      "outside_empty": "Ziehen Sie einen Monitor hierher, um ihn aus seinem Abschnitt zu nehmen.",
+      "remove": "Abschnitt {{name}} entfernen",
+      "remove_hint": "Wird ein Abschnitt entfernt, bleiben seine Monitore außerhalb der Abschnitte auf der Seite.",
+      "remove_monitor": "{{name}} entfernen",
+      "unnamed": "Abschnitt {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Diese Aktion kann nicht rückgängig gemacht werden. Dadurch wird das Tag \"{{name}}\" dauerhaft gelöscht und von allen Monitoren entfernt.",

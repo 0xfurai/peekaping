@@ -2111,7 +2111,25 @@
     "show_locations_info": "For overvåkinger som sjekkes fra flere plasseringer, vises status og historikk for hver plassering",
     "slug_already_used": "En annen statusside bruker allerede denne adressen",
     "update_status_page": "Oppdater statusside",
-    "view_page": "Se side"
+    "view_page": "Se side",
+    "sections": {
+      "add": "Legg til seksjon",
+      "add_group": "Legg til gruppe som seksjon",
+      "add_group_failed": "Kunne ikke legge til gruppen som seksjon",
+      "drag_outside": "{{name}} tas ut av seksjonen.",
+      "empty": "Ingen overvåkere i denne seksjonen. Dra en hit eller legg til en nedenfor.",
+      "move_down": "Flytt seksjonen {{name}} ned",
+      "move_up": "Flytt seksjonen {{name}} opp",
+      "name": "Seksjonsnavn",
+      "name_required": "Skriv inn et navn på seksjonen",
+      "name_too_long": "Et seksjonsnavn kan ha høyst {{max}} tegn",
+      "outside": "Overvåkere uten seksjon",
+      "outside_empty": "Dra en overvåker hit for å ta den ut av seksjonen.",
+      "remove": "Fjern seksjonen {{name}}",
+      "remove_hint": "Når du fjerner en seksjon, blir overvåkerne stående på siden utenfor seksjonene.",
+      "remove_monitor": "Fjern {{name}}",
+      "unnamed": "Seksjon {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Denne handlingen kan ikke angres. Dette vil permanent slette taggen '{{name}}' og fjerne den fra alle overvåkningsinstanser.",

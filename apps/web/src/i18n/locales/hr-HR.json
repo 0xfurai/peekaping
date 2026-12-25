@@ -2111,7 +2111,25 @@
     "show_locations_info": "Za monitore koji se provjeravaju s više lokacija prikazuje status i povijest svake lokacije",
     "slug_already_used": "Druga statusna stranica već koristi ovu adresu",
     "update_status_page": "Ažuriraj statusnu stranicu",
-    "view_page": "Pogledaj stranicu"
+    "view_page": "Pogledaj stranicu",
+    "sections": {
+      "add": "Dodaj odjeljak",
+      "add_group": "Dodaj grupu kao odjeljak",
+      "add_group_failed": "Nije moguće dodati grupu kao odjeljak",
+      "drag_outside": "{{name}} uklanja se iz svog odjeljka.",
+      "empty": "U ovom odjeljku nema monitora. Povucite ga ovamo ili ga dodajte u nastavku.",
+      "move_down": "Pomakni odjeljak {{name}} dolje",
+      "move_up": "Pomakni odjeljak {{name}} gore",
+      "name": "Naziv odjeljka",
+      "name_required": "Unesite naziv ovog odjeljka",
+      "name_too_long": "Naziv odjeljka može imati najviše {{max}} znakova",
+      "outside": "Monitori izvan odjeljaka",
+      "outside_empty": "Povucite monitor ovamo da ga uklonite iz njegova odjeljka.",
+      "remove": "Ukloni odjeljak {{name}}",
+      "remove_hint": "Uklanjanjem odjeljka njegovi monitori ostaju na stranici, izvan odjeljaka.",
+      "remove_monitor": "Ukloni {{name}}",
+      "unnamed": "Odjeljak {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Ovaj postupak se ne može poništiti. Time ćete trajno izbrisati oznaku \"{{name}}\" i ukloniti je sa svih monitora.",

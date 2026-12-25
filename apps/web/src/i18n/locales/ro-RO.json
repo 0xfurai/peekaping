@@ -2110,7 +2110,25 @@
     "show_locations_info": "Pentru monitoarele verificate din mai multe locații, afișează starea și istoricul fiecărei locații",
     "slug_already_used": "O altă pagină de stare folosește deja această adresă",
     "update_status_page": "Actualizează pagina de stare",
-    "view_page": "Vezi pagina"
+    "view_page": "Vezi pagina",
+    "sections": {
+      "add": "Adaugă secțiune",
+      "add_group": "Adaugă un grup ca secțiune",
+      "add_group_failed": "Grupul nu a putut fi adăugat ca secțiune",
+      "drag_outside": "{{name}} va fi scos din secțiunea sa.",
+      "empty": "Niciun monitor în această secțiune. Trageți unul aici sau adăugați unul mai jos.",
+      "move_down": "Mută secțiunea {{name}} în jos",
+      "move_up": "Mută secțiunea {{name}} în sus",
+      "name": "Numele secțiunii",
+      "name_required": "Introduceți un nume pentru această secțiune",
+      "name_too_long": "Numele unei secțiuni poate avea cel mult {{max}} caractere",
+      "outside": "Monitoare fără secțiune",
+      "outside_empty": "Trageți un monitor aici pentru a-l scoate din secțiunea sa.",
+      "remove": "Elimină secțiunea {{name}}",
+      "remove_hint": "La eliminarea unei secțiuni, monitoarele ei rămân pe pagină, în afara secțiunilor.",
+      "remove_monitor": "Elimină {{name}}",
+      "unnamed": "Secțiunea {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Acțiunea nu poate fi anulată. Aceasta va șterge permanent eticheta „{{name}}” și o va elimina de la toate monitoarele.",

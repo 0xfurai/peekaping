@@ -18,12 +18,21 @@ const SearchableMonitorSelector = ({
   value,
   onSelect,
   onAddingChange,
+  onAddAll,
+  hideSelected,
+  bulk = true,
 }: {
   value: Option[];
   onSelect: (value: Option[]) => void;
   // Told when a tag's or group's monitors start and finish loading, so the form can hold its save
   // until then
   onAddingChange?: (adding: boolean) => void;
+  // Takes a tag's or group's monitors in place of onSelect, for a caller that says itself which to add
+  onAddAll?: (found: Option[]) => void;
+  // For a caller that lists the selected monitors itself
+  hideSelected?: boolean;
+  // Whether to offer a tag's and a group's monitors at once
+  bulk?: boolean;
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebounce(searchQuery, 300);
@@ -88,7 +97,8 @@ const SearchableMonitorSelector = ({
     onAddingChange?.(true);
     try {
       const found = await read();
-      onSelect(addMonitors(latestValue.current, found));
+      if (onAddAll) onAddAll(found);
+      else onSelect(addMonitors(latestValue.current, found));
     } catch (error) {
       commonMutationErrorHandler(failed)(error);
     } finally {
@@ -141,8 +151,9 @@ const SearchableMonitorSelector = ({
         onLoadMore={handleLoadMore}
         isLoading={isLoading || isFetchingNextPage}
         nextPage={hasNextPage || false}
+        hideSelected={hideSelected}
       />
-      {tags.length > 0 && (
+      {bulk && tags.length > 0 && (
         // A pick adds the tag's monitors and leaves the field empty, ready for another tag
         <Select value="" onValueChange={handleAddTag} disabled={adding}>
           <SelectTrigger className="w-full sm:w-auto" aria-label={t("common.add_monitors_with_tag")}>
@@ -162,7 +173,7 @@ const SearchableMonitorSelector = ({
           </SelectContent>
         </Select>
       )}
-      {groups.length > 0 && (
+      {bulk && groups.length > 0 && (
         // As the tags' field: a pick adds the monitors and leaves the field empty
         <Select value="" onValueChange={handleAddGroup} disabled={adding}>
           <SelectTrigger className="w-full sm:w-auto" aria-label={t("monitor_groups.add_monitors")}>

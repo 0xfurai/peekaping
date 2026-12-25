@@ -2111,7 +2111,25 @@
     "show_locations_info": "對於從多個位置檢查的監測項目，顯示每個位置的狀態和歷史記錄",
     "slug_already_used": "另一個狀態頁已在使用此地址",
     "update_status_page": "更新狀態頁面",
-    "view_page": "查看頁面"
+    "view_page": "查看頁面",
+    "sections": {
+      "add": "新增分區",
+      "add_group": "將群組新增為分區",
+      "add_group_failed": "無法將群組新增為分區",
+      "drag_outside": "{{name}} 將移出分區。",
+      "empty": "此分區沒有監控。將監控拖到這裡，或在下方新增。",
+      "move_down": "下移分區 {{name}}",
+      "move_up": "上移分區 {{name}}",
+      "name": "分區名稱",
+      "name_required": "請輸入此分區的名稱",
+      "name_too_long": "分區名稱最多 {{max}} 個字元",
+      "outside": "不屬於任何分區的監控",
+      "outside_empty": "將監控拖到這裡即可移出其分區。",
+      "remove": "移除分區 {{name}}",
+      "remove_hint": "移除分區後，其中的監控仍保留在頁面上，不屬於任何分區。",
+      "remove_monitor": "移除 {{name}}",
+      "unnamed": "分區 {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "此操作無法撤銷。此動作將永久刪除標籤「{{name}}」，並將其從所有監控中移除。",

@@ -2111,7 +2111,25 @@
     "show_locations_info": "Za monitore koji se proveravaju sa više lokacija prikazuje status i istoriju svake lokacije",
     "slug_already_used": "Druga stranica statusa već koristi ovu adresu",
     "update_status_page": "Ažuriraj stranicu statusa",
-    "view_page": "Pogledaj stranicu"
+    "view_page": "Pogledaj stranicu",
+    "sections": {
+      "add": "Dodaj odeljak",
+      "add_group": "Dodaj grupu kao odeljak",
+      "add_group_failed": "Nije moguće dodati grupu kao odeljak",
+      "drag_outside": "{{name}} se vadi iz svog odeljka.",
+      "empty": "U ovom odeljku nema monitora. Prevucite ga ovde ili ga dodajte ispod.",
+      "move_down": "Pomeri odeljak {{name}} dole",
+      "move_up": "Pomeri odeljak {{name}} gore",
+      "name": "Naziv odeljka",
+      "name_required": "Unesite naziv ovog odeljka",
+      "name_too_long": "Naziv odeljka može imati najviše {{max}} znakova",
+      "outside": "Monitori van odeljaka",
+      "outside_empty": "Prevucite monitor ovde da biste ga izvadili iz odeljka.",
+      "remove": "Ukloni odeljak {{name}}",
+      "remove_hint": "Uklanjanjem odeljka njegovi monitori ostaju na stranici, van odeljaka.",
+      "remove_monitor": "Ukloni {{name}}",
+      "unnamed": "Odeljak {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Ova radnja se ne može poništiti. Ovim će se trajno obrisati oznaka \"{{name}}\" i ukloniti je sa svih monitora.",

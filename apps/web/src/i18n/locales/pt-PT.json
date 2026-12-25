@@ -2111,7 +2111,25 @@
     "show_locations_info": "Para monitores verificados a partir de várias localizações, mostra o estado e o histórico de cada uma",
     "slug_already_used": "Outra página de estado já utiliza este endereço",
     "update_status_page": "Actualizar Página de Estado",
-    "view_page": "Ver página"
+    "view_page": "Ver página",
+    "sections": {
+      "add": "Adicionar secção",
+      "add_group": "Adicionar grupo como secção",
+      "add_group_failed": "Não foi possível adicionar o grupo como secção",
+      "drag_outside": "{{name}} sai da sua secção.",
+      "empty": "Não há monitores nesta secção. Arraste um para aqui ou adicione um abaixo.",
+      "move_down": "Mover a secção {{name}} para baixo",
+      "move_up": "Mover a secção {{name}} para cima",
+      "name": "Nome da secção",
+      "name_required": "Introduza um nome para esta secção",
+      "name_too_long": "O nome de uma secção pode ter no máximo {{max}} caracteres",
+      "outside": "Monitores sem secção",
+      "outside_empty": "Arraste um monitor para aqui para o retirar da secção.",
+      "remove": "Remover a secção {{name}}",
+      "remove_hint": "Ao remover uma secção, os seus monitores continuam na página, fora das secções.",
+      "remove_monitor": "Remover {{name}}",
+      "unnamed": "Secção {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Esta ação não pode ser desfeita. Esta irá eliminar permanentemente a tag \"{{name}}\" e removê-la de todos os monitores.",

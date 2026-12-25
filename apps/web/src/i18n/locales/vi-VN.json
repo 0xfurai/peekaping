@@ -2111,7 +2111,25 @@
     "show_locations_info": "Với các monitor được kiểm tra từ nhiều vị trí, hiển thị trạng thái và lịch sử của từng vị trí",
     "slug_already_used": "Một trang trạng thái khác đã sử dụng địa chỉ này",
     "update_status_page": "Cập nhật trang trạng thái",
-    "view_page": "Xem trang"
+    "view_page": "Xem trang",
+    "sections": {
+      "add": "Thêm mục",
+      "add_group": "Thêm nhóm thành một mục",
+      "add_group_failed": "Không thể thêm nhóm thành một mục",
+      "drag_outside": "{{name}} được đưa ra khỏi mục.",
+      "empty": "Mục này chưa có bộ giám sát. Kéo một bộ vào đây hoặc thêm ở bên dưới.",
+      "move_down": "Chuyển mục {{name}} xuống",
+      "move_up": "Chuyển mục {{name}} lên",
+      "name": "Tên mục",
+      "name_required": "Nhập tên cho mục này",
+      "name_too_long": "Tên mục có tối đa {{max}} ký tự",
+      "outside": "Bộ giám sát không thuộc mục nào",
+      "outside_empty": "Kéo một bộ giám sát vào đây để đưa nó ra khỏi mục.",
+      "remove": "Xóa mục {{name}}",
+      "remove_hint": "Khi xóa một mục, các bộ giám sát của mục vẫn ở trên trang, ngoài các mục.",
+      "remove_monitor": "Gỡ {{name}}",
+      "unnamed": "Mục {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Hành động này không thể hoàn tác. Thao tác này sẽ xóa vĩnh viễn thẻ \"{{name}}\" và loại bỏ nó khỏi tất cả các giám sát.",

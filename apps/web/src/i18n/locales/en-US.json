@@ -2111,7 +2111,25 @@
     "show_locations_info": "For monitors checked from several locations, list each location's status and history",
     "slug_already_used": "Another status page already uses this address",
     "update_status_page": "Update Status Page",
-    "view_page": "View Page"
+    "view_page": "View Page",
+    "sections": {
+      "add": "Add section",
+      "add_group": "Add group as a section",
+      "add_group_failed": "Couldn't add the group as a section",
+      "drag_outside": "{{name}} is taken out of its section.",
+      "empty": "No monitors in this section. Drag one here or add one below.",
+      "move_down": "Move section {{name}} down",
+      "move_up": "Move section {{name}} up",
+      "name": "Section name",
+      "name_required": "Enter a name for this section",
+      "name_too_long": "A section name can have at most {{max}} characters",
+      "outside": "Monitors in no section",
+      "outside_empty": "Drag a monitor here to take it out of its section.",
+      "remove": "Remove section {{name}}",
+      "remove_hint": "Removing a section keeps its monitors on the page, outside any section.",
+      "remove_monitor": "Remove {{name}}",
+      "unnamed": "Section {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "This action cannot be undone. This will permanently delete the tag \"{{name}}\" and remove it from all monitors.",

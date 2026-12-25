@@ -2111,7 +2111,25 @@
     "show_locations_info": "Pri monitorjih, ki se preverjajo z več lokacij, prikaže stanje in zgodovino vsake lokacije",
     "slug_already_used": "Ta naslov že uporablja druga stran stanja",
     "update_status_page": "Posodobi statusno stran",
-    "view_page": "Ogled strani"
+    "view_page": "Ogled strani",
+    "sections": {
+      "add": "Dodaj razdelek",
+      "add_group": "Dodaj skupino kot razdelek",
+      "add_group_failed": "Skupine ni bilo mogoče dodati kot razdelek",
+      "drag_outside": "{{name}} bo odstranjen iz razdelka.",
+      "empty": "V tem razdelku ni monitorjev. Povlecite ga sem ali ga dodajte spodaj.",
+      "move_down": "Premakni razdelek {{name}} navzdol",
+      "move_up": "Premakni razdelek {{name}} navzgor",
+      "name": "Ime razdelka",
+      "name_required": "Vnesite ime tega razdelka",
+      "name_too_long": "Ime razdelka ima lahko največ {{max}} znakov",
+      "outside": "Monitorji brez razdelka",
+      "outside_empty": "Povlecite monitor sem, da ga odstranite iz razdelka.",
+      "remove": "Odstrani razdelek {{name}}",
+      "remove_hint": "Če odstranite razdelek, njegovi monitorji ostanejo na strani zunaj razdelkov.",
+      "remove_monitor": "Odstrani {{name}}",
+      "unnamed": "Razdelek {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Ta dejanje ni mogoče povrniti. S tem bo tag \"{{name}}\" trajno izbrisan in odstranjen iz vseh monitorjev.",

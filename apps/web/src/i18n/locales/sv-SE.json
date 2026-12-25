@@ -2111,7 +2111,25 @@
     "show_locations_info": "För övervakningar som kontrolleras från flera platser visas status och historik för varje plats",
     "slug_already_used": "En annan statussida använder redan den här adressen",
     "update_status_page": "Uppdatera status­sida",
-    "view_page": "Visa sida"
+    "view_page": "Visa sida",
+    "sections": {
+      "add": "Lägg till avsnitt",
+      "add_group": "Lägg till grupp som avsnitt",
+      "add_group_failed": "Det gick inte att lägga till gruppen som avsnitt",
+      "drag_outside": "{{name}} tas ut ur sitt avsnitt.",
+      "empty": "Inga övervakningar i det här avsnittet. Dra hit en eller lägg till en nedan.",
+      "move_down": "Flytta ned avsnittet {{name}}",
+      "move_up": "Flytta upp avsnittet {{name}}",
+      "name": "Avsnittets namn",
+      "name_required": "Ange ett namn för avsnittet",
+      "name_too_long": "Ett avsnittsnamn får ha högst {{max}} tecken",
+      "outside": "Övervakningar utan avsnitt",
+      "outside_empty": "Dra hit en övervakning för att ta ut den ur dess avsnitt.",
+      "remove": "Ta bort avsnittet {{name}}",
+      "remove_hint": "När ett avsnitt tas bort ligger dess övervakningar kvar på sidan, utanför avsnitten.",
+      "remove_monitor": "Ta bort {{name}}",
+      "unnamed": "Avsnitt {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Denna åtgärd kan inte ångras. Den här taggen \"{{name}}\" kommer att raderas för alltid och tas bort från alla övervakningar.",

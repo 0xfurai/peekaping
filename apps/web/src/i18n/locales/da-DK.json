@@ -2111,7 +2111,25 @@
     "show_locations_info": "For overvågninger, der kontrolleres fra flere placeringer, vises status og historik for hver placering",
     "slug_already_used": "En anden statusside bruger allerede denne adresse",
     "update_status_page": "Opdater Statusside",
-    "view_page": "Vis side"
+    "view_page": "Vis side",
+    "sections": {
+      "add": "Tilføj sektion",
+      "add_group": "Tilføj gruppe som sektion",
+      "add_group_failed": "Gruppen kunne ikke tilføjes som sektion",
+      "drag_outside": "{{name}} tages ud af sin sektion.",
+      "empty": "Ingen monitorer i denne sektion. Træk en hertil, eller tilføj en nedenfor.",
+      "move_down": "Flyt sektionen {{name}} ned",
+      "move_up": "Flyt sektionen {{name}} op",
+      "name": "Sektionsnavn",
+      "name_required": "Angiv et navn til sektionen",
+      "name_too_long": "Et sektionsnavn må højst have {{max}} tegn",
+      "outside": "Monitorer uden sektion",
+      "outside_empty": "Træk en monitor hertil for at tage den ud af sin sektion.",
+      "remove": "Fjern sektionen {{name}}",
+      "remove_hint": "Når du fjerner en sektion, bliver dens monitorer på siden uden for sektionerne.",
+      "remove_monitor": "Fjern {{name}}",
+      "unnamed": "Sektion {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Denne handling kan ikke fortrydes. Dette vil permanent slette taggen \"{{name}}\" og fjerne den fra alle monitorer.",

@@ -2110,7 +2110,25 @@
     "show_locations_info": "Maidir le monatóirí a sheiceáiltear ó roinnt suíomhanna, taispeántar stádas agus stair gach suímh",
     "slug_already_used": "Tá an seoladh seo in úsáid ag leathanach stádais eile cheana féin",
     "update_status_page": "Nuashonraigh Leathanach Stádas",
-    "view_page": "Féach an leathanach"
+    "view_page": "Féach an leathanach",
+    "sections": {
+      "add": "Cuir rannóg leis",
+      "add_group": "Cuir grúpa leis mar rannóg",
+      "add_group_failed": "Níorbh fhéidir an grúpa a chur leis mar rannóg",
+      "drag_outside": "Bainfear {{name}} as a rannóg.",
+      "empty": "Níl aon mhonatóir sa rannóg seo. Tarraing ceann anseo nó cuir ceann leis thíos.",
+      "move_down": "Bog an rannóg {{name}} síos",
+      "move_up": "Bog an rannóg {{name}} suas",
+      "name": "Ainm na rannóige",
+      "name_required": "Cuir isteach ainm don rannóg seo",
+      "name_too_long": "Ní féidir níos mó ná {{max}} carachtar a bheith in ainm rannóige",
+      "outside": "Monatóirí gan rannóg",
+      "outside_empty": "Tarraing monatóir anseo chun é a bhaint as a rannóg.",
+      "remove": "Bain an rannóg {{name}}",
+      "remove_hint": "Nuair a bhaintear rannóg, fanann a monatóirí ar an leathanach, lasmuigh de na rannóga.",
+      "remove_monitor": "Bain {{name}}",
+      "unnamed": "Rannóg {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Ní féidir sé seo a chur ar ais. Déanfar an t-iasc \"{{name}}\" a scriosadh go buan agus bainfear é as gach monataur.",

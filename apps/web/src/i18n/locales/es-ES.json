@@ -2111,7 +2111,25 @@
     "show_locations_info": "En los monitores que se comprueban desde varias ubicaciones, muestra el estado y el historial de cada una",
     "slug_already_used": "Otra página de estado ya usa esta dirección",
     "update_status_page": "Actualizar página de estado",
-    "view_page": "Ver página"
+    "view_page": "Ver página",
+    "sections": {
+      "add": "Añadir sección",
+      "add_group": "Añadir un grupo como sección",
+      "add_group_failed": "No se pudo añadir el grupo como sección",
+      "drag_outside": "{{name}} saldrá de su sección.",
+      "empty": "No hay monitores en esta sección. Arrastra uno aquí o añade uno abajo.",
+      "move_down": "Bajar la sección {{name}}",
+      "move_up": "Subir la sección {{name}}",
+      "name": "Nombre de la sección",
+      "name_required": "Escribe un nombre para esta sección",
+      "name_too_long": "El nombre de una sección puede tener como máximo {{max}} caracteres",
+      "outside": "Monitores sin sección",
+      "outside_empty": "Arrastra aquí un monitor para sacarlo de su sección.",
+      "remove": "Quitar la sección {{name}}",
+      "remove_hint": "Al quitar una sección, sus monitores siguen en la página, fuera de las secciones.",
+      "remove_monitor": "Quitar {{name}}",
+      "unnamed": "Sección {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Esta acción no se puede deshacer. Se eliminará permanentemente la etiqueta \"{{name}}\" y se quitará de todos los monitores.",

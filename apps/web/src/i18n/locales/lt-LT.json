@@ -2111,7 +2111,25 @@
     "show_locations_info": "Stebėjimams, tikrinamiems iš kelių vietų, rodoma kiekvienos vietos būsena ir istorija",
     "slug_already_used": "Šį adresą jau naudoja kitas būsenos puslapis",
     "update_status_page": "Atnaujinti statuso puslapį",
-    "view_page": "Peržiūrėti puslapį"
+    "view_page": "Peržiūrėti puslapį",
+    "sections": {
+      "add": "Pridėti skiltį",
+      "add_group": "Pridėti grupę kaip skiltį",
+      "add_group_failed": "Nepavyko pridėti grupės kaip skilties",
+      "drag_outside": "{{name}} bus išimtas iš skilties.",
+      "empty": "Šioje skiltyje nėra monitorių. Nutempkite čia arba pridėkite žemiau.",
+      "move_down": "Perkelti skiltį {{name}} žemyn",
+      "move_up": "Perkelti skiltį {{name}} aukštyn",
+      "name": "Skilties pavadinimas",
+      "name_required": "Įveskite šios skilties pavadinimą",
+      "name_too_long": "Skilties pavadinimą gali sudaryti daugiausia {{max}} simbolių",
+      "outside": "Monitoriai be skilties",
+      "outside_empty": "Nutempkite monitorių čia, kad išimtumėte jį iš skilties.",
+      "remove": "Pašalinti skiltį {{name}}",
+      "remove_hint": "Pašalinus skiltį, jos monitoriai lieka puslapyje už skilčių ribų.",
+      "remove_monitor": "Pašalinti {{name}}",
+      "unnamed": "Skiltis {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Ši veiksmas negali būti atšauktas. Tai negrįžtamai ištrins žymę \"{{name}}\" ir pašalins ją iš visų monitorių.",

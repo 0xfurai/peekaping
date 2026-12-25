@@ -2111,7 +2111,25 @@
     "show_locations_info": "Untuk monitor yang diperiksa dari beberapa lokasi, tampilkan status dan riwayat setiap lokasi",
     "slug_already_used": "Halaman status lain sudah menggunakan alamat ini",
     "update_status_page": "Perbarui Halaman Status",
-    "view_page": "Lihat Halaman"
+    "view_page": "Lihat Halaman",
+    "sections": {
+      "add": "Tambah bagian",
+      "add_group": "Tambah grup sebagai bagian",
+      "add_group_failed": "Gagal menambahkan grup sebagai bagian",
+      "drag_outside": "{{name}} dikeluarkan dari bagiannya.",
+      "empty": "Belum ada monitor di bagian ini. Seret ke sini atau tambahkan di bawah.",
+      "move_down": "Turunkan bagian {{name}}",
+      "move_up": "Naikkan bagian {{name}}",
+      "name": "Nama bagian",
+      "name_required": "Masukkan nama untuk bagian ini",
+      "name_too_long": "Nama bagian paling banyak {{max}} karakter",
+      "outside": "Monitor tanpa bagian",
+      "outside_empty": "Seret monitor ke sini untuk mengeluarkannya dari bagiannya.",
+      "remove": "Hapus bagian {{name}}",
+      "remove_hint": "Saat bagian dihapus, monitornya tetap ada di halaman, di luar bagian mana pun.",
+      "remove_monitor": "Hapus {{name}}",
+      "unnamed": "Bagian {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Tindakan ini tidak dapat dibalik. Ini akan secara permanen menghapus tag \"{{name}}\" dan menghapusnya dari semua monitor.",

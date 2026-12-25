@@ -2111,7 +2111,25 @@
     "show_locations_info": "Birden çok konumdan denetlenen izleyiciler için her konumun durumunu ve geçmişini gösterir",
     "slug_already_used": "Bu adresi başka bir durum sayfası zaten kullanıyor",
     "update_status_page": "Durum Sayfasını Güncelle",
-    "view_page": "Sayfayı Görüntüle"
+    "view_page": "Sayfayı Görüntüle",
+    "sections": {
+      "add": "Bölüm ekle",
+      "add_group": "Grubu bölüm olarak ekle",
+      "add_group_failed": "Grup bölüm olarak eklenemedi",
+      "drag_outside": "{{name}} bölümünden çıkarılır.",
+      "empty": "Bu bölümde izleyici yok. Buraya bir tane sürükleyin veya aşağıdan ekleyin.",
+      "move_down": "{{name}} bölümünü aşağı taşı",
+      "move_up": "{{name}} bölümünü yukarı taşı",
+      "name": "Bölüm adı",
+      "name_required": "Bu bölüm için bir ad girin",
+      "name_too_long": "Bölüm adı en fazla {{max}} karakter olabilir",
+      "outside": "Bölümü olmayan izleyiciler",
+      "outside_empty": "Bölümünden çıkarmak için bir izleyiciyi buraya sürükleyin.",
+      "remove": "{{name}} bölümünü kaldır",
+      "remove_hint": "Bir bölüm kaldırıldığında izleyicileri sayfada, bölümlerin dışında kalır.",
+      "remove_monitor": "{{name}} kaldır",
+      "unnamed": "Bölüm {{number}}"
+    }
   },
   "tags": {
     "confirm_delete_description": "Bu işlem geri alınamaz. Etiket \"{{name}}\" kalıcı olarak silinecek ve tüm izleyicilerden kaldırılacak.",
