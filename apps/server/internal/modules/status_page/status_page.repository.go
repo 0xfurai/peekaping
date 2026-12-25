@@ -38,8 +38,9 @@ type Repository interface {
 	// FindSections lists the sections of a page in their order. Like the monitor links, a page's
 	// sections are read and written by the ID of a page the caller has loaded already.
 	FindSections(ctx context.Context, statusPageID string) ([]*Section, error)
-	// LockPage holds the page until the transaction ctx carries ends, so that two writes of its
-	// sections and monitors come one after the other. Outside a transaction it holds nothing.
+	// LockPage holds the page until the transaction ctx carries ends, so that a write of its
+	// sections and monitors and another write or read of both come one after the other. Outside
+	// a transaction it holds nothing.
 	LockPage(ctx context.Context, statusPageID string) error
 	// ReplaceSections removes the page's sections, which leaves their monitors on the page in none,
 	// and makes one for each name, in order. It returns them.
