@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Adaugă toate monitoarele cu o etichetă",
     "add_monitors_with_tag_failed": "Monitoarele etichetei nu au putut fi adăugate",
     "all": "Toate",
-    "back": "Înapoi",
     "cancel": "Anulează",
     "clear_all": "Șterge tot",
     "clear_all_filters": "Golește toate filtrele",
@@ -406,7 +405,6 @@
     "security": "Securitate",
     "select": "Selectează",
     "select_monitors": "Selectează monitoarele...",
-    "select_tags": "Selectează etichete",
     "settings": "Setări",
     "tags": "Etichete",
     "unknown": "Necunoscut",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Filtrare după etichete",
     "filters": {
       "monitor_status": "Stare",
-      "monitor_status_placeholder": "Stare monitorizare",
-      "search_placeholder": "Căutați monitoare după nume...",
-      "status_placeholder": "Stare"
+      "search_placeholder": "Căutați monitoare după nume..."
     },
     "form": {
       "buttons": {
@@ -2170,8 +2166,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Monitoare afectate",
-    "affected_monitors_info": "Selectați monitoarele care vor fi afectate de această întreținere.",
     "auto_refresh_interval": "Interval de reîmprospătare automată (secunde)",
     "basic_information": "Informații de bază",
     "create_status_page": "Creează pagină de stare",
@@ -2334,7 +2328,6 @@
     "average": "Medie",
     "last_24_hours": "Ultimele 24 de ore",
     "last_3_hours": "Ultimele 3 ore",
-    "last_3_months": "Ultimele 3 luni",
     "last_30_minutes": "Ultimele 30 de minute",
     "last_6_hours": "Ultimele 6 ore",
     "last_7_days": "Ultimele 7 zile",

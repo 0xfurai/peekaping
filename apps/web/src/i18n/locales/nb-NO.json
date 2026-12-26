@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Legg til alle overvåkningspunkter med en merkelapp",
     "add_monitors_with_tag_failed": "Kunne ikke legge til merkelappens overvåkningspunkter",
     "all": "Alle",
-    "back": "Tilbake",
     "cancel": "Avbryt",
     "clear_all": "Fjern alle",
     "clear_all_filters": "Fjern alle filter",
@@ -406,7 +405,6 @@
     "security": "Sikkerhet",
     "select": "Velg",
     "select_monitors": "Velg overvåkningspunkter...",
-    "select_tags": "Velg merkelapper",
     "settings": "Innstillinger",
     "tags": "Tagger",
     "unknown": "Ukjent",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Filtrering etter tags",
     "filters": {
       "monitor_status": "Status",
-      "monitor_status_placeholder": "Status for overvåking",
-      "search_placeholder": "Søk i overvåkningsenheter etter navn...",
-      "status_placeholder": "Status"
+      "search_placeholder": "Søk i overvåkningsenheter etter navn..."
     },
     "form": {
       "buttons": {
@@ -2171,8 +2167,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Berørte overvåkere",
-    "affected_monitors_info": "Velg monitorer som vil bli påvirket av dette vedlikeholdet",
     "auto_refresh_interval": "Automatisk oppdateringsintervall (sekunder)",
     "basic_information": "Grunnleggende informasjon",
     "create_status_page": "Opprett statusside",
@@ -2335,7 +2329,6 @@
     "average": "Gjennomsnitt",
     "last_24_hours": "Siste 24 timer",
     "last_3_hours": "Siste 3 timer",
-    "last_3_months": "Siste 3 måneder",
     "last_30_minutes": "Siste 30 minutter",
     "last_6_hours": "Siste 6 timer",
     "last_7_days": "Siste 7 dager",

@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Добавяне на всички монитори с етикет",
     "add_monitors_with_tag_failed": "Мониторите на етикета не можаха да бъдат добавени",
     "all": "Всички",
-    "back": "Назад",
     "cancel": "Отказ",
     "clear_all": "Изчисти всичко",
     "clear_all_filters": "Изчисти всички филтри",
@@ -406,7 +405,6 @@
     "security": "Сигурност",
     "select": "Изберете",
     "select_monitors": "Изберете мониторите...",
-    "select_tags": "Изберете етикети",
     "settings": "Настройки",
     "tags": "Етикети",
     "unknown": "Неизвестно",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Филтриране по етикети",
     "filters": {
       "monitor_status": "Статус",
-      "monitor_status_placeholder": "Статус на монитора",
-      "search_placeholder": "Търсене на монитори по име...",
-      "status_placeholder": "Статус"
+      "search_placeholder": "Търсене на монитори по име..."
     },
     "form": {
       "buttons": {
@@ -2171,8 +2167,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Засегнати монитори",
-    "affected_monitors_info": "Изберете мониторите, които ще бъдат засегнати от тази поддръжка",
     "auto_refresh_interval": "Интервал за автоматично обновяване (секунди)",
     "basic_information": "Основна информация",
     "create_status_page": "Създай страница за статус",
@@ -2335,7 +2329,6 @@
     "average": "Средно",
     "last_24_hours": "Последните 24 часа",
     "last_3_hours": "Последните 3 часа",
-    "last_3_months": "Последните 3 месеца",
     "last_30_minutes": "Последните 30 минути",
     "last_6_hours": "Последните 6 часа",
     "last_7_days": "Последни 7 дни",

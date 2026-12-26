@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormActions, SectionCard } from "@/components/section-card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -298,8 +298,7 @@ const CreateEditForm = ({
 
         <SectionCard>
           <CardHeader>
-            <CardTitle>{t("status_pages.affected_monitors")}</CardTitle>
-            <CardDescription>{t("status_pages.affected_monitors_info")}</CardDescription>
+            <CardTitle>{t("navigation.monitors")}</CardTitle>
           </CardHeader>
           <CardContent>
             <PageMonitorsEditor

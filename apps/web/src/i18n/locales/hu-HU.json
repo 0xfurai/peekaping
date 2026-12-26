@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Egy címke összes monitorának hozzáadása",
     "add_monitors_with_tag_failed": "A címke monitorait nem sikerült hozzáadni",
     "all": "Minden",
-    "back": "Vissza",
     "cancel": "Mégse",
     "clear_all": "Mindent töröl",
     "clear_all_filters": "Minden szűrő törlése",
@@ -406,7 +405,6 @@
     "security": "Biztonság",
     "select": "Válasszon",
     "select_monitors": "Válasszon monitorokat...",
-    "select_tags": "Válassz címkéket",
     "settings": "Beállítások",
     "tags": "Címkék",
     "unknown": "Ismeretlen",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Címke szerinti szűrés",
     "filters": {
       "monitor_status": "Állapot",
-      "monitor_status_placeholder": "Monitor állapota",
-      "search_placeholder": "Keresés monitorok nevére…",
-      "status_placeholder": "Állapot"
+      "search_placeholder": "Keresés monitorok nevére…"
     },
     "form": {
       "buttons": {
@@ -2171,8 +2167,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Érintett monitorok",
-    "affected_monitors_info": "Válassza ki a fenntartás által érintett monitorokat",
     "auto_refresh_interval": "Automatikus frissítés időköz (másodperc)",
     "basic_information": "Alapvető információk",
     "create_status_page": "Állapotlap létrehozása",
@@ -2335,7 +2329,6 @@
     "average": "Átlag",
     "last_24_hours": "Utolsó 24 óra",
     "last_3_hours": "Utolsó 3 óra",
-    "last_3_months": "Utolsó 3 hónap",
     "last_30_minutes": "Utolsó 30 perc",
     "last_6_hours": "Utolsó 6 óra",
     "last_7_days": "Utolsó 7 nap",

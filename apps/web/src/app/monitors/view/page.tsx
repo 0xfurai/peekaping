@@ -113,6 +113,8 @@ interface TLSInfo {
   certInfo?: CertificateInfo;
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 const MonitorPageContent = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -634,7 +636,7 @@ const MonitorPageContent = () => {
         {monitor?.type === "manual" && <ManualStatus monitor={monitor} />}
 
         <div className="space-y-4">
-          <div className={cn("grid grid-cols-2 gap-4 max-sm:*:first:col-span-2 sm:grid-cols-3", hasCertCheckExpire && "sm:grid-cols-2 lg:grid-cols-4")}>
+          <div className={cn("grid grid-cols-2 gap-4", hasCertCheckExpire ? "lg:grid-cols-4" : "max-sm:*:first:col-span-2 sm:grid-cols-3")}>
             <Card className="gap-1 px-5 py-4">
               <div className="text-sm text-muted-foreground">{t("monitors.view.current_status")}</div>
               {running ? (
@@ -680,6 +682,16 @@ const MonitorPageContent = () => {
                     })
                   : <NoData />}
               </div>
+              {/* A time alone reads as today's, so an older check, such as a paused monitor's, shows its date */}
+              {lastHeartbeat?.time && Date.now() - new Date(lastHeartbeat.time).getTime() > DAY_MS && (
+                <div className="text-sm text-muted-foreground tabular-nums">
+                  {formatDateToTimezone(lastHeartbeat.time, timezone, {
+                    hour: undefined,
+                    minute: undefined,
+                    second: undefined,
+                  })}
+                </div>
+              )}
               {lastHeartbeat?.status === 1 && (
                 <div className="text-sm text-muted-foreground tabular-nums">
                   {lastHeartbeat.ping} {t("timezone.ms")}

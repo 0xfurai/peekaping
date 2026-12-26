@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "เพิ่มตัวตรวจสอบทั้งหมดที่มีแท็ก",
     "add_monitors_with_tag_failed": "เพิ่มตัวตรวจสอบของแท็กไม่สำเร็จ",
     "all": "ทั้งหมด",
-    "back": "กลับ",
     "cancel": "ยกเลิก",
     "clear_all": "ล้างทั้งหมด",
     "clear_all_filters": "ล้างตัวกรองทั้งหมด",
@@ -406,7 +405,6 @@
     "security": "ความปลอดภัย",
     "select": "เลือก",
     "select_monitors": "เลือกตัวตรวจสอบ...",
-    "select_tags": "เลือกแท็ก",
     "settings": "ตั้งค่า",
     "tags": "แท็ก",
     "unknown": "ไม่ทราบ",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "กรองโดยแท็ก",
     "filters": {
       "monitor_status": "สถานะ",
-      "monitor_status_placeholder": "สถานะการเฝ้าระวัง",
-      "search_placeholder": "ค้นหาเครื่องมือตรวจสอบตามชื่อ...",
-      "status_placeholder": "สถานะ"
+      "search_placeholder": "ค้นหาเครื่องมือตรวจสอบตามชื่อ..."
     },
     "form": {
       "buttons": {
@@ -2171,8 +2167,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "มอนิเตอร์ที่ได้รับผลกระทบ",
-    "affected_monitors_info": "เลือกมอนิเตอร์ที่จะได้รับผลกระทบจากการบำรุงรักษานี้",
     "auto_refresh_interval": "ช่วงรีเฟรชอัตโนมัติ (วินาที)",
     "basic_information": "ข้อมูลพื้นฐาน",
     "create_status_page": "สร้างหน้าสถานะ",
@@ -2335,7 +2329,6 @@
     "average": "ค่าเฉลี่ย",
     "last_24_hours": "24 ชั่วโมงล่าสุด",
     "last_3_hours": "3 ชั่วโมงล่าสุด",
-    "last_3_months": "3 เดือนล่าสุด",
     "last_30_minutes": "30 นาทีที่ผ่านมา",
     "last_6_hours": "6 ชั่วโมงล่าสุด",
     "last_7_days": "7 วันที่ผ่านมา",

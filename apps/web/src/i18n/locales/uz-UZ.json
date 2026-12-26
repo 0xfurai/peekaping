@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Etiketli barcha monitorlarni qo'shish",
     "add_monitors_with_tag_failed": "Etiket monitorlarini qo'shib bo'lmadi",
     "all": "Barchasi",
-    "back": "Orqaga",
     "cancel": "Bekor",
     "clear_all": "Barchasini tozalash",
     "clear_all_filters": "Barcha filterlarni tozalash",
@@ -406,7 +405,6 @@
     "security": "Xavfsizlik",
     "select": "Tanlang",
     "select_monitors": "Monitorlarni tanlang...",
-    "select_tags": "Etiketlarni tanlang",
     "settings": "Sozlamalar",
     "tags": "Etiketlar",
     "unknown": "Noma'lum",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Taglar bo'yicha filtr",
     "filters": {
       "monitor_status": "Holat",
-      "monitor_status_placeholder": "Monitoring holati",
-      "search_placeholder": "Monitorlarni nomi bo'yicha qidirish...",
-      "status_placeholder": "Holati"
+      "search_placeholder": "Monitorlarni nomi bo'yicha qidirish..."
     },
     "form": {
       "buttons": {
@@ -2170,8 +2166,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Ta'sirlangan monitorlar",
-    "affected_monitors_info": "Ushbu texnik xizmat ko‘rsatishdan ta'sirlangan kuzatuvchilarni tanlang",
     "auto_refresh_interval": "Avtomatik yangilash intervali (soniya)",
     "basic_information": "Bosh ma'lumot",
     "create_status_page": "Status sahifasini yaratish",
@@ -2334,7 +2328,6 @@
     "average": "O'rtacha",
     "last_24_hours": "Oxirgi 24 soat",
     "last_3_hours": "Oxirgi 3 soat",
-    "last_3_months": "So'nggi 3 oy",
     "last_30_minutes": "Oxirgi 30 daqiqa",
     "last_6_hours": "Oxirgi 6 soat",
     "last_7_days": "So‘nggi 7 kun",

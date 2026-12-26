@@ -38,8 +38,8 @@ export const GroupSections = ({ nodes, nested = false }: { nodes: GroupNode[]; n
   </SortableContext>
 );
 
-// A group is a panel, and one inside it a part of that panel: its header, and while open the groups inside it and then its own monitors. A closed
-// group loads no monitors.
+// A group is a panel, and one inside it a part of that panel: its header, and while open the groups
+// inside it and then its own monitors. A closed group loads no monitors.
 const GroupSection = ({ node, nested }: { node: GroupNode; nested: boolean }) => {
   const { group, children } = node;
   const { collapsed, toggle } = useGroupList();

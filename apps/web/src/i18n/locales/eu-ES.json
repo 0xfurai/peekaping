@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Gehitu etiketa bat duten monitore guztiak",
     "add_monitors_with_tag_failed": "Ezin izan dira etiketaren monitoreak gehitu",
     "all": "Denak",
-    "back": "Atzera",
     "cancel": "Ezeztatu",
     "clear_all": "Guztiz garbitu",
     "clear_all_filters": "Garbitu iragazki guztiak",
@@ -406,7 +405,6 @@
     "security": "Segurtasuna",
     "select": "Hautatu",
     "select_monitors": "Hautatu monitoreak...",
-    "select_tags": "Etiketak hautatu",
     "settings": "Ezarpenak",
     "tags": "Etiketak",
     "unknown": "Ezezaguna",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Etiketekin filtratzea",
     "filters": {
       "monitor_status": "Egoera",
-      "monitor_status_placeholder": "Monitorearen egoera",
-      "search_placeholder": "Bilatu monitoreak izenaren arabera...",
-      "status_placeholder": "Egoera"
+      "search_placeholder": "Bilatu monitoreak izenaren arabera..."
     },
     "form": {
       "buttons": {
@@ -2171,8 +2167,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Eragindako monitoreak",
-    "affected_monitors_info": "Hautatu mantentze honek eragiten duten monitoreak",
     "auto_refresh_interval": "Auto berriztorrera tartea (segundoak)",
     "basic_information": "Oinarrizko informazioa",
     "create_status_page": "Egoera-orri bat sortu",
@@ -2335,7 +2329,6 @@
     "average": "batezbestekoa",
     "last_24_hours": "Azken 24 orduak",
     "last_3_hours": "Azken 3 orduak",
-    "last_3_months": "Azken 3 hilabeteak",
     "last_30_minutes": "Azken 30 minutu",
     "last_6_hours": "Azken 6 ordu",
     "last_7_days": "Azken 7 egun",

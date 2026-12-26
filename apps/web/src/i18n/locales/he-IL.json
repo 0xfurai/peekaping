@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "הוספת כל המעקבים עם תגית",
     "add_monitors_with_tag_failed": "לא ניתן היה להוסיף את המעקבים של התגית",
     "all": "הכל",
-    "back": "חזור",
     "cancel": "ביטול",
     "clear_all": "נקה הכל",
     "clear_all_filters": "נקה את כל המסננים",
@@ -406,7 +405,6 @@
     "security": "אבטחה",
     "select": "בחר",
     "select_monitors": "בחר מעקבים…",
-    "select_tags": "בחר תגיות",
     "settings": "הגדרות",
     "tags": "תגיות",
     "unknown": "לא ידוע",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "סינון לפי תגיות",
     "filters": {
       "monitor_status": "סטטוס",
-      "monitor_status_placeholder": "מצב המעקב",
-      "search_placeholder": "חפש מניטורים לפי שם...",
-      "status_placeholder": "סטטוס"
+      "search_placeholder": "חפש מניטורים לפי שם..."
     },
     "form": {
       "buttons": {
@@ -2171,8 +2167,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "מוניטורים מושפעים",
-    "affected_monitors_info": "בחר מעקבים שנשפיע עליהם תחזוקה זו",
     "auto_refresh_interval": "מרווח רענון אוטומטי (שניות)",
     "basic_information": "מידע בסיסי",
     "create_status_page": "צור דף מצב",
@@ -2335,7 +2329,6 @@
     "average": "ממוצע",
     "last_24_hours": "24 השעות האחרונות",
     "last_3_hours": "3 השעות האחרונות",
-    "last_3_months": "3 החודשים האחרונים",
     "last_30_minutes": "30 דקות אחרונות",
     "last_6_hours": "6 השעות האחרונות",
     "last_7_days": "7 הימים האחרונים",

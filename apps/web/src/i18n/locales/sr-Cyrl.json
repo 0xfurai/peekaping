@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Додај све мониторе са ознаком",
     "add_monitors_with_tag_failed": "Није могуће додати мониторе ознаке",
     "all": "Све",
-    "back": "Назад",
     "cancel": "Откажи",
     "clear_all": "Очисти све",
     "clear_all_filters": "Очисти све филтре",
@@ -406,7 +405,6 @@
     "security": "Безбедност",
     "select": "Изабери",
     "select_monitors": "Изаберите мониторе...",
-    "select_tags": "Изабери ознаке",
     "settings": "Подешавања",
     "tags": "Тагови",
     "unknown": "Непознато",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Филтрирање по ознакама",
     "filters": {
       "monitor_status": "Статус",
-      "monitor_status_placeholder": "Статус монитора",
-      "search_placeholder": "Претражи мониторе по имену...",
-      "status_placeholder": "Статус"
+      "search_placeholder": "Претражи мониторе по имену..."
     },
     "form": {
       "buttons": {
@@ -2170,8 +2166,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Утицани монитори",
-    "affected_monitors_info": "Изаберите мониторе који ће бити утицани овим одржавањем",
     "auto_refresh_interval": "Интервал самосталног освежавања (секунде)",
     "basic_information": "Основни подаци",
     "create_status_page": "Креирај страницу стања",
@@ -2334,7 +2328,6 @@
     "average": "Средња",
     "last_24_hours": "Последњих 24 сата",
     "last_3_hours": "Последње 3 сата",
-    "last_3_months": "Последњих 3 месеца",
     "last_30_minutes": "Последњих 30 минута",
     "last_6_hours": "Последњих 6 сати",
     "last_7_days": "Последњих 7 дана",

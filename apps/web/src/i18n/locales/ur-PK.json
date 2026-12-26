@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "ٹیگ والے تمام مانیٹر شامل کریں",
     "add_monitors_with_tag_failed": "ٹیگ کے مانیٹر شامل نہیں ہو سکے",
     "all": "تمام",
-    "back": "واپس",
     "cancel": "منسوخ",
     "clear_all": "تمام صاف کریں",
     "clear_all_filters": "تمام فلٹرز صاف کریں",
@@ -406,7 +405,6 @@
     "security": "حفاظت",
     "select": "انتخاب کریں",
     "select_monitors": "مونیٹرز منتخب کریں...",
-    "select_tags": "ٹیگز منتخب کریں",
     "settings": "ترتیبات",
     "tags": "ٹیگز",
     "unknown": "نامعلوم",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "ٹیگز کے ذریعے فلٹرنگ",
     "filters": {
       "monitor_status": "حالت",
-      "monitor_status_placeholder": "مانیٹر اسٹیٹس",
-      "search_placeholder": "نام سے مانیٹر تلاش کریں...",
-      "status_placeholder": "حالت"
+      "search_placeholder": "نام سے مانیٹر تلاش کریں..."
     },
     "form": {
       "buttons": {
@@ -2170,8 +2166,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "متاثرہ مانیٹرز",
-    "affected_monitors_info": "اس دیکھ بھال کے دوران متاثر ہونے والے مانیٹرز منتخب کریں",
     "auto_refresh_interval": "خودکار تازہ کاری وقفہ (ثانیہ)",
     "basic_information": "بنیادی معلومات",
     "create_status_page": "اسٹیٹس صفحہ بنائیں",
@@ -2334,7 +2328,6 @@
     "average": "اوسط",
     "last_24_hours": "پچھلے 24 گھنٹے",
     "last_3_hours": "گزشتہ 3 گھنٹے",
-    "last_3_months": "پچھلے 3 ماہ",
     "last_30_minutes": "گزشتہ 30 منٹ",
     "last_6_hours": "پچھلے 6 گھنٹے",
     "last_7_days": "گزشتہ 7 دن",

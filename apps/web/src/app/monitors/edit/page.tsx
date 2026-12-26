@@ -31,7 +31,7 @@ const EditMonitorForm = () => {
   if (!monitor) return null;
 
   return (
-    <Layout description={t("monitors.page.description")} parent={{ title: monitor.data?.name ?? "", to: `/monitors/${monitor?.data?.id}` }} pageName={`${t("monitors.page.edit_title")} ${monitor?.data?.name}`}>
+    <Layout parent={{ title: monitor.data?.name ?? "", to: `/monitors/${monitor?.data?.id}` }} pageName={`${t("monitors.page.edit_title")} ${monitor?.data?.name}`}>
       <div className="flex flex-col gap-4">
 
         <CreateEditForm />

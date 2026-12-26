@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Thêm mọi bộ giám sát có một thẻ",
     "add_monitors_with_tag_failed": "Không thể thêm các bộ giám sát của thẻ",
     "all": "Tất cả",
-    "back": "Quay lại",
     "cancel": "Hủy",
     "clear_all": "Xóa tất cả",
     "clear_all_filters": "Xóa tất cả bộ lọc",
@@ -406,7 +405,6 @@
     "security": "Bảo mật",
     "select": "Chọn",
     "select_monitors": "Chọn các bộ giám sát...",
-    "select_tags": "Chọn thẻ",
     "settings": "Cài đặt",
     "tags": "Thẻ",
     "unknown": "Không rõ",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Lọc theo thẻ",
     "filters": {
       "monitor_status": "Trạng thái",
-      "monitor_status_placeholder": "Trạng thái giám sát",
-      "search_placeholder": "Tìm kiếm theo tên...",
-      "status_placeholder": "Trạng thái"
+      "search_placeholder": "Tìm kiếm theo tên..."
     },
     "form": {
       "buttons": {
@@ -2171,8 +2167,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Giám sát bị ảnh hưởng",
-    "affected_monitors_info": "Chọn các giám sát sẽ bị ảnh hưởng bởi bảo trì này",
     "auto_refresh_interval": "Khoảng thời gian tự động làm mới (giây)",
     "basic_information": "Thông tin cơ bản",
     "create_status_page": "Tạo trang trạng thái",
@@ -2335,7 +2329,6 @@
     "average": "Trung bình",
     "last_24_hours": "24 giờ qua",
     "last_3_hours": "3 giờ qua",
-    "last_3_months": "3 tháng gần nhất",
     "last_30_minutes": "30 phút trước",
     "last_6_hours": "6 giờ qua",
     "last_7_days": "7 ngày gần nhất",

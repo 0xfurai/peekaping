@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "افزودن همه مانیتورهای دارای یک برچسب",
     "add_monitors_with_tag_failed": "افزودن مانیتورهای برچسب ممکن نشد",
     "all": "همه",
-    "back": "بازگشت",
     "cancel": "لغو",
     "clear_all": "پاک‌سازی همه",
     "clear_all_filters": "حذف تمام فیلترها",
@@ -406,7 +405,6 @@
     "security": "امنیت",
     "select": "انتخاب",
     "select_monitors": "انتخاب مانیتورها...",
-    "select_tags": "انتخاب برچسب‌ها",
     "settings": "تنظیمات",
     "tags": "برچسب‌ها",
     "unknown": "نامشخص",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "فیلتر بر اساس برچسب‌ها",
     "filters": {
       "monitor_status": "وضعیت",
-      "monitor_status_placeholder": "وضعیت نظارت",
-      "search_placeholder": "جستجوی مانیتورها بر اساس نام...",
-      "status_placeholder": "وضعیت"
+      "search_placeholder": "جستجوی مانیتورها بر اساس نام..."
     },
     "form": {
       "buttons": {
@@ -2171,8 +2167,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "مانیتورهای متأثر",
-    "affected_monitors_info": "انتخاب مانیتورهایی که توسط این نگهداری تحت تأثیر قرار می‌گیرند",
     "auto_refresh_interval": "فاصلهٔ خودکار تازه‌سازی (ثانیه)",
     "basic_information": "اطلاعات پایه",
     "create_status_page": "ایجاد صفحه وضعیت",
@@ -2335,7 +2329,6 @@
     "average": "متوسط",
     "last_24_hours": "24 ساعت گذشته",
     "last_3_hours": "آخرین ۳ ساعت",
-    "last_3_months": "آخرین ۳ ماه",
     "last_30_minutes": "آخرین ۳۰ دقیقه",
     "last_6_hours": "آخرین 6 ساعت",
     "last_7_days": "آخرین ۷ روز",

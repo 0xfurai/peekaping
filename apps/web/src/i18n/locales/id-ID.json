@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Tambahkan semua monitor dengan tag",
     "add_monitors_with_tag_failed": "Gagal menambahkan monitor dari tag",
     "all": "Semua",
-    "back": "Kembali",
     "cancel": "Batal",
     "clear_all": "Hapus semua",
     "clear_all_filters": "Hapus semua filter",
@@ -406,7 +405,6 @@
     "security": "Keamanan",
     "select": "Pilih",
     "select_monitors": "Pilih monitor...",
-    "select_tags": "Pilih tag",
     "settings": "Pengaturan",
     "tags": "Tag",
     "unknown": "Tidak diketahui",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Menyaring berdasarkan tag",
     "filters": {
       "monitor_status": "Status",
-      "monitor_status_placeholder": "Status Pengawasan",
-      "search_placeholder": "Cari monitor berdasarkan nama...",
-      "status_placeholder": "Status"
+      "search_placeholder": "Cari monitor berdasarkan nama..."
     },
     "form": {
       "buttons": {
@@ -2171,8 +2167,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Monitor Terkait",
-    "affected_monitors_info": "Pilih monitor yang akan terpengaruh oleh pemeliharaan ini",
     "auto_refresh_interval": "Interval Penyegaran Otomatis (detik)",
     "basic_information": "Informasi Dasar",
     "create_status_page": "Buat Halaman Status",
@@ -2335,7 +2329,6 @@
     "average": "Rata-rata",
     "last_24_hours": "24 jam terakhir",
     "last_3_hours": "3 jam terakhir",
-    "last_3_months": "3 bulan terakhir",
     "last_30_minutes": "30 menit terakhir",
     "last_6_hours": "6 jam terakhir",
     "last_7_days": "7 hari terakhir",

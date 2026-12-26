@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Adicionar todos os monitores com uma tag",
     "add_monitors_with_tag_failed": "Não foi possível adicionar os monitores da tag",
     "all": "Tudo",
-    "back": "Voltar",
     "cancel": "Cancelar",
     "clear_all": "Limpar tudo",
     "clear_all_filters": "Limpar todos os filtros",
@@ -406,7 +405,6 @@
     "security": "Segurança",
     "select": "Selecionar",
     "select_monitors": "Selecionar monitores...",
-    "select_tags": "Selecionar tags",
     "settings": "Configurações",
     "tags": "Etiquetas",
     "unknown": "Desconhecido",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Filtrar por tags",
     "filters": {
       "monitor_status": "Status",
-      "monitor_status_placeholder": "Status do monitor",
-      "search_placeholder": "Pesquisar monitores por nome...",
-      "status_placeholder": "Status"
+      "search_placeholder": "Pesquisar monitores por nome..."
     },
     "form": {
       "buttons": {
@@ -2171,8 +2167,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Monitores afetados",
-    "affected_monitors_info": "Selecione os monitores que serão afetados por esta manutenção",
     "auto_refresh_interval": "Intervalo de Atualização Automática (segundos)",
     "basic_information": "Informações básicas",
     "create_status_page": "Criar Página de Status",
@@ -2335,7 +2329,6 @@
     "average": "Média",
     "last_24_hours": "Últimas 24 horas",
     "last_3_hours": "Últimas 3 horas",
-    "last_3_months": "Últimos 3 meses",
     "last_30_minutes": "Últimos 30 minutos",
     "last_6_hours": "Últimas 6 horas",
     "last_7_days": "Últimos 7 dias",

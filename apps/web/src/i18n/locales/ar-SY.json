@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "إضافة كل المراقبين الذين يحملون علامة",
     "add_monitors_with_tag_failed": "تعذّرت إضافة مراقبي العلامة",
     "all": "الكل",
-    "back": "رجوع",
     "cancel": "إلغاء",
     "clear_all": "مسح الكل",
     "clear_all_filters": "مسح جميع الفلاتر",
@@ -406,7 +405,6 @@
     "security": "الأمان",
     "select": "اختر",
     "select_monitors": "اختر المراقبين...",
-    "select_tags": "اختر العلامات",
     "settings": "الإعدادات",
     "tags": "العلامات",
     "unknown": "غير معروف",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "تصفية حسب العلامات",
     "filters": {
       "monitor_status": "الحالة",
-      "monitor_status_placeholder": "حالة المراقب",
-      "search_placeholder": "ابحث عن المراقبين بالاسم...",
-      "status_placeholder": "الحالة"
+      "search_placeholder": "ابحث عن المراقبين بالاسم..."
     },
     "form": {
       "buttons": {
@@ -2171,8 +2167,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "أجهزة الرصد المتأثرة",
-    "affected_monitors_info": "اختر المراقبات التي ستتأثر بهذه الصيانة",
     "auto_refresh_interval": "المدة بين التحديثات التلقائية (ثوانٍ)",
     "basic_information": "المعلومات الأساسية",
     "create_status_page": "إنشاء صفحة الحالة",
@@ -2335,7 +2329,6 @@
     "average": "متوسط",
     "last_24_hours": "آخر 24 ساعة",
     "last_3_hours": "آخر 3 ساعات",
-    "last_3_months": "آخر 3 أشهر",
     "last_30_minutes": "آخر 30 دقيقة",
     "last_6_hours": "آخر 6 ساعات",
     "last_7_days": "آخر 7 أيام",
