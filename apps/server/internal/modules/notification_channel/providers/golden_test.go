@@ -382,6 +382,9 @@ var goldenCases = []goldenCase{
 
 	{name: "opsgenie_down", sender: opsgenie, event: downEvent,
 		config: `{"region": "us", "api_key": "genie-key", "priority": 2}`},
+	// A channel made through the API can leave the priority out
+	{name: "opsgenie_down_without_priority", sender: opsgenie, event: downEvent,
+		config: `{"region": "us", "api_key": "genie-key"}`},
 	{name: "opsgenie_eu_up", sender: opsgenie, event: upEvent,
 		config: `{"region": "eu", "api_key": "genie-key", "priority": 2}`},
 	// The alias is the probe's, not the test alert's, and the channel's priority applies

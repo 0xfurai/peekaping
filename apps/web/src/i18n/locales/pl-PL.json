@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Sprawdzanie domeny…",
         "expired": "Wygasła",
-        "lookup_failed": "Ostatnie sprawdzenie nie powiodło się. Zostanie ponowione w ciągu godziny.",
+        "lookup_failed": "Ostatnie sprawdzenie nie powiodło się.",
+        "lookup_retry": "Zostanie ponowione w ciągu godziny.",
         "no_domain": "Ten cel nie ma zarejestrowanej domeny.",
         "no_expiry_date": "Rejestr nie podaje daty wygaśnięcia tej domeny.",
         "not_found": "Rejestr nie zna tej domeny.",

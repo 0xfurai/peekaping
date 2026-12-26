@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Se caută domeniul…",
         "expired": "Expirat",
-        "lookup_failed": "Ultima căutare a eșuat. Va fi reîncercată în cel mult o oră.",
+        "lookup_failed": "Ultima căutare a eșuat.",
+        "lookup_retry": "Va fi reîncercată în cel mult o oră.",
         "no_domain": "Această țintă nu are un domeniu înregistrat.",
         "no_expiry_date": "Registrul nu oferă o dată de expirare pentru acest domeniu.",
         "not_found": "Registrul nu cunoaște acest domeniu.",

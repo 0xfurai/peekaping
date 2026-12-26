@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Fearann á chuardach…",
         "expired": "Imithe in éag",
-        "lookup_failed": "Theip ar an gcuardach deireanach. Déanfar iarracht eile laistigh d'uair an chloig.",
+        "lookup_failed": "Theip ar an gcuardach deireanach.",
+        "lookup_retry": "Déanfar iarracht eile laistigh d'uair an chloig.",
         "no_domain": "Níl aon fhearann cláraithe ag an sprioc seo.",
         "no_expiry_date": "Ní thugann an chlárlann dáta éaga don fhearann seo.",
         "not_found": "Ní aithníonn an chlárlann an fearann seo.",

@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Đang tra cứu tên miền…",
         "expired": "Đã hết hạn",
-        "lookup_failed": "Lần tra cứu gần nhất thất bại. Sẽ thử lại trong vòng một giờ.",
+        "lookup_failed": "Lần tra cứu gần nhất thất bại.",
+        "lookup_retry": "Sẽ thử lại trong vòng một giờ.",
         "no_domain": "Mục tiêu này không có tên miền đã đăng ký.",
         "no_expiry_date": "Cơ quan quản lý không cung cấp ngày hết hạn cho tên miền này.",
         "not_found": "Cơ quan quản lý không biết tên miền này.",

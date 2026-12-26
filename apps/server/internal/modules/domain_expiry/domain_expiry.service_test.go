@@ -398,26 +398,59 @@ func TestCheck_LooksUpAtMostTwentyDomainsAPass(t *testing.T) {
 	})
 }
 
+// Domains whose lookups keep failing are due again every hour. They must not keep the others waiting.
+func TestCheck_LooksUpTheDomainThatWaitsLongestFirst(t *testing.T) {
+	forEachBackend(t, func(t *testing.T, f *fixture) {
+		for i := range 45 {
+			domain := fmt.Sprintf("example-%d.com", i)
+			f.monitor(domain)
+			f.lookup.errs[domain] = errors.New("timeout")
+		}
+
+		for range 3 {
+			f.check()
+			f.now = f.now.Add(2 * time.Hour)
+		}
+
+		asked := map[string]bool{}
+		for _, domain := range f.lookup.asked {
+			asked[domain] = true
+		}
+		assert.Len(t, asked, 45, "three passes of twenty reach every domain")
+	})
+}
+
 func TestGet_AnswersTheDaysThatRemain(t *testing.T) {
 	forEachBackend(t, func(t *testing.T, f *fixture) {
 		id := f.monitor("example.com")
 		ctx := context.Background()
-		info, err := f.service.Get(ctx, id)
+		m, err := f.monitors.FindByID(ctx, f.workspaceID, id)
+		require.NoError(t, err)
+		info, err := f.service.Get(ctx, m)
 		require.NoError(t, err)
 		assert.Nil(t, info, "not looked at yet")
 
 		f.expiresIn("example.com", 41.2)
 		f.check()
-		info, err = f.service.Get(ctx, id)
+		info, err = f.service.Get(ctx, m)
 		require.NoError(t, err)
 		require.NotNil(t, info.DaysRemaining)
 		assert.Equal(t, 42, *info.DaysRemaining)
 		assert.Equal(t, "example.com", info.Domain)
 
 		f.now = f.now.Add(50 * 24 * time.Hour)
-		info, err = f.service.Get(ctx, id)
+		info, err = f.service.Get(ctx, m)
 		require.NoError(t, err)
 		assert.Zero(t, *info.DaysRemaining)
+
+		m.Config = `{"host":"www.example.com","port":443}`
+		info, err = f.service.Get(ctx, m)
+		require.NoError(t, err)
+		assert.NotNil(t, info, "still the same domain")
+		m.Config = `{"host":"example.org","port":443}`
+		info, err = f.service.Get(ctx, m)
+		require.NoError(t, err)
+		assert.Nil(t, info, "the date is another domain's")
 	})
 }
 

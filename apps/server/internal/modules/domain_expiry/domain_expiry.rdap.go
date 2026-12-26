@@ -43,9 +43,10 @@ type RDAP struct {
 	now          func() time.Time
 
 	mu sync.Mutex
-	// servers are the base URLs by top-level domain, as IANA last listed them, and readAt is when
-	servers map[string]string
-	readAt  time.Time
+	// servers are the base URLs by top-level domain, as IANA last listed them, and readAgainAt is when
+	// the list is due to be read again
+	servers     map[string]string
+	readAgainAt time.Time
 }
 
 // NewRDAP creates a client that finds the servers in the list at bootstrapURL. BLOCK_PRIVATE_TARGETS
@@ -99,18 +100,20 @@ func parseDate(date string) (time.Time, error) {
 }
 
 // serverOf returns the base URL of the RDAP server for the domain: the one listed for its longest
-// suffix. A list that can't be read again is used for as long as it takes.
+// suffix. A list that can't be read again is used for as long as it takes, and tried again within the
+// hour: a slow failure must not hold up every lookup.
 func (r *RDAP) serverOf(ctx context.Context, domain string) (string, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	if r.servers == nil || r.now().Sub(r.readAt) >= serversFor {
+	if r.servers == nil || !r.now().Before(r.readAgainAt) {
 		servers, err := r.readServers(ctx)
 		if err != nil && r.servers == nil {
 			return "", fmt.Errorf("read the list of RDAP servers: %w", err)
 		}
+		r.readAgainAt = r.now().Add(retryAfter)
 		if err == nil {
-			r.servers, r.readAt = servers, r.now()
+			r.servers, r.readAgainAt = servers, r.now().Add(serversFor)
 		}
 	}
 

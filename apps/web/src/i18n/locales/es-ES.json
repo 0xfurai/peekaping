@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Consultando el dominio…",
         "expired": "Caducado",
-        "lookup_failed": "La última consulta falló. Se volverá a intentar en menos de una hora.",
+        "lookup_failed": "La última consulta falló.",
+        "lookup_retry": "Se volverá a intentar en menos de una hora.",
         "no_domain": "Este objetivo no tiene un dominio registrado.",
         "no_expiry_date": "El registro no indica la fecha de caducidad de este dominio.",
         "not_found": "El registro no conoce este dominio.",

@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Looking up the domain…",
         "expired": "Expired",
-        "lookup_failed": "The last lookup failed. It will be tried again within the hour.",
+        "lookup_failed": "The last lookup failed.",
+        "lookup_retry": "It will be tried again within the hour.",
         "no_domain": "This target has no registered domain.",
         "no_expiry_date": "The registry gives no expiry date for this domain.",
         "not_found": "The registry doesn't know this domain.",

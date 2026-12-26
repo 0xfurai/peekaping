@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Slår domænet op…",
         "expired": "Udløbet",
-        "lookup_failed": "Det seneste opslag mislykkedes. Det prøves igen inden for en time.",
+        "lookup_failed": "Det seneste opslag mislykkedes.",
+        "lookup_retry": "Det prøves igen inden for en time.",
         "no_domain": "Dette mål har intet registreret domæne.",
         "no_expiry_date": "Registret oplyser ingen udløbsdato for dette domæne.",
         "not_found": "Registret kender ikke dette domæne.",

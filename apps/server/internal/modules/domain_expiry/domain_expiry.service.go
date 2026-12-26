@@ -39,7 +39,7 @@ type MonitorSource interface {
 
 type Service interface {
 	// Get returns what is known of the monitor's domain, nil when it was not looked at yet
-	Get(ctx context.Context, monitorID string) (*Info, error)
+	Get(ctx context.Context, m *shared.Monitor) (*Info, error)
 	// Check makes one pass: it looks up the domains that are due and publishes the notifications that
 	// are. One process at a time may run it.
 	Check(ctx context.Context) error
@@ -64,10 +64,14 @@ func NewService(repository Repository, monitors MonitorSource, registry *executo
 	}
 }
 
-func (s *ServiceImpl) Get(ctx context.Context, monitorID string) (*Info, error) {
-	state, err := s.repository.FindByMonitorID(ctx, monitorID)
+func (s *ServiceImpl) Get(ctx context.Context, m *shared.Monitor) (*Info, error) {
+	state, err := s.repository.FindByMonitorID(ctx, m.ID)
 	if err != nil || state == nil {
 		return nil, err
+	}
+	if state.Domain != domainOf(s.registry, m) {
+		// The target changed since, and the new one was not looked at yet
+		return nil, nil
 	}
 	info := &Info{Domain: state.Domain, ExpiresAt: state.ExpiresAt, CheckedAt: state.CheckedAt, Reason: state.Reason}
 	if state.ExpiresAt != nil {
@@ -126,7 +130,8 @@ func (s *ServiceImpl) Check(ctx context.Context) error {
 	return errors.Join(failures...)
 }
 
-// groupByDomain gives the domains in the order of their monitors, and the monitors on each
+// groupByDomain gives the domains, the one that waits longest for its lookup first, and the monitors
+// on each. Without that order, many domains whose lookups keep failing would take every pass.
 func (s *ServiceImpl) groupByDomain(monitors []*shared.Monitor, states map[string]*State) ([]string, map[string][]watched) {
 	var domains []string
 	byDomain := map[string][]watched{}
@@ -142,7 +147,19 @@ func (s *ServiceImpl) groupByDomain(monitors []*shared.Monitor, states map[strin
 		}
 		byDomain[domain] = append(byDomain[domain], watched{m.WorkspaceID, state})
 	}
+	slices.SortStableFunc(domains, func(a, b string) int { return dueAt(byDomain[a]).Compare(dueAt(byDomain[b])) })
 	return domains, byDomain
+}
+
+// dueAt is when the domain of these monitors is due a lookup: when the first of them is
+func dueAt(group []watched) time.Time {
+	first := group[0].state.NextLookupAt
+	for _, w := range group[1:] {
+		if w.state.NextLookupAt.Before(first) {
+			first = w.state.NextLookupAt
+		}
+	}
+	return first
 }
 
 // checkDomain looks the domain up when it is due, and sends the notifications that are due
@@ -157,7 +174,7 @@ func (s *ServiceImpl) checkDomain(ctx context.Context, domain string, group []wa
 
 // isDue is whether one of the monitors on a domain is due a lookup
 func (s *ServiceImpl) isDue(group []watched) bool {
-	return slices.ContainsFunc(group, func(w watched) bool { return !s.now().Before(w.state.NextLookupAt) })
+	return !s.now().Before(dueAt(group))
 }
 
 func (s *ServiceImpl) watchedMonitors(ctx context.Context) ([]*shared.Monitor, error) {

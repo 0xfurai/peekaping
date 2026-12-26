@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Domain wird abgefragt…",
         "expired": "Abgelaufen",
-        "lookup_failed": "Die letzte Abfrage ist fehlgeschlagen. Sie wird innerhalb einer Stunde wiederholt.",
+        "lookup_failed": "Die letzte Abfrage ist fehlgeschlagen.",
+        "lookup_retry": "Sie wird innerhalb einer Stunde wiederholt.",
         "no_domain": "Dieses Ziel hat keine registrierte Domain.",
         "no_expiry_date": "Die Registry gibt für diese Domain kein Ablaufdatum an.",
         "not_found": "Die Registry kennt diese Domain nicht.",

@@ -122,6 +122,14 @@ func TestRDAP_ReadsTheListOfServersAgainAfterADayAndKeepsItWhenThatFails(t *test
 	_, err = client.ExpiresAt(ctx, "example.com")
 	require.NoError(t, err, "the list read before still serves")
 	assert.EqualValues(t, 3, r.lists.Load())
+
+	_, err = client.ExpiresAt(ctx, "example.com")
+	require.NoError(t, err)
+	assert.EqualValues(t, 3, r.lists.Load(), "not read again for each lookup while it can't be")
+	now = now.Add(retryAfter)
+	_, err = client.ExpiresAt(ctx, "example.com")
+	require.NoError(t, err)
+	assert.EqualValues(t, 4, r.lists.Load())
 }
 
 // A missing list must not read as a domain the registry doesn't know: that is only tried again the

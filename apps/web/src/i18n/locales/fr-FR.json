@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Recherche du domaine…",
         "expired": "Expiré",
-        "lookup_failed": "La dernière recherche a échoué. Elle sera relancée dans l'heure.",
+        "lookup_failed": "La dernière recherche a échoué.",
+        "lookup_retry": "Elle sera relancée dans l'heure.",
         "no_domain": "Cette cible n'a pas de domaine enregistré.",
         "no_expiry_date": "Le registre ne donne pas de date d'expiration pour ce domaine.",
         "not_found": "Le registre ne connaît pas ce domaine.",

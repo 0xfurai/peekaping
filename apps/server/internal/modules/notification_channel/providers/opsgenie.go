@@ -60,12 +60,12 @@ func (o *OpsgenieSender) getOpsgenieURL(region string) string {
 	}
 }
 
-// getPriority converts priority string to Opsgenie priority format
-func (o *OpsgenieSender) getPriority(priority string) string {
-	if priority == "" {
+// getPriority converts the priority to Opsgenie's format. It is 0 for a channel that sets none.
+func (o *OpsgenieSender) getPriority(priority int) string {
+	if priority == 0 {
 		return "P3" // Default priority
 	}
-	return fmt.Sprintf("P%s", priority)
+	return fmt.Sprintf("P%d", priority)
 }
 
 // Send sends a notification to Opsgenie
@@ -170,7 +170,7 @@ func (o *OpsgenieSender) sendDownAlert(ctx context.Context, cfg *OpsgenieConfig,
 		"alias":       alias,
 		"description": message,
 		"source":      "Peekaping",
-		"priority":    o.getPriority(fmt.Sprintf("%d", cfg.Priority)),
+		"priority":    o.getPriority(cfg.Priority),
 	}
 
 	return o.postToOpsgenie(ctx, cfg, baseURL, data)

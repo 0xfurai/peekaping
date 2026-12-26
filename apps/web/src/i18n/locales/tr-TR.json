@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Alan adı sorgulanıyor…",
         "expired": "Süresi doldu",
-        "lookup_failed": "Son sorgu başarısız oldu. Bir saat içinde yeniden denenecek.",
+        "lookup_failed": "Son sorgu başarısız oldu.",
+        "lookup_retry": "Bir saat içinde yeniden denenecek.",
         "no_domain": "Bu hedefin kayıtlı bir alan adı yok.",
         "no_expiry_date": "Kayıt otoritesi bu alan adı için bitiş tarihi vermiyor.",
         "not_found": "Kayıt otoritesi bu alan adını tanımıyor.",

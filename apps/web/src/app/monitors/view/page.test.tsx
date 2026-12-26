@@ -187,6 +187,13 @@ describe("the domain card", () => {
     const failed = card(info({ reason: "lookup_failed" }));
     expect(failed).toContain("200 days");
     expect(failed).toContain(text("monitors.view.domain.lookup_failed"));
+    expect(failed).toContain(text("monitors.view.domain.lookup_retry"));
+  });
+
+  it("promises no retry of a failed lookup while the monitor is paused", () => {
+    const paused = card(info({ reason: "lookup_failed" }), { active: false });
+    expect(paused).toContain(text("monitors.view.domain.lookup_failed"));
+    expect(paused).not.toContain(text("monitors.view.domain.lookup_retry"));
   });
 
   it("waits for the first lookup of a monitor that runs, and not for a paused one", () => {

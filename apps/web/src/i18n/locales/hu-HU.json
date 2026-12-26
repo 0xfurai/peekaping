@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Domain lekérdezése…",
         "expired": "Lejárt",
-        "lookup_failed": "A legutóbbi lekérdezés sikertelen volt. Egy órán belül újrapróbáljuk.",
+        "lookup_failed": "A legutóbbi lekérdezés sikertelen volt.",
+        "lookup_retry": "Egy órán belül újrapróbáljuk.",
         "no_domain": "Ennek a célnak nincs regisztrált domainje.",
         "no_expiry_date": "A nyilvántartó nem ad meg lejárati dátumot ehhez a domainhez.",
         "not_found": "A nyilvántartó nem ismeri ezt a domaint.",

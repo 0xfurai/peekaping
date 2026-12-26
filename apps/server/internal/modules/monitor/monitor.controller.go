@@ -885,11 +885,12 @@ func (ic *MonitorController) GetDomainExpiry(ctx context.Context, input *GetDoma
 	findInWorkspace := func(ctx context.Context, id string) (*Model, error) {
 		return ic.monitorService.FindByID(ctx, workspaceID, id)
 	}
-	if _, err := utils.RequireRecord(ctx, ic.logger, "Monitor", findInWorkspace, id); err != nil {
+	monitor, err := utils.RequireRecord(ctx, ic.logger, "Monitor", findInWorkspace, id)
+	if err != nil {
 		return nil, err
 	}
 
-	info, err := ic.domainExpiryService.Get(ctx, id)
+	info, err := ic.domainExpiryService.Get(ctx, monitor)
 	if err != nil {
 		ic.logger.Errorw("Failed to get the domain's expiry", "monitorID", id, "error", err)
 		return nil, httpx.Fail(http.StatusInternalServerError, utils.NewFailResponse("Internal server error"))

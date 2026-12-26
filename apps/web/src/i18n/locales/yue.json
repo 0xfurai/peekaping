@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "查緊域名…",
         "expired": "已到期",
-        "lookup_failed": "上次查詢失敗，一個鐘內會再試。",
+        "lookup_failed": "上次查詢失敗。",
+        "lookup_retry": "一個鐘內會再試。",
         "no_domain": "呢個目標冇註冊域名。",
         "no_expiry_date": "註冊局冇提供呢個域名嘅到期日。",
         "not_found": "註冊局搵唔到呢個域名。",

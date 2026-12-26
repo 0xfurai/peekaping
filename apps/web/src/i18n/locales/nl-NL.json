@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Domein opzoeken…",
         "expired": "Verlopen",
-        "lookup_failed": "De laatste zoekopdracht is mislukt. Deze wordt binnen een uur opnieuw geprobeerd.",
+        "lookup_failed": "De laatste zoekopdracht is mislukt.",
+        "lookup_retry": "Deze wordt binnen een uur opnieuw geprobeerd.",
         "no_domain": "Dit doel heeft geen geregistreerd domein.",
         "no_expiry_date": "Het register geeft geen verloopdatum voor dit domein.",
         "not_found": "Het register kent dit domein niet.",

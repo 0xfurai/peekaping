@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Vyhledávání domény…",
         "expired": "Vypršela",
-        "lookup_failed": "Poslední dotaz selhal. Do hodiny se zopakuje.",
+        "lookup_failed": "Poslední dotaz selhal.",
+        "lookup_retry": "Do hodiny se zopakuje.",
         "no_domain": "Tento cíl nemá registrovanou doménu.",
         "no_expiry_date": "Registr neuvádí datum vypršení této domény.",
         "not_found": "Registr tuto doménu nezná.",

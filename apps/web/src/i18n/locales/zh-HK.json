@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "正在查詢網域…",
         "expired": "已到期",
-        "lookup_failed": "上次查詢失敗，將於一小時內重試。",
+        "lookup_failed": "上次查詢失敗。",
+        "lookup_retry": "將於一小時內重試。",
         "no_domain": "此目標沒有已註冊的網域。",
         "no_expiry_date": "註冊局沒有提供此網域的到期日。",
         "not_found": "註冊局沒有此網域的記錄。",

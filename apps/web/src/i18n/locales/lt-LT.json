@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Ieškoma domeno…",
         "expired": "Nebegalioja",
-        "lookup_failed": "Paskutinė užklausa nepavyko. Ji bus pakartota per valandą.",
+        "lookup_failed": "Paskutinė užklausa nepavyko.",
+        "lookup_retry": "Ji bus pakartota per valandą.",
         "no_domain": "Šis taikinys neturi registruoto domeno.",
         "no_expiry_date": "Registras nepateikia šio domeno galiojimo pabaigos datos.",
         "not_found": "Registras nežino šio domeno.",

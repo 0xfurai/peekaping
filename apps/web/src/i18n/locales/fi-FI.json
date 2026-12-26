@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Haetaan verkkotunnuksen tietoja…",
         "expired": "Vanhentunut",
-        "lookup_failed": "Viimeisin haku epäonnistui. Sitä yritetään uudelleen tunnin sisällä.",
+        "lookup_failed": "Viimeisin haku epäonnistui.",
+        "lookup_retry": "Sitä yritetään uudelleen tunnin sisällä.",
         "no_domain": "Tällä kohteella ei ole rekisteröityä verkkotunnusta.",
         "no_expiry_date": "Rekisteri ei ilmoita tämän verkkotunnuksen vanhenemispäivää.",
         "not_found": "Rekisteri ei tunne tätä verkkotunnusta.",

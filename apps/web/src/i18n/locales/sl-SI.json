@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Poizvedovanje o domeni…",
         "expired": "Potekla",
-        "lookup_failed": "Zadnja poizvedba ni uspela. Ponovljena bo v eni uri.",
+        "lookup_failed": "Zadnja poizvedba ni uspela.",
+        "lookup_retry": "Ponovljena bo v eni uri.",
         "no_domain": "Ta cilj nima registrirane domene.",
         "no_expiry_date": "Register ne navaja datuma poteka te domene.",
         "not_found": "Register ne pozna te domene.",

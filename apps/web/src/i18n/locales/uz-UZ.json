@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Domen qidirilmoqda…",
         "expired": "Muddati tugagan",
-        "lookup_failed": "Oxirgi soʻrov muvaffaqiyatsiz tugadi. Bir soat ichida qayta uriniladi.",
+        "lookup_failed": "Oxirgi soʻrov muvaffaqiyatsiz tugadi.",
+        "lookup_retry": "Bir soat ichida qayta uriniladi.",
         "no_domain": "Bu nishonning roʻyxatdan oʻtgan domeni yoʻq.",
         "no_expiry_date": "Reyestr bu domen uchun tugash sanasini bermaydi.",
         "not_found": "Reyestr bu domenni bilmaydi.",

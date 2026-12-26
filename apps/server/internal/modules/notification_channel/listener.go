@@ -282,17 +282,7 @@ func (l *NotificationEventListener) handleCertificateExpiryEvent(ctx context.Con
 func (l *NotificationEventListener) handleDomainExpiryEvent(ctx context.Context, event domain_expiry.Event) {
 	l.logger.Infof("Domain expiry event received for domain: %s", event.Domain)
 
-	told := map[string]bool{}
-	for _, monitorID := range event.NotifiedMonitorIDs {
-		links, err := l.monitorNotificationService.FindByMonitorID(ctx, monitorID)
-		if err != nil {
-			l.logger.Errorf("Failed to get monitor-notification records: %v", err)
-			continue
-		}
-		for _, link := range links {
-			told[link.NotificationID] = true
-		}
-	}
+	told := l.channelsOf(ctx, event.NotifiedMonitorIDs)
 
 	// The notification of a channel carries the first of its monitors
 	channels := map[string][]*Model{}
@@ -300,7 +290,8 @@ func (l *NotificationEventListener) handleDomainExpiryEvent(ctx context.Context,
 	var names []string
 	for _, monitorID := range event.MonitorIDs {
 		linked, monitorModel := l.findChannels(ctx, monitorID)
-		if monitorModel == nil {
+		// It may have been paused, or the setting turned off, since the pass that found the date
+		if monitorModel == nil || !monitorModel.Active || !monitorModel.DomainExpiryNotification {
 			continue
 		}
 		monitorModel.ExpiringDomain = event.Domain
@@ -319,6 +310,22 @@ func (l *NotificationEventListener) handleDomainExpiryEvent(ctx context.Context,
 		// A domain expiry notification carries no heartbeat
 		l.sendToChannels(ctx, channels[carrier.ID], message, carrier, nil)
 	}
+}
+
+// channelsOf returns the IDs of the channels linked to any of the monitors
+func (l *NotificationEventListener) channelsOf(ctx context.Context, monitorIDs []string) map[string]bool {
+	channels := map[string]bool{}
+	for _, monitorID := range monitorIDs {
+		links, err := l.monitorNotificationService.FindByMonitorID(ctx, monitorID)
+		if err != nil {
+			l.logger.Errorf("Failed to get monitor-notification records: %v", err)
+			continue
+		}
+		for _, link := range links {
+			channels[link.NotificationID] = true
+		}
+	}
+	return channels
 }
 
 // maxNamedMonitors is how many of the monitors on a domain its notification names

@@ -20,7 +20,7 @@ The monitor's channels get a notification 30, 14, 7 and 1 days before the domain
 
 When several monitors in a workspace are on the same domain, a channel they share gets one notification, which names the monitors.
 
-In PagerDuty, Opsgenie, PagerTree and Grafana OnCall the domain has an incident of its own. A monitor that goes down and comes back up doesn't resolve it: resolve it yourself once you have renewed the domain.
+In PagerDuty, Opsgenie, PagerTree and Grafana OnCall the domain has an incident of its own. A monitor that goes down and comes back up doesn't resolve it: resolve it yourself once you have renewed the domain. The later warnings go to the same incident, and these services may not alert you again for one that is still open or that you have acknowledged.
 
 ## The monitor page
 

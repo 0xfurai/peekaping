@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Domeinua kontsultatzen…",
         "expired": "Iraungita",
-        "lookup_failed": "Azken kontsultak huts egin du. Ordubete barru berriro saiatuko da.",
+        "lookup_failed": "Azken kontsultak huts egin du.",
+        "lookup_retry": "Ordubete barru berriro saiatuko da.",
         "no_domain": "Helburu honek ez du erregistratutako domeinurik.",
         "no_expiry_date": "Erregistroak ez du domeinu honen iraungitze-datarik ematen.",
         "not_found": "Erregistroak ez du domeinu hau ezagutzen.",

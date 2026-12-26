@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Slår upp domänen…",
         "expired": "Har löpt ut",
-        "lookup_failed": "Den senaste sökningen misslyckades. Den görs om inom en timme.",
+        "lookup_failed": "Den senaste sökningen misslyckades.",
+        "lookup_retry": "Den görs om inom en timme.",
         "no_domain": "Det här målet har ingen registrerad domän.",
         "no_expiry_date": "Registret anger inget utgångsdatum för den här domänen.",
         "not_found": "Registret känner inte till den här domänen.",

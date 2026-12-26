@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Mencari informasi domain…",
         "expired": "Kedaluwarsa",
-        "lookup_failed": "Pencarian terakhir gagal. Akan dicoba lagi dalam satu jam.",
+        "lookup_failed": "Pencarian terakhir gagal.",
+        "lookup_retry": "Akan dicoba lagi dalam satu jam.",
         "no_domain": "Target ini tidak memiliki domain terdaftar.",
         "no_expiry_date": "Registri tidak memberikan tanggal kedaluwarsa untuk domain ini.",
         "not_found": "Registri tidak mengenal domain ini.",

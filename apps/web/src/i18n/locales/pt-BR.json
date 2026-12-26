@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Consultando o domínio…",
         "expired": "Expirado",
-        "lookup_failed": "A última consulta falhou. Ela será repetida em até uma hora.",
+        "lookup_failed": "A última consulta falhou.",
+        "lookup_retry": "Ela será repetida em até uma hora.",
         "no_domain": "Este alvo não tem um domínio registrado.",
         "no_expiry_date": "O registro não informa a data de expiração deste domínio.",
         "not_found": "O registro não conhece este domínio.",

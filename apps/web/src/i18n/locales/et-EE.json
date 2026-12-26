@@ -1171,7 +1171,8 @@
       "domain": {
         "checking": "Domeeni päring…",
         "expired": "Aegunud",
-        "lookup_failed": "Viimane päring ebaõnnestus. Seda proovitakse tunni jooksul uuesti.",
+        "lookup_failed": "Viimane päring ebaõnnestus.",
+        "lookup_retry": "Seda proovitakse tunni jooksul uuesti.",
         "no_domain": "Sellel sihtmärgil pole registreeritud domeeni.",
         "no_expiry_date": "Register ei anna selle domeeni aegumiskuupäeva.",
         "not_found": "Register ei tunne seda domeeni.",
