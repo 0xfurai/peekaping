@@ -68,7 +68,7 @@ Prefer a managed host? [![Deploy on RepoCloud](https://d16t0pc4846x52.cloudfront
 | Chat & collaboration | Slack, Discord, Telegram, Microsoft Teams, Google Chat, Mattermost, Matrix, Signal, WhatsApp (WAHA), LINE Messenger, WeCom |
 | On-call & incidents | PagerDuty, Opsgenie, Grafana OnCall, PagerTree |
 | Email, SMS & webhooks | Email (SMTP), SendGrid, Twilio, Webhook |
-| Push notifications | ntfy, Gotify, Pushover, Pushbullet |
+| Push notifications | ntfy, Gotify, Pushover, Pushbullet, WxPusher |
 | Many more services | [Apprise](https://docs.peekaping.com/notifications/apprise), through an Apprise API server you run |
 
 ### Everything else

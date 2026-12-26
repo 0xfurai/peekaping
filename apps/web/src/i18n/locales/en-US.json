@@ -1470,6 +1470,11 @@
         "urgency_level_placeholder": "Select urgency level",
         "urgency_level_silent": "Silent"
       },
+      "wxpusher": {
+        "token": "Personal token (SPT)",
+        "description": "Send a status alert to one recipient. Names, URLs and error details stay in Peekaping.",
+        "guide": "Get a personal token"
+      },
       "pushbullet": {
         "access_token": "Access Token",
         "access_token_description": "Your Pushbullet Access Token. Get it from",

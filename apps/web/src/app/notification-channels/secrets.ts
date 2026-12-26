@@ -64,6 +64,7 @@ export const configFieldKeys: Record<string, ConfigFieldKeys> = {
   },
   wecom: { secrets: ["webhook_url"], endpoints: ["webhook_url"], urls: [] },
   whatsapp: { secrets: ["api_key"], endpoints: ["server_url"], urls: ["server_url"] },
+  wxpusher: { secrets: ["spt"], endpoints: [], urls: [] },
 };
 
 // The type of the field error that asks for a secret again, and the i18n key of its message.
