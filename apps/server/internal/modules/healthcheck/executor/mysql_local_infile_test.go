@@ -154,11 +154,19 @@ func TestMySQLExecutor_Execute_NeverSendsALocalFile(t *testing.T) {
 
 			require.NotNil(t, result)
 			assert.Equal(t, shared.MonitorStatusDown, result.Status, result.Message)
+			// The check must have reached the server's file request and sent no
+			// file. Wait for it rather than reading what happens to be buffered, so
+			// a handshake that never gets that far fails the test instead of passing
+			// without exercising the protection.
 			select {
 			case content := <-sent:
 				assert.Empty(t, string(content), "the check sent a local file to the server")
-			default: // it never got as far as the query
+			case <-time.After(5 * time.Second):
+				t.Fatal("the check never reached the server's file request")
 			}
+			// And it failed for the right reason: the driver refused the file, not
+			// an unrelated connection error.
+			assert.Contains(t, result.Message, "not registered", result.Message)
 		})
 	}
 }
