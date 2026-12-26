@@ -70,6 +70,7 @@ func TestSecretKeysPerProvider(t *testing.T) {
 		"webhook":        {"webhook_additional_headers", "webhook_signing_secret"},
 		"wecom":          {"webhook_url"},
 		"whatsapp":       {"api_key"},
+		"wxpusher":       {"spt"},
 	}
 
 	got := fieldKeys(newRealRegistry(), func(field configField) bool { return field.secret })
@@ -106,6 +107,7 @@ func TestEndpointKeysPerProvider(t *testing.T) {
 		"webhook":        {"webhook_url"},
 		"wecom":          {"webhook_url"},
 		"whatsapp":       {"server_url"},
+		"wxpusher":       {},
 	}
 
 	got := fieldKeys(newRealRegistry(), func(field configField) bool { return field.endpoint })
@@ -166,6 +168,7 @@ func TestURLCredentialKeysPerProvider(t *testing.T) {
 		"webhook":        {"webhook_url"},
 		"wecom":          {},
 		"whatsapp":       {"server_url"},
+		"wxpusher":       {},
 	}
 
 	got := fieldKeys(newRealRegistry(), func(field configField) bool { return field.urlCredentials })

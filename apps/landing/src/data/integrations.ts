@@ -95,6 +95,7 @@ export const channelGroups: IntegrationGroup[] = [
       { name: "Gotify", description: "Self-hosted push server" },
       { name: "Pushover", description: "Mobile and desktop push" },
       { name: "Pushbullet", description: "Push to your devices" },
+      { name: "WxPusher", description: "Status alerts with a personal token" },
     ],
   },
 ];

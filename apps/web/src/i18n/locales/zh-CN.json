@@ -1470,6 +1470,11 @@
         "urgency_level_placeholder": "选择紧急级别",
         "urgency_level_silent": "静默"
       },
+      "wxpusher": {
+        "token": "个人推送令牌（SPT）",
+        "description": "向一名收件人发送状态提醒。监控名称、网址与错误详情仅保留在 Peekaping 中。",
+        "guide": "获取个人推送令牌"
+      },
       "pushbullet": {
         "access_token": "访问令牌",
         "access_token_description": "您的 Pushbullet 访问令牌。可从 Pushbullet 获取",
