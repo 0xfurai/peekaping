@@ -1,7 +1,6 @@
 import Layout from "@/layout";
 import { useNavigate } from "react-router-dom";
 import CreateProxy from "../components/create-proxy";
-import { BackButton } from "@/components/back-button";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useWorkspacePath } from "@/hooks/useWorkspacePath";
 
@@ -11,8 +10,7 @@ const NewProxy = () => {
   const { t } = useLocalizedTranslation();
 
   return (
-    <Layout pageName={t("proxies.new.page_name")}>
-      <BackButton to="/proxies" />
+    <Layout parent={{ title: t("navigation.proxies"), to: "/proxies" }} pageName={t("proxies.new.page_name")}>
       <CreateProxy onSuccess={() => navigate(workspacePath("/proxies"))} />
     </Layout>
   );

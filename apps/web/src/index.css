@@ -26,11 +26,19 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-link: var(--link);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-status-up: var(--status-up);
+  --color-status-down: var(--status-down);
+  --color-status-pending: var(--status-pending);
+  --color-status-maintenance: var(--status-maintenance);
+  --color-status-paused: var(--status-paused);
+  --shadow-panel: var(--panel-shadow);
+  --shadow-control: var(--control-shadow);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -43,26 +51,38 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: oklch(0.982 0.004 275);
+  --foreground: oklch(0.225 0.025 277);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.225 0.025 277);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
+  --popover-foreground: oklch(0.225 0.025 277);
 
-  /* --primary: oklch(0.205 0 0); */
-  --primary: oklch(0.6405 0.1889 297.89);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --primary: oklch(0.553 0.205 288);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.955 0.007 275);
+  --secondary-foreground: oklch(0.28 0.025 277);
+  --muted: oklch(0.955 0.007 275);
+  --muted-foreground: oklch(0.52 0.025 277);
+  --accent: oklch(0.95 0.009 275);
+  --accent-foreground: oklch(0.225 0.025 277);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: oklch(0.91 0.01 275);
+  --input: oklch(0.89 0.012 275);
+  --ring: oklch(0.553 0.205 288);
+  --link: oklch(0.52 0.205 288);
+
+  /* What a monitor's status looks like, everywhere: dot, word, bar and chart */
+  --status-up: oklch(0.56 0.14 157);
+  --status-down: oklch(0.58 0.215 25);
+  --status-pending: oklch(0.6 0.14 60);
+  --status-maintenance: oklch(0.56 0.17 255);
+  --status-paused: oklch(0.55 0.025 277);
+
+  /* The light every panel and button catches along its top edge, and the glow over the page */
+  --panel-shadow: 0 1px 2px oklch(0.3 0.05 277 / 6%), 0 4px 16px -6px oklch(0.3 0.05 277 / 8%);
+  --control-shadow: inset 0 1px 0 oklch(1 0 0 / 22%), 0 1px 2px oklch(0.3 0.08 285 / 18%);
+  --page-glow: oklch(0.553 0.205 288 / 9%);
 
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
@@ -70,37 +90,47 @@
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
 
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar: oklch(0.968 0.006 275);
+  --sidebar-foreground: oklch(0.4 0.025 277);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar-accent: oklch(0.925 0.012 277);
+  --sidebar-accent-foreground: oklch(0.225 0.025 277);
+  --sidebar-border: oklch(0.91 0.01 275);
+  --sidebar-ring: oklch(0.553 0.205 288);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
+  --background: oklch(0.165 0.018 277);
+  --foreground: oklch(0.955 0.006 275);
+  --card: oklch(0.205 0.022 277);
+  --card-foreground: oklch(0.955 0.006 275);
+  --popover: oklch(0.225 0.024 277);
+  --popover-foreground: oklch(0.955 0.006 275);
 
-  /* --primary: oklch(0.922 0 0); */
-  --primary: oklch(0.6405 0.1889 297.89);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.545 0.205 288);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.27 0.026 277);
+  --secondary-foreground: oklch(0.955 0.006 275);
+  --muted: oklch(0.255 0.024 277);
+  --muted-foreground: oklch(0.69 0.028 277);
+  --accent: oklch(0.265 0.027 277);
+  --accent-foreground: oklch(0.955 0.006 275);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --border: oklch(0.75 0.05 277 / 13%);
+  --input: oklch(0.75 0.05 277 / 20%);
+  --ring: oklch(0.66 0.17 288);
+  --link: oklch(0.76 0.12 288);
+
+  --status-up: oklch(0.76 0.16 160);
+  --status-down: oklch(0.67 0.2 22);
+  --status-pending: oklch(0.79 0.15 70);
+  --status-maintenance: oklch(0.7 0.14 255);
+  --status-paused: oklch(0.65 0.03 277);
+
+  --panel-shadow: inset 0 1px 0 oklch(1 0 0 / 5%), 0 8px 24px -12px oklch(0 0 0 / 55%);
+  --control-shadow: inset 0 1px 0 oklch(1 0 0 / 18%), 0 1px 2px oklch(0 0 0 / 40%);
+  --page-glow: oklch(0.55 0.19 285 / 20%);
 
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
@@ -108,14 +138,14 @@
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
 
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar: oklch(0.145 0.017 277);
+  --sidebar-foreground: oklch(0.76 0.022 277);
   --sidebar-primary: oklch(0.488 0.243 264.376);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar-accent: oklch(0.235 0.027 277);
+  --sidebar-accent-foreground: oklch(0.97 0.006 275);
+  --sidebar-border: oklch(0.75 0.05 277 / 11%);
+  --sidebar-ring: oklch(0.66 0.17 288);
 }
 
 @layer base {
@@ -125,4 +155,11 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* A soft light at the top of a page, behind its content. Pages that have a status colour set
+   --page-glow to it. */
+@utility page-glow {
+  background-image: radial-gradient(60rem 22rem at 50% -8rem, var(--page-glow), transparent);
+  background-repeat: no-repeat;
 }

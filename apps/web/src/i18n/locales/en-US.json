@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Add every monitor with a tag",
     "add_monitors_with_tag_failed": "Couldn't add the tag's monitors",
     "all": "All",
-    "back": "Back",
     "cancel": "Cancel",
     "clear_all": "Clear all",
     "clear_all_filters": "Clear all filters",
@@ -406,7 +405,6 @@
     "security": "Security",
     "select": "Select",
     "select_monitors": "Select monitors...",
-    "select_tags": "Select tags",
     "settings": "Settings",
     "tags": "Tags",
     "unknown": "Unknown",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Filtering by tags",
     "filters": {
       "monitor_status": "Status",
-      "monitor_status_placeholder": "Monitor Status",
-      "search_placeholder": "Search monitors by name...",
-      "status_placeholder": "Status"
+      "search_placeholder": "Search monitors by name..."
     },
     "form": {
       "buttons": {
@@ -1125,6 +1121,12 @@
         "subprotocols": "Subprotocols",
         "subprotocols_description": "Separate several with commas. The monitor is Down if the server accepts none of them.",
         "title": "WebSocket Connection"
+      },
+      "sections": {
+        "general": "What to check, and the name you'll see it under.",
+        "intervals": "How often to check, and how many failures make it Down.",
+        "notifications": "Who hears about it when the status changes.",
+        "organize_title": "Tags and location"
       }
     },
     "page": {
@@ -1208,10 +1210,15 @@
         "paused": "Paused",
         "pending": "Pending",
         "up": "Up"
-      }
+      },
+      "last_check": "Last check"
     },
     "stale": {
       "not_checked_since": "Not checked since {{time}}"
+    },
+    "overview": {
+      "down": "Monitors down: {{number}}",
+      "none_down": "No monitors are down"
     }
   },
   "navigation": {
@@ -2175,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Affected Monitors",
-    "affected_monitors_info": "Select monitors that will be affected by this maintenance",
     "auto_refresh_interval": "Auto Refresh Interval (seconds)",
     "basic_information": "Basic Information",
     "create_status_page": "Create Status Page",
@@ -2339,7 +2344,6 @@
     "average": "Average",
     "last_24_hours": "Last 24 hours",
     "last_3_hours": "Last 3 hours",
-    "last_3_months": "Last 3 months",
     "last_30_minutes": "Last 30 minutes",
     "last_6_hours": "Last 6 hours",
     "last_7_days": "Last 7 days",

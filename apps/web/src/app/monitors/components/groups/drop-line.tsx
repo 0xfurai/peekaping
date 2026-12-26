@@ -7,8 +7,8 @@ const DropLine = ({ side }: { side?: "before" | "after" }) =>
       aria-hidden
       data-testid="drop-line"
       className={cn(
-        "pointer-events-none absolute inset-x-0 h-0.5 rounded bg-primary",
-        side === "before" ? "-top-1" : "bottom-0.5"
+        "pointer-events-none absolute inset-x-0 z-10 h-0.5 rounded bg-primary",
+        side === "before" ? "-top-px" : "-bottom-px"
       )}
     />
   ) : null;

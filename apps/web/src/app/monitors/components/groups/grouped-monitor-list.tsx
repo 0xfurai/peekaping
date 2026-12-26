@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import { Check, FolderPlus, Pencil } from "lucide-react";
 import { LoadError } from "@/components/load-error";
@@ -21,7 +22,7 @@ import { useLiveGroupStatus } from "./use-live-group-status";
 
 // The monitor list as it is while nothing filters it: the groups first, then the ungrouped
 // monitors (GLOSSARY "Monitor group").
-const GroupedMonitors = ({ workspaceId }: { workspaceId: string }) => {
+const GroupedMonitors = ({ workspaceId, toolbar }: { workspaceId: string; toolbar?: HTMLElement | null }) => {
   const { t } = useLocalizedTranslation();
   const { data, isLoading, isError, refetch } = useMonitorGroups();
   useLiveGroupStatus();
@@ -45,20 +46,28 @@ const GroupedMonitors = ({ workspaceId }: { workspaceId: string }) => {
     ) : null;
   }
 
+  const buttons = (
+    <>
+      {editing && (
+        <Button ref={newGroupButton} variant="outline" onClick={createTopLevel}>
+          <FolderPlus aria-hidden />
+          {t("monitor_groups.new_group")}
+        </Button>
+      )}
+      <Button variant={editing ? "default" : "ghost"} onClick={() => setEditing(!editing)}>
+        {editing ? <Check aria-hidden /> : <Pencil aria-hidden />}
+        {t(editing ? "monitor_groups.edit_done" : "monitor_groups.edit")}
+      </Button>
+    </>
+  );
+
   return (
     <GroupListContext.Provider value={{ groups, editing, collapsed, toggle, actions }}>
-      <div className="mb-2 flex justify-end gap-2">
-        {editing && (
-          <Button ref={newGroupButton} variant="outline" size="sm" onClick={createTopLevel}>
-            <FolderPlus aria-hidden />
-            {t("monitor_groups.new_group")}
-          </Button>
-        )}
-        <Button variant={editing ? "default" : "ghost"} size="sm" onClick={() => setEditing(!editing)}>
-          {editing ? <Check aria-hidden /> : <Pencil aria-hidden />}
-          {t(editing ? "monitor_groups.edit_done" : "monitor_groups.edit")}
-        </Button>
-      </div>
+      {toolbar === undefined ? (
+        <div className="mb-3 flex justify-end gap-2">{buttons}</div>
+      ) : (
+        toolbar && createPortal(buttons, toolbar)
+      )}
       <MonitorDragAndDrop groups={groups}>
         <GroupSections nodes={buildGroupTree(groups)} />
         <UngroupedArea hasGroups={groups.length > 0}>
@@ -70,10 +79,12 @@ const GroupedMonitors = ({ workspaceId }: { workspaceId: string }) => {
   );
 };
 
-const GroupedMonitorList = () => {
+// `toolbar` is the element the page wants the buttons that edit the groups in, null until it is
+// mounted. Without one they are above the list.
+const GroupedMonitorList = ({ toolbar }: { toolbar?: HTMLElement | null }) => {
   const { pathname } = useLocation();
   const workspaceId = workspaceIdFromPathname(pathname) ?? "";
-  return <GroupedMonitors key={workspaceId} workspaceId={workspaceId} />;
+  return <GroupedMonitors key={workspaceId} workspaceId={workspaceId} toolbar={toolbar} />;
 };
 
 export default GroupedMonitorList;

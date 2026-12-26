@@ -1,4 +1,4 @@
-import { CircleDashed } from "lucide-react";
+import { StatusDot } from "@/components/status-dot";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { cn } from "@/lib/utils";
 import { getMonitorStatusView } from "../monitor-status";
@@ -7,10 +7,9 @@ import { getMonitorStatusView } from "../monitor-status";
 const GroupStatus = ({ status }: { status: number | null }) => {
   const { t } = useLocalizedTranslation();
   const view = getMonitorStatusView(status ?? undefined);
-  const Icon = view?.icon ?? CircleDashed;
   return (
-    <span className={cn("flex items-center gap-1 text-sm font-semibold", view?.cardColor ?? "text-muted-foreground")}>
-      <Icon className="w-4 h-4 shrink-0" aria-hidden />
+    <span className={cn("flex items-center gap-1.5 text-sm font-medium", view?.cardColor ?? "text-muted-foreground")}>
+      <StatusDot />
       <span>{view ? view.name(t) : t("monitor_groups.nothing_running")}</span>
     </span>
   );

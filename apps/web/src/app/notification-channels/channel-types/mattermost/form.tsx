@@ -38,7 +38,7 @@ export default function MattermostForm() {
                   href="https://developers.mattermost.com/integrate/webhooks/incoming/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline text-blue-600"
+                  className="underline text-link"
                 >
                   https://developers.mattermost.com/integrate/webhooks/incoming/
                 </a>
@@ -122,7 +122,7 @@ export default function MattermostForm() {
                   href="https://www.webfx.com/tools/emoji-cheat-sheet/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline text-blue-600"
+                  className="underline text-link"
                 >
                   https://www.webfx.com/tools/emoji-cheat-sheet/
                 </a>

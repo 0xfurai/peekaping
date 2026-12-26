@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { TypographyH4 } from "@/components/ui/typography";
 import { useQuery } from "@tanstack/react-query";
 import { useFormContext } from "react-hook-form";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
@@ -92,8 +91,6 @@ const Notifications = ({ onNewNotifier }: { onNewNotifier?: () => void }) => {
 
   return (
     <div className="flex flex-col gap-2">
-      <TypographyH4 className="mb-2">{t("monitors.form.shared.notifications.title")}</TypographyH4>
-
       <SelectedChannels ids={notification_ids} channels={notifications?.data} />
 
       <div className="flex gap-2 flex-col sm:flex-row sm:items-center">

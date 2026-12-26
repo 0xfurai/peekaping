@@ -1,11 +1,6 @@
 import Layout from "@/layout";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-  CardDescription,
-} from "@/components/ui/card";
+import { CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import TimezoneSelector from "../../components/TimezoneSelector";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -65,7 +60,7 @@ const WorkspaceNameSetting = () => {
   };
 
   return (
-    <Card>
+    <SectionCard>
       <CardHeader>
         <CardTitle>{t("settings.workspace_name.title")}</CardTitle>
         <CardDescription>{t("settings.workspace_name.description")}</CardDescription>
@@ -80,7 +75,7 @@ const WorkspaceNameSetting = () => {
           onSubmit={submit}
         />
       </CardContent>
-    </Card>
+    </SectionCard>
   );
 };
 
@@ -136,7 +131,7 @@ const KeepDataPeriodSetting = () => {
   }
 
   return (
-    <Card>
+    <SectionCard>
       <CardHeader>
         <CardTitle>{t("settings.data_retention.title")}</CardTitle>
         <CardDescription>
@@ -196,7 +191,7 @@ const KeepDataPeriodSetting = () => {
           </Form>
         )}
       </CardContent>
-    </Card>
+    </SectionCard>
   );
 };
 
@@ -209,7 +204,7 @@ const UsageEntry = () => {
   const { data } = useQuery({ ...getWorkspaceLimitsOptions(), enabled: canManageWorkspace });
   if (!canSeeUsage(role, data?.data)) return null;
   return (
-    <Card>
+    <SectionCard>
       <CardHeader>
         <CardTitle>{t("usage.title")}</CardTitle>
         <CardDescription>{t("usage.description")}</CardDescription>
@@ -219,7 +214,7 @@ const UsageEntry = () => {
           <Link to={workspacePath("/settings/usage")}>{t("usage.open")}</Link>
         </Button>
       </CardContent>
-    </Card>
+    </SectionCard>
   );
 };
 
@@ -231,9 +226,9 @@ const SettingsPage = () => {
   const loginOff = useLoginOff();
   return (
     <Layout pageName={t("navigation.settings")}>
-      <div className="max-w-xl flex flex-col gap-6">
+      <div className="flex flex-col gap-10">
         {canManageWorkspace && <WorkspaceNameSetting />}
-        <Card>
+        <SectionCard>
           <CardHeader>
             <CardTitle>{t("settings.timezone.title")}</CardTitle>
             <CardDescription>
@@ -243,10 +238,10 @@ const SettingsPage = () => {
           <CardContent>
             <TimezoneSelector />
           </CardContent>
-        </Card>
+        </SectionCard>
         <KeepDataPeriodSetting />
         {!loginOff && (
-          <Card>
+          <SectionCard>
             <CardHeader>
               <CardTitle>{t("members.settings_card.title")}</CardTitle>
               <CardDescription>
@@ -260,7 +255,7 @@ const SettingsPage = () => {
                 </Link>
               </Button>
             </CardContent>
-          </Card>
+          </SectionCard>
         )}
         <UsageEntry />
         <ExportCard />

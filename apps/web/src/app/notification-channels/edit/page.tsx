@@ -1,6 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { BackButton } from "@/components/back-button";
 import {
   getNotificationChannelsByIdOptions,
   getNotificationChannelsByIdQueryKey,
@@ -71,9 +70,9 @@ const EditNotificationChannel = () => {
   };
 
   return (
-      <Layout pageName={`${t("notifications.edit_channel_title")}: ${notifier.name}`}>
-      <BackButton to="/notification-channels" />
+      <Layout parent={{ title: t("navigation.notification_channels"), to: "/notification-channels" }} pageName={`${t("notifications.edit_channel_title")}: ${notifier.name}`}>
       <CreateEditNotificationChannel
+        hideTitle
         initialValues={initialValues}
         onSubmit={handleSubmit}
         isLoading={mutation.isPending}

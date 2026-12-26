@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Tilføj alle overvågninger med et tag",
     "add_monitors_with_tag_failed": "Taggets overvågninger kunne ikke tilføjes",
     "all": "Alle",
-    "back": "Tilbage",
     "cancel": "Annullér",
     "clear_all": "Ryd alt",
     "clear_all_filters": "Ryd alle filtre",
@@ -406,7 +405,6 @@
     "security": "Sikkerhed",
     "select": "Vælg",
     "select_monitors": "Vælg overvågninger...",
-    "select_tags": "Vælg tags",
     "settings": "Indstillinger",
     "tags": "Tags",
     "unknown": "Ukendt",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Filtrering efter tags",
     "filters": {
       "monitor_status": "Status",
-      "monitor_status_placeholder": "Monitorstatus",
-      "search_placeholder": "Søg monitorer efter navn...",
-      "status_placeholder": "Status"
+      "search_placeholder": "Søg monitorer efter navn..."
     },
     "form": {
       "buttons": {
@@ -1125,6 +1121,12 @@
         "use_direct_tls": "Brug direkte TLS (SMTPS)",
         "use_direct_tls_description": "Brug direkte TLS-forbindelse (SMTPS) i stedet for STARTTLS. Påkrævet for port 465. Hvis ikke afkrydset, anvendes STARTTLS (for porte 587/25).",
         "port_465_warning": "Port 465 kræver typisk direkte TLS (SMTPS). Aktivér “Brug direkte TLS (SMTPS)” for sikre forbindelser."
+      },
+      "sections": {
+        "general": "Hvad der skal tjekkes, og hvilket navn du ser det under.",
+        "intervals": "Hvor ofte der tjekkes, og hvor mange fejl der skal til, før den er nede.",
+        "notifications": "Hvem der får besked, når status ændres.",
+        "organize_title": "Etiketter og placering"
       }
     },
     "page": {
@@ -1208,10 +1210,15 @@
         "paused": "Pause",
         "pending": "Afventer",
         "up": "Op"
-      }
+      },
+      "last_check": "Seneste tjek"
     },
     "stale": {
       "not_checked_since": "Ikke tjekket siden {{time}}"
+    },
+    "overview": {
+      "down": "Overvågninger nede: {{number}}",
+      "none_down": "Ingen overvågninger er nede"
     }
   },
   "navigation": {
@@ -2175,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Berørte monitorer",
-    "affected_monitors_info": "Vælg overvågninger, der vil blive påvirket af denne vedligeholdelse",
     "auto_refresh_interval": "Auto Opdateringsinterval (sekunder)",
     "basic_information": "Basisinformation",
     "create_status_page": "Opret statusside",
@@ -2339,7 +2344,6 @@
     "average": "Gennemsnit",
     "last_24_hours": "Seneste 24 timer",
     "last_3_hours": "Sidste 3 timer",
-    "last_3_months": "Seneste 3 måneder",
     "last_30_minutes": "Seneste 30 minutter",
     "last_6_hours": "Seneste 6 timer",
     "last_7_days": "Seneste 7 dage",

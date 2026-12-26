@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { deleteAuthMeMutation } from "@/api/@tanstack/react-query.gen";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -50,7 +51,7 @@ export default function DeleteAccount() {
   };
 
   return (
-    <Card className="mb-6 mt-6 border-destructive/50">
+    <SectionCard danger>
       <CardHeader>
         <CardTitle>{t("security.delete_account.title")}</CardTitle>
         <CardDescription>{t("security.delete_account.description")}</CardDescription>
@@ -102,6 +103,6 @@ export default function DeleteAccount() {
           </div>
         </DialogContent>
       </Dialog>
-    </Card>
+    </SectionCard>
   );
 }

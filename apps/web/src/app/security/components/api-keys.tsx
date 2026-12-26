@@ -2,9 +2,6 @@
 import { useState } from "react";
 import {
   Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
   CardContent,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -18,7 +15,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { TypographyH4 } from "@/components/ui/typography";
 import { Copy, Trash2, Plus, Key } from "lucide-react";
 import { toast } from "sonner";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
@@ -156,10 +152,13 @@ const APIKeys = () => {
 
   // MARK: - Render
   return (
-    <div className="flex flex-col gap-4 mt-8">
+    <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <TypographyH4>{t("security.api_keys.title")}</TypographyH4>
-        <Button onClick={() => setShowCreateDialog(true)}>
+        <div>
+          <h2 className="font-semibold">{t("security.api_keys.title")}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{t("security.api_keys.description")}</p>
+        </div>
+        <Button variant="outline" onClick={() => setShowCreateDialog(true)}>
           <Plus className="h-4 w-4 mr-2" />
           {t("security.api_keys.create_button")}
         </Button>
@@ -230,14 +229,8 @@ const APIKeys = () => {
           </CardContent>
         </Card>
       ) : (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("security.api_keys.title")}</CardTitle>
-            <CardDescription>
-              {t("security.api_keys.description")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+        <Card className="py-2">
+          <CardContent className="px-3">
             <Table>
               <TableHeader>
                 <TableRow>

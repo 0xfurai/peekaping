@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Přidat všechny monitory se štítkem",
     "add_monitors_with_tag_failed": "Monitory štítku se nepodařilo přidat",
     "all": "Vše",
-    "back": "Zpět",
     "cancel": "Zrušit",
     "clear_all": "Vymazat vše",
     "clear_all_filters": "Vymazat všechny filtry",
@@ -406,7 +405,6 @@
     "security": "Zabezpečení",
     "select": "Vybrat",
     "select_monitors": "Vyberte monitory...",
-    "select_tags": "Vyberte štítky",
     "settings": "Nastavení",
     "tags": "Štítky",
     "unknown": "Neznámý",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Filtrace podle štítků",
     "filters": {
       "monitor_status": "Stav",
-      "monitor_status_placeholder": "Stav monitoru",
-      "search_placeholder": "Hledat monitory podle názvu...",
-      "status_placeholder": "Stav"
+      "search_placeholder": "Hledat monitory podle názvu..."
     },
     "form": {
       "buttons": {
@@ -1125,6 +1121,12 @@
         "use_direct_tls": "Použít přímý TLS (SMTPS)",
         "use_direct_tls_description": "Použít přímé TLS spojení (SMTPS) místo STARTTLS. Požadováno pro port 465. Pokud není zaškrtnuto, použije se STARTTLS (pro porty 587/25).",
         "port_465_warning": "Port 465 obvykle vyžaduje přímý TLS (SMTPS). Prosím povolte „Použít přímý TLS (SMTPS)“ pro zabezpečené připojení."
+      },
+      "sections": {
+        "general": "Co se má kontrolovat a pod jakým názvem to uvidíte.",
+        "intervals": "Jak často kontrolovat a kolik selhání znamená nedostupnost.",
+        "notifications": "Kdo se dozví o změně stavu.",
+        "organize_title": "Tagy a umístění"
       }
     },
     "page": {
@@ -1208,10 +1210,15 @@
         "paused": "Pozastaveno",
         "pending": "Čekající",
         "up": "V provozu"
-      }
+      },
+      "last_check": "Poslední kontrola"
     },
     "stale": {
       "not_checked_since": "Nekontrolováno od {{time}}"
+    },
+    "overview": {
+      "down": "Nedostupné monitory: {{number}}",
+      "none_down": "Žádný monitor není nedostupný"
     }
   },
   "navigation": {
@@ -2175,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Postižené monitory",
-    "affected_monitors_info": "Vyberte monitory, které budou touto údržbou ovlivněny",
     "auto_refresh_interval": "Interval automatického obnovení (sekundy)",
     "basic_information": "Základní informace",
     "create_status_page": "Vytvořit stránku stavu",
@@ -2339,7 +2344,6 @@
     "average": "Průměr",
     "last_24_hours": "Posledních 24 hodin",
     "last_3_hours": "Poslední 3 hodiny",
-    "last_3_months": "Poslední 3 měsíce",
     "last_30_minutes": "Posledních 30 minut",
     "last_6_hours": "Posledních 6 hodin",
     "last_7_days": "Posledních 7 dní",

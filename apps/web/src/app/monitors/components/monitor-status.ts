@@ -14,26 +14,26 @@ const monitorStatusViews: Partial<Record<number, MonitorStatusView>> = {
   0: {
     name: (t) => t("monitors.view.status.down"),
     icon: XCircle,
-    cardColor: "text-red-500",
-    pageColor: "text-red-400",
+    cardColor: "text-status-down",
+    pageColor: "text-status-down",
   },
   1: {
     name: (t) => t("monitors.view.status.up"),
     icon: CheckCircle,
-    cardColor: "text-green-500",
-    pageColor: "text-green-400",
+    cardColor: "text-status-up",
+    pageColor: "text-status-up",
   },
   2: {
     name: (t) => t("monitors.view.status.pending"),
     icon: Clock,
-    cardColor: "text-orange-500",
-    pageColor: "text-orange-400",
+    cardColor: "text-status-pending",
+    pageColor: "text-status-pending",
   },
   3: {
     name: (t) => t("monitors.view.status.maintenance"),
     icon: Wrench,
-    cardColor: "text-blue-500",
-    pageColor: "text-blue-400",
+    cardColor: "text-status-maintenance",
+    pageColor: "text-status-maintenance",
   },
 };
 

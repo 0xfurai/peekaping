@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FormActions, SectionCard } from "@/components/section-card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
@@ -221,9 +222,9 @@ const CreateEditForm = ({
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(handleSubmit)}
-        className="space-y-6 max-w-[600px]"
+        className="space-y-10"
       >
-        <Card>
+        <SectionCard>
           <CardHeader>
             <CardTitle>{t("status_pages.basic_information")}</CardTitle>
           </CardHeader>
@@ -292,23 +293,22 @@ const CreateEditForm = ({
               )}
             />
 
-            <div className="space-y-4">
-              <h2 className="text-lg font-semibold">{t("status_pages.affected_monitors")}</h2>
-              <div className="space-y-2">
-                <p className="text-sm text-muted-foreground">
-                  {t("status_pages.affected_monitors_info")}
-                </p>
-
-                <PageMonitorsEditor
-                  onAddingChange={setAddingMonitors}
-                  onAddingSectionChange={setAddingSection}
-                />
-              </div>
-            </div>
           </CardContent>
-        </Card>
+        </SectionCard>
 
-        <Card>
+        <SectionCard>
+          <CardHeader>
+            <CardTitle>{t("navigation.monitors")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <PageMonitorsEditor
+              onAddingChange={setAddingMonitors}
+              onAddingSectionChange={setAddingSection}
+            />
+          </CardContent>
+        </SectionCard>
+
+        <SectionCard>
           <CardHeader>
             <CardTitle>{t("status_pages.customization")}</CardTitle>
           </CardHeader>
@@ -348,7 +348,7 @@ const CreateEditForm = ({
                       href={CUSTOM_CSS_DOCS_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="underline text-blue-600"
+                      className="underline text-link"
                     >
                       {t("status_pages.custom_css.docs_link")}
                     </a>
@@ -378,9 +378,9 @@ const CreateEditForm = ({
               )}
             />
           </CardContent>
-        </Card>
+        </SectionCard>
 
-        <Card>
+        <SectionCard>
           <CardHeader>
             <CardTitle>{t("common.settings")}</CardTitle>
           </CardHeader>
@@ -458,7 +458,7 @@ const CreateEditForm = ({
                         href={DOMAINS_DOCS_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="underline text-blue-600"
+                        className="underline text-link"
                       >
                         {t("status_pages.domains_docs_link")}
                       </a>
@@ -468,16 +468,9 @@ const CreateEditForm = ({
               )}
             />
           </CardContent>
-        </Card>
+        </SectionCard>
 
-        <div className="flex justify-end space-x-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => window.history.back()}
-          >
-            {t("actions.cancel")}
-          </Button>
+        <FormActions>
           <Button type="submit" disabled={isPending || addingMonitors || addingSection}>
             {isPending
               ? t("actions.saving")
@@ -485,7 +478,14 @@ const CreateEditForm = ({
               ? t("status_pages.create_status_page")
               : t("status_pages.update_status_page")}
           </Button>
-        </div>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => window.history.back()}
+          >
+            {t("actions.cancel")}
+          </Button>
+        </FormActions>
       </form>
     </Form>
   );

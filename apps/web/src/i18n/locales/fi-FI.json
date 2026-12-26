@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Lisää kaikki tunnisteen valvontakohteet",
     "add_monitors_with_tag_failed": "Tunnisteen valvontakohteita ei voitu lisätä",
     "all": "Kaikki",
-    "back": "Takaisin",
     "cancel": "Peru",
     "clear_all": "Tyhjennä kaikki",
     "clear_all_filters": "Poista kaikki suodattimet",
@@ -406,7 +405,6 @@
     "security": "Turvallisuus",
     "select": "Valitse",
     "select_monitors": "Valitse valvontakohteet...",
-    "select_tags": "Valitse tunnisteet",
     "settings": "Asetukset",
     "tags": "Tunnisteet",
     "unknown": "Tuntematon",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Suodatus tageilla",
     "filters": {
       "monitor_status": "Tila",
-      "monitor_status_placeholder": "Seurantatila",
-      "search_placeholder": "Etsi valvontakohteita nimen perusteella...",
-      "status_placeholder": "Tila"
+      "search_placeholder": "Etsi valvontakohteita nimen perusteella..."
     },
     "form": {
       "buttons": {
@@ -1125,6 +1121,12 @@
         "use_direct_tls": "Käytä suoraa TLS:ää (SMTPS)",
         "use_direct_tls_description": "Käytä suoraa TLS-yhteyttä (SMTPS) STARTTLS:n sijaan. Pakollinen portille 465. Jos valintaruutu on pois päältä, käytetään STARTTLS:ää (portit 587/25).",
         "port_465_warning": "Portti 465 vaatii yleensä suoran TLS:n (SMTPS). Ota käyttöön 'Käytä suoraa TLS:ää (SMTPS)' turvallisten yhteyksien varmistamiseksi."
+      },
+      "sections": {
+        "general": "Mitä tarkistetaan ja millä nimellä se näkyy.",
+        "intervals": "Kuinka usein tarkistetaan ja kuinka monta virhettä tarkoittaa, että kohde on alhaalla.",
+        "notifications": "Kuka saa tiedon, kun tila muuttuu.",
+        "organize_title": "Tunnisteet ja sijainti"
       }
     },
     "page": {
@@ -1208,10 +1210,15 @@
         "paused": "Pysäytetty",
         "pending": "Odottaa",
         "up": "Käynnissä"
-      }
+      },
+      "last_check": "Viimeisin tarkistus"
     },
     "stale": {
       "not_checked_since": "Ei tarkistettu {{time}} jälkeen"
+    },
+    "overview": {
+      "down": "Alhaalla olevat seurannat: {{number}}",
+      "none_down": "Mikään seuranta ei ole alhaalla"
     }
   },
   "navigation": {
@@ -2175,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Vaikutetut monitorit",
-    "affected_monitors_info": "Valitse tarkkailimet, jotka vaikuttavat tähän huoltoon",
     "auto_refresh_interval": "Automaattinen virkistyksen aikaväli (sekuntia)",
     "basic_information": "Perustiedot",
     "create_status_page": "Luo tilaussivu",
@@ -2339,7 +2344,6 @@
     "average": "Keskiarvo",
     "last_24_hours": "Viimeiset 24 tuntia",
     "last_3_hours": "Viimeiset 3 tuntia",
-    "last_3_months": "Viimeiset 3 kuukautta",
     "last_30_minutes": "Viimeiset 30 minuuttia",
     "last_6_hours": "Viimeiset 6 tuntia",
     "last_7_days": "Viimeiset 7 päivää",

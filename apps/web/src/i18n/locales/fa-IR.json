@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "افزودن همه مانیتورهای دارای یک برچسب",
     "add_monitors_with_tag_failed": "افزودن مانیتورهای برچسب ممکن نشد",
     "all": "همه",
-    "back": "بازگشت",
     "cancel": "لغو",
     "clear_all": "پاک‌سازی همه",
     "clear_all_filters": "حذف تمام فیلترها",
@@ -406,7 +405,6 @@
     "security": "امنیت",
     "select": "انتخاب",
     "select_monitors": "انتخاب مانیتورها...",
-    "select_tags": "انتخاب برچسب‌ها",
     "settings": "تنظیمات",
     "tags": "برچسب‌ها",
     "unknown": "نامشخص",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "فیلتر بر اساس برچسب‌ها",
     "filters": {
       "monitor_status": "وضعیت",
-      "monitor_status_placeholder": "وضعیت نظارت",
-      "search_placeholder": "جستجوی مانیتورها بر اساس نام...",
-      "status_placeholder": "وضعیت"
+      "search_placeholder": "جستجوی مانیتورها بر اساس نام..."
     },
     "form": {
       "buttons": {
@@ -1125,6 +1121,12 @@
         "use_direct_tls": "استفاده از TLS مستقیم (SMTPS)",
         "use_direct_tls_description": "از اتصال TLS مستقیم (SMTPS) به جای STARTTLS استفاده کنید. لازم برای پورت ۴۶۵ است. اگر انتخاب نشود، از STARTTLS (برای پورت‌های ۵۸۷/۲۵) استفاده می‌کند.",
         "port_465_warning": "پورت ۴۶۵ معمولاً نیاز به TLS مستقیم (SMTPS) دارد. لطفاً گزینه «استفاده از TLS مستقیم (SMTPS)» را برای ارتباط‌های امن فعال کنید."
+      },
+      "sections": {
+        "general": "چه چیزی بررسی شود و با چه نامی نمایش داده شود.",
+        "intervals": "هر چند وقت یک‌بار بررسی شود و چند خطا به معنای خاموش بودن است.",
+        "notifications": "چه کسی از تغییر وضعیت باخبر می‌شود.",
+        "organize_title": "برچسب‌ها و مکان"
       }
     },
     "page": {
@@ -1208,10 +1210,15 @@
         "paused": "معلق",
         "pending": "در انتظار",
         "up": "فعال"
-      }
+      },
+      "last_check": "آخرین بررسی"
     },
     "stale": {
       "not_checked_since": "از {{time}} بررسی نشده است"
+    },
+    "overview": {
+      "down": "مانیتورهای خاموش: {{number}}",
+      "none_down": "هیچ مانیتوری خاموش نیست"
     }
   },
   "navigation": {
@@ -2175,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "مانیتورهای متأثر",
-    "affected_monitors_info": "انتخاب مانیتورهایی که توسط این نگهداری تحت تأثیر قرار می‌گیرند",
     "auto_refresh_interval": "فاصلهٔ خودکار تازه‌سازی (ثانیه)",
     "basic_information": "اطلاعات پایه",
     "create_status_page": "ایجاد صفحه وضعیت",
@@ -2339,7 +2344,6 @@
     "average": "متوسط",
     "last_24_hours": "24 ساعت گذشته",
     "last_3_hours": "آخرین ۳ ساعت",
-    "last_3_months": "آخرین ۳ ماه",
     "last_30_minutes": "آخرین ۳۰ دقیقه",
     "last_6_hours": "آخرین 6 ساعت",
     "last_7_days": "آخرین ۷ روز",

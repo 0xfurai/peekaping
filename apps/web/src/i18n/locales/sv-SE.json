@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Lägg till alla övervakningar med en tagg",
     "add_monitors_with_tag_failed": "Det gick inte att lägga till taggens övervakningar",
     "all": "Alla",
-    "back": "Tillbaka",
     "cancel": "Avbryt",
     "clear_all": "Rensa allt",
     "clear_all_filters": "Rensa alla filter",
@@ -406,7 +405,6 @@
     "security": "Säkerhet",
     "select": "Välj",
     "select_monitors": "Välj övervakningar...",
-    "select_tags": "Välj taggar",
     "settings": "Inställningar",
     "tags": "Etiketter",
     "unknown": "Okänt",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Filtrera efter taggar",
     "filters": {
       "monitor_status": "Status",
-      "monitor_status_placeholder": "Övervakningsstatus",
-      "search_placeholder": "Sök monitorer efter namn...",
-      "status_placeholder": "Status"
+      "search_placeholder": "Sök monitorer efter namn..."
     },
     "form": {
       "buttons": {
@@ -1125,6 +1121,12 @@
         "use_direct_tls": "Använd direkt TLS (SMTPS)",
         "use_direct_tls_description": "Använd direkt TLS-anslutning (SMTPS) istället för STARTTLS. Krävs för port 465. Om avmarkerad används STARTTLS (för portarna 587/25).",
         "port_465_warning": "Port 465 kräver vanligtvis direkt TLS (SMTPS). Aktivera “Använd Direkt TLS (SMTPS)” för säkra anslutningar."
+      },
+      "sections": {
+        "general": "Vad som ska kontrolleras och vilket namn du ser det under.",
+        "intervals": "Hur ofta det kontrolleras och hur många fel som betyder att det är nere.",
+        "notifications": "Vem som får veta när statusen ändras.",
+        "organize_title": "Taggar och plats"
       }
     },
     "page": {
@@ -1208,10 +1210,15 @@
         "paused": "Pausad",
         "pending": "Väntar",
         "up": "Upp"
-      }
+      },
+      "last_check": "Senaste kontroll"
     },
     "stale": {
       "not_checked_since": "Inte kontrollerad sedan {{time}}"
+    },
+    "overview": {
+      "down": "Övervakningar nere: {{number}}",
+      "none_down": "Inga övervakningar är nere"
     }
   },
   "navigation": {
@@ -2175,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Påverkade övervakningar",
-    "affected_monitors_info": "Välj de övervakningar som påverkas av detta underhåll",
     "auto_refresh_interval": "Automatisk uppdateringsintervall (sekunder)",
     "basic_information": "Grundinformation",
     "create_status_page": "Skapa status­sida",
@@ -2339,7 +2344,6 @@
     "average": "Genomsnitt",
     "last_24_hours": "Senaste 24 timmar",
     "last_3_hours": "Senaste 3 timmar",
-    "last_3_months": "Senaste 3 månader",
     "last_30_minutes": "Senaste 30 minuterna",
     "last_6_hours": "Senaste 6 timmarna",
     "last_7_days": "Senaste 7 dagar",

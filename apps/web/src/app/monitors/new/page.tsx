@@ -1,6 +1,5 @@
 import Layout from "@/layout";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
-import { BackButton } from "@/components/back-button";
 import {
   MonitorFormProvider,
   useMonitorFormContext,
@@ -26,12 +25,8 @@ const NewMonitorContent = () => {
   } = useMonitorFormContext();
 
   return (
-    <Layout pageName={t("monitors.page.new_title")}>
-      <BackButton to="/monitors" />
+    <Layout description={t("monitors.page.description")} parent={{ title: t("navigation.monitors"), to: "/monitors" }} pageName={t("monitors.page.new_title")}>
       <div className="flex flex-col gap-4">
-        <p className="text-gray-500">
-          {t("monitors.page.description")}
-        </p>
 
         <CreateEditForm />
       </div>

@@ -1,10 +1,8 @@
 import {
-  Home,
+  ActivityIcon,
   Network,
-  // Vibrate,
-  ArrowUpCircleIcon,
   HelpCircleIcon,
-  SettingsIcon,
+  WrenchIcon,
   Vibrate,
   ListCheckIcon,
   Tag,
@@ -20,12 +18,13 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { BrandMark } from "./brand-mark";
 import { NavUser } from "./nav-user";
 import { NavMain } from "./nav-main";
 import { NavSecondary } from "./nav-secondary";
 import { WorkspaceSwitcher } from "./workspace-switcher";
 import { useAuthStore } from "@/store/auth";
-import { VERSION } from "../version";
+import { VersionLink } from "./version-link";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useWorkspacePath } from "@/hooks/useWorkspacePath";
 import { useCurrentAccess } from "@/hooks/useCurrentAccess";
@@ -47,17 +46,24 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
       {
         title: t("navigation.monitors"),
         url: "/monitors",
-        icon: Home,
+        icon: ActivityIcon,
       },
       {
         title: t("navigation.maintenance"),
         url: "/maintenances",
-        icon: SettingsIcon,
+        icon: WrenchIcon,
       },
       {
         title: t("navigation.status_pages"),
         url: "/status-pages",
         icon: ListCheckIcon,
+      },
+    ],
+    navSetup: [
+      {
+        title: t("navigation.notification_channels"),
+        url: "/notification-channels",
+        icon: Vibrate,
       },
       {
         title: t("navigation.tags"),
@@ -68,11 +74,6 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
         title: t("navigation.proxies"),
         url: "/proxies",
         icon: Network,
-      },
-      {
-        title: t("navigation.notification_channels"),
-        url: "/notification-channels",
-        icon: Vibrate,
       },
       // What belongs to the install (probes, users) lives in the admin area, outside the
       // workspace: only an instance admin is offered it
@@ -100,10 +101,11 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
               className="data-[slot=sidebar-menu-button]:!p-1.5"
             >
               <Link to={workspacePath("/")}>
-                <ArrowUpCircleIcon className="h-5 w-5" />
-                <span className="text-base font-semibold">Peekaping</span>
+                <BrandMark />
+                <span className="text-base font-semibold tracking-tight text-foreground">Peekaping</span>
               </Link>
             </SidebarMenuButton>
+            <VersionLink />
           </SidebarMenuItem>
         </SidebarMenu>
         <WorkspaceSwitcher />
@@ -111,17 +113,8 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
 
       <SidebarContent>
         <NavMain items={data.navMain} />
+        <NavMain items={data.navSetup} />
         <NavSecondary items={data.navSecondary} className="mt-auto" />
-        <div className="text-xs text-muted-foreground w-full mb-2 select-none px-4">
-          <a
-            href={`https://github.com/0xfurai/peekaping/releases/tag/${VERSION}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:underline focus-visible:underline"
-          >
-            v{VERSION}
-          </a>
-        </div>
       </SidebarContent>
 
       <SidebarFooter>

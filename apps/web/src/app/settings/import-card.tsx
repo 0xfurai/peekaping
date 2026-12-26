@@ -6,7 +6,8 @@ import { postWorkspaceImportMutation } from "@/api/@tanstack/react-query.gen";
 import type { WorkspaceportDocument, WorkspaceportImportResult, WorkspaceportProblem } from "@/api/types.gen";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -78,7 +79,7 @@ export function ImportCard() {
   };
 
   return (
-    <Card>
+    <SectionCard>
       <CardHeader>
         <CardTitle>{t("settings.workspace_import.title")}</CardTitle>
         <CardDescription>{t("settings.workspace_import.description")}</CardDescription>
@@ -110,7 +111,7 @@ export function ImportCard() {
         onConfirm={() => chosen && send.mutate({ body: chosen.document })}
       />
       <ImportOutcomeDialog outcome={outcome} onClose={() => setOutcome(null)} />
-    </Card>
+    </SectionCard>
   );
 }
 

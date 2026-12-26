@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "เพิ่มตัวตรวจสอบทั้งหมดที่มีแท็ก",
     "add_monitors_with_tag_failed": "เพิ่มตัวตรวจสอบของแท็กไม่สำเร็จ",
     "all": "ทั้งหมด",
-    "back": "กลับ",
     "cancel": "ยกเลิก",
     "clear_all": "ล้างทั้งหมด",
     "clear_all_filters": "ล้างตัวกรองทั้งหมด",
@@ -406,7 +405,6 @@
     "security": "ความปลอดภัย",
     "select": "เลือก",
     "select_monitors": "เลือกตัวตรวจสอบ...",
-    "select_tags": "เลือกแท็ก",
     "settings": "ตั้งค่า",
     "tags": "แท็ก",
     "unknown": "ไม่ทราบ",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "กรองโดยแท็ก",
     "filters": {
       "monitor_status": "สถานะ",
-      "monitor_status_placeholder": "สถานะการเฝ้าระวัง",
-      "search_placeholder": "ค้นหาเครื่องมือตรวจสอบตามชื่อ...",
-      "status_placeholder": "สถานะ"
+      "search_placeholder": "ค้นหาเครื่องมือตรวจสอบตามชื่อ..."
     },
     "form": {
       "buttons": {
@@ -1125,6 +1121,12 @@
         "use_direct_tls": "ใช้ TLS ตรง (SMTPS)",
         "use_direct_tls_description": "ใช้การเชื่อมต่อ TLS แบบตรง (SMTPS) แทน STARTTLS. จำเป็นสำหรับพอร์ต 465. ถ้าไม่เลือก จะใช้ STARTTLS (สำหรับพอร์ต 587/25).",
         "port_465_warning": "พอร์ต 465 มักต้องการ TLS ตรง (SMTPS) กรุณาเปิดใช้งาน 'ใช้ TLS ตรง (SMTPS)' เพื่อการเชื่อมต่อที่ปลอดภัย."
+      },
+      "sections": {
+        "general": "สิ่งที่จะตรวจสอบ และชื่อที่จะแสดง",
+        "intervals": "ตรวจสอบบ่อยแค่ไหน และล้มเหลวกี่ครั้งจึงถือว่าหยุดทำงาน",
+        "notifications": "ใครจะได้รับแจ้งเมื่อสถานะเปลี่ยน",
+        "organize_title": "แท็กและตำแหน่งที่ตั้ง"
       }
     },
     "page": {
@@ -1208,10 +1210,15 @@
         "paused": "หยุดชั่วคราว",
         "pending": "รอดำเนินการ",
         "up": "ออนไลน์"
-      }
+      },
+      "last_check": "ตรวจสอบล่าสุด"
     },
     "stale": {
       "not_checked_since": "ไม่ได้ตรวจสอบตั้งแต่ {{time}}"
+    },
+    "overview": {
+      "down": "ตัวตรวจสอบที่หยุดทำงาน: {{number}}",
+      "none_down": "ไม่มีตัวตรวจสอบที่หยุดทำงาน"
     }
   },
   "navigation": {
@@ -2175,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "มอนิเตอร์ที่ได้รับผลกระทบ",
-    "affected_monitors_info": "เลือกมอนิเตอร์ที่จะได้รับผลกระทบจากการบำรุงรักษานี้",
     "auto_refresh_interval": "ช่วงรีเฟรชอัตโนมัติ (วินาที)",
     "basic_information": "ข้อมูลพื้นฐาน",
     "create_status_page": "สร้างหน้าสถานะ",
@@ -2339,7 +2344,6 @@
     "average": "ค่าเฉลี่ย",
     "last_24_hours": "24 ชั่วโมงล่าสุด",
     "last_3_hours": "3 ชั่วโมงล่าสุด",
-    "last_3_months": "3 เดือนล่าสุด",
     "last_30_minutes": "30 นาทีที่ผ่านมา",
     "last_6_hours": "6 ชั่วโมงล่าสุด",
     "last_7_days": "7 วันที่ผ่านมา",

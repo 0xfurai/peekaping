@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "加入有某個標籤嘅所有監控器",
     "add_monitors_with_tag_failed": "加唔到標籤嘅監控器",
     "all": "全部",
-    "back": "返回",
     "cancel": "取消",
     "clear_all": "全部清除",
     "clear_all_filters": "清除所有篩選",
@@ -406,7 +405,6 @@
     "security": "安全",
     "select": "選擇",
     "select_monitors": "揀選監控器…",
-    "select_tags": "選擇標籤",
     "settings": "設定",
     "tags": "標籤",
     "unknown": "未知",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "按標籤篩選",
     "filters": {
       "monitor_status": "狀態",
-      "monitor_status_placeholder": "監控狀態",
-      "search_placeholder": "按名稱搜尋監控…",
-      "status_placeholder": "狀態"
+      "search_placeholder": "按名稱搜尋監控…"
     },
     "form": {
       "buttons": {
@@ -1125,6 +1121,12 @@
         "use_direct_tls": "使用直連 TLS (SMTPS)",
         "use_direct_tls_description": "使用直接 TLS 連線（SMTPS）而非 STARTTLS。此設定為 465 端口所必須。若未勾選，將使用 STARTTLS（適用於 587/25 端口）。",
         "port_465_warning": "465 端口通常需要直接 TLS（SMTPS）。請啟用「使用直接 TLS（SMTPS）」以進行安全連線。"
+      },
+      "sections": {
+        "general": "要檢查乜嘢，同埋顯示嘅名稱。",
+        "intervals": "幾耐檢查一次，同埋失敗幾多次先當係停機。",
+        "notifications": "狀態改變嗰陣通知邊個。",
+        "organize_title": "標籤同位置"
       }
     },
     "page": {
@@ -1208,10 +1210,15 @@
         "paused": "暫停",
         "pending": "等待中",
         "up": "正常"
-      }
+      },
+      "last_check": "上次檢查"
     },
     "stale": {
       "not_checked_since": "自 {{time}} 起未有檢查"
+    },
+    "overview": {
+      "down": "停機嘅監控：{{number}}",
+      "none_down": "冇監控停機"
     }
   },
   "navigation": {
@@ -2175,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "受影響的監控器",
-    "affected_monitors_info": "請選擇將受此維護影響的監控",
     "auto_refresh_interval": "自動刷新間隔 (秒)",
     "basic_information": "基本資訊",
     "create_status_page": "建立狀態頁",
@@ -2339,7 +2344,6 @@
     "average": "平均",
     "last_24_hours": "最近24小時",
     "last_3_hours": "最近3小時",
-    "last_3_months": "最近 3 個月",
     "last_30_minutes": "最近 30 分鐘",
     "last_6_hours": "最近 6 個鐘",
     "last_7_days": "最近七日",

@@ -8,9 +8,9 @@ import dayjs from "dayjs";
 import { AlertTriangle, Globe, Loader2 } from "lucide-react";
 
 const daysColor = (days: number) => {
-  if (days <= 7) return "text-red-400";
-  if (days <= 30) return "text-yellow-400";
-  return "text-green-400";
+  if (days <= 7) return "text-status-down";
+  if (days <= 30) return "text-status-pending";
+  return "text-status-up";
 };
 
 const ExpiryDate = ({ expiresAt, days }: { expiresAt: string; days: number }) => {
@@ -20,11 +20,11 @@ const ExpiryDate = ({ expiresAt, days }: { expiresAt: string; days: number }) =>
       <div className={cn("font-semibold text-lg", daysColor(days))}>
         {days > 0 ? `${days} ${t("common.days")}` : t("monitors.view.domain.expired")}
       </div>
-      <div className="text-xs text-gray-400">
+      <div className="text-xs text-muted-foreground">
         {days > 0 && t("common.expires")} {dayjs(expiresAt).format("MMM D, YYYY")}
       </div>
       {days > 0 && days <= 30 && (
-        <div className="flex items-center gap-1 text-xs text-yellow-400">
+        <div className="flex items-center gap-1 text-xs text-status-pending">
           <AlertTriangle className="w-3 h-3" />
           {t("monitors.view.expiring_soon")}
         </div>
@@ -42,9 +42,9 @@ const DomainInfo = ({ info, running }: { info: DomainExpiryInfo; running: boolea
         <ExpiryDate expiresAt={info.expires_at} days={info.days_remaining} />
       )}
       {/* Why there is no date, or why the one shown is from an earlier lookup */}
-      {info.reason && <div className="text-xs text-gray-400">{t(`monitors.view.domain.${info.reason}`)}</div>}
+      {info.reason && <div className="text-xs text-muted-foreground">{t(`monitors.view.domain.${info.reason}`)}</div>}
       {info.reason === "lookup_failed" && running && (
-        <div className="text-xs text-gray-400">{t("monitors.view.domain.lookup_retry")}</div>
+        <div className="text-xs text-muted-foreground">{t("monitors.view.domain.lookup_retry")}</div>
       )}
     </div>
   );
@@ -61,19 +61,19 @@ const DomainCard = ({ monitorId, running }: { monitorId: string; running: boolea
   const waiting = !isError && (data === undefined || (running && !data.data));
 
   return (
-    <Card className="p-4 rounded-xl gap-1 col-span-4 lg:col-span-1" data-testid="domain-card">
-      <div className="font-semibold flex items-center gap-2">
+    <Card className="gap-1 px-5 py-4" data-testid="domain-card">
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Globe className="w-4 h-4" />
         {t("monitors.view.domain.title")}
       </div>
       {data?.data && <DomainInfo info={data.data} running={running} />}
       {waiting && (
-        <div className="flex items-center gap-2 text-sm text-gray-400">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="w-4 h-4 animate-spin" />
           {t("monitors.view.domain.checking")}
         </div>
       )}
-      {!waiting && !data?.data && <div className="text-sm text-gray-400">{t("common.unknown")}</div>}
+      {!waiting && !data?.data && <div className="text-sm text-muted-foreground">{t("common.unknown")}</div>}
     </Card>
   );
 };

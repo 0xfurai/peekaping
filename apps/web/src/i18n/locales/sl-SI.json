@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Dodaj vse monitorje z oznako",
     "add_monitors_with_tag_failed": "Monitorjev oznake ni bilo mogoče dodati",
     "all": "Vse",
-    "back": "Nazaj",
     "cancel": "Prekliči",
     "clear_all": "Počisti vse",
     "clear_all_filters": "Počisti vse filtre",
@@ -406,7 +405,6 @@
     "security": "Varnost",
     "select": "Izberi",
     "select_monitors": "Izberi monitorje...",
-    "select_tags": "Izberi oznake",
     "settings": "Nastavitve",
     "tags": "Oznake",
     "unknown": "Neznano",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Filtriranje po oznakah",
     "filters": {
       "monitor_status": "Status",
-      "monitor_status_placeholder": "Status nadzora",
-      "search_placeholder": "Išči monitorje po imenu...",
-      "status_placeholder": "Stanje"
+      "search_placeholder": "Išči monitorje po imenu..."
     },
     "form": {
       "buttons": {
@@ -1125,6 +1121,12 @@
         "use_direct_tls": "Uporabi neposredno TLS (SMTPS)",
         "use_direct_tls_description": "Uporabi neposredno TLS povezavo (SMTPS) namesto STARTTLS. Zahtevano za vrata 465. Če ni izbrano, se uporablja STARTTLS (za vrata 587/25).",
         "port_465_warning": "Vrata 465 običajno zahteva neposredno TLS (SMTPS). Prosimo, omogočite 'Uporaba neposrednega TLS (SMTPS)' za varne povezave."
+      },
+      "sections": {
+        "general": "Kaj preverjati in pod katerim imenom bo prikazano.",
+        "intervals": "Kako pogosto preverjati in koliko napak pomeni, da ne deluje.",
+        "notifications": "Kdo izve, ko se stanje spremeni.",
+        "organize_title": "Oznake in lokacija"
       }
     },
     "page": {
@@ -1208,10 +1210,15 @@
         "paused": "Ustavljeno",
         "pending": "Na čakanju",
         "up": "Dostupno"
-      }
+      },
+      "last_check": "Zadnje preverjanje"
     },
     "stale": {
       "not_checked_since": "Ni preverjeno od {{time}}"
+    },
+    "overview": {
+      "down": "Monitorji, ki ne delujejo: {{number}}",
+      "none_down": "Vsi monitorji delujejo"
     }
   },
   "navigation": {
@@ -2175,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Prizadeti monitorji",
-    "affected_monitors_info": "Izberite monitorje, ki bodo prizadeti med tem vzdrževanjem.",
     "auto_refresh_interval": "Samodejni interval osveževanja (sekunde)",
     "basic_information": "Osnovne informacije",
     "create_status_page": "Ustvari statusno stran",
@@ -2339,7 +2344,6 @@
     "average": "Povprečje",
     "last_24_hours": "Zadnjih 24 ur",
     "last_3_hours": "Zadnjih 3 ur",
-    "last_3_months": "Zadnja 3 meseca",
     "last_30_minutes": "Zadnjih 30 minut",
     "last_6_hours": "Zadnjih 6 ur",
     "last_7_days": "Zadnjih 7 dni",

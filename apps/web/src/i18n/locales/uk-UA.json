@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Додати всі монітори з тегом",
     "add_monitors_with_tag_failed": "Не вдалося додати монітори тегу",
     "all": "Всі",
-    "back": "Назад",
     "cancel": "Скасувати",
     "clear_all": "Очистити все",
     "clear_all_filters": "Очистити всі фільтри",
@@ -406,7 +405,6 @@
     "security": "Безпека",
     "select": "Вибрати",
     "select_monitors": "Вибрати монітори...",
-    "select_tags": "Вибрати теги",
     "settings": "Налаштування",
     "tags": "Теги",
     "unknown": "Невідомо",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Фільтрування за тегами",
     "filters": {
       "monitor_status": "Статус",
-      "monitor_status_placeholder": "Статус монітора",
-      "search_placeholder": "Пошук моніторів за назвою...",
-      "status_placeholder": "Статус"
+      "search_placeholder": "Пошук моніторів за назвою..."
     },
     "form": {
       "buttons": {
@@ -1125,6 +1121,12 @@
         "use_direct_tls": "Використовувати прямий TLS (SMTPS)",
         "use_direct_tls_description": "Використовувати прямий TLS‑зв'язок (SMTPS) замість STARTTLS. Потрібно для порту 465. Якщо не вибрано, використовується STARTTLS (для портів 587/25).",
         "port_465_warning": "Порт 465 зазвичай потребує прямого TLS (SMTPS). Будь ласка, увімкніть «Використовувати прямий TLS (SMTPS)» для безпечних з'єднань."
+      },
+      "sections": {
+        "general": "Що перевіряти й під якою назвою показувати.",
+        "intervals": "Як часто перевіряти й скільки збоїв означають, що монітор не працює.",
+        "notifications": "Хто дізнається про зміну статусу.",
+        "organize_title": "Теги та розташування"
       }
     },
     "page": {
@@ -1208,10 +1210,15 @@
         "paused": "Призупинено",
         "pending": "Очікує",
         "up": "Працює"
-      }
+      },
+      "last_check": "Остання перевірка"
     },
     "stale": {
       "not_checked_since": "Не перевірявся з {{time}}"
+    },
+    "overview": {
+      "down": "Не працюють монітори: {{number}}",
+      "none_down": "Усі монітори працюють"
     }
   },
   "navigation": {
@@ -2175,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Впливіні монітори",
-    "affected_monitors_info": "Виберіть монітори, які будуть впливати на цю технічну роботу",
     "auto_refresh_interval": "Інтервал автооновлення (секунди)",
     "basic_information": "Основна інформація",
     "create_status_page": "Створити сторінку статусу",
@@ -2339,7 +2344,6 @@
     "average": "Середнє",
     "last_24_hours": "Останні 24 години",
     "last_3_hours": "Останні 3 години",
-    "last_3_months": "Останні 3 місяці",
     "last_30_minutes": "Останні 30 хвилин",
     "last_6_hours": "Останні 6 годин",
     "last_7_days": "Останні 7 днів",

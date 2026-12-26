@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Cuir gach monáiteán le clib leis",
     "add_monitors_with_tag_failed": "Níorbh fhéidir monáiteanna na clibe a chur leis",
     "all": "Gach",
-    "back": "Ar ais",
     "cancel": "Cealaigh",
     "clear_all": "Bánaigh go léir",
     "clear_all_filters": "Bánaigh gach scagaire",
@@ -406,7 +405,6 @@
     "security": "Slándáil",
     "select": "Roghnaigh",
     "select_monitors": "Roghnaigh monáiteanna...",
-    "select_tags": "Roghnaigh clibeanna",
     "settings": "Socruithe",
     "tags": "Clibeanna",
     "unknown": "Anaithnid",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Scagadh de réir clibí",
     "filters": {
       "monitor_status": "Stádas",
-      "monitor_status_placeholder": "Stádas monaitéara",
-      "search_placeholder": "Cuardaigh monáiteoirí de réir ainm...",
-      "status_placeholder": "Stádas"
+      "search_placeholder": "Cuardaigh monáiteoirí de réir ainm..."
     },
     "form": {
       "buttons": {
@@ -1125,6 +1121,12 @@
         "use_direct_tls": "Úsáid TLS díreach (SMTPS)",
         "use_direct_tls_description": "Bain úsáid as nasc TLS díreach (SMTPS) in ionad STARTTLS. Riachtanach don phort 465. Mura bhfuil sé marcáilte, bain úsáid as STARTTLS (do phortaí 587/25).",
         "port_465_warning": "Is minic a éilíonn poirt 465 TLS díreach (SMTPS). Cuir 'Úsáid TLS Díreach (SMTPS)' ar siúl le haghaidh ceangal sábháilte."
+      },
+      "sections": {
+        "general": "Cad atá le seiceáil, agus an t-ainm a fheicfidh tú air.",
+        "intervals": "Cé chomh minic is a sheiceáiltear é, agus cé mhéad teip a chiallaíonn go bhfuil sé síos.",
+        "notifications": "Cé a chuirtear ar an eolas nuair a athraíonn an stádas.",
+        "organize_title": "Clibeanna agus suíomh"
       }
     },
     "page": {
@@ -1208,10 +1210,15 @@
         "paused": "Sosadh",
         "pending": "Ar feitheamh",
         "up": "Ar Fáil"
-      }
+      },
+      "last_check": "Seiceáil dheireanach"
     },
     "stale": {
       "not_checked_since": "Gan seiceáil ó {{time}}"
+    },
+    "overview": {
+      "down": "Monaiteoirí síos: {{number}}",
+      "none_down": "Níl aon mhonaiteoir síos"
     }
   },
   "navigation": {
@@ -2174,8 +2181,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Monáiteoirí atá ag éirí",
-    "affected_monitors_info": "Roghnaigh monataóirí a bheidh faoi bharr cothromaíochta seo.",
     "auto_refresh_interval": "Athnuaite Aonad-am (soicind)",
     "basic_information": "Eolas Bunúsach",
     "create_status_page": "Cruthaigh Leathanach Stáit",
@@ -2338,7 +2343,6 @@
     "average": "Meán",
     "last_24_hours": "24 uair an chloig seo caite",
     "last_3_hours": "3 uair an chloig seo caite",
-    "last_3_months": "Trí mhí deireanach",
     "last_30_minutes": "30 nóiméad seo caite",
     "last_6_hours": "Na 6 uair seo caite",
     "last_7_days": "7 lá deireanach",
