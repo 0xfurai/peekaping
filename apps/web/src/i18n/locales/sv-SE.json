@@ -2143,7 +2143,6 @@
           "maintenance": "Det här underhållsfönstret kan inte importeras: {{reason}}",
           "setting": "Peekaping har ingen inställning som \"{{reason}}\", så den utelämnas.",
           "custom_css": "Anpassad CSS utelämnas, eftersom den är skriven för Uptime Kumas sida.",
-          "domain_expiry": "Peekaping varnar inte när en domän håller på att löpa ut. Övervakningar med den varningen påslagen: {{number}}",
           "value": "Inställningen \"{{reason}}\" får ett annat värde.",
           "webhook_payload": "Webhooken skickar data i Peekapings format, inte Uptime Kumas. Kontrollera det som tar emot den.",
           "page_group": "En övervakningsgrupp kan inte visas på en statussida, så övervakningarna i gruppen visas där i stället.",

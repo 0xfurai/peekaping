@@ -2143,7 +2143,6 @@
           "maintenance": "Bu bakım penceresi içe aktarılamıyor: {{reason}}",
           "setting": "Peekaping'de \"{{reason}}\" gibi bir ayar yok, bu yüzden dışarıda bırakılır.",
           "custom_css": "Özel CSS, Uptime Kuma'nın sayfası için yazıldığından dışarıda bırakılır.",
-          "domain_expiry": "Peekaping, bir alan adının süresi dolmak üzereyken uyarmaz. Bu uyarısı açık olan izleyiciler: {{number}}",
           "value": "\"{{reason}}\" ayarı başka bir değer alır.",
           "webhook_payload": "Webhook, Uptime Kuma'nın değil Peekaping'in veri biçimini gönderir. Onu alan sistemi kontrol edin.",
           "page_group": "Bir izleyici grubu durum sayfasında yer alamaz, bu yüzden sayfada onun yerine gruptaki izleyiciler bulunur.",

@@ -2143,7 +2143,6 @@
           "maintenance": "Jendela pemeliharaan ini tidak dapat diimpor: {{reason}}",
           "setting": "Peekaping tidak memiliki pengaturan seperti \"{{reason}}\", jadi pengaturan ini dilewati.",
           "custom_css": "CSS khusus tidak disertakan, karena ditulis untuk halaman Uptime Kuma.",
-          "domain_expiry": "Peekaping tidak memberi peringatan saat domain akan kedaluwarsa. Monitor dengan peringatan tersebut aktif: {{number}}",
           "value": "Pengaturan \"{{reason}}\" mendapat nilai lain.",
           "webhook_payload": "Webhook mengirim format data Peekaping, bukan format Uptime Kuma. Periksa apa pun yang menerimanya.",
           "page_group": "Grup monitor tidak bisa ditampilkan di halaman status, jadi monitor di dalamnya yang ditampilkan di sana.",

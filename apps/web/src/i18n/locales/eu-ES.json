@@ -2143,7 +2143,6 @@
           "maintenance": "Mantentze-ordutegi hau ezin da inportatu: {{reason}}",
           "setting": "Peekaping-ek ez du \"{{reason}}\" bezalako ezarpenik, beraz kanpoan uzten da.",
           "custom_css": "CSS pertsonalizatua kanpoan uzten da, Uptime Kumaren orrirako idatzita dagoelako.",
-          "domain_expiry": "Peekaping-ek ez du abisatzen domeinu bat iraungitzear dagoenean. Abisu hori aktibatuta duten monitoreak: {{number}}",
           "value": "\"{{reason}}\" ezarpenak beste balio bat hartuko du.",
           "webhook_payload": "Webhookak Peekaping-en datu formatua bidaltzen du, ez Uptime Kumarena. Egiaztatu jasotzen duena.",
           "page_group": "Monitore talde bat ezin da egoera orri batean egon, beraz haren ordez taldeko monitoreak daude han.",

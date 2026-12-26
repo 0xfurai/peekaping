@@ -2143,7 +2143,6 @@
           "maintenance": "Tätä huolto-ikkunaa ei voi tuoda: {{reason}}",
           "setting": "Peekapingissa ei ole asetuksen \"{{reason}}\" kaltaista asetusta, joten se jätetään pois.",
           "custom_css": "Mukautettu CSS jätetään pois, koska se on kirjoitettu Uptime Kuman sivulle.",
-          "domain_expiry": "Peekaping ei varoita verkkotunnuksen lähestyvästä vanhenemisesta. Valvonnat, joissa tämä varoitus on käytössä: {{number}}",
           "value": "Asetus \"{{reason}}\" saa toisen arvon.",
           "webhook_payload": "Webhook lähettää tiedot Peekapingin muodossa, ei Uptime Kuman. Tarkista, mikä ne vastaanottaa.",
           "page_group": "Valvontaryhmä ei voi olla tilasivulla, joten siellä ovat sen sijaan ryhmän valvonnat.",

@@ -96,7 +96,7 @@ describe("noteLines", () => {
   it.each([
     ["kuma_monitor_skipped_type", "x"], ["kuma_skipped_invalid", "x"],
     ["kuma_channel_skipped_provider", "x"], ["kuma_channel_skipped_provider", "apprise"], ["kuma_maintenance_skipped", "x"], ["kuma_setting_dropped", "x"],
-    ["kuma_setting_dropped", "domain_expiry_notification"], ["kuma_value_changed", "x"], ["kuma_value_changed", "payload"],
+    ["kuma_value_changed", "x"], ["kuma_value_changed", "payload"],
     ["kuma_value_changed", "monitor_group"], ["kuma_name_changed", ""], ["kuma_paused_by_group", "x"], ["kuma_push_url", ""], ["retention_replaced", ""], ["cert_days_replaced", ""],
     ["kuma_not_imported", "user"], ["kuma_not_imported", "api_key"], ["kuma_not_imported", "incident"], ["kuma_not_imported", "remote_browser"],
   ])("has a text for %s %s", (kind, reason) => {

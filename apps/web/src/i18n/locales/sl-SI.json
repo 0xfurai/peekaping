@@ -2143,7 +2143,6 @@
           "maintenance": "Tega okna vzdrževanja ni mogoče uvoziti: {{reason}}",
           "setting": "Peekaping nima nastavitve, kot je \"{{reason}}\", zato je izpuščena.",
           "custom_css": "CSS po meri je izpuščen, ker je napisan za stran Uptime Kuma.",
-          "domain_expiry": "Peekaping ne opozarja, ko bo domena kmalu potekla. Monitorji z vklopljenim tem opozorilom: {{number}}",
           "value": "Nastavitev \"{{reason}}\" dobi drugo vrednost.",
           "webhook_payload": "Webhook pošilja podatke v obliki Peekaping, ne Uptime Kuma. Preverite, kaj jih prejema.",
           "page_group": "Skupina monitorjev ne more biti na statusni strani, zato so tam namesto nje monitorji iz skupine.",

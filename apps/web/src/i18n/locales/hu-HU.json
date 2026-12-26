@@ -2143,7 +2143,6 @@
           "maintenance": "Ez a karbantartási ablak nem importálható: {{reason}}",
           "setting": "A Peekapingben nincs \"{{reason}}\" jellegű beállítás, ezért kimarad.",
           "custom_css": "Az egyéni CSS kimarad, mert az Uptime Kuma oldalához készült.",
-          "domain_expiry": "A Peekaping nem figyelmeztet, ha egy domain hamarosan lejár. Monitorok, amelyeknél ez a figyelmeztetés be van kapcsolva: {{number}}",
           "value": "A(z) \"{{reason}}\" beállítás más értéket kap.",
           "webhook_payload": "A webhook a Peekaping adatformátumát küldi, nem az Uptime Kuma formátumát. Ellenőrizze, ami fogadja.",
           "page_group": "Monitorcsoport nem szerepelhet állapotlapon, ezért helyette a benne lévő monitorok jelennek meg ott.",

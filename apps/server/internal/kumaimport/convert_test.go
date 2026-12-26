@@ -296,15 +296,18 @@ func TestConvert_BreaksALoopOfGroups(t *testing.T) {
 	assert.Len(t, convert(t, db).Document.MonitorGroups, 2)
 }
 
-// Kuma's form turns the warning on for every monitor, so one note says it for all of them
-func TestConvert_NotesDomainExpiryOnce(t *testing.T) {
-	db := kumaimporttest.New(t, "2.5.3")
-	for _, name := range []string{"one", "two"} {
-		db.Insert("monitor", httpMonitor(name, kumaimporttest.Row{"domain_expiry_notification": 1}))
-	}
-	db.Insert("monitor", httpMonitor("without", kumaimporttest.Row{"domain_expiry_notification": 0}))
+func TestConvert_KeepsDomainExpiryWarnings(t *testing.T) {
+	eachVersion(t, func(t *testing.T, db *kumaimporttest.DB) {
+		db.Insert("monitor", httpMonitor("with", kumaimporttest.Row{"domain_expiry_notification": 1}))
+		db.Insert("monitor", httpMonitor("without", kumaimporttest.Row{"domain_expiry_notification": 0}))
 
-	assert.Equal(t, []workspaceport.Change{
-		{Kind: NoteSettingDropped, Record: workspaceport.RecordSettings, Reason: "domain_expiry_notification", From: "2"},
-	}, convert(t, db).Notes)
+		result := convert(t, db)
+
+		warns := map[string]bool{}
+		for _, m := range result.Document.Monitors {
+			warns[m.Name] = m.DomainExpiryNotification
+		}
+		assert.Equal(t, map[string]bool{"with": true, "without": false}, warns)
+		assert.Empty(t, result.Notes)
+	})
 }

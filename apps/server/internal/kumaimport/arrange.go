@@ -3,7 +3,6 @@ package kumaimport
 import (
 	"cmp"
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -137,7 +136,6 @@ func (c *converter) document() *workspaceport.Document {
 	doc.MonitorGroups = c.groups()
 	doc.Proxies = c.proxies()
 	doc.Monitors = c.monitors()
-	c.noteDomainExpiry()
 	c.linkProxies(doc)
 	c.linkChannels(doc)
 	c.linkTags(doc)
@@ -288,20 +286,6 @@ func (c *converter) channelLinks() map[string][]string {
 		users[channel] = slices.Compact(users[channel])
 	}
 	return users
-}
-
-// noteDomainExpiry says once that Kuma's warning of an expiring domain stays behind. Kuma's form
-// turns it on for every new monitor, so a note on each would say nothing.
-func (c *converter) noteDomainExpiry() {
-	n := 0
-	for ref := range c.imported {
-		if c.monitorRows[ref].flag("domain_expiry_notification") {
-			n++
-		}
-	}
-	if n > 0 {
-		c.about(workspaceport.RecordSettings, "", "").dropped("domain_expiry_notification", strconv.Itoa(n))
-	}
 }
 
 // fitName makes a name fit: spaces around it are cut, one shorter than shortest gets kind added, and
