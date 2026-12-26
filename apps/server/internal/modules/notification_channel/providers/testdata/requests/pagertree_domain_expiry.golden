@@ -1,0 +1,20 @@
+POST https://api.pagertree.com/integration/int_123
+Content-Type: application/json
+
+{
+  "event_type": "create",
+  "id": "Peekaping/domain/example.com",
+  "title": "Domain expiry: example.com",
+  "description": "Domain example.com expires in 14 days\n\nExpires on: 2026-10-31 09:30 UTC\nMonitor: Public API",
+  "urgency": "medium",
+  "tags": [
+    "peekaping",
+    "monitor-type:http"
+  ],
+  "meta": {
+    "monitor_id": "mon-1",
+    "monitor_name": "Public API",
+    "monitor_type": "http",
+    "monitor_url": "https://api.example.com/health"
+  }
+}

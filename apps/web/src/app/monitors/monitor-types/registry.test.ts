@@ -23,6 +23,7 @@ const savedMonitor = (body: ReturnType<typeof serializeMonitor>): MonitorMonitor
   resend_interval: body.resend_interval ?? 0,
   location_rule: body.location_rule ?? "any",
   location_threshold: body.location_threshold ?? null,
+  domain_expiry_notification: body.domain_expiry_notification ?? false,
   upside_down: body.upside_down ?? false,
   slow_response_mode: body.slow_response_mode ?? "off",
   slow_response_threshold_ms: body.slow_response_threshold_ms ?? null,
@@ -120,6 +121,13 @@ describe("monitor type registry", () => {
           expect(body.location_rule).toBe(location_rule);
           expect(body.location_threshold).toBeNull();
         }
+      });
+
+      it("reads back the domain expiry setting it writes", () => {
+        const body = definition.serialize({ ...definition.defaultValues, domain_expiry_notification: true } as never);
+        expect(body.domain_expiry_notification).toBe(true);
+        expect(deserializeMonitor(savedMonitor(body)).domain_expiry_notification).toBe(true);
+        expect(definition.defaultValues.domain_expiry_notification).toBe(false);
       });
 
       it("reads back upside-down mode, which turns slow response alerts off", () => {

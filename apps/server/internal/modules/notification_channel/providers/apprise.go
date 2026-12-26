@@ -115,7 +115,7 @@ func appriseType(m *monitor.Model, hb *heartbeat.Model) string {
 	case m != nil && m.IsProbeEvent():
 		status = m.Status
 	default:
-		// A certificate expiry notification carries no heartbeat
+		// A certificate or domain expiry notification carries no heartbeat
 		return "warning"
 	}
 

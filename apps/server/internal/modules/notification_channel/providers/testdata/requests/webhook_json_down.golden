@@ -30,6 +30,7 @@ User-Agent: Peekaping-Webhook/<version>
     "resend_interval": 0,
     "location_rule": "any",
     "location_threshold": null,
+    "domain_expiry_notification": false,
     "slow_response_mode": "off",
     "slow_response_threshold_ms": null,
     "slow_response_multiplier": null,

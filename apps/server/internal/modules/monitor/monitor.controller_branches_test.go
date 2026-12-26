@@ -94,7 +94,7 @@ func (s *branchService) GetStatPoints(_ context.Context, _ workspace.ID, id, pro
 
 func branchController(service Service) (*MonitorController, *observer.ObservedLogs) {
 	core, logs := observer.New(zap.DebugLevel)
-	return NewMonitorController(service, zap.New(core).Sugar(), unlinkedNotifications{}, unlinkedTags{}, nil, nil), logs
+	return NewMonitorController(service, zap.New(core).Sugar(), unlinkedNotifications{}, unlinkedTags{}, nil, nil, nil), logs
 }
 
 // branchCtx is the context of a request by an admin of the test workspace, which the controller
@@ -208,7 +208,7 @@ func TestControllerFindAllAnswers500WhenAReadFails(t *testing.T) {
 	})
 	t.Run("the links", func(t *testing.T) {
 		core, logs := observer.New(zap.DebugLevel)
-		controller := NewMonitorController(&branchService{}, zap.New(core).Sugar(), unlinkedNotifications{}, unlinkedTags{}, nil, nil)
+		controller := NewMonitorController(&branchService{}, zap.New(core).Sugar(), unlinkedNotifications{}, unlinkedTags{}, nil, nil, nil)
 		service := &listingService{monitors: []*Model{{ID: "mon-1"}}}
 		controller.monitorService = service
 		controller.monitorNotificationService = failingNotifications{}

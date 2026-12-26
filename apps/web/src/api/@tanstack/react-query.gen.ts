@@ -72,6 +72,7 @@ import {
   getMonitorsById,
   patchMonitorsById,
   putMonitorsById,
+  getMonitorsByIdDomainExpiry,
   getMonitorsByIdHeartbeats,
   postMonitorsByIdMove,
   postMonitorsByIdReset,
@@ -327,6 +328,7 @@ import type {
   PutMonitorsByIdData,
   PutMonitorsByIdError,
   PutMonitorsByIdResponse,
+  GetMonitorsByIdDomainExpiryData,
   GetMonitorsByIdHeartbeatsData,
   GetMonitorsByIdHeartbeatsError,
   GetMonitorsByIdHeartbeatsResponse,
@@ -3210,6 +3212,31 @@ export const putMonitorsByIdMutation = (
     },
   };
   return mutationOptions;
+};
+
+export const getMonitorsByIdDomainExpiryQueryKey = (
+  options: Options<GetMonitorsByIdDomainExpiryData>
+) => createQueryKey("getMonitorsByIdDomainExpiry", options);
+
+/**
+ * Get when the domain of a monitor's target expires
+ * The data is null until the domain was looked up, which happens within a minute or so of turning domain_expiry_notification on. It stays as it was last read when the setting is turned off.
+ */
+export const getMonitorsByIdDomainExpiryOptions = (
+  options: Options<GetMonitorsByIdDomainExpiryData>
+) => {
+  return queryOptions({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await getMonitorsByIdDomainExpiry({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: getMonitorsByIdDomainExpiryQueryKey(options),
+  });
 };
 
 export const getMonitorsByIdHeartbeatsQueryKey = (

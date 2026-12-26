@@ -460,14 +460,15 @@ func newCreateModel(workspaceID workspace.ID, monitorCreateDto *CreateUpdateDto,
 		GroupID:        groupNamed(monitorCreateDto.GroupID),
 		ProbeIDs:       monitorCreateDto.ProbeIDs,
 
-		UpsideDown:              isTrue(monitorCreateDto.UpsideDown),
-		LocationRule:            locationRuleOrAny(monitorCreateDto.LocationRule),
-		LocationThreshold:       monitorCreateDto.LocationThreshold,
-		SlowResponseMode:        slowCfg.mode,
-		SlowResponseThresholdMs: slowCfg.thresholdMs,
-		SlowResponseMultiplier:  slowCfg.multiplier,
-		SlowResponseMinMs:       slowCfg.minMs,
-		SlowResponseConsecutive: slowCfg.consecutive,
+		UpsideDown:               isTrue(monitorCreateDto.UpsideDown),
+		LocationRule:             locationRuleOrAny(monitorCreateDto.LocationRule),
+		LocationThreshold:        monitorCreateDto.LocationThreshold,
+		DomainExpiryNotification: monitorCreateDto.DomainExpiryNotification != nil && *monitorCreateDto.DomainExpiryNotification,
+		SlowResponseMode:         slowCfg.mode,
+		SlowResponseThresholdMs:  slowCfg.thresholdMs,
+		SlowResponseMultiplier:   slowCfg.multiplier,
+		SlowResponseMinMs:        slowCfg.minMs,
+		SlowResponseConsecutive:  slowCfg.consecutive,
 	}
 }
 
@@ -711,13 +712,17 @@ func (mr *MonitorServiceImpl) holdForFullUpdate(ctx context.Context, workspaceID
 }
 
 // validateFullShape checks the probes, location rule and slow response config against the monitor
-// as it will be, and sets the resolved values the update writes
+// as it will be, and sets the resolved values and the domain expiry setting the update writes: a
+// request without one keeps the monitor's
 func (mr *MonitorServiceImpl) validateFullShape(ctx context.Context, current *Model, monitor *CreateUpdateDto, model *Model) error {
 	if err := mr.validateFullProbes(ctx, current, monitor); err != nil {
 		return err
 	}
-	// The rule is checked against the probes the monitor will have, and a request without one
-	// keeps the monitor's
+	model.DomainExpiryNotification = current.DomainExpiryNotification
+	if monitor.DomainExpiryNotification != nil {
+		model.DomainExpiryNotification = *monitor.DomainExpiryNotification
+	}
+	// The rule is checked against the probes the monitor will have
 	var err error
 	model.LocationRule, model.LocationThreshold, err = validateFullLocationRule(current, monitor)
 	if err != nil {
@@ -875,6 +880,8 @@ func newPartialUpdateModel(id string, monitor *PartialUpdateDto) *UpdateModel {
 		ProxyId:        monitor.ProxyId,
 		PushToken:      monitor.PushToken,
 		ProbeIDs:       monitor.ProbeIDs,
+
+		DomainExpiryNotification: monitor.DomainExpiryNotification,
 	}
 }
 

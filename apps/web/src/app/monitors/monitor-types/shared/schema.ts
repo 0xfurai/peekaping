@@ -100,6 +100,14 @@ export const locationRuleDefaultValues = {
   location_threshold: null as number | null,
 };
 
+export const domainExpirySchema = z.object({
+  domain_expiry_notification: z.boolean(),
+});
+
+export const domainExpiryDefaultValues = {
+  domain_expiry_notification: false,
+};
+
 // The monitor group the monitor is in, "" for none
 export const groupSchema = z.object({
   group_id: z.string().optional(),
@@ -144,13 +152,14 @@ export const upsideDownDefaultValues = {
   upside_down: false,
 };
 
-// The fields every monitor type has: the general, group, intervals, notifications, tags,
-// probe, location rule, upside-down and slow response sections. A type's schema merges this and adds its own
-// fields; proxies are added by the types that use one.
+// The fields every monitor type has: the general, group, intervals, notifications, domain expiry,
+// tags, probe, location rule, upside-down and slow response sections. A type's schema merges this
+// and adds its own fields; proxies are added by the types that use one.
 export const monitorBaseSchema = generalSchema
   .merge(groupSchema)
   .merge(intervalsSchema)
   .merge(notificationsSchema)
+  .merge(domainExpirySchema)
   .merge(tagsSchema)
   .merge(probeSchema)
   .merge(locationRuleSchema)
@@ -164,6 +173,7 @@ export const monitorBaseDefaultValues: MonitorBaseValues = {
   ...groupDefaultValues,
   ...intervalsDefaultValues,
   ...notificationsDefaultValues,
+  ...domainExpiryDefaultValues,
   ...tagsDefaultValues,
   ...probeDefaultValues,
   ...locationRuleDefaultValues,

@@ -45,7 +45,7 @@ func (unlinkedTags) FindByMonitorIDs(context.Context, []string) (map[string][]*m
 
 func TestControllerCreateLogsTheMonitorsIDAndTypeButNotItsConfig(t *testing.T) {
 	core, logs := observer.New(zap.DebugLevel)
-	controller := NewMonitorController(creatingService{}, zap.New(core).Sugar(), unlinkedNotifications{}, unlinkedTags{}, nil, nil)
+	controller := NewMonitorController(creatingService{}, zap.New(core).Sugar(), unlinkedNotifications{}, unlinkedTags{}, nil, nil, nil)
 	router := httpx.NewRouter()
 	httpx.Register(router, "POST", "/", httpx.Operation{Errors: []int{400, 500}}, controller.Create)
 
@@ -97,7 +97,7 @@ func TestControllerCreateAnswersWithoutReadingTheLinksBack(t *testing.T) {
 			map[string]any{"notification_ids": []any{}, "tag_ids": []any{}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			controller := NewMonitorController(creatingService{}, zap.NewNop().Sugar(), failingNotifications{}, failingTags{}, nil, nil)
+			controller := NewMonitorController(creatingService{}, zap.NewNop().Sugar(), failingNotifications{}, failingTags{}, nil, nil, nil)
 			router := httpx.NewRouter()
 			httpx.Register(router, "POST", "/", httpx.Operation{Errors: []int{400, 500}}, controller.Create)
 

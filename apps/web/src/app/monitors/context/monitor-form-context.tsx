@@ -19,6 +19,7 @@ import {
   postMonitorsMutation,
   putMonitorsByIdMutation,
   getMonitorsByIdOptions,
+  getMonitorsByIdDomainExpiryQueryKey,
   getMonitorsByIdQueryKey,
 } from "@/api/@tanstack/react-query.gen";
 import { toast } from "sonner";
@@ -262,6 +263,10 @@ export const MonitorFormProvider: React.FC<MonitorFormProviderProps> = ({
       });
       queryClient.removeQueries({
         queryKey: getMonitorsByIdQueryKey({ path: { id: monitorId! } }),
+      });
+      // The target can be on another domain now
+      queryClient.removeQueries({
+        queryKey: getMonitorsByIdDomainExpiryQueryKey({ path: { id: monitorId! } }),
       });
 
       navigate(workspacePath(`/monitors/${monitorId}`));

@@ -1,0 +1,24 @@
+POST https://discord.com/api/webhooks/123/token
+Content-Type: application/json
+
+{
+  "attachments": [],
+  "content": "",
+  "embeds": [
+    {
+      "color": 11032055,
+      "fields": [
+        {
+          "inline": true,
+          "name": "Name",
+          "value": "Public API"
+        },
+        {
+          "name": "Message",
+          "value": "Domain example.com expires in 14 days\n\nExpires on: 2026-10-31 09:30 UTC\nMonitor: Public API"
+        }
+      ],
+      "title": "Public API"
+    }
+  ]
+}

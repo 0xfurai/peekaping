@@ -90,6 +90,7 @@ PROBE_OFFLINE_AFTER=2m
 PROBE_BOOTSTRAP_TOKEN=e2e-local-probe-token-0123456789abcdef0123456789
 TELEMETRY_URL=http://127.0.0.1:9/v1/ping
 ERROR_REPORTING_DSN=http://public@127.0.0.1:9/1
+RDAP_BOOTSTRAP_URL=http://e2e-target:3033/rdap-servers
 ENV
 export COMPOSE_FILE=docker-compose.dev.sqlite.yml:docker-compose.e2e.yml
 docker build -f apps/server/infra/Dockerfile.probe -t peekaping-probe apps/server   # the remote probe specs start this image
@@ -100,6 +101,8 @@ docker compose down
 ```
 
 `PROBE_OFFLINE_AFTER=2m`, the shortest the server takes, lets `e2e/remote-probe.spec.ts` wait for a stopped probe to be reported offline in about a minute and a half. That spec starts and stops `peekaping-probe` containers itself, on the stack's network (`E2E_PROBE_NETWORK` and `E2E_PROBE_URL` name them when it can't find them).
+
+`RDAP_BOOTSTRAP_URL` makes the domain expiry lookups ask `e2e-target`, which `e2e/domain-expiry.spec.ts` tells when a `.test` domain expires.
 
 `PROBE_BOOTSTRAP_TOKEN` is the token of the local probe (at least 32 characters, any value in a test stack). The api stores it at startup, and the stack's `probe` service sends it. The `probe` service is what checks the monitors. The compose files refuse to start without it.
 

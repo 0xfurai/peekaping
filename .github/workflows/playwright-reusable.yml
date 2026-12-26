@@ -61,6 +61,9 @@ jobs:
         # The shortest time before a remote probe that stopped is reported offline (default 3m).
         PROBE_OFFLINE_AFTER=2m
 
+        # Domain expiry lookups ask the e2e target, which answers for domains under .test.
+        RDAP_BOOTSTRAP_URL=http://e2e-target:3033/rdap-servers
+
         # The local probe's token: the api stores it and the stack's probe service sends it. The
         # SQLite and PostgreSQL compose files refuse to start without it.
         PROBE_BOOTSTRAP_TOKEN=e2e-local-probe-token-0123456789abcdef0123456789
@@ -264,6 +267,8 @@ jobs:
           -e ERROR_REPORTING_DSN=http://public@127.0.0.1:9/1
           # The shortest time before a remote probe that stopped is reported offline (default 3m).
           -e PROBE_OFFLINE_AFTER=2m
+          # Domain expiry lookups ask the e2e target, which answers for domains under .test.
+          -e RDAP_BOOTSTRAP_URL=http://e2e-target:3033/rdap-servers
         )
 
         case "${{ matrix.database }}" in

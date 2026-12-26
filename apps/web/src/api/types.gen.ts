@@ -627,6 +627,35 @@ export type BruteforceBlockResponse = {
   success: boolean;
 };
 
+export type DomainExpiryInfo = {
+  /**
+   * When the expiry date was last read. Null when it never was.
+   */
+  checked_at: string | null;
+  /**
+   * The days until the domain expires, rounded up, and 0 once it has expired. Null when the date isn't known.
+   */
+  days_remaining: number | null;
+  /**
+   * The registered domain of the monitor's target. Empty when the target has none, such as an IP address.
+   */
+  domain: string;
+  /**
+   * When the domain's registration expires, as last read from its registry. Null when it isn't known.
+   */
+  expires_at: string | null;
+  /**
+   * Why the last lookup gave no expiry date, and empty when it gave one: no_domain (the target has no registered domain), unsupported_tld (the registry has no RDAP server), not_found (the registry doesn't know the domain), no_expiry_date (the registry doesn't publish it) or lookup_failed (tried again within the hour).
+   */
+  reason:
+    | ""
+    | "no_domain"
+    | "unsupported_tld"
+    | "not_found"
+    | "no_expiry_date"
+    | "lookup_failed";
+};
+
 export type DomainStatusPageCnameRecord = {
   name: string;
   target: string;
@@ -914,6 +943,10 @@ export type MonitorCreateUpdateDto = {
   active?: boolean;
   config?: string;
   /**
+   * Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp, mqtt and websocket. Omitted on create, it is off; omitted on update, the monitor keeps its setting.
+   */
+  domain_expiry_notification?: boolean | null;
+  /**
    * The monitor group the monitor is in, empty for none. Omitted on create, it is in none; omitted on update, it stays where it is.
    */
   group_id?: string | null;
@@ -971,6 +1004,7 @@ export type MonitorCreateUpdateDto = {
     | unknown
     | boolean
     | string
+    | (boolean | null)
     | (string | null)
     | number
     | ("any" | "all" | "at_least")
@@ -1059,6 +1093,10 @@ export type MonitorMonitorResponseDto = {
   active: boolean;
   config: string;
   created_at: string;
+  /**
+   * Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired.
+   */
+  domain_expiry_notification: boolean;
   /**
    * The monitor group the monitor is in, empty for none
    */
@@ -1167,6 +1205,10 @@ export type MonitorPartialUpdateDto = {
   active?: boolean | null;
   config?: string | null;
   /**
+   * Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp, mqtt and websocket. Omitted, the monitor keeps its setting.
+   */
+  domain_expiry_notification?: boolean | null;
+  /**
    * The monitor group to move the monitor into, empty for none. Omitted, the monitor stays where it is.
    */
   group_id?: string | null;
@@ -1222,6 +1264,7 @@ export type MonitorPartialUpdateDto = {
     | unknown
     | (boolean | null)
     | (string | null)
+    | (boolean | null)
     | (string | null)
     | (number | null)
     | ("any" | "all" | "at_least" | null)
@@ -2436,6 +2479,11 @@ export type UtilsApiResponseWorkspaceWorkspacehttpWorkspaceResponse = {
   message: string;
 };
 
+export type UtilsNullableApiResponseDomainExpiryInfo = {
+  data: DomainExpiryInfo | null;
+  message: string;
+};
+
 export type UtilsNullableApiResponseSharedTlsInfo = {
   data: SharedTlsInfo | null;
   message: string;
@@ -2670,6 +2718,7 @@ export type WorkspaceportMonitor = {
   config: {
     [key: string]: unknown;
   };
+  domainExpiryNotification?: boolean;
   groupRef?: string;
   interval: number;
   locationRule: string;
@@ -6415,6 +6464,56 @@ export type PutMonitorsByIdResponses = {
 
 export type PutMonitorsByIdResponse =
   PutMonitorsByIdResponses[keyof PutMonitorsByIdResponses];
+
+export type GetMonitorsByIdDomainExpiryData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitors/{id}/domain-expiry";
+};
+
+export type GetMonitorsByIdDomainExpiryErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type GetMonitorsByIdDomainExpiryError =
+  GetMonitorsByIdDomainExpiryErrors[keyof GetMonitorsByIdDomainExpiryErrors];
+
+export type GetMonitorsByIdDomainExpiryResponses = {
+  /**
+   * OK
+   */
+  200: UtilsNullableApiResponseDomainExpiryInfo;
+};
+
+export type GetMonitorsByIdDomainExpiryResponse =
+  GetMonitorsByIdDomainExpiryResponses[keyof GetMonitorsByIdDomainExpiryResponses];
 
 export type GetMonitorsByIdHeartbeatsData = {
   body?: never;

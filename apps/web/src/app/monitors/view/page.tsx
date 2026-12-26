@@ -57,11 +57,13 @@ import dayjs from "dayjs";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useProbes } from "@/hooks/useProbes";
 import { formatMonitorTarget } from "../monitor-types/registry";
+import { watchesDomain } from "../monitor-types/shared/domain-expiry-support";
 import { monitorTypeDisabledReason } from "../monitor-types/disabled";
 import { parseMonitorConfig } from "../monitor-types/monitor-target";
 import StaleMarker from "../components/stale-marker";
 import { getMonitorStatusView } from "../components/monitor-status";
 import { currentStatus, hasLocations, heartbeatsOfProbe, instanceToLookUp, monitorStatusOf, sortLocations } from "../locations";
+import DomainCard from "./domain-card";
 import LocationsSection from "./locations-section";
 import ManualStatus from "./manual-status";
 import { NoData } from "@/components/no-data";
@@ -114,6 +116,14 @@ interface TLSInfo {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+// The columns of the cards on top, by how many of the certificate and the domain join the other three.
+// An odd number leaves the first card a row of its own where there are two columns.
+const CARD_COLUMNS = [
+  "max-sm:*:first:col-span-2 sm:grid-cols-3",
+  "lg:grid-cols-4",
+  "max-xl:*:first:col-span-2 xl:grid-cols-5",
+];
 
 const MonitorPageContent = () => {
   const { id } = useParams();
@@ -179,6 +189,8 @@ const MonitorPageContent = () => {
     if (!monitorType?.startsWith("http") && monitorType !== "smtp") return false;
     return config.check_cert_expiry === true;
   }, [monitor?.type, config]);
+
+  const showDomain = monitor?.domain_expiry_notification === true && watchesDomain(monitor.type);
 
   // Fetch TLS info for HTTP and SMTP monitors using React Query
   // Only fetch when certificate expiry checking is enabled
@@ -636,7 +648,7 @@ const MonitorPageContent = () => {
         {monitor?.type === "manual" && <ManualStatus monitor={monitor} />}
 
         <div className="space-y-4">
-          <div className={cn("grid grid-cols-2 gap-4", hasCertCheckExpire ? "lg:grid-cols-4" : "max-sm:*:first:col-span-2 sm:grid-cols-3")}>
+          <div className={cn("grid grid-cols-2 gap-4", CARD_COLUMNS[Number(hasCertCheckExpire) + Number(showDomain)])}>
             <Card className="gap-1 px-5 py-4">
               <div className="text-sm text-muted-foreground">{t("monitors.view.current_status")}</div>
               {running ? (
@@ -766,6 +778,7 @@ const MonitorPageContent = () => {
               </Card>
             )}
 
+            {showDomain && id && <DomainCard monitorId={id} running={running} />}
           </div>
 
           <Card className="gap-3 px-5 py-4">

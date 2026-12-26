@@ -119,3 +119,25 @@ describe("The monitor form's notification picker", () => {
     expect(asked).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("the domain expiry setting", () => {
+  const Form = ({ type }: { type: string }) => {
+    const form = useForm({ defaultValues: { type, notification_ids: [], domain_expiry_notification: false } });
+    return (
+      <FormProvider {...form}>
+        <Notifications />
+      </FormProvider>
+    );
+  };
+  const label = text("monitors.form.shared.domain_expiry.label");
+  const formOf = (type: string) => renderAs({ instanceAdmin: false, role: "admin" }, <Form type={type} />, undefined, loaded([]));
+
+  it("is on the form of each type whose target can have a domain, and of no other", () => {
+    for (const type of ["http", "http-keyword", "http-json-query", "tcp", "ping", "dns", "grpc-keyword", "smtp", "mqtt"]) {
+      expect(formOf(type), type).toContain(label);
+    }
+    for (const type of ["push", "docker", "postgres", "redis", "snmp"]) {
+      expect(formOf(type), type).not.toContain(label);
+    }
+  });
+});

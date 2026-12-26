@@ -1,0 +1,12 @@
+POST https://api.opsgenie.com/v2/alerts
+Authorization: GenieKey genie-key
+Content-Type: application/json
+User-Agent: Peekaping-Opsgenie/<version>
+
+{
+  "alias": "Peekaping/domain/example.com",
+  "description": "Domain example.com expires in 14 days\n\nExpires on: 2026-10-31 09:30 UTC\nMonitor: Public API",
+  "message": "Peekaping Alert: Domain expiry: example.com",
+  "priority": "P3",
+  "source": "Peekaping"
+}

@@ -37,6 +37,7 @@ import (
 	"peekaping/internal/modules/bruteforce"
 	"peekaping/internal/modules/certificate"
 	"peekaping/internal/modules/check"
+	"peekaping/internal/modules/domain_expiry"
 	"peekaping/internal/modules/domain_status_page"
 	"peekaping/internal/modules/error_reporting"
 	"peekaping/internal/modules/healthcheck"
@@ -87,6 +88,7 @@ func Register(container *dig.Container, cfg *config.Config) error {
 		provideProbeLookup,
 		provideProbeMonitorAssigner,
 		provideStaleProbeLookup,
+		provideDomainExpiryMonitors,
 		provideMonitorWaker,
 		provideWorkspaceWaker,
 		provideAdminWaker,
@@ -117,6 +119,7 @@ func Register(container *dig.Container, cfg *config.Config) error {
 		notification_sent_history.RegisterDependencies(container),
 		monitor_tls_info.RegisterDependencies(container),
 		certificate.RegisterDependencies(container),
+		domain_expiry.RegisterDependencies(container),
 		stats.RegisterDependencies(container),
 		monitor_maintenance.RegisterDependencies(container),
 		maintenance.RegisterDependencies(container),
@@ -138,6 +141,11 @@ func Register(container *dig.Container, cfg *config.Config) error {
 		error_reporting.RegisterDependencies(container),
 		utils.Provide(container, websocket.NewServer, internal.ProvideServer),
 	)
+}
+
+// provideDomainExpiryMonitors gives the domain expiry checks the monitors to watch
+func provideDomainExpiryMonitors(monitors monitor.MonitorRepository) domain_expiry.MonitorSource {
+	return monitors
 }
 
 // provideMailer is the sender of account emails, which reads the install settings at each send

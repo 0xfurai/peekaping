@@ -1,0 +1,17 @@
+POST https://oncall.example.com/integrations/v1/formatted_webhook/abc/
+Content-Type: application/json
+User-Agent: Peekaping/<version>
+
+{
+  "alert_uid": "Peekaping/domain/example.com",
+  "message": "Domain example.com expires in 14 days\n\nExpires on: 2026-10-31 09:30 UTC\nMonitor: Public API",
+  "monitor_id": "mon-1",
+  "monitor_type": "http",
+  "monitor_url": "https://api.example.com/health",
+  "state": "alerting",
+  "tags": [
+    "severity:critical",
+    "team:core"
+  ],
+  "title": "Domain expiry: example.com"
+}

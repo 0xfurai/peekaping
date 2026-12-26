@@ -56,6 +56,7 @@ func setupTestDB(t *testing.T) *bun.DB {
 			locations_status INTEGER,
 			location_rule TEXT NOT NULL DEFAULT 'any',
 			location_threshold INTEGER,
+			domain_expiry_notification BOOLEAN NOT NULL DEFAULT FALSE,
 			group_id TEXT,
 			position INTEGER NOT NULL DEFAULT 0,
 			slow_response_mode TEXT NOT NULL DEFAULT 'off',

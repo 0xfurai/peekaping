@@ -149,9 +149,12 @@ func (p *PagerDutySender) buildPayload(message string, monitor *monitor.Model, t
 		"routing_key":  cfg.IntegrationKey,
 		"event_action": eventAction,
 	}
-	// Alerts of one monitor, or one probe, are one incident. With no monitor, PagerDuty makes up a
-	// key for a trigger, so each is an incident of its own. A slow response has its own incident.
-	if monitor != nil {
+	// Alerts of one monitor, one probe or one domain's expiry are one incident. With no monitor,
+	// PagerDuty makes up a key for a trigger, so each is an incident of its own. A slow response has
+	// its own incident.
+	if monitor.IsDomainExpiry() {
+		payload["dedup_key"] = domainAlertID(monitor)
+	} else if monitor != nil {
 		payload["dedup_key"] = fmt.Sprintf("Peekaping/%s", monitor.ID)
 	}
 	if key, _, ok := monitor.SlowResponseIncident(); ok {
