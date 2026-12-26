@@ -148,6 +148,10 @@ func (m *MySQLExecutor) parseMySQLURL(connectionString string) (*mysql.Config, e
 	cfg.User = user
 	cfg.Passwd = pass
 	cfg.DBName = database
+	// A check must never read a file off the server to send to the monitor's
+	// MySQL server: forcing this off stops LOAD DATA LOCAL INFILE, since
+	// Peekaping registers no local file path.
+	cfg.AllowAllFiles = false
 
 	return cfg, nil
 }
