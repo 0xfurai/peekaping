@@ -25,11 +25,11 @@ const UngroupedArea = ({ hasGroups, children }: { hasGroups: boolean; children: 
     <div
       ref={setNodeRef}
       data-testid="ungrouped-monitors"
-      className={cn("rounded-xl", hasGroups && dropsInto(drag, "") && "ring-2 ring-primary")}
+      className={cn("rounded-2xl", hasGroups && dropsInto(drag, "") && "ring-2 ring-primary")}
     >
       {children}
       {takesOut && (
-        <p className="mb-2 rounded-xl border border-dashed px-3 py-3 text-sm text-muted-foreground">
+        <p className="mb-2 rounded-2xl border border-dashed px-3 py-3 text-sm text-muted-foreground">
           {t("monitor_groups.drop_ungrouped")}
         </p>
       )}

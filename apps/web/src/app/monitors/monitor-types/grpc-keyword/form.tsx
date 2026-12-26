@@ -1,5 +1,4 @@
-import { TypographyH4 } from "@/components/ui/typography";
-import { Card, CardContent } from "@/components/ui/card";
+import { FormSection } from "@/components/section-card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import Intervals from "../shared/intervals";
@@ -19,195 +18,190 @@ const GrpcKeywordForm = () => {
 
   return (
     <>
-      <Card>
-        <CardContent className="space-y-4">
-          <General />
-        </CardContent>
-      </Card>
+      <FormSection
+        title={t("ui.general")}
+        description={t("monitors.form.sections.general")}
+      >
+        <General />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <FormField
-            control={form.control}
-            name="grpcUrl"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>URL</FormLabel>
-                <FormControl>
-                  <Input placeholder="localhost:50051" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+      <FormSection title={t("monitors.form.type.grpc")}>
+        <FormField
+          control={form.control}
+          name="grpcUrl"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>URL</FormLabel>
+              <FormControl>
+                <Input placeholder="localhost:50051" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-          <FormField
-            control={form.control}
-            name="keyword"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("monitors.form.grpc.keyword")}</FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder={t("monitors.form.grpc.keyword_placeholder")}
-                    {...field}
-                  />
-                </FormControl>
+        <FormField
+          control={form.control}
+          name="keyword"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("monitors.form.grpc.keyword")}</FormLabel>
+              <FormControl>
+                <Input
+                  placeholder={t("monitors.form.grpc.keyword_placeholder")}
+                  {...field}
+                />
+              </FormControl>
+              <FormDescription>
+                {t("monitors.form.grpc.keyword_description")}
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="invertKeyword"
+          render={({ field }) => (
+            <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+              <FormControl>
+                <Checkbox
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              </FormControl>
+              <div className="space-y-1 leading-none">
+                <FormLabel>{t("monitors.form.grpc.invert_keyword")}</FormLabel>
                 <FormDescription>
-                  {t("monitors.form.grpc.keyword_description")}
+                  {t("monitors.form.grpc.invert_keyword_description")}
                 </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+              </div>
+            </FormItem>
+          )}
+        />
+      </FormSection>
 
-          <FormField
-            control={form.control}
-            name="invertKeyword"
-            render={({ field }) => (
-              <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                <FormControl>
-                  <Checkbox
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                  />
-                </FormControl>
-                <div className="space-y-1 leading-none">
-                  <FormLabel>{t("monitors.form.grpc.invert_keyword")}</FormLabel>
-                  <FormDescription>
-                    {t("monitors.form.grpc.invert_keyword_description")}
-                  </FormDescription>
-                </div>
-              </FormItem>
-            )}
-          />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardContent className="space-y-4">
-          <TypographyH4>{t("monitors.form.grpc.options_title")}</TypographyH4>
-
-          <FormField
-            control={form.control}
-            name="grpcEnableTls"
-            render={({ field }) => (
-              <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                <FormControl>
-                  <Checkbox
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                  />
-                </FormControl>
-                <div className="space-y-1 leading-none">
-                  <FormLabel>{t("monitors.form.grpc.enable_tls")}</FormLabel>
-                  <FormDescription>
-                    {t("monitors.form.grpc.enable_tls_description")}
-                  </FormDescription>
-                </div>
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="grpcServiceName"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("monitors.form.grpc.proto_service_name")}</FormLabel>
-                <FormControl>
-                  <Input placeholder={t("monitors.form.grpc.service_name_placeholder")} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="grpcMethod"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("monitors.form.grpc.proto_method")}</FormLabel>
-                <FormControl>
-                  <Input placeholder={t("monitors.form.grpc.method_placeholder")} {...field} />
-                </FormControl>
+      <FormSection title={t("monitors.form.grpc.options_title")}>
+        <FormField
+          control={form.control}
+          name="grpcEnableTls"
+          render={({ field }) => (
+            <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+              <FormControl>
+                <Checkbox
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              </FormControl>
+              <div className="space-y-1 leading-none">
+                <FormLabel>{t("monitors.form.grpc.enable_tls")}</FormLabel>
                 <FormDescription>
-                  {t("monitors.form.grpc.method_description")}
+                  {t("monitors.form.grpc.enable_tls_description")}
                 </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+              </div>
+            </FormItem>
+          )}
+        />
 
-          <FormField
-            control={form.control}
-            name="grpcProtobuf"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("monitors.form.grpc.proto_content")}</FormLabel>
-                <FormControl>
-                  <Textarea
-                    placeholder={`Example:
+        <FormField
+          control={form.control}
+          name="grpcServiceName"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("monitors.form.grpc.proto_service_name")}</FormLabel>
+              <FormControl>
+                <Input placeholder={t("monitors.form.grpc.service_name_placeholder")} {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="grpcMethod"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("monitors.form.grpc.proto_method")}</FormLabel>
+              <FormControl>
+                <Input placeholder={t("monitors.form.grpc.method_placeholder")} {...field} />
+              </FormControl>
+              <FormDescription>
+                {t("monitors.form.grpc.method_description")}
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="grpcProtobuf"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("monitors.form.grpc.proto_content")}</FormLabel>
+              <FormControl>
+                <Textarea
+                  placeholder={`Example:
 syntax = "proto3";
 
 package grpc.health.v1;
 
 service Health {
-  rpc Check(HealthCheckRequest) returns (HealthCheckResponse);
-  rpc Watch(HealthCheckRequest) returns (stream HealthCheckResponse);
+rpc Check(HealthCheckRequest) returns (HealthCheckResponse);
+rpc Watch(HealthCheckRequest) returns (stream HealthCheckResponse);
 }`}
-                    className="min-h-[200px] font-mono text-sm"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+                  className="min-h-[200px] font-mono text-sm"
+                  {...field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-          <FormField
-            control={form.control}
-            name="grpcBody"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("monitors.form.grpc.body")}</FormLabel>
-                <FormControl>
-                  <Textarea
-                    placeholder={`Example:
+        <FormField
+          control={form.control}
+          name="grpcBody"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("monitors.form.grpc.body")}</FormLabel>
+              <FormControl>
+                <Textarea
+                  placeholder={`Example:
 {
-  "key": "value"
+"key": "value"
 }`}
-                    className="min-h-[100px] font-mono text-sm"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </CardContent>
-      </Card>
+                  className="min-h-[100px] font-mono text-sm"
+                  {...field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <Tags />
-          <Probe />
-          <LocationRule />
-        </CardContent>
-      </Card>
+      <FormSection title={t("monitors.form.sections.organize_title")}>
+        <Tags />
+        <Probe />
+        <LocationRule />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <Notifications onNewNotifier={() => setNotifierSheetOpen(true)} />
-        </CardContent>
-      </Card>
+      <FormSection
+        title={t("monitors.form.shared.notifications.title")}
+        description={t("monitors.form.sections.notifications")}
+      >
+        <Notifications onNewNotifier={() => setNotifierSheetOpen(true)} />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <Intervals />
-        </CardContent>
-      </Card>
+      <FormSection
+        title={t("ui.intervals_retries")}
+        description={t("monitors.form.sections.intervals")}
+      >
+        <Intervals />
+      </FormSection>
     </>
   );
 };

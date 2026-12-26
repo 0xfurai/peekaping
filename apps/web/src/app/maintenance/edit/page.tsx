@@ -1,6 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BackButton } from "@/components/back-button";
 import {
   getMaintenancesByIdOptions,
   getMaintenancesByIdQueryKey,
@@ -161,11 +160,9 @@ const EditMaintenance = () => {
   };
 
   return (
-    <Layout pageName={t("maintenance.page.edit_maintenance", { title: maintenance?.title })}>
-      <BackButton to="/maintenances" />
+    <Layout parent={{ title: t("navigation.maintenance"), to: "/maintenances" }} pageName={t("maintenance.page.edit_maintenance", { title: maintenance?.title })}>
       <CreateEditMaintenance
         initialValues={initialValues}
-        mode="edit"
         onSubmit={handleSubmit}
       />
     </Layout>

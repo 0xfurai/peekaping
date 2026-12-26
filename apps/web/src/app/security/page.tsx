@@ -4,13 +4,8 @@ import Enable2FA from "./components/enable-2fa";
 import APIKeys from "./components/api-keys";
 import DeleteAccount from "./components/delete-account";
 import { useAuthStore } from "@/store/auth";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card";
+import { CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -75,14 +70,13 @@ const SecurityPage = () => {
 
   return (
     <Layout pageName={t("security.page_name")}>
+      <div className="flex flex-col gap-10">
       {loginOff && (
-        <div className="mb-6">
-          <LoginOffWarning />
-        </div>
+        <LoginOffWarning />
       )}
 
       {!hasPassword && !loginOff && (
-        <Alert className="mb-6">
+        <Alert>
           <AlertCircle className="h-4 w-4" />
           <AlertDescription>{t("security.sso_only")}</AlertDescription>
         </Alert>
@@ -91,7 +85,7 @@ const SecurityPage = () => {
       {managesAccount && passwordLogin && <UpdatePassword />}
 
       {!managesAccount ? null : user?.twofa_status ? (
-        <Card className="mb-6 mt-6">
+        <SectionCard>
           <CardHeader>
             <CardTitle>
               {t(
@@ -155,7 +149,7 @@ const SecurityPage = () => {
               </Button>
             )}
           </CardContent>
-        </Card>
+        </SectionCard>
       ) : (
         <Enable2FA />
       )}
@@ -163,6 +157,7 @@ const SecurityPage = () => {
       {canManageWorkspace && <APIKeys />}
 
       {managesAccount && <DeleteAccount />}
+      </div>
     </Layout>
   );
 };

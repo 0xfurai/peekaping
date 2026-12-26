@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Alle monitoren met een tag toevoegen",
     "add_monitors_with_tag_failed": "Kon de monitoren van de tag niet toevoegen",
     "all": "Alle",
-    "back": "Terug",
     "cancel": "Annuleren",
     "clear_all": "Alles verwijderen",
     "clear_all_filters": "Alle filters verwijderen",
@@ -406,7 +405,6 @@
     "security": "Beveiliging",
     "select": "Kies",
     "select_monitors": "Selecteer monitoren...",
-    "select_tags": "Selecteer tags",
     "settings": "Instellingen",
     "tags": "Etiketten",
     "unknown": "Onbekend",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Filteren op tags",
     "filters": {
       "monitor_status": "Status",
-      "monitor_status_placeholder": "Monitorstatus",
-      "search_placeholder": "Zoek monitors op naam...",
-      "status_placeholder": "Status"
+      "search_placeholder": "Zoek monitors op naam..."
     },
     "form": {
       "buttons": {
@@ -1121,6 +1117,12 @@
         "use_direct_tls": "Gebruik Direct TLS (SMTPS)",
         "use_direct_tls_description": "Gebruik een directe TLS-verbinding (SMTPS) in plaats van STARTTLS. Vereist voor poort 465. Als dit niet is aangevinkt, wordt STARTTLS gebruikt (voor poorten 587/25).",
         "port_465_warning": "Poort 465 vereist doorgaans directe TLS (SMTPS). Schakel 'Gebruik directe TLS (SMTPS)' in voor veilige verbindingen."
+      },
+      "sections": {
+        "general": "Wat er gecontroleerd wordt en onder welke naam je het ziet.",
+        "intervals": "Hoe vaak er gecontroleerd wordt en hoeveel fouten als uitval tellen.",
+        "notifications": "Wie bericht krijgt als de status verandert.",
+        "organize_title": "Tags en locatie"
       }
     },
     "page": {
@@ -1193,10 +1195,15 @@
         "paused": "Gepauzeerd",
         "pending": "In afwachting",
         "up": "Online"
-      }
+      },
+      "last_check": "Laatste controle"
     },
     "stale": {
       "not_checked_since": "Niet gecontroleerd sinds {{time}}"
+    },
+    "overview": {
+      "down": "Uitgevallen monitoren: {{number}}",
+      "none_down": "Er zijn geen monitoren uitgevallen"
     }
   },
   "navigation": {
@@ -2160,8 +2167,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Betroffen monitoren",
-    "affected_monitors_info": "Selecteer monitors die door dit onderhoud beïnvloed zullen worden.",
     "auto_refresh_interval": "Automatisch verversingsinterval (seconden)",
     "basic_information": "Basisinformatie",
     "create_status_page": "Statuspagina aanmaken",
@@ -2324,7 +2329,6 @@
     "average": "Gemiddelde",
     "last_24_hours": "Laatste 24 uur",
     "last_3_hours": "Laatste 3 uur",
-    "last_3_months": "Laatste 3 maanden",
     "last_30_minutes": "Laatste 30 minuten",
     "last_6_hours": "Laatste 6 uur",
     "last_7_days": "Laatste 7 dagen",

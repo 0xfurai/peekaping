@@ -8,13 +8,8 @@ import {
 } from "@/api/@tanstack/react-query.gen";
 import type { WorkspacehttpMemberResponse } from "@/api/types.gen";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import {
   Dialog,
   DialogContent,
@@ -92,7 +87,7 @@ export function MembersCard({
   });
 
   return (
-    <Card>
+    <SectionCard>
       <CardHeader>
         <CardTitle>{t("members.list.title")}</CardTitle>
         <CardDescription>{t("members.list.description")}</CardDescription>
@@ -194,6 +189,6 @@ export function MembersCard({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </Card>
+    </SectionCard>
   );
 }

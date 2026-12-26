@@ -1,4 +1,3 @@
-import { TypographyH4 } from "@/components/ui/typography";
 import { useMonitorFormContext } from "../../context/monitor-form-context";
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -11,8 +10,6 @@ const Authentication = () => {
 
   return (
     <>
-      <TypographyH4>{t("monitors.form.smtp.authentication_title")}</TypographyH4>
-
       <FormField
         control={form.control}
         name="username"

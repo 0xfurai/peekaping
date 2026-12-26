@@ -1,8 +1,8 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { getMonitorsByIdHeartbeatsInfiniteOptions } from "@/api/@tanstack/react-query.gen";
 import { useRef, useEffect } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { StatusDot } from "@/components/status-dot";
+import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { TypographyH4 } from "@/components/ui/typography";
@@ -11,6 +11,7 @@ import { useTimezone } from "../../../context/timezone-context";
 import { cn } from "@/lib/utils";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { instanceLabel } from "../locations";
+import { getMonitorStatusView } from "./monitor-status";
 
 type ImportantNotificationsListProps = {
   monitorId: string;
@@ -81,36 +82,30 @@ const ImportantNotificationsList = ({ monitorId, showAll, onShowAllChange, insta
         </div>
       )}
 
-      {heartbeats.map((hb) => (
-        <Card key={hb.id} className="mb-2 p-4">
-          <CardContent className="p-0 flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <Badge
-                className={cn("text-white", {
-                  "bg-green-500 border-green-600": hb.status === 1,
-                  "bg-red-500 border-red-600":
-                    hb.status === 0 || hb.status === 2,
-                  "bg-blue-500 border-blue-600": hb.status === 3,
-                })}
-              >
-                {hb.status === 1 && t("common.up")}
-                {hb.status === 0 && t("common.down")}
-                {hb.status === 2 && t("monitors.view.status.pending")}
-                {hb.status === 3 && t("common.maintenance")}
-              </Badge>
-              <span className="text-xs text-muted-foreground">
-                {hb.time && formatDateToTimezone(hb.time, timezone)}
-              </span>
-            </div>
-            {instanceLabel(hb.instance_id, instanceHostnames) && (
-              <div className="text-xs text-muted-foreground" data-testid="important-heartbeat-instance">
-                {t("bars.instance")}: {instanceLabel(hb.instance_id, instanceHostnames)}
+      {heartbeats.length > 0 && (
+        <Card className="gap-0 divide-y py-0">
+          {heartbeats.map((hb) => {
+            const statusView = getMonitorStatusView(hb.status);
+            return (
+              <div key={hb.id} className="flex gap-3 px-4 py-3">
+                <StatusDot className={cn("mt-0.5", statusView?.cardColor)} />
+                <div className="min-w-0 flex-1 text-sm">
+                  <span className={cn("font-medium", statusView?.cardColor)}>{statusView?.name(t)}</span>
+                  <div className="break-words">{hb.msg}</div>
+                  {instanceLabel(hb.instance_id, instanceHostnames) && (
+                    <div className="text-xs text-muted-foreground" data-testid="important-heartbeat-instance">
+                      {t("bars.instance")}: {instanceLabel(hb.instance_id, instanceHostnames)}
+                    </div>
+                  )}
+                </div>
+                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                  {hb.time && formatDateToTimezone(hb.time, timezone)}
+                </span>
               </div>
-            )}
-            <div className="font-medium text-sm">{hb.msg}</div>
-          </CardContent>
+            );
+          })}
         </Card>
-      ))}
+      )}
       <div ref={sentinelRef} style={{ height: 1 }} />
       {isFetchingNextPage && <div>{t("monitors.card.loading_more")}</div>}
     </div>

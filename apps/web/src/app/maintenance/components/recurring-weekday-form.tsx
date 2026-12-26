@@ -36,7 +36,7 @@ const RecurringWeekdayForm = () => {
                   key={weekday.id}
                   className="flex flex-col items-center space-y-0.5"
                 >
-                  <FormLabel className="text-xs text-gray-600">{weekday.label}</FormLabel>
+                  <FormLabel className="text-xs text-muted-foreground">{weekday.label}</FormLabel>
                   <FormControl>
                     <Checkbox
                       checked={field.value?.includes(weekday.value)}

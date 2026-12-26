@@ -47,7 +47,7 @@ Your rules win over the page's own without `!important`. Use these class names, 
 | `status-page-overall` | The overall status line |
 | `status-page-incident` | An open incident |
 | `status-page-section` | A section, with its heading and monitors |
-| `status-page-monitor` | A monitor's card |
+| `status-page-monitor` | A monitor's row |
 | `status-page-footer` | The footer text |
 
 The page's colors are CSS variables you can set on `.status-page`: `--background`, `--foreground`, `--card`, `--card-foreground`, `--primary`, `--muted-foreground` and `--border`. The `html` element has the class `dark` while a visitor uses the dark theme.

@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Pridėti visus etiketės monitorius",
     "add_monitors_with_tag_failed": "Nepavyko pridėti etiketės monitorių",
     "all": "Visi",
-    "back": "Atgal",
     "cancel": "Atšaukti",
     "clear_all": "Išvalyti viską",
     "clear_all_filters": "Išvalyti visus filtrus",
@@ -406,7 +405,6 @@
     "security": "Saugumas",
     "select": "Pasirinkti",
     "select_monitors": "Pasirinkite monitorius...",
-    "select_tags": "Pasirinkti etiketės",
     "settings": "Nustatymai",
     "tags": "Žymos",
     "unknown": "Nežinomas",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Filtravimas pagal žymas",
     "filters": {
       "monitor_status": "Būsena",
-      "monitor_status_placeholder": "Stebėjimo būsena",
-      "search_placeholder": "Ieškoti monitorių pagal pavadinimą...",
-      "status_placeholder": "Būklė"
+      "search_placeholder": "Ieškoti monitorių pagal pavadinimą..."
     },
     "form": {
       "buttons": {
@@ -1121,6 +1117,12 @@
         "use_direct_tls": "Naudoti tiesioginį TLS (SMTPS)",
         "use_direct_tls_description": "Naudoti tiesioginį TLS ryšį (SMTPS) vietoj STARTTLS. Reikalingas prievadui 465. Jei nepažymėta, naudojamas STARTTLS (prievadams 587/25).",
         "port_465_warning": "Portas 465 paprastai reikalauja tiesioginio TLS (SMTPS). Prašome įjungti „Naudoti tiesioginį TLS (SMTPS)“ saugiems ryšiams."
+      },
+      "sections": {
+        "general": "Ką tikrinti ir kokiu pavadinimu tai matysite.",
+        "intervals": "Kaip dažnai tikrinti ir kiek nesėkmių reiškia, kad neveikia.",
+        "notifications": "Kas sužino, kai pasikeičia būsena.",
+        "organize_title": "Žymės ir vieta"
       }
     },
     "page": {
@@ -1193,10 +1195,15 @@
         "paused": "Pristabdytas",
         "pending": "Laukiama",
         "up": "Veikia"
-      }
+      },
+      "last_check": "Paskutinis patikrinimas"
     },
     "stale": {
       "not_checked_since": "Netikrinta nuo {{time}}"
+    },
+    "overview": {
+      "down": "Neveikiantys stebėjimo įrenginiai: {{number}}",
+      "none_down": "Visi stebėjimo įrenginiai veikia"
     }
   },
   "navigation": {
@@ -2160,8 +2167,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Paveikti monitoriai",
-    "affected_monitors_info": "Pasirinkite stebimus, kurie bus paveikti šio priežiūros laikotarpio",
     "auto_refresh_interval": "Automatinio atnaujinimo intervalas (sekundės)",
     "basic_information": "Bazinė informacija",
     "create_status_page": "Sukurti būsenos puslapį",
@@ -2324,7 +2329,6 @@
     "average": "Vidurkis",
     "last_24_hours": "Paskutiniai 24 valandos",
     "last_3_hours": "Past 3 valandų",
-    "last_3_months": "Paskutiniai 3 mėnesiai",
     "last_30_minutes": "Pastarųjų 30 minučių",
     "last_6_hours": "Paskutiniai 6 valandos",
     "last_7_days": "Paskutinės 7 dienos",

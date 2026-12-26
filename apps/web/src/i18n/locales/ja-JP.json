@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "タグの監視対象をすべて追加",
     "add_monitors_with_tag_failed": "タグの監視対象を追加できませんでした",
     "all": "すべて",
-    "back": "戻る",
     "cancel": "キャンセル",
     "clear_all": "すべてクリア",
     "clear_all_filters": "すべてのフィルターをクリア",
@@ -406,7 +405,6 @@
     "security": "セキュリティ",
     "select": "選択",
     "select_monitors": "監視対象を選択...",
-    "select_tags": "タグを選択",
     "settings": "設定",
     "tags": "タグ",
     "unknown": "不明",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "タグでフィルタリング",
     "filters": {
       "monitor_status": "ステータス",
-      "monitor_status_placeholder": "監視状況",
-      "search_placeholder": "名前でモニターを検索…",
-      "status_placeholder": "ステータス"
+      "search_placeholder": "名前でモニターを検索…"
     },
     "form": {
       "buttons": {
@@ -1121,6 +1117,12 @@
         "use_direct_tls": "直接TLS（SMTPS）を使用",
         "use_direct_tls_description": "STARTTLS の代わりに直接 TLS 接続（SMTPS）を使用します。ポート 465 で必須です。チェックを外すと STARTTLS（ポート 587/25）を使用します。",
         "port_465_warning": "ポート465は通常、直接TLS（SMTPS）が必要です。安全な接続のために「直接TLS（SMTPS）を使用」を有効にしてください。"
+      },
+      "sections": {
+        "general": "チェックする対象と、表示する名前です。",
+        "intervals": "チェックの間隔と、停止と判断するまでの失敗回数です。",
+        "notifications": "ステータスが変わったときの通知先です。",
+        "organize_title": "タグと場所"
       }
     },
     "page": {
@@ -1193,10 +1195,15 @@
         "paused": "停止中",
         "pending": "保留中",
         "up": "稼働中"
-      }
+      },
+      "last_check": "最終チェック"
     },
     "stale": {
       "not_checked_since": "{{time}} 以降チェックされていません"
+    },
+    "overview": {
+      "down": "停止中のモニター: {{number}}",
+      "none_down": "停止中のモニターはありません"
     }
   },
   "navigation": {
@@ -2160,8 +2167,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "影響を受けたモニター",
-    "affected_monitors_info": "このメンテナンスで影響を受けるモニターを選択",
     "auto_refresh_interval": "自動更新間隔（秒）",
     "basic_information": "基本情報",
     "create_status_page": "ステータスページを作成",
@@ -2324,7 +2329,6 @@
     "average": "平均",
     "last_24_hours": "過去24時間",
     "last_3_hours": "過去 3 時間",
-    "last_3_months": "直近3か月",
     "last_30_minutes": "過去30分",
     "last_6_hours": "直近6時間",
     "last_7_days": "過去7日間",

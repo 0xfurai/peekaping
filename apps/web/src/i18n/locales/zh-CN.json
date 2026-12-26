@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "添加带某个标签的所有监控",
     "add_monitors_with_tag_failed": "无法添加该标签的监控",
     "all": "全部",
-    "back": "返回",
     "cancel": "取消",
     "clear_all": "清除全部",
     "clear_all_filters": "清除全部筛选",
@@ -406,7 +405,6 @@
     "security": "安全",
     "select": "选择",
     "select_monitors": "选择监控…",
-    "select_tags": "选择标签",
     "settings": "设置",
     "tags": "标签",
     "unknown": "未知",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "按标签过滤",
     "filters": {
       "monitor_status": "状态",
-      "monitor_status_placeholder": "监控状态",
-      "search_placeholder": "按名称搜索监控...",
-      "status_placeholder": "状态"
+      "search_placeholder": "按名称搜索监控..."
     },
     "form": {
       "buttons": {
@@ -1121,6 +1117,12 @@
         "use_direct_tls": "使用直接 TLS（SMTPS）",
         "use_direct_tls_description": "使用直接 TLS 连接（SMTPS）而不是 STARTTLS。端口 465 需要此选项；若未勾选，则使用 STARTTLS（适用于 587/25 端口）。",
         "port_465_warning": "端口 465 通常需要直接 TLS（SMTPS）。请启用 '使用直接 TLS（SMTPS）' 以实现安全连接。"
+      },
+      "sections": {
+        "general": "要检查的内容，以及显示的名称。",
+        "intervals": "检查的频率，以及失败多少次算作离线。",
+        "notifications": "状态变化时通知谁。",
+        "organize_title": "标签和位置"
       }
     },
     "page": {
@@ -1193,10 +1195,15 @@
         "paused": "暂停",
         "pending": "等待中",
         "up": "正常"
-      }
+      },
+      "last_check": "上次检查"
     },
     "stale": {
       "not_checked_since": "自 {{time}} 起未检查"
+    },
+    "overview": {
+      "down": "离线的监控：{{number}}",
+      "none_down": "没有离线的监控"
     }
   },
   "navigation": {
@@ -2160,8 +2167,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "受影响的监控",
-    "affected_monitors_info": "选择受此维护影响的监控",
     "auto_refresh_interval": "自动刷新间隔（秒）",
     "basic_information": "基本信息",
     "create_status_page": "创建状态页面",
@@ -2324,7 +2329,6 @@
     "average": "平均",
     "last_24_hours": "最近24小时",
     "last_3_hours": "最近3小时",
-    "last_3_months": "最近3个月",
     "last_30_minutes": "最近30分钟",
     "last_6_hours": "最近 6 小时",
     "last_7_days": "最近 7 天",

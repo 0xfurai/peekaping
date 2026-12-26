@@ -28,7 +28,7 @@ export default function AppriseForm() {
                 href="https://docs.peekaping.com/notifications/apprise"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline text-blue-600"
+                className="underline text-link"
               >
                 {t("notifications.form.apprise.docs_link")}
               </a>
@@ -88,7 +88,7 @@ export default function AppriseForm() {
                   href="https://github.com/caronc/apprise#supported-notifications"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline text-blue-600"
+                  className="underline text-link"
                 >
                   {t("notifications.form.apprise.services_link")}
                 </a>

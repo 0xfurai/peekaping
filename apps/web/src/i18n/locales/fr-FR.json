@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Ajouter tous les moniteurs d'un tag",
     "add_monitors_with_tag_failed": "Impossible d'ajouter les moniteurs du tag",
     "all": "Tout",
-    "back": "Retour",
     "cancel": "Annuler",
     "clear_all": "Tout effacer",
     "clear_all_filters": "Effacer tous les filtres",
@@ -406,7 +405,6 @@
     "security": "Sécurité",
     "select": "Sélectionner",
     "select_monitors": "Sélectionner des moniteurs…",
-    "select_tags": "Sélectionner les tags",
     "settings": "Paramètres",
     "tags": "Étiquettes",
     "unknown": "Inconnu",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Filtrer par tags",
     "filters": {
       "monitor_status": "Statut",
-      "monitor_status_placeholder": "Statut du moniteur",
-      "search_placeholder": "Rechercher des moniteurs par nom...",
-      "status_placeholder": "Statut"
+      "search_placeholder": "Rechercher des moniteurs par nom..."
     },
     "form": {
       "buttons": {
@@ -1121,6 +1117,12 @@
         "use_direct_tls": "Utiliser TLS direct (SMTPS)",
         "use_direct_tls_description": "Utiliser une connexion TLS directe (SMTPS) à la place de STARTTLS. Nécessaire pour le port 465. Si non coché, utilise STARTTLS (pour les ports 587/25).",
         "port_465_warning": "Le port 465 nécessite généralement le TLS direct (SMTPS). Veuillez activer « Utiliser TLS direct (SMTPS) » pour des connexions sécurisées."
+      },
+      "sections": {
+        "general": "Ce qu'il faut vérifier, et le nom sous lequel vous le verrez.",
+        "intervals": "La fréquence des vérifications, et le nombre d'échecs qui le mettent hors ligne.",
+        "notifications": "Qui est prévenu quand le statut change.",
+        "organize_title": "Étiquettes et emplacement"
       }
     },
     "page": {
@@ -1193,10 +1195,15 @@
         "paused": "En pause",
         "pending": "En attente",
         "up": "En ligne"
-      }
+      },
+      "last_check": "Dernière vérification"
     },
     "stale": {
       "not_checked_since": "Non vérifié depuis {{time}}"
+    },
+    "overview": {
+      "down": "Moniteurs hors ligne : {{number}}",
+      "none_down": "Aucun moniteur n'est hors ligne"
     }
   },
   "navigation": {
@@ -2160,8 +2167,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Moniteurs affectés",
-    "affected_monitors_info": "Sélectionnez les moniteurs qui seront affectés par cette maintenance",
     "auto_refresh_interval": "Intervalle de rafraîchissement automatique (secondes)",
     "basic_information": "Informations de base",
     "create_status_page": "Créer une page d'état",
@@ -2324,7 +2329,6 @@
     "average": "Moyenne",
     "last_24_hours": "24 dernières heures",
     "last_3_hours": "Les 3 dernières heures",
-    "last_3_months": "3 derniers mois",
     "last_30_minutes": "30 dernières minutes",
     "last_6_hours": "Les 6 dernières heures",
     "last_7_days": "7 derniers jours",

@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Bir etiketin tüm izleyicilerini ekle",
     "add_monitors_with_tag_failed": "Etiketin izleyicileri eklenemedi",
     "all": "Tüm",
-    "back": "Geri",
     "cancel": "İptal",
     "clear_all": "Tümünü Temizle",
     "clear_all_filters": "Tüm filtreleri temizle",
@@ -406,7 +405,6 @@
     "security": "Güvenlik",
     "select": "Seç",
     "select_monitors": "İzleyicileri seç...",
-    "select_tags": "Etiketleri seç",
     "settings": "Ayarlar",
     "tags": "Etiketler",
     "unknown": "Bilinmeyen",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Etiketlere göre filtreleme",
     "filters": {
       "monitor_status": "Durum",
-      "monitor_status_placeholder": "İzleme Durumu",
-      "search_placeholder": "İsimle izleyicileri ara...",
-      "status_placeholder": "Durum"
+      "search_placeholder": "İsimle izleyicileri ara..."
     },
     "form": {
       "buttons": {
@@ -1121,6 +1117,12 @@
         "use_direct_tls": "Doğrudan TLS kullanın (SMTPS)",
         "use_direct_tls_description": "STARTTLS yerine doğrudan TLS bağlantısı (SMTPS) kullanın. Port 465 için gereklidir. İşaretlenmezse STARTTLS kullanılır (587/25 portları için).",
         "port_465_warning": "Port 465 genellikle doğrudan TLS (SMTPS) gerektirir. Güvenli bağlantılar için “Doğrudan TLS (SMTPS) Kullan”ı etkinleştirin."
+      },
+      "sections": {
+        "general": "Neyin kontrol edileceği ve hangi adla görüneceği.",
+        "intervals": "Ne sıklıkla kontrol edileceği ve kaç hatanın çalışmıyor sayılacağı.",
+        "notifications": "Durum değiştiğinde kimin haberdar edileceği.",
+        "organize_title": "Etiketler ve konum"
       }
     },
     "page": {
@@ -1193,10 +1195,15 @@
         "paused": "Duraklatıldı",
         "pending": "Beklemede",
         "up": "Çalışıyor"
-      }
+      },
+      "last_check": "Son kontrol"
     },
     "stale": {
       "not_checked_since": "{{time}} tarihinden beri kontrol edilmedi"
+    },
+    "overview": {
+      "down": "Çalışmayan izleyiciler: {{number}}",
+      "none_down": "Çalışmayan izleyici yok"
     }
   },
   "navigation": {
@@ -2160,8 +2167,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Etkilenen İzleyiciler",
-    "affected_monitors_info": "Bu bakımdan etkilenecek izleyicileri seçin",
     "auto_refresh_interval": "Otomatik Yenileme Aralığı (saniye)",
     "basic_information": "Temel Bilgiler",
     "create_status_page": "Durum Sayfası Oluştur",
@@ -2324,7 +2329,6 @@
     "average": "Ortalama",
     "last_24_hours": "Son 24 saat",
     "last_3_hours": "Son 3 saat",
-    "last_3_months": "Son 3 ay",
     "last_30_minutes": "Son 30 dakika",
     "last_6_hours": "Son 6 saat",
     "last_7_days": "Son 7 gün",

@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { CardTitle } from "@/components/ui/card";
+import { FormActions, FormSection } from "@/components/section-card";
 import { Button } from "@/components/ui/button";
 import { postNotificationChannelsTestMutation } from "@/api/@tanstack/react-query.gen";
 import { useMutation } from "@tanstack/react-query";
@@ -171,7 +172,7 @@ export default function CreateEditNotificationChannel({
   }
 
   return (
-    <div className="flex flex-col gap-6 max-w-[600px]">
+    <div className="flex flex-col gap-6">
       {!hideTitle && (
         <CardTitle className="text-xl">
           {mode === "edit" ? t("notifications.edit_title") : t("notifications.create_title")}
@@ -183,8 +184,9 @@ export default function CreateEditNotificationChannel({
           onSubmit={baseForm.handleSubmit((data) =>
             onSubmit(withoutUnaskedSecrets(data, savedValues, shownSecrets.current))
           )}
-          className="space-y-6 max-w-[600px]"
+          className="space-y-10"
         >
+          <FormSection title={t("ui.general")}>
           <FormItem>
             <FormLabel>{t("notifications.labels.type")}</FormLabel>
             <Select
@@ -223,11 +225,17 @@ export default function CreateEditNotificationChannel({
             )}
           />
 
+          </FormSection>
+
           <SavedSecrets saved={savedValues} shown={shownSecrets}>
-            {TypeFormComponent && <TypeFormComponent />}
+            {TypeFormComponent && (
+              <FormSection title={typeOptions.find((item) => item.value === type)?.label}>
+                <TypeFormComponent />
+              </FormSection>
+            )}
           </SavedSecrets>
 
-          <div className="flex gap-2">
+          <FormActions>
             <Button type="submit" disabled={isLoading}>
               {isLoading ? t("common.saving") : t("common.save")}
             </Button>
@@ -239,7 +247,7 @@ export default function CreateEditNotificationChannel({
             >
               {testNotifierMutation.isPending ? t("notifications.actions.testing") : t("notifications.actions.test")}
             </Button>
-          </div>
+          </FormActions>
         </form>
       </Form>
     </div>

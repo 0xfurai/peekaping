@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Alle Monitore mit einem Tag hinzufügen",
     "add_monitors_with_tag_failed": "Die Monitore des Tags konnten nicht hinzugefügt werden",
     "all": "Alle",
-    "back": "Zurück",
     "cancel": "Abbrechen",
     "clear_all": "Alles löschen",
     "clear_all_filters": "Alle Filter löschen",
@@ -406,7 +405,6 @@
     "security": "Sicherheit",
     "select": "Auswählen",
     "select_monitors": "Monitore auswählen...",
-    "select_tags": "Tags auswählen",
     "settings": "Einstellungen",
     "tags": "Schlagwörter",
     "unknown": "Unbekannt",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Filtern nach Tags",
     "filters": {
       "monitor_status": "Status",
-      "monitor_status_placeholder": "Monitore-Status",
-      "search_placeholder": "Monitore nach Namen suchen...",
-      "status_placeholder": "Status"
+      "search_placeholder": "Monitore nach Namen suchen..."
     },
     "form": {
       "buttons": {
@@ -1121,6 +1117,12 @@
         "use_direct_tls": "Direktes TLS (SMTPS) verwenden",
         "use_direct_tls_description": "Direkte TLS-Verbindung (SMTPS) anstelle von STARTTLS verwenden. Erforderlich für Port 465. Wenn nicht aktiviert, wird STARTTLS (für Ports 587/25) verwendet.",
         "port_465_warning": "Port 465 erfordert in der Regel direktes TLS (SMTPS). Bitte aktivieren Sie 'Direktes TLS (SMTPS) verwenden' für sichere Verbindungen."
+      },
+      "sections": {
+        "general": "Was geprüft wird und unter welchem Namen es erscheint.",
+        "intervals": "Wie oft geprüft wird und wie viele Fehler einen Ausfall bedeuten.",
+        "notifications": "Wer benachrichtigt wird, wenn sich der Status ändert.",
+        "organize_title": "Schlagwörter und Standort"
       }
     },
     "page": {
@@ -1193,10 +1195,15 @@
         "paused": "Pausiert",
         "pending": "Ausstehend",
         "up": "In Betrieb"
-      }
+      },
+      "last_check": "Letzte Prüfung"
     },
     "stale": {
       "not_checked_since": "Nicht geprüft seit {{time}}"
+    },
+    "overview": {
+      "down": "Ausgefallene Monitore: {{number}}",
+      "none_down": "Kein Monitor ist ausgefallen"
     }
   },
   "navigation": {
@@ -2160,8 +2167,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Betroffene Monitore",
-    "affected_monitors_info": "Monitore auswählen, die von dieser Wartung betroffen sind.",
     "auto_refresh_interval": "Auto-Refresh-Intervall (Sekunden)",
     "basic_information": "Allgemeine Informationen",
     "create_status_page": "Statusseite erstellen",
@@ -2324,7 +2329,6 @@
     "average": "Durchschnitt",
     "last_24_hours": "Letzte 24 Stunden",
     "last_3_hours": "Letzte 3 Stunden",
-    "last_3_months": "Letzte 3 Monate",
     "last_30_minutes": "Letzte 30 Minuten",
     "last_6_hours": "Letzte 6 Stunden",
     "last_7_days": "Letzte 7 Tage",

@@ -6,9 +6,9 @@ import { formatDateToTimezone } from "@/lib/formatDateToTimezone";
 import { cn } from "@/lib/utils";
 
 const LOOKS = {
-  info: { Icon: Info, icon: "text-blue-500", border: "border-blue-500/50" },
-  warning: { Icon: AlertTriangle, icon: "text-orange-500", border: "border-orange-500/50" },
-  critical: { Icon: OctagonAlert, icon: "text-red-500", border: "border-red-500/50" },
+  info: { Icon: Info, icon: "text-status-maintenance", border: "border-status-maintenance/40" },
+  warning: { Icon: AlertTriangle, icon: "text-status-pending", border: "border-status-pending/40" },
+  critical: { Icon: OctagonAlert, icon: "text-status-down", border: "border-status-down/40" },
 };
 
 // An open incident of a public status page. Its text is plain, never markup.
@@ -19,7 +19,7 @@ export const StatusPageIncidentNotice = ({ incident }: { incident: StatusPagePub
 
   return (
     <article
-      className={cn("status-page-incident flex gap-3 rounded-lg border bg-card p-4 text-left", border)}
+      className={cn("status-page-incident flex gap-3 rounded-2xl border bg-card p-5 shadow-panel text-left", border)}
       data-testid="status-page-incident"
       data-severity={incident.severity}
     >

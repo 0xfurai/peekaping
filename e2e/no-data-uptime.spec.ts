@@ -15,11 +15,12 @@ test('A monitor with no heartbeats shows a dash with a "No data" tooltip instead
     const monitor = await createHTTPMonitor(api, monitorName, targetURL(id), { active: false });
     created.push(`monitors/${monitor.id}`);
 
-    // The monitor's page: the 24 hour, 7 day, 30 day and 365 day uptime, then the chart footer's
+    // The monitor's page: its last check, the 24 hour, 7 day, 30 day and 365 day uptime, then the chart footer's
     // minimum, maximum and average response time and uptime.
     await page.goto(`/monitors/${monitor.id}`);
     await expect(page.getByRole('heading', { name: monitorName }).first()).toBeVisible();
     const figures = [
+      'Last check',
       'Last 24 hours',
       'Last 7 days',
       'Last 30 days',

@@ -17,7 +17,7 @@ import { useLoginOff } from "@/hooks/useLoginOff";
 import { useMe } from "@/hooks/useMe";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { inWorkspace } from "@/lib/workspace-path";
-import { VERSION } from "../version";
+import { VersionLink } from "./version-link";
 
 // The sidebar of the admin area (/admin), which is outside every workspace: the install's own
 // pages, and a way back to the user's workspace. Settings stays last.
@@ -57,9 +57,10 @@ export function AdminSidebar(props: React.ComponentProps<typeof Sidebar>) {
             >
               <Link to="/admin">
                 <ShieldIcon className="h-5 w-5" />
-                <span className="text-base font-semibold">{t("admin.nav.title")}</span>
+                <span className="text-base font-semibold tracking-tight text-foreground">{t("admin.nav.title")}</span>
               </Link>
             </SidebarMenuButton>
+            <VersionLink />
           </SidebarMenuItem>
           {workspace && (
             <SidebarMenuItem>
@@ -79,16 +80,6 @@ export function AdminSidebar(props: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent>
         <NavMain items={navMain} />
         <NavSecondary items={navSecondary} className="mt-auto" />
-        <div className="text-xs text-muted-foreground w-full mb-2 select-none px-4">
-          <a
-            href={`https://github.com/0xfurai/peekaping/releases/tag/${VERSION}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:underline focus-visible:underline"
-          >
-            v{VERSION}
-          </a>
-        </div>
       </SidebarContent>
 
       <SidebarFooter>

@@ -3,8 +3,9 @@
 import * as React from "react";
 import {
   CartesianGrid,
+  Area,
+  ComposedChart,
   Line,
-  LineChart,
   ReferenceArea,
   ReferenceLine,
   XAxis,
@@ -38,6 +39,7 @@ import { useTimezone } from "../context/timezone-context";
 import { formatDateToTimezone } from "../lib/formatDateToTimezone";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { NoData } from "@/components/no-data";
+import { cn } from "@/lib/utils";
 // import { useMemo } from "react";
 
 function getStatusRanges(data: MonitorStatPoint[]) {
@@ -106,6 +108,17 @@ const chartConfig = {
   // },
 } satisfies ChartConfig;
 
+type TimeRange = "30m" | "3h" | "6h" | "24h" | "1week";
+
+// The labels are literal t() calls because i18n:parse deletes any key it can't find in one
+const timeRanges: { range: TimeRange; short: string; label: (t: (key: string) => string) => string }[] = [
+  { range: "30m", short: "30m", label: (t) => t("timezone.last_30_minutes") },
+  { range: "3h", short: "3h", label: (t) => t("timezone.last_3_hours") },
+  { range: "6h", short: "6h", label: (t) => t("timezone.last_6_hours") },
+  { range: "24h", short: "24h", label: (t) => t("timezone.last_24_hours") },
+  { range: "1week", short: "7d", label: (t) => t("timezone.last_7_days") },
+];
+
 // The location select's value for the monitor as a whole. A probe's id can't be this: ids are
 // generated, and the local probe's is "local".
 const ALL_LOCATIONS = "all-locations";
@@ -121,19 +134,18 @@ export function Chart({
   locations?: MonitorModelLocation[];
   slowResponseThresholdMs?: number | null;
 }) {
-  const [timeRange, setTimeRange] = React.useState<
-    "30m" | "3h" | "6h" | "24h" | "1week"
-  >("30m");
+  const [timeRange, setTimeRange] = React.useState<TimeRange>("30m");
   const [location, setLocation] = React.useState(ALL_LOCATIONS);
   // A location the monitor no longer has, such as after its probes changed, is all of them
   const probeId = locations?.some((l) => l.probe_id === location)
     ? location
     : undefined;
+  const gradientId = React.useId();
   const { timezone } = useTimezone();
   const { t } = useLocalizedTranslation();
 
   // Helper to map timeRange to custom uptime params
-  function getCustomUptimeParams(range: typeof timeRange) {
+  function getCustomUptimeParams(range: TimeRange) {
     const now = new Date();
     // const now = new Date("2025-06-04T20:00:00Z");
     // Truncate seconds and ms to the closest earlier minute
@@ -241,9 +253,9 @@ export function Chart({
   ];
 
   return (
-    <Card>
-      <CardHeader className="flex items-center gap-2 space-y-0 border-b sm:flex-row">
-        <div className="grid flex-1 gap-1 text-center sm:text-left">
+    <Card className="gap-2 pt-4 pb-0">
+      <CardHeader className="flex flex-wrap items-center gap-2 px-5">
+        <div className="grid flex-1 gap-1 text-left">
           <CardTitle>{t("timezone.response_time")}</CardTitle>
         </div>
         <div className="flex gap-2 items-center">
@@ -272,72 +284,66 @@ export function Chart({
               </SelectContent>
             </Select>
           )}
-          <Select
-            value={timeRange}
-            onValueChange={(v: typeof timeRange) => setTimeRange(v)}
-          >
-            <SelectTrigger
-              className="w-[160px] rounded-lg sm:ml-auto"
-              aria-label="Select a value"
-            >
-              <SelectValue placeholder={t("timezone.last_3_months")} />
-            </SelectTrigger>
-            <SelectContent className="rounded-xl">
-              <SelectItem value="30m" className="rounded-lg">
-                {t("timezone.last_30_minutes")}
-              </SelectItem>
-              <SelectItem value="3h" className="rounded-lg">
-                {t("timezone.last_3_hours")}
-              </SelectItem>
-              <SelectItem value="6h" className="rounded-lg">
-                {t("timezone.last_6_hours")}
-              </SelectItem>
-              <SelectItem value="24h" className="rounded-lg">
-                {t("timezone.last_24_hours")}
-              </SelectItem>
-              <SelectItem value="1week" className="rounded-lg">
-                {t("timezone.last_7_days")}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          <div role="group" aria-label={t("timezone.response_time")} className="flex rounded-lg bg-muted p-0.5">
+            {timeRanges.map(({ range, short, label }) => (
+              <button
+                key={range}
+                type="button"
+                aria-pressed={timeRange === range}
+                aria-label={label(t)}
+                title={label(t)}
+                onClick={() => setTimeRange(range)}
+                className={cn(
+                  "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+                  timeRange === range && "bg-card text-foreground shadow-xs"
+                )}
+              >
+                {short}
+              </button>
+            ))}
+          </div>
         </div>
       </CardHeader>
 
-      <CardContent className="px-2 pt-2 sm:px-6 sm:pt-6">
+      <CardContent className="px-2 sm:px-5">
         <ChartContainer
           config={chartConfig}
           className="aspect-auto h-[250px] w-full"
         >
-          <LineChart
+          <ComposedChart
             data={chartData}
             accessibilityLayer
             margin={{ left: 12, right: 12 }}
           >
+            <defs>
+              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.35} />
+                <stop offset="100%" stopColor="var(--primary)" stopOpacity={0.02} />
+              </linearGradient>
+            </defs>
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="timestamp"
               tickLine={false}
               axisLine={false}
               tickMargin={8}
+              minTickGap={48}
               tickFormatter={(timestamp) => {
                 return formatDateToTimezone(timestamp, timezone, {
-                  month: "short",
-                  day: "numeric",
+                  year: undefined,
+                  month: timeRange === "1week" ? "short" : undefined,
+                  day: timeRange === "1week" ? "numeric" : undefined,
                   hour: "2-digit",
                   minute: "2-digit",
+                  second: undefined,
                 });
               }}
             />
             <YAxis
               tickLine={false}
               axisLine={false}
-              label={{
-                value: t("timezone.response_time") + " " + t("timezone.ms"),
-                angle: -90,
-                position: "insideLeft",
-                offset: 0,
-                style: { textAnchor: "middle" },
-              }}
+              width={64}
+              tickFormatter={(value) => `${value}\u00a0${t("timezone.ms")}`}
             />
             <ChartTooltip
               cursor={false}
@@ -359,30 +365,27 @@ export function Chart({
                 />
               }
             />
-            <Line
+            {/* The average is what the chart is about; the fastest and slowest check frame it */}
+            {["ping_max", "ping_min"].map((key) => (
+              <Line
+                key={key}
+                dataKey={key}
+                type="monotone"
+                stroke="var(--primary)"
+                strokeOpacity={0.35}
+                strokeWidth={1}
+                dot={false}
+                connectNulls={false}
+                isAnimationActive={false}
+              />
+            ))}
+            <Area
               dataKey="ping"
               type="monotone"
-              stroke="var(--chart-4)"
-              // strokeWidth={2}
-              dot={true}
-              connectNulls={false}
-              isAnimationActive={false}
-            />
-            <Line
-              dataKey="ping_min"
-              type="monotone"
-              stroke="var(--chart-3)"
-              // strokeWidth={2}
-              dot={true}
-              connectNulls={false}
-              isAnimationActive={false}
-            />
-            <Line
-              dataKey="ping_max"
-              type="monotone"
-              stroke="var(--chart-2)"
-              // strokeWidth={2}
-              dot={true}
+              stroke="var(--primary)"
+              strokeWidth={2}
+              fill={`url(#${gradientId})`}
+              dot={false}
               connectNulls={false}
               isAnimationActive={false}
             />
@@ -390,7 +393,7 @@ export function Chart({
               <ReferenceLine
                 y={slowResponseThresholdMs}
                 ifOverflow="extendDomain"
-                stroke="#f59e0b"
+                stroke="var(--status-pending)"
                 strokeDasharray="4 4"
                 strokeWidth={1.5}
                 label={{
@@ -398,7 +401,7 @@ export function Chart({
                     ms: slowResponseThresholdMs,
                   }),
                   position: "insideTopRight",
-                  fill: "#f59e0b",
+                  fill: "var(--status-pending)",
                   fontSize: 12,
                 }}
               />
@@ -427,12 +430,12 @@ export function Chart({
                   />
                 )
               )}
-          </LineChart>
+          </ComposedChart>
         </ChartContainer>
       </CardContent>
 
-      <CardFooter className="flex flex-col items-stretch space-y-0 border-t p-0">
-        <div className="grid grid-cols-1 md:grid-cols-4">
+      <CardFooter className="flex flex-col items-stretch space-y-0 border-t p-0 [.border-t]:pt-0">
+        <div className="grid grid-cols-2 md:grid-cols-4">
           {statsArray.map(
             (item: {
               key: string;
@@ -441,12 +444,12 @@ export function Chart({
             }) => (
               <div
                 key={item.key}
-                className="flex flex-1 flex-col justify-center gap-1  px-6 py-4 text-left even:border-l sm:border-l sm:border-t-0 sm:px-8 sm:py-6"
+                className="flex flex-col gap-1.5 border-l px-5 py-4 first:border-l-0 max-md:odd:border-l-0"
               >
                 <span className="text-xs text-muted-foreground">
                   {item.label}
                 </span>
-                <span className="text-lg font-bold leading-none sm:text-3xl">
+                <span className="text-lg font-semibold leading-none tabular-nums">
                   {item.value === undefined ? (
                     <>&nbsp;</>
                   ) : item.value === null ? (

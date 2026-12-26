@@ -110,7 +110,7 @@ export function KumaImport() {
         </h3>
         <p className="text-sm text-muted-foreground">
           {t("settings.workspace_import.kuma.description")}{" "}
-          <a href={GUIDE_URL} target="_blank" rel="noopener noreferrer" className="underline text-blue-600">
+          <a href={GUIDE_URL} target="_blank" rel="noopener noreferrer" className="underline text-link">
             {t("settings.workspace_import.kuma.guide")}
           </a>
         </p>

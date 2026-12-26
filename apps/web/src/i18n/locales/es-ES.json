@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Añadir todos los monitores con una etiqueta",
     "add_monitors_with_tag_failed": "No se pudieron añadir los monitores de la etiqueta",
     "all": "Todos",
-    "back": "Atrás",
     "cancel": "Cancelar",
     "clear_all": "Borrar todo",
     "clear_all_filters": "Borrar todos los filtros",
@@ -406,7 +405,6 @@
     "security": "Seguridad",
     "select": "Seleccionar",
     "select_monitors": "Seleccionar monitores…",
-    "select_tags": "Seleccionar etiquetas",
     "settings": "Configuración",
     "tags": "Etiquetas",
     "unknown": "Desconocido",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Filtrar por etiquetas",
     "filters": {
       "monitor_status": "Estado",
-      "monitor_status_placeholder": "Estado del monitor",
-      "search_placeholder": "Buscar monitores por nombre...",
-      "status_placeholder": "Estado"
+      "search_placeholder": "Buscar monitores por nombre..."
     },
     "form": {
       "buttons": {
@@ -1121,6 +1117,12 @@
         "use_direct_tls": "Usar TLS directo (SMTPS)",
         "use_direct_tls_description": "Conexión TLS directa (SMTPS) en lugar de STARTTLS. Requerido para el puerto 465. Si no está marcado, usa STARTTLS (para los puertos 587/25).",
         "port_465_warning": "El puerto 465 normalmente requiere TLS directo (SMTPS). Por favor, active “Usar TLS directo (SMTPS)” para conexiones seguras."
+      },
+      "sections": {
+        "general": "Qué se comprueba y con qué nombre lo verás.",
+        "intervals": "Con qué frecuencia se comprueba y cuántos fallos lo dan por caído.",
+        "notifications": "Quién se entera cuando cambia el estado.",
+        "organize_title": "Etiquetas y ubicación"
       }
     },
     "page": {
@@ -1193,10 +1195,15 @@
         "paused": "Pausado",
         "pending": "Pendiente",
         "up": "En línea"
-      }
+      },
+      "last_check": "Última comprobación"
     },
     "stale": {
       "not_checked_since": "Sin comprobar desde {{time}}"
+    },
+    "overview": {
+      "down": "Monitores caídos: {{number}}",
+      "none_down": "Ningún monitor está caído"
     }
   },
   "navigation": {
@@ -2160,8 +2167,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Monitores afectados",
-    "affected_monitors_info": "Selecciona los monitores que se verán afectados por este mantenimiento",
     "auto_refresh_interval": "Intervalo de actualización automática (segundos)",
     "basic_information": "Información básica",
     "create_status_page": "Crear página de estado",
@@ -2324,7 +2329,6 @@
     "average": "Promedio",
     "last_24_hours": "Últimas 24 horas",
     "last_3_hours": "Últimas 3 horas",
-    "last_3_months": "Últimos 3 meses",
     "last_30_minutes": "Últimos 30 minutos",
     "last_6_hours": "Últimas 6 horas",
     "last_7_days": "Últimos 7 días",

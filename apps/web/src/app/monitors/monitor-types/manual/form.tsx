@@ -1,4 +1,4 @@
-import { Card, CardContent } from "@/components/ui/card";
+import { FormSection } from "@/components/section-card";
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
@@ -15,57 +15,56 @@ const ManualForm = () => {
 
   return (
     <>
-      <Card>
-        <CardContent className="space-y-4">
-          <General />
-        </CardContent>
-      </Card>
+      <FormSection
+        title={t("ui.general")}
+        description={t("monitors.form.sections.general")}
+      >
+        <General />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <FormField
-            control={form.control}
-            name="manual_status"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("monitors.filters.monitor_status")}</FormLabel>
-                {/* The select calls back with nothing when its value is set from outside */}
-                <Select value={field.value ?? ""} onValueChange={(value) => value && field.onChange(value)}>
-                  <FormControl>
-                    <SelectTrigger data-testid="manual-status-select">
-                      <SelectValue />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="up">{t("monitors.view.status.up")}</SelectItem>
-                    <SelectItem value="down">{t("monitors.view.status.down")}</SelectItem>
-                  </SelectContent>
-                </Select>
-                <FormDescription>{t("monitors.form.manual.description")}</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </CardContent>
-      </Card>
+      <FormSection title={t("monitors.view.set_status")}>
+        <FormField
+          control={form.control}
+          name="manual_status"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("monitors.filters.monitor_status")}</FormLabel>
+              {/* The select calls back with nothing when its value is set from outside */}
+              <Select value={field.value ?? ""} onValueChange={(value) => value && field.onChange(value)}>
+                <FormControl>
+                  <SelectTrigger data-testid="manual-status-select">
+                    <SelectValue />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="up">{t("monitors.view.status.up")}</SelectItem>
+                  <SelectItem value="down">{t("monitors.view.status.down")}</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormDescription>{t("monitors.form.manual.description")}</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <Tags />
-        </CardContent>
-      </Card>
+      <FormSection title={t("monitors.form.sections.organize_title")}>
+        <Tags />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <Notifications onNewNotifier={() => setNotifierSheetOpen(true)} />
-        </CardContent>
-      </Card>
+      <FormSection
+        title={t("monitors.form.shared.notifications.title")}
+        description={t("monitors.form.sections.notifications")}
+      >
+        <Notifications onNewNotifier={() => setNotifierSheetOpen(true)} />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <Intervals noChecks />
-        </CardContent>
-      </Card>
+      <FormSection
+        title={t("ui.intervals_retries")}
+        description={t("monitors.form.sections.intervals")}
+      >
+        <Intervals noChecks />
+      </FormSection>
     </>
   );
 };

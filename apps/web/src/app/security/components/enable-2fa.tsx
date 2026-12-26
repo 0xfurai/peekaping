@@ -17,7 +17,8 @@ import {
 } from "@/api/@tanstack/react-query.gen";
 import { toast } from "sonner";
 import { useMutation } from "@tanstack/react-query";
-import { TypographyH4, TypographyH5 } from "@/components/ui/typography";
+import { FormSection } from "@/components/section-card";
+import { TypographyH5 } from "@/components/ui/typography";
 import { useState } from "react";
 import { useAuthStore } from "@/store/auth";
 import QRCode from "react-qr-code";
@@ -119,13 +120,12 @@ const Enable2FA = () => {
   };
 
   return (
-    <div className="flex flex-col gap-4 mt-8">
-      <TypographyH4>Enable Two-Factor Authentication (2FA)</TypographyH4>
+    <FormSection title="Enable Two-Factor Authentication (2FA)">
       {step === "password" && (
         <Form {...passwordForm}>
           <form
             onSubmit={passwordForm.handleSubmit(handlePasswordSubmit)}
-            className="space-y-6 max-w-[600px]"
+            className="space-y-5"
           >
             <FormField
               control={passwordForm.control}
@@ -176,7 +176,7 @@ const Enable2FA = () => {
           <Form {...setupForm}>
             <form
               onSubmit={setupForm.handleSubmit(handle2FASubmit)}
-              className="space-y-6 max-w-[600px]"
+              className="space-y-5"
             >
               <FormField
                 control={setupForm.control}
@@ -203,7 +203,7 @@ const Enable2FA = () => {
           </Form>
         </div>
       )}
-    </div>
+    </FormSection>
   );
 };
 

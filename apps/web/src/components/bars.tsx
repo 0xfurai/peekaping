@@ -19,6 +19,8 @@ type BarHistoryProps = {
   barHeight?: number;
   borderRadius?: number;
   tooltip?: boolean;
+  // Widens the bars to fill the container when there are fewer than fit in it
+  stretch?: boolean;
   // The hostname of every probe instance on record, by id. A heartbeat's tooltip names its instance
   // by the hostname here, else by the first 8 characters of the id.
   instanceHostnames?: ReadonlyMap<string, string>;
@@ -31,6 +33,7 @@ const BarHistory: React.FC<BarHistoryProps> = ({
   barHeight = 24,
   borderRadius = 3,
   tooltip = true,
+  stretch = false,
   instanceHostnames,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -63,7 +66,7 @@ const BarHistory: React.FC<BarHistoryProps> = ({
 
   const trimmedData = data.slice(-visibleCount);
   const paddedData = Array.from({
-    length: Math.max(0, visibleCount - trimmedData.length),
+    length: stretch ? 0 : Math.max(0, visibleCount - trimmedData.length),
   })
     .fill(null)
     .concat(trimmedData) as (HistoryHeartbeat | null)[];
@@ -84,14 +87,14 @@ const BarHistory: React.FC<BarHistoryProps> = ({
               <div
                 key={idx}
                 data-testid="heartbeat-bar-segment"
-                className={cn("flex-shrink-0 h-full bg-gray-300", {
-                  "bg-green-500": value?.status === 1,
-                  "bg-red-500": value?.status === 0 || value?.status === 2,
-                  "bg-blue-500": value?.status === 3,
+                className={cn("flex-shrink-0 h-full bg-muted-foreground/25", {
+                  "bg-status-up": value?.status === 1,
+                  "bg-status-down": value?.status === 0 || value?.status === 2,
+                  "bg-status-maintenance": value?.status === 3,
                 })}
                 style={{
                   width: `${segmentWidth}px`,
-                  // marginRight: `${idx < paddedData.length - 1 ? gap : 0}px`,
+                  flexGrow: stretch ? 1 : undefined,
                   borderRadius,
                 }}
               />

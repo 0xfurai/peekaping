@@ -36,7 +36,7 @@ export default function PagerDutyForm() {
                   href="https://support.pagerduty.com/docs/services-and-integrations"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline text-blue-600"
+                  className="underline text-link"
                 >
                   {t("notifications.form.pagerduty.learn_more_label")}
                 </a>

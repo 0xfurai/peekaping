@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Lisa kõik sildiga monitoorid",
     "add_monitors_with_tag_failed": "Sildi monitoore ei õnnestunud lisada",
     "all": "Kõik",
-    "back": "Tagasi",
     "cancel": "Tühista",
     "clear_all": "Tühjenda kõik",
     "clear_all_filters": "Eemalda kõik filtrid",
@@ -406,7 +405,6 @@
     "security": "Turvalisus",
     "select": "Vali",
     "select_monitors": "Vali monitoorid…",
-    "select_tags": "Vali sildid",
     "settings": "Seaded",
     "tags": "Märgid",
     "unknown": "Tundmatu",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Filtreerimine siltide järgi",
     "filters": {
       "monitor_status": "Staatus",
-      "monitor_status_placeholder": "Monitoori olek",
-      "search_placeholder": "Otsi monitoore nime järgi...",
-      "status_placeholder": "Staatus"
+      "search_placeholder": "Otsi monitoore nime järgi..."
     },
     "form": {
       "buttons": {
@@ -1121,6 +1117,12 @@
         "use_direct_tls": "Kasuta otsest TLS (SMTPS)",
         "use_direct_tls_description": "Kasuta otse TLS-ühendust (SMTPS) STARTTLS-i asemel. See on vajalik pordi 465 puhul. Kui valikut ei märgi, kasutatakse STARTTLS-i (portidel 587/25).",
         "port_465_warning": "Port 465 nõuab tavaliselt otse TLS (SMTPS). Palun aktiveerige 'Kasutage otse TLS (SMTPS)' turvaliste ühenduste jaoks."
+      },
+      "sections": {
+        "general": "Mida kontrollida ja millise nime all seda näed.",
+        "intervals": "Kui tihti kontrollida ja mitu tõrget tähendab, et see on maas.",
+        "notifications": "Kes saab teada, kui olek muutub.",
+        "organize_title": "Märgid ja asukoht"
       }
     },
     "page": {
@@ -1193,10 +1195,15 @@
         "paused": "Peatatud",
         "pending": "Ootel",
         "up": "Ülal"
-      }
+      },
+      "last_check": "Viimane kontroll"
     },
     "stale": {
       "not_checked_since": "Pole kontrollitud alates {{time}}"
+    },
+    "overview": {
+      "down": "Maas olevad monitoorid: {{number}}",
+      "none_down": "Ükski monitoor pole maas"
     }
   },
   "navigation": {
@@ -2160,8 +2167,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Mõjutatud monitoorid",
-    "affected_monitors_info": "Vali monitoorid, mida see hooldus mõjutab",
     "auto_refresh_interval": "Automaatse värskendamise intervall (sekundites)",
     "basic_information": "Põhilised andmed",
     "create_status_page": "Loo olekuleht",
@@ -2324,7 +2329,6 @@
     "average": "Keskmine",
     "last_24_hours": "Viimased 24 tundi",
     "last_3_hours": "Viimased 3 tundi",
-    "last_3_months": "Viimased 3 kuud",
     "last_30_minutes": "Viimased 30 minutit",
     "last_6_hours": "Viimased 6 tundi",
     "last_7_days": "Viimased 7 päeva",

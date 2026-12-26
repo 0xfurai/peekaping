@@ -1,4 +1,3 @@
-import { TypographyH4 } from "@/components/ui/typography";
 import { useMonitorFormContext } from "../../context/monitor-form-context";
 import { FormControl, FormDescription, FormField, FormItem, FormLabel } from "@/components/ui/form";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -12,8 +11,6 @@ const OpenRelay = () => {
 
   return (
     <>
-      <TypographyH4>{t("monitors.form.smtp.open_relay_title")}</TypographyH4>
-
       <FormField
         control={form.control}
         name="test_open_relay"

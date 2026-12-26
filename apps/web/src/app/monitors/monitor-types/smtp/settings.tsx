@@ -1,4 +1,3 @@
-import { TypographyH4 } from "@/components/ui/typography";
 import { useMonitorFormContext } from "../../context/monitor-form-context";
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -36,8 +35,6 @@ const SMTPSettings = () => {
 
   return (
     <>
-      <TypographyH4>{t("monitors.form.smtp.title")}</TypographyH4>
-
       <FormField
         control={form.control}
         name="host"

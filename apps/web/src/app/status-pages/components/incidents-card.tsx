@@ -21,7 +21,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { useTimezone } from "@/context/timezone-context";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { formatDateToTimezone } from "@/lib/formatDateToTimezone";
@@ -51,16 +52,16 @@ const IncidentsCard = ({ statusPageId }: { statusPageId: string }) => {
   const format = (time: string) => formatDateToTimezone(time, timezone);
 
   return (
-    <Card className="max-w-[600px]">
-      <CardHeader className="flex flex-row items-center justify-between gap-2">
+    <SectionCard>
+      <CardHeader>
         <CardTitle>{t("status_pages.incidents.title")}</CardTitle>
-        <Button type="button" variant="outline" size="sm" onClick={() => setEditing("new")}>
+        <CardDescription>{t("status_pages.incidents.info")}</CardDescription>
+        <Button type="button" variant="outline" size="sm" className="mt-2 w-fit" onClick={() => setEditing("new")}>
           <Plus className="h-4 w-4" />
           {t("status_pages.incidents.post")}
         </Button>
       </CardHeader>
       <CardContent className="space-y-3">
-        <p className="text-sm text-muted-foreground">{t("status_pages.incidents.info")}</p>
         {isError && <LoadError onRetry={refetch} />}
         {!isLoading && !isError && incidents.length === 0 && (
           <p className="text-sm">{t("status_pages.incidents.none")}</p>
@@ -144,7 +145,7 @@ const IncidentsCard = ({ statusPageId }: { statusPageId: string }) => {
           <AlertDialogFooter>
             <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-red-600 hover:bg-red-700"
+              className="bg-destructive text-white hover:bg-destructive/90"
               onClick={() => deleting && remove.mutate({ path: { ...path, incidentId: deleting.id } })}
             >
               {t("common.delete")}
@@ -152,7 +153,7 @@ const IncidentsCard = ({ statusPageId }: { statusPageId: string }) => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Card>
+    </SectionCard>
   );
 };
 

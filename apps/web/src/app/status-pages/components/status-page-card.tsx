@@ -1,7 +1,6 @@
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal, ExternalLink, Trash } from "lucide-react";
+import { ListRow } from "@/components/list-panel";
+import { Globe, MoreHorizontal, ExternalLink, Trash } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,7 +25,7 @@ import {
 } from "@/api/@tanstack/react-query.gen";
 import { toast } from "sonner";
 import { useState } from "react";
-import { commonMutationErrorHandler } from "@/lib/utils";
+import { cn, commonMutationErrorHandler } from "@/lib/utils";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 
 interface StatusPageCardProps {
@@ -71,55 +70,48 @@ const StatusPageCard = ({ statusPage, onClick }: StatusPageCardProps) => {
 
   return (
     <>
-      <Card
-        className="mb-2 p-2 hover:cursor-pointer light:hover:bg-gray-100 dark:hover:bg-zinc-800"
-        onClick={onClick}
-      >
-        <CardContent className="px-2">
-          <div className="flex justify-between">
-            <div className="flex items-center">
-              <div className="text-sm text-gray-500 mr-4 min-w-[60px]">
-                <Badge variant={statusPage.published ? "default" : "secondary"}>
-                  {statusPage.published ? t("status_pages.published_status") : t("status_pages.draft_status")}
-                </Badge>
-              </div>
+      <ListRow
+        icon={Globe}
+        title={statusPage.title}
+        badges={
+          <span
+            className={cn(
+              "flex items-center gap-1.5 text-xs font-medium",
+              statusPage.published ? "text-status-up" : "text-muted-foreground"
+            )}
+          >
+            <span className="size-1.5 rounded-full bg-current" aria-hidden />
+            {statusPage.published ? t("status_pages.published_status") : t("status_pages.draft_status")}
+          </span>
+        }
+        meta={`/status/${statusPage.slug}`}
+        onClick={() => onClick?.()}
+        actions={
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label={t("security.api_keys.table.headers.actions")}>
+                  <MoreHorizontal className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={handleView}>
+                  <ExternalLink className="mr-2 h-4 w-4" />
+                  {t("status_pages.view_page")}
+                </DropdownMenuItem>
 
-              <div className="flex flex-col min-w-[100px]">
-                <h3 className="font-bold mb-1">{statusPage.title}</h3>
-                <Badge variant="outline">
-                  {"/status/" + statusPage.slug || "No slug"}
-                </Badge>
-              </div>
-            </div>
-
-            <div className="flex items-center">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm">
-                    <MoreHorizontal className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={handleView}>
-                    <ExternalLink className="mr-2 h-4 w-4" />
-                    {t("status_pages.view_page")}
-                  </DropdownMenuItem>
-
-                  <DropdownMenuItem
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setIsDeleteDialogOpen(true);
-                    }}
-                  >
-                    <Trash className="mr-2 h-4 w-4" />
-                    {t("common.delete")}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsDeleteDialogOpen(true);
+                  }}
+                >
+                  <Trash className="mr-2 h-4 w-4" />
+                  {t("common.delete")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+        }
+      />
 
       <AlertDialog
         open={isDeleteDialogOpen}
@@ -138,7 +130,7 @@ const StatusPageCard = ({ statusPage, onClick }: StatusPageCardProps) => {
             <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
-              className="bg-red-600 hover:bg-red-700"
+              className="bg-destructive text-white hover:bg-destructive/90"
             >
               {t("common.delete")}
             </AlertDialogAction>

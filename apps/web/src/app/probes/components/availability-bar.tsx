@@ -77,8 +77,8 @@ const TimeBar = ({
   </div>
 );
 
-const ONLINE = "bg-green-600 dark:bg-green-500";
-const OFFLINE = "bg-red-600 dark:bg-red-500";
+const ONLINE = "bg-status-up";
+const OFFLINE = "bg-status-down";
 const NO_DATA = "bg-muted-foreground/25";
 
 const useFormatTime = () => {

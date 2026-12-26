@@ -3,7 +3,6 @@ import { MultiSelect } from "@/components/multi-select";
 import { FormControl, FormField, FormLabel, FormMessage, FormDescription, FormItem } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { TypographyH4 } from "@/components/ui/typography";
 import { useFormContext, useWatch } from "react-hook-form";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { acceptedStatusCodeOptions } from "./accepted-status-codes";
@@ -21,8 +20,6 @@ const Advanced = () => {
 
   return (
     <>
-      <TypographyH4>{t("monitors.form.http.advanced.title")}</TypographyH4>
-
       <FormField
         control={form.control}
         name="accepted_statuscodes"

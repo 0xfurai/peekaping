@@ -371,7 +371,6 @@
     "add_monitors_with_tag": "Дадаць усе маніторы з тэгам",
     "add_monitors_with_tag_failed": "Не ўдалося дадаць маніторы тэга",
     "all": "Усе",
-    "back": "Назад",
     "cancel": "Адмена",
     "clear_all": "Ачысціць усе",
     "clear_all_filters": "Ачысціць усе фільтры",
@@ -406,7 +405,6 @@
     "security": "Бяспека",
     "select": "Выбраць",
     "select_monitors": "Выберыце маніторы...",
-    "select_tags": "Абярыце тэгі",
     "settings": "Налады",
     "tags": "Тэгі",
     "unknown": "Невядомы",
@@ -699,9 +697,7 @@
     "filtering_by_tags": "Фільтрацыя па тэгах",
     "filters": {
       "monitor_status": "Статус",
-      "monitor_status_placeholder": "Статус манітора",
-      "search_placeholder": "Шукайце маніторы па назве...",
-      "status_placeholder": "Статус"
+      "search_placeholder": "Шукайце маніторы па назве..."
     },
     "form": {
       "buttons": {
@@ -1121,6 +1117,12 @@
         "use_direct_tls": "Выкарыстоўваць прамы TLS (SMTPS)",
         "use_direct_tls_description": "Выкарыстоўваць непасрэднае TLS‑злучэнне (SMTPS) замест STARTTLS. Патрабуецца для порта 465. Калі не выбрана, выкарыстоўваецца STARTTLS (для порта 587/25).",
         "port_465_warning": "Порт 465 звычайна патрабуе прамую TLS (SMTPS). Калі ласка, уключыце «Выкарыстоўваць прамую TLS (SMTPS)» для бяспечных злучэнняў."
+      },
+      "sections": {
+        "general": "Што правяраць і пад якой назвай паказваць.",
+        "intervals": "Як часта правяраць і колькі няўдач азначаюць недаступнасць.",
+        "notifications": "Хто даведаецца пра змену стану.",
+        "organize_title": "Тэгі і месцазнаходжанне"
       }
     },
     "page": {
@@ -1193,10 +1195,15 @@
         "paused": "Прыпынены",
         "pending": "У чаканні",
         "up": "Даступны"
-      }
+      },
+      "last_check": "Апошняя праверка"
     },
     "stale": {
       "not_checked_since": "Не правяраўся з {{time}}"
+    },
+    "overview": {
+      "down": "Недаступныя маніторы: {{number}}",
+      "none_down": "Усе маніторы працуюць"
     }
   },
   "navigation": {
@@ -2160,8 +2167,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Уражаныя маніторы",
-    "affected_monitors_info": "Выберыце маніторы, якія будуць закрануты гэтым рамонтам",
     "auto_refresh_interval": "Інтэрвал аўтаматычнага абнаўлення (у секундах)",
     "basic_information": "Асноўная інфармацыя",
     "create_status_page": "Стварыць старонку статусу",
@@ -2324,7 +2329,6 @@
     "average": "сярэдні",
     "last_24_hours": "Апошнія 24 гадзіны",
     "last_3_hours": "Апошнія 3 гадзіны",
-    "last_3_months": "Апошнія 3 месяцы",
     "last_30_minutes": "Апошнія 30 хвілін",
     "last_6_hours": "Апошнія 6 гадзін",
     "last_7_days": "Апошнія 7 дзён",

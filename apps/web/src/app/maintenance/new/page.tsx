@@ -2,7 +2,6 @@ import Layout from "@/layout";
 import CreateEditMaintenance, {
   type MaintenanceFormValues,
 } from "../components/create-edit-form";
-import { BackButton } from "@/components/back-button";
 import {
   getMaintenancesQueryKey,
   postMaintenancesMutation,
@@ -86,8 +85,7 @@ const NewMaintenance = () => {
   };
 
   return (
-    <Layout pageName={t("maintenance.schedule_title")}>
-      <BackButton to="/maintenances" />
+    <Layout parent={{ title: t("navigation.maintenance"), to: "/maintenances" }} pageName={t("maintenance.schedule_title")}>
       <CreateEditMaintenance onSubmit={handleSubmit} />
     </Layout>
   );

@@ -13,9 +13,12 @@ import { invalidateChannelLists } from "../channel-queries";
 const CreateNotificationChannel = ({
   onSuccess,
   isDefault = false,
+  hideTitle = false,
 }: {
   onSuccess: (notifier: NotificationChannelModel) => void;
   isDefault?: boolean;
+  // On a page whose header already says it
+  hideTitle?: boolean;
 }) => {
   const { t } = useLocalizedTranslation();
   const queryClient = useQueryClient();
@@ -37,7 +40,7 @@ const CreateNotificationChannel = ({
     });
   };
 
-  return <CreateEditNotificationChannel onSubmit={handleSubmit} />;
+  return <CreateEditNotificationChannel onSubmit={handleSubmit} hideTitle={hideTitle} />;
 };
 
 export default CreateNotificationChannel;

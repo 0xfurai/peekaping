@@ -59,7 +59,8 @@ describe("the monitor page", () => {
   it("offers the status buttons on a manual monitor, with the one that is set pressed", () => {
     const html = page(monitor({ type: "manual", config: '{"status":"down"}' }));
 
-    const buttons = [...html.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*>([^<]*)<\/button>/g)].map((m) => [m[2], m[1]]);
+    const status = html.slice(html.indexOf('data-testid="manual-status"')).split("</div>")[0];
+    const buttons = [...status.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*>([^<]*)<\/button>/g)].map((m) => [m[2], m[1]]);
     expect(buttons).toEqual([
       [text("monitors.view.status.up"), "false"],
       [text("monitors.view.status.down"), "true"],

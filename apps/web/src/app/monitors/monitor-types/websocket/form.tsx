@@ -1,5 +1,5 @@
 import { TypographyH4 } from "@/components/ui/typography";
-import { Card, CardContent } from "@/components/ui/card";
+import { FormSection } from "@/components/section-card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -23,111 +23,110 @@ const WebsocketForm = () => {
 
   return (
     <>
-      <Card>
-        <CardContent className="space-y-4">
-          <General />
-        </CardContent>
-      </Card>
+      <FormSection
+        title={t("ui.general")}
+        description={t("monitors.form.sections.general")}
+      >
+        <General />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <TypographyH4>{t("monitors.form.websocket.title")}</TypographyH4>
-          <FormField
-            control={form.control}
-            name="url"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>URL</FormLabel>
-                <FormControl>
-                  <Input placeholder="wss://" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+      <FormSection title="URL">
+        <TypographyH4>{t("monitors.form.websocket.title")}</TypographyH4>
+        <FormField
+          control={form.control}
+          name="url"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>URL</FormLabel>
+              <FormControl>
+                <Input placeholder="wss://" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-          <FormField
-            control={form.control}
-            name="subprotocols"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("monitors.form.websocket.subprotocols")}</FormLabel>
-                <FormControl>
-                  <Input placeholder="graphql-ws" {...field} value={field.value ?? ""} />
-                </FormControl>
-                <FormDescription>{t("monitors.form.websocket.subprotocols_description")}</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+        <FormField
+          control={form.control}
+          name="subprotocols"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("monitors.form.websocket.subprotocols")}</FormLabel>
+              <FormControl>
+                <Input placeholder="graphql-ws" {...field} value={field.value ?? ""} />
+              </FormControl>
+              <FormDescription>{t("monitors.form.websocket.subprotocols_description")}</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-          <FormField
-            control={form.control}
-            name="headers"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("monitors.form.http.options.headers")}</FormLabel>
-                <FormControl>
-                  <Textarea placeholder={headersPlaceholder} {...field} value={field.value ?? ""} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+        <FormField
+          control={form.control}
+          name="headers"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("monitors.form.http.options.headers")}</FormLabel>
+              <FormControl>
+                <Textarea placeholder={headersPlaceholder} {...field} value={field.value ?? ""} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-          <FormField
-            control={form.control}
-            name="ignore_tls_errors"
-            render={({ field }) => (
-              <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                <FormControl>
-                  <Checkbox checked={field.value ?? false} onCheckedChange={field.onChange} />
-                </FormControl>
-                <div className="space-y-1 leading-none">
-                  <FormLabel>{t("monitors.form.redis.ignore_tls_label")}</FormLabel>
-                  <FormDescription>{t("monitors.form.http.advanced.ignore_tls_description")}</FormDescription>
-                </div>
-              </FormItem>
-            )}
-          />
+        <FormField
+          control={form.control}
+          name="ignore_tls_errors"
+          render={({ field }) => (
+            <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+              <FormControl>
+                <Checkbox checked={field.value ?? false} onCheckedChange={field.onChange} />
+              </FormControl>
+              <div className="space-y-1 leading-none">
+                <FormLabel>{t("monitors.form.redis.ignore_tls_label")}</FormLabel>
+                <FormDescription>{t("monitors.form.http.advanced.ignore_tls_description")}</FormDescription>
+              </div>
+            </FormItem>
+          )}
+        />
 
-          <FormField
-            control={form.control}
-            name="ignore_accept_header"
-            render={({ field }) => (
-              <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                <FormControl>
-                  <Checkbox checked={field.value ?? false} onCheckedChange={field.onChange} />
-                </FormControl>
-                <div className="space-y-1 leading-none">
-                  <FormLabel>{t("monitors.form.websocket.ignore_accept")}</FormLabel>
-                  <FormDescription>{t("monitors.form.websocket.ignore_accept_description")}</FormDescription>
-                </div>
-              </FormItem>
-            )}
-          />
-        </CardContent>
-      </Card>
+        <FormField
+          control={form.control}
+          name="ignore_accept_header"
+          render={({ field }) => (
+            <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+              <FormControl>
+                <Checkbox checked={field.value ?? false} onCheckedChange={field.onChange} />
+              </FormControl>
+              <div className="space-y-1 leading-none">
+                <FormLabel>{t("monitors.form.websocket.ignore_accept")}</FormLabel>
+                <FormDescription>{t("monitors.form.websocket.ignore_accept_description")}</FormDescription>
+              </div>
+            </FormItem>
+          )}
+        />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <Tags />
-          <Probe />
-          <LocationRule />
-        </CardContent>
-      </Card>
+      <FormSection title={t("monitors.form.sections.organize_title")}>
+        <Tags />
+        <Probe />
+        <LocationRule />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <Notifications onNewNotifier={() => setNotifierSheetOpen(true)} />
-        </CardContent>
-      </Card>
+      <FormSection
+        title={t("monitors.form.shared.notifications.title")}
+        description={t("monitors.form.sections.notifications")}
+      >
+        <Notifications onNewNotifier={() => setNotifierSheetOpen(true)} />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <Intervals />
-        </CardContent>
-      </Card>
+      <FormSection
+        title={t("ui.intervals_retries")}
+        description={t("monitors.form.sections.intervals")}
+      >
+        <Intervals />
+      </FormSection>
     </>
   );
 };
