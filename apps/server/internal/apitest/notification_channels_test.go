@@ -12,10 +12,11 @@ import (
 )
 
 type channelResponse struct {
-	ID     string `json:"id"`
-	Name   string `json:"name"`
-	Type   string `json:"type"`
-	Active bool   `json:"active"`
+	ID     string   `json:"id"`
+	Name   string   `json:"name"`
+	Type   string   `json:"type"`
+	Active bool     `json:"active"`
+	Events []string `json:"events"`
 }
 
 func TestNotificationChannelsAPI_ManagesChannel(t *testing.T) {
@@ -36,6 +37,38 @@ func TestNotificationChannelsAPI_ManagesChannel(t *testing.T) {
 
 	decode[any](t, a.request(t, http.MethodDelete, path, nil, a.asAdmin), http.StatusOK)
 	assert.Equal(t, http.StatusNotFound, a.request(t, http.MethodGet, path, nil, a.asAdmin).Code)
+}
+
+func TestNotificationChannelsAPI_SelectsAndResetsEvents(t *testing.T) {
+	a := newAppWithAdmin(t)
+	const channels = "/api/v1/notification-channels"
+	body := webhookChannelBody("Pager")
+	created := decode[channelResponse](t, a.request(t, http.MethodPost, channels, with(body, "events", []string{"down"}), a.asAdmin), http.StatusCreated)
+	path := channels + "/" + created.ID
+	read := func() []string {
+		return decode[channelResponse](t, a.request(t, http.MethodGet, path, nil, a.asAdmin), http.StatusOK).Events
+	}
+
+	assert.Equal(t, []string{"down"}, created.Events)
+	decode[any](t, a.request(t, http.MethodPatch, path, map[string]any{"name": "Renamed"}, a.asAdmin), http.StatusOK)
+	assert.Equal(t, []string{"down"}, read())
+	decode[any](t, a.request(t, http.MethodPut, path, webhookChannelBody("Old client"), a.asAdmin), http.StatusOK)
+	assert.Equal(t, []string{"down"}, read())
+
+	for _, selection := range [][]string{{"down", "up"}, {}} {
+		decode[any](t, a.request(t, http.MethodPatch, path, map[string]any{"events": selection}, a.asAdmin), http.StatusOK)
+		assert.ElementsMatch(t, selection, read())
+	}
+	for _, selection := range [][]string{{"probe_offline"}, {}} {
+		decode[any](t, a.request(t, http.MethodPut, path, with(body, "events", selection), a.asAdmin), http.StatusOK)
+		assert.ElementsMatch(t, selection, read())
+	}
+
+	for _, invalid := range [][]string{{"dowm"}, {"down", "down"}} {
+		assert.Equal(t, http.StatusBadRequest, a.request(t, http.MethodPost, channels, with(body, "events", invalid), a.asAdmin).Code)
+		assert.Equal(t, http.StatusBadRequest, a.request(t, http.MethodPatch, path, map[string]any{"events": invalid}, a.asAdmin).Code)
+	}
+	assert.Empty(t, read())
 }
 
 func TestNotificationChannelsAPI_CreatesInactiveChannel(t *testing.T) {

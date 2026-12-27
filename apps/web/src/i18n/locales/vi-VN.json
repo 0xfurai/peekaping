@@ -1233,6 +1233,20 @@
     "tags": "Thẻ"
   },
   "notifications": {
+    "events": {
+      "limit": "Chỉ gửi các sự kiện đã chọn",
+      "required": "Chọn ít nhất một sự kiện.",
+      "down": "Không thể truy cập mục tiêu",
+      "up": "Đã truy cập lại được mục tiêu",
+      "certificate_expiry": "Chứng chỉ hết hạn",
+      "domain_expiry": "Tên miền hết hạn",
+      "monitor_stale": "Kiểm tra bị gián đoạn",
+      "monitor_stale_recovered": "Đã tiếp tục kiểm tra",
+      "slow_response": "Phản hồi chậm",
+      "slow_response_recovered": "Thời gian phản hồi trở lại bình thường",
+      "probe_offline": "Đầu dò ngoại tuyến",
+      "probe_online": "Đầu dò trực tuyến"
+    },
     "actions": {
       "test": "Kiểm tra",
       "testing": "Đang kiểm tra…"

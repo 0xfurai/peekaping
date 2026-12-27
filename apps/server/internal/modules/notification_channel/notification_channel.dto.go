@@ -7,11 +7,12 @@ import (
 )
 
 type CreateUpdateDto struct {
-	Name      string `json:"name"`
-	Type      string `json:"type"`
-	Active    bool   `json:"active"`
-	IsDefault bool   `json:"is_default"`
-	Config    string `json:"config"`
+	Name      string   `json:"name"`
+	Type      string   `json:"type"`
+	Active    bool     `json:"active"`
+	IsDefault bool     `json:"is_default"`
+	Events    []string `json:"events,omitempty" validate:"omitempty,unique,dive,oneof=down up certificate_expiry domain_expiry monitor_stale monitor_stale_recovered slow_response slow_response_recovered probe_offline probe_online" doc:"Send only these events. An empty list sends all events. Omit to keep the current selection on update."`
+	Config    string   `json:"config"`
 	activeSet bool
 }
 
@@ -65,9 +66,10 @@ func (dto *TestDto) UnmarshalJSON(data []byte) error {
 }
 
 type PartialUpdateDto struct {
-	Name      *string `json:"name,omitempty"`
-	Type      *string `json:"type,omitempty"`
-	Active    *bool   `json:"active,omitempty"`
-	IsDefault *bool   `json:"is_default,omitempty"`
-	Config    *string `json:"config,omitempty"`
+	Name      *string  `json:"name,omitempty"`
+	Type      *string  `json:"type,omitempty"`
+	Active    *bool    `json:"active,omitempty"`
+	IsDefault *bool    `json:"is_default,omitempty"`
+	Events    []string `json:"events,omitempty" validate:"omitempty,unique,dive,oneof=down up certificate_expiry domain_expiry monitor_stale monitor_stale_recovered slow_response slow_response_recovered probe_offline probe_online" doc:"Send only these events. An empty list sends all events. Omit to keep the current selection on update."`
+	Config    *string  `json:"config,omitempty"`
 }

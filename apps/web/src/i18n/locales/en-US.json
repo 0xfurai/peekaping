@@ -1233,6 +1233,20 @@
     "tags": "Tags"
   },
   "notifications": {
+    "events": {
+      "limit": "Send only selected events",
+      "required": "Select at least one event.",
+      "down": "Monitor down",
+      "up": "Monitor up",
+      "certificate_expiry": "Certificate expiry",
+      "domain_expiry": "Domain expiry",
+      "monitor_stale": "Checks stopped",
+      "monitor_stale_recovered": "Checks resumed",
+      "slow_response": "Slow response",
+      "slow_response_recovered": "Response time back to normal",
+      "probe_offline": "Probe offline",
+      "probe_online": "Probe online"
+    },
     "actions": {
       "test": "Test",
       "testing": "Testing..."

@@ -1233,6 +1233,20 @@
     "tags": "Тагови"
   },
   "notifications": {
+    "events": {
+      "limit": "Шаљи само изабране догађаје",
+      "required": "Изаберите бар један догађај.",
+      "down": "Одредиште није доступно",
+      "up": "Одредиште је поново доступно",
+      "certificate_expiry": "Истек сертификата",
+      "domain_expiry": "Истек домена",
+      "monitor_stale": "Провере су прекинуте",
+      "monitor_stale_recovered": "Провере су настављене",
+      "slow_response": "Спор одговор",
+      "slow_response_recovered": "Време одговора је поново нормално",
+      "probe_offline": "Сонда није повезана",
+      "probe_online": "Сонда је повезана"
+    },
     "actions": {
       "test": "Тест",
       "testing": "Тестујем..."

@@ -56,6 +56,7 @@ func (mr *ServiceImpl) Create(ctx context.Context, workspaceID workspace.ID, ent
 		Type:      entity.Type,
 		Active:    entity.Active,
 		IsDefault: entity.IsDefault,
+		Events:    entity.Events,
 		Config:    &entity.Config,
 	}
 
@@ -96,6 +97,7 @@ func (mr *ServiceImpl) UpdateFull(ctx context.Context, workspaceID workspace.ID,
 		Type:      entity.Type,
 		Active:    entity.Active,
 		IsDefault: entity.IsDefault,
+		Events:    entity.Events,
 		Config:    &entity.Config,
 	}
 
@@ -114,6 +116,7 @@ func (mr *ServiceImpl) UpdatePartial(ctx context.Context, workspaceID workspace.
 		Type:      entity.Type,
 		Active:    entity.Active,
 		IsDefault: entity.IsDefault,
+		Events:    entity.Events,
 		Config:    entity.Config,
 	}
 

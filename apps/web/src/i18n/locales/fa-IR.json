@@ -1233,6 +1233,20 @@
     "tags": "برچسب‌ها"
   },
   "notifications": {
+    "events": {
+      "limit": "فقط رویدادهای انتخاب‌شده ارسال شوند",
+      "required": "حداقل یک رویداد را انتخاب کنید.",
+      "down": "هدف از دسترس خارج شد",
+      "up": "هدف دوباره در دسترس است",
+      "certificate_expiry": "انقضای گواهی",
+      "domain_expiry": "انقضای دامنه",
+      "monitor_stale": "توقف بررسی‌ها",
+      "monitor_stale_recovered": "ازسرگیری بررسی‌ها",
+      "slow_response": "پاسخ کند",
+      "slow_response_recovered": "زمان پاسخ به حالت عادی برگشت",
+      "probe_offline": "کاوشگر آفلاین است",
+      "probe_online": "کاوشگر آنلاین است"
+    },
     "actions": {
       "test": "تست",
       "testing": "در حال آزمایش…"

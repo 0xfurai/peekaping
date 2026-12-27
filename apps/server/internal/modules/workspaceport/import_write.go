@@ -129,7 +129,7 @@ func (w *writer) channels(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		dto := &notification_channel.CreateUpdateDto{Name: c.Name, Type: c.Type, Active: c.Active, IsDefault: c.IsDefault, Config: config}
+		dto := &notification_channel.CreateUpdateDto{Name: c.Name, Type: c.Type, Active: c.Active, IsDefault: c.IsDefault, Events: c.Events, Config: config}
 		made, err := w.s.deps.ChannelService.Create(ctx, w.id, dto)
 		if err != nil {
 			return fmt.Errorf("create notification channel %s: %w", c.Ref, err)

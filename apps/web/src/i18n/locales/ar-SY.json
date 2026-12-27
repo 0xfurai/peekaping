@@ -1233,6 +1233,20 @@
     "tags": "وسوم"
   },
   "notifications": {
+    "events": {
+      "limit": "إرسال الأحداث المحددة فقط",
+      "required": "اختر حدثاً واحداً على الأقل.",
+      "down": "تعذّر الوصول إلى الهدف",
+      "up": "عودة الهدف للعمل",
+      "certificate_expiry": "انتهاء صلاحية الشهادة",
+      "domain_expiry": "انتهاء صلاحية النطاق",
+      "monitor_stale": "توقّف الفحوصات",
+      "monitor_stale_recovered": "استئناف الفحوصات",
+      "slow_response": "بطء الاستجابة",
+      "slow_response_recovered": "عودة وقت الاستجابة إلى طبيعته",
+      "probe_offline": "المسبار غير متصل",
+      "probe_online": "المسبار متصل"
+    },
     "actions": {
       "test": "اختبار",
       "testing": "جارٍ الاختبار..."

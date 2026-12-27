@@ -7,6 +7,7 @@ import {
   postNotificationChannelsMutation,
 } from "@/api/@tanstack/react-query.gen";
 import CreateEditNotificationChannel from "@/app/notification-channels/components/create-edit-notification-channel";
+import type { ChannelEvents } from "@/app/notification-channels/channel-payload";
 import type { NotificationChannelFormValues } from "@/app/notification-channels/channel-types/registry";
 import { Button } from "@/components/ui/button";
 import { useMe } from "@/hooks/useMe";
@@ -37,10 +38,11 @@ export function ChannelStep({ monitorId, onSaved }: { monitorId: string | null; 
     if (monitorId) queryClient.removeQueries({ queryKey: getMonitorsByIdQueryKey({ path: { id: monitorId } }) });
   };
 
-  const submit = async (values: NotificationChannelFormValues) => {
+  const submit = async (values: NotificationChannelFormValues, events: ChannelEvents) => {
     try {
       const result = await createChannelAndLink({
         values,
+        events,
         monitorId,
         create: async (body) => (await createChannel.mutateAsync({ body })).data,
         link,

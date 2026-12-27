@@ -1,16 +1,20 @@
 import type { NotificationChannelCreateUpdateDto } from "@/api";
 import type { NotificationChannelFormValues } from "./channel-types/registry";
 
+export type ChannelEvents = NonNullable<NotificationChannelCreateUpdateDto["events"]>;
+
 // The request body that creates a channel from the form. `isDefault` marks it as the default for
 // new monitors.
 export const channelCreateBody = (
   data: NotificationChannelFormValues,
-  isDefault = false
+  isDefault = false,
+  events: ChannelEvents = []
 ): NotificationChannelCreateUpdateDto => ({
   name: data.name,
   type: data.type,
   config: JSON.stringify(data),
   active: true,
+  events,
   is_default: isDefault,
 });
 

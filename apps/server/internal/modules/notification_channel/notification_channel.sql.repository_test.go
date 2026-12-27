@@ -94,6 +94,7 @@ func TestSQLRepositoryUpdatePartialKeepsOmittedFields(t *testing.T) {
 		channelConfig := `{"webhook_url":"https://hooks.example.com/services/T000/B000/XXXX"}`
 		created, err := repo.Create(ctx, ws, &notification_channel.Model{
 			Name:      "Ops pager (EU)",
+			Events:    []string{"down"},
 			Type:      "webhook",
 			Active:    true,
 			IsDefault: true,
@@ -112,6 +113,14 @@ func TestSQLRepositoryUpdatePartialKeepsOmittedFields(t *testing.T) {
 		require.NoError(t, err)
 		require.NotNil(t, got)
 		assert.False(t, got.Active)
+		assert.Equal(t, []string{"down"}, got.Events)
+		for _, selection := range [][]string{{"up", "domain_expiry"}, {}} {
+			require.NoError(t, repo.UpdatePartial(ctx, ws, created.ID, &notification_channel.UpdateModel{Events: selection}))
+			channel, err := repo.FindByID(ctx, ws, created.ID)
+			require.NoError(t, err)
+			require.NotNil(t, channel)
+			assert.ElementsMatch(t, selection, channel.Events)
+		}
 		assert.Equal(t, "Ops pager (EU)", got.Name)
 		assert.Equal(t, "webhook", got.Type)
 		assert.True(t, got.IsDefault)

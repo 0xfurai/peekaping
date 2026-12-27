@@ -23,6 +23,7 @@ type sqlModel struct {
 	Type        string    `bun:"type,notnull"`
 	Active      bool      `bun:"active,notnull"` // no Bun default: it would replace false with the column default
 	IsDefault   bool      `bun:"is_default,notnull,default:false"`
+	Events      []string  `bun:"events"`
 	Config      *string   `bun:"config"`
 	CreatedAt   time.Time `bun:"created_at,nullzero,notnull,default:current_timestamp"`
 	UpdatedAt   time.Time `bun:"updated_at,nullzero,notnull,default:current_timestamp"`
@@ -36,6 +37,7 @@ func toDomainModelFromSQL(sm *sqlModel) *Model {
 		Type:        sm.Type,
 		Active:      sm.Active,
 		IsDefault:   sm.IsDefault,
+		Events:      sm.Events,
 		Config:      sm.Config,
 		CreatedAt:   sm.CreatedAt,
 		UpdatedAt:   sm.UpdatedAt,
@@ -50,6 +52,7 @@ func toSQLModel(m *Model) *sqlModel {
 		Type:        m.Type,
 		Active:      m.Active,
 		IsDefault:   m.IsDefault,
+		Events:      m.Events,
 		Config:      m.Config,
 		CreatedAt:   m.CreatedAt,
 		UpdatedAt:   m.UpdatedAt,
@@ -171,6 +174,10 @@ func (r *SQLRepositoryImpl) UpdatePartial(ctx context.Context, workspaceID works
 	}
 	if entity.IsDefault != nil {
 		query = query.Set("is_default = ?", *entity.IsDefault)
+		hasUpdates = true
+	}
+	if entity.Events != nil {
+		query = query.Set("events = ?", entity.Events)
 		hasUpdates = true
 	}
 	if entity.Config != nil {

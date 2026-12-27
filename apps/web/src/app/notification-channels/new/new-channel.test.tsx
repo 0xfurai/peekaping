@@ -21,6 +21,14 @@ describe("The new channel page", () => {
     }
   });
 
+  it("keeps the event selection separate from the channel type's config", () => {
+    const body = channelCreateBody(values, false, ["down", "monitor_stale"]);
+    expect(body.events).toEqual(["down", "monitor_stale"]);
+    expect(JSON.parse(body.config!)).toEqual(values);
+    expect(channelCreateBody(values).events).toEqual([]);
+    expect(open("")).toContain(text("notifications.events.limit"));
+  });
+
   it("says a default channel will be ticked on new monitors", () => {
     expect(open("?default=true")).toContain(text("notifications.new.default_hint"));
     expect(open("")).not.toContain(text("notifications.new.default_hint"));

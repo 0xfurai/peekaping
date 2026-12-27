@@ -142,7 +142,7 @@ _Avoid_: Heartbeat retry interval
 ### Notifications
 
 **Notification channel**:
-A configured destination for notifications, such as an email address, a Slack webhook or a Telegram chat. A monitor sends to the channels attached to it. A probe sends its offline and online notifications to its own channels, or, with none, to the channels of its active monitors.
+A configured destination for notifications, such as an email address, a Slack webhook or a Telegram chat. A monitor sends to the channels attached to it. A channel can be set to receive only selected events, such as Down without Up. A probe sends its offline and online notifications to its own channels, or, with none, to the channels of its active monitors.
 _Avoid_: Notifier, notification provider, integration
 
 **Channel type**:

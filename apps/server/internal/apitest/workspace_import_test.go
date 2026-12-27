@@ -209,7 +209,7 @@ func TestWorkspaceImport_AddsEveryRecordAndLinkItHolds(t *testing.T) {
 		doc.Tags = []workspaceport.Tag{docTag("t-ops", "ops"), docTag("t-web", "web")}
 		doc.Proxies = []workspaceport.Proxy{{Ref: "px", Protocol: "http", Host: "proxy.example", Port: 3128, Auth: true, Username: "user", Password: "pass", SensitiveFields: []string{"password"}}}
 		doc.NotificationChannels = []workspaceport.NotificationChannel{{
-			Ref: "c-hook", Name: "Hook", Type: "webhook", Active: true, IsDefault: true,
+			Ref: "c-hook", Name: "Hook", Type: "webhook", Active: true, IsDefault: true, Events: []string{"down", "certificate_expiry"},
 			Config:          workspaceport.ConfigJSON(`{"webhook_url":"https://hooks.example/p?token=QUERY-SECRET","webhook_content_type":"json","webhook_signing_secret":"SIGNING-SECRET"}`),
 			SensitiveFields: []string{"webhook_signing_secret", "webhook_url"},
 		}}
@@ -238,6 +238,7 @@ func TestWorkspaceImport_AddsEveryRecordAndLinkItHolds(t *testing.T) {
 		require.Len(t, stored.NotificationChannels, 1)
 		assert.JSONEq(t, string(doc.NotificationChannels[0].Config), stored.NotificationChannels[0].Config.String(), "and so does a channel's")
 		assert.True(t, stored.NotificationChannels[0].IsDefault)
+		assert.Equal(t, doc.NotificationChannels[0].Events, stored.NotificationChannels[0].Events)
 		storedSite := monitorNamed(t, stored, "Site")
 		assert.Equal(t, stored.Proxies[0].Ref, storedSite.ProxyRef)
 		assert.Equal(t, []string{stored.NotificationChannels[0].Ref}, storedSite.NotificationChannelRefs)
@@ -608,6 +609,7 @@ func TestWorkspaceImport_ARecordInvalidInItselfMakesTheFileInvalid(t *testing.T)
 	doc.NotificationChannels = []workspaceport.NotificationChannel{
 		{Ref: "c1", Name: "Unknown", Type: "carrier-pigeon", Config: workspaceport.ConfigJSON(`{}`)},
 		{Ref: "c2", Name: "Hook", Type: "webhook", Config: workspaceport.ConfigJSON(`{"webhook_content_type":"json"}`)},
+		{Ref: "c4", Name: "Unknown event", Type: "webhook", Events: []string{"dowm"}, Config: workspaceport.ConfigJSON(`{"webhook_url":"https://hooks.example/p","webhook_content_type":"json"}`)},
 		{Ref: "c3", Name: "Not an object", Type: "webhook", Config: workspaceport.ConfigJSON(`"text"`)},
 	}
 	typeless := docHTTPMonitor("m1", "Typeless")
@@ -623,9 +625,10 @@ func TestWorkspaceImport_ARecordInvalidInItselfMakesTheFileInvalid(t *testing.T)
 		assert.Contains(t, found, want)
 	}
 	assertProblem(t, found, "notificationChannel", "c2", "")
+	assertProblem(t, found, "notificationChannel", "c4", "Events")
 	assertProblem(t, found, "monitor", "m1", "")
 	assertProblem(t, found, "settings", "", "dataRetentionDays")
-	assert.Len(t, found, 9, "every problem is listed: %v", found)
+	assert.Len(t, found, 10, "every problem is listed: %v", found)
 }
 
 func TestWorkspaceImport_ALocationRuleThatCanNotBeMetIsRefusedAndNothingIsWritten(t *testing.T) {

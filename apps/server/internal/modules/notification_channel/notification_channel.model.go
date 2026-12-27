@@ -20,6 +20,7 @@ type Model struct {
 	Type        string         `json:"type"`
 	Active      bool           `json:"active"`
 	IsDefault   bool           `json:"is_default"`
+	Events      []string       `json:"events,omitempty" enum:"down,up,certificate_expiry,domain_expiry,monitor_stale,monitor_stale_recovered,slow_response,slow_response_recovered,probe_offline,probe_online" doc:"When absent, this channel receives all events."`
 	Config      *string        `json:"config"`
 	CreatedAt   time.Time      `json:"created_at"`
 	UpdatedAt   time.Time      `json:"updated_at"`
@@ -31,6 +32,7 @@ type UpdateModel struct {
 	Type      *string    `json:"type"`
 	Active    *bool      `json:"active"`
 	IsDefault *bool      `json:"is_default"`
+	Events    []string   `json:"events,omitempty"`
 	Config    *string    `json:"config"`
 	CreatedAt *time.Time `json:"created_at"`
 	UpdatedAt *time.Time `json:"updated_at"`

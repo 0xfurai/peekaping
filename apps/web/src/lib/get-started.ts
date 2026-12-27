@@ -3,7 +3,7 @@ import { httpDefaultValues } from "@/app/monitors/monitor-types/http/schema";
 import { withMinimumIntervals } from "@/app/monitors/monitor-types/shared/intervals-support";
 import { ABSOLUTE_MIN_CHECK_INTERVAL } from "@/hooks/useMinCheckInterval";
 import { serializeMonitor } from "@/app/monitors/monitor-types/registry";
-import { channelCreateBody } from "@/app/notification-channels/channel-payload";
+import { channelCreateBody, type ChannelEvents } from "@/app/notification-channels/channel-payload";
 import type { NotificationChannelFormValues } from "@/app/notification-channels/channel-types/registry";
 
 // Get started: the first-run page of a workspace (`/w/<id>/get-started`). It stores nothing about
@@ -50,16 +50,18 @@ export type CreateChannelAndLinkResult =
 // own, since the channel exists by then and creating it again would make a second one.
 export const createChannelAndLink = async ({
   values,
+  events,
   monitorId,
   create,
   link,
 }: {
   values: NotificationChannelFormValues;
+  events?: ChannelEvents;
   monitorId: string | null;
   create: (body: NotificationChannelCreateUpdateDto) => Promise<{ id: string }>;
   link: (monitorId: string, channelId: string) => Promise<unknown>;
 }): Promise<CreateChannelAndLinkResult> => {
-  const { id: channelId } = await create(channelCreateBody(values, true));
+  const { id: channelId } = await create(channelCreateBody(values, true, events));
   if (monitorId === null) return { kind: "created", channelId };
   return linkChannel({ monitorId, channelId, link });
 };

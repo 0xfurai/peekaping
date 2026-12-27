@@ -1233,6 +1233,20 @@
     "tags": "Tag"
   },
   "notifications": {
+    "events": {
+      "limit": "Hanya kirim peristiwa yang dipilih",
+      "required": "Pilih setidaknya satu peristiwa.",
+      "down": "Target tidak dapat dijangkau",
+      "up": "Target dapat dijangkau kembali",
+      "certificate_expiry": "Sertifikat kedaluwarsa",
+      "domain_expiry": "Domain kedaluwarsa",
+      "monitor_stale": "Pemeriksaan terhenti",
+      "monitor_stale_recovered": "Pemeriksaan dilanjutkan",
+      "slow_response": "Respons lambat",
+      "slow_response_recovered": "Waktu respons kembali normal",
+      "probe_offline": "Probe luring",
+      "probe_online": "Probe daring"
+    },
     "actions": {
       "test": "Tes",
       "testing": "Menguji..."

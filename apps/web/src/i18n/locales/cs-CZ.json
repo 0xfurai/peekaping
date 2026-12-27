@@ -1233,6 +1233,20 @@
     "tags": "Tagy"
   },
   "notifications": {
+    "events": {
+      "limit": "Odesílat pouze vybrané události",
+      "required": "Vyberte alespoň jednu událost.",
+      "down": "Cíl je nedostupný",
+      "up": "Cíl je opět dostupný",
+      "certificate_expiry": "Konec platnosti certifikátu",
+      "domain_expiry": "Konec platnosti domény",
+      "monitor_stale": "Kontroly přerušeny",
+      "monitor_stale_recovered": "Kontroly obnoveny",
+      "slow_response": "Pomalá odpověď",
+      "slow_response_recovered": "Doba odezvy je opět v normě",
+      "probe_offline": "Sonda je offline",
+      "probe_online": "Sonda je online"
+    },
     "actions": {
       "test": "Otestovat",
       "testing": "Probíhá testování..."

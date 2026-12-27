@@ -1233,6 +1233,20 @@
     "tags": "Tagaí"
   },
   "notifications": {
+    "events": {
+      "limit": "Ná seol ach na himeachtaí roghnaithe",
+      "required": "Roghnaigh imeacht amháin ar a laghad.",
+      "down": "An sprioc gan a bheith ar fáil",
+      "up": "An sprioc ar fáil arís",
+      "certificate_expiry": "Dul in éag an teastais",
+      "domain_expiry": "Dul in éag an fhearainn",
+      "monitor_stale": "Seiceálacha stoptha",
+      "monitor_stale_recovered": "Seiceálacha tosaithe arís",
+      "slow_response": "Freagra mall",
+      "slow_response_recovered": "Am freagartha ar ais mar is gnách",
+      "probe_offline": "Tóireadóir as líne",
+      "probe_online": "Tóireadóir ar líne"
+    },
     "actions": {
       "test": "Tástáil",
       "testing": "Ag tástáil..."

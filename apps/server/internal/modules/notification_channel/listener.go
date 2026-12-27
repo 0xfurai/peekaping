@@ -19,6 +19,7 @@ import (
 	"peekaping/internal/modules/workspace"
 	"peekaping/internal/reporting"
 	"runtime/debug"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -154,9 +155,11 @@ func (l *NotificationEventListener) handleProbeEvent(ctx context.Context, probeE
 		return
 	}
 
+	event := "probe_offline"
 	message := fmt.Sprintf("Probe %s has been offline since %s", probeEvent.ProbeName, probeEvent.Since.UTC().Format(staleTimeFormat))
 	status := shared.MonitorStatusDown
 	if online {
+		event = "probe_online"
 		message = fmt.Sprintf("Probe %s is online", probeEvent.ProbeName)
 		status = shared.MonitorStatusUp
 	}
@@ -165,7 +168,7 @@ func (l *NotificationEventListener) handleProbeEvent(ctx context.Context, probeE
 	// A probe belongs to the install, and an instance admin links it to the channels of a
 	// workspace they are in (docs/adr/0005 section 10), so its channels are read across workspaces.
 	// The fallback's channels are the ones linked to monitors, and each is in its monitor's workspace.
-	l.sendToChannels(ctx, l.channelsByID(ctx, nil, ids), message, standIn, nil)
+	l.sendToChannels(ctx, l.channelsByID(ctx, nil, ids), event, message, standIn, nil)
 }
 
 // probeMonitorChannelIDs returns the ids of the channels of the probe's active monitors, each once.
@@ -211,14 +214,16 @@ func (l *NotificationEventListener) handleStaleMonitorEvent(ctx context.Context,
 	}
 
 	since := staleEvent.Since.UTC().Format(staleTimeFormat)
+	event := "monitor_stale"
 	message := fmt.Sprintf("Peekaping has not checked %s since %s", monitorModel.Name, since)
 	if recovered {
+		event = "monitor_stale_recovered"
 		message = fmt.Sprintf("Peekaping is checking %s again. It was not checked from %s", monitorModel.Name, since)
 	} else if reason := unsupportedProbesReason(staleEvent.UnsupportedProbes, monitorModel.Type); reason != "" {
 		message += ": " + reason
 	}
 	// A stale-monitor notification carries no heartbeat
-	l.sendToChannels(ctx, notificationChannels, message, monitorModel, nil)
+	l.sendToChannels(ctx, notificationChannels, event, message, monitorModel, nil)
 }
 
 // unsupportedProbesReason says why no probe checks a monitor when probes don't run its type:
@@ -244,7 +249,11 @@ func (l *NotificationEventListener) handleNotifyEvent(ctx context.Context, hb he
 		return
 	}
 
-	l.sendToChannels(ctx, notificationChannels, withLocations(hb.Msg, monitorModel, hb.Status), monitorModel, &hb)
+	event := "down"
+	if hb.Status == shared.MonitorStatusUp {
+		event = "up"
+	}
+	l.sendToChannels(ctx, notificationChannels, event, withLocations(hb.Msg, monitorModel, hb.Status), monitorModel, &hb)
 }
 
 // withLocations adds to the message of a Down or Up notification where the monitor is Down or Up,
@@ -273,7 +282,7 @@ func (l *NotificationEventListener) handleCertificateExpiryEvent(ctx context.Con
 
 	// A certificate expiry notification carries no heartbeat
 	message := l.formatCertificateExpiryMessage(&certEvent, monitorModel)
-	l.sendToChannels(ctx, notificationChannels, message, monitorModel, nil)
+	l.sendToChannels(ctx, notificationChannels, "certificate_expiry", message, monitorModel, nil)
 }
 
 // handleDomainExpiryEvent notifies that a domain is close to its expiry, or has expired. The
@@ -308,7 +317,7 @@ func (l *NotificationEventListener) handleDomainExpiryEvent(ctx context.Context,
 	message := domainExpiryMessage(event, names)
 	for _, carrier := range carriers {
 		// A domain expiry notification carries no heartbeat
-		l.sendToChannels(ctx, channels[carrier.ID], message, carrier, nil)
+		l.sendToChannels(ctx, channels[carrier.ID], "domain_expiry", message, carrier, nil)
 	}
 }
 
@@ -363,11 +372,15 @@ func (l *NotificationEventListener) handleSlowResponseEvent(ctx context.Context,
 		return
 	}
 
+	event := "slow_response"
+	if recovered {
+		event = "slow_response_recovered"
+	}
 	message := formatSlowResponseMessage(&slowEvent, monitorModel, recovered)
 	noticed := *monitorModel
 	noticed.SlowResponseNotice = &shared.SlowResponseNotice{ProbeID: slowEvent.ProbeID, Recovered: recovered}
 	// A slow-response notification carries no heartbeat so it doesn't masquerade as an outage status change
-	l.sendToChannels(ctx, notificationChannels, message, &noticed, nil)
+	l.sendToChannels(ctx, notificationChannels, event, message, &noticed, nil)
 }
 
 func slowResponseLocationSuffix(m *monitor.Model, probeID string) string {
@@ -506,7 +519,7 @@ func (l *NotificationEventListener) channelsByID(ctx context.Context, workspaceI
 func (l *NotificationEventListener) sendToChannels(
 	ctx context.Context,
 	notificationChannels []*Model,
-	message string,
+	event, message string,
 	monitorModel *monitor.Model,
 	hb *heartbeat.Model,
 ) {
@@ -516,6 +529,9 @@ func (l *NotificationEventListener) sendToChannels(
 	for _, notificationChannel := range notificationChannels {
 		if !notificationChannel.Active {
 			l.logger.Debugf("Skipping inactive notification channel: %s", notificationChannel.Name)
+			continue
+		}
+		if len(notificationChannel.Events) != 0 && !slices.Contains(notificationChannel.Events, event) {
 			continue
 		}
 		provider, ok := l.providers.Get(notificationChannel.Type)

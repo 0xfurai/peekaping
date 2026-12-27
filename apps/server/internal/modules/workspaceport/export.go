@@ -188,7 +188,7 @@ func (s *ServiceImpl) addChannels(ctx context.Context, id workspace.ID, doc *Doc
 			config = *c.Config
 		}
 		doc.NotificationChannels[i] = NotificationChannel{
-			Ref: c.ID, Name: c.Name, Type: c.Type, Active: c.Active, IsDefault: c.IsDefault,
+			Ref: c.ID, Name: c.Name, Type: c.Type, Active: c.Active, IsDefault: c.IsDefault, Events: c.Events,
 			Config: objectConfig(config), SensitiveFields: notification_channel.SensitiveFields(s.deps.Providers, c.Type, config),
 		}
 	}

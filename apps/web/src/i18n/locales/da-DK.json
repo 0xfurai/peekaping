@@ -1233,6 +1233,20 @@
     "tags": "Tags"
   },
   "notifications": {
+    "events": {
+      "limit": "Send kun valgte hændelser",
+      "required": "Vælg mindst én hændelse.",
+      "down": "Målet er utilgængeligt",
+      "up": "Målet er tilgængeligt igen",
+      "certificate_expiry": "Certifikatet udløber",
+      "domain_expiry": "Domænet udløber",
+      "monitor_stale": "Kontroller afbrudt",
+      "monitor_stale_recovered": "Kontroller genoptaget",
+      "slow_response": "Langsomt svar",
+      "slow_response_recovered": "Svartiden er normal igen",
+      "probe_offline": "Sonde offline",
+      "probe_online": "Sonde online"
+    },
     "actions": {
       "test": "Test",
       "testing": "Tester..."

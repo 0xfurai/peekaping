@@ -1233,6 +1233,20 @@
     "tags": "Etiquetas"
   },
   "notifications": {
+    "events": {
+      "limit": "Enviar apenas os eventos selecionados",
+      "required": "Selecione pelo menos um evento.",
+      "down": "Destino indisponível",
+      "up": "Destino novamente disponível",
+      "certificate_expiry": "Expiração do certificado",
+      "domain_expiry": "Expiração do domínio",
+      "monitor_stale": "Verificações interrompidas",
+      "monitor_stale_recovered": "Verificações retomadas",
+      "slow_response": "Resposta lenta",
+      "slow_response_recovered": "Tempo de resposta normalizado",
+      "probe_offline": "Sonda desligada",
+      "probe_online": "Sonda ligada"
+    },
     "actions": {
       "test": "Testar",
       "testing": "A testar..."

@@ -141,6 +141,11 @@ func (ic *Controller) UpdateFull(ctx context.Context, input *UpdateFullInput) (*
 		return nil, lookupErr
 	}
 
+	// Older clients omit events. An explicit [] resets the selection to all events.
+	if notification.Events == nil {
+		notification.Events = current.Events
+	}
+
 	// A secret sent back as the placeholder keeps its saved value
 	config, _, resolveErr := ic.resolveConfig(notification.Type, notification.Config, current)
 	if resolveErr != nil {

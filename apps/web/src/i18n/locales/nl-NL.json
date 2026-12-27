@@ -1233,6 +1233,20 @@
     "tags": "Etiketten"
   },
   "notifications": {
+    "events": {
+      "limit": "Alleen geselecteerde gebeurtenissen versturen",
+      "required": "Selecteer minstens één gebeurtenis.",
+      "down": "Doel onbereikbaar",
+      "up": "Doel weer bereikbaar",
+      "certificate_expiry": "Certificaat verloopt",
+      "domain_expiry": "Domeinnaam verloopt",
+      "monitor_stale": "Controles onderbroken",
+      "monitor_stale_recovered": "Controles hervat",
+      "slow_response": "Trage reactie",
+      "slow_response_recovered": "Reactietijd weer normaal",
+      "probe_offline": "Probe offline",
+      "probe_online": "Probe online"
+    },
     "actions": {
       "test": "Test",
       "testing": "Bezig met testen..."

@@ -1233,6 +1233,20 @@
     "tags": "ტეგები"
   },
   "notifications": {
+    "events": {
+      "limit": "მხოლოდ არჩეული მოვლენების გაგზავნა",
+      "required": "აირჩიეთ მინიმუმ ერთი მოვლენა.",
+      "down": "სამიზნე მიუწვდომელია",
+      "up": "სამიზნე კვლავ ხელმისაწვდომია",
+      "certificate_expiry": "სერტიფიკატის ვადის გასვლა",
+      "domain_expiry": "დომენის ვადის გასვლა",
+      "monitor_stale": "შემოწმებები შეწყდა",
+      "monitor_stale_recovered": "შემოწმებები განახლდა",
+      "slow_response": "ნელი პასუხი",
+      "slow_response_recovered": "პასუხის დრო ნორმას დაუბრუნდა",
+      "probe_offline": "ზონდი გათიშულია",
+      "probe_online": "ზონდი დაკავშირებულია"
+    },
     "actions": {
       "test": "ტესტი",
       "testing": "ტესტირება…"

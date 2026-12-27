@@ -1233,6 +1233,20 @@
     "tags": "Oznake"
   },
   "notifications": {
+    "events": {
+      "limit": "Šalji samo odabrane događaje",
+      "required": "Odaberite barem jedan događaj.",
+      "down": "Odredište nije dostupno",
+      "up": "Odredište je ponovno dostupno",
+      "certificate_expiry": "Istek certifikata",
+      "domain_expiry": "Istek domene",
+      "monitor_stale": "Provjere prekinute",
+      "monitor_stale_recovered": "Provjere nastavljene",
+      "slow_response": "Spor odgovor",
+      "slow_response_recovered": "Vrijeme odgovora ponovno je normalno",
+      "probe_offline": "Sonda nije povezana",
+      "probe_online": "Sonda je povezana"
+    },
     "actions": {
       "test": "Test",
       "testing": "Testiranje..."

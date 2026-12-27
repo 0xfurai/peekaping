@@ -1233,6 +1233,20 @@
     "tags": "Tagi"
   },
   "notifications": {
+    "events": {
+      "limit": "Wysyłaj tylko wybrane zdarzenia",
+      "required": "Wybierz co najmniej jedno zdarzenie.",
+      "down": "Cel niedostępny",
+      "up": "Cel ponownie dostępny",
+      "certificate_expiry": "Wygaśnięcie certyfikatu",
+      "domain_expiry": "Wygaśnięcie domeny",
+      "monitor_stale": "Przerwano kontrole",
+      "monitor_stale_recovered": "Wznowiono kontrole",
+      "slow_response": "Wolna odpowiedź",
+      "slow_response_recovered": "Czas odpowiedzi wrócił do normy",
+      "probe_offline": "Sonda offline",
+      "probe_online": "Sonda online"
+    },
     "actions": {
       "test": "Test",
       "testing": "Testowanie..."

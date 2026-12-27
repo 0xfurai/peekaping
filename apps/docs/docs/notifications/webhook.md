@@ -1,6 +1,6 @@
 # Webhook Notifications
 
-A webhook notification channel sends an HTTP `POST` request to your URL each time a monitor goes Down or comes back Up.
+A webhook notification channel sends an HTTP `POST` request to your URL when an event occurs. You can [choose which events the channel receives](./events.md), such as only when a monitor goes Down.
 
 ## Request body
 

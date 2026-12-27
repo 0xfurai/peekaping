@@ -1233,6 +1233,20 @@
     "tags": "標籤"
   },
   "notifications": {
+    "events": {
+      "limit": "只傳送選取的事件",
+      "required": "請至少選取一種事件。",
+      "down": "監控目標無法使用",
+      "up": "監控目標恢復正常",
+      "certificate_expiry": "憑證到期",
+      "domain_expiry": "網域到期",
+      "monitor_stale": "檢查中斷",
+      "monitor_stale_recovered": "檢查恢復",
+      "slow_response": "回應緩慢",
+      "slow_response_recovered": "回應時間恢復正常",
+      "probe_offline": "探針離線",
+      "probe_online": "探針上線"
+    },
     "actions": {
       "test": "測試",
       "testing": "測試中…"

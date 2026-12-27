@@ -1233,6 +1233,20 @@
     "tags": "Tunnisteet"
   },
   "notifications": {
+    "events": {
+      "limit": "Lähetä vain valitut tapahtumat",
+      "required": "Valitse vähintään yksi tapahtuma.",
+      "down": "Kohde ei ole tavoitettavissa",
+      "up": "Kohde on taas tavoitettavissa",
+      "certificate_expiry": "Varmenteen vanheneminen",
+      "domain_expiry": "Verkkotunnuksen vanheneminen",
+      "monitor_stale": "Tarkistukset keskeytyivät",
+      "monitor_stale_recovered": "Tarkistukset jatkuvat",
+      "slow_response": "Hidas vastaus",
+      "slow_response_recovered": "Vasteaika on palautunut normaaliksi",
+      "probe_offline": "Mittauspisteen yhteys katkesi",
+      "probe_online": "Mittauspisteen yhteys palautui"
+    },
     "actions": {
       "test": "Testaa",
       "testing": "Testataan..."
