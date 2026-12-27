@@ -101,14 +101,7 @@ func (mr *ServiceImpl) UpdateFull(ctx context.Context, workspaceID workspace.ID,
 		Config:    &entity.Config,
 	}
 
-	err := mr.repository.UpdateFull(ctx, workspaceID, id, updateModel)
-	if err != nil {
-		return nil, err
-	}
-
-	// A full update may omit events. Return the selection stored by the
-	// database rather than reconstructing it from the request.
-	return mr.updatedChannel(ctx, workspaceID, id)
+	return mr.repository.UpdateFull(ctx, workspaceID, id, updateModel)
 }
 
 func (mr *ServiceImpl) UpdatePartial(ctx context.Context, workspaceID workspace.ID, id string, entity *PartialUpdateDto) (*Model, error) {
@@ -127,10 +120,6 @@ func (mr *ServiceImpl) UpdatePartial(ctx context.Context, workspaceID workspace.
 		return nil, err
 	}
 
-	return mr.updatedChannel(ctx, workspaceID, id)
-}
-
-func (mr *ServiceImpl) updatedChannel(ctx context.Context, workspaceID workspace.ID, id string) (*Model, error) {
 	updatedModel, err := mr.repository.FindByID(ctx, workspaceID, id)
 	if err != nil {
 		return nil, err

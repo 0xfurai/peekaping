@@ -46,9 +46,12 @@ func (m *MockRepository) FindAll(ctx context.Context, workspaceID workspace.ID, 
 	return args.Get(0).([]*Model), args.Error(1)
 }
 
-func (m *MockRepository) UpdateFull(ctx context.Context, workspaceID workspace.ID, id string, entity *Model) error {
+func (m *MockRepository) UpdateFull(ctx context.Context, workspaceID workspace.ID, id string, entity *Model) (*Model, error) {
 	args := m.Called(ctx, workspaceID, id, entity)
-	return args.Error(0)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*Model), args.Error(1)
 }
 
 func (m *MockRepository) UpdatePartial(ctx context.Context, workspaceID workspace.ID, id string, entity *UpdateModel) error {
@@ -434,9 +437,9 @@ func TestServiceImpl_UpdateFull(t *testing.T) {
 						model.Type == "webhook" &&
 						model.Active == false &&
 						model.IsDefault == true &&
+						model.Events == nil &&
 						*model.Config == "updated-config"
-				})).Return(nil)
-				mr.On("FindByID", mock.Anything, testWorkspace, "test-id").Return(&Model{
+				})).Return(&Model{
 					ID: "test-id", Name: "Updated Channel", Type: "webhook", IsDefault: true,
 					Config: stringPtr("updated-config"), Events: []string{"down"},
 				}, nil)
@@ -463,7 +466,7 @@ func TestServiceImpl_UpdateFull(t *testing.T) {
 				Config:    "updated-config",
 			},
 			mockSetup: func(mr *MockRepository) {
-				mr.On("UpdateFull", mock.Anything, testWorkspace, "test-id", mock.Anything).Return(errors.New("update failed"))
+				mr.On("UpdateFull", mock.Anything, testWorkspace, "test-id", mock.Anything).Return(nil, errors.New("update failed"))
 			},
 			expectedModel: nil,
 			expectedError: errors.New("update failed"),
@@ -480,6 +483,7 @@ func TestServiceImpl_UpdateFull(t *testing.T) {
 
 			ctx := context.Background()
 			result, err := service.UpdateFull(ctx, testWorkspace, tt.id, tt.input)
+			mockRepo.AssertNotCalled(t, "FindByID", mock.Anything, testWorkspace, tt.id)
 
 			if tt.expectedError != nil {
 				assert.Error(t, err)

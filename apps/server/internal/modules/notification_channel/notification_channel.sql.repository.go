@@ -141,7 +141,7 @@ func (r *SQLRepositoryImpl) findAll(ctx context.Context, workspaceID *workspace.
 	return models, nil
 }
 
-func (r *SQLRepositoryImpl) UpdateFull(ctx context.Context, workspaceID workspace.ID, id string, entity *Model) error {
+func (r *SQLRepositoryImpl) UpdateFull(ctx context.Context, workspaceID workspace.ID, id string, entity *Model) (*Model, error) {
 	sm := toSQLModel(entity)
 	sm.UpdatedAt = time.Now()
 
@@ -153,8 +153,15 @@ func (r *SQLRepositoryImpl) UpdateFull(ctx context.Context, workspaceID workspac
 		Where("workspace_id = ?", string(workspaceID)).
 		ExcludeColumn("id", "workspace_id", "created_at").
 		OmitZero().
+		Returning("*").
 		Exec(ctx)
-	return requireOneRow(result, err)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	if err := requireOneRow(result, err); err != nil {
+		return nil, err
+	}
+	return toDomainModelFromSQL(sm), nil
 }
 
 func (r *SQLRepositoryImpl) UpdatePartial(ctx context.Context, workspaceID workspace.ID, id string, entity *UpdateModel) error {
