@@ -23,6 +23,6 @@ type Repository interface {
 	FindAllAnyWorkspace(ctx context.Context, page int, limit int) ([]*Model, error)
 	// UpdateFull returns the row as written, including any event selection the caller omitted.
 	UpdateFull(ctx context.Context, workspaceID workspace.ID, id string, entity *Model) (*Model, error)
-	UpdatePartial(ctx context.Context, workspaceID workspace.ID, id string, entity *UpdateModel) error
+	UpdatePartial(ctx context.Context, workspaceID workspace.ID, id string, entity *UpdateModel) (*Model, error)
 	Delete(ctx context.Context, workspaceID workspace.ID, id string) error
 }

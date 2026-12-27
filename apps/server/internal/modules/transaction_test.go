@@ -431,7 +431,10 @@ func TestNotificationChannelRepository_RunsInTheTransactionInCtx(t *testing.T) {
 			require.NotNil(t, updated)
 			assert.Equal(t, renamed.Name, updated.Name)
 			name := "kept-renamed"
-			require.NoError(t, repo.UpdatePartial(ctx, workspacetest.ID, kept.ID, &notification_channel.UpdateModel{Name: &name}))
+			patched, err := repo.UpdatePartial(ctx, workspacetest.ID, kept.ID, &notification_channel.UpdateModel{Name: &name})
+			require.NoError(t, err)
+			require.NotNil(t, patched)
+			assert.Equal(t, name, patched.Name)
 			require.NoError(t, repo.Delete(ctx, workspacetest.ID, added.ID))
 		})
 

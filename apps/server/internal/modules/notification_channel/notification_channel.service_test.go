@@ -54,9 +54,12 @@ func (m *MockRepository) UpdateFull(ctx context.Context, workspaceID workspace.I
 	return args.Get(0).(*Model), args.Error(1)
 }
 
-func (m *MockRepository) UpdatePartial(ctx context.Context, workspaceID workspace.ID, id string, entity *UpdateModel) error {
+func (m *MockRepository) UpdatePartial(ctx context.Context, workspaceID workspace.ID, id string, entity *UpdateModel) (*Model, error) {
 	args := m.Called(ctx, workspaceID, id, entity)
-	return args.Error(0)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*Model), args.Error(1)
 }
 
 func (m *MockRepository) FindByIDAnyWorkspace(ctx context.Context, id string) (*Model, error) {
@@ -532,17 +535,14 @@ func TestServiceImpl_UpdatePartial(t *testing.T) {
 						*model.Active == true &&
 						*model.IsDefault == false &&
 						*model.Config == "partial-config"
-				})).Return(nil)
-
-				updatedModel := &Model{
+				})).Return(&Model{
 					ID:        "test-id",
 					Name:      "Partially Updated Channel",
 					Type:      "email",
 					Active:    true,
 					IsDefault: false,
 					Config:    stringPtr("partial-config"),
-				}
-				mr.On("FindByID", mock.Anything, testWorkspace, "test-id").Return(updatedModel, nil)
+				}, nil)
 			},
 			expectedModel: &Model{
 				ID:        "test-id",
@@ -567,9 +567,7 @@ func TestServiceImpl_UpdatePartial(t *testing.T) {
 						model.Active == nil &&
 						model.IsDefault == nil &&
 						model.Config == nil
-				})).Return(nil)
-
-				mr.On("FindByID", mock.Anything, testWorkspace, "test-id").Return(&Model{ID: "test-id", Name: "Renamed Channel"}, nil)
+				})).Return(&Model{ID: "test-id", Name: "Renamed Channel"}, nil)
 			},
 			expectedModel: &Model{ID: "test-id", Name: "Renamed Channel"},
 			expectedError: nil,
@@ -587,9 +585,7 @@ func TestServiceImpl_UpdatePartial(t *testing.T) {
 						model.Type == nil &&
 						model.IsDefault == nil &&
 						model.Config == nil
-				})).Return(nil)
-
-				mr.On("FindByID", mock.Anything, testWorkspace, "test-id").Return(&Model{ID: "test-id", Name: "Alerts", Type: "email", Active: false}, nil)
+				})).Return(&Model{ID: "test-id", Name: "Alerts", Type: "email", Active: false}, nil)
 			},
 			expectedModel: &Model{ID: "test-id", Name: "Alerts", Type: "email", Active: false},
 			expectedError: nil,
@@ -605,27 +601,24 @@ func TestServiceImpl_UpdatePartial(t *testing.T) {
 				Config:    stringPtr("partial-config"),
 			},
 			mockSetup: func(mr *MockRepository) {
-				mr.On("UpdatePartial", mock.Anything, testWorkspace, "test-id", mock.Anything).Return(errors.New("update failed"))
+				mr.On("UpdatePartial", mock.Anything, testWorkspace, "test-id", mock.Anything).Return(nil, errors.New("update failed"))
 			},
 			expectedModel: nil,
 			expectedError: errors.New("update failed"),
 		},
 		{
-			name: "find after update error",
+			name: "event selection on a missing channel",
 			id:   "test-id",
 			input: &PartialUpdateDto{
-				Name:      stringPtr("Partially Updated Channel"),
-				Type:      stringPtr("email"),
-				Active:    boolPtr(true),
-				IsDefault: boolPtr(false),
-				Config:    stringPtr("partial-config"),
+				Events: []string{"up"},
 			},
 			mockSetup: func(mr *MockRepository) {
-				mr.On("UpdatePartial", mock.Anything, testWorkspace, "test-id", mock.Anything).Return(nil)
-				mr.On("FindByID", mock.Anything, testWorkspace, "test-id").Return(nil, errors.New("find failed"))
+				mr.On("UpdatePartial", mock.Anything, testWorkspace, "test-id", mock.MatchedBy(func(model *UpdateModel) bool {
+					return len(model.Events) == 1 && model.Events[0] == "up"
+				})).Return(nil, ErrNotFound)
 			},
 			expectedModel: nil,
-			expectedError: errors.New("find failed"),
+			expectedError: ErrNotFound,
 		},
 	}
 
@@ -639,6 +632,7 @@ func TestServiceImpl_UpdatePartial(t *testing.T) {
 
 			ctx := context.Background()
 			result, err := service.UpdatePartial(ctx, testWorkspace, tt.id, tt.input)
+			mockRepo.AssertNotCalled(t, "FindByID", mock.Anything, testWorkspace, tt.id)
 
 			if tt.expectedError != nil {
 				assert.Error(t, err)

@@ -147,24 +147,16 @@ func (r *SQLRepositoryImpl) UpdateFull(ctx context.Context, workspaceID workspac
 
 	// OmitZero skips a nil Events slice, leaving concurrent edits intact.
 	// A non-nil empty slice explicitly resets the channel to all events.
-	result, err := dbtx.DB(ctx, r.db).NewUpdate().
+	query := dbtx.DB(ctx, r.db).NewUpdate().
 		Model(sm).
 		Where("id = ?", id).
 		Where("workspace_id = ?", string(workspaceID)).
 		ExcludeColumn("id", "workspace_id", "created_at").
-		OmitZero().
-		Returning("*").
-		Exec(ctx)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil, ErrNotFound
-	}
-	if err := requireOneRow(result, err); err != nil {
-		return nil, err
-	}
-	return toDomainModelFromSQL(sm), nil
+		OmitZero()
+	return updateReturning(ctx, query)
 }
 
-func (r *SQLRepositoryImpl) UpdatePartial(ctx context.Context, workspaceID workspace.ID, id string, entity *UpdateModel) error {
+func (r *SQLRepositoryImpl) UpdatePartial(ctx context.Context, workspaceID workspace.ID, id string, entity *UpdateModel) (*Model, error) {
 	query := dbtx.DB(ctx, r.db).NewUpdate().Model((*sqlModel)(nil)).Where("id = ?", id).Where("workspace_id = ?", string(workspaceID))
 
 	hasUpdates := false
@@ -197,19 +189,31 @@ func (r *SQLRepositoryImpl) UpdatePartial(ctx context.Context, workspaceID works
 	if !hasUpdates {
 		found, err := r.FindByID(ctx, workspaceID, id)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		if found == nil {
-			return ErrNotFound
+			return nil, ErrNotFound
 		}
-		return nil
+		return found, nil
 	}
 
 	// Always set updated_at
 	query = query.Set("updated_at = ?", time.Now())
+	return updateReturning(ctx, query)
+}
 
-	result, err := query.Exec(ctx)
-	return requireOneRow(result, err)
+// Return the selection saved by this write, even when events were omitted.
+// A separate lookup could fail or observe another edit after the write committed.
+func updateReturning(ctx context.Context, query *bun.UpdateQuery) (*Model, error) {
+	var saved sqlModel
+	err := query.Returning("*").Scan(ctx, &saved)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	return toDomainModelFromSQL(&saved), nil
 }
 
 func (r *SQLRepositoryImpl) Delete(ctx context.Context, workspaceID workspace.ID, id string) error {

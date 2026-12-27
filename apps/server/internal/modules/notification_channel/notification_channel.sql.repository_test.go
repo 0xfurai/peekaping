@@ -107,18 +107,25 @@ func TestSQLRepositoryUpdatePartialKeepsOmittedFields(t *testing.T) {
 		require.True(t, saved.Active, "the channel starts active, so switching it off is a real change")
 
 		inactive := false
-		require.NoError(t, repo.UpdatePartial(ctx, ws, created.ID, &notification_channel.UpdateModel{Active: &inactive}))
+		updated, err := repo.UpdatePartial(ctx, ws, created.ID, &notification_channel.UpdateModel{Active: &inactive})
+		require.NoError(t, err)
 
 		got, err := repo.FindByID(ctx, ws, created.ID)
 		require.NoError(t, err)
 		require.NotNil(t, got)
+		assert.Equal(t, got, updated)
 		assert.False(t, got.Active)
 		assert.Equal(t, []string{"down"}, got.Events)
+		unchanged, err := repo.UpdatePartial(ctx, ws, created.ID, &notification_channel.UpdateModel{})
+		require.NoError(t, err)
+		assert.Equal(t, got, unchanged, "an empty patch returns the row without changing its timestamp")
 		for _, selection := range [][]string{{"up", "domain_expiry"}, {}} {
-			require.NoError(t, repo.UpdatePartial(ctx, ws, created.ID, &notification_channel.UpdateModel{Events: selection}))
+			patched, err := repo.UpdatePartial(ctx, ws, created.ID, &notification_channel.UpdateModel{Events: selection})
+			require.NoError(t, err)
 			channel, err := repo.FindByID(ctx, ws, created.ID)
 			require.NoError(t, err)
 			require.NotNil(t, channel)
+			assert.Equal(t, channel, patched)
 			assert.ElementsMatch(t, selection, channel.Events)
 		}
 		assert.Equal(t, "Ops pager (EU)", got.Name)
@@ -144,7 +151,8 @@ func TestSQLRepositoryUpdateFullReturnsStoredEvents(t *testing.T) {
 
 		// An earlier client edits the name without sending events after another client changed them.
 		rename := &notification_channel.Model{Name: "Renamed", Type: "webhook", Active: true, Config: &config}
-		require.NoError(t, repo.UpdatePartial(ctx, ws, created.ID, &notification_channel.UpdateModel{Events: []string{"up"}}))
+		_, err = repo.UpdatePartial(ctx, ws, created.ID, &notification_channel.UpdateModel{Events: []string{"up"}})
+		require.NoError(t, err)
 		updated, err := repo.UpdateFull(ctx, ws, created.ID, rename)
 		require.NoError(t, err)
 		require.NotNil(t, updated)
@@ -198,8 +206,11 @@ func TestSQLRepositoryScopesEveryQueryToTheWorkspace(t *testing.T) {
 		rejected, err := repo.UpdateFull(ctx, workspacetest.Other, channel.ID, &notification_channel.Model{Name: rename, Type: "webhook", Config: &config})
 		assert.ErrorIs(t, err, notification_channel.ErrNotFound)
 		assert.Nil(t, rejected)
-		assert.ErrorIs(t, repo.UpdatePartial(ctx, workspacetest.Other, channel.ID, &notification_channel.UpdateModel{Name: &rename}), notification_channel.ErrNotFound)
-		assert.ErrorIs(t, repo.UpdatePartial(ctx, workspacetest.Other, channel.ID, &notification_channel.UpdateModel{}), notification_channel.ErrNotFound)
+		for _, patch := range []*notification_channel.UpdateModel{{Name: &rename}, {}} {
+			rejected, err := repo.UpdatePartial(ctx, workspacetest.Other, channel.ID, patch)
+			assert.ErrorIs(t, err, notification_channel.ErrNotFound)
+			assert.Nil(t, rejected)
+		}
 		assert.ErrorIs(t, repo.Delete(ctx, workspacetest.Other, channel.ID), notification_channel.ErrNotFound)
 		assert.ErrorIs(t, repo.Delete(ctx, mine, uuid.NewString()), notification_channel.ErrNotFound)
 

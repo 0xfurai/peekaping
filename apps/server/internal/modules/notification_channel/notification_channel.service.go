@@ -115,20 +115,7 @@ func (mr *ServiceImpl) UpdatePartial(ctx context.Context, workspaceID workspace.
 		Config:    entity.Config,
 	}
 
-	err := mr.repository.UpdatePartial(ctx, workspaceID, id, updateModel)
-	if err != nil {
-		return nil, err
-	}
-
-	updatedModel, err := mr.repository.FindByID(ctx, workspaceID, id)
-	if err != nil {
-		return nil, err
-	}
-	if updatedModel == nil {
-		return nil, ErrNotFound
-	}
-
-	return updatedModel, nil
+	return mr.repository.UpdatePartial(ctx, workspaceID, id, updateModel)
 }
 
 func (mr *ServiceImpl) Delete(ctx context.Context, workspaceID workspace.ID, id string) error {
