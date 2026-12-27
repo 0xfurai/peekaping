@@ -20,7 +20,9 @@ type Repository interface {
 	GetMonitorsForStatusPage(ctx context.Context, statusPageID string) ([]*Model, error)
 	GetStatusPagesForMonitor(ctx context.Context, monitorID string) ([]*Model, error)
 	FindByStatusPageAndMonitor(ctx context.Context, statusPageID, monitorID string) (*Model, error)
-	UpdateMonitorOrder(ctx context.Context, statusPageID, monitorID string, order int) (*Model, error)
+	// PlaceMonitor puts a monitor of the page in a section, or in none when sectionID is empty, at
+	// a position
+	PlaceMonitor(ctx context.Context, statusPageID, monitorID, sectionID string, position int) error
 	UpdateMonitorActiveStatus(ctx context.Context, statusPageID, monitorID string, active bool) (*Model, error)
 	DeleteAllMonitorsForStatusPage(ctx context.Context, statusPageID string) error
 	// FindMonitorIDsInWorkspace is the ids among ids that name a monitor of the workspace

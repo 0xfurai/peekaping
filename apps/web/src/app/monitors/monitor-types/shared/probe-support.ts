@@ -2,20 +2,21 @@ import type { MonitorMonitorResponseDto } from "@/api";
 import type { ProbeProbeResponse } from "@/api/types.gen";
 import { LOCAL_PROBE_ID } from "@/app/probes/components/local-probe";
 import { monitorProbeIds } from "./codec";
+import { isServerType } from "./server-types";
 
 // The i18n key of the message the form shows for a probe that doesn't run the monitor's type
 export const UNSUPPORTED_PROBE_MESSAGE = "monitors.form.shared.probe.unsupported";
 
-// A probe that lists no types runs every type. A push monitor needs no executor on a probe, since
-// its pushes arrive at the server, and the types a probe lists are the ones it can check: a probe's
-// instances leave push out of them, so push runs wherever it is put (on the local probe alone).
+// A probe that lists no types runs every type. A push or manual monitor needs no executor on
+// a probe, since the server judges it itself, and the types a probe lists are the ones it can check:
+// a probe's instances leave these out, so they run wherever they are put (on the local probe alone).
 export const probeRunsType = (probe: Pick<ProbeProbeResponse, "supported_types">, type: string): boolean =>
-  type === "push" || probe.supported_types.length === 0 || probe.supported_types.includes(type);
+  isServerType(type) || probe.supported_types.length === 0 || probe.supported_types.includes(type);
 
-// The probes a monitor of the type runs on. A push monitor is fixed to the local probe, whichever
+// The probes a monitor of the type runs on. A push or manual monitor is fixed to the local probe, whichever
 // probes the form holds.
 export const probeIdsOf = (type: string, probeIds: string[]): string[] =>
-  type === "push" ? [LOCAL_PROBE_ID] : probeIds;
+  isServerType(type) ? [LOCAL_PROBE_ID] : probeIds;
 
 // The probes a new monitor of the type starts on: every enabled probe that runs the type, the local
 // one included, in the list's order. An offline probe stays in, since it may be back by the time
@@ -26,7 +27,7 @@ export const defaultProbeIds = (type: string, probes: ProbeProbeResponse[]): str
     ? [LOCAL_PROBE_ID]
     : probes.filter((probe) => !probe.disabled && probeRunsType(probe, type)).map((probe) => probe.id);
 
-// The form's values as they are checked and submitted: a push monitor is on the local probe even
+// The form's values as they are checked and submitted: a push or manual monitor is on the local probe even
 // when the form holds none (the field shows Local). The form itself keeps what the user chose, so
 // a switch away from push brings the earlier selection back.
 export const withEffectiveProbes = <T extends { type: string; probe_ids: string[] }>(values: T): T => ({

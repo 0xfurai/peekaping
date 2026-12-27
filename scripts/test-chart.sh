@@ -373,6 +373,15 @@ web_binds_port_80() {
   return $status
 }
 
+# api_has_tmp <rendered file>: the api container mounts a writable /tmp, where it
+# keeps an uploaded Uptime Kuma database until it is read
+api_has_tmp() {
+  if ! container_of "$1" api-deploy "$release-api" | grep -Eq "^ *mountPath: /tmp\$"; then
+    echo "       the api container doesn't mount a volume at /tmp"
+    return 1
+  fi
+}
+
 # waits_for_migrations <rendered file> <component> [expected image]: the
 # component's Deployment holds its pods in an init container that runs the
 # migrate image, the one the migrate Job runs, with the same environment as the
@@ -1100,6 +1109,7 @@ if check "helm dependency build fetches PostgreSQL and Redis" run dependency hel
     check "default values: the seed init container runs the web image" web_matches_seed "$work/default.yaml" || true
     check "default values: the web pod binds port 80 as non-root: the sysctl, and /tmp and the web root writable" \
       web_binds_port_80 "$work/default.yaml" || true
+    check "default values: the api has a writable /tmp for uploads" api_has_tmp "$work/default.yaml" || true
     check "default values: the api waits for the migrations, the probe and web don't" \
       backend_components_wait "$work/default.yaml" 0xfurai/peekaping-migrate:latest || true
     check "default values: the api and probe pods have no AppArmor annotation" \

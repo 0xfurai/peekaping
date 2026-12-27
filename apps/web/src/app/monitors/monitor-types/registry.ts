@@ -4,10 +4,12 @@ import type { MonitorConfig, MonitorTarget } from "./monitor-target";
 import { httpMonitorType } from "./http";
 import { httpKeywordMonitorType } from "./http-keyword";
 import { httpJsonQueryMonitorType } from "./http-json-query";
+import { websocketMonitorType } from "./websocket";
 import { tcpMonitorType } from "./tcp";
 import { pingMonitorType } from "./ping";
 import { dnsMonitorType } from "./dns";
 import { pushMonitorType } from "./push";
+import { manualMonitorType } from "./manual";
 import { dockerMonitorType } from "./docker";
 import { grpcKeywordMonitorType } from "./grpc-keyword";
 import { snmpMonitorType } from "./snmp";
@@ -22,6 +24,7 @@ import { kafkaProducerMonitorType } from "./kafka-producer";
 import { smtpMonitorType } from "./smtp";
 import { locationThresholdError } from "./shared/location-rule-support";
 import { timeoutError } from "./shared/intervals-support";
+import { slowResponseErrors } from "./shared/slow-response-support";
 
 /**
  * Every monitor type, in the order the Type select lists them. This is the one list: the form
@@ -33,10 +36,12 @@ export const monitorTypes = [
   httpMonitorType,
   httpKeywordMonitorType,
   httpJsonQueryMonitorType,
+  websocketMonitorType,
   tcpMonitorType,
   pingMonitorType,
   dnsMonitorType,
   pushMonitorType,
+  manualMonitorType,
   dockerMonitorType,
   grpcKeywordMonitorType,
   snmpMonitorType,
@@ -76,6 +81,9 @@ export const checkedMonitorFormSchema = monitorFormSchema.superRefine((values, c
   if (timeoutMessage) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["timeout"], message: timeoutMessage });
   const message = locationThresholdError(values);
   if (message) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["location_threshold"], message });
+  for (const issue of slowResponseErrors(values)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: [issue.path], message: issue.message });
+  }
 });
 
 const byType = new Map<string, MonitorTypeDefinitions>(

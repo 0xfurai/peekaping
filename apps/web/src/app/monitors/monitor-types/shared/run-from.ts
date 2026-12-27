@@ -1,5 +1,6 @@
 import type { ProbeProbeResponse } from "@/api/types.gen";
 import { probeRunsType } from "./probe-support";
+import { isServerType } from "./server-types";
 
 export type RunFromChoice = { id: string; label: string; ticked: boolean };
 
@@ -12,7 +13,7 @@ const runFromLabel = (probe: Pick<ProbeProbeResponse, "name" | "location">): str
   probe.location ? `${probe.name} · ${probe.location}` : probe.name;
 
 // The list for a monitor of the type, with the probes in `ticked` ticked. It is hidden when there is
-// nothing to choose: no probe to run on, one probe the monitor already runs on, or a push monitor,
+// nothing to choose: no probe to run on, one probe the monitor already runs on, or a push or manual monitor,
 // which is fixed to the local probe. One probe is shown when the monitor runs on a probe that isn't
 // a choice (disabled, or no longer running the type), so that it can move to that probe.
 export const runFromChoices = (
@@ -27,7 +28,7 @@ export const runFromChoices = (
   }));
   const offTheList = ticked.some((id) => !choices.some((choice) => choice.id === id));
   const nothingToChoose = choices.length === 0 || (choices.length === 1 && !offTheList);
-  return { choices, hidden: type === "push" || nothingToChoose };
+  return { choices, hidden: isServerType(type) || nothingToChoose };
 };
 
 // The probes a new monitor of the type starts on: the default ones that run it. With a single probe
@@ -37,7 +38,7 @@ export const runFromChoices = (
 export const runFromDefaultIds = (probes: ProbeProbeResponse[], type: string): string[] => {
   if (probes.length === 0) return [];
   const candidates = runFromProbes(probes, type);
-  if (type !== "push" && candidates.length <= 1) return candidates.map((probe) => probe.id);
+  if (!isServerType(type) && candidates.length <= 1) return candidates.map((probe) => probe.id);
   return candidates.filter((probe) => probe.is_default).map((probe) => probe.id);
 };
 

@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Jūsų stebėjimai pradės veikti, kai patvirtinsite el. pašto adresą.",
       "member_message": "Šios darbo erdvės stebėjimai pradės veikti, kai jos savininkas patvirtins el. pašto adresą."
+    },
+    "sso": {
+      "or": "arba",
+      "continue_with": "Tęsti su {{provider}}",
+      "errors": {
+        "unavailable": "Nepavyksta pasiekti prisijungimo teikėjo. Bandykite vėliau.",
+        "expired": "Prisijungimas nebaigtas. Bandykite dar kartą.",
+        "email_unverified": "Prisijungimo teikėjas nepatvirtino jūsų el. pašto adreso. Kreipkitės pagalbos į administratorių.",
+        "no_account": "Jūsų el. pašto adresui paskyros nėra. Paprašykite administratoriaus kvietimo.",
+        "account_unverified": "Paskyra su jūsų el. pašto adresu yra, bet adresas nepatvirtintas. Atkurkite jos slaptažodį ir prisijunkite iš naujo.",
+        "account_disabled": "Ši paskyra išjungta. Kreipkitės pagalbos į administratorių.",
+        "wrong_code": "Kodas neteisingas. Bandykite dar kartą."
+      }
     }
   },
   "bars": {
@@ -355,8 +368,9 @@
   },
   "common": {
     "active": "Aktyvus",
+    "add_monitors_with_tag": "Pridėti visus etiketės monitorius",
+    "add_monitors_with_tag_failed": "Nepavyko pridėti etiketės monitorių",
     "all": "Visi",
-    "back": "Atgal",
     "cancel": "Atšaukti",
     "clear_all": "Išvalyti viską",
     "clear_all_filters": "Išvalyti visus filtrus",
@@ -391,7 +405,6 @@
     "security": "Saugumas",
     "select": "Pasirinkti",
     "select_monitors": "Pasirinkite monitorius...",
-    "select_tags": "Pasirinkti etiketės",
     "settings": "Nustatymai",
     "tags": "Žymos",
     "unknown": "Nežinomas",
@@ -465,6 +478,12 @@
       "title": "Šio kvietimo naudoti negalima",
       "unknown": "Šio kvietimo naudoti negalima. Paprašykite naujo."
     }
+  },
+  "login_off": {
+    "address_not_allowed": "Prisijungimas išjungtas, todėl Peekaping atsidaro tik vietiniu arba savo adresu. Jei {{origin}} yra jūsų, nurodykite jį CLIENT_URL ir paleiskite Peekaping iš naujo.",
+    "docs_link": "Skaitykite daugiau apie naudojimą be prisijungimo",
+    "title": "Prisijungimas išjungtas",
+    "warning": "Kiekvienas, galintis atverti šį adresą, visiškai valdo Peekaping, įskaitant išsaugotus slaptažodžius ir raktus. Niekada neatverkite jo internetui."
   },
   "maintenance": {
     "card": {
@@ -679,9 +698,7 @@
     "filtering_by_tags": "Filtravimas pagal žymas",
     "filters": {
       "monitor_status": "Būsena",
-      "monitor_status_placeholder": "Stebėjimo būsena",
-      "search_placeholder": "Ieškoti monitorių pagal pavadinimą...",
-      "status_placeholder": "Būklė"
+      "search_placeholder": "Ieškoti monitorių pagal pavadinimą..."
     },
     "form": {
       "buttons": {
@@ -751,6 +768,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Priimti būsenos kodai",
+          "accepted_status_codes_description": "Pasirinkite klasę, pvz., 2XX, arba suraskite kodą, pvz., 200 ar 301, ir jį pasirinkite. Kad būtų priimamas tik tas kodas, pašalinkite kitus pasirinkimus.",
           "ignore_tls": "Ignoruoti TLS/SSL klaidas HTTPS svetainėms",
           "ignore_tls_description": "Praleisti TLS sertifikato patikrinimą. Naudokite atsargiai – tai sumažina ryšių saugumą.",
           "max_redirects": "Maksimalus nukreipimų skaičius",
@@ -835,6 +853,9 @@
         "security_title": "Saugumas",
         "topic_description": "Kafka tema, į kurią bus siunčiami pranešimai"
       },
+      "manual": {
+        "description": "Peekaping nieko netikrina. Stebėtojas išlaiko būseną, kurią pasirenkate čia arba jo puslapyje."
+      },
       "mongodb": {
         "command_description": "MongoDB komanda, kurią vykdyti JSON formatu. Jei neapibrėžta, numatyta ping.",
         "command_label": "Komanda (neprivaloma)",
@@ -916,6 +937,10 @@
         "title": "Redis konfigūracija"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Siunčia pranešimą likus 30, 14, 7 ir 1 dienai iki domeno registracijos pabaigos ir vieną kartą, kai ji pasibaigia.",
+          "label": "Pranešti prieš baigiantis domeno galiojimui"
+        },
         "intervals": {
           "heartbeat_retry": "Širdies ritmų bandymo intervalas (bandykite kas {{seconds}} sekundžių)",
           "interval_too_short": "Negali būti mažesnis nei {{minimum}} s",
@@ -963,6 +988,26 @@
           "selected_proxy": "Pasirinktas tarpininkas",
           "title": "Proksi"
         },
+        "slow_response": {
+          "consecutive_description": "Kiek iš eilės lėtų sėkmingų (Up) patikrinimų reikia prieš siunčiant pranešimą. Atsako laikui grįžus į normą, siunčiamas atkūrimo pranešimas.",
+          "consecutive_invalid": "Įveskite sveikąjį skaičių, 1 arba daugiau",
+          "consecutive_label": "Lėti patikrinimai iš eilės",
+          "description": "Siųsti pranešimą, kai patikrinimai pavyksta (Up), bet užtrunka ilgiau nei tikėtasi. Nekeičia monitoriaus būsenos ar veikimo laiko %.",
+          "min_ms_description": "Pasirenkama žemutinė riba milisekundėmis. Greitesni atsakai įspėjimo nesukels (rekomenduojama: 100 ms).",
+          "min_ms_invalid": "Įveskite sveikąjį skaičių, 0 arba daugiau",
+          "min_ms_label": "Minimali riba (ms)",
+          "mode_baseline": "Lėčiau nei įprastai (24 val. vidurkio daugiklis)",
+          "mode_fixed": "Fiksuota riba (ms)",
+          "mode_label": "Lėto atsako įspėjimo režimas",
+          "mode_off": "Išjungta",
+          "multiplier_description": "Įspėti, kai atsako laikas viršija šį 24 val. vidurkio daugiklį (reikia bent 10 patikrinimų per 24 val.).",
+          "multiplier_invalid": "Įveskite skaičių, didesnį nei 1",
+          "multiplier_label": "24 val. vidurkio daugiklis",
+          "threshold_description": "Įspėti, kai atsako laikas viršija šią reikšmę milisekundėmis.",
+          "threshold_invalid": "Įveskite sveikąjį skaičių, 1 ms arba daugiau",
+          "threshold_label": "Atsako laiko riba (ms)",
+          "title": "Lėto atsako įspėjimas"
+        },
         "run_from": {
           "default_locations": "Vykdoma numatytosiose vietose",
           "label": "Vykdyti iš"
@@ -971,6 +1016,12 @@
           "label": "Žymės",
           "no_tags": "Nėra žymių",
           "placeholder": "Pasirinkite žymas"
+        },
+        "upside_down": {
+          "description": "Nepavykęs patikrinimas laikomas „{{up}}“, o pavykęs – „{{down}}“. Pavyzdžiui, prievadui, kuris turi likti uždarytas.",
+          "label": "Apverstas režimas",
+          "push_description": "Push užklausa perjungia monitorių į „{{down}}“, o intervalas be užklausos grąžina jį į „{{up}}“.",
+          "slow_response_off": "Apverstame režime lėto atsako įspėjimai išjungti: monitorius yra „{{up}}“, kai jo patikrinimas nepavyksta."
         }
       },
       "snmp": {
@@ -1020,6 +1071,7 @@
         "http_json_query": "HTTP(s) - JSON užklausa",
         "http_keyword": "HTTP(s) - Raktinis žodis",
         "kafka": "Kafka gamintojo monitorius",
+        "manual": "Rankinis stebėtojas (būseną nustatote patys)",
         "mongodb": "MongoDB duomenų bazės monitorius",
         "mqtt": "MQTT brokerio monitorius",
         "mysql": "MySQL/MariaDB stebėtojas",
@@ -1031,7 +1083,15 @@
         "snmp": "SNMP stebėjas",
         "sqlserver": "Microsoft SQL Server stebėjas",
         "tcp": "TCP prievadų monitorius",
+        "websocket": "WebSocket stebėtojas",
         "smtp": "SMTP pašto serverio stebėjimas"
+      },
+      "websocket": {
+        "ignore_accept": "Ignoruoti neteisingą Sec-WebSocket-Accept antraštę",
+        "ignore_accept_description": "Serveriui, kuris atidaro ryšį, bet neteisingai atsako į rankos paspaudimą.",
+        "subprotocols": "Subprotokolai",
+        "subprotocols_description": "Kelis atskirkite kableliais. Stebėtojas neveikia, jei serveris nepriima nė vieno iš jų.",
+        "title": "WebSocket ryšys"
       },
       "smtp": {
         "authentication_title": "Autentifikacija (Neprivaloma)",
@@ -1062,6 +1122,12 @@
         "use_direct_tls": "Naudoti tiesioginį TLS (SMTPS)",
         "use_direct_tls_description": "Naudoti tiesioginį TLS ryšį (SMTPS) vietoj STARTTLS. Reikalingas prievadui 465. Jei nepažymėta, naudojamas STARTTLS (prievadams 587/25).",
         "port_465_warning": "Portas 465 paprastai reikalauja tiesioginio TLS (SMTPS). Prašome įjungti „Naudoti tiesioginį TLS (SMTPS)“ saugiems ryšiams."
+      },
+      "sections": {
+        "general": "Ką tikrinti ir kokiu pavadinimu tai matysite.",
+        "intervals": "Kaip dažnai tikrinti ir kiek nesėkmių reiškia, kad neveikia.",
+        "notifications": "Kas sužino, kai pasikeičia būsena.",
+        "organize_title": "Žymės ir vieta"
       }
     },
     "page": {
@@ -1105,6 +1171,17 @@
           "title": "Atstatyti monitoro duomenis"
         }
       },
+      "domain": {
+        "checking": "Ieškoma domeno…",
+        "expired": "Nebegalioja",
+        "lookup_failed": "Paskutinė užklausa nepavyko.",
+        "lookup_retry": "Ji bus pakartota per valandą.",
+        "no_domain": "Šis taikinys neturi registruoto domeno.",
+        "no_expiry_date": "Registras nepateikia šio domeno galiojimo pabaigos datos.",
+        "not_found": "Registras nežino šio domeno.",
+        "title": "Domenas",
+        "unsupported_tld": "Šio domeno registras neskelbia galiojimo pabaigos datų per RDAP."
+      },
       "expiring_soon": "Artėja baigti",
       "for": "skirta",
       "live_status": "Gyva būsena",
@@ -1120,6 +1197,8 @@
       "monitor_for": "Steigti",
       "no_certificate_data": "Nėra sertifikato duomenų",
       "seconds": "sekundės",
+      "set_status": "Nustatyti būseną",
+      "slow_response_threshold_line": "Riba: {{ms}} ms",
       "stats": {
         "last_24_hours": "Paskutinės 24 valandos",
         "last_30_days": "Pastarųjų 30 dienų",
@@ -1132,10 +1211,15 @@
         "paused": "Pristabdytas",
         "pending": "Laukiama",
         "up": "Veikia"
-      }
+      },
+      "last_check": "Paskutinis patikrinimas"
     },
     "stale": {
       "not_checked_since": "Netikrinta nuo {{time}}"
+    },
+    "overview": {
+      "down": "Neveikiantys stebėjimo įrenginiai: {{number}}",
+      "none_down": "Visi stebėjimo įrenginiai veikia"
     }
   },
   "navigation": {
@@ -1154,6 +1238,7 @@
       "test": "Testuoti",
       "testing": "Testuojama..."
     },
+    "all_checks": "Visos patikros",
     "aria": {
       "delete": "Ištrinti {{name}}"
     },
@@ -1167,6 +1252,27 @@
       "title": "Nerasta pranešimų kanalų"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Raktas, kuriuo konfigūracija išsaugota Apprise serveryje.",
+        "config_key_label": "Konfigūracijos raktas",
+        "custom_message_description": "Pasirinktinio pranešimo šablonas. Galimi kintamieji",
+        "custom_message_description_2": "Palikite tuščią, kad būtų naudojama numatytoji žinutė.",
+        "custom_message_label": "Pasirinktinė žinutė",
+        "custom_title_description": "Pasirinktinė pranešimo antraštė. Galimi kintamieji: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Palikite tuščią, kad būtų naudojama numatytoji „Peekaping“ antraštė.",
+        "custom_title_label": "Pasirinktinė antraštė",
+        "docs_link": "Kaip nustatyti",
+        "format_label": "Žinutės formatas",
+        "format_text": "Paprastas tekstas",
+        "send_to_config_key": "Serveryje išsaugota konfigūracija",
+        "send_to_label": "Siųsti į",
+        "server_url_description": "Jūsų Apprise serverio URL. Įsitikinkite, kad jis prieinamas iš šios programos.",
+        "server_url_label": "Serverio URL",
+        "services_link": "Palaikomos paslaugos ir jų URL adresai",
+        "tags_description": "Pranešti tik paslaugoms su šiomis žymomis. Kablelis reiškia bet kurią iš žymų, tarpas – visas. Palikite tuščią, kad būtų pranešta paslaugoms be žymų.",
+        "tags_label": "Žymos",
+        "urls_description": "Po vieną URL eilutėje kiekvienai paslaugai.",
+        "urls_label": "Apprise URL adresai"
+      },
       "discord": {
         "bot_display_name_description": "Vardas, kuris bus rodomas kaip Discord žinučių siuntėjas.",
         "bot_display_name_label": "Bot rodomasis vardas",
@@ -1285,6 +1391,8 @@
         "authentication_type_token_description": "Naudokite prieigos raktą prisijungimui.",
         "custom_message_description": "Pasirinktinė pranešimo turinys. Galimi kintamieji",
         "custom_message_label": "Pasirinktinė žinutė",
+        "ignore_tls_description": "Siųsti netikrinant serverio sertifikato, savo serveriui su paties pasirašytu sertifikatu. Naudokite atsargiai: bet kas tarpe gali skaityti ir keisti pranešimus.",
+        "ignore_tls_label": "Ignoruoti TLS/SSL klaidas",
         "password_required": "Slaptažodis būtinas pagrindinei autentifikacijai",
         "priority_1": "Min (Mažiausias)",
         "priority_2": "Žemas",
@@ -1873,7 +1981,8 @@
         "copy_success": "Copied to clipboard",
         "delete_confirm": "Are you sure you want to delete this API key? This action cannot be undone."
       }
-    }
+    },
+    "sso_only": "Prisijungiate per SSO, todėl jūsų paskyra neturi slaptažodžio."
   },
   "sendgrid": {
     "api_key_description": "Jūsų SendGrid API raktas. Galite jį sukurti savo SendGrid paskyroje, eikite į Nustatymai → API raktai. Įsitikinkite, kad jame yra „Mail Send“ leidimai.",
@@ -1978,7 +2087,9 @@
         "notificationChannels": "Pranešimų kanalai",
         "monitors": "Monitoriai",
         "maintenances": "Priežiūros laikotarpiai",
-        "statusPages": "Būsenos puslapiai"
+        "statusPages": "Būsenos puslapiai",
+        "incidents": "Incidentai",
+        "monitorGroups": "Monitorių grupės"
       },
       "changes": {
         "tag_reused": "Tagas \"{{name}}\" jau yra šioje darbo erdvėje, todėl jo monitoriai naudoja jį.",
@@ -2000,6 +2111,54 @@
         "custom_domain_dropped_over_limit": "Pasirinktinis domenas {{name}} praleistas: šios darbo erdvės plane nebėra vietos dar vienam.",
         "retention_capped": "Duomenų saugojimo laikotarpis yra {{to}} d., o ne {{from}} d. – tai daugiausia, ką leidžia šios darbo erdvės planas.",
         "unknown": "Importas pakeitė: {{subject}} ({{kind}})."
+      },
+      "kuma": {
+        "title": "Iš Uptime Kuma",
+        "description": "Pasirinkite Uptime Kuma 2.x arba 3.0 diegimo failą kuma.db. Prieš kam nors čia pasikeičiant, pamatysite, kas bus perkelta.",
+        "file_label": "Uptime Kuma duomenų bazė (kuma.db)",
+        "guide": "Kaip pereiti iš Uptime Kuma",
+        "reading": "Skaitomas {{file}}...",
+        "not_kuma": "Šis failas nėra Uptime Kuma duomenų bazė.",
+        "damaged": "Ši duomenų bazė sugadinta. Sustabdykite Uptime Kuma, dar kartą nukopijuokite jos kuma.db ir pasirinkite naująją kopiją.",
+        "old_version": "Ši duomenų bazė yra iš Uptime Kuma 1.x. Pirmiausia atnaujinkite Uptime Kuma į 2.x, tada pasirinkite jos kuma.db.",
+        "setup_too_large": "Šios duomenų bazės konfigūracija per didelė importuoti.",
+        "too_large": "Šis failas didesnis, nei priima šis serveris. Ribą nustato KUMA_IMPORT_MAX_MB. Prieš jį esantis atvirkštinis tarpinis serveris gali turėti savo ribą.",
+        "busy": "Serveris skaito kitą failą. Netrukus pabandykite dar kartą.",
+        "settings_changed": "Šios darbo erdvės nustatymai po peržiūros pasikeitė. Patikrinkite, kas keičiasi dabar, ir tada importuokite.",
+        "unknown": "Serverio atsakymas negautas, todėl importas galėjo baigtis. Prieš importuodami dar kartą patikrinkite monitorius, kitaip viskas bus pridėta du kartus.",
+        "preview_title": "Kas bus perkelta iš {{file}}",
+        "preview_description": "Dar niekas nepasikeitė. Importas prideda šiuos įrašus šalia jau esančių šioje darbo erdvėje, o aktyvūs monitoriai iškart pradeda veikti.",
+        "comes_over": "Perkeliama",
+        "nothing": "Šioje duomenų bazėje nėra nieko, ką būtų galima importuoti.",
+        "left_out": "Neperkeliama",
+        "changed": "Perkeliama su pakeitimais",
+        "all": "Viskas perkeliama taip, kaip yra Uptime Kuma.",
+        "paused": "pristabdyta",
+        "open_incidents": "Atviri incidentai, kurie importuojant taps vieši kartu su savo būsenos puslapiu: {{number}}",
+        "loses_channel": "Jo neteksiantys monitoriai: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping neturi šio tipo monitorių: {{reason}}.",
+          "invalid": "Peekaping negali to priimti: {{reason}}",
+          "provider": "Peekaping neturi pranešimų kanalo, skirto {{reason}}.",
+          "apprise": "„Uptime Kuma“ pati paleidžia „Apprise“, o „Peekaping“ siunčia per „Apprise API“ serverį. Pridėkite „Apprise“ kanalą su savo serverio adresu.",
+          "maintenance": "Šio priežiūros laikotarpio importuoti negalima: {{reason}}",
+          "setting": "Peekaping neturi tokio nustatymo kaip „{{reason}}“, todėl jis praleidžiamas.",
+          "custom_css": "Pasirinktinis CSS praleidžiamas, nes jis parašytas Uptime Kuma puslapiui.",
+          "value": "Nustatymas „{{reason}}“ gauna kitą reikšmę.",
+          "webhook_payload": "Webhook siunčia Peekaping, o ne Uptime Kuma duomenų formatą. Patikrinkite tai, kas jį gauna.",
+          "page_group": "Monitorių grupės negali būti būsenos puslapyje, todėl vietoj grupės ten rodomi joje esantys monitoriai.",
+          "name": "Pavadinimas pakeičiamas į tokį, kurį Peekaping priima.",
+          "paused_by_group": "Pristabdyta, nes grupė „{{reason}}“ pristabdyta Uptime Kuma.",
+          "push_url": "Adresas šiame serveryje keičiasi iš /api/push/ į /api/v1/push/. Atnaujinkite tai, kas į jį kreipiasi, push URL, kurį rodo importuotas monitorius.",
+          "users": "Naudotojai: {{number}}. Vietoj to pakvieskite žmones į šią darbo erdvę.",
+          "api_keys": "API raktai: {{number}}. Sukurkite naujus Peekaping.",
+          "incidents": "Incidentai būsenos puslapiuose: {{number}}",
+          "remote_browsers": "Nuotolinės naršyklės: {{number}}",
+          "retention": "Ši darbo erdvė saugo istoriją {{to}} d. vietoj {{from}}.",
+          "cert_days": "Ši darbo erdvė įspėja apie besibaigiantį sertifikatą prieš {{to}} d. vietoj {{from}}.",
+          "cert_days_on": "Ši darbo erdvė pradeda įspėti apie besibaigiantį sertifikatą prieš {{to}} d.",
+          "cert_days_off": "Ši darbo erdvė nebeįspėja apie besibaigiančius sertifikatus."
+        }
       }
     }
   },
@@ -2023,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Paveikti monitoriai",
-    "affected_monitors_info": "Pasirinkite stebimus, kurie bus paveikti šio priežiūros laikotarpio",
     "auto_refresh_interval": "Automatinio atnaujinimo intervalas (sekundės)",
     "basic_information": "Bazinė informacija",
     "create_status_page": "Sukurti būsenos puslapį",
@@ -2091,7 +2248,52 @@
     "show_locations_info": "Stebėjimams, tikrinamiems iš kelių vietų, rodoma kiekvienos vietos būsena ir istorija",
     "slug_already_used": "Šį adresą jau naudoja kitas būsenos puslapis",
     "update_status_page": "Atnaujinti statuso puslapį",
-    "view_page": "Peržiūrėti puslapį"
+    "view_page": "Peržiūrėti puslapį",
+    "sections": {
+      "add": "Pridėti skiltį",
+      "add_group": "Pridėti grupę kaip skiltį",
+      "add_group_failed": "Nepavyko pridėti grupės kaip skilties",
+      "drag_outside": "{{name}} bus išimtas iš skilties.",
+      "empty": "Šioje skiltyje nėra monitorių. Nutempkite čia arba pridėkite žemiau.",
+      "move_down": "Perkelti skiltį {{name}} žemyn",
+      "move_up": "Perkelti skiltį {{name}} aukštyn",
+      "name": "Skilties pavadinimas",
+      "name_required": "Įveskite šios skilties pavadinimą",
+      "name_too_long": "Skilties pavadinimą gali sudaryti daugiausia {{max}} simbolių",
+      "outside": "Monitoriai be skilties",
+      "outside_empty": "Nutempkite monitorių čia, kad išimtumėte jį iš skilties.",
+      "remove": "Pašalinti skiltį {{name}}",
+      "remove_hint": "Pašalinus skiltį, jos monitoriai lieka puslapyje už skilčių ribų.",
+      "remove_monitor": "Pašalinti {{name}}",
+      "unnamed": "Skiltis {{number}}"
+    },
+    "custom_css": {
+      "label": "Pasirinktinis CSS",
+      "info": "Pritaikomas tik viešajam puslapiui. Negali įkelti šriftų, paveikslėlių ar stilių iš kitų adresų.",
+      "docs_link": "Klasių pavadinimai ir taisyklės",
+      "too_long": "Pasirinktinis CSS gali turėti ne daugiau kaip {{max}} simbolių"
+    },
+    "incidents": {
+      "title": "Incidentai",
+      "info": "Pranešimai viešojo puslapio viršuje, kol juos išspręsite. Kiekvienas pakeitimas išsaugomas iš karto.",
+      "post": "Paskelbti incidentą",
+      "edit": "Redaguoti incidentą",
+      "delete": "Ištrinti incidentą",
+      "delete_description": "\"{{title}}\" bus ištrintas visam laikui. Jei norite jį išsaugoti, verčiau išspręskite.",
+      "message": "Pranešimas",
+      "severity": "Svarba",
+      "severity_info": "Informacija",
+      "severity_warning": "Įspėjimas",
+      "severity_critical": "Kritinis",
+      "title_required": "Įveskite pavadinimą",
+      "resolve": "Išspręsti",
+      "reopen": "Atidaryti iš naujo",
+      "resolved": "Išspręsta {{time}}",
+      "posted": "Paskelbta {{time}}",
+      "updated": "Atnaujinta {{time}}",
+      "none": "Incidentų dar nėra",
+      "save_failed": "Nepavyko išsaugoti incidento"
+    }
   },
   "tags": {
     "confirm_delete_description": "Ši veiksmas negali būti atšauktas. Tai negrįžtamai ištrins žymę \"{{name}}\" ir pašalins ją iš visų monitorių.",
@@ -2142,7 +2344,6 @@
     "average": "Vidurkis",
     "last_24_hours": "Paskutiniai 24 valandos",
     "last_3_hours": "Past 3 valandų",
-    "last_3_months": "Paskutiniai 3 mėnesiai",
     "last_30_minutes": "Pastarųjų 30 minučių",
     "last_6_hours": "Paskutiniai 6 valandos",
     "last_7_days": "Paskutinės 7 dienos",
@@ -2273,5 +2474,44 @@
     "days": "{{value}} d.",
     "near": "Arti apribojimo",
     "reached": "Pasiektas apribojimas"
+  },
+  "monitor_groups": {
+    "edit": "Redaguoti grupes",
+    "edit_done": "Baigta",
+    "new_group": "Nauja grupė",
+    "new_group_inside": "Nauja vidinė grupė",
+    "rename": "Pervadinti",
+    "move_to": "Perkelti į",
+    "top_level": "Aukščiausias lygis",
+    "pause_all": "Pristabdyti visus",
+    "resume_all": "Tęsti visus",
+    "resume_all_hint": "Po vieną pristabdyti monitoriai taip pat bus tęsiami.",
+    "actions": "Veiksmai: {{name}}",
+    "running_count": "Veikia {{running}} iš {{total}}",
+    "nothing_running": "Niekas neveikia",
+    "empty": "Šioje grupėje monitorių nėra",
+    "drop_ungrouped": "Numeskite čia, kad išimtumėte iš grupės",
+    "move_inside": "Perkelti į vidų",
+    "name": "Grupės pavadinimas",
+    "pause_title": "Pristabdyti visus grupės {{name}} monitorius?",
+    "pause_description": "Nė vienas šios grupės ar jos vidinių grupių monitorius netikrinamas, kol nebus tęsiamas.",
+    "delete_title": "Ištrinti grupę {{name}}?",
+    "delete_description": "Jos monitoriai ir vidinės grupės išlieka ir pakyla vienu lygiu.",
+    "save_failed": "Nepavyko pakeisti grupės",
+    "move_failed": "Nepavyko perkelti, todėl viskas grąžinta į vietą",
+    "reorder": "Pakeisti vietą: {{name}}",
+    "drag_instructions": "Norėdami perkelti, paspauskite tarpą arba Enter. Vietą rinkitės rodyklėmis aukštyn ir žemyn, tada paspauskite tarpą arba Enter, kad numestumėte, arba Escape, kad atšauktumėte.",
+    "drag_picked_up": "Paimta: {{name}}.",
+    "drag_no_change": "{{name}} lieka vietoje.",
+    "drag_before": "{{name}} atsidurs prieš {{target}}.",
+    "drag_after": "{{name}} atsidurs po {{target}}.",
+    "drag_into": "{{name}} atsidurs grupėje {{target}}.",
+    "drag_ungroup": "{{name}} bus išimtas iš grupės.",
+    "drag_top_level": "{{name}} atsidurs aukščiausiame lygyje.",
+    "drag_cancelled": "{{name}} perkėlimas atšauktas.",
+    "group": "Grupė",
+    "none": "Be grupės",
+    "add_monitors": "Pridėti grupės monitorius",
+    "add_monitors_failed": "Nepavyko pridėti grupės monitorių"
   }
 }

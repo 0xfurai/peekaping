@@ -9,7 +9,7 @@ export interface HttpJsonQueryConfig {
   headers?: string;
   encoding: "json" | "form" | "xml" | "text";
   body?: string;
-  accepted_statuscodes: Array<"2XX" | "3XX" | "4XX" | "5XX">;
+  accepted_statuscodes: string[]; // a class such as "2XX" or a code such as "200"
   max_redirects?: number;
   ignore_tls_errors: boolean;
 
@@ -120,7 +120,7 @@ export const serialize = (values: HttpJsonQueryFormValues): MonitorCreateUpdateD
     headers: values.httpOptions.headers,
     encoding: values.httpOptions.encoding,
     body: values.httpOptions.body,
-    accepted_statuscodes: values.accepted_statuscodes as Array<"2XX" | "3XX" | "4XX" | "5XX">,
+    accepted_statuscodes: values.accepted_statuscodes,
     max_redirects: values.max_redirects,
     ignore_tls_errors: values.ignore_tls_errors,
     authMethod: values.authentication.authMethod,

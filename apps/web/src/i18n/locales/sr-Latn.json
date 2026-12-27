@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Vaši monitori će početi da rade kada potvrdite adresu e-pošte.",
       "member_message": "Monitori ovog radnog prostora će početi da rade kada njegov vlasnik potvrdi adresu e-pošte."
+    },
+    "sso": {
+      "or": "ili",
+      "continue_with": "Nastavi preko {{provider}}",
+      "errors": {
+        "unavailable": "Provajder prijave nije dostupan. Pokušajte ponovo kasnije.",
+        "expired": "Prijava nije završena. Pokušajte ponovo.",
+        "email_unverified": "Provajder prijave nije potvrdio vašu imejl adresu. Zatražite pomoć administratora.",
+        "no_account": "Ne postoji nalog za vašu imejl adresu. Zatražite pozivnicu od administratora.",
+        "account_unverified": "Postoji nalog sa vašom imejl adresom, ali adresa nije potvrđena. Resetujte njegovu lozinku, pa se ponovo prijavite.",
+        "account_disabled": "Ovaj nalog je onemogućen. Zatražite pomoć administratora.",
+        "wrong_code": "Kod je pogrešan. Pokušajte ponovo."
+      }
     }
   },
   "bars": {
@@ -355,8 +368,9 @@
   },
   "common": {
     "active": "Aktivan",
+    "add_monitors_with_tag": "Dodaj sve monitore sa oznakom",
+    "add_monitors_with_tag_failed": "Nije moguće dodati monitore oznake",
     "all": "Svi",
-    "back": "Nazad",
     "cancel": "Otkaži",
     "clear_all": "Obriši sve",
     "clear_all_filters": "Obriši sve filtere",
@@ -391,7 +405,6 @@
     "security": "Sigurnost",
     "select": "Izaberi",
     "select_monitors": "Izaberi monitore…",
-    "select_tags": "Izaberi oznake",
     "settings": "Podešavanja",
     "tags": "Oznake",
     "unknown": "Neznano",
@@ -465,6 +478,12 @@
       "title": "Ova pozivnica se ne može koristiti",
       "unknown": "Ova pozivnica se ne može koristiti. Zatražite novu."
     }
+  },
+  "login_off": {
+    "address_not_allowed": "Prijava je isključena, pa se Peekaping otvara samo na lokalnoj ili sopstvenoj adresi. Ako je {{origin}} vaša, postavite je u CLIENT_URL i ponovo pokrenite Peekaping.",
+    "docs_link": "Pročitajte više o radu bez prijave",
+    "title": "Prijava je isključena",
+    "warning": "Svako ko može da otvori ovu adresu ima potpunu kontrolu nad Peekaping-om, uključujući sačuvane lozinke i ključeve. Nikada je ne izlažite internetu."
   },
   "maintenance": {
     "card": {
@@ -679,9 +698,7 @@
     "filtering_by_tags": "Filtriranje po oznakama",
     "filters": {
       "monitor_status": "Status",
-      "monitor_status_placeholder": "Status monitora",
-      "search_placeholder": "Pretraži monitore po imenu...",
-      "status_placeholder": "Status"
+      "search_placeholder": "Pretraži monitore po imenu..."
     },
     "form": {
       "buttons": {
@@ -751,6 +768,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Prihvaćeni statusni kodovi",
+          "accepted_status_codes_description": "Izaberite klasu kao što je 2XX ili potražite kod kao što je 200 ili 301 i izaberite ga. Da biste prihvatili samo taj kod, uklonite ostale izbore.",
           "ignore_tls": "Ignoriši TLS/SSL greške za HTTPS sajtove",
           "ignore_tls_description": "Preskoči proveru TLS sertifikata. Koristi pažljivo – ovo čini veze manje bezbednim.",
           "max_redirects": "Maksimalno preusmeravanja",
@@ -835,6 +853,9 @@
         "security_title": "Sigurnost",
         "topic_description": "Kafka temu na koju se šalju poruke"
       },
+      "manual": {
+        "description": "Peekaping ništa ne proverava. Monitor zadržava status koji izaberete ovde ili na njegovoj stranici."
+      },
       "mongodb": {
         "command_description": "MongoDB naredba koja se izvršava kao JSON. Podrazumevano je ping ako nije navedeno.",
         "command_label": "Naredba (opciono)",
@@ -916,6 +937,10 @@
         "title": "Redis konfiguracija"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Šalje obaveštenje 30, 14, 7 i 1 dan pre isteka registracije domena i jednom kada istekne.",
+          "label": "Obavesti pre isteka domena"
+        },
         "intervals": {
           "heartbeat_retry": "Interval ponovnog pokušaja pulsa (ponovi svakih {{seconds}} sekundi)",
           "interval_too_short": "Ne može biti manje od {{minimum}} sekundi",
@@ -963,6 +988,26 @@
           "selected_proxy": "Izabrani proksi",
           "title": "Proksi"
         },
+        "slow_response": {
+          "consecutive_description": "Koliko uzastopnih sporih Up provera je potrebno pre slanja obaveštenja. Poruka o oporavku se šalje kada se odziv vrati u normalu.",
+          "consecutive_invalid": "Unesite ceo broj, 1 ili više",
+          "consecutive_label": "Uzastopne spore provere",
+          "description": "Šalje obaveštenje kada provere uspeju (Up), ali traju duže od očekivanog. Ne menja status monitora niti % dostupnosti.",
+          "min_ms_description": "Opciona donja granica u milisekundama. Brži odzivi neće pokrenuti upozorenje (preporučeno: 100 ms).",
+          "min_ms_invalid": "Unesite ceo broj, 0 ili više",
+          "min_ms_label": "Minimalni prag (ms)",
+          "mode_baseline": "Sporije nego obično (množilac 24h proseka)",
+          "mode_fixed": "Fiksni prag (ms)",
+          "mode_label": "Režim upozorenja za spor odziv",
+          "mode_off": "Isključeno",
+          "multiplier_description": "Upozori kada vreme odziva premaši ovaj množilac 24h proseka (zahteva najmanje 10 provera u 24h).",
+          "multiplier_invalid": "Unesite broj veći od 1",
+          "multiplier_label": "Množilac 24h proseka",
+          "threshold_description": "Upozori kada vreme odziva premaši ovu vrednost u milisekundama.",
+          "threshold_invalid": "Unesite ceo broj, 1 ms ili više",
+          "threshold_label": "Prag vremena odziva (ms)",
+          "title": "Upozorenje za spor odziv"
+        },
         "run_from": {
           "default_locations": "Pokreće se na podrazumevanim lokacijama",
           "label": "Pokreni sa"
@@ -971,6 +1016,12 @@
           "label": "Oznake",
           "no_tags": "Nema dostupnih oznaka",
           "placeholder": "Izaberi oznake"
+        },
+        "upside_down": {
+          "description": "Neuspešna provera se računa kao „{{up}}“, a uspešna kao „{{down}}“. Na primer, za port koji mora da ostane zatvoren.",
+          "label": "Obrnuti režim",
+          "push_description": "Push prebacuje monitor u „{{down}}“, a interval bez push zahteva vraća ga u „{{up}}“.",
+          "slow_response_off": "U obrnutom režimu upozorenja za spor odziv su isključena: monitor je „{{up}}“ kada njegova provera ne uspe."
         }
       },
       "snmp": {
@@ -1020,6 +1071,7 @@
         "http_json_query": "HTTP(s) - JSON upit",
         "http_keyword": "HTTP(s) - Ključna reč",
         "kafka": "Monitor proizvođača Kafka",
+        "manual": "Ručni monitor (sami postavljate status)",
         "mongodb": "MongoDB monitor baze podataka",
         "mqtt": "Praćenje MQTT brokera",
         "mysql": "MySQL/MariaDB Nadzor",
@@ -1031,7 +1083,15 @@
         "snmp": "SNMP monitor",
         "sqlserver": "Monitor Microsoft SQL Servera",
         "tcp": "Praćenje TCP portova",
+        "websocket": "WebSocket Nadzor",
         "smtp": "SMTP monitor servera elektronske pošte"
+      },
+      "websocket": {
+        "ignore_accept": "Zanemari pogrešno zaglavlje Sec-WebSocket-Accept",
+        "ignore_accept_description": "Za server koji otvara vezu, ali neispravno odgovara na rukovanje.",
+        "subprotocols": "Potprotokoli",
+        "subprotocols_description": "Više njih razdvojite zarezima. Monitor ne radi ako server ne prihvati nijedan od njih.",
+        "title": "WebSocket konekcija"
       },
       "smtp": {
         "authentication_title": "Autentifikacija (Opciono)",
@@ -1062,6 +1122,12 @@
         "use_direct_tls": "Koristi direktni TLS (SMTPS)",
         "use_direct_tls_description": "Koristite direktnu TLS vezu (SMTPS) umesto STARTTLS. Potrebno za port 465. Ako nije označeno, koristi se STARTTLS (za portove 587/25).",
         "port_465_warning": "Port 465 obično zahteva direktni TLS (SMTPS). Molimo omogući „Koristi direktni TLS (SMTPS)” za sigurne veze."
+      },
+      "sections": {
+        "general": "Šta se proverava i pod kojim nazivom ćete ga videti.",
+        "intervals": "Koliko često proveravati i koliko neuspeha znači da ne radi.",
+        "notifications": "Ko saznaje kada se status promeni.",
+        "organize_title": "Oznake i lokacija"
       }
     },
     "page": {
@@ -1105,6 +1171,17 @@
           "title": "Resetuj podatke monitora"
         }
       },
+      "domain": {
+        "checking": "Provera domena…",
+        "expired": "Istekao",
+        "lookup_failed": "Poslednji upit nije uspeo.",
+        "lookup_retry": "Biće ponovljen u roku od sat vremena.",
+        "no_domain": "Ovaj cilj nema registrovan domen.",
+        "no_expiry_date": "Registar ne navodi datum isteka ovog domena.",
+        "not_found": "Registar ne poznaje ovaj domen.",
+        "title": "Domen",
+        "unsupported_tld": "Registar ovog domena ne objavljuje datume isteka preko RDAP-a."
+      },
       "expiring_soon": "Ističe uskoro",
       "for": "za",
       "live_status": "Status uživo",
@@ -1120,6 +1197,8 @@
       "monitor_for": "monitoruj za",
       "no_certificate_data": "Nema podataka o sertifikatu",
       "seconds": "sekunde",
+      "set_status": "Postavi status",
+      "slow_response_threshold_line": "Prag: {{ms}} ms",
       "stats": {
         "last_24_hours": "Poslednjih 24 sata",
         "last_30_days": "Poslednja 30 dana",
@@ -1132,10 +1211,15 @@
         "paused": "Pauzirano",
         "pending": "Na čekanju",
         "up": "Radi"
-      }
+      },
+      "last_check": "Poslednja provera"
     },
     "stale": {
       "not_checked_since": "Nije provereno od {{time}}"
+    },
+    "overview": {
+      "down": "Nadzori koji ne rade: {{number}}",
+      "none_down": "Svi nadzori rade"
     }
   },
   "navigation": {
@@ -1154,6 +1238,7 @@
       "test": "Test",
       "testing": "Testiranje..."
     },
+    "all_checks": "Sve provere",
     "aria": {
       "delete": "Obriši {{name}}"
     },
@@ -1167,6 +1252,27 @@
       "title": "Nema kanala obaveštenja"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Ključ pod kojim je konfiguracija sačuvana na Apprise serveru.",
+        "config_key_label": "Ključ konfiguracije",
+        "custom_message_description": "Šablon prilagođene poruke. Dostupne promenljive",
+        "custom_message_description_2": "Ostavite prazno da biste koristili podrazumevanu poruku.",
+        "custom_message_label": "Poruka po meri",
+        "custom_title_description": "Prilagođeni naslov za obaveštenje. Dostupne varijable: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Ostavite prazno da biste koristili podrazumevani naslov \"Peekaping\".",
+        "custom_title_label": "Prilagođeni naslov",
+        "docs_link": "Kako podesiti",
+        "format_label": "Format poruke",
+        "format_text": "Običan tekst",
+        "send_to_config_key": "Konfiguracija sačuvana na serveru",
+        "send_to_label": "Pošalji na",
+        "server_url_description": "URL vašeg Apprise servera. Uverite se da je dostupan iz ove aplikacije.",
+        "server_url_label": "URL servera",
+        "services_link": "Podržane usluge i njihove URL adrese",
+        "tags_description": "Obavesti samo usluge sa ovim tagovima. Zarez znači bilo koji od tagova, razmak znači sve. Ostavite prazno da biste obavestili usluge bez tagova.",
+        "tags_label": "Tagovi",
+        "urls_description": "Jedan URL po redu, po jedan za svaku uslugu.",
+        "urls_label": "Apprise URL adrese"
+      },
       "discord": {
         "bot_display_name_description": "Ime koje će se pojaviti kao pošiljalac Discord poruka.",
         "bot_display_name_label": "Ime prikaza bota",
@@ -1285,6 +1391,8 @@
         "authentication_type_token_description": "Koristite pristupni token za autentifikaciju.",
         "custom_message_description": "Sadržaj prilagođene poruke. Dostupne varijable.",
         "custom_message_label": "Prilagođena poruka",
+        "ignore_tls_description": "Šalji bez provere sertifikata servera, za sopstveni server sa samopotpisanim sertifikatom. Koristite oprezno: bilo ko na putu može da čita i menja obaveštenja.",
+        "ignore_tls_label": "Ignoriši TLS/SSL greške",
         "password_required": "Lozinka je obavezna za osnovnu autentifikaciju.",
         "priority_1": "Min (Najniži)",
         "priority_2": "Nizak",
@@ -1873,7 +1981,8 @@
         "copy_success": "Copied to clipboard",
         "delete_confirm": "Are you sure you want to delete this API key? This action cannot be undone."
       }
-    }
+    },
+    "sso_only": "Prijavljujete se preko SSO-a, pa vaš nalog nema lozinku."
   },
   "sendgrid": {
     "api_key_description": "Vaš SendGrid API ključ. Možete da kreirate jedan u vašem SendGrid nalogu pod Podešavanja → API ključevi. Uverite se da ima dozvole \"Mail Send\".",
@@ -1978,7 +2087,9 @@
         "notificationChannels": "Kanali obaveštenja",
         "monitors": "Monitori",
         "maintenances": "Prozori održavanja",
-        "statusPages": "Statusne stranice"
+        "statusPages": "Statusne stranice",
+        "incidents": "Incidenti",
+        "monitorGroups": "Grupe monitora"
       },
       "changes": {
         "tag_reused": "Tag \"{{name}}\" već postoji u ovom radnom prostoru, pa ga koriste njegovi monitori.",
@@ -2000,6 +2111,54 @@
         "custom_domain_dropped_over_limit": "Prilagođeni domen {{name}} je izostavljen: paket ovog radnog prostora nema mesta za još jedan.",
         "retention_capped": "Period zadržavanja podataka je {{to}} dana umesto {{from}}, što je najviše što paket ovog radnog prostora dozvoljava.",
         "unknown": "Uvoz je promenio {{subject}} ({{kind}})."
+      },
+      "kuma": {
+        "title": "Iz alata Uptime Kuma",
+        "description": "Izaberite datoteku kuma.db iz instalacije Uptime Kuma 2.x ili 3.0. Pre nego što se ovde bilo šta promeni, videćete šta se prenosi.",
+        "file_label": "Baza podataka Uptime Kuma (kuma.db)",
+        "guide": "Kako preći sa Uptime Kuma",
+        "reading": "Čitanje datoteke {{file}}...",
+        "not_kuma": "Ova datoteka nije baza podataka Uptime Kuma.",
+        "damaged": "Ova baza podataka je oštećena. Zaustavite Uptime Kuma, ponovo kopirajte njegov kuma.db i izaberite novu kopiju.",
+        "old_version": "Ova baza podataka je iz Uptime Kuma 1.x. Prvo nadogradite Uptime Kuma na 2.x, a zatim izaberite njegov kuma.db.",
+        "setup_too_large": "Podešavanja u ovoj bazi podataka su prevelika za uvoz.",
+        "too_large": "Ova datoteka je veća od one koju ovaj server prihvata. Ograničenje se zadaje pomoću KUMA_IMPORT_MAX_MB. Obrnuti proksi ispred njega može imati sopstveno ograničenje.",
+        "busy": "Server čita drugu datoteku. Pokušajte ponovo za trenutak.",
+        "settings_changed": "Podešavanja ovog radnog prostora su se promenila od pregleda. Proverite šta se sada menja, pa uvezite.",
+        "unknown": "Odgovor servera nije stigao, pa je uvoz možda završen. Proverite svoje monitore pre ponovnog uvoza, inače će sve biti dodato dva puta.",
+        "preview_title": "Šta se prenosi iz datoteke {{file}}",
+        "preview_description": "Još ništa nije promenjeno. Uvoz dodaje ove zapise pored onih koji su već u ovom radnom prostoru, a aktivni monitori odmah počinju da rade.",
+        "comes_over": "Prenosi se",
+        "nothing": "Ništa iz ove baze podataka ne može da se uveze.",
+        "left_out": "Ne prenosi se",
+        "changed": "Prenosi se izmenjeno",
+        "all": "Sve se prenosi onako kako je u Uptime Kuma.",
+        "paused": "pauzirano",
+        "open_incidents": "Otvoreni incidenti koji uvozom postaju javni sa svojom statusnom stranicom: {{number}}",
+        "loses_channel": "Monitori koji ga gube: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping nema monitore tipa {{reason}}.",
+          "invalid": "Peekaping ne može da prihvati ovo: {{reason}}",
+          "provider": "Peekaping nema kanal obaveštenja za {{reason}}.",
+          "apprise": "Uptime Kuma sam pokreće Apprise, a Peekaping šalje preko servera Apprise API. Dodajte Apprise kanal sa adresom svog servera.",
+          "maintenance": "Ovaj prozor održavanja ne može da se uveze: {{reason}}",
+          "setting": "Peekaping nema podešavanje kao što je \"{{reason}}\", pa se izostavlja.",
+          "custom_css": "Prilagođeni CSS se izostavlja jer je napisan za stranicu Uptime Kuma.",
+          "value": "Podešavanje \"{{reason}}\" dobija drugu vrednost.",
+          "webhook_payload": "Webhook šalje podatke u formatu Peekaping, a ne Uptime Kuma. Proverite ono što ih prima.",
+          "page_group": "Grupa monitora ne može biti na statusnoj stranici, pa su umesto nje tamo monitori iz te grupe.",
+          "name": "Naziv je promenjen u onaj koji Peekaping prihvata.",
+          "paused_by_group": "Pauzirano, jer je grupa \"{{reason}}\" pauzirana u Uptime Kuma.",
+          "push_url": "Adresa se na ovom serveru menja iz /api/push/ u /api/v1/push/. Ažurirajte sve što je poziva push URL-om koji prikazuje uvezeni monitor.",
+          "users": "Korisnici: {{number}}. Umesto toga pozovite ljude u ovaj radni prostor.",
+          "api_keys": "API ključevi: {{number}}. Napravite nove u Peekaping.",
+          "incidents": "Incidenti na statusnim stranicama: {{number}}",
+          "remote_browsers": "Udaljeni pregledači: {{number}}",
+          "retention": "Ovaj radni prostor čuva istoriju {{to}} dana umesto {{from}}.",
+          "cert_days": "Ovaj radni prostor upozorava na istek sertifikata {{to}} dana unapred umesto {{from}}.",
+          "cert_days_on": "Ovaj radni prostor počinje da upozorava na istek sertifikata {{to}} dana unapred.",
+          "cert_days_off": "Ovaj radni prostor prestaje da upozorava na istek sertifikata."
+        }
       }
     }
   },
@@ -2023,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Pogodjeni monitori",
-    "affected_monitors_info": "Izaberite monitore koji će biti pogođeni ovim održavanjem.",
     "auto_refresh_interval": "Interval automatskog osvežavanja (sekundi)",
     "basic_information": "Osnovne informacije",
     "create_status_page": "Kreiraj stranicu statusa",
@@ -2091,7 +2248,52 @@
     "show_locations_info": "Za monitore koji se proveravaju sa više lokacija prikazuje status i istoriju svake lokacije",
     "slug_already_used": "Druga stranica statusa već koristi ovu adresu",
     "update_status_page": "Ažuriraj stranicu statusa",
-    "view_page": "Pogledaj stranicu"
+    "view_page": "Pogledaj stranicu",
+    "sections": {
+      "add": "Dodaj odeljak",
+      "add_group": "Dodaj grupu kao odeljak",
+      "add_group_failed": "Nije moguće dodati grupu kao odeljak",
+      "drag_outside": "{{name}} se vadi iz svog odeljka.",
+      "empty": "U ovom odeljku nema monitora. Prevucite ga ovde ili ga dodajte ispod.",
+      "move_down": "Pomeri odeljak {{name}} dole",
+      "move_up": "Pomeri odeljak {{name}} gore",
+      "name": "Naziv odeljka",
+      "name_required": "Unesite naziv ovog odeljka",
+      "name_too_long": "Naziv odeljka može imati najviše {{max}} znakova",
+      "outside": "Monitori van odeljaka",
+      "outside_empty": "Prevucite monitor ovde da biste ga izvadili iz odeljka.",
+      "remove": "Ukloni odeljak {{name}}",
+      "remove_hint": "Uklanjanjem odeljka njegovi monitori ostaju na stranici, van odeljaka.",
+      "remove_monitor": "Ukloni {{name}}",
+      "unnamed": "Odeljak {{number}}"
+    },
+    "custom_css": {
+      "label": "Prilagođeni CSS",
+      "info": "Oblikuje samo javnu stranicu. Ne može da učitava fontove, slike ni stilove sa drugih adresa.",
+      "docs_link": "Nazivi klasa i pravila",
+      "too_long": "Prilagođeni CSS može imati najviše {{max}} znakova"
+    },
+    "incidents": {
+      "title": "Incidenti",
+      "info": "Obaveštenja na vrhu javne stranice dok ih ne rešite. Svaka promena se čuva odmah.",
+      "post": "Objavi incident",
+      "edit": "Izmeni incident",
+      "delete": "Obriši incident",
+      "delete_description": "\"{{title}}\" će biti trajno obrisan. Da biste ga zadržali, umesto toga ga rešite.",
+      "message": "Poruka",
+      "severity": "Ozbiljnost",
+      "severity_info": "Informacija",
+      "severity_warning": "Upozorenje",
+      "severity_critical": "Kritično",
+      "title_required": "Unesite naslov",
+      "resolve": "Reši",
+      "reopen": "Ponovo otvori",
+      "resolved": "Rešeno {{time}}",
+      "posted": "Objavljeno {{time}}",
+      "updated": "Ažurirano {{time}}",
+      "none": "Još nema incidenata",
+      "save_failed": "Incident nije mogao da se sačuva"
+    }
   },
   "tags": {
     "confirm_delete_description": "Ova radnja se ne može poništiti. Ovim će se trajno obrisati oznaka \"{{name}}\" i ukloniti je sa svih monitora.",
@@ -2142,7 +2344,6 @@
     "average": "Prosečno",
     "last_24_hours": "Poslednja 24 sata",
     "last_3_hours": "Poslednja 3 sata",
-    "last_3_months": "Poslednja 3 meseca",
     "last_30_minutes": "Zadnjih 30 minuta",
     "last_6_hours": "Poslednjih 6 sati",
     "last_7_days": "Poslednjih 7 dana",
@@ -2273,5 +2474,44 @@
     "days": "{{value}} d",
     "near": "Blizu ograničenja",
     "reached": "Na ograničenju"
+  },
+  "monitor_groups": {
+    "edit": "Uredi grupe",
+    "edit_done": "Gotovo",
+    "new_group": "Nova grupa",
+    "new_group_inside": "Nova podgrupa",
+    "rename": "Preimenuj",
+    "move_to": "Premesti u",
+    "top_level": "Najviši nivo",
+    "pause_all": "Pauziraj sve",
+    "resume_all": "Nastavi sve",
+    "resume_all_hint": "Nastavljaju se i monitori pauzirani jedan po jedan.",
+    "actions": "Radnje za {{name}}",
+    "running_count": "Radi {{running}} od {{total}}",
+    "nothing_running": "Ništa ne radi",
+    "empty": "U ovoj grupi nema monitora",
+    "drop_ungrouped": "Pustite ovde da ga izvadite iz grupe",
+    "move_inside": "Premesti unutra",
+    "name": "Naziv grupe",
+    "pause_title": "Pauzirati sve monitore u {{name}}?",
+    "pause_description": "Nijedan monitor u ovoj grupi ni njenim podgrupama ne proverava se dok se ne nastavi.",
+    "delete_title": "Obrisati grupu {{name}}?",
+    "delete_description": "Njeni monitori i podgrupe ostaju i pomeraju se nivo više.",
+    "save_failed": "Nije moguće izmeniti grupu",
+    "move_failed": "Premeštanje nije uspelo, pa je sve vraćeno na mesto",
+    "reorder": "Promeni redosled: {{name}}",
+    "drag_instructions": "Za premeštanje pritisnite razmaknicu ili Enter. Mesto izaberite strelicama gore i dole, zatim pritisnite razmaknicu ili Enter da pustite ili Escape da otkažete.",
+    "drag_picked_up": "Podignuto: {{name}}.",
+    "drag_no_change": "{{name}} ostaje na mestu.",
+    "drag_before": "{{name}} ide ispred {{target}}.",
+    "drag_after": "{{name}} ide iza {{target}}.",
+    "drag_into": "{{name}} ide u {{target}}.",
+    "drag_ungroup": "{{name}} se vadi iz svoje grupe.",
+    "drag_top_level": "{{name}} ide na najviši nivo.",
+    "drag_cancelled": "Premeštanje stavke {{name}} je otkazano.",
+    "group": "Grupa",
+    "none": "Bez grupe",
+    "add_monitors": "Dodaj monitore grupe",
+    "add_monitors_failed": "Nije moguće dodati monitore grupe"
   }
 }

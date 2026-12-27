@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Monitor Anda mulai berjalan setelah Anda memverifikasi email.",
       "member_message": "Monitor ruang kerja ini mulai berjalan setelah pemiliknya memverifikasi email."
+    },
+    "sso": {
+      "or": "atau",
+      "continue_with": "Lanjutkan dengan {{provider}}",
+      "errors": {
+        "unavailable": "Penyedia login tidak dapat dijangkau. Coba lagi nanti.",
+        "expired": "Proses masuk tidak selesai. Coba lagi.",
+        "email_unverified": "Penyedia login tidak mengonfirmasi alamat email Anda. Minta bantuan admin.",
+        "no_account": "Tidak ada akun untuk alamat email Anda. Minta undangan dari admin.",
+        "account_unverified": "Ada akun dengan alamat email Anda, tetapi alamatnya belum diverifikasi. Atur ulang kata sandinya, lalu masuk lagi.",
+        "account_disabled": "Akun ini dinonaktifkan. Minta bantuan admin.",
+        "wrong_code": "Kodenya salah. Coba lagi."
+      }
     }
   },
   "bars": {
@@ -355,8 +368,9 @@
   },
   "common": {
     "active": "Aktif",
+    "add_monitors_with_tag": "Tambahkan semua monitor dengan tag",
+    "add_monitors_with_tag_failed": "Gagal menambahkan monitor dari tag",
     "all": "Semua",
-    "back": "Kembali",
     "cancel": "Batal",
     "clear_all": "Hapus semua",
     "clear_all_filters": "Hapus semua filter",
@@ -391,7 +405,6 @@
     "security": "Keamanan",
     "select": "Pilih",
     "select_monitors": "Pilih monitor...",
-    "select_tags": "Pilih tag",
     "settings": "Pengaturan",
     "tags": "Tag",
     "unknown": "Tidak diketahui",
@@ -465,6 +478,12 @@
       "title": "Undangan ini tidak dapat digunakan",
       "unknown": "Undangan ini tidak dapat digunakan. Minta yang baru."
     }
+  },
+  "login_off": {
+    "address_not_allowed": "Login dinonaktifkan, jadi Peekaping hanya terbuka di alamat lokal atau alamatnya sendiri. Jika {{origin}} milik Anda, atur CLIENT_URL ke alamat itu lalu mulai ulang Peekaping.",
+    "docs_link": "Baca selengkapnya tentang penggunaan tanpa login",
+    "title": "Login dinonaktifkan",
+    "warning": "Siapa pun yang dapat membuka alamat ini memiliki kendali penuh atas Peekaping, termasuk kata sandi dan kunci yang tersimpan. Jangan pernah membukanya ke internet."
   },
   "maintenance": {
     "card": {
@@ -679,9 +698,7 @@
     "filtering_by_tags": "Menyaring berdasarkan tag",
     "filters": {
       "monitor_status": "Status",
-      "monitor_status_placeholder": "Status Pengawasan",
-      "search_placeholder": "Cari monitor berdasarkan nama...",
-      "status_placeholder": "Status"
+      "search_placeholder": "Cari monitor berdasarkan nama..."
     },
     "form": {
       "buttons": {
@@ -751,6 +768,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Kode Status Diterima",
+          "accepted_status_codes_description": "Pilih kelas seperti 2XX, atau cari kode seperti 200 atau 301 lalu pilih. Untuk hanya menerima kode itu, hapus pilihan yang lain.",
           "ignore_tls": "Abaikan kesalahan TLS/SSL untuk situs web HTTPS",
           "ignore_tls_description": "Lewatkan validasi sertifikat TLS. Gunakan dengan hati‑hati – ini membuat koneksi kurang aman.",
           "max_redirects": "Redirect Maksimum",
@@ -835,6 +853,9 @@
         "security_title": "Keamanan",
         "topic_description": "Topik Kafka untuk mengirim pesan"
       },
+      "manual": {
+        "description": "Peekaping tidak memeriksa apa pun. Monitor mempertahankan status yang Anda pilih di sini atau di halamannya."
+      },
       "mongodb": {
         "command_description": "Perintah MongoDB yang akan dijalankan dalam format JSON. Secara default, menggunakan ping jika tidak ditentukan.",
         "command_label": "Perintah (Opsional)",
@@ -916,6 +937,10 @@
         "title": "Konfigurasi Redis"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Mengirim notifikasi 30, 14, 7, dan 1 hari sebelum registrasi domain berakhir, dan sekali setelah kedaluwarsa.",
+          "label": "Beri tahu sebelum domain kedaluwarsa"
+        },
         "intervals": {
           "heartbeat_retry": "Interval Ulang Heartbeat (Ulang setiap {{seconds}} detik)",
           "interval_too_short": "Tidak boleh kurang dari {{minimum}} detik",
@@ -963,6 +988,26 @@
           "selected_proxy": "Proxy Terpilih",
           "title": "Proksi"
         },
+        "slow_response": {
+          "consecutive_description": "Jumlah pemeriksaan Up lambat berturut-turut sebelum mengirim notifikasi. Pesan pemulihan dikirim setelah waktu respons kembali normal.",
+          "consecutive_invalid": "Masukkan bilangan bulat, 1 atau lebih",
+          "consecutive_label": "Pemeriksaan lambat berturut-turut",
+          "description": "Kirim notifikasi saat pemeriksaan berhasil (Up) tetapi memakan waktu lebih lama dari perkiraan. Tidak mengubah status monitor atau % uptime.",
+          "min_ms_description": "Batas bawah opsional dalam milidetik. Respons lebih cepat dari nilai ini tidak akan memicu peringatan (disarankan: 100 ms).",
+          "min_ms_invalid": "Masukkan bilangan bulat, 0 atau lebih",
+          "min_ms_label": "Ambang batas minimum (ms)",
+          "mode_baseline": "Lebih lambat dari biasanya (kelipatan rata-rata 24 jam)",
+          "mode_fixed": "Ambang batas tetap (ms)",
+          "mode_label": "Mode peringatan respons lambat",
+          "mode_off": "Nonaktif",
+          "multiplier_description": "Beri peringatan saat waktu respons melebihi kelipatan rata-rata 24 jam ini (memerlukan minimal 10 pemeriksaan dalam 24 jam).",
+          "multiplier_invalid": "Masukkan angka lebih besar dari 1",
+          "multiplier_label": "Pengali rata-rata 24 jam",
+          "threshold_description": "Beri peringatan saat waktu respons melebihi nilai ini dalam milidetik.",
+          "threshold_invalid": "Masukkan bilangan bulat, 1 ms atau lebih",
+          "threshold_label": "Ambang batas waktu respons (ms)",
+          "title": "Peringatan Respons Lambat"
+        },
         "run_from": {
           "default_locations": "Berjalan di lokasi bawaan",
           "label": "Jalankan dari"
@@ -971,6 +1016,12 @@
           "label": "Tag",
           "no_tags": "Tidak ada tag yang tersedia",
           "placeholder": "Pilih tag"
+        },
+        "upside_down": {
+          "description": "Pemeriksaan yang gagal dihitung sebagai \"{{up}}\", dan yang berhasil sebagai \"{{down}}\". Misalnya untuk port yang harus tetap tertutup.",
+          "label": "Mode terbalik",
+          "push_description": "Sebuah push mengubah monitor menjadi \"{{down}}\", dan satu interval tanpa push mengembalikannya ke \"{{up}}\".",
+          "slow_response_off": "Dalam mode terbalik, peringatan respons lambat nonaktif: monitor berstatus \"{{up}}\" saat pemeriksaannya gagal."
         }
       },
       "snmp": {
@@ -1020,6 +1071,7 @@
         "http_json_query": "HTTP(s) - Kueri JSON",
         "http_keyword": "HTTP(s) - Kata Kunci",
         "kafka": "Pemantau Produser Kafka",
+        "manual": "Monitor manual (Anda sendiri yang mengatur status)",
         "mongodb": "Pemantau Database MongoDB",
         "mqtt": "Pemantau Broker MQTT",
         "mysql": "Monitor MySQL/MariaDB",
@@ -1031,7 +1083,15 @@
         "snmp": "Monitor SNMP",
         "sqlserver": "Pemantau Microsoft SQL Server",
         "tcp": "Monitor Port TCP",
+        "websocket": "Monitor WebSocket",
         "smtp": "Monitor server email SMTP"
+      },
+      "websocket": {
+        "ignore_accept": "Abaikan header Sec-WebSocket-Accept yang salah",
+        "ignore_accept_description": "Untuk server yang membuka koneksi tetapi menjawab handshake dengan tidak benar.",
+        "subprotocols": "Subprotokol",
+        "subprotocols_description": "Pisahkan beberapa dengan koma. Monitor dianggap offline jika server tidak menerima satu pun.",
+        "title": "Koneksi WebSocket"
       },
       "smtp": {
         "authentication_title": "Autentikasi (Opsional)",
@@ -1062,6 +1122,12 @@
         "use_direct_tls": "Gunakan TLS Langsung (SMTPS)",
         "use_direct_tls_description": "Gunakan koneksi TLS langsung (SMTPS) alih-alih STARTTLS. Diperlukan untuk port 465. Jika tidak dicentang, menggunakan STARTTLS (untuk port 587/25).",
         "port_465_warning": "Port 465 biasanya memerlukan TLS langsung (SMTPS). Harap aktifkan “Gunakan TLS Langsung (SMTPS)” untuk koneksi aman."
+      },
+      "sections": {
+        "general": "Apa yang diperiksa, dan nama yang akan ditampilkan.",
+        "intervals": "Seberapa sering diperiksa, dan berapa kegagalan yang membuatnya dianggap offline.",
+        "notifications": "Siapa yang diberi tahu saat status berubah.",
+        "organize_title": "Tag dan lokasi"
       }
     },
     "page": {
@@ -1105,6 +1171,17 @@
           "title": "Reset Data Monitor"
         }
       },
+      "domain": {
+        "checking": "Mencari informasi domain…",
+        "expired": "Kedaluwarsa",
+        "lookup_failed": "Pencarian terakhir gagal.",
+        "lookup_retry": "Akan dicoba lagi dalam satu jam.",
+        "no_domain": "Target ini tidak memiliki domain terdaftar.",
+        "no_expiry_date": "Registri tidak memberikan tanggal kedaluwarsa untuk domain ini.",
+        "not_found": "Registri tidak mengenal domain ini.",
+        "title": "Domain",
+        "unsupported_tld": "Registri domain ini tidak memublikasikan tanggal kedaluwarsa melalui RDAP."
+      },
       "expiring_soon": "Segera kedaluwarsa",
       "for": "untuk",
       "live_status": "Status Langsung",
@@ -1120,6 +1197,8 @@
       "monitor_for": "Pantau untuk",
       "no_certificate_data": "Tidak ada data sertifikat",
       "seconds": "detik",
+      "set_status": "Atur status",
+      "slow_response_threshold_line": "Ambang batas: {{ms}} ms",
       "stats": {
         "last_24_hours": "24 jam terakhir",
         "last_30_days": "30 hari terakhir",
@@ -1132,10 +1211,15 @@
         "paused": "Berhenti",
         "pending": "Menunggu",
         "up": "Berjalan"
-      }
+      },
+      "last_check": "Pemeriksaan terakhir"
     },
     "stale": {
       "not_checked_since": "Tidak diperiksa sejak {{time}}"
+    },
+    "overview": {
+      "down": "Pengawasan offline: {{number}}",
+      "none_down": "Tidak ada pengawasan yang offline"
     }
   },
   "navigation": {
@@ -1154,6 +1238,7 @@
       "test": "Tes",
       "testing": "Menguji..."
     },
+    "all_checks": "Semua pemeriksaan",
     "aria": {
       "delete": "Hapus {{name}}"
     },
@@ -1167,6 +1252,27 @@
       "title": "Tidak ditemukan saluran notifikasi"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Kunci tempat konfigurasi disimpan di server Apprise.",
+        "config_key_label": "Kunci konfigurasi",
+        "custom_message_description": "Template pesan kustom. Variabel yang tersedia",
+        "custom_message_description_2": "Biarkan kosong untuk menggunakan pesan default.",
+        "custom_message_label": "Pesan Khusus",
+        "custom_title_description": "Judul khusus untuk notifikasi. Variabel yang tersedia: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Kosongkan untuk menggunakan judul default \"Peekaping\".",
+        "custom_title_label": "Judul Kustom",
+        "docs_link": "Cara menyiapkannya",
+        "format_label": "Format pesan",
+        "format_text": "Teks biasa",
+        "send_to_config_key": "Konfigurasi yang tersimpan di server",
+        "send_to_label": "Kirim ke",
+        "server_url_description": "URL server Apprise Anda. Pastikan dapat diakses dari aplikasi ini.",
+        "server_url_label": "URL Server",
+        "services_link": "Layanan yang didukung dan URL-nya",
+        "tags_description": "Beri tahu hanya layanan dengan tag ini. Koma berarti salah satu tag, spasi berarti semuanya. Biarkan kosong untuk memberi tahu layanan tanpa tag.",
+        "tags_label": "Tag",
+        "urls_description": "Satu URL per baris, satu untuk setiap layanan yang diberi tahu.",
+        "urls_label": "URL Apprise"
+      },
       "discord": {
         "bot_display_name_description": "Nama yang akan muncul sebagai pengirim pesan Discord.",
         "bot_display_name_label": "Nama Tampilan Bot",
@@ -1285,6 +1391,8 @@
         "authentication_type_token_description": "Gunakan token akses untuk otentikasi.",
         "custom_message_description": "Konten pesan kustom. Variabel yang tersedia",
         "custom_message_label": "Pesan Kustom",
+        "ignore_tls_description": "Kirim tanpa memeriksa sertifikat server, untuk server self-hosted dengan sertifikat self-signed. Gunakan dengan hati-hati: siapa pun di tengah jalan bisa membaca dan mengubah notifikasinya.",
+        "ignore_tls_label": "Abaikan error TLS/SSL",
         "password_required": "Password diperlukan untuk otentikasi dasar",
         "priority_1": "Min (Terendah)",
         "priority_2": "Rendah",
@@ -1873,7 +1981,8 @@
         "copy_success": "Disalin ke clipboard",
         "delete_confirm": "Apakah Anda yakin ingin menghapus kunci API ini? Tindakan ini tidak dapat dibatalkan."
       }
-    }
+    },
+    "sso_only": "Anda masuk melalui SSO, jadi akun Anda tidak memiliki kata sandi."
   },
   "sendgrid": {
     "api_key_description": "Kunci API SendGrid Anda. Anda dapat membuatnya di akun SendGrid Anda di bawah Pengaturan → Kunci API. Pastikan ia memiliki izin \"Mail Send\".",
@@ -1978,7 +2087,9 @@
         "notificationChannels": "Saluran pemberitahuan",
         "monitors": "Monitor",
         "maintenances": "Jendela pemeliharaan",
-        "statusPages": "Halaman status"
+        "statusPages": "Halaman status",
+        "incidents": "Insiden",
+        "monitorGroups": "Grup monitor"
       },
       "changes": {
         "tag_reused": "Tag \"{{name}}\" sudah ada di ruang kerja ini, jadi monitornya memakai tag tersebut.",
@@ -2000,6 +2111,54 @@
         "custom_domain_dropped_over_limit": "Domain kustom {{name}} dilewati: paket ruang kerja ini tidak punya ruang untuk domain lainnya.",
         "retention_capped": "Periode retensi data adalah {{to}} hari, bukan {{from}}, yaitu yang terlama yang diizinkan paket ruang kerja ini.",
         "unknown": "Impor mengubah {{subject}} ({{kind}})."
+      },
+      "kuma": {
+        "title": "Dari Uptime Kuma",
+        "description": "Pilih file kuma.db dari instalasi Uptime Kuma 2.x atau 3.0. Anda akan melihat apa saja yang dipindahkan sebelum ada yang berubah di sini.",
+        "file_label": "Database Uptime Kuma (kuma.db)",
+        "guide": "Cara beralih dari Uptime Kuma",
+        "reading": "Membaca {{file}}...",
+        "not_kuma": "File ini bukan database Uptime Kuma.",
+        "damaged": "Database ini rusak. Hentikan Uptime Kuma, salin lagi kuma.db miliknya, lalu pilih salinan baru tersebut.",
+        "old_version": "Database ini berasal dari Uptime Kuma 1.x. Tingkatkan dulu Uptime Kuma ke 2.x, lalu pilih kuma.db miliknya.",
+        "setup_too_large": "Konfigurasi dalam database ini terlalu besar untuk diimpor.",
+        "too_large": "File ini lebih besar daripada yang diterima server ini. Batasnya diatur oleh KUMA_IMPORT_MAX_MB. Reverse proxy di depannya bisa memiliki batas sendiri.",
+        "busy": "Server sedang membaca file lain. Coba lagi sebentar lagi.",
+        "settings_changed": "Pengaturan ruang kerja ini berubah sejak pratinjau. Periksa apa yang berubah sekarang, lalu impor.",
+        "unknown": "Jawaban server tidak sampai, jadi impor mungkin sudah selesai. Periksa monitor Anda sebelum mengimpor lagi, atau semuanya akan ditambahkan dua kali.",
+        "preview_title": "Yang dipindahkan dari {{file}}",
+        "preview_description": "Belum ada yang berubah. Impor menambahkan data ini berdampingan dengan yang sudah ada di ruang kerja ini, dan monitor aktif langsung mulai berjalan.",
+        "comes_over": "Dipindahkan",
+        "nothing": "Tidak ada isi database ini yang dapat diimpor.",
+        "left_out": "Tidak dipindahkan",
+        "changed": "Dipindahkan dengan perubahan",
+        "all": "Semuanya dipindahkan persis seperti di Uptime Kuma.",
+        "paused": "dijeda",
+        "open_incidents": "Insiden terbuka yang menjadi publik bersama halaman statusnya saat Anda mengimpor: {{number}}",
+        "loses_channel": "Monitor yang kehilangan saluran ini: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping tidak memiliki monitor bertipe {{reason}}.",
+          "invalid": "Peekaping tidak dapat menerima ini: {{reason}}",
+          "provider": "Peekaping tidak memiliki saluran pemberitahuan untuk {{reason}}.",
+          "apprise": "Uptime Kuma menjalankan Apprise sendiri, sedangkan Peekaping mengirim melalui server Apprise API. Tambahkan saluran Apprise dengan alamat server Anda.",
+          "maintenance": "Jendela pemeliharaan ini tidak dapat diimpor: {{reason}}",
+          "setting": "Peekaping tidak memiliki pengaturan seperti \"{{reason}}\", jadi pengaturan ini dilewati.",
+          "custom_css": "CSS khusus tidak disertakan, karena ditulis untuk halaman Uptime Kuma.",
+          "value": "Pengaturan \"{{reason}}\" mendapat nilai lain.",
+          "webhook_payload": "Webhook mengirim format data Peekaping, bukan format Uptime Kuma. Periksa apa pun yang menerimanya.",
+          "page_group": "Grup monitor tidak bisa ditampilkan di halaman status, jadi monitor di dalamnya yang ditampilkan di sana.",
+          "name": "Nama diubah menjadi nama yang diterima Peekaping.",
+          "paused_by_group": "Dijeda, karena grup \"{{reason}}\" dijeda di Uptime Kuma.",
+          "push_url": "Alamatnya berubah dari /api/push/ menjadi /api/v1/push/ di server ini. Perbarui apa pun yang memanggilnya dengan URL push yang ditampilkan monitor hasil impor.",
+          "users": "Pengguna: {{number}}. Sebagai gantinya, undang orang ke ruang kerja ini.",
+          "api_keys": "Kunci API: {{number}}. Buat yang baru di Peekaping.",
+          "incidents": "Insiden di halaman status: {{number}}",
+          "remote_browsers": "Browser jarak jauh: {{number}}",
+          "retention": "Ruang kerja ini menyimpan riwayatnya selama {{to}} hari, bukan {{from}}.",
+          "cert_days": "Ruang kerja ini memperingatkan sertifikat yang akan kedaluwarsa {{to}} hari sebelumnya, bukan {{from}}.",
+          "cert_days_on": "Ruang kerja ini mulai memperingatkan sertifikat yang akan kedaluwarsa {{to}} hari sebelumnya.",
+          "cert_days_off": "Ruang kerja ini berhenti memperingatkan sertifikat yang akan kedaluwarsa."
+        }
       }
     }
   },
@@ -2023,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Monitor Terkait",
-    "affected_monitors_info": "Pilih monitor yang akan terpengaruh oleh pemeliharaan ini",
     "auto_refresh_interval": "Interval Penyegaran Otomatis (detik)",
     "basic_information": "Informasi Dasar",
     "create_status_page": "Buat Halaman Status",
@@ -2091,7 +2248,52 @@
     "show_locations_info": "Untuk monitor yang diperiksa dari beberapa lokasi, tampilkan status dan riwayat setiap lokasi",
     "slug_already_used": "Halaman status lain sudah menggunakan alamat ini",
     "update_status_page": "Perbarui Halaman Status",
-    "view_page": "Lihat Halaman"
+    "view_page": "Lihat Halaman",
+    "sections": {
+      "add": "Tambah bagian",
+      "add_group": "Tambah grup sebagai bagian",
+      "add_group_failed": "Gagal menambahkan grup sebagai bagian",
+      "drag_outside": "{{name}} dikeluarkan dari bagiannya.",
+      "empty": "Belum ada monitor di bagian ini. Seret ke sini atau tambahkan di bawah.",
+      "move_down": "Turunkan bagian {{name}}",
+      "move_up": "Naikkan bagian {{name}}",
+      "name": "Nama bagian",
+      "name_required": "Masukkan nama untuk bagian ini",
+      "name_too_long": "Nama bagian paling banyak {{max}} karakter",
+      "outside": "Monitor tanpa bagian",
+      "outside_empty": "Seret monitor ke sini untuk mengeluarkannya dari bagiannya.",
+      "remove": "Hapus bagian {{name}}",
+      "remove_hint": "Saat bagian dihapus, monitornya tetap ada di halaman, di luar bagian mana pun.",
+      "remove_monitor": "Hapus {{name}}",
+      "unnamed": "Bagian {{number}}"
+    },
+    "custom_css": {
+      "label": "CSS kustom",
+      "info": "Hanya mengatur gaya halaman publik. Tidak dapat memuat font, gambar, atau stylesheet dari alamat lain.",
+      "docs_link": "Nama kelas dan aturan",
+      "too_long": "CSS kustom maksimal {{max}} karakter"
+    },
+    "incidents": {
+      "title": "Insiden",
+      "info": "Pemberitahuan di bagian atas halaman publik sampai Anda menyelesaikannya. Setiap perubahan langsung disimpan.",
+      "post": "Posting insiden",
+      "edit": "Edit insiden",
+      "delete": "Hapus insiden",
+      "delete_description": "\"{{title}}\" akan dihapus permanen. Untuk menyimpannya, selesaikan saja.",
+      "message": "Pesan",
+      "severity": "Tingkat keparahan",
+      "severity_info": "Informasi",
+      "severity_warning": "Peringatan",
+      "severity_critical": "Kritis",
+      "title_required": "Masukkan judul",
+      "resolve": "Selesaikan",
+      "reopen": "Buka kembali",
+      "resolved": "Diselesaikan {{time}}",
+      "posted": "Diposting {{time}}",
+      "updated": "Diperbarui {{time}}",
+      "none": "Belum ada insiden",
+      "save_failed": "Insiden tidak dapat disimpan"
+    }
   },
   "tags": {
     "confirm_delete_description": "Tindakan ini tidak dapat dibalik. Ini akan secara permanen menghapus tag \"{{name}}\" dan menghapusnya dari semua monitor.",
@@ -2142,7 +2344,6 @@
     "average": "Rata-rata",
     "last_24_hours": "24 jam terakhir",
     "last_3_hours": "3 jam terakhir",
-    "last_3_months": "3 bulan terakhir",
     "last_30_minutes": "30 menit terakhir",
     "last_6_hours": "6 jam terakhir",
     "last_7_days": "7 hari terakhir",
@@ -2273,5 +2474,44 @@
     "days": "{{value}} hari",
     "near": "Mendekati batas",
     "reached": "Mencapai batas"
+  },
+  "monitor_groups": {
+    "edit": "Edit grup",
+    "edit_done": "Selesai",
+    "new_group": "Grup baru",
+    "new_group_inside": "Grup baru di dalam",
+    "rename": "Ganti nama",
+    "move_to": "Pindahkan ke",
+    "top_level": "Tingkat teratas",
+    "pause_all": "Jeda semua",
+    "resume_all": "Lanjutkan semua",
+    "resume_all_hint": "Monitor yang dijeda satu per satu juga dilanjutkan.",
+    "actions": "Tindakan untuk {{name}}",
+    "running_count": "{{running}} dari {{total}} berjalan",
+    "nothing_running": "Tidak ada yang berjalan",
+    "empty": "Tidak ada monitor di grup ini",
+    "drop_ungrouped": "Lepaskan di sini untuk mengeluarkannya dari grup",
+    "move_inside": "Pindahkan ke dalam",
+    "name": "Nama grup",
+    "pause_title": "Jeda semua monitor di {{name}}?",
+    "pause_description": "Tidak ada monitor di grup ini atau subgrupnya yang diperiksa sampai dilanjutkan.",
+    "delete_title": "Hapus grup {{name}}?",
+    "delete_description": "Monitor dan subgrupnya dipertahankan dan naik satu tingkat.",
+    "save_failed": "Gagal mengubah grup",
+    "move_failed": "Gagal memindahkan, jadi semuanya kembali ke tempatnya",
+    "reorder": "Urutkan ulang {{name}}",
+    "drag_instructions": "Untuk memindahkan item, tekan Spasi atau Enter. Pilih tempatnya dengan tombol panah atas dan bawah, lalu tekan Spasi atau Enter untuk melepasnya, atau Escape untuk batal.",
+    "drag_picked_up": "{{name}} diangkat.",
+    "drag_no_change": "{{name}} tetap di tempatnya.",
+    "drag_before": "{{name}} akan berada sebelum {{target}}.",
+    "drag_after": "{{name}} akan berada setelah {{target}}.",
+    "drag_into": "{{name}} akan masuk ke {{target}}.",
+    "drag_ungroup": "{{name}} dikeluarkan dari grupnya.",
+    "drag_top_level": "{{name}} pindah ke tingkat teratas.",
+    "drag_cancelled": "Pemindahan {{name}} dibatalkan.",
+    "group": "Grup",
+    "none": "Tanpa grup",
+    "add_monitors": "Tambahkan monitor dari grup",
+    "add_monitors_failed": "Gagal menambahkan monitor dari grup"
   }
 }

@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "E-postanızı doğruladığınızda monitörleriniz başlar.",
       "member_message": "Bu çalışma alanının monitörleri, sahibi e-postasını doğruladığında başlar."
+    },
+    "sso": {
+      "or": "veya",
+      "continue_with": "{{provider}} ile devam et",
+      "errors": {
+        "unavailable": "Oturum açma sağlayıcısına ulaşılamıyor. Daha sonra tekrar deneyin.",
+        "expired": "Oturum açma tamamlanmadı. Tekrar deneyin.",
+        "email_unverified": "Oturum açma sağlayıcınız e-posta adresinizi doğrulamadı. Bir yöneticiden yardım isteyin.",
+        "no_account": "E-posta adresiniz için bir hesap yok. Bir yöneticiden davet isteyin.",
+        "account_unverified": "E-posta adresinizle bir hesap var, ancak adres doğrulanmamış. Parolasını sıfırlayın, ardından tekrar oturum açın.",
+        "account_disabled": "Bu hesap devre dışı. Bir yöneticiden yardım isteyin.",
+        "wrong_code": "Kod yanlış. Tekrar deneyin."
+      }
     }
   },
   "bars": {
@@ -355,8 +368,9 @@
   },
   "common": {
     "active": "Aktif",
+    "add_monitors_with_tag": "Bir etiketin tüm izleyicilerini ekle",
+    "add_monitors_with_tag_failed": "Etiketin izleyicileri eklenemedi",
     "all": "Tüm",
-    "back": "Geri",
     "cancel": "İptal",
     "clear_all": "Tümünü Temizle",
     "clear_all_filters": "Tüm filtreleri temizle",
@@ -391,7 +405,6 @@
     "security": "Güvenlik",
     "select": "Seç",
     "select_monitors": "İzleyicileri seç...",
-    "select_tags": "Etiketleri seç",
     "settings": "Ayarlar",
     "tags": "Etiketler",
     "unknown": "Bilinmeyen",
@@ -465,6 +478,12 @@
       "title": "Bu davet kullanılamıyor",
       "unknown": "Bu davet kullanılamıyor. Yenisini isteyin."
     }
+  },
+  "login_off": {
+    "address_not_allowed": "Oturum açma kapalı olduğundan Peekaping yalnızca yerel bir adreste veya kendi adresinde açılır. {{origin}} size aitse CLIENT_URL değerini bu adrese ayarlayın ve Peekaping'i yeniden başlatın.",
+    "docs_link": "Oturum açmadan kullanım hakkında daha fazla bilgi",
+    "title": "Oturum açma kapalı",
+    "warning": "Bu adresi açabilen herkes, kayıtlı parolalar ve anahtarlar dahil Peekaping üzerinde tam denetime sahiptir. Adresi asla internete açmayın."
   },
   "maintenance": {
     "card": {
@@ -679,9 +698,7 @@
     "filtering_by_tags": "Etiketlere göre filtreleme",
     "filters": {
       "monitor_status": "Durum",
-      "monitor_status_placeholder": "İzleme Durumu",
-      "search_placeholder": "İsimle izleyicileri ara...",
-      "status_placeholder": "Durum"
+      "search_placeholder": "İsimle izleyicileri ara..."
     },
     "form": {
       "buttons": {
@@ -751,6 +768,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Kabul Edilen Durum Kodları",
+          "accepted_status_codes_description": "2XX gibi bir sınıf seçin ya da 200 veya 301 gibi bir kodu arayıp seçin. Yalnızca o kodu kabul etmek için diğer seçimleri kaldırın.",
           "ignore_tls": "HTTPS siteleri için TLS/SSL hatalarını göz ardı et",
           "ignore_tls_description": "TLS sertifikası doğrulamasını atla. Dikkatli kullanın - bağlantılar daha az güvenli olur.",
           "max_redirects": "Maksimum Yönlendirme Sayısı",
@@ -835,6 +853,9 @@
         "security_title": "Güvenlik",
         "topic_description": "Mesajların üretileceği Kafka konusu"
       },
+      "manual": {
+        "description": "Peekaping hiçbir şeyi denetlemez. İzleyici, burada veya kendi sayfasında seçtiğiniz durumu korur."
+      },
       "mongodb": {
         "command_description": "JSON olarak çalıştırılacak MongoDB komutu. Belirtilmezse varsayılan olarak ping.",
         "command_label": "Komut (İsteğe Bağlı)",
@@ -916,6 +937,10 @@
         "title": "Redis Yapılandırması"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Alan adı kaydının süresi dolmadan 30, 14, 7 ve 1 gün önce ve süresi dolduğunda bir kez bildirim gönderir.",
+          "label": "Alan adının süresi dolmadan bildir"
+        },
         "intervals": {
           "heartbeat_retry": "Kalp Atışı Tekrar Aralığı (her {{seconds}} saniyede bir yeniden dene)",
           "interval_too_short": "{{minimum}} saniyeden az olamaz",
@@ -963,6 +988,26 @@
           "selected_proxy": "Seçilen Proxy",
           "title": "Vekil"
         },
+        "slow_response": {
+          "consecutive_description": "Bildirim gönderilmeden önce kaç ardışık yavaş Up kontrolü gerektiği. Yanıt süresi normale döndüğünde kurtarma mesajı gönderilir.",
+          "consecutive_invalid": "1 veya daha büyük bir tam sayı girin",
+          "consecutive_label": "Ardışık yavaş kontroller",
+          "description": "Kontroller başarılı (Up) ancak beklenenden uzun sürdüğünde bildirim gönderir. Monitör durumunu veya çalışma süresi yüzdesini değiştirmez.",
+          "min_ms_description": "Milisaniye cinsinden isteğe bağlı alt sınır. Bundan daha hızlı yanıtlar uyarı tetiklemez (önerilen: 100 ms).",
+          "min_ms_invalid": "0 veya daha büyük bir tam sayı girin",
+          "min_ms_label": "Minimum eşik alt sınırı (ms)",
+          "mode_baseline": "Normalden daha yavaş (24 saatlik ortalamanın katı)",
+          "mode_fixed": "Sabit eşik (ms)",
+          "mode_label": "Yavaş yanıt uyarı modu",
+          "mode_off": "Kapalı",
+          "multiplier_description": "Yanıt süresi 24 saatlik ortalamanın bu katını aştığında uyar (24 saatlik geçmişte en az 10 kontrol gerekir).",
+          "multiplier_invalid": "1'den büyük bir sayı girin",
+          "multiplier_label": "24 saatlik ortalama çarpanı",
+          "threshold_description": "Yanıt süresi milisaniye cinsinden bu değeri aştığında uyar.",
+          "threshold_invalid": "1 ms veya daha büyük bir tam sayı girin",
+          "threshold_label": "Yanıt süresi eşiği (ms)",
+          "title": "Yavaş Yanıt Uyarısı"
+        },
         "run_from": {
           "default_locations": "Varsayılan konumlarda çalışır",
           "label": "Şuradan çalıştır"
@@ -971,6 +1016,12 @@
           "label": "Etiketler",
           "no_tags": "Etiket yok",
           "placeholder": "Etiketleri seç"
+        },
+        "upside_down": {
+          "description": "Başarısız olan kontrol \"{{up}}\", başarılı olan ise \"{{down}}\" sayılır. Örneğin kapalı kalması gereken bir port için.",
+          "label": "Ters mod",
+          "push_description": "Bir push monitörü \"{{down}}\" durumuna getirir, push gelmeyen bir aralık ise \"{{up}}\" durumuna döndürür.",
+          "slow_response_off": "Ters modda yavaş yanıt uyarıları kapalıdır: monitör, kontrolü başarısız olduğunda \"{{up}}\" durumundadır."
         }
       },
       "snmp": {
@@ -1020,6 +1071,7 @@
         "http_json_query": "HTTP(s) - JSON Sorgusu",
         "http_keyword": "HTTP(s) - Anahtar Kelime",
         "kafka": "Kafka Üretici İzleyici",
+        "manual": "Manuel İzleyici (durumu siz belirlersiniz)",
         "mongodb": "MongoDB Veri Tabanı İzleyici",
         "mqtt": "MQTT Broker İzleyici",
         "mysql": "MySQL/MariaDB İzleyici",
@@ -1031,7 +1083,15 @@
         "snmp": "SNMP İzleyici",
         "sqlserver": "Microsoft SQL Server İzleyicisi",
         "tcp": "TCP Port İzleyici",
+        "websocket": "WebSocket İzleyici",
         "smtp": "SMTP Posta Sunucusu Monitörü"
+      },
+      "websocket": {
+        "ignore_accept": "Yanlış Sec-WebSocket-Accept başlığını yok say",
+        "ignore_accept_description": "Bağlantıyı açan ancak el sıkışmaya yanlış yanıt veren bir sunucu için.",
+        "subprotocols": "Alt protokoller",
+        "subprotocols_description": "Birden fazlasını virgülle ayırın. Sunucu hiçbirini kabul etmezse izleyici çalışmıyor sayılır.",
+        "title": "WebSocket Bağlantısı"
       },
       "smtp": {
         "authentication_title": "Kimlik Doğrulama (İsteğe Bağlı)",
@@ -1062,6 +1122,12 @@
         "use_direct_tls": "Doğrudan TLS kullanın (SMTPS)",
         "use_direct_tls_description": "STARTTLS yerine doğrudan TLS bağlantısı (SMTPS) kullanın. Port 465 için gereklidir. İşaretlenmezse STARTTLS kullanılır (587/25 portları için).",
         "port_465_warning": "Port 465 genellikle doğrudan TLS (SMTPS) gerektirir. Güvenli bağlantılar için “Doğrudan TLS (SMTPS) Kullan”ı etkinleştirin."
+      },
+      "sections": {
+        "general": "Neyin kontrol edileceği ve hangi adla görüneceği.",
+        "intervals": "Ne sıklıkla kontrol edileceği ve kaç hatanın çalışmıyor sayılacağı.",
+        "notifications": "Durum değiştiğinde kimin haberdar edileceği.",
+        "organize_title": "Etiketler ve konum"
       }
     },
     "page": {
@@ -1105,6 +1171,17 @@
           "title": "İzleyici Verilerini Sıfırla"
         }
       },
+      "domain": {
+        "checking": "Alan adı sorgulanıyor…",
+        "expired": "Süresi doldu",
+        "lookup_failed": "Son sorgu başarısız oldu.",
+        "lookup_retry": "Bir saat içinde yeniden denenecek.",
+        "no_domain": "Bu hedefin kayıtlı bir alan adı yok.",
+        "no_expiry_date": "Kayıt otoritesi bu alan adı için bitiş tarihi vermiyor.",
+        "not_found": "Kayıt otoritesi bu alan adını tanımıyor.",
+        "title": "Alan adı",
+        "unsupported_tld": "Bu alan adının kayıt otoritesi bitiş tarihlerini RDAP üzerinden yayımlamıyor."
+      },
       "expiring_soon": "Süresi yakında dolacak",
       "for": "için",
       "live_status": "Canlı Durum",
@@ -1120,6 +1197,8 @@
       "monitor_for": "İzlenecek",
       "no_certificate_data": "Sertifika verisi yok",
       "seconds": "saniye",
+      "set_status": "Durumu ayarla",
+      "slow_response_threshold_line": "Eşik: {{ms}} ms",
       "stats": {
         "last_24_hours": "Son 24 saat",
         "last_30_days": "Son 30 gün",
@@ -1132,10 +1211,15 @@
         "paused": "Duraklatıldı",
         "pending": "Beklemede",
         "up": "Çalışıyor"
-      }
+      },
+      "last_check": "Son kontrol"
     },
     "stale": {
       "not_checked_since": "{{time}} tarihinden beri kontrol edilmedi"
+    },
+    "overview": {
+      "down": "Çalışmayan izleyiciler: {{number}}",
+      "none_down": "Çalışmayan izleyici yok"
     }
   },
   "navigation": {
@@ -1154,6 +1238,7 @@
       "test": "Test",
       "testing": "Test ediliyor..."
     },
+    "all_checks": "Tüm kontroller",
     "aria": {
       "delete": "Sil {{name}}"
     },
@@ -1167,6 +1252,27 @@
       "title": "Bildirim kanalları bulunamadı"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Yapılandırmanın Apprise sunucusunda kayıtlı olduğu anahtar.",
+        "config_key_label": "Yapılandırma anahtarı",
+        "custom_message_description": "Özel mesaj şablonu. Kullanılabilir değişkenler",
+        "custom_message_description_2": "Varsayılan mesajı kullanmak için boş bırakın.",
+        "custom_message_label": "Özel Mesaj",
+        "custom_title_description": "Bildirim için özel başlık. Kullanılabilir değişkenler: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Boş bırakılırsa varsayılan \"Peekaping\" başlığı kullanılır.",
+        "custom_title_label": "Özel Başlık",
+        "docs_link": "Nasıl kurulur",
+        "format_label": "Mesaj biçimi",
+        "format_text": "Düz metin",
+        "send_to_config_key": "Sunucuda kayıtlı bir yapılandırma",
+        "send_to_label": "Gönderilecek yer",
+        "server_url_description": "Apprise sunucunuzun URL'si. Bu uygulamadan erişilebilir olduğundan emin olun.",
+        "server_url_label": "Sunucu URL'si",
+        "services_link": "Desteklenen hizmetler ve URL'leri",
+        "tags_description": "Yalnızca bu etiketlere sahip hizmetlere bildirim gönderin. Virgül etiketlerden herhangi birini, boşluk ise tümünü ifade eder. Etiketsiz hizmetlere bildirim göndermek için boş bırakın.",
+        "tags_label": "Etiketler",
+        "urls_description": "Her satıra bir URL, bildirim gidecek her hizmet için bir tane.",
+        "urls_label": "Apprise URL'leri"
+      },
       "discord": {
         "bot_display_name_description": "Discord mesajlarının göndereni olarak görünecek isim.",
         "bot_display_name_label": "Bot Görünüm Adı",
@@ -1285,6 +1391,8 @@
         "authentication_type_token_description": "Kimlik doğrulama için erişim tokeni kullanın.",
         "custom_message_description": "Özel mesaj içeriği. Kullanılabilir değişkenler",
         "custom_message_label": "Özel Mesaj",
+        "ignore_tls_description": "Sunucunun sertifikasını kontrol etmeden gönder; kendinden imzalı sertifikası olan kendi sunucunuz için. Dikkatli kullanın: araya giren herkes bildirimleri okuyup değiştirebilir.",
+        "ignore_tls_label": "TLS/SSL hatalarını yok say",
         "password_required": "Temel kimlik doğrulama için şifre gereklidir.",
         "priority_1": "Min (En düşük)",
         "priority_2": "Düşük",
@@ -1873,7 +1981,8 @@
         "copy_success": "Panoya kopyalandı",
         "delete_confirm": "Bu API anahtarını silmek istediğinizden emin misiniz? Bu işlem geri alınamaz."
       }
-    }
+    },
+    "sso_only": "SSO ile oturum açıyorsunuz, bu nedenle hesabınızın parolası yok."
   },
   "sendgrid": {
     "api_key_description": "SendGrid API anahtarınız. SendGrid hesabınızda Ayarlar → API Anahtarları altında bir tane oluşturabilirsiniz. \"Mail Send\" izinlerine sahip olduğundan emin olun.",
@@ -1978,7 +2087,9 @@
         "notificationChannels": "Bildirim kanalları",
         "monitors": "İzleyiciler",
         "maintenances": "Bakım pencereleri",
-        "statusPages": "Durum sayfaları"
+        "statusPages": "Durum sayfaları",
+        "incidents": "Olaylar",
+        "monitorGroups": "İzleyici grupları"
       },
       "changes": {
         "tag_reused": "\"{{name}}\" etiketi bu çalışma alanında zaten var, bu yüzden izleyicileri onu kullanır.",
@@ -2000,6 +2111,54 @@
         "custom_domain_dropped_over_limit": "{{name}} özel alan adı dışarıda bırakıldı: bu çalışma alanının planında bir tane daha için yer yok.",
         "retention_capped": "Veri saklama süresi, bu çalışma alanının planının izin verdiği en yüksek süre olan {{from}} yerine {{to}} gün.",
         "unknown": "İçe aktarma {{subject}} öğesini değiştirdi ({{kind}})."
+      },
+      "kuma": {
+        "title": "Uptime Kuma'dan",
+        "description": "Bir Uptime Kuma 2.x veya 3.0 kurulumunun kuma.db dosyasını seçin. Burada herhangi bir şey değişmeden önce nelerin aktarılacağını görürsünüz.",
+        "file_label": "Uptime Kuma veritabanı (kuma.db)",
+        "guide": "Uptime Kuma'dan nasıl geçilir",
+        "reading": "{{file}} okunuyor...",
+        "not_kuma": "Bu dosya bir Uptime Kuma veritabanı değil.",
+        "damaged": "Bu veritabanı hasarlı. Uptime Kuma'yı durdurun, kuma.db dosyasını yeniden kopyalayın ve yeni kopyayı seçin.",
+        "old_version": "Bu veritabanı Uptime Kuma 1.x sürümünden. Önce Uptime Kuma'yı 2.x sürümüne yükseltin, sonra kuma.db dosyasını seçin.",
+        "setup_too_large": "Bu veritabanındaki yapılandırma içe aktarılamayacak kadar büyük.",
+        "too_large": "Bu dosya, bu sunucunun kabul ettiğinden büyük. Sınır KUMA_IMPORT_MAX_MB ile belirlenir. Önündeki bir ters proxy'nin kendi sınırı olabilir.",
+        "busy": "Sunucu başka bir dosyayı okuyor. Birazdan yeniden deneyin.",
+        "settings_changed": "Bu çalışma alanının ayarları önizlemeden sonra değişti. Şimdi neyin değiştiğine bakın, sonra içe aktarın.",
+        "unknown": "Sunucunun yanıtı ulaşmadı, bu yüzden içe aktarma tamamlanmış olabilir. Yeniden içe aktarmadan önce monitörlerinizi kontrol edin, yoksa her şey iki kez eklenir.",
+        "preview_title": "{{file}} dosyasından aktarılacaklar",
+        "preview_description": "Henüz hiçbir şey değişmedi. İçe aktarma bu kayıtları bu çalışma alanındakilerin yanına ekler ve etkin izleyiciler hemen çalışmaya başlar.",
+        "comes_over": "Aktarılanlar",
+        "nothing": "Bu veritabanındaki hiçbir şey içe aktarılamıyor.",
+        "left_out": "Aktarılmayanlar",
+        "changed": "Değiştirilerek aktarılanlar",
+        "all": "Her şey Uptime Kuma'daki haliyle aktarılır.",
+        "paused": "duraklatıldı",
+        "open_incidents": "İçe aktarınca durum sayfasıyla birlikte herkese açık olacak açık olaylar: {{number}}",
+        "loses_channel": "Bunu kaybedecek izleyiciler: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping'de {{reason}} türünde izleyici yok.",
+          "invalid": "Peekaping bunu kabul edemiyor: {{reason}}",
+          "provider": "Peekaping'de {{reason}} için bildirim kanalı yok.",
+          "apprise": "Uptime Kuma, Apprise'ı kendisi çalıştırır; Peekaping ise bir Apprise API sunucusu üzerinden gönderir. Kendi sunucunuzun adresiyle bir Apprise kanalı ekleyin.",
+          "maintenance": "Bu bakım penceresi içe aktarılamıyor: {{reason}}",
+          "setting": "Peekaping'de \"{{reason}}\" gibi bir ayar yok, bu yüzden dışarıda bırakılır.",
+          "custom_css": "Özel CSS, Uptime Kuma'nın sayfası için yazıldığından dışarıda bırakılır.",
+          "value": "\"{{reason}}\" ayarı başka bir değer alır.",
+          "webhook_payload": "Webhook, Uptime Kuma'nın değil Peekaping'in veri biçimini gönderir. Onu alan sistemi kontrol edin.",
+          "page_group": "Bir izleyici grubu durum sayfasında yer alamaz, bu yüzden sayfada onun yerine gruptaki izleyiciler bulunur.",
+          "name": "Ad, Peekaping'in kabul ettiği bir adla değiştirilir.",
+          "paused_by_group": "Uptime Kuma'da \"{{reason}}\" grubu duraklatılmış olduğu için duraklatıldı.",
+          "push_url": "Adres bu sunucuda /api/push/ yerine /api/v1/push/ olur. Onu çağıran her şeyi, içe aktarılan monitörün gösterdiği push URL'siyle güncelleyin.",
+          "users": "Kullanıcılar: {{number}}. Bunun yerine kişileri bu çalışma alanına davet edin.",
+          "api_keys": "API anahtarları: {{number}}. Peekaping'de yenilerini oluşturun.",
+          "incidents": "Durum sayfalarındaki olaylar: {{number}}",
+          "remote_browsers": "Uzak tarayıcılar: {{number}}",
+          "retention": "Bu çalışma alanı geçmişini {{from}} yerine {{to}} gün saklar.",
+          "cert_days": "Bu çalışma alanı, süresi dolacak sertifika için {{from}} yerine {{to}} gün önceden uyarır.",
+          "cert_days_on": "Bu çalışma alanı, süresi dolacak sertifika için {{to}} gün önceden uyarmaya başlar.",
+          "cert_days_off": "Bu çalışma alanı, süresi dolacak sertifikalar için artık uyarmaz."
+        }
       }
     }
   },
@@ -2023,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Etkilenen İzleyiciler",
-    "affected_monitors_info": "Bu bakımdan etkilenecek izleyicileri seçin",
     "auto_refresh_interval": "Otomatik Yenileme Aralığı (saniye)",
     "basic_information": "Temel Bilgiler",
     "create_status_page": "Durum Sayfası Oluştur",
@@ -2091,7 +2248,52 @@
     "show_locations_info": "Birden çok konumdan denetlenen izleyiciler için her konumun durumunu ve geçmişini gösterir",
     "slug_already_used": "Bu adresi başka bir durum sayfası zaten kullanıyor",
     "update_status_page": "Durum Sayfasını Güncelle",
-    "view_page": "Sayfayı Görüntüle"
+    "view_page": "Sayfayı Görüntüle",
+    "sections": {
+      "add": "Bölüm ekle",
+      "add_group": "Grubu bölüm olarak ekle",
+      "add_group_failed": "Grup bölüm olarak eklenemedi",
+      "drag_outside": "{{name}} izleyicisi bölümünden çıkarılır.",
+      "empty": "Bu bölümde izleyici yok. Buraya bir tane sürükleyin veya aşağıdan ekleyin.",
+      "move_down": "{{name}} bölümünü aşağı taşı",
+      "move_up": "{{name}} bölümünü yukarı taşı",
+      "name": "Bölüm adı",
+      "name_required": "Bu bölüm için bir ad girin",
+      "name_too_long": "Bölüm adı en fazla {{max}} karakter olabilir",
+      "outside": "Bölümü olmayan izleyiciler",
+      "outside_empty": "Bölümünden çıkarmak için bir izleyiciyi buraya sürükleyin.",
+      "remove": "{{name}} bölümünü kaldır",
+      "remove_hint": "Bir bölüm kaldırıldığında izleyicileri sayfada, bölümlerin dışında kalır.",
+      "remove_monitor": "{{name}} kaldır",
+      "unnamed": "Bölüm {{number}}"
+    },
+    "custom_css": {
+      "label": "Özel CSS",
+      "info": "Yalnızca herkese açık sayfayı biçimlendirir. Başka adreslerden yazı tipi, resim veya stil sayfası yükleyemez.",
+      "docs_link": "Sınıf adları ve kurallar",
+      "too_long": "Özel CSS en fazla {{max}} karakter olabilir"
+    },
+    "incidents": {
+      "title": "Olaylar",
+      "info": "Siz çözene kadar herkese açık sayfanın üstünde duran duyurular. Her değişiklik hemen kaydedilir.",
+      "post": "Olay yayınla",
+      "edit": "Olayı düzenle",
+      "delete": "Olayı sil",
+      "delete_description": "\"{{title}}\" kalıcı olarak silinir. Saklamak için bunun yerine çözüldü olarak işaretleyin.",
+      "message": "Mesaj",
+      "severity": "Önem derecesi",
+      "severity_info": "Bilgi",
+      "severity_warning": "Uyarı",
+      "severity_critical": "Kritik",
+      "title_required": "Bir başlık girin",
+      "resolve": "Çöz",
+      "reopen": "Yeniden aç",
+      "resolved": "Çözüldü: {{time}}",
+      "posted": "Yayınlandı: {{time}}",
+      "updated": "Güncellendi: {{time}}",
+      "none": "Henüz olay yok",
+      "save_failed": "Olay kaydedilemedi"
+    }
   },
   "tags": {
     "confirm_delete_description": "Bu işlem geri alınamaz. Etiket \"{{name}}\" kalıcı olarak silinecek ve tüm izleyicilerden kaldırılacak.",
@@ -2142,7 +2344,6 @@
     "average": "Ortalama",
     "last_24_hours": "Son 24 saat",
     "last_3_hours": "Son 3 saat",
-    "last_3_months": "Son 3 ay",
     "last_30_minutes": "Son 30 dakika",
     "last_6_hours": "Son 6 saat",
     "last_7_days": "Son 7 gün",
@@ -2273,5 +2474,44 @@
     "days": "{{value}} gün",
     "near": "Sınıra yakın",
     "reached": "Sınırda"
+  },
+  "monitor_groups": {
+    "edit": "Grupları düzenle",
+    "edit_done": "Bitti",
+    "new_group": "Yeni grup",
+    "new_group_inside": "İçine yeni grup",
+    "rename": "Yeniden adlandır",
+    "move_to": "Şuraya taşı",
+    "top_level": "En üst düzey",
+    "pause_all": "Tümünü duraklat",
+    "resume_all": "Tümünü sürdür",
+    "resume_all_hint": "Tek tek duraklatılan izleyiciler de sürdürülür.",
+    "actions": "{{name}} için işlemler",
+    "running_count": "{{total}} izleyiciden {{running}} tanesi çalışıyor",
+    "nothing_running": "Çalışan yok",
+    "empty": "Bu grupta izleyici yok",
+    "drop_ungrouped": "Gruptan çıkarmak için buraya bırakın",
+    "move_inside": "İçine taşı",
+    "name": "Grup adı",
+    "pause_title": "{{name}} içindeki tüm izleyiciler duraklatılsın mı?",
+    "pause_description": "Bu gruptaki ve alt gruplarındaki hiçbir izleyici, sürdürülene kadar kontrol edilmez.",
+    "delete_title": "{{name}} grubu silinsin mi?",
+    "delete_description": "İzleyicileri ve alt grupları korunur ve bir düzey yukarı taşınır.",
+    "save_failed": "Grup değiştirilemedi",
+    "move_failed": "Taşınamadı, bu yüzden her şey eski yerine döndü",
+    "reorder": "{{name}} öğesini yeniden sırala",
+    "drag_instructions": "Bir öğeyi taşımak için Boşluk veya Enter tuşuna basın. Yerini yukarı ve aşağı ok tuşlarıyla seçin, bırakmak için Boşluk veya Enter, vazgeçmek için Escape tuşuna basın.",
+    "drag_picked_up": "{{name}} alındı.",
+    "drag_no_change": "{{name}} olduğu yerde kalır.",
+    "drag_before": "{{name}}, {{target}} öğesinden önceye gider.",
+    "drag_after": "{{name}}, {{target}} öğesinden sonraya gider.",
+    "drag_into": "{{name}}, {{target}} içine gider.",
+    "drag_ungroup": "{{name}} grubundan çıkarılır.",
+    "drag_top_level": "{{name}} en üst düzeye gider.",
+    "drag_cancelled": "{{name}} taşıması iptal edildi.",
+    "group": "Grup",
+    "none": "Grup yok",
+    "add_monitors": "Bir grubun izleyicilerini ekle",
+    "add_monitors_failed": "Grubun izleyicileri eklenemedi"
   }
 }

@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "A monitorai az e-mail-címe megerősítése után indulnak el.",
       "member_message": "A munkaterület monitorai azután indulnak el, hogy a tulajdonosa megerősíti az e-mail-címét."
+    },
+    "sso": {
+      "or": "vagy",
+      "continue_with": "Folytatás ezzel: {{provider}}",
+      "errors": {
+        "unavailable": "A bejelentkezési szolgáltató nem érhető el. Próbálja újra később.",
+        "expired": "A bejelentkezés nem fejeződött be. Próbálja újra.",
+        "email_unverified": "A bejelentkezési szolgáltató nem erősítette meg az e-mail-címét. Kérjen segítséget egy rendszergazdától.",
+        "no_account": "Nincs fiók az Ön e-mail-címéhez. Kérjen meghívót egy rendszergazdától.",
+        "account_unverified": "Létezik fiók az Ön e-mail-címével, de a cím nincs megerősítve. Állítsa vissza a jelszavát, majd jelentkezzen be újra.",
+        "account_disabled": "Ez a fiók le van tiltva. Kérjen segítséget egy rendszergazdától.",
+        "wrong_code": "A kód hibás. Próbálja újra."
+      }
     }
   },
   "bars": {
@@ -355,8 +368,9 @@
   },
   "common": {
     "active": "Aktív",
+    "add_monitors_with_tag": "Egy címke összes monitorának hozzáadása",
+    "add_monitors_with_tag_failed": "A címke monitorait nem sikerült hozzáadni",
     "all": "Minden",
-    "back": "Vissza",
     "cancel": "Mégse",
     "clear_all": "Mindent töröl",
     "clear_all_filters": "Minden szűrő törlése",
@@ -391,7 +405,6 @@
     "security": "Biztonság",
     "select": "Válasszon",
     "select_monitors": "Válasszon monitorokat...",
-    "select_tags": "Válassz címkéket",
     "settings": "Beállítások",
     "tags": "Címkék",
     "unknown": "Ismeretlen",
@@ -465,6 +478,12 @@
       "title": "Ez a meghívó nem használható",
       "unknown": "Ez a meghívó nem használható. Kérjen újat."
     }
+  },
+  "login_off": {
+    "address_not_allowed": "A bejelentkezés ki van kapcsolva, ezért a Peekaping csak helyi címen vagy a saját címén nyílik meg. Ha a(z) {{origin}} az Öné, állítsa be a CLIENT_URL értékeként, és indítsa újra a Peekapinget.",
+    "docs_link": "További információ a bejelentkezés nélküli használatról",
+    "title": "A bejelentkezés ki van kapcsolva",
+    "warning": "Bárki, aki meg tudja nyitni ezt a címet, teljes hozzáféréssel rendelkezik a Peekapinghez, a mentett jelszavakat és kulcsokat is beleértve. Soha ne tegye elérhetővé az internetről."
   },
   "maintenance": {
     "card": {
@@ -679,9 +698,7 @@
     "filtering_by_tags": "Címke szerinti szűrés",
     "filters": {
       "monitor_status": "Állapot",
-      "monitor_status_placeholder": "Monitor állapota",
-      "search_placeholder": "Keresés monitorok nevére…",
-      "status_placeholder": "Állapot"
+      "search_placeholder": "Keresés monitorok nevére…"
     },
     "form": {
       "buttons": {
@@ -751,6 +768,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Elfogadott állapotkódok",
+          "accepted_status_codes_description": "Válasszon egy osztályt, például 2XX, vagy keressen rá egy kódra, például 200 vagy 301, és válassza ki. Ha csak ezt a kódot fogadná el, távolítsa el a többi kijelölést.",
           "ignore_tls": "TLS/SSL hibák figyelmen kívül hagyása HTTPS webhelyekhez",
           "ignore_tls_description": "TLS tanúsítvány érvényesítésének kihagyása. Használatkor óvatosan járjon el – ez a kapcsolat biztonságát csökkenti.",
           "max_redirects": "Maximális átirányítások",
@@ -835,6 +853,9 @@
         "security_title": "Biztonság",
         "topic_description": "A Kafka téma, ahová üzeneteket küldünk"
       },
+      "manual": {
+        "description": "A Peekaping semmit sem ellenőriz. A monitor megtartja az itt vagy az oldalán kiválasztott állapotot."
+      },
       "mongodb": {
         "command_description": "MongoDB parancs JSON formátumban, amelyet végrehajtanak. Ha nincs megadva, alapértelmezés szerint ping kerül futtatásra.",
         "command_label": "Parancs (opcionális)",
@@ -916,6 +937,10 @@
         "title": "Redis konfiguráció"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Értesítést küld 30, 14, 7 és 1 nappal a domain regisztrációjának lejárata előtt, és egyszer, amikor lejárt.",
+          "label": "Értesítés a domain lejárata előtt"
+        },
         "intervals": {
           "heartbeat_retry": "Szívverés újrapróbálkozási intervallum (újrapróbálkozás minden {{seconds}} másodpercben)",
           "interval_too_short": "Nem lehet kevesebb {{minimum}} másodpercnél",
@@ -963,6 +988,26 @@
           "selected_proxy": "Kiválasztott Proxy",
           "title": "Proxy"
         },
+        "slow_response": {
+          "consecutive_description": "Hány egymást követő lassú Up ellenőrzés szükséges az értesítés küldéséhez. A válaszidő normalizálódásakor helyreállási üzenet érkezik.",
+          "consecutive_invalid": "Adjon meg legalább 1-es egész számot",
+          "consecutive_label": "Egymást követő lassú ellenőrzések",
+          "description": "Értesítést küld, ha az ellenőrzések sikeresek (Up), de a vártnál tovább tartanak. Nem módosítja a monitor állapotát vagy a rendelkezésre állás %-át.",
+          "min_ms_description": "Opcionális alsó határ ezredmásodpercben. Ennél gyorsabb válaszok nem váltanak ki riasztást (ajánlott: 100 ms).",
+          "min_ms_invalid": "Adjon meg 0 vagy nagyobb egész számot",
+          "min_ms_label": "Minimális küszöbérték (ms)",
+          "mode_baseline": "A szokásosnál lassabb (24 órás átlag szorzója)",
+          "mode_fixed": "Rögzített küszöbérték (ms)",
+          "mode_label": "Lassú válasz riasztási mód",
+          "mode_off": "Kikapcsolva",
+          "multiplier_description": "Riasztás, ha a válaszidő meghaladja a 24 órás átlag ezen szorzóját (legalább 10 ellenőrzés szükséges 24 óra alatt).",
+          "multiplier_invalid": "Adjon meg 1-nél nagyobb számot",
+          "multiplier_label": "24 órás átlag szorzója",
+          "threshold_description": "Riasztás, ha a válaszidő meghaladja ezt az értéket ezredmásodpercben.",
+          "threshold_invalid": "Adjon meg legalább 1 ms egész számot",
+          "threshold_label": "Válaszidő küszöbérték (ms)",
+          "title": "Lassú válaszidő riasztás"
+        },
         "run_from": {
           "default_locations": "Az alapértelmezett helyeken fut",
           "label": "Futtatás innen"
@@ -971,6 +1016,12 @@
           "label": "Címkék",
           "no_tags": "Nincs elérhető címke",
           "placeholder": "Válassz címkéket"
+        },
+        "upside_down": {
+          "description": "A sikertelen ellenőrzés „{{up}}”, a sikeres „{{down}}” állapotnak számít. Például olyan porthoz, amelynek zárva kell maradnia.",
+          "label": "Fordított mód",
+          "push_description": "Egy push „{{down}}” állapotba teszi a monitort, egy push nélküli időköz pedig visszaállítja „{{up}}” állapotba.",
+          "slow_response_off": "Fordított módban a lassú válaszidő riasztások ki vannak kapcsolva: a monitor akkor „{{up}}”, amikor az ellenőrzése sikertelen."
         }
       },
       "snmp": {
@@ -1020,6 +1071,7 @@
         "http_json_query": "HTTP(s) - JSON lekérdezés",
         "http_keyword": "HTTP(s) - Kulcsszó",
         "kafka": "Kafka Termelő Monitor",
+        "manual": "Kézi monitorozó (Ön állítja be az állapotot)",
         "mongodb": "MongoDB adatbázis monitor",
         "mqtt": "MQTT Broker figyelő",
         "mysql": "MySQL/MariaDB monitor",
@@ -1031,7 +1083,15 @@
         "snmp": "SNMP-figyelő",
         "sqlserver": "Microsoft SQL Server figyelő",
         "tcp": "TCP port figyelő",
+        "websocket": "WebSocket monitorozó",
         "smtp": "SMTP levelezőszerver monitor"
+      },
+      "websocket": {
+        "ignore_accept": "Hibás Sec-WebSocket-Accept fejléc figyelmen kívül hagyása",
+        "ignore_accept_description": "Olyan szerverhez, amely megnyitja a kapcsolatot, de hibásan válaszol a kézfogásra.",
+        "subprotocols": "Alprotokollok",
+        "subprotocols_description": "Többet vesszővel válasszon el. A monitor leállt állapotú, ha a szerver egyiket sem fogadja el.",
+        "title": "WebSocket kapcsolat"
       },
       "smtp": {
         "authentication_title": "Hitelesítés (Opcionális)",
@@ -1062,6 +1122,12 @@
         "use_direct_tls": "Használja a közvetlen TLS-t (SMTPS)",
         "use_direct_tls_description": "Használjon közvetlen TLS kapcsolatot (SMTPS) a STARTTLS helyett. Kötelező a 465-ös porton. Ha nincs bejelölve, STARTTLS kerül használatba (587/25 portok esetén).",
         "port_465_warning": "A 465-es port általában közvetlen TLS-t (SMTPS) igényel. Kérjük, engedélyezze a „Közvetlen TLS (SMTPS)” opciót a biztonságos kapcsolatokhoz."
+      },
+      "sections": {
+        "general": "Mit kell ellenőrizni, és milyen néven jelenik meg.",
+        "intervals": "Milyen gyakran történjen ellenőrzés, és hány hiba jelent leállást.",
+        "notifications": "Ki kap értesítést, ha az állapot változik.",
+        "organize_title": "Címkék és helyszín"
       }
     },
     "page": {
@@ -1105,6 +1171,17 @@
           "title": "Monitoradatok visszaállítása"
         }
       },
+      "domain": {
+        "checking": "Domain lekérdezése…",
+        "expired": "Lejárt",
+        "lookup_failed": "A legutóbbi lekérdezés sikertelen volt.",
+        "lookup_retry": "Egy órán belül újrapróbáljuk.",
+        "no_domain": "Ennek a célnak nincs regisztrált domainje.",
+        "no_expiry_date": "A nyilvántartó nem ad meg lejárati dátumot ehhez a domainhez.",
+        "not_found": "A nyilvántartó nem ismeri ezt a domaint.",
+        "title": "Domain",
+        "unsupported_tld": "Ennek a domainnek a nyilvántartója nem tesz közzé lejárati dátumokat RDAP-on."
+      },
       "expiring_soon": "Szorosan lejár",
       "for": "höz",
       "live_status": "Élő állapot",
@@ -1120,6 +1197,8 @@
       "monitor_for": "Figyelés",
       "no_certificate_data": "Nincs tanúsítvány adat",
       "seconds": "másodperc",
+      "set_status": "Állapot beállítása",
+      "slow_response_threshold_line": "Küszöb: {{ms}} ms",
       "stats": {
         "last_24_hours": "Utolsó 24 óra",
         "last_30_days": "Utolsó 30 nap",
@@ -1132,10 +1211,15 @@
         "paused": "Szünetelve",
         "pending": "Függőben",
         "up": "Elérhető"
-      }
+      },
+      "last_check": "Utolsó ellenőrzés"
     },
     "stale": {
       "not_checked_since": "Nincs ellenőrizve {{time}} óta"
+    },
+    "overview": {
+      "down": "Leállt monitorok: {{number}}",
+      "none_down": "Egyetlen monitor sem állt le"
     }
   },
   "navigation": {
@@ -1154,6 +1238,7 @@
       "test": "Teszt",
       "testing": "Tesztelés…"
     },
+    "all_checks": "Minden ellenőrzés",
     "aria": {
       "delete": "Töröld {{name}}"
     },
@@ -1167,6 +1252,27 @@
       "title": "Nem találhatók értesítési csatornák"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "A kulcs, amely alatt a konfiguráció az Apprise szerveren mentve van.",
+        "config_key_label": "Konfigurációs kulcs",
+        "custom_message_description": "Egyéni üzenetsablon. Elérhető változók.",
+        "custom_message_description_2": "Hagyd üresen, hogy az alapértelmezett üzenet kerüljön használatra.",
+        "custom_message_label": "Egyéni üzenet",
+        "custom_title_description": "Az értesítés egyéni címe. Elérhető változók: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Hagyja üresen a \"Peekaping\" alapértelmezett cím használatához.",
+        "custom_title_label": "Egyéni cím",
+        "docs_link": "Beállítási útmutató",
+        "format_label": "Üzenet formátuma",
+        "format_text": "Egyszerű szöveg",
+        "send_to_config_key": "A szerveren mentett konfiguráció",
+        "send_to_label": "Küldés ide",
+        "server_url_description": "Az Apprise szerver URL-je. Győződj meg róla, hogy az elérhető az alkalmazásból.",
+        "server_url_label": "Szerver URL",
+        "services_link": "Támogatott szolgáltatások és URL-jeik",
+        "tags_description": "Csak az ilyen címkékkel ellátott szolgáltatások értesítése. A vessző bármelyik címkét jelenti, a szóköz az összeset. Hagyd üresen a címke nélküli szolgáltatások értesítéséhez.",
+        "tags_label": "Címkék",
+        "urls_description": "Soronként egy URL, minden értesítendő szolgáltatáshoz egy.",
+        "urls_label": "Apprise URL-ek"
+      },
       "discord": {
         "bot_display_name_description": "Az a név, amely a Discord üzenetek feladójaként fog megjelenni.",
         "bot_display_name_label": "Bot megjelenítési név",
@@ -1285,6 +1391,8 @@
         "authentication_type_token_description": "Használja a hozzáférési tokent az autentikációhoz.",
         "custom_message_description": "Egyéni üzenet tartalma. Elérhető változók",
         "custom_message_label": "Egyedi üzenet",
+        "ignore_tls_description": "Küldés a szerver tanúsítványának ellenőrzése nélkül, saját szerverhez, amelynek önaláírt tanúsítványa van. Óvatosan használja: bárki útközben elolvashatja és módosíthatja az értesítéseket.",
+        "ignore_tls_label": "TLS/SSL-hibák figyelmen kívül hagyása",
         "password_required": "A jelszó szükséges az alapvető hitelesítéshez",
         "priority_1": "Min (Legalacsonyabb)",
         "priority_2": "Alacsony",
@@ -1873,7 +1981,8 @@
         "copy_success": "Vágólapra másolva",
         "delete_confirm": "Biztosan törölni szeretné ezt az API kulcsot? Ez a művelet nem vonható vissza."
       }
-    }
+    },
+    "sso_only": "Ön SSO-val jelentkezik be, ezért a fiókjának nincs jelszava."
   },
   "sendgrid": {
     "api_key_description": "A SendGrid API kulcsod. A SendGrid fiókodban a Beállítások → API kulcsok menüpont alatt hozhatsz létre egyet. Győződj meg róla, hogy a „Mail Send” jogosultságokkal rendelkezik.",
@@ -1978,7 +2087,9 @@
         "notificationChannels": "Értesítési csatornák",
         "monitors": "Monitorok",
         "maintenances": "Karbantartási ablakok",
-        "statusPages": "Állapotlapok"
+        "statusPages": "Állapotlapok",
+        "incidents": "Incidensek",
+        "monitorGroups": "Monitorcsoportok"
       },
       "changes": {
         "tag_reused": "A(z) \"{{name}}\" címke már megvan ezen a munkaterületen, ezért a monitorai azt használják.",
@@ -2000,6 +2111,54 @@
         "custom_domain_dropped_over_limit": "A(z) {{name}} egyéni domain kimaradt: ennek a munkaterületnek a csomagjában nincs hely még egynek.",
         "retention_capped": "Az adattartási időszak {{to}} nap {{from}} helyett, ez a munkaterület csomagja által engedett legtöbb.",
         "unknown": "Az importálás módosította: {{subject}} ({{kind}})."
+      },
+      "kuma": {
+        "title": "Uptime Kuma rendszerből",
+        "description": "Válassza ki egy Uptime Kuma 2.x vagy 3.0 telepítés kuma.db fájlját. Még mielőtt itt bármi változna, látni fogja, mi kerül át.",
+        "file_label": "Uptime Kuma adatbázis (kuma.db)",
+        "guide": "Hogyan válthat az Uptime Kuma rendszerről",
+        "reading": "A(z) {{file}} beolvasása...",
+        "not_kuma": "Ez a fájl nem Uptime Kuma adatbázis.",
+        "damaged": "Ez az adatbázis sérült. Állítsa le az Uptime Kuma programot, másolja le újra a kuma.db fájlt, és válassza ki az új másolatot.",
+        "old_version": "Ez az adatbázis Uptime Kuma 1.x verzióból származik. Először frissítse az Uptime Kuma programot 2.x verzióra, majd válassza ki a kuma.db fájlját.",
+        "setup_too_large": "Az adatbázisban lévő beállítások túl nagyok az importáláshoz.",
+        "too_large": "Ez a fájl nagyobb, mint amekkorát ez a szerver fogad. A korlátot a KUMA_IMPORT_MAX_MB állítja be. Az előtte lévő fordított proxynak saját korlátja lehet.",
+        "busy": "A szerver éppen egy másik fájlt olvas. Próbálja újra egy kis idő múlva.",
+        "settings_changed": "A munkaterület beállításai megváltoztak az előnézet óta. Nézze meg, mi változik most, majd importáljon.",
+        "unknown": "A szerver válasza nem érkezett meg, így az importálás lehet, hogy befejeződött. Ellenőrizze a monitorokat, mielőtt újra importál, különben minden kétszer kerül be.",
+        "preview_title": "Mi kerül át a(z) {{file}} fájlból",
+        "preview_description": "Még semmi sem változott. Az importálás ezeket a rekordokat a munkaterületen már meglévők mellé adja hozzá, az aktív monitorok pedig azonnal futni kezdenek.",
+        "comes_over": "Átkerül",
+        "nothing": "Ebben az adatbázisban nincs semmi, ami importálható lenne.",
+        "left_out": "Nem kerül át",
+        "changed": "Módosítva kerül át",
+        "all": "Minden úgy kerül át, ahogy az Uptime Kuma rendszerben van.",
+        "paused": "szüneteltetve",
+        "open_incidents": "Nyitott incidensek, amelyek az importáláskor az állapotlapjukkal együtt nyilvánossá válnak: {{number}}",
+        "loses_channel": "Monitorok, amelyek elveszítik: {{monitors}}",
+        "notes": {
+          "monitor_type": "A Peekaping nem rendelkezik {{reason}} típusú monitorral.",
+          "invalid": "A Peekaping ezt nem tudja fogadni: {{reason}}",
+          "provider": "A Peekapingben nincs értesítési csatorna ehhez: {{reason}}.",
+          "apprise": "Az Uptime Kuma maga futtatja az Apprise-t, a Peekaping viszont egy Apprise API-kiszolgálón keresztül küld. Adjon hozzá egy Apprise-csatornát a kiszolgálója címével.",
+          "maintenance": "Ez a karbantartási ablak nem importálható: {{reason}}",
+          "setting": "A Peekapingben nincs \"{{reason}}\" jellegű beállítás, ezért kimarad.",
+          "custom_css": "Az egyéni CSS kimarad, mert az Uptime Kuma oldalához készült.",
+          "value": "A(z) \"{{reason}}\" beállítás más értéket kap.",
+          "webhook_payload": "A webhook a Peekaping adatformátumát küldi, nem az Uptime Kuma formátumát. Ellenőrizze, ami fogadja.",
+          "page_group": "Monitorcsoport nem szerepelhet állapotlapon, ezért helyette a benne lévő monitorok jelennek meg ott.",
+          "name": "A név olyanra módosul, amelyet a Peekaping elfogad.",
+          "paused_by_group": "Szüneteltetve, mert a(z) \"{{reason}}\" csoport szüneteltetve van az Uptime Kuma rendszerben.",
+          "push_url": "A cím ezen a szerveren /api/push/ helyett /api/v1/push/ lesz. Frissítse, ami meghívja, arra a push URL-re, amelyet az importált monitor mutat.",
+          "users": "Felhasználók: {{number}}. Helyette hívjon meg embereket erre a munkaterületre.",
+          "api_keys": "API-kulcsok: {{number}}. Hozzon létre újakat a Peekapingben.",
+          "incidents": "Incidensek az állapotlapokon: {{number}}",
+          "remote_browsers": "Távoli böngészők: {{number}}",
+          "retention": "Ez a munkaterület {{to}} napig őrzi az előzményeit {{from}} helyett.",
+          "cert_days": "Ez a munkaterület {{to}} nappal előre figyelmeztet a lejáró tanúsítványra {{from}} helyett.",
+          "cert_days_on": "Ez a munkaterület mostantól {{to}} nappal előre figyelmeztet a lejáró tanúsítványra.",
+          "cert_days_off": "Ez a munkaterület többé nem figyelmeztet a lejáró tanúsítványokra."
+        }
       }
     }
   },
@@ -2023,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Érintett monitorok",
-    "affected_monitors_info": "Válassza ki a fenntartás által érintett monitorokat",
     "auto_refresh_interval": "Automatikus frissítés időköz (másodperc)",
     "basic_information": "Alapvető információk",
     "create_status_page": "Állapotlap létrehozása",
@@ -2091,7 +2248,52 @@
     "show_locations_info": "A több helyszínről ellenőrzött monitorok esetén minden helyszín állapotát és előzményeit megjeleníti",
     "slug_already_used": "Egy másik állapotoldal már használja ezt a címet",
     "update_status_page": "Állapotlap frissítése",
-    "view_page": "Oldal megtekintése"
+    "view_page": "Oldal megtekintése",
+    "sections": {
+      "add": "Szakasz hozzáadása",
+      "add_group": "Csoport hozzáadása szakaszként",
+      "add_group_failed": "A csoportot nem sikerült szakaszként hozzáadni",
+      "drag_outside": "{{name}} kikerül a szakaszából.",
+      "empty": "Ebben a szakaszban nincs monitor. Húzzon ide egyet, vagy adjon hozzá lent.",
+      "move_down": "{{name}} szakasz mozgatása lefelé",
+      "move_up": "{{name}} szakasz mozgatása felfelé",
+      "name": "Szakasz neve",
+      "name_required": "Adjon nevet ennek a szakasznak",
+      "name_too_long": "Egy szakasz neve legfeljebb {{max}} karakter lehet",
+      "outside": "Szakaszon kívüli monitorok",
+      "outside_empty": "Húzzon ide egy monitort, hogy kivegye a szakaszából.",
+      "remove": "{{name}} szakasz eltávolítása",
+      "remove_hint": "Szakasz eltávolításakor a monitorai az oldalon maradnak, a szakaszokon kívül.",
+      "remove_monitor": "{{name}} eltávolítása",
+      "unnamed": "{{number}}. szakasz"
+    },
+    "custom_css": {
+      "label": "Egyéni CSS",
+      "info": "Csak a nyilvános oldalt formázza. Nem tölthet be betűtípusokat, képeket vagy stíluslapokat más címekről.",
+      "docs_link": "Osztálynevek és szabályok",
+      "too_long": "Az egyéni CSS legfeljebb {{max}} karakter lehet"
+    },
+    "incidents": {
+      "title": "Incidensek",
+      "info": "Közlemények a nyilvános oldal tetején, amíg meg nem oldja őket. Minden módosítás azonnal mentésre kerül.",
+      "post": "Incidens közzététele",
+      "edit": "Incidens szerkesztése",
+      "delete": "Incidens törlése",
+      "delete_description": "A(z) \"{{title}}\" véglegesen törlődik. Ha meg szeretné tartani, inkább jelölje megoldottnak.",
+      "message": "Üzenet",
+      "severity": "Súlyosság",
+      "severity_info": "Információ",
+      "severity_warning": "Figyelmeztetés",
+      "severity_critical": "Kritikus",
+      "title_required": "Adjon meg egy címet",
+      "resolve": "Megoldás",
+      "reopen": "Újranyitás",
+      "resolved": "Megoldva: {{time}}",
+      "posted": "Közzétéve: {{time}}",
+      "updated": "Frissítve: {{time}}",
+      "none": "Még nincsenek incidensek",
+      "save_failed": "Az incidenst nem sikerült menteni"
+    }
   },
   "tags": {
     "confirm_delete_description": "Ez a művelet nem vonható vissza. A \"{{name}}\" címke véglegesen törlődik, és minden monitorból eltávolításra kerül.",
@@ -2142,7 +2344,6 @@
     "average": "Átlag",
     "last_24_hours": "Utolsó 24 óra",
     "last_3_hours": "Utolsó 3 óra",
-    "last_3_months": "Utolsó 3 hónap",
     "last_30_minutes": "Utolsó 30 perc",
     "last_6_hours": "Utolsó 6 óra",
     "last_7_days": "Utolsó 7 nap",
@@ -2273,5 +2474,44 @@
     "days": "{{value}} nap",
     "near": "Közel a korláthoz",
     "reached": "A korlátnál"
+  },
+  "monitor_groups": {
+    "edit": "Csoportok szerkesztése",
+    "edit_done": "Kész",
+    "new_group": "Új csoport",
+    "new_group_inside": "Új alcsoport",
+    "rename": "Átnevezés",
+    "move_to": "Áthelyezés ide",
+    "top_level": "Legfelső szint",
+    "pause_all": "Összes szüneteltetése",
+    "resume_all": "Összes folytatása",
+    "resume_all_hint": "Az egyenként szüneteltetett monitorok is folytatódnak.",
+    "actions": "Műveletek: {{name}}",
+    "running_count": "{{total}} monitorból {{running}} fut",
+    "nothing_running": "Semmi sem fut",
+    "empty": "Ebben a csoportban nincs monitor",
+    "drop_ungrouped": "Ejtsd ide, hogy kikerüljön a csoportból",
+    "move_inside": "Áthelyezés bele",
+    "name": "Csoport neve",
+    "pause_title": "Szünetelteted a(z) {{name}} összes monitorát?",
+    "pause_description": "A csoport és alcsoportjai egyik monitorát sem ellenőrzi semmi, amíg nem folytatod.",
+    "delete_title": "Törlöd a(z) {{name}} csoportot?",
+    "delete_description": "A monitorai és alcsoportjai megmaradnak, és egy szinttel feljebb kerülnek.",
+    "save_failed": "A csoportot nem sikerült módosítani",
+    "move_failed": "Az áthelyezés nem sikerült, minden visszakerült a helyére",
+    "reorder": "{{name}} átrendezése",
+    "drag_instructions": "Áthelyezéshez nyomd meg a szóközt vagy az Entert. A helyet a fel és le nyilakkal választhatod ki, majd szóközzel vagy Enterrel ejtheted le, az Escape megszakítja.",
+    "drag_picked_up": "{{name}} felvéve.",
+    "drag_no_change": "{{name}} a helyén marad.",
+    "drag_before": "{{name}} ez elé kerül: {{target}}.",
+    "drag_after": "{{name}} ez mögé kerül: {{target}}.",
+    "drag_into": "{{name}} ebbe kerül: {{target}}.",
+    "drag_ungroup": "{{name}} kikerül a csoportjából.",
+    "drag_top_level": "{{name}} a legfelső szintre kerül.",
+    "drag_cancelled": "{{name}} áthelyezése megszakítva.",
+    "group": "Csoport",
+    "none": "Nincs csoport",
+    "add_monitors": "Egy csoport monitorainak hozzáadása",
+    "add_monitors_failed": "A csoport monitorait nem sikerült hozzáadni"
   }
 }

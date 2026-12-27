@@ -12,7 +12,7 @@ A **probe** is a place Peekaping runs checks from. Every install has the **local
 
 A monitor runs on one or more probes. Each probe's results for the monitor are a **location** of that monitor. See [several probes per monitor](#several-probes-per-monitor).
 
-A remote probe runs the monitor types it has a check for. A push monitor runs on the local probe only, because pushes arrive at Peekaping.
+A remote probe runs the monitor types it has a check for. A push monitor runs on the local probe only, because pushes arrive at Peekaping, and so does a manual monitor, because a person sets its status.
 
 ## Run a probe
 
@@ -47,7 +47,7 @@ The image has a Docker health check on the probe's `/ready` endpoint. It answers
 
 ## Assign a probe to all monitors
 
-Instead of choosing the probe in each monitor's form, you can add it to every monitor at once. Peekaping adds it to every monitor of a type the probe runs, except push monitors, which run on the local probe only. Monitors that are already on the probe stay as they are, and the monitors they already run on keep running there: the probe becomes one more location of each.
+Instead of choosing the probe in each monitor's form, you can add it to every monitor at once. Peekaping adds it to every monitor of a type the probe runs, except push and manual monitors, which run on the local probe only. Monitors that are already on the probe stay as they are, and the monitors they already run on keep running there: the probe becomes one more location of each.
 
 - **When you create the probe**, leave **Assign to all monitors** checked. The probe is added to the monitors when its first instance connects, because only then does Peekaping know which monitor types it runs. Until then the probe's page says that it waits for its first instance.
 - **For a probe that exists**, choose **Assign to all monitors** in the probe's row on the Probes page and confirm. If the probe has instances on record, Peekaping adds it to the monitors at once and says how many it added. If it has none yet, Peekaping notes the request and does it when the first instance connects. The local probe doesn't have the action.
@@ -58,7 +58,7 @@ The monitors are chosen once, by the instance that connects first, and by the ty
 
 ## New monitors start on every probe
 
-When you add a monitor in the web app, its form starts with every probe that is enabled and runs the monitor's type chosen, the local probe included. A probe that is offline is chosen too, since it may be back by the time the monitor is. A disabled probe is not, and neither is a probe that doesn't run the type. A push monitor stays on the local probe. The form shows this only once the install has a probe besides the local one.
+When you add a monitor in the web app, its form starts with every probe that is enabled and runs the monitor's type chosen, the local probe included. A probe that is offline is chosen too, since it may be back by the time the monitor is. A disabled probe is not, and neither is a probe that doesn't run the type. A push or manual monitor stays on the local probe. The form shows this only once the install has a probe besides the local one.
 
 If you change the monitor's type before you save, the form drops the probes that don't run the new type and adds the ones that do. Once you choose probes yourself, the form keeps your choice. Editing a monitor and cloning one keep the monitor's own probes. Uncheck the probes you don't want before you save.
 
@@ -66,7 +66,7 @@ Most new monitors then run on several probes, so read [Several probes per monito
 
 ## The slim image
 
-The image above runs every monitor type but push. The **slim** image is the same probe without the checks for five types whose drivers make up much of its size: **Docker**, **gRPC keyword**, **Kafka producer**, **MongoDB** and **SQL Server**. The image is about 40% smaller, so use it on a machine that doesn't need those checks.
+The image above runs every monitor type but push and manual. The **slim** image is the same probe without the checks for five types whose drivers make up much of its size: **Docker**, **gRPC keyword**, **Kafka producer**, **MongoDB** and **SQL Server**. The image is about 40% smaller, so use it on a machine that doesn't need those checks.
 
 | | Image |
 | --- | --- |
@@ -163,7 +163,7 @@ When Peekaping has heard nothing from any instance of a probe for `PROBE_OFFLINE
 - **Notifications.** The probe's own notification channels get "Probe `<name>` has been offline since `<time>`", and "Probe `<name>` is online" when it is back. Set them in **Edit probe**, for example to send probe notifications to an ops channel. A probe with no channels of its own tells the channels of its active monitors instead, each channel once. A paused monitor's channels get nothing.
 - **Monitors.** Peekaping doesn't mark the probe's monitors Down. A location whose probe is offline doesn't count towards the monitor's status. The stale-monitor watchdog also skips a monitor whose every probe is offline, so you get the probe's notification, not one for each monitor.
 
-**The local probe.** In single mode the local probe is the `peekaping` process, so it is never offline and takes no probe instances: `peekaping` answers 401 to a `peekaping-probe` that uses its token, and the probe logs "this install runs in single mode, where the peekaping process checks the local probe's monitors; use a remote probe's token". In cluster mode on SQLite and PostgreSQL it is its instances, so it is online while one of them is connected, and offline when they all stop: a stopped probe deployment raises the probe offline notification, and its monitors are skipped by the watchdog, as for a remote probe. If a cluster runs with no instance at all, such as one upgraded without deploying the probes, the leader reports the local probe offline once, after `PROBE_OFFLINE_AFTER`, and logs `the local probe has N active monitors and no instance: deploy peekaping-probe with PROBE_TOKEN set to PROBE_BOOTSTRAP_TOKEN`. See [Upgrading to probes](./upgrading-to-probes.md). A push monitor needs no instance, because its pushes arrive at the API.
+**The local probe.** In single mode the local probe is the `peekaping` process, so it is never offline and takes no probe instances: `peekaping` answers 401 to a `peekaping-probe` that uses its token, and the probe logs "this install runs in single mode, where the peekaping process checks the local probe's monitors; use a remote probe's token". In cluster mode on SQLite and PostgreSQL it is its instances, so it is online while one of them is connected, and offline when they all stop: a stopped probe deployment raises the probe offline notification, and its monitors are skipped by the watchdog, as for a remote probe. If a cluster runs with no instance at all, such as one upgraded without deploying the probes, the leader reports the local probe offline once, after `PROBE_OFFLINE_AFTER`, and logs `the local probe has N active monitors and no instance: deploy peekaping-probe with PROBE_TOKEN set to PROBE_BOOTSTRAP_TOKEN`. See [Upgrading to probes](./upgrading-to-probes.md). A push monitor needs no instance, because its pushes arrive at the API, and neither does a manual one.
 
 ## Several probes per monitor
 

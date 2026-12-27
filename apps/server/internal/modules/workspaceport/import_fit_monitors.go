@@ -70,7 +70,10 @@ func (f *fitter) fitMonitor(ctx context.Context, env *monitorEnv, m Monitor) err
 	if err := monitor.ValidateCreateDto(dto); err != nil {
 		f.found.add(RecordMonitor, m.Ref, "%s", describe(err))
 	}
-	f.plan.monitors = append(f.plan.monitors, plannedMonitor{ref: m.Ref, dto: dto, proxyRef: proxyRef, channelRefs: m.NotificationChannelRefs, tagRefs: m.TagRefs})
+	f.plan.monitors = append(f.plan.monitors, plannedMonitor{
+		ref: m.Ref, dto: dto, proxyRef: proxyRef, channelRefs: m.NotificationChannelRefs, tagRefs: m.TagRefs,
+		groupRef: m.GroupRef, position: m.Position,
+	})
 	return nil
 }
 

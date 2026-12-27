@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Monitoarele dvs. pornesc după ce vă verificați e-mailul.",
       "member_message": "Monitoarele acestui spațiu de lucru pornesc după ce proprietarul său își verifică e-mailul."
+    },
+    "sso": {
+      "or": "sau",
+      "continue_with": "Continuă cu {{provider}}",
+      "errors": {
+        "unavailable": "Furnizorul de autentificare nu poate fi contactat. Încearcă din nou mai târziu.",
+        "expired": "Autentificarea nu s-a finalizat. Încearcă din nou.",
+        "email_unverified": "Furnizorul de autentificare nu ți-a confirmat adresa de e-mail. Cere ajutorul unui administrator.",
+        "no_account": "Nu există un cont pentru adresa ta de e-mail. Cere o invitație unui administrator.",
+        "account_unverified": "Există un cont cu adresa ta de e-mail, dar adresa nu este verificată. Resetează-i parola, apoi autentifică-te din nou.",
+        "account_disabled": "Acest cont este dezactivat. Cere ajutorul unui administrator.",
+        "wrong_code": "Codul este greșit. Încearcă din nou."
+      }
     }
   },
   "bars": {
@@ -355,8 +368,9 @@
   },
   "common": {
     "active": "Activ",
+    "add_monitors_with_tag": "Adaugă toate monitoarele cu o etichetă",
+    "add_monitors_with_tag_failed": "Monitoarele etichetei nu au putut fi adăugate",
     "all": "Toate",
-    "back": "Înapoi",
     "cancel": "Anulează",
     "clear_all": "Șterge tot",
     "clear_all_filters": "Golește toate filtrele",
@@ -391,7 +405,6 @@
     "security": "Securitate",
     "select": "Selectează",
     "select_monitors": "Selectează monitoarele...",
-    "select_tags": "Selectează etichete",
     "settings": "Setări",
     "tags": "Etichete",
     "unknown": "Necunoscut",
@@ -465,6 +478,12 @@
       "title": "Această invitație nu poate fi folosită",
       "unknown": "Această invitație nu poate fi folosită. Cere una nouă."
     }
+  },
+  "login_off": {
+    "address_not_allowed": "Autentificarea este dezactivată, așa că Peekaping se deschide doar la o adresă locală sau la propria adresă. Dacă {{origin}} vă aparține, setați-o în CLIENT_URL și reporniți Peekaping.",
+    "docs_link": "Aflați mai multe despre utilizarea fără autentificare",
+    "title": "Autentificarea este dezactivată",
+    "warning": "Oricine poate deschide această adresă are control deplin asupra Peekaping, inclusiv asupra parolelor și cheilor salvate. Nu o expuneți niciodată pe internet."
   },
   "maintenance": {
     "card": {
@@ -679,9 +698,7 @@
     "filtering_by_tags": "Filtrare după etichete",
     "filters": {
       "monitor_status": "Stare",
-      "monitor_status_placeholder": "Stare monitorizare",
-      "search_placeholder": "Căutați monitoare după nume...",
-      "status_placeholder": "Stare"
+      "search_placeholder": "Căutați monitoare după nume..."
     },
     "form": {
       "buttons": {
@@ -751,6 +768,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Coduri de stare acceptate",
+          "accepted_status_codes_description": "Alegeți o clasă precum 2XX sau căutați un cod precum 200 sau 301 și selectați-l. Pentru a accepta doar acel cod, eliminați celelalte selecții.",
           "ignore_tls": "Ignoră erorile TLS/SSL pentru site-urile HTTPS",
           "ignore_tls_description": "Omite validarea certificatului TLS. Folosește cu prudență – acest lucru face conexiunile mai puțin sigure.",
           "max_redirects": "Redirecturi maxime",
@@ -835,6 +853,9 @@
         "security_title": "Securitate",
         "topic_description": "Topicul Kafka în care se produc mesaje"
       },
+      "manual": {
+        "description": "Peekaping nu verifică nimic. Monitorul păstrează starea pe care o alegeți aici sau pe pagina lui."
+      },
       "mongodb": {
         "command_description": "Comandă MongoDB de executat în format JSON. În mod implicit, este ping dacă nu este specificat.",
         "command_label": "Comandă (Opțional)",
@@ -916,6 +937,10 @@
         "title": "Configurare Redis"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Trimite o notificare cu 30, 14, 7 și 1 zi înainte de expirarea înregistrării domeniului și o dată când a expirat.",
+          "label": "Notifică înainte de expirarea domeniului"
+        },
         "intervals": {
           "heartbeat_retry": "Interval de reîncercare a semnalului de viață (reîncearcă la fiecare {{seconds}} secunde)",
           "interval_too_short": "Nu poate fi mai mic de {{minimum}} secunde",
@@ -963,6 +988,26 @@
           "selected_proxy": "Proxy selectat",
           "title": "Proxy"
         },
+        "slow_response": {
+          "consecutive_description": "Câte verificări Up lente consecutive sunt necesare înainte de a trimite o notificare. Se trimite un mesaj de revenire când timpul de răspuns revine la normal.",
+          "consecutive_invalid": "Introduceți un număr întreg, 1 sau mai mare",
+          "consecutive_label": "Verificări lente consecutive",
+          "description": "Trimite o notificare când verificările reușesc (Up), dar durează mai mult decât se aștepta. Nu modifică starea monitorului sau procentul de uptime.",
+          "min_ms_description": "Prag minim opțional în milisecunde. Răspunsurile mai rapide decât această valoare nu declanșează alerte (recomandat: 100 ms).",
+          "min_ms_invalid": "Introduceți un număr întreg, 0 sau mai mare",
+          "min_ms_label": "Prag minim (ms)",
+          "mode_baseline": "Mai lent decât de obicei (multiplicator al mediei pe 24h)",
+          "mode_fixed": "Prag fix (ms)",
+          "mode_label": "Mod alertă răspuns lent",
+          "mode_off": "Oprit",
+          "multiplier_description": "Alertează când timpul de răspuns depășește acest multiplicator al mediei pe 24h (necesită cel puțin 10 verificări în 24h).",
+          "multiplier_invalid": "Introduceți un număr mai mare decât 1",
+          "multiplier_label": "Multiplicator medie 24h",
+          "threshold_description": "Alertează când timpul de răspuns depășește această valoare în milisecunde.",
+          "threshold_invalid": "Introduceți un număr întreg, 1 ms sau mai mare",
+          "threshold_label": "Prag timp de răspuns (ms)",
+          "title": "Alertă răspuns lent"
+        },
         "run_from": {
           "default_locations": "Rulează în locațiile implicite",
           "label": "Rulează din"
@@ -971,6 +1016,12 @@
           "label": "Etichete",
           "no_tags": "Nu există etichete disponibile",
           "placeholder": "Selectează etichete"
+        },
+        "upside_down": {
+          "description": "O verificare care eșuează contează ca „{{up}}”, iar una care reușește ca „{{down}}”. De exemplu, pentru un port care trebuie să rămână închis.",
+          "label": "Mod inversat",
+          "push_description": "Un push trece monitorul în „{{down}}”, iar un interval fără push îl readuce în „{{up}}”.",
+          "slow_response_off": "În modul inversat, alertele de răspuns lent sunt oprite: monitorul este „{{up}}” când verificarea lui eșuează."
         }
       },
       "snmp": {
@@ -1020,6 +1071,7 @@
         "http_json_query": "HTTP(s) - Interogare JSON",
         "http_keyword": "HTTP(s) - Cuvânt cheie",
         "kafka": "Monitor de producător Kafka",
+        "manual": "Monitor manual (setați singur starea)",
         "mongodb": "Monitor bază de date MongoDB",
         "mqtt": "Monitor broker MQTT",
         "mysql": "Monitor MySQL/MariaDB",
@@ -1031,7 +1083,15 @@
         "snmp": "Monitor SNMP",
         "sqlserver": "Monitor Microsoft SQL Server",
         "tcp": "Monitor de port TCP",
+        "websocket": "Monitorare WebSocket",
         "smtp": "Monitor server de e-mail SMTP"
+      },
+      "websocket": {
+        "ignore_accept": "Ignoră un antet Sec-WebSocket-Accept greșit",
+        "ignore_accept_description": "Pentru un server care deschide conexiunea, dar răspunde incorect la handshake.",
+        "subprotocols": "Subprotocoale",
+        "subprotocols_description": "Separați mai multe prin virgule. Monitorul este nefuncțional dacă serverul nu acceptă niciunul dintre ele.",
+        "title": "Conexiune WebSocket"
       },
       "smtp": {
         "authentication_title": "Autentificare (Opțional)",
@@ -1062,6 +1122,12 @@
         "use_direct_tls": "Folosește TLS direct (SMTPS)",
         "use_direct_tls_description": "Utilizați conexiune TLS directă (SMTPS) în loc de STARTTLS. Necesara pentru portul 465. Dacă nu este bifat, se utilizează STARTTLS (pentru porturile 587/25).",
         "port_465_warning": "Portul 465 necesită de obicei TLS direct (SMTPS). Vă rugăm să activați „Folosește TLS direct (SMTPS)” pentru conexiuni securizate."
+      },
+      "sections": {
+        "general": "Ce se verifică și sub ce nume îl veți vedea.",
+        "intervals": "Cât de des se verifică și câte eșecuri înseamnă că este nefuncțional.",
+        "notifications": "Cine află când se schimbă starea.",
+        "organize_title": "Etichete și locație"
       }
     },
     "page": {
@@ -1105,6 +1171,17 @@
           "title": "Resetează datele monitorului"
         }
       },
+      "domain": {
+        "checking": "Se caută domeniul…",
+        "expired": "Expirat",
+        "lookup_failed": "Ultima căutare a eșuat.",
+        "lookup_retry": "Va fi reîncercată în cel mult o oră.",
+        "no_domain": "Această țintă nu are un domeniu înregistrat.",
+        "no_expiry_date": "Registrul nu oferă o dată de expirare pentru acest domeniu.",
+        "not_found": "Registrul nu cunoaște acest domeniu.",
+        "title": "Domeniu",
+        "unsupported_tld": "Registrul acestui domeniu nu publică datele de expirare prin RDAP."
+      },
       "expiring_soon": "În curând expiră",
       "for": "pentru",
       "live_status": "Stare live",
@@ -1120,6 +1197,8 @@
       "monitor_for": "Monitorizare pentru",
       "no_certificate_data": "Fără date despre certificat",
       "seconds": "secunde",
+      "set_status": "Setează starea",
+      "slow_response_threshold_line": "Prag: {{ms}} ms",
       "stats": {
         "last_24_hours": "Ultimele 24 de ore",
         "last_30_days": "Ultimele 30 de zile",
@@ -1132,10 +1211,15 @@
         "paused": "Pauză",
         "pending": "În așteptare",
         "up": "Funcționează"
-      }
+      },
+      "last_check": "Ultima verificare"
     },
     "stale": {
       "not_checked_since": "Neverificat din {{time}}"
+    },
+    "overview": {
+      "down": "Monitoare nefuncționale: {{number}}",
+      "none_down": "Niciun monitor nu este nefuncțional"
     }
   },
   "navigation": {
@@ -1154,6 +1238,7 @@
       "test": "Testează",
       "testing": "Testare..."
     },
+    "all_checks": "Toate verificările",
     "aria": {
       "delete": "Șterge {{name}}"
     },
@@ -1167,6 +1252,27 @@
       "title": "Nu există canale de notificare"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Cheia sub care este salvată configurația pe serverul Apprise.",
+        "config_key_label": "Cheia configurației",
+        "custom_message_description": "Șablon de mesaj personalizat. Variabile disponibile",
+        "custom_message_description_2": "Lăsați gol pentru a folosi mesajul implicit.",
+        "custom_message_label": "Mesaj personalizat",
+        "custom_title_description": "Titlu personalizat pentru notificare. Variabile disponibile: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Lăsați necompletat pentru a folosi titlul implicit „Peekaping”.",
+        "custom_title_label": "Titlu personalizat",
+        "docs_link": "Cum se configurează",
+        "format_label": "Formatul mesajului",
+        "format_text": "Text simplu",
+        "send_to_config_key": "O configurație salvată pe server",
+        "send_to_label": "Trimite la",
+        "server_url_description": "URL-ul serverului tău Apprise. Asigură-te că este accesibil de la această aplicație.",
+        "server_url_label": "URL server",
+        "services_link": "Servicii acceptate și URL-urile lor",
+        "tags_description": "Notifică doar serviciile cu aceste etichete. Virgula înseamnă oricare dintre etichete, spațiul înseamnă toate. Lăsați gol pentru a notifica serviciile fără etichete.",
+        "tags_label": "Etichete",
+        "urls_description": "Câte un URL pe linie, unul pentru fiecare serviciu de notificat.",
+        "urls_label": "URL-uri Apprise"
+      },
       "discord": {
         "bot_display_name_description": "Numele care va apărea ca expeditor al mesajelor Discord.",
         "bot_display_name_label": "Nume afișat botului",
@@ -1285,6 +1391,8 @@
         "authentication_type_token_description": "Folosiți un token de acces pentru autentificare.",
         "custom_message_description": "Conținutul mesajului personalizat. Variabile disponibile.",
         "custom_message_label": "Mesaj personalizat",
+        "ignore_tls_description": "Trimite fără a verifica certificatul serverului, pentru un server propriu cu certificat autosemnat. Folosiți cu atenție: oricine se află pe drum ar putea citi și modifica notificările.",
+        "ignore_tls_label": "Ignoră erorile TLS/SSL",
         "password_required": "Parola este necesară pentru autentificarea de bază",
         "priority_1": "Min (cel mai scăzut)",
         "priority_2": "Scăzut",
@@ -1872,7 +1980,8 @@
         "copy_success": "Copiat în clipboard",
         "delete_confirm": "Ești sigur că vrei să ștergi această cheie API? Această acțiune nu poate fi anulată."
       }
-    }
+    },
+    "sso_only": "Te autentifici prin SSO, deci contul tău nu are parolă."
   },
   "sendgrid": {
     "api_key_description": "Cheia API SendGrid. Poți crea una în contul tău SendGrid, sub Setări → Chei API. Asigură-te că are permisiunile \"Mail Send\".",
@@ -1977,7 +2086,9 @@
         "notificationChannels": "Canale de notificare",
         "monitors": "Monitoare",
         "maintenances": "Ferestre de întreținere",
-        "statusPages": "Pagini de stare"
+        "statusPages": "Pagini de stare",
+        "incidents": "Incidente",
+        "monitorGroups": "Grupuri de monitoare"
       },
       "changes": {
         "tag_reused": "Eticheta \"{{name}}\" există deja în acest spațiu de lucru, așa că monitoarele ei o folosesc.",
@@ -1999,6 +2110,54 @@
         "custom_domain_dropped_over_limit": "Domeniul personalizat {{name}} a fost omis: planul acestui spațiu de lucru nu mai are loc pentru încă unul.",
         "retention_capped": "Perioada de păstrare a datelor este de {{to}} zile în loc de {{from}}, maximul permis de planul acestui spațiu de lucru.",
         "unknown": "Importul a modificat {{subject}} ({{kind}})."
+      },
+      "kuma": {
+        "title": "Din Uptime Kuma",
+        "description": "Alegeți fișierul kuma.db al unei instalări Uptime Kuma 2.x sau 3.0. Vedeți ce se preia înainte ca ceva să se schimbe aici.",
+        "file_label": "Baza de date Uptime Kuma (kuma.db)",
+        "guide": "Cum treceți de la Uptime Kuma",
+        "reading": "Se citește {{file}}...",
+        "not_kuma": "Acest fișier nu este o bază de date Uptime Kuma.",
+        "damaged": "Această bază de date este deteriorată. Opriți Uptime Kuma, copiați din nou fișierul kuma.db și alegeți noua copie.",
+        "old_version": "Această bază de date este din Uptime Kuma 1.x. Actualizați mai întâi Uptime Kuma la 2.x, apoi alegeți fișierul kuma.db.",
+        "setup_too_large": "Configurația din această bază de date este prea mare pentru a fi importată.",
+        "too_large": "Acest fișier este mai mare decât acceptă acest server. Limita este stabilită de KUMA_IMPORT_MAX_MB. Un proxy invers din fața lui poate avea propria limită.",
+        "busy": "Serverul citește alt fișier. Încercați din nou peste câteva momente.",
+        "settings_changed": "Setările acestui spațiu de lucru s-au schimbat de la previzualizare. Verificați ce se schimbă acum, apoi importați.",
+        "unknown": "Răspunsul serverului nu a sosit, deci importul poate fi încheiat. Verificați monitoarele înainte de a importa din nou, altfel totul se adaugă de două ori.",
+        "preview_title": "Ce se preia din {{file}}",
+        "preview_description": "Nu s-a schimbat nimic încă. Un import adaugă aceste înregistrări lângă cele deja existente în acest spațiu de lucru, iar monitoarele active încep să ruleze imediat.",
+        "comes_over": "Se preia",
+        "nothing": "Nimic din această bază de date nu poate fi importat.",
+        "left_out": "Nu se preia",
+        "changed": "Se preia cu modificări",
+        "all": "Totul se preia așa cum este în Uptime Kuma.",
+        "paused": "în pauză",
+        "open_incidents": "Incidente deschise care devin publice odată cu pagina lor de stare la import: {{number}}",
+        "loses_channel": "Monitoare care îl pierd: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping nu are monitoare de tip {{reason}}.",
+          "invalid": "Peekaping nu poate prelua aceasta: {{reason}}",
+          "provider": "Peekaping nu are un canal de notificare pentru {{reason}}.",
+          "apprise": "Uptime Kuma rulează singur Apprise, iar Peekaping trimite printr-un server Apprise API. Adăugați un canal Apprise cu adresa serverului dumneavoastră.",
+          "maintenance": "Această fereastră de întreținere nu poate fi importată: {{reason}}",
+          "setting": "Peekaping nu are o setare precum \"{{reason}}\", așa că este omisă.",
+          "custom_css": "CSS-ul personalizat este omis, pentru că este scris pentru pagina Uptime Kuma.",
+          "value": "Setarea \"{{reason}}\" primește altă valoare.",
+          "webhook_payload": "Webhook-ul trimite formatul de date al Peekaping, nu pe cel al Uptime Kuma. Verificați ce îl primește.",
+          "page_group": "Un grup de monitoare nu poate fi pe o pagină de stare, așa că monitoarele din el apar acolo în locul lui.",
+          "name": "Numele este schimbat cu unul pe care Peekaping îl acceptă.",
+          "paused_by_group": "În pauză, deoarece grupul \"{{reason}}\" este în pauză în Uptime Kuma.",
+          "push_url": "Adresa de pe acest server se schimbă din /api/push/ în /api/v1/push/. Actualizați ceea ce o apelează cu URL-ul push afișat de monitorul importat.",
+          "users": "Utilizatori: {{number}}. Invitați în schimb persoane în acest spațiu de lucru.",
+          "api_keys": "Chei API: {{number}}. Creați altele noi în Peekaping.",
+          "incidents": "Incidente pe paginile de stare: {{number}}",
+          "remote_browsers": "Browsere la distanță: {{number}}",
+          "retention": "Acest spațiu de lucru își păstrează istoricul {{to}} zile în loc de {{from}}.",
+          "cert_days": "Acest spațiu de lucru avertizează despre un certificat care expiră cu {{to}} zile înainte în loc de {{from}}.",
+          "cert_days_on": "Acest spațiu de lucru începe să avertizeze despre un certificat care expiră cu {{to}} zile înainte.",
+          "cert_days_off": "Acest spațiu de lucru nu mai avertizează despre certificatele care expiră."
+        }
       }
     }
   },
@@ -2022,8 +2181,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Monitoare afectate",
-    "affected_monitors_info": "Selectați monitoarele care vor fi afectate de această întreținere.",
     "auto_refresh_interval": "Interval de reîmprospătare automată (secunde)",
     "basic_information": "Informații de bază",
     "create_status_page": "Creează pagină de stare",
@@ -2090,7 +2247,52 @@
     "show_locations_info": "Pentru monitoarele verificate din mai multe locații, afișează starea și istoricul fiecărei locații",
     "slug_already_used": "O altă pagină de stare folosește deja această adresă",
     "update_status_page": "Actualizează pagina de stare",
-    "view_page": "Vezi pagina"
+    "view_page": "Vezi pagina",
+    "sections": {
+      "add": "Adaugă secțiune",
+      "add_group": "Adaugă un grup ca secțiune",
+      "add_group_failed": "Grupul nu a putut fi adăugat ca secțiune",
+      "drag_outside": "{{name}} va fi scos din secțiunea sa.",
+      "empty": "Niciun monitor în această secțiune. Trageți unul aici sau adăugați unul mai jos.",
+      "move_down": "Mută secțiunea {{name}} în jos",
+      "move_up": "Mută secțiunea {{name}} în sus",
+      "name": "Numele secțiunii",
+      "name_required": "Introduceți un nume pentru această secțiune",
+      "name_too_long": "Numele unei secțiuni poate avea cel mult {{max}} caractere",
+      "outside": "Monitoare fără secțiune",
+      "outside_empty": "Trageți un monitor aici pentru a-l scoate din secțiunea sa.",
+      "remove": "Elimină secțiunea {{name}}",
+      "remove_hint": "La eliminarea unei secțiuni, monitoarele ei rămân pe pagină, în afara secțiunilor.",
+      "remove_monitor": "Elimină {{name}}",
+      "unnamed": "Secțiunea {{number}}"
+    },
+    "custom_css": {
+      "label": "CSS personalizat",
+      "info": "Stilizează doar pagina publică. Nu poate încărca fonturi, imagini sau foi de stil de la alte adrese.",
+      "docs_link": "Numele claselor și reguli",
+      "too_long": "CSS-ul personalizat poate avea cel mult {{max}} caractere"
+    },
+    "incidents": {
+      "title": "Incidente",
+      "info": "Anunțuri în partea de sus a paginii publice până când le rezolvați. Fiecare modificare se salvează imediat.",
+      "post": "Publică incident",
+      "edit": "Editează incidentul",
+      "delete": "Șterge incidentul",
+      "delete_description": "\"{{title}}\" va fi șters definitiv. Pentru a-l păstra, marcați-l ca rezolvat.",
+      "message": "Mesaj",
+      "severity": "Severitate",
+      "severity_info": "Informație",
+      "severity_warning": "Avertisment",
+      "severity_critical": "Critic",
+      "title_required": "Introduceți un titlu",
+      "resolve": "Rezolvă",
+      "reopen": "Redeschide",
+      "resolved": "Rezolvat {{time}}",
+      "posted": "Publicat {{time}}",
+      "updated": "Actualizat {{time}}",
+      "none": "Niciun incident încă",
+      "save_failed": "Incidentul nu a putut fi salvat"
+    }
   },
   "tags": {
     "confirm_delete_description": "Acțiunea nu poate fi anulată. Aceasta va șterge permanent eticheta „{{name}}” și o va elimina de la toate monitoarele.",
@@ -2141,7 +2343,6 @@
     "average": "Medie",
     "last_24_hours": "Ultimele 24 de ore",
     "last_3_hours": "Ultimele 3 ore",
-    "last_3_months": "Ultimele 3 luni",
     "last_30_minutes": "Ultimele 30 de minute",
     "last_6_hours": "Ultimele 6 ore",
     "last_7_days": "Ultimele 7 zile",
@@ -2272,5 +2473,44 @@
     "days": "{{value}} zile",
     "near": "Aproape de limită",
     "reached": "La limită"
+  },
+  "monitor_groups": {
+    "edit": "Editează grupurile",
+    "edit_done": "Gata",
+    "new_group": "Grup nou",
+    "new_group_inside": "Subgrup nou",
+    "rename": "Redenumește",
+    "move_to": "Mută în",
+    "top_level": "Nivelul superior",
+    "pause_all": "Întrerupe toate",
+    "resume_all": "Reia toate",
+    "resume_all_hint": "Se reiau și monitoarele întrerupte unul câte unul.",
+    "actions": "Acțiuni pentru {{name}}",
+    "running_count": "{{running}} din {{total}} rulează",
+    "nothing_running": "Nimic nu rulează",
+    "empty": "Niciun monitor în acest grup",
+    "drop_ungrouped": "Plasează aici ca să îl scoți din grup",
+    "move_inside": "Mută înăuntru",
+    "name": "Numele grupului",
+    "pause_title": "Întrerupi toate monitoarele din {{name}}?",
+    "pause_description": "Niciun monitor din acest grup sau din subgrupurile lui nu este verificat până nu este reluat.",
+    "delete_title": "Ștergi grupul {{name}}?",
+    "delete_description": "Monitoarele și subgrupurile lui se păstrează și urcă un nivel.",
+    "save_failed": "Grupul nu a putut fi modificat",
+    "move_failed": "Mutarea nu a reușit, așa că totul a revenit la loc",
+    "reorder": "Reordonează {{name}}",
+    "drag_instructions": "Pentru a muta un element, apasă Spațiu sau Enter. Alege locul cu săgețile sus și jos, apoi apasă Spațiu sau Enter ca să îl plasezi, ori Escape ca să anulezi.",
+    "drag_picked_up": "Ai preluat {{name}}.",
+    "drag_no_change": "{{name}} rămâne pe loc.",
+    "drag_before": "{{name}} va fi înainte de {{target}}.",
+    "drag_after": "{{name}} va fi după {{target}}.",
+    "drag_into": "{{name}} va fi în {{target}}.",
+    "drag_ungroup": "{{name}} va fi scos din grup.",
+    "drag_top_level": "{{name}} trece la nivelul superior.",
+    "drag_cancelled": "Mutarea lui {{name}} a fost anulată.",
+    "group": "Grup",
+    "none": "Fără grup",
+    "add_monitors": "Adaugă monitoarele unui grup",
+    "add_monitors_failed": "Monitoarele grupului nu au putut fi adăugate"
   }
 }

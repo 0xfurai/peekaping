@@ -1,17 +1,18 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FormActions, SectionCard } from "@/components/section-card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import SearchableMonitorSelector from "@/components/searchable-monitor-selector";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
@@ -20,6 +21,8 @@ import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircleIcon } from "lucide-react";
 import DomainsManager from "./domains-manager";
+import PageMonitorsEditor from "./page-monitors-editor";
+import { MAX_SECTION_NAME_LENGTH, toPayload } from "./section-layout";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getStatusPagesInfiniteQueryKey,
@@ -40,6 +43,30 @@ import { useVerifyCustomDomains } from "@/hooks/useVerifyCustomDomains";
 const DOMAINS_DOCS_URL =
   "https://docs.peekaping.com/self-hosting/docker-with-sqlite#custom-domains-and-https";
 
+// The class names to style, and what the server refuses
+const CUSTOM_CSS_DOCS_URL = "https://docs.peekaping.com/status-pages#custom-css";
+
+const monitorsSchema = z.array(
+  z.object({
+    label: z.string(),
+    value: z.string(),
+  })
+);
+
+// A section as the server takes it: a name of 1 to 150 characters that is not blank
+const sectionSchema = z.object({
+  key: z.string(),
+  name: z
+    .string()
+    .refine((name) => name.trim() !== "", "status_pages.sections.name_required")
+    // Characters as the server counts them, not UTF-16 units
+    .refine((name) => [...name].length <= MAX_SECTION_NAME_LENGTH, "status_pages.sections.name_too_long"),
+  monitors: monitorsSchema,
+});
+
+// As the server takes it (status_page.css.go)
+const MAX_CUSTOM_CSS_LENGTH = 50_000;
+
 const statusPageSchema = z.object({
   title: z.string().min(1, "Title is required"),
   slug: z
@@ -52,17 +79,16 @@ const statusPageSchema = z.object({
   description: z.string().optional(),
   icon: z.string().optional(),
   footer_text: z.string().optional(),
+  custom_css: z
+    .string()
+    .refine((css) => [...css].length <= MAX_CUSTOM_CSS_LENGTH, "status_pages.custom_css.too_long")
+    .optional(),
   auto_refresh_interval: z.number().min(0).optional(),
   published: z.boolean(),
   show_locations: z.boolean(),
-  monitors: z
-    .array(
-      z.object({
-        label: z.string(),
-        value: z.string(),
-      })
-    )
-    .optional(),
+  // Those in no section
+  monitors: monitorsSchema,
+  sections: z.array(sectionSchema),
   domains: z.array(z.string()).optional(),
 });
 
@@ -84,10 +110,12 @@ const statusPageDefaultValues: StatusPageFormValues = {
   description: "",
   icon: "",
   footer_text: "",
+  custom_css: "",
   auto_refresh_interval: 300,
   published: true,
   show_locations: false,
   monitors: [],
+  sections: [],
   domains: [],
 };
 
@@ -106,6 +134,8 @@ const CreateEditForm = ({
   const queryClient = useQueryClient();
   const verifyDomains = useVerifyCustomDomains();
   const [domainToHighlight, setDomainToHighlight] = useState<string | undefined>(undefined);
+  const [addingMonitors, setAddingMonitors] = useState(false);
+  const [addingSection, setAddingSection] = useState(false);
 
   const form = useForm<StatusPageFormValues>({
     defaultValues: initialValues || statusPageDefaultValues,
@@ -173,11 +203,8 @@ const CreateEditForm = ({
     form.clearErrors(["domains", "slug"]);
     setDomainToHighlight(undefined);
     
-    const { monitors, ...rest } = data;
-    const payload = {
-      ...rest,
-      monitor_ids: monitors?.map((monitor) => monitor.value),
-    };
+    const { monitors, sections, ...rest } = data;
+    const payload = { ...rest, ...toPayload({ monitors, sections }) };
 
     if (mode === "create") {
       createStatusPageMutation.mutate({ body: payload });
@@ -195,9 +222,9 @@ const CreateEditForm = ({
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(handleSubmit)}
-        className="space-y-6 max-w-[600px]"
+        className="space-y-10"
       >
-        <Card>
+        <SectionCard>
           <CardHeader>
             <CardTitle>{t("status_pages.basic_information")}</CardTitle>
           </CardHeader>
@@ -266,25 +293,22 @@ const CreateEditForm = ({
               )}
             />
 
-            <div className="space-y-4">
-              <h2 className="text-lg font-semibold">{t("status_pages.affected_monitors")}</h2>
-              <div className="space-y-2">
-                <p className="text-sm text-muted-foreground">
-                  {t("status_pages.affected_monitors_info")}
-                </p>
-
-                <SearchableMonitorSelector
-                  value={form.watch("monitors") || []}
-                  onSelect={(value) => {
-                    form.setValue("monitors", value);
-                  }}
-                />
-              </div>
-            </div>
           </CardContent>
-        </Card>
+        </SectionCard>
 
-        <Card>
+        <SectionCard>
+          <CardHeader>
+            <CardTitle>{t("navigation.monitors")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <PageMonitorsEditor
+              onAddingChange={setAddingMonitors}
+              onAddingSectionChange={setAddingSection}
+            />
+          </CardContent>
+        </SectionCard>
+
+        <SectionCard>
           <CardHeader>
             <CardTitle>{t("status_pages.customization")}</CardTitle>
           </CardHeader>
@@ -299,6 +323,37 @@ const CreateEditForm = ({
                     <Input placeholder={t("forms.placeholders.footer_text")} {...field} />
                   </FormControl>
                   <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="custom_css"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("status_pages.custom_css.label")}</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      className="max-h-96 font-mono text-sm"
+                      rows={6}
+                      spellCheck={false}
+                      placeholder=".status-page-title { color: rebeccapurple; }"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    {t("status_pages.custom_css.info")}{" "}
+                    <a
+                      href={CUSTOM_CSS_DOCS_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline text-link"
+                    >
+                      {t("status_pages.custom_css.docs_link")}
+                    </a>
+                  </FormDescription>
+                  <FormMessage values={{ max: MAX_CUSTOM_CSS_LENGTH }} />
                 </FormItem>
               )}
             />
@@ -323,9 +378,9 @@ const CreateEditForm = ({
               )}
             />
           </CardContent>
-        </Card>
+        </SectionCard>
 
-        <Card>
+        <SectionCard>
           <CardHeader>
             <CardTitle>{t("common.settings")}</CardTitle>
           </CardHeader>
@@ -403,7 +458,7 @@ const CreateEditForm = ({
                         href={DOMAINS_DOCS_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="underline text-blue-600"
+                        className="underline text-link"
                       >
                         {t("status_pages.domains_docs_link")}
                       </a>
@@ -413,24 +468,24 @@ const CreateEditForm = ({
               )}
             />
           </CardContent>
-        </Card>
+        </SectionCard>
 
-        <div className="flex justify-end space-x-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => window.history.back()}
-          >
-            {t("actions.cancel")}
-          </Button>
-          <Button type="submit" disabled={isPending}>
+        <FormActions>
+          <Button type="submit" disabled={isPending || addingMonitors || addingSection}>
             {isPending
               ? t("actions.saving")
               : mode === "create"
               ? t("status_pages.create_status_page")
               : t("status_pages.update_status_page")}
           </Button>
-        </div>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => window.history.back()}
+          >
+            {t("actions.cancel")}
+          </Button>
+        </FormActions>
       </form>
     </Form>
   );

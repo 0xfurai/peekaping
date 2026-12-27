@@ -16,8 +16,6 @@ type ExportCursor struct {
 type Repository interface {
 	Create(ctx context.Context, heartbeat *Model) (*Model, error)
 	FindByID(ctx context.Context, id string) (*Model, error)
-	FindAll(ctx context.Context, page int, limit int) ([]*Model, error)
-	FindActive(ctx context.Context) ([]*Model, error)
 	Delete(ctx context.Context, id string) error
 
 	// FindByMonitorIDPaginated lists a monitor's heartbeats, newest page first. A probeID narrows

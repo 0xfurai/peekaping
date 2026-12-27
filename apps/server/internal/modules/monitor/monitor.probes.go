@@ -10,10 +10,6 @@ import (
 	"peekaping/internal/modules/shared"
 )
 
-// pushType is the monitor type that runs no checks of its own: it waits for pushes, which only
-// reach the process that serves the push URL, so it runs on the local probe
-const pushType = "push"
-
 // ErrNoProbes is what a graph without a ProbeLookup answers for every probe: its monitors all run
 // on the local probe
 var ErrNoProbes = errors.New("probes aren't available here")
@@ -52,7 +48,7 @@ func currentProbeIDs(m *Model) []string {
 }
 
 // defaultProbeIDs are the probes a monitor of the type runs on when its creation chose none: the
-// default probes that run the type. A push monitor runs on the local probe alone. It returns nil
+// default probes that run the type. A push or manual monitor runs on the local probe alone. It returns nil
 // when no default probe fits, and the monitor then runs on the local probe, as it does on an
 // install that has no default probes.
 func (mr *MonitorServiceImpl) defaultProbeIDs(ctx context.Context, monitorType string) ([]string, error) {
@@ -70,7 +66,7 @@ func (mr *MonitorServiceImpl) defaultProbeIDs(ctx context.Context, monitorType s
 	var ids []string
 	for _, p := range defaults {
 		switch {
-		case monitorType == pushType:
+		case shared.IsServerType(monitorType):
 			if p.ID != shared.LocalProbeID {
 				continue
 			}
@@ -83,7 +79,7 @@ func (mr *MonitorServiceImpl) defaultProbeIDs(ctx context.Context, monitorType s
 }
 
 // validateProbes checks that a monitor of the type can run on the probes: it has one or more,
-// none twice, each exists and runs the type, and a push monitor is on the local probe alone. The
+// none twice, each exists and runs the type, and a push or manual monitor is on the local probe alone. The
 // caller passes the ctx of its transaction, if it has one, since a SQLite database has a single
 // connection.
 func (mr *MonitorServiceImpl) validateProbes(ctx context.Context, monitorType string, probeIDs []string) error {
@@ -97,8 +93,8 @@ func (mr *MonitorServiceImpl) validateProbes(ctx context.Context, monitorType st
 		}
 		seen[probeID] = true
 	}
-	if monitorType == pushType && !slices.Equal(probeIDs, []string{shared.LocalProbeID}) {
-		return &InvalidProbesError{Err: errors.New("a push monitor runs on the local probe only")}
+	if shared.IsServerType(monitorType) && !slices.Equal(probeIDs, []string{shared.LocalProbeID}) {
+		return &InvalidProbesError{Err: fmt.Errorf("a %s monitor runs on the local probe only", monitorType)}
 	}
 	for _, probeID := range probeIDs {
 		if err := mr.validateProbe(ctx, monitorType, probeID); err != nil {
@@ -108,7 +104,7 @@ func (mr *MonitorServiceImpl) validateProbes(ctx context.Context, monitorType st
 	return nil
 }
 
-// validateProbe checks that the probe exists and runs the monitor type. A push monitor runs on the
+// validateProbe checks that the probe exists and runs the monitor type. A push or manual monitor runs on the
 // local probe whatever types it lists.
 func (mr *MonitorServiceImpl) validateProbe(ctx context.Context, monitorType, probeID string) error {
 	info, err := mr.findProbe(ctx, probeID)
@@ -123,9 +119,9 @@ func (mr *MonitorServiceImpl) validateProbe(ctx context.Context, monitorType, pr
 		return err
 	case info == nil:
 		return &InvalidProbesError{Err: fmt.Errorf("probe %q doesn't exist", probeID)}
-	case monitorType == pushType:
-		// A push monitor needs no executor on a probe: its pushes arrive at the api. The types a
-		// probe lists are the ones it can check, and a probe's instances leave push out of them.
+	case shared.IsServerType(monitorType):
+		// The server judges these itself, so they need no executor on a probe. The types a probe
+		// lists are the ones it can check, and a probe's instances leave these out of them.
 		return nil
 	case len(info.SupportedTypes) > 0 && !slices.Contains(info.SupportedTypes, monitorType):
 		return &InvalidProbesError{Err: fmt.Errorf("probe %q doesn't run %s monitors", info.Name, monitorType)}

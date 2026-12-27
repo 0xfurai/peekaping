@@ -12,7 +12,7 @@ import {
   CommandList,
 } from "./ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
-import { getTimezoneOffsetLabel, sortedTimezones } from "@/lib/timezones";
+import { getSortedTimezones, getTimezoneOffsetLabel } from "@/lib/timezones";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 
 const TimezoneSelector: React.FC = () => {
@@ -23,8 +23,8 @@ const TimezoneSelector: React.FC = () => {
 
   // Filter by search
   const filteredTimezones = React.useMemo(() => {
-    if (!search) return sortedTimezones;
-    return sortedTimezones.filter(
+    if (!search) return getSortedTimezones();
+    return getSortedTimezones().filter(
       (tz) =>
         tz.toLowerCase().includes(search.toLowerCase()) ||
         getTimezoneOffsetLabel(tz).toLowerCase().includes(search.toLowerCase())

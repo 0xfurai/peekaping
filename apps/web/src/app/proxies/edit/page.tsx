@@ -1,6 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { BackButton } from "@/components/back-button";
 import {
   getProxiesByIdOptions,
   putProxiesByIdMutation,
@@ -83,8 +82,7 @@ const EditProxy = () => {
   };
 
   return (
-    <Layout pageName={`${t("proxies.edit.page_name")}: ${proxy.host}:${proxy.port}`}>
-      <BackButton to="/proxies" />
+    <Layout parent={{ title: t("navigation.proxies"), to: "/proxies" }} pageName={`${t("proxies.edit.page_name")}: ${proxy.host}:${proxy.port}`}>
       <CreateEditProxy
         initialValues={initialValues}
         onSubmit={handleSubmit}

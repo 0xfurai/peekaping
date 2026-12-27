@@ -97,6 +97,15 @@ config:
     # record types.
     # NOTIFICATION_HISTORY_RETENTION_DAYS: "90"
     # TLS_INFO_RETENTION_DAYS: "30"
+    # Sign in through an OpenID Connect provider. Keep OIDC_CLIENT_SECRET in the existingSecret, not
+    # here. The redirect URI is <CLIENT_URL>/sso/callback. OIDC_AUTO_CREATE_USERS, OIDC_TRUST_EMAIL
+    # and DISABLE_PASSWORD_LOGIN are off by default: see https://docs.peekaping.com/self-hosting/sso
+    # OIDC_ISSUER_URL: "https://auth.example.com/realms/home"
+    # OIDC_CLIENT_ID: "peekaping"
+    # OIDC_PROVIDER_NAME: "Keycloak"
+    # No login page at all, for one person at home. Anyone who can reach the app has full control of
+    # it, so never expose it to the internet: see https://docs.peekaping.com/self-hosting/disable-login
+    # DISABLE_AUTH: "true"
     # Monitor types to turn off, comma-separated (empty by default). A monitor of one can't be
     # created, and existing ones are kept but not checked. "docker" keeps the Docker monitor from
     # reading the Docker socket of the node.
@@ -308,7 +317,8 @@ ingress:
   # host: "mydomain.com"
   # The probe protocol (/probe) sends bodies of up to about 1 MiB (a little more when
   # compressed). ingress-nginx refuses bodies over 1m by default, so with that controller
-  # set the proxy-body-size annotation below.
+  # set the proxy-body-size annotation below. Importing an Uptime Kuma database sends the whole
+  # file, up to KUMA_IMPORT_MAX_MB (1024 by default), so allow that much while you import one.
   # annotations:
   #   nginx.ingress.kubernetes.io/proxy-body-size: "2m"
   #   alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:000000000000:certificate/my-certificate-arn

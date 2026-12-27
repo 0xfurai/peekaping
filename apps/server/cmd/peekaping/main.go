@@ -27,6 +27,7 @@ import (
 	"peekaping/internal/modules/auth"
 	"peekaping/internal/modules/bruteforce"
 	"peekaping/internal/modules/cleanup"
+	"peekaping/internal/modules/domain_expiry"
 	"peekaping/internal/modules/domain_status_page"
 	"peekaping/internal/modules/error_reporting"
 	"peekaping/internal/modules/events"
@@ -115,10 +116,12 @@ type parts struct {
 	// ProbeSweep sets the probes whose instances went quiet offline
 	ProbeSweep *probe.Sweep
 	// Domains verifies the custom domains by DNS when VERIFY_CUSTOM_DOMAINS is on
-	Domains  domain_status_page.Service
-	EventBus events.EventBus
-	Mailer   *mailer.Mailer
-	DB       *bun.DB
+	Domains domain_status_page.Service
+	// DomainExpiry warns before the domains of the monitors' targets expire
+	DomainExpiry domain_expiry.Service
+	EventBus     events.EventBus
+	Mailer       *mailer.Mailer
+	DB           *bun.DB
 
 	Config               *config.Config
 	Settings             setting.Service
@@ -133,6 +136,7 @@ type parts struct {
 	NotificationHistory  notification_sent_history.Service
 	TLSInfo              monitor_tls_info.Service
 	AccountTokens        auth.AccountRepository
+	Accounts             auth.Service
 	LoginState           *bruteforce.StateCleaner
 	CleanupLock          cleanup.RunLock
 	Monitors             monitor.Service
@@ -302,20 +306,22 @@ func serve(ctx context.Context, httpServer *http.Server, listener net.Listener, 
 
 // jobs are the background jobs run starts, and how to stop them
 type jobs struct {
-	scheduler     *scheduler.Scheduler
-	stopWatchdog  context.CancelFunc
-	watchdogDone  chan struct{}
-	stopSweep     context.CancelFunc
-	sweepDone     chan struct{}
-	stopDomains   context.CancelFunc
-	domainsDone   chan struct{}
-	cleanup       *cron.Cron
-	stopRepair    context.CancelFunc
-	repairDone    chan struct{}
-	stopMetrics   context.CancelFunc
-	metricsDone   <-chan struct{}
-	stopUsagePing context.CancelFunc
-	usagePingDone <-chan struct{}
+	scheduler        *scheduler.Scheduler
+	stopWatchdog     context.CancelFunc
+	watchdogDone     chan struct{}
+	stopSweep        context.CancelFunc
+	sweepDone        chan struct{}
+	stopDomains      context.CancelFunc
+	domainsDone      chan struct{}
+	stopDomainExpiry context.CancelFunc
+	domainExpiryDone chan struct{}
+	cleanup          *cron.Cron
+	stopRepair       context.CancelFunc
+	repairDone       chan struct{}
+	stopMetrics      context.CancelFunc
+	metricsDone      <-chan struct{}
+	stopUsagePing    context.CancelFunc
+	usagePingDone    <-chan struct{}
 }
 
 // startJobs starts what cmd/api starts beside the server (the cleanup cron, the settings, the
@@ -325,6 +331,11 @@ type jobs struct {
 func startJobs(ctx context.Context, p parts, cfg *Config, logger *zap.SugaredLogger) (*jobs, error) {
 	if err := p.Settings.InitializeSettings(ctx); err != nil {
 		return nil, fmt.Errorf("failed to initialize JWT settings: %w", err)
+	}
+
+	// DISABLE_AUTH needs an install with one user. One with more stops startup.
+	if err := p.Accounts.ApplyLoginMode(ctx); err != nil {
+		return nil, err
 	}
 
 	// The admin's choice from before the restart. A failure leaves error reports off.
@@ -411,6 +422,9 @@ func startJobs(ctx context.Context, p parts, cfg *Config, logger *zap.SugaredLog
 	// returns at once while VERIFY_CUSTOM_DOMAINS is off.
 	j.stopDomains, j.domainsDone = startDomainChecks(p.Domains)
 
+	// The domain expiry checks run once too, as the leader api replica runs them in cluster mode
+	j.stopDomainExpiry, j.domainExpiryDone = startDomainExpiry(p.DomainExpiry)
+
 	// The usage ping is sent a few minutes after the start, unless an admin opted out or the
 	// environment forces it off, and a failed one is dropped. It runs once: this process is the
 	// only one, so there is no claim to win.
@@ -419,6 +433,17 @@ func startJobs(ctx context.Context, p parts, cfg *Config, logger *zap.SugaredLog
 	j.usagePingDone = p.UsagePing.Start(usagePingCtx, telemetrySchedule)
 
 	return j, nil
+}
+
+// startDomainExpiry starts the domain expiry checks, and returns how to stop them and their done channel
+func startDomainExpiry(domains domain_expiry.Service) (context.CancelFunc, chan struct{}) {
+	ctx, stop := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	reporting.Go("domain-expiry-checks", func() {
+		defer close(done)
+		domains.Run(ctx)
+	})
+	return stop, done
 }
 
 // startDomainChecks starts the check of custom domains, and returns how to stop it and its done channel
@@ -448,6 +473,8 @@ func (j *jobs) stop(ctx context.Context) error {
 
 	j.stopDomains()
 	errs = append(errs, lifecycle.Await(ctx, "the custom domain checks", j.domainsDone))
+	j.stopDomainExpiry()
+	errs = append(errs, lifecycle.Await(ctx, "the domain expiry checks", j.domainExpiryDone))
 
 	schedulerDone := make(chan struct{})
 	go func() {
@@ -472,7 +499,7 @@ func (j *jobs) stop(ctx context.Context) error {
 // (websocketClosed is closed once it has). The metrics server stops right after, in the same
 // share. The background jobs stop, so nothing publishes events any more, and the HTTP handlers
 // the HTTP server left running return, in the jobs' share. The event bus lets the handlers of the
-// queued events finish. The database closes last, and only once nothing uses it.
+// queued events finish, and the stats they counted are saved. The database closes last, and only once nothing uses it.
 func shutdown(httpServer *http.Server, metricsServer *metrics.Server, handlers *graceful.RunningHandlers, websocketClosed <-chan struct{}, p parts, j *jobs, dbType string, logger *zap.SugaredLogger) error {
 	var errs []error
 
@@ -524,6 +551,10 @@ func shutdown(httpServer *http.Server, metricsServer *metrics.Server, handlers *
 		running = append(running, "event handlers")
 	} else {
 		logger.Info("Closed the event bus")
+	}
+	// The last checks' stats are counted by now, and wait to be saved
+	if err := p.Stats.Flush(busCtx); err != nil {
+		errs = append(errs, fmt.Errorf("failed to save the last stats: %w", err))
 	}
 
 	// Closing the database under a job, an HTTP handler or an event handler would fail it halfway

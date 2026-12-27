@@ -24,6 +24,7 @@ describe("notification channel type registry", () => {
 
   it("lists the Type select's options alphabetically by label, ignoring case", () => {
     expect(channelTypeOptions.map((option) => option.label)).toEqual([
+      "Apprise",
       "Discord",
       "Email",
       "Email (SMTP)",

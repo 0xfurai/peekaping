@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Valvontasi alkavat, kun olet vahvistanut sähköpostiosoitteesi.",
       "member_message": "Tämän työtilan valvonnat alkavat, kun sen omistaja on vahvistanut sähköpostiosoitteensa."
+    },
+    "sso": {
+      "or": "tai",
+      "continue_with": "Jatka palvelulla {{provider}}",
+      "errors": {
+        "unavailable": "Kirjautumispalveluun ei saada yhteyttä. Yritä myöhemmin uudelleen.",
+        "expired": "Kirjautuminen jäi kesken. Yritä uudelleen.",
+        "email_unverified": "Kirjautumispalvelu ei vahvistanut sähköpostiosoitettasi. Pyydä apua ylläpitäjältä.",
+        "no_account": "Sähköpostiosoitteellesi ei ole tiliä. Pyydä kutsu ylläpitäjältä.",
+        "account_unverified": "Sähköpostiosoitteellasi on tili, mutta osoitetta ei ole vahvistettu. Nollaa sen salasana ja kirjaudu uudelleen.",
+        "account_disabled": "Tämä tili on poistettu käytöstä. Pyydä apua ylläpitäjältä.",
+        "wrong_code": "Koodi on väärä. Yritä uudelleen."
+      }
     }
   },
   "bars": {
@@ -355,8 +368,9 @@
   },
   "common": {
     "active": "Käynnissä",
+    "add_monitors_with_tag": "Lisää kaikki tunnisteen valvontakohteet",
+    "add_monitors_with_tag_failed": "Tunnisteen valvontakohteita ei voitu lisätä",
     "all": "Kaikki",
-    "back": "Takaisin",
     "cancel": "Peru",
     "clear_all": "Tyhjennä kaikki",
     "clear_all_filters": "Poista kaikki suodattimet",
@@ -391,7 +405,6 @@
     "security": "Turvallisuus",
     "select": "Valitse",
     "select_monitors": "Valitse valvontakohteet...",
-    "select_tags": "Valitse tunnisteet",
     "settings": "Asetukset",
     "tags": "Tunnisteet",
     "unknown": "Tuntematon",
@@ -465,6 +478,12 @@
       "title": "Tätä kutsua ei voi käyttää",
       "unknown": "Tätä kutsua ei voi käyttää. Pyydä uusi."
     }
+  },
+  "login_off": {
+    "address_not_allowed": "Kirjautuminen on pois käytöstä, joten Peekaping avautuu vain paikallisessa tai omassa osoitteessaan. Jos {{origin}} on sinun, aseta se CLIENT_URL-muuttujaan ja käynnistä Peekaping uudelleen.",
+    "docs_link": "Lue lisää käytöstä ilman kirjautumista",
+    "title": "Kirjautuminen on pois käytöstä",
+    "warning": "Kuka tahansa, joka voi avata tämän osoitteen, hallitsee Peekapingia täysin, myös tallennettuja salasanoja ja avaimia. Älä koskaan avaa sitä internetiin."
   },
   "maintenance": {
     "card": {
@@ -679,9 +698,7 @@
     "filtering_by_tags": "Suodatus tageilla",
     "filters": {
       "monitor_status": "Tila",
-      "monitor_status_placeholder": "Seurantatila",
-      "search_placeholder": "Etsi valvontakohteita nimen perusteella...",
-      "status_placeholder": "Tila"
+      "search_placeholder": "Etsi valvontakohteita nimen perusteella..."
     },
     "form": {
       "buttons": {
@@ -751,6 +768,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Hyväksytyt tilakoodit",
+          "accepted_status_codes_description": "Valitse luokka, kuten 2XX, tai hae koodi, kuten 200 tai 301, ja valitse se. Jos haluat hyväksyä vain sen, poista muut valinnat.",
           "ignore_tls": "Ohita TLS/SSL-virheet HTTPS-sivustoille",
           "ignore_tls_description": "Ohita TLS-varmennuksen vahvistus. Käytä varoen – tämä tekee yhteyksistä vähemmän suojattuja.",
           "max_redirects": "Maksimimäärä uudelleenohjauksia",
@@ -835,6 +853,9 @@
         "security_title": "Turvallisuus",
         "topic_description": "Kafka-teema, johon viestit julkaistaan"
       },
+      "manual": {
+        "description": "Peekaping ei tarkista mitään. Valvonta säilyttää tilan, jonka valitset tässä tai sen sivulla."
+      },
       "mongodb": {
         "command_description": "MongoDB-komento suoritettavaksi JSON-muodossa. Oletuksena käytetään ping, jos ei ole määritelty.",
         "command_label": "Komento (Valinnainen)",
@@ -916,6 +937,10 @@
         "title": "Redis-asetukset"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Lähettää ilmoituksen 30, 14, 7 ja 1 päivää ennen verkkotunnuksen rekisteröinnin päättymistä sekä kerran, kun se on vanhentunut.",
+          "label": "Ilmoita ennen verkkotunnuksen vanhenemista"
+        },
         "intervals": {
           "heartbeat_retry": "Sydämen tarkistuksen uudelleenyritysaika (Uudelleenyrittää joka {{seconds}} sekuntia)",
           "interval_too_short": "Ei voi olla alle {{minimum}} sekuntia",
@@ -963,6 +988,26 @@
           "selected_proxy": "Valittu välityspalvelin",
           "title": "Välityspalvelin"
         },
+        "slow_response": {
+          "consecutive_description": "Kuinka monta peräkkäistä hidasta Up-tarkistusta tarvitaan ennen ilmoituksen lähettämistä. Palautumisviesti lähetetään vasteajan normalisoituessa.",
+          "consecutive_invalid": "Syötä kokonaisluku, vähintään 1",
+          "consecutive_label": "Peräkkäiset hitaat tarkistukset",
+          "description": "Lähetä ilmoitus, kun tarkistukset onnistuvat (Up) mutta kestävät odotettua kauemmin. Ei muuta monitorin tilaa tai käytettävyys-%.",
+          "min_ms_description": "Valinnainen alaraja millisekunteina. Tätä nopeammat vasteet eivät laukaise hälytystä (suositus: 100 ms).",
+          "min_ms_invalid": "Syötä kokonaisluku, vähintään 0",
+          "min_ms_label": "Vähimmäisraja (ms)",
+          "mode_baseline": "Tavallista hitaampi (24 h keskiarvon kerroin)",
+          "mode_fixed": "Kiinteä raja (ms)",
+          "mode_label": "Hitaan vasteen hälytystila",
+          "mode_off": "Pois päältä",
+          "multiplier_description": "Hälytä, kun vasteaika ylittää tämän kertoimen 24 h keskiarvosta (vaatii vähintään 10 tarkistusta 24 h aikana).",
+          "multiplier_invalid": "Syötä luku, joka on suurempi kuin 1",
+          "multiplier_label": "24 h keskiarvon kerroin",
+          "threshold_description": "Hälytä, kun vasteaika ylittää tämän arvon millisekunteina.",
+          "threshold_invalid": "Syötä kokonaisluku, vähintään 1 ms",
+          "threshold_label": "Vasteajan raja (ms)",
+          "title": "Hitaan vasteajan hälytys"
+        },
         "run_from": {
           "default_locations": "Suoritetaan oletussijainneissa",
           "label": "Suorita sijainneista"
@@ -971,6 +1016,12 @@
           "label": "Tunnisteet",
           "no_tags": "Ei tagoja saatavilla",
           "placeholder": "Valitse tunnisteet"
+        },
+        "upside_down": {
+          "description": "Epäonnistunut tarkistus lasketaan tilaksi \"{{up}}\" ja onnistunut tilaksi \"{{down}}\". Esimerkiksi portille, jonka on pysyttävä suljettuna.",
+          "label": "Käänteinen tila",
+          "push_description": "Push-pyyntö vie monitorin tilaan \"{{down}}\", ja aikaväli ilman pyyntöä palauttaa sen tilaan \"{{up}}\".",
+          "slow_response_off": "Käänteisessä tilassa hitaan vasteajan hälytykset ovat pois päältä: monitori on tilassa \"{{up}}\", kun sen tarkistus epäonnistuu."
         }
       },
       "snmp": {
@@ -1020,6 +1071,7 @@
         "http_json_query": "HTTP(s) - JSON-kysely",
         "http_keyword": "HTTP(s) - Avainsana",
         "kafka": "Kafka-tuottajamonitori",
+        "manual": "Manuaalinen valvonta (asetat tilan itse)",
         "mongodb": "MongoDB-tietokannan valvonta",
         "mqtt": "MQTT-välittäjän valvonta",
         "mysql": "MySQL/MariaDB -monitori",
@@ -1031,7 +1083,15 @@
         "snmp": "SNMP-valvonta",
         "sqlserver": "Microsoft SQL Server -seurantatyökalu",
         "tcp": "TCP-portin valvonta",
+        "websocket": "WebSocket-valvonta",
         "smtp": "SMTP-postipalvelinmonitori"
+      },
+      "websocket": {
+        "ignore_accept": "Ohita virheellinen Sec-WebSocket-Accept-otsake",
+        "ignore_accept_description": "Palvelimelle, joka avaa yhteyden mutta vastaa kättelyyn väärin.",
+        "subprotocols": "Aliprotokollat",
+        "subprotocols_description": "Erota useat pilkuilla. Valvonta on alhaalla, jos palvelin ei hyväksy niistä yhtäkään.",
+        "title": "WebSocket-yhteys"
       },
       "smtp": {
         "authentication_title": "Todennus (Valinnainen)",
@@ -1062,6 +1122,12 @@
         "use_direct_tls": "Käytä suoraa TLS:ää (SMTPS)",
         "use_direct_tls_description": "Käytä suoraa TLS-yhteyttä (SMTPS) STARTTLS:n sijaan. Pakollinen portille 465. Jos valintaruutu on pois päältä, käytetään STARTTLS:ää (portit 587/25).",
         "port_465_warning": "Portti 465 vaatii yleensä suoran TLS:n (SMTPS). Ota käyttöön 'Käytä suoraa TLS:ää (SMTPS)' turvallisten yhteyksien varmistamiseksi."
+      },
+      "sections": {
+        "general": "Mitä tarkistetaan ja millä nimellä se näkyy.",
+        "intervals": "Kuinka usein tarkistetaan ja kuinka monta virhettä tarkoittaa, että kohde on alhaalla.",
+        "notifications": "Kuka saa tiedon, kun tila muuttuu.",
+        "organize_title": "Tunnisteet ja sijainti"
       }
     },
     "page": {
@@ -1105,6 +1171,17 @@
           "title": "Nollaa monitorin tiedot"
         }
       },
+      "domain": {
+        "checking": "Haetaan verkkotunnuksen tietoja…",
+        "expired": "Vanhentunut",
+        "lookup_failed": "Viimeisin haku epäonnistui.",
+        "lookup_retry": "Sitä yritetään uudelleen tunnin sisällä.",
+        "no_domain": "Tällä kohteella ei ole rekisteröityä verkkotunnusta.",
+        "no_expiry_date": "Rekisteri ei ilmoita tämän verkkotunnuksen vanhenemispäivää.",
+        "not_found": "Rekisteri ei tunne tätä verkkotunnusta.",
+        "title": "Verkkotunnus",
+        "unsupported_tld": "Tämän verkkotunnuksen rekisteri ei julkaise vanhenemispäiviä RDAP:n kautta."
+      },
       "expiring_soon": "Viemässä pian",
       "for": "jolle",
       "live_status": "Reaaliaikainen tila",
@@ -1120,6 +1197,8 @@
       "monitor_for": "seuraa",
       "no_certificate_data": "Ei sertifikaattitietoja",
       "seconds": "sekuntia",
+      "set_status": "Aseta tila",
+      "slow_response_threshold_line": "Raja: {{ms}} ms",
       "stats": {
         "last_24_hours": "Viimeiset 24 tuntia",
         "last_30_days": "Viimeiset 30 päivää",
@@ -1132,10 +1211,15 @@
         "paused": "Pysäytetty",
         "pending": "Odottaa",
         "up": "Käynnissä"
-      }
+      },
+      "last_check": "Viimeisin tarkistus"
     },
     "stale": {
       "not_checked_since": "Ei tarkistettu {{time}} jälkeen"
+    },
+    "overview": {
+      "down": "Alhaalla olevat seurannat: {{number}}",
+      "none_down": "Mikään seuranta ei ole alhaalla"
     }
   },
   "navigation": {
@@ -1154,6 +1238,7 @@
       "test": "Testaa",
       "testing": "Testataan..."
     },
+    "all_checks": "Kaikki tarkistukset",
     "aria": {
       "delete": "Poista {{name}}"
     },
@@ -1167,6 +1252,27 @@
       "title": "Ilmoituskanavia ei löytynyt"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Avain, jolla määritys on tallennettu Apprise-palvelimelle.",
+        "config_key_label": "Määrityksen avain",
+        "custom_message_description": "Mukautettu viestimalli. Saatavilla olevat muuttujat.",
+        "custom_message_description_2": "Jätä tyhjäksi, jolloin käytetään oletusviestiä.",
+        "custom_message_label": "Mukautettu viesti",
+        "custom_title_description": "Mukautettu otsikko ilmoitukselle. Saatavilla olevat muuttujat: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Jätä tyhjäksi, jotta käytetään oletusotsikkoa \"Peekaping\".",
+        "custom_title_label": "Mukautettu otsikko",
+        "docs_link": "Käyttöönotto-ohje",
+        "format_label": "Viestin muoto",
+        "format_text": "Pelkkä teksti",
+        "send_to_config_key": "Palvelimelle tallennettu määritys",
+        "send_to_label": "Lähetä kohteeseen",
+        "server_url_description": "Apprise-palvelimesi URL-osoite. Varmista, että se on saavutettavissa tästä sovelluksesta.",
+        "server_url_label": "Palvelimen URL",
+        "services_link": "Tuetut palvelut ja niiden URL-osoitteet",
+        "tags_description": "Ilmoita vain palveluille, joilla on nämä tagit. Pilkku tarkoittaa mitä tahansa tageista, välilyönti kaikkia. Jätä tyhjäksi, jos haluat ilmoittaa palveluille, joilla ei ole tageja.",
+        "tags_label": "Tagit",
+        "urls_description": "Yksi URL-osoite riviä kohden, yksi kullekin palvelulle.",
+        "urls_label": "Apprise-URL-osoitteet"
+      },
       "discord": {
         "bot_display_name_description": "Nimi, joka näkyy Discord-viestien lähettäjänä.",
         "bot_display_name_label": "Botin näyttönimi",
@@ -1285,6 +1391,8 @@
         "authentication_type_token_description": "Käytä pääsytunnusta tunnistautumiseen.",
         "custom_message_description": "Mukautetun viestin sisältö. Käytettävissä olevat muuttujat",
         "custom_message_label": "Mukautettu viesti",
+        "ignore_tls_description": "Lähetä tarkistamatta palvelimen varmennetta, itse ylläpidetylle palvelimelle, jolla on itse allekirjoitettu varmenne. Käytä varoen: kuka tahansa välissä voi lukea ja muuttaa ilmoituksia.",
+        "ignore_tls_label": "Ohita TLS/SSL-virheet",
         "password_required": "Salasana vaaditaan perusautentikointiin",
         "priority_1": "Min (Alhaisin)",
         "priority_2": "Alhainen",
@@ -1873,7 +1981,8 @@
         "copy_success": "Copied to clipboard",
         "delete_confirm": "Are you sure you want to delete this API key? This action cannot be undone."
       }
-    }
+    },
+    "sso_only": "Kirjaudut SSO:lla, joten tililläsi ei ole salasanaa."
   },
   "sendgrid": {
     "api_key_description": "SendGrid-API-avaimesi. Voit luoda sen SendGrid-tililläsi kohdasta Asetukset → API-avaimet. Varmista, että sillä on oikeudet \"Mail Send\".",
@@ -1978,7 +2087,9 @@
         "notificationChannels": "Ilmoituskanavat",
         "monitors": "Valvonnat",
         "maintenances": "Huolto-ikkunat",
-        "statusPages": "Tilasivut"
+        "statusPages": "Tilasivut",
+        "incidents": "Häiriöt",
+        "monitorGroups": "Valvontaryhmät"
       },
       "changes": {
         "tag_reused": "Tunniste \"{{name}}\" on jo tässä työtilassa, joten sen valvonnat käyttävät sitä.",
@@ -2000,6 +2111,54 @@
         "custom_domain_dropped_over_limit": "Mukautettu verkkotunnus {{name}} jätettiin pois: tämän työtilan paketissa ei ole tilaa toiselle.",
         "retention_capped": "Tietojen säilytysaika on {{to}} päivää {{from}} sijaan, mikä on enintään tämän työtilan paketin sallima.",
         "unknown": "Tuonti muutti kohdetta {{subject}} ({{kind}})."
+      },
+      "kuma": {
+        "title": "Uptime Kumasta",
+        "description": "Valitse Uptime Kuma 2.x- tai 3.0-asennuksen kuma.db-tiedosto. Näet, mitä siirtyy, ennen kuin täällä muuttuu mitään.",
+        "file_label": "Uptime Kuma -tietokanta (kuma.db)",
+        "guide": "Näin vaihdat Uptime Kumasta",
+        "reading": "Luetaan tiedostoa {{file}}...",
+        "not_kuma": "Tämä tiedosto ei ole Uptime Kuma -tietokanta.",
+        "damaged": "Tämä tietokanta on vaurioitunut. Pysäytä Uptime Kuma, kopioi sen kuma.db uudelleen ja valitse uusi kopio.",
+        "old_version": "Tämä tietokanta on Uptime Kuma 1.x -versiosta. Päivitä Uptime Kuma ensin versioon 2.x ja valitse sitten sen kuma.db.",
+        "setup_too_large": "Tämän tietokannan kokoonpano on liian suuri tuotavaksi.",
+        "too_large": "Tiedosto on suurempi kuin tämä palvelin hyväksyy. KUMA_IMPORT_MAX_MB määrittää rajan. Sen edessä olevalla käänteisellä välityspalvelimella voi olla oma rajansa.",
+        "busy": "Palvelin lukee toista tiedostoa. Yritä hetken kuluttua uudelleen.",
+        "settings_changed": "Tämän työtilan asetukset ovat muuttuneet esikatselun jälkeen. Tarkista, mikä nyt muuttuu, ja tuo sitten.",
+        "unknown": "Palvelimen vastaus ei saapunut, joten tuonti on voinut valmistua. Tarkista valvontasi ennen kuin tuot uudelleen, muuten kaikki lisätään kahdesti.",
+        "preview_title": "Mitä tiedostosta {{file}} siirtyy",
+        "preview_description": "Mitään ei ole vielä muutettu. Tuonti lisää nämä tietueet tässä työtilassa jo olevien rinnalle, ja aktiiviset valvonnat alkavat toimia heti.",
+        "comes_over": "Siirtyy",
+        "nothing": "Tästä tietokannasta ei voi tuoda mitään.",
+        "left_out": "Ei siirry",
+        "changed": "Siirtyy muutettuna",
+        "all": "Kaikki siirtyy sellaisena kuin se on Uptime Kumassa.",
+        "paused": "keskeytetty",
+        "open_incidents": "Avoimet häiriöt, jotka tulevat julkisiksi tilasivunsa mukana tuonnissa: {{number}}",
+        "loses_channel": "Valvonnat, jotka menettävät sen: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekapingissa ei ole tyypin {{reason}} valvontoja.",
+          "invalid": "Peekaping ei voi ottaa tätä vastaan: {{reason}}",
+          "provider": "Peekapingissa ei ole ilmoituskanavaa palvelulle {{reason}}.",
+          "apprise": "Uptime Kuma ajaa Apprisea itse, kun taas Peekaping lähettää Apprise API -palvelimen kautta. Lisää Apprise-kanava oman palvelimesi osoitteella.",
+          "maintenance": "Tätä huolto-ikkunaa ei voi tuoda: {{reason}}",
+          "setting": "Peekapingissa ei ole asetuksen \"{{reason}}\" kaltaista asetusta, joten se jätetään pois.",
+          "custom_css": "Mukautettu CSS jätetään pois, koska se on kirjoitettu Uptime Kuman sivulle.",
+          "value": "Asetus \"{{reason}}\" saa toisen arvon.",
+          "webhook_payload": "Webhook lähettää tiedot Peekapingin muodossa, ei Uptime Kuman. Tarkista, mikä ne vastaanottaa.",
+          "page_group": "Valvontaryhmä ei voi olla tilasivulla, joten siellä ovat sen sijaan ryhmän valvonnat.",
+          "name": "Nimi muutetaan sellaiseksi, jonka Peekaping hyväksyy.",
+          "paused_by_group": "Keskeytetty, koska ryhmä \"{{reason}}\" on keskeytetty Uptime Kumassa.",
+          "push_url": "Osoite muuttuu tällä palvelimella muodosta /api/push/ muotoon /api/v1/push/. Päivitä sitä kutsuvaan se push-URL, jonka tuotu valvonta näyttää.",
+          "users": "Käyttäjät: {{number}}. Kutsu sen sijaan ihmisiä tähän työtilaan.",
+          "api_keys": "API-avaimet: {{number}}. Luo uudet Peekapingissa.",
+          "incidents": "Tilasivujen häiriöt: {{number}}",
+          "remote_browsers": "Etäselaimet: {{number}}",
+          "retention": "Tämä työtila säilyttää historiansa {{to}} päivää aiemman {{from}} sijaan.",
+          "cert_days": "Tämä työtila varoittaa vanhenevasta varmenteesta {{to}} päivää etukäteen aiemman {{from}} sijaan.",
+          "cert_days_on": "Tämä työtila alkaa varoittaa vanhenevasta varmenteesta {{to}} päivää etukäteen.",
+          "cert_days_off": "Tämä työtila lakkaa varoittamasta vanhenevista varmenteista."
+        }
       }
     }
   },
@@ -2023,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Vaikutetut monitorit",
-    "affected_monitors_info": "Valitse tarkkailimet, jotka vaikuttavat tähän huoltoon",
     "auto_refresh_interval": "Automaattinen virkistyksen aikaväli (sekuntia)",
     "basic_information": "Perustiedot",
     "create_status_page": "Luo tilaussivu",
@@ -2091,7 +2248,52 @@
     "show_locations_info": "Useasta sijainnista tarkistettaville valvonnoille näytetään kunkin sijainnin tila ja historia",
     "slug_already_used": "Toinen tilasivu käyttää jo tätä osoitetta",
     "update_status_page": "Päivitä tilasivu",
-    "view_page": "Näytä sivu"
+    "view_page": "Näytä sivu",
+    "sections": {
+      "add": "Lisää osio",
+      "add_group": "Lisää ryhmä osiona",
+      "add_group_failed": "Ryhmää ei voitu lisätä osiona",
+      "drag_outside": "{{name}} poistetaan osiostaan.",
+      "empty": "Tässä osiossa ei ole valvontoja. Vedä valvonta tähän tai lisää alta.",
+      "move_down": "Siirrä osio {{name}} alas",
+      "move_up": "Siirrä osio {{name}} ylös",
+      "name": "Osion nimi",
+      "name_required": "Anna osiolle nimi",
+      "name_too_long": "Osion nimessä voi olla enintään {{max}} merkkiä",
+      "outside": "Valvonnat ilman osiota",
+      "outside_empty": "Vedä valvonta tähän poistaaksesi sen osiostaan.",
+      "remove": "Poista osio {{name}}",
+      "remove_hint": "Kun osio poistetaan, sen valvonnat jäävät sivulle osioiden ulkopuolelle.",
+      "remove_monitor": "Poista {{name}}",
+      "unnamed": "Osio {{number}}"
+    },
+    "custom_css": {
+      "label": "Mukautettu CSS",
+      "info": "Muotoilee vain julkisen sivun. Se ei voi ladata fontteja, kuvia tai tyylitiedostoja muista osoitteista.",
+      "docs_link": "Luokkien nimet ja säännöt",
+      "too_long": "Mukautetussa CSS:ssä voi olla enintään {{max}} merkkiä"
+    },
+    "incidents": {
+      "title": "Häiriöt",
+      "info": "Ilmoitukset julkisen sivun yläosassa, kunnes merkitset ne ratkaistuiksi. Jokainen muutos tallennetaan heti.",
+      "post": "Julkaise häiriö",
+      "edit": "Muokkaa häiriötä",
+      "delete": "Poista häiriö",
+      "delete_description": "\"{{title}}\" poistetaan pysyvästi. Jos haluat säilyttää sen, merkitse se ratkaistuksi.",
+      "message": "Viesti",
+      "severity": "Vakavuus",
+      "severity_info": "Tiedote",
+      "severity_warning": "Varoitus",
+      "severity_critical": "Kriittinen",
+      "title_required": "Anna otsikko",
+      "resolve": "Ratkaise",
+      "reopen": "Avaa uudelleen",
+      "resolved": "Ratkaistu {{time}}",
+      "posted": "Julkaistu {{time}}",
+      "updated": "Päivitetty {{time}}",
+      "none": "Ei vielä häiriöitä",
+      "save_failed": "Häiriön tallennus epäonnistui"
+    }
   },
   "tags": {
     "confirm_delete_description": "Tätä toimintoa ei voi perua. Tämä poistaa tunnisteen \"{{name}}\" pysyvästi ja poistaa sen kaikista valvonnista.",
@@ -2142,7 +2344,6 @@
     "average": "Keskiarvo",
     "last_24_hours": "Viimeiset 24 tuntia",
     "last_3_hours": "Viimeiset 3 tuntia",
-    "last_3_months": "Viimeiset 3 kuukautta",
     "last_30_minutes": "Viimeiset 30 minuuttia",
     "last_6_hours": "Viimeiset 6 tuntia",
     "last_7_days": "Viimeiset 7 päivää",
@@ -2273,5 +2474,44 @@
     "days": "{{value}} päivää",
     "near": "Lähellä rajaa",
     "reached": "Rajalla"
+  },
+  "monitor_groups": {
+    "edit": "Muokkaa ryhmiä",
+    "edit_done": "Valmis",
+    "new_group": "Uusi ryhmä",
+    "new_group_inside": "Uusi aliryhmä",
+    "rename": "Nimeä uudelleen",
+    "move_to": "Siirrä kohteeseen",
+    "top_level": "Ylin taso",
+    "pause_all": "Keskeytä kaikki",
+    "resume_all": "Jatka kaikkia",
+    "resume_all_hint": "Myös yksitellen keskeytetyt valvonnat jatkuvat.",
+    "actions": "Toiminnot: {{name}}",
+    "running_count": "{{running}}/{{total}} käynnissä",
+    "nothing_running": "Mitään ei ole käynnissä",
+    "empty": "Tässä ryhmässä ei ole valvontoja",
+    "drop_ungrouped": "Pudota tähän poistaaksesi ryhmästä",
+    "move_inside": "Siirrä sisään",
+    "name": "Ryhmän nimi",
+    "pause_title": "Keskeytetäänkö kaikki ryhmän {{name}} valvonnat?",
+    "pause_description": "Tämän ryhmän tai sen aliryhmien valvontoja ei tarkisteta ennen kuin niitä jatketaan.",
+    "delete_title": "Poistetaanko ryhmä {{name}}?",
+    "delete_description": "Sen valvonnat ja aliryhmät säilytetään ja ne siirtyvät tason ylöspäin.",
+    "save_failed": "Ryhmän muuttaminen epäonnistui",
+    "move_failed": "Siirto epäonnistui, joten kaikki palautettiin paikalleen",
+    "reorder": "Järjestä uudelleen: {{name}}",
+    "drag_instructions": "Siirrä kohde painamalla välilyöntiä tai Enteriä. Valitse paikka ylä- ja alanuolella ja pudota välilyönnillä tai Enterillä, tai peruuta Escillä.",
+    "drag_picked_up": "{{name}} poimittu.",
+    "drag_no_change": "{{name}} pysyy paikallaan.",
+    "drag_before": "{{name}} siirtyy ennen kohdetta {{target}}.",
+    "drag_after": "{{name}} siirtyy kohteen {{target}} jälkeen.",
+    "drag_into": "{{name}} siirtyy ryhmään {{target}}.",
+    "drag_ungroup": "{{name}} poistetaan ryhmästään.",
+    "drag_top_level": "{{name}} siirtyy ylimmälle tasolle.",
+    "drag_cancelled": "Kohteen {{name}} siirto peruutettiin.",
+    "group": "Ryhmä",
+    "none": "Ei ryhmää",
+    "add_monitors": "Lisää ryhmän valvonnat",
+    "add_monitors_failed": "Ryhmän valvontoja ei voitu lisätä"
   }
 }

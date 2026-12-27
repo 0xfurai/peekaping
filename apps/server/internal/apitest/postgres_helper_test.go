@@ -36,10 +36,12 @@ func usePostgres(t *testing.T, dsn string) func(*config.Config) {
 		}
 		require.NoError(t, err)
 		// WITH (FORCE) (PostgreSQL 13+, CI runs 17) also ends a connection the app still holds
+		// By value: an option that runs later may point the app at another database
+		created := cfg.DBName
 		t.Cleanup(func() {
 			admin := openAdmin(dsn)
 			defer admin.Close()
-			_, err := admin.Exec("DROP DATABASE IF EXISTS " + cfg.DBName + " WITH (FORCE)")
+			_, err := admin.Exec("DROP DATABASE IF EXISTS " + created + " WITH (FORCE)")
 			require.NoError(t, err)
 		})
 	}

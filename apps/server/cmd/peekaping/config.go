@@ -74,6 +74,10 @@ type Config struct {
 	// Empty allows the origin of CLIENT_URL. Validated in Validate().
 	CORSOrigins string `env:"CORS_ORIGINS"`
 
+	// The largest Uptime Kuma database an owner may upload to import, in MiB. The upload is kept in
+	// the temporary directory (TMPDIR) until it is read, so that needs as much free space.
+	KumaImportMaxMB int `env:"KUMA_IMPORT_MAX_MB" validate:"min=1,max=102400" default:"1024"`
+
 	ServiceName string `env:"SERVICE_NAME" validate:"required,min=1" default:"peekaping"`
 
 	// Prometheus metrics
@@ -148,6 +152,10 @@ type Config struct {
 	// and cloud metadata. Off by default: a self-hosted install monitors its own network.
 	BlockPrivateTargets bool `env:"BLOCK_PRIVATE_TARGETS" default:"false"`
 
+	// RDAPBootstrapURL is IANA's list of the servers that say when a domain expires, for the domain
+	// expiry notifications. An install that can't reach it can name a copy.
+	RDAPBootstrapURL string `env:"RDAP_BOOTSTRAP_URL" default:"https://data.iana.org/rdap/dns.json" validate:"required,url"`
+
 	// VerifyCustomDomains makes a custom domain serve only once its owner has proved, by a TXT
 	// record or a CNAME, that it points at this install. Off by default.
 	VerifyCustomDomains bool `env:"VERIFY_CUSTOM_DOMAINS" default:"false"`
@@ -185,6 +193,29 @@ type Config struct {
 	// How a member of a suspended workspace gets in touch with whoever runs the install: free text,
 	// an email address or a URL. Unset by default.
 	SupportContact string `env:"SUPPORT_CONTACT"`
+
+	// SSO sign-in with an OpenID Connect provider (PP-38). The issuer, the client ID and the client
+	// secret turn it on, all three or none. Checked by config.ValidateOIDC.
+	OIDCIssuerURL    string `env:"OIDC_ISSUER_URL"`
+	OIDCClientID     string `env:"OIDC_CLIENT_ID"`
+	OIDCClientSecret string `env:"OIDC_CLIENT_SECRET"`
+	// OIDCProviderName is how the sign-in button names the provider: "SSO" when unset
+	OIDCProviderName string `env:"OIDC_PROVIDER_NAME"`
+	// OIDCScopes are the scopes a sign-in asks for, separated by spaces: "openid email profile" when unset
+	OIDCScopes string `env:"OIDC_SCOPES"`
+	// OIDCAutoCreateUsers makes an account for anyone the provider signs in, as a member of the
+	// install's first workspace. Off by default: only people with an account or an invite get in.
+	OIDCAutoCreateUsers bool `env:"OIDC_AUTO_CREATE_USERS" default:"false"`
+	// OIDCTrustEmail takes the provider's email addresses as verified though it does not say so. Off
+	// by default, since an unverified address could be someone else's and open their account.
+	OIDCTrustEmail bool `env:"OIDC_TRUST_EMAIL" default:"false"`
+	// DisablePasswordLogin refuses sign-in and signup with a password, so that SSO is the only way
+	// in. It needs SSO to be set up.
+	DisablePasswordLogin bool `env:"DISABLE_PASSWORD_LOGIN" default:"false"`
+
+	// DisableAuth turns login off (PP-412): whoever can reach the address controls Peekaping. For an
+	// install one person uses at home. Checked by config.ValidateDisableAuth.
+	DisableAuth bool `env:"DISABLE_AUTH" default:"false"`
 }
 
 // LoadAndValidate loads and validates peekaping's configuration
@@ -321,6 +352,16 @@ func validateAccountsAndMonitors(cfg *Config) error {
 		return err
 	}
 
+	// Half an SSO setup, and turning passwords off without SSO, stop startup
+	if err := config.ValidateOIDC(cfg.OIDCIssuerURL, cfg.OIDCClientID, cfg.OIDCClientSecret, cfg.OIDCScopes, cfg.DisablePasswordLogin); err != nil {
+		return err
+	}
+
+	// Login off beside a setting that contradicts it stops startup
+	if err := config.ValidateDisableAuth(cfg.DisableAuth, cfg.SignupMode, cfg.OIDCIssuerURL, cfg.CORSOrigins); err != nil {
+		return err
+	}
+
 	// A mistyped monitor type stops startup, with the types that exist
 	if err := config.ValidateDisabledMonitorTypes(cfg.DisabledMonitorTypes, executor.KnownTypes()); err != nil {
 		return err
@@ -392,6 +433,7 @@ func (c *Config) ToInternalConfig() *config.Config {
 		BruteforceAccountLockout:       c.BruteforceAccountLockout,
 		TrustedProxies:                 c.TrustedProxies,
 		CORSOrigins:                    c.CORSOrigins,
+		KumaImportMaxMB:                c.KumaImportMaxMB,
 		ServiceName:                    c.ServiceName,
 		MetricsEnabled:                 c.MetricsEnabled,
 		MetricsPort:                    c.MetricsPort,
@@ -411,6 +453,7 @@ func (c *Config) ToInternalConfig() *config.Config {
 		SignupTurnstileSecret:          c.SignupTurnstileSecret,
 		DisabledMonitorTypes:           c.DisabledMonitorTypes,
 		BlockPrivateTargets:            c.BlockPrivateTargets,
+		RDAPBootstrapURL:               c.RDAPBootstrapURL,
 		VerifyCustomDomains:            c.VerifyCustomDomains,
 		CustomDomainCNAMETarget:        c.CustomDomainCNAMETarget,
 		APIRateLimitPerWorkspace:       c.APIRateLimitPerWorkspace,
@@ -418,6 +461,15 @@ func (c *Config) ToInternalConfig() *config.Config {
 		ChecksPerHostPerMinute:         c.ChecksPerHostPerMinute,
 		MinCheckInterval:               c.MinCheckInterval,
 		SupportContact:                 c.SupportContact,
+		OIDCIssuerURL:                  c.OIDCIssuerURL,
+		OIDCClientID:                   c.OIDCClientID,
+		OIDCClientSecret:               c.OIDCClientSecret,
+		OIDCProviderName:               c.OIDCProviderName,
+		OIDCScopes:                     c.OIDCScopes,
+		OIDCAutoCreateUsers:            c.OIDCAutoCreateUsers,
+		OIDCTrustEmail:                 c.OIDCTrustEmail,
+		DisablePasswordLogin:           c.DisablePasswordLogin,
+		DisableAuth:                    c.DisableAuth,
 		WorkspaceLimitMonitors:         c.WorkspaceLimitMonitors,
 		WorkspaceLimitMinCheckInterval: c.WorkspaceLimitMinCheckInterval,
 		WorkspaceLimitStatusPages:      c.WorkspaceLimitStatusPages,

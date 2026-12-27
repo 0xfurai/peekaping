@@ -38,7 +38,7 @@ The HTTP API server that handles all client requests, authentication, and WebSoc
 - The probe protocol: deals each probe's monitors among its instances, and takes their results
 - Storing heartbeats, status change detection, notification triggering, statistics
 - The push URL of push monitors
-- Leader jobs: the stale-monitor watchdog, the probe offline sweep and the push monitors' checks
+- Leader jobs: the stale-monitor watchdog, the probe offline sweep and the push and manual monitors' checks
 - OpenAPI documentation
 - Brute force protection
 
@@ -87,7 +87,7 @@ Some work must run once, not once for each replica. The API replica that holds t
 
 - **The stale-monitor watchdog**, which looks for monitors that stopped being checked every minute.
 - **The probe offline sweep**, which marks a probe offline when none of its instances has been heard from for `PROBE_OFFLINE_AFTER`, and reports a local probe that has monitors and no instance.
-- **The push monitors' checks**, which find a push that didn't arrive in time and store it as Down.
+- **The push and manual monitors' checks**, which find a push that didn't arrive in time and store it as Down, and record the status a person set on a manual monitor.
 
 The lock is the Redis key `peekaping:producer:leader`, valid for 10 seconds and renewed every 5. When the leader stops, it releases the lock and another replica takes over at once. When it is killed, another replica takes over within about 15 seconds.
 

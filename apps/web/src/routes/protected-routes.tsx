@@ -7,6 +7,7 @@ import { GET_STARTED_PATH } from "@/lib/workspace-path";
 import { RequireInstanceAdmin } from "@/components/require-instance-admin";
 import { AdminLayout } from "@/components/admin-layout";
 import { RedirectProbesToAdmin } from "@/components/redirect-probes-to-admin";
+import { HideWithoutLogin } from "@/components/hide-without-login";
 import UsersPage from "@/app/admin/users/page";
 import WorkspacesPage from "@/app/admin/workspaces/page";
 import InstallSettingsPage from "@/app/admin/settings/page";
@@ -45,7 +46,7 @@ import EditTag from "@/app/tags/edit/page";
 // instance admin sees it (PP-371).
 export const protectedRoutes = [
   <Route path="/admin" element={<AdminLayout />}>
-    <Route path="users" element={<UsersPage />} />
+    <Route path="users" element={<HideWithoutLogin to="/admin/workspaces"><UsersPage /></HideWithoutLogin>} />
     <Route path="workspaces" element={<WorkspacesPage />} />
     <Route path="probes" element={<ProbesPage />} />
     <Route path="probes/:id" element={<ProbePage />} />
@@ -87,7 +88,7 @@ export const protectedRoutes = [
 
     {/* Settings and security */}
     <Route path="settings" element={<SettingsPage />} />
-    <Route path="settings/members" element={<MembersPage />} />
+    <Route path="settings/members" element={<HideWithoutLogin to="../settings"><MembersPage /></HideWithoutLogin>} />
     <Route path="settings/usage" element={<UsagePage />} />
     <Route path="security" element={<SecurityPage />} />
 

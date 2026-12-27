@@ -149,6 +149,15 @@ func (m *MySQLExecutor) parseMySQLURL(connectionString string) (*mysql.Config, e
 	cfg.Passwd = pass
 	cfg.DBName = database
 
+	// A check must never read a file off the server to send to the monitor's
+	// MySQL server, whatever the connection string asks: the server is the one
+	// the monitor's author picked, and it drives LOAD DATA LOCAL INFILE. The
+	// driver reads a local file only for AllowAllFiles or a path registered with
+	// mysql.RegisterLocalFile, and Peekaping registers none, so clearing this
+	// leaves no file the server can request. A rogue server's INFILE request is
+	// then refused with "local file '...' is not registered".
+	cfg.AllowAllFiles = false
+
 	return cfg, nil
 }
 
@@ -190,7 +199,7 @@ func (m *MySQLExecutor) Execute(ctx context.Context, monitor *Monitor, proxyMode
 	}
 
 	ping := endTime.Sub(startTime).Milliseconds()
-	m.logger.Infof("MySQL query successful: %s, ping: %dms", monitor.Name, ping)
+	m.logger.Debugf("MySQL query successful: %s, ping: %dms", monitor.Name, ping)
 	return &Result{
 		Status:    shared.MonitorStatusUp,
 		Message:   fmt.Sprintf("Query successful, ping: %dms, %s", ping, message),

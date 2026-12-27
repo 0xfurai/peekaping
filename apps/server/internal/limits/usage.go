@@ -10,6 +10,7 @@ import (
 	"peekaping/internal/config"
 	"peekaping/internal/dbtx"
 	"peekaping/internal/installsettings"
+	"peekaping/internal/modules/shared"
 	"peekaping/internal/modules/workspace/workspaceid"
 
 	"github.com/uptrace/bun"
@@ -57,13 +58,13 @@ func CountOwnedWorkspaces(ctx context.Context, db *bun.DB, userID string) (int, 
 }
 
 // MostProbesPerMonitor is the most probes any monitor of the workspace runs on, 0 when it has none.
-// A monitor with no probe of its own runs on the local probe, which is one; a push monitor runs on
-// none and doesn't count.
+// A monitor with no probe of its own runs on the local probe, which is one; a push or manual
+// monitor runs on none and doesn't count.
 func MostProbesPerMonitor(ctx context.Context, db *bun.DB, workspaceID workspaceid.ID) (int, error) {
 	var most sql.NullInt64
 	err := dbtx.DB(ctx, db).NewSelect().TableExpr("monitors AS m").
 		ColumnExpr("MAX((SELECT COUNT(*) FROM monitor_probes AS mp WHERE mp.monitor_id = m.id))").
-		Where("m.workspace_id = ?", string(workspaceID)).Where("m.type <> ?", "push").
+		Where("m.workspace_id = ?", string(workspaceID)).Where("m.type NOT IN (?)", bun.In(shared.ServerTypes)).
 		Scan(ctx, &most)
 	if err != nil || !most.Valid {
 		return 0, err

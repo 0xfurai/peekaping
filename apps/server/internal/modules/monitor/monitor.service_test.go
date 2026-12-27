@@ -64,8 +64,8 @@ func (m *MockMonitorRepository) FindWorkspaceIDAnyWorkspace(ctx context.Context,
 	return args.Get(0).(workspace.ID), args.Bool(1), args.Error(2)
 }
 
-func (m *MockMonitorRepository) FindAll(ctx context.Context, workspaceID workspace.ID, page int, limit int, q string, active *bool, status *int, tagIds []string) ([]*Model, error) {
-	args := m.Called(ctx, workspaceID, page, limit, q, active, status, tagIds)
+func (m *MockMonitorRepository) FindAll(ctx context.Context, workspaceID workspace.ID, page int, limit int, q string, active *bool, status *int, tagIds []string, monitorType string) ([]*Model, error) {
+	args := m.Called(ctx, workspaceID, page, limit, q, active, status, tagIds, monitorType)
 	return args.Get(0).([]*Model), args.Error(1)
 }
 
@@ -80,6 +80,11 @@ func (m *MockMonitorRepository) FindActiveAnyWorkspace(ctx context.Context) ([]*
 }
 
 func (m *MockMonitorRepository) FindActivePaginatedAnyWorkspace(ctx context.Context, page int, limit int) ([]*Model, error) {
+	args := m.Called(ctx, page, limit)
+	return args.Get(0).([]*Model), args.Error(1)
+}
+
+func (m *MockMonitorRepository) FindDomainExpiryPaginatedAnyWorkspace(ctx context.Context, page int, limit int) ([]*Model, error) {
 	args := m.Called(ctx, page, limit)
 	return args.Get(0).([]*Model), args.Error(1)
 }
@@ -148,6 +153,30 @@ func (m *MockMonitorRepository) RemoveProxyReference(ctx context.Context, worksp
 }
 
 // ProxyInWorkspace finds every proxy unless a test says what it finds
+func (m *MockMonitorRepository) FindAllInGroup(ctx context.Context, workspaceID workspace.ID, groupID string, page int, limit int, q string, active *bool, status *int, tagIds []string, monitorType string) ([]*Model, error) {
+	args := m.Called(ctx, workspaceID, groupID, page, limit, q, active, status, tagIds, monitorType)
+	return args.Get(0).([]*Model), args.Error(1)
+}
+
+func (m *MockMonitorRepository) GroupInWorkspace(ctx context.Context, workspaceID workspace.ID, groupID string) (bool, error) {
+	args := m.Called(ctx, workspaceID, groupID)
+	return args.Bool(0), args.Error(1)
+}
+
+func (m *MockMonitorRepository) FindPlaced(ctx context.Context, workspaceID workspace.ID, groupID string) ([]shared.Placed, error) {
+	args := m.Called(ctx, workspaceID, groupID)
+	return args.Get(0).([]shared.Placed), args.Error(1)
+}
+
+func (m *MockMonitorRepository) Place(ctx context.Context, workspaceID workspace.ID, placed shared.Placed) error {
+	return m.Called(ctx, workspaceID, placed).Error(0)
+}
+
+func (m *MockMonitorRepository) FindGroupMembers(ctx context.Context, workspaceID workspace.ID) ([]*Model, error) {
+	args := m.Called(ctx, workspaceID)
+	return args.Get(0).([]*Model), args.Error(1)
+}
+
 func (m *MockMonitorRepository) ProxyInWorkspace(ctx context.Context, workspaceID workspace.ID, proxyID string) (bool, error) {
 	for _, call := range m.ExpectedCalls {
 		if call.Method == "ProxyInWorkspace" {
@@ -351,6 +380,10 @@ func (m *MockStatsService) AggregateHeartbeat(ctx context.Context, hb *stats.Hea
 	return args.Error(0)
 }
 
+func (m *MockStatsService) Flush(ctx context.Context) error {
+	return nil
+}
+
 func (m *MockStatsService) RegisterEventHandlers(eventBus events.EventBus) {
 	m.Called(eventBus)
 }
@@ -528,20 +561,22 @@ func TestMonitorService_Create(t *testing.T) {
 		assert.Equal(t, time.UTC, saved.CreatedAt.Location())
 		saved.CreatedAt = time.Time{}
 		assert.Equal(t, &Model{
-			WorkspaceID:    testWorkspace,
-			Type:           "http",
-			Name:           "Test Monitor",
-			Interval:       60,
-			Timeout:        16,
-			MaxRetries:     3,
-			RetryInterval:  45,
-			ResendInterval: 10,
-			LocationRule:   shared.LocationRuleAny,
-			Active:         true,
-			Status:         shared.MonitorStatusPending,
-			Config:         "{}",
-			ProxyId:        "6a1b8d34-0a1e-4f4b-9a63-0f6d2c3a5e11",
-			PushToken:      "token123",
+			WorkspaceID:             testWorkspace,
+			Type:                    "http",
+			Name:                    "Test Monitor",
+			Interval:                60,
+			Timeout:                 16,
+			MaxRetries:              3,
+			RetryInterval:           45,
+			ResendInterval:          10,
+			LocationRule:            shared.LocationRuleAny,
+			SlowResponseMode:        shared.SlowResponseModeOff,
+			SlowResponseConsecutive: shared.DefaultSlowResponseConsecutive,
+			Active:                  true,
+			Status:                  shared.MonitorStatusPending,
+			Config:                  "{}",
+			ProxyId:                 "6a1b8d34-0a1e-4f4b-9a63-0f6d2c3a5e11",
+			PushToken:               "token123",
 		}, saved, "the repository gets every field of the request, in the request's workspace, and the monitor starts Pending")
 		mockRepo.AssertExpectations(t)
 		notifications.AssertExpectations(t)
@@ -1830,15 +1865,16 @@ func TestMonitorService_FindAll(t *testing.T) {
 		active := true
 		status := 1
 		tagIds := []string{"tag1", "tag2"}
+		monitorType := "http"
 
 		expectedMonitors := []*Model{
 			{ID: "monitor1", Name: "Monitor 1"},
 			{ID: "monitor2", Name: "Monitor 2"},
 		}
 
-		mockRepo.On("FindAll", ctx, testWorkspace, page, limit, q, &active, &status, tagIds).Return(expectedMonitors, nil)
+		mockRepo.On("FindAll", ctx, testWorkspace, page, limit, q, &active, &status, tagIds, monitorType).Return(expectedMonitors, nil)
 
-		result, err := service.FindAll(ctx, testWorkspace, page, limit, q, &active, &status, tagIds)
+		result, err := service.FindAll(ctx, testWorkspace, page, limit, q, &active, &status, tagIds, monitorType)
 
 		assert.NoError(t, err)
 		assert.Equal(t, expectedMonitors, result)
@@ -1847,9 +1883,9 @@ func TestMonitorService_FindAll(t *testing.T) {
 
 	t.Run("repository error", func(t *testing.T) {
 		service, mockRepo, _, _, _, _, _, _ := setupMonitorService()
-		mockRepo.On("FindAll", ctx, testWorkspace, 1, 10, "", (*bool)(nil), (*int)(nil), []string(nil)).Return(([]*Model)(nil), errors.New("repository error"))
+		mockRepo.On("FindAll", ctx, testWorkspace, 1, 10, "", (*bool)(nil), (*int)(nil), []string(nil), "").Return(([]*Model)(nil), errors.New("repository error"))
 
-		result, err := service.FindAll(ctx, testWorkspace, 1, 10, "", nil, nil, nil)
+		result, err := service.FindAll(ctx, testWorkspace, 1, 10, "", nil, nil, nil, "")
 
 		assert.Error(t, err)
 		assert.Nil(t, result)
@@ -2326,6 +2362,8 @@ func TestMonitorService_ChecksTheProbeOfAMonitor(t *testing.T) {
 		{"a probe that runs other types", "http", []string{"paris"}, `probe "Paris" doesn't run http monitors`},
 		{"a push monitor on a remote probe", "push", []string{"frankfurt"}, "a push monitor runs on the local probe only"},
 		{"a push monitor on the local probe", "push", []string{"local"}, ""},
+		{"a manual monitor on a remote probe", "manual", []string{"frankfurt"}, "a manual monitor runs on the local probe only"},
+		{"a manual monitor on the local probe", "manual", []string{"local"}, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			service, mockRepo, _, _, _, _, _, _ := setupMonitorService()

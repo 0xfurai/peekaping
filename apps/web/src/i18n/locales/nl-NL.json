@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Je monitoren starten zodra je je e-mailadres hebt geverifieerd.",
       "member_message": "De monitoren van deze werkruimte starten zodra de eigenaar zijn e-mailadres heeft geverifieerd."
+    },
+    "sso": {
+      "or": "of",
+      "continue_with": "Doorgaan met {{provider}}",
+      "errors": {
+        "unavailable": "De aanmeldprovider is niet bereikbaar. Probeer het later opnieuw.",
+        "expired": "Het aanmelden is niet voltooid. Probeer het opnieuw.",
+        "email_unverified": "Je aanmeldprovider heeft je e-mailadres niet bevestigd. Vraag een beheerder om hulp.",
+        "no_account": "Er is geen account voor je e-mailadres. Vraag een beheerder om een uitnodiging.",
+        "account_unverified": "Er bestaat een account met je e-mailadres, maar het adres is niet geverifieerd. Stel het wachtwoord opnieuw in en meld je daarna weer aan.",
+        "account_disabled": "Dit account is uitgeschakeld. Vraag een beheerder om hulp.",
+        "wrong_code": "De code is onjuist. Probeer het opnieuw."
+      }
     }
   },
   "bars": {
@@ -355,8 +368,9 @@
   },
   "common": {
     "active": "Actief",
+    "add_monitors_with_tag": "Alle monitoren met een tag toevoegen",
+    "add_monitors_with_tag_failed": "Kon de monitoren van de tag niet toevoegen",
     "all": "Alle",
-    "back": "Terug",
     "cancel": "Annuleren",
     "clear_all": "Alles verwijderen",
     "clear_all_filters": "Alle filters verwijderen",
@@ -391,7 +405,6 @@
     "security": "Beveiliging",
     "select": "Kies",
     "select_monitors": "Selecteer monitoren...",
-    "select_tags": "Selecteer tags",
     "settings": "Instellingen",
     "tags": "Etiketten",
     "unknown": "Onbekend",
@@ -465,6 +478,12 @@
       "title": "Deze uitnodiging kan niet worden gebruikt",
       "unknown": "Deze uitnodiging kan niet worden gebruikt. Vraag een nieuwe aan."
     }
+  },
+  "login_off": {
+    "address_not_allowed": "Inloggen staat uit, dus Peekaping opent alleen op een lokaal adres of op zijn eigen adres. Als {{origin}} van jou is, stel CLIENT_URL daarop in en herstart Peekaping.",
+    "docs_link": "Lees meer over gebruik zonder inloggen",
+    "title": "Inloggen staat uit",
+    "warning": "Iedereen die dit adres kan openen, heeft volledige controle over Peekaping, inclusief opgeslagen wachtwoorden en sleutels. Stel het nooit bloot aan het internet."
   },
   "maintenance": {
     "card": {
@@ -679,9 +698,7 @@
     "filtering_by_tags": "Filteren op tags",
     "filters": {
       "monitor_status": "Status",
-      "monitor_status_placeholder": "Monitorstatus",
-      "search_placeholder": "Zoek monitors op naam...",
-      "status_placeholder": "Status"
+      "search_placeholder": "Zoek monitors op naam..."
     },
     "form": {
       "buttons": {
@@ -751,6 +768,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Geaccepteerde statuscodes",
+          "accepted_status_codes_description": "Kies een klasse zoals 2XX, of zoek een code zoals 200 of 301 en selecteer die. Verwijder de andere selecties om alleen die code te accepteren.",
           "ignore_tls": "TLS/SSL-fouten negeren voor HTTPS-websites",
           "ignore_tls_description": "TLS-certificaatverificatie overslaan. Gebruik met voorzichtigheid - dit maakt de verbindingen minder veilig.",
           "max_redirects": "Maximale omleidingen",
@@ -835,6 +853,9 @@
         "security_title": "Beveiliging",
         "topic_description": "Het Kafka-topic waarnaar berichten worden geproduceerd"
       },
+      "manual": {
+        "description": "Peekaping controleert niets. De monitor behoudt de status die je hier of op zijn pagina kiest."
+      },
       "mongodb": {
         "command_description": "MongoDB-commando om uit te voeren als JSON. Standaardwaarde: ping als deze niet is opgegeven.",
         "command_label": "Commando (Optioneel)",
@@ -916,6 +937,10 @@
         "title": "Redis-configuratie"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Stuurt een melding 30, 14, 7 en 1 dag voordat de registratie van het domein verloopt, en één keer wanneer die is verlopen.",
+          "label": "Melden voordat het domein verloopt"
+        },
         "intervals": {
           "heartbeat_retry": "Heartbeat-herhaalinterval (Herhaal elke {{seconds}} seconden)",
           "interval_too_short": "Mag niet minder zijn dan {{minimum}} seconden",
@@ -963,6 +988,26 @@
           "selected_proxy": "Geselecteerde proxy",
           "title": "Proxy"
         },
+        "slow_response": {
+          "consecutive_description": "Aantal opeenvolgende trage Up-controles voordat een melding wordt verzonden. Bij herstel wordt een herstelmelding verzonden.",
+          "consecutive_invalid": "Voer een geheel getal van 1 of hoger in",
+          "consecutive_label": "Opeenvolgende trage controles",
+          "description": "Stuur een melding wanneer controles slagen (Up) maar langer duren dan verwacht. Wijzigt de monitorstatus of uptime-% niet.",
+          "min_ms_description": "Optionele ondergrens in milliseconden. Snellere reacties activeren geen melding (aanbevolen: 100 ms).",
+          "min_ms_invalid": "Voer een geheel getal van 0 of hoger in",
+          "min_ms_label": "Minimale drempelwaarde (ms)",
+          "mode_baseline": "Trager dan gebruikelijk (factor van 24u-gemiddelde)",
+          "mode_fixed": "Vaste drempelwaarde (ms)",
+          "mode_label": "Modus voor trage-responsmelding",
+          "mode_off": "Uit",
+          "multiplier_description": "Meld wanneer de responstijd deze factor van het 24u-gemiddelde overschrijdt (vereist minimaal 10 controles in 24u).",
+          "multiplier_invalid": "Voer een getal groter dan 1 in",
+          "multiplier_label": "Factor van 24u-gemiddelde",
+          "threshold_description": "Meld wanneer de responstijd deze waarde in milliseconden overschrijdt.",
+          "threshold_invalid": "Voer een geheel getal van minimaal 1 ms in",
+          "threshold_label": "Responstijddrempel (ms)",
+          "title": "Melding bij trage respons"
+        },
         "run_from": {
           "default_locations": "Draait op de standaardlocaties",
           "label": "Uitvoeren vanaf"
@@ -971,6 +1016,12 @@
           "label": "Tags",
           "no_tags": "Geen tags beschikbaar",
           "placeholder": "Selecteer tags"
+        },
+        "upside_down": {
+          "description": "Een controle die mislukt telt als \"{{up}}\" en een die slaagt als \"{{down}}\". Bijvoorbeeld voor een poort die gesloten moet blijven.",
+          "label": "Omgekeerde modus",
+          "push_description": "Een push zet de monitor op \"{{down}}\" en een interval zonder push zet hem terug op \"{{up}}\".",
+          "slow_response_off": "In de omgekeerde modus staan meldingen bij trage respons uit: de monitor is \"{{up}}\" wanneer de controle mislukt."
         }
       },
       "snmp": {
@@ -1020,6 +1071,7 @@
         "http_json_query": "HTTP(s) - JSON-query",
         "http_keyword": "HTTP(s) - Zoekwoord",
         "kafka": "Kafka Producer Monitor",
+        "manual": "Handmatige monitor (je stelt de status zelf in)",
         "mongodb": "MongoDB-databasemonitor",
         "mqtt": "MQTT-brokermonitor",
         "mysql": "MySQL/MariaDB-monitor",
@@ -1031,7 +1083,15 @@
         "snmp": "SNMP-monitor",
         "sqlserver": "Microsoft SQL Server-monitor",
         "tcp": "TCP-poortmonitor",
+        "websocket": "WebSocket-monitor",
         "smtp": "SMTP-mailservermonitor"
+      },
+      "websocket": {
+        "ignore_accept": "Een onjuiste Sec-WebSocket-Accept-header negeren",
+        "ignore_accept_description": "Voor een server die de verbinding opent maar de handshake onjuist beantwoordt.",
+        "subprotocols": "Subprotocollen",
+        "subprotocols_description": "Scheid meerdere met komma's. De monitor is uitgevallen als de server er geen enkele accepteert.",
+        "title": "WebSocket-verbinding"
       },
       "smtp": {
         "authentication_title": "Authenticatie (Optioneel)",
@@ -1062,6 +1122,12 @@
         "use_direct_tls": "Gebruik Direct TLS (SMTPS)",
         "use_direct_tls_description": "Gebruik een directe TLS-verbinding (SMTPS) in plaats van STARTTLS. Vereist voor poort 465. Als dit niet is aangevinkt, wordt STARTTLS gebruikt (voor poorten 587/25).",
         "port_465_warning": "Poort 465 vereist doorgaans directe TLS (SMTPS). Schakel 'Gebruik directe TLS (SMTPS)' in voor veilige verbindingen."
+      },
+      "sections": {
+        "general": "Wat er gecontroleerd wordt en onder welke naam je het ziet.",
+        "intervals": "Hoe vaak er gecontroleerd wordt en hoeveel fouten als uitval tellen.",
+        "notifications": "Wie bericht krijgt als de status verandert.",
+        "organize_title": "Tags en locatie"
       }
     },
     "page": {
@@ -1105,6 +1171,17 @@
           "title": "Monitorgegevens resetten"
         }
       },
+      "domain": {
+        "checking": "Domein opzoeken…",
+        "expired": "Verlopen",
+        "lookup_failed": "De laatste zoekopdracht is mislukt.",
+        "lookup_retry": "Deze wordt binnen een uur opnieuw geprobeerd.",
+        "no_domain": "Dit doel heeft geen geregistreerd domein.",
+        "no_expiry_date": "Het register geeft geen verloopdatum voor dit domein.",
+        "not_found": "Het register kent dit domein niet.",
+        "title": "Domein",
+        "unsupported_tld": "Het register van dit domein publiceert geen verloopdatums via RDAP."
+      },
       "expiring_soon": "Verloopt binnenkort",
       "for": "voor",
       "live_status": "Live-status",
@@ -1120,6 +1197,8 @@
       "monitor_for": "monitor voor",
       "no_certificate_data": "Geen certificaatgegevens",
       "seconds": "seconden",
+      "set_status": "Status instellen",
+      "slow_response_threshold_line": "Drempel: {{ms}} ms",
       "stats": {
         "last_24_hours": "Laatste 24 uur",
         "last_30_days": "Laatste 30 dagen",
@@ -1132,10 +1211,15 @@
         "paused": "Gepauzeerd",
         "pending": "In afwachting",
         "up": "Online"
-      }
+      },
+      "last_check": "Laatste controle"
     },
     "stale": {
       "not_checked_since": "Niet gecontroleerd sinds {{time}}"
+    },
+    "overview": {
+      "down": "Uitgevallen monitoren: {{number}}",
+      "none_down": "Er zijn geen monitoren uitgevallen"
     }
   },
   "navigation": {
@@ -1154,6 +1238,7 @@
       "test": "Test",
       "testing": "Bezig met testen..."
     },
+    "all_checks": "Alle controles",
     "aria": {
       "delete": "Verwijder {{name}}"
     },
@@ -1167,6 +1252,27 @@
       "title": "Geen notificatiekanalen gevonden"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "De sleutel waaronder de configuratie op de Apprise-server is opgeslagen.",
+        "config_key_label": "Configuratiesleutel",
+        "custom_message_description": "Aangepast berichtsjabloon. Beschikbare variabelen",
+        "custom_message_description_2": "Laat leeg om het standaardbericht te gebruiken.",
+        "custom_message_label": "Aangepast bericht",
+        "custom_title_description": "Aangepaste titel voor de notificatie. Beschikbare variabelen: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Laat leeg om de standaardtitel \"Peekaping\" te gebruiken.",
+        "custom_title_label": "Aangepaste titel",
+        "docs_link": "Zo stel je het in",
+        "format_label": "Berichtindeling",
+        "format_text": "Platte tekst",
+        "send_to_config_key": "Een configuratie die op de server is opgeslagen",
+        "send_to_label": "Verzenden naar",
+        "server_url_description": "De URL van je Apprise-server. Zorg ervoor dat deze toegankelijk is vanaf deze applicatie.",
+        "server_url_label": "Server-URL",
+        "services_link": "Ondersteunde diensten en hun URL's",
+        "tags_description": "Meld alleen aan diensten met deze etiketten. Een komma betekent een van de etiketten, een spatie betekent allemaal. Laat leeg om diensten zonder etiketten een melding te sturen.",
+        "tags_label": "Etiketten",
+        "urls_description": "Eén URL per regel, één voor elke dienst die een melding krijgt.",
+        "urls_label": "Apprise-URL's"
+      },
       "discord": {
         "bot_display_name_description": "De naam die als afzender van de Discord-berichten zal verschijnen.",
         "bot_display_name_label": "Weergavenaam van de bot",
@@ -1285,6 +1391,8 @@
         "authentication_type_token_description": "Gebruik een toegangstoken voor authenticatie.",
         "custom_message_description": "Aangepaste berichtinhoud. Beschikbare variabelen",
         "custom_message_label": "Aangepast bericht",
+        "ignore_tls_description": "Versturen zonder het certificaat van de server te controleren, voor een zelfgehoste server met een zelfondertekend certificaat. Gebruik met voorzichtigheid: iemand onderweg kan de meldingen lezen en wijzigen.",
+        "ignore_tls_label": "TLS/SSL-fouten negeren",
         "password_required": "Wachtwoord is vereist voor basisauthenticatie",
         "priority_1": "Min (Laagste)",
         "priority_2": "Laag",
@@ -1873,7 +1981,8 @@
         "copy_success": "Gekopieerd naar klembord",
         "delete_confirm": "Weet u zeker dat u deze API-sleutel wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
       }
-    }
+    },
+    "sso_only": "Je meldt je aan via SSO, dus je account heeft geen wachtwoord."
   },
   "sendgrid": {
     "api_key_description": "Uw SendGrid API-sleutel. U kunt er een aanmaken in uw SendGrid-account onder Instellingen → API-sleutels. Zorg ervoor dat deze sleutel de machtiging 'Mail verzenden' heeft.",
@@ -1978,7 +2087,9 @@
         "notificationChannels": "Meldingskanalen",
         "monitors": "Monitors",
         "maintenances": "Onderhoudsvensters",
-        "statusPages": "Statuspagina's"
+        "statusPages": "Statuspagina's",
+        "incidents": "Incidenten",
+        "monitorGroups": "Monitorgroepen"
       },
       "changes": {
         "tag_reused": "De tag \"{{name}}\" staat al in deze werkruimte, dus de monitors gebruiken die.",
@@ -2000,6 +2111,54 @@
         "custom_domain_dropped_over_limit": "Het aangepaste domein {{name}} is weggelaten: het abonnement van deze werkruimte heeft geen ruimte voor nog een.",
         "retention_capped": "De bewaartermijn van gegevens is {{to}} dagen in plaats van {{from}}, het maximum dat het abonnement van deze werkruimte toestaat.",
         "unknown": "De import heeft {{subject}} ({{kind}}) gewijzigd."
+      },
+      "kuma": {
+        "title": "Uit Uptime Kuma",
+        "description": "Kies het bestand kuma.db van een installatie van Uptime Kuma 2.x of 3.0. Je ziet wat er wordt overgezet voordat hier iets verandert.",
+        "file_label": "Uptime Kuma-database (kuma.db)",
+        "guide": "Zo stap je over van Uptime Kuma",
+        "reading": "{{file}} wordt gelezen...",
+        "not_kuma": "Dit bestand is geen Uptime Kuma-database.",
+        "damaged": "Deze database is beschadigd. Stop Uptime Kuma, kopieer kuma.db opnieuw en kies de nieuwe kopie.",
+        "old_version": "Deze database is van Uptime Kuma 1.x. Upgrade Uptime Kuma eerst naar 2.x en kies daarna de bijbehorende kuma.db.",
+        "setup_too_large": "De configuratie in deze database is te groot om te importeren.",
+        "too_large": "Dit bestand is groter dan deze server accepteert. KUMA_IMPORT_MAX_MB bepaalt de limiet. Een reverse proxy ervoor kan een eigen limiet hebben.",
+        "busy": "De server leest een ander bestand. Probeer het zo meteen opnieuw.",
+        "settings_changed": "De instellingen van deze werkruimte zijn gewijzigd sinds het voorbeeld. Bekijk wat er nu verandert en importeer dan.",
+        "unknown": "Het antwoord van de server kwam niet aan, dus de import kan voltooid zijn. Controleer je monitors voordat je opnieuw importeert, anders wordt alles dubbel toegevoegd.",
+        "preview_title": "Wat er uit {{file}} wordt overgezet",
+        "preview_description": "Er is nog niets veranderd. Een import voegt deze records toe naast de records die al in deze werkruimte staan, en actieve monitors gaan meteen draaien.",
+        "comes_over": "Wordt overgezet",
+        "nothing": "Niets uit deze database kan worden geïmporteerd.",
+        "left_out": "Wordt niet overgezet",
+        "changed": "Wordt aangepast overgezet",
+        "all": "Alles wordt overgezet zoals het in Uptime Kuma staat.",
+        "paused": "gepauzeerd",
+        "open_incidents": "Open incidenten die bij het importeren openbaar worden met hun statuspagina: {{number}}",
+        "loses_channel": "Monitors die het kwijtraken: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping heeft geen monitors van het type {{reason}}.",
+          "invalid": "Peekaping kan dit niet overnemen: {{reason}}",
+          "provider": "Peekaping heeft geen meldingskanaal voor {{reason}}.",
+          "apprise": "Uptime Kuma voert Apprise zelf uit, terwijl Peekaping via een Apprise API-server verstuurt. Voeg een Apprise-kanaal toe met het adres van jouw server.",
+          "maintenance": "Dit onderhoudsvenster kan niet worden geïmporteerd: {{reason}}",
+          "setting": "Peekaping heeft geen instelling zoals \"{{reason}}\", dus die wordt weggelaten.",
+          "custom_css": "Aangepaste CSS wordt weggelaten, omdat die voor de pagina van Uptime Kuma is geschreven.",
+          "value": "De instelling \"{{reason}}\" krijgt een andere waarde.",
+          "webhook_payload": "De webhook verstuurt het gegevensformaat van Peekaping, niet dat van Uptime Kuma. Controleer wat hem ontvangt.",
+          "page_group": "Een monitorgroep kan niet op een statuspagina staan, dus de monitors uit die groep staan er in plaats daarvan.",
+          "name": "De naam wordt gewijzigd in een naam die Peekaping accepteert.",
+          "paused_by_group": "Gepauzeerd, omdat de groep \"{{reason}}\" in Uptime Kuma is gepauzeerd.",
+          "push_url": "Het adres op deze server verandert van /api/push/ naar /api/v1/push/. Werk bij wat dit adres aanroept met de push-URL die de geïmporteerde monitor toont.",
+          "users": "Gebruikers: {{number}}. Nodig in plaats daarvan mensen uit voor deze werkruimte.",
+          "api_keys": "API-sleutels: {{number}}. Maak nieuwe aan in Peekaping.",
+          "incidents": "Incidenten op statuspagina's: {{number}}",
+          "remote_browsers": "Externe browsers: {{number}}",
+          "retention": "Deze werkruimte bewaart de geschiedenis {{to}} dagen in plaats van {{from}}.",
+          "cert_days": "Deze werkruimte waarschuwt {{to}} dagen van tevoren voor een verlopend certificaat in plaats van {{from}}.",
+          "cert_days_on": "Deze werkruimte gaat {{to}} dagen van tevoren waarschuwen voor een verlopend certificaat.",
+          "cert_days_off": "Deze werkruimte waarschuwt niet meer voor verlopende certificaten."
+        }
       }
     }
   },
@@ -2023,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Betroffen monitoren",
-    "affected_monitors_info": "Selecteer monitors die door dit onderhoud beïnvloed zullen worden.",
     "auto_refresh_interval": "Automatisch verversingsinterval (seconden)",
     "basic_information": "Basisinformatie",
     "create_status_page": "Statuspagina aanmaken",
@@ -2091,7 +2248,52 @@
     "show_locations_info": "Toont bij monitors die vanaf meerdere locaties worden gecontroleerd de status en geschiedenis van elke locatie",
     "slug_already_used": "Een andere statuspagina gebruikt dit adres al",
     "update_status_page": "Statuspagina bijwerken",
-    "view_page": "Pagina bekijken"
+    "view_page": "Pagina bekijken",
+    "sections": {
+      "add": "Sectie toevoegen",
+      "add_group": "Groep als sectie toevoegen",
+      "add_group_failed": "Kon de groep niet als sectie toevoegen",
+      "drag_outside": "{{name}} wordt uit de sectie gehaald.",
+      "empty": "Geen monitoren in deze sectie. Sleep er een hierheen of voeg er hieronder een toe.",
+      "move_down": "Sectie {{name}} omlaag verplaatsen",
+      "move_up": "Sectie {{name}} omhoog verplaatsen",
+      "name": "Sectienaam",
+      "name_required": "Geef deze sectie een naam",
+      "name_too_long": "Een sectienaam mag hoogstens {{max}} tekens hebben",
+      "outside": "Monitoren zonder sectie",
+      "outside_empty": "Sleep een monitor hierheen om die uit de sectie te halen.",
+      "remove": "Sectie {{name}} verwijderen",
+      "remove_hint": "Als je een sectie verwijdert, blijven de monitoren op de pagina, buiten de secties.",
+      "remove_monitor": "{{name}} verwijderen",
+      "unnamed": "Sectie {{number}}"
+    },
+    "custom_css": {
+      "label": "Aangepaste CSS",
+      "info": "Geldt alleen voor de openbare pagina. Kan geen lettertypen, afbeeldingen of stylesheets van andere adressen laden.",
+      "docs_link": "Klassenamen en regels",
+      "too_long": "Aangepaste CSS mag maximaal {{max}} tekens bevatten"
+    },
+    "incidents": {
+      "title": "Incidenten",
+      "info": "Meldingen boven aan de openbare pagina totdat u ze oplost. Elke wijziging wordt direct opgeslagen.",
+      "post": "Incident plaatsen",
+      "edit": "Incident bewerken",
+      "delete": "Incident verwijderen",
+      "delete_description": "\"{{title}}\" wordt definitief verwijderd. Wilt u het bewaren, los het dan op.",
+      "message": "Bericht",
+      "severity": "Ernst",
+      "severity_info": "Informatie",
+      "severity_warning": "Waarschuwing",
+      "severity_critical": "Kritiek",
+      "title_required": "Voer een titel in",
+      "resolve": "Oplossen",
+      "reopen": "Heropenen",
+      "resolved": "Opgelost {{time}}",
+      "posted": "Geplaatst {{time}}",
+      "updated": "Bijgewerkt {{time}}",
+      "none": "Nog geen incidenten",
+      "save_failed": "Kan het incident niet opslaan"
+    }
   },
   "tags": {
     "confirm_delete_description": "Deze handeling kan niet ongedaan gemaakt worden. Hiermee wordt de tag \\\"{{name}}\\\" permanent verwijderd en uit alle monitors verwijderd.",
@@ -2142,7 +2344,6 @@
     "average": "Gemiddelde",
     "last_24_hours": "Laatste 24 uur",
     "last_3_hours": "Laatste 3 uur",
-    "last_3_months": "Laatste 3 maanden",
     "last_30_minutes": "Laatste 30 minuten",
     "last_6_hours": "Laatste 6 uur",
     "last_7_days": "Laatste 7 dagen",
@@ -2273,5 +2474,44 @@
     "days": "{{value}} dagen",
     "near": "Dicht bij de limiet",
     "reached": "Op de limiet"
+  },
+  "monitor_groups": {
+    "edit": "Groepen bewerken",
+    "edit_done": "Klaar",
+    "new_group": "Nieuwe groep",
+    "new_group_inside": "Nieuwe subgroep",
+    "rename": "Naam wijzigen",
+    "move_to": "Verplaatsen naar",
+    "top_level": "Bovenste niveau",
+    "pause_all": "Alles pauzeren",
+    "resume_all": "Alles hervatten",
+    "resume_all_hint": "Monitoren die je één voor één hebt gepauzeerd, worden ook hervat.",
+    "actions": "Acties voor {{name}}",
+    "running_count": "{{running}} van {{total}} actief",
+    "nothing_running": "Niets actief",
+    "empty": "Geen monitoren in deze groep",
+    "drop_ungrouped": "Hier neerzetten om het uit de groep te halen",
+    "move_inside": "Erin plaatsen",
+    "name": "Groepsnaam",
+    "pause_title": "Alle monitoren in {{name}} pauzeren?",
+    "pause_description": "Geen enkele monitor in deze groep of de subgroepen wordt gecontroleerd totdat hij wordt hervat.",
+    "delete_title": "Groep {{name}} verwijderen?",
+    "delete_description": "De monitoren en subgroepen blijven bestaan en gaan een niveau omhoog.",
+    "save_failed": "De groep kon niet worden gewijzigd",
+    "move_failed": "Verplaatsen is niet gelukt, dus alles staat weer op zijn plek",
+    "reorder": "{{name}} herschikken",
+    "drag_instructions": "Druk op spatie of Enter om te verplaatsen. Kies de plek met de pijltoetsen omhoog en omlaag en druk op spatie of Enter om neer te zetten, of op Escape om te annuleren.",
+    "drag_picked_up": "{{name}} opgepakt.",
+    "drag_no_change": "{{name}} blijft waar het is.",
+    "drag_before": "{{name}} komt vóór {{target}}.",
+    "drag_after": "{{name}} komt na {{target}}.",
+    "drag_into": "{{name}} gaat in {{target}}.",
+    "drag_ungroup": "{{name}} wordt uit de groep gehaald.",
+    "drag_top_level": "{{name}} gaat naar het bovenste niveau.",
+    "drag_cancelled": "Verplaatsen van {{name}} geannuleerd.",
+    "group": "Groep",
+    "none": "Geen groep",
+    "add_monitors": "Monitoren van een groep toevoegen",
+    "add_monitors_failed": "Kon de monitoren van de groep niet toevoegen"
   }
 }

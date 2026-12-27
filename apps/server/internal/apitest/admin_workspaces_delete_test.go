@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"peekaping/internal/config"
+	"peekaping/internal/modules/domain_expiry"
 	"peekaping/internal/modules/events"
 	"peekaping/internal/modules/heartbeat"
 	"peekaping/internal/modules/monitor_tls_info"
@@ -43,7 +44,7 @@ type seededWorkspace struct {
 }
 
 // seedWorkspace makes a workspace with an owner and a member, two monitors with heartbeats, stats,
-// TLS information, a sent-notification record and links, a channel (that a probe also notifies
+// TLS information, a domain's expiry, a sent-notification record and links, a channel (that a probe also notifies
 // through), a proxy, a tag, a maintenance window, a status page with a custom domain, an API key,
 // an invite and a retention setting
 func (a *app) seedWorkspace(t *testing.T, name, slug string) seededWorkspace {
@@ -57,11 +58,13 @@ func (a *app) seedWorkspace(t *testing.T, name, slug string) seededWorkspace {
 	tag := decode[created](t, a.request(t, http.MethodPost, "/api/v1/tags", tagBody(slug+"-tag"), w.owner), http.StatusCreated).ID
 	w.channels = []string{channel}
 	require.NotEmpty(t, proxy)
+	outer := decode[created](t, a.request(t, http.MethodPost, groupsPath, map[string]any{"name": slug + " outer"}, w.owner), http.StatusCreated).ID
+	inner := decode[created](t, a.request(t, http.MethodPost, groupsPath, map[string]any{"name": slug + " inner", "parent_id": outer}, w.owner), http.StatusCreated).ID
 	for _, monitorName := range []string{slug + " site", slug + " api"} {
-		body := monitorWithLinksBody(monitorName, []string{channel}, []string{tag})
+		body := with(monitorWithLinksBody(monitorName, []string{channel}, []string{tag}), "group_id", inner)
 		w.monitors = append(w.monitors, decode[created](t, a.request(t, http.MethodPost, monitorsPath, body, w.owner), http.StatusCreated).ID)
 	}
-	require.NoError(t, a.container.Invoke(func(db *bun.DB, heartbeats heartbeat.Service, statService stats.Service, tls monitor_tls_info.Repository) error {
+	require.NoError(t, a.container.Invoke(func(db *bun.DB, heartbeats heartbeat.Service, statService stats.Service, tls monitor_tls_info.Repository, domains domain_expiry.Repository) error {
 		ctx := context.Background()
 		for _, id := range w.monitors {
 			if _, err := heartbeats.Create(ctx, &heartbeat.CreateUpdateDto{MonitorID: id, Status: 1, Ping: 20, Time: time.Now()}); err != nil {
@@ -73,7 +76,13 @@ func (a *app) seedWorkspace(t *testing.T, name, slug string) seededWorkspace {
 			if _, err := tls.Upsert(ctx, id, `{"valid":true}`); err != nil {
 				return err
 			}
+			if err := domains.Save(ctx, &domain_expiry.State{MonitorID: id, Domain: "example.com", NextLookupAt: time.Now()}); err != nil {
+				return err
+			}
 			if _, err := db.ExecContext(ctx, "INSERT INTO notification_sent_history (id, type, monitor_id, days) VALUES (?, 'certificate', ?, 7)", uuid.NewString(), id); err != nil {
+				return err
+			}
+			if _, err := db.ExecContext(ctx, "INSERT INTO monitor_slow_response_states (monitor_id, probe_id, consecutive_count) VALUES (?, 'local', 1)", id); err != nil {
 				return err
 			}
 		}
@@ -83,6 +92,8 @@ func (a *app) seedWorkspace(t *testing.T, name, slug string) seededWorkspace {
 
 	decode[created](t, a.request(t, http.MethodPost, "/api/v1/maintenances", with(maintenanceBody(slug+" window"), "monitor_ids", w.monitors), w.owner), http.StatusCreated)
 	w.pages = []string{a.createStatusPageAs(t, w.owner, statusPage{slug: slug + "-page", published: true, monitors: w.monitors, domains: []string{slug + ".example.com"}})}
+	require.Equal(t, http.StatusCreated, a.request(t, http.MethodPost, incidentsPath+w.pages[0], map[string]any{"title": slug + " incident"}, w.owner).Code)
+	require.Equal(t, http.StatusOK, a.request(t, http.MethodPatch, statusPagesPath+"/"+w.pages[0], map[string]any{"sections": sections(section(slug+" section", w.monitors[0]))}, w.owner).Code)
 	a.createKey(t, slug+" key", w.owner)
 	a.invite(t, slug+"-invitee@example.com", "member", w.owner)
 	decode[settingResponse](t, a.request(t, http.MethodPut, retentionPath, map[string]any{"value": "33", "type": "int"}, w.owner), http.StatusOK)
@@ -133,10 +144,11 @@ func (a *app) footprint(t *testing.T, w seededWorkspace) map[string]int {
 // everyTableOfAWorkspace are the tables that must hold a row of a seeded workspace
 var everyTableOfAWorkspace = []string{
 	"workspaces", "workspace_members", "workspace_settings", "workspace_invites", "api_keys",
-	"monitors", "notification_channels", "proxies", "tags", "maintenances", "status_pages",
+	"monitors", "monitor_groups", "notification_channels", "proxies", "tags", "maintenances", "status_pages", "status_page_sections", "status_page_incidents",
 	"heartbeats", "stat_minutely", "stat_hourly", "stat_daily", "monitor_notifications",
-	"monitor_maintenances", "monitor_status_pages", "monitor_tags", "monitor_probes", "monitor_tls_info",
+	"monitor_maintenances", "monitor_status_pages", "monitor_tags", "monitor_probes", "monitor_tls_info", "monitor_domain_expiry",
 	"notification_sent_history", "domain_status_page", "probe_notification_channels",
+	"monitor_slow_response_states",
 }
 
 func (a *app) deleteWorkspace(t *testing.T, id string, creds ...credentials) *httpRecorder {

@@ -1,6 +1,5 @@
-import { TypographyH4 } from "@/components/ui/typography";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
-import { Card, CardContent } from "@/components/ui/card";
+import { FormSection } from "@/components/section-card";
 import Intervals from "../shared/intervals";
 import General from "../shared/general";
 import Notifications from "../shared/notifications";
@@ -18,72 +17,70 @@ const MySQLForm = () => {
 
   return (
     <>
-      <Card>
-        <CardContent className="space-y-4">
-          <General />
-        </CardContent>
-      </Card>
+      <FormSection
+        title={t("ui.general")}
+        description={t("monitors.form.sections.general")}
+      >
+        <General />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <TypographyH4>{t("monitors.form.mysql.connection_title")}</TypographyH4>
-          <FormField
-            control={form.control}
-            name="connection_string"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("monitors.form.mysql.connection_string_label")}</FormLabel>
-                <FormControl>
-                  <Input placeholder="mysql://username:password@host:3306/database" {...field} />
-                </FormControl>
-                <div className="text-sm text-muted-foreground">
-                  {t("monitors.form.mysql.connection_string_examples")}
-                  <ul className="list-disc list-inside mt-1 space-y-1">
-                    <li><code>mysql://user:pass@localhost:3306/mydb</code></li>
-                    <li><code>mysql://user:pass@host/database</code> (default port 3306)</li>
-                    <li><code>mysql://user:pass@host:3306/db?charset=utf8</code></li>
-                  </ul>
-                </div>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+      <FormSection title={t("monitors.form.mysql.connection_title")}>
+        <FormField
+          control={form.control}
+          name="connection_string"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("monitors.form.mysql.connection_string_label")}</FormLabel>
+              <FormControl>
+                <Input placeholder="mysql://username:password@host:3306/database" {...field} />
+              </FormControl>
+              <div className="text-sm text-muted-foreground">
+                {t("monitors.form.mysql.connection_string_examples")}
+                <ul className="list-disc list-inside mt-1 space-y-1">
+                  <li><code>mysql://user:pass@localhost:3306/mydb</code></li>
+                  <li><code>mysql://user:pass@host/database</code> (default port 3306)</li>
+                  <li><code>mysql://user:pass@host:3306/db?charset=utf8</code></li>
+                </ul>
+              </div>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-          <FormField
-            control={form.control}
-            name="query"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("monitors.form.mysql.query_label")}</FormLabel>
-                <FormControl>
-                  <Textarea placeholder="SELECT 1" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </CardContent>
-      </Card>
+        <FormField
+          control={form.control}
+          name="query"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("monitors.form.mysql.query_label")}</FormLabel>
+              <FormControl>
+                <Textarea placeholder="SELECT 1" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <Tags />
-          <Probe />
-          <LocationRule />
-        </CardContent>
-      </Card>
+      <FormSection title={t("monitors.form.sections.organize_title")}>
+        <Tags />
+        <Probe />
+        <LocationRule />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <Notifications onNewNotifier={() => setNotifierSheetOpen(true)} />
-        </CardContent>
-      </Card>
+      <FormSection
+        title={t("monitors.form.shared.notifications.title")}
+        description={t("monitors.form.sections.notifications")}
+      >
+        <Notifications onNewNotifier={() => setNotifierSheetOpen(true)} />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <Intervals />
-        </CardContent>
-      </Card>
+      <FormSection
+        title={t("ui.intervals_retries")}
+        description={t("monitors.form.sections.intervals")}
+      >
+        <Intervals />
+      </FormSection>
     </>
   );
 };

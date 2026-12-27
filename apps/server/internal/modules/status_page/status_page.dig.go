@@ -13,7 +13,7 @@ import (
 )
 
 func RegisterDependencies(container *dig.Container) error {
-	return utils.Provide(container, NewSQLRepository, provideService, NewController, NewRoute)
+	return utils.Provide(container, NewSQLRepository, NewSQLIncidentRepository, provideService, NewIncidentService, NewController, NewRoute)
 }
 
 // serviceParams are what NewService takes

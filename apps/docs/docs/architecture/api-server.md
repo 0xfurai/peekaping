@@ -19,7 +19,7 @@ The API Server handles:
 - **Push Endpoint**: Receives heartbeats from push-based monitors
 - **Probe Protocol**: Deals each probe's monitors among its instances and takes their results (`/probe/v1/`). See [Remote probes](../self-hosting/remote-probes.md)
 - **Ingest**: Stores the results that probes and push monitors send, as heartbeats (cluster mode on SQLite and PostgreSQL, and single mode)
-- **Leader Jobs**: The stale-monitor watchdog, the probe offline sweep and the push monitors' checks, on the replica that holds the leader lock (cluster mode on SQLite and PostgreSQL)
+- **Leader Jobs**: The stale-monitor watchdog, the probe offline sweep and the push and manual monitors' checks, on the replica that holds the leader lock (cluster mode on SQLite and PostgreSQL)
 - **Cleanup Tasks**: Scheduled cleanup of old data
 - **Prometheus Metrics**: Exposes per-monitor metrics for scraping
 
@@ -51,7 +51,7 @@ Three jobs must run on one replica at a time. In cluster mode on SQLite and Post
 | --- | --- |
 | Stale-monitor watchdog | Every minute, finds active monitors that stopped being checked, records them for the health endpoint and notifies their channels. It skips a monitor whose probe is offline. It can't make a probe check again, so it notifies once the wait has passed. |
 | Probe offline sweep | Every 30 seconds, marks a probe offline when none of its instances has been heard from for `PROBE_OFFLINE_AFTER`, and online again when one is. It tells the probe's notification channels, or its active monitors' channels when it has none. See [When a probe is offline](../self-hosting/remote-probes.md#when-a-probe-is-offline). |
-| Push monitors' checks | Finds a push monitor that got no push within its interval and stores a Down heartbeat. |
+| Push and manual monitors' checks | Finds a push monitor that got no push within its interval and stores a Down heartbeat, and records the status a person set on a manual monitor. |
 
 The sweep also looks for a local probe that has active monitors and no instance, which is what a cluster upgraded without deploying probes looks like. It reports that probe offline once, after `PROBE_OFFLINE_AFTER` from the moment the replica took the lock, and logs `the local probe has N active monitors and no instance: deploy peekaping-probe with PROBE_TOKEN set to PROBE_BOOTSTRAP_TOKEN`. The API also logs it at startup. See [Upgrading to probes](../self-hosting/upgrading-to-probes.md).
 
@@ -138,6 +138,7 @@ These are required in cluster mode, where the API replicas reach each other thro
 | `BRUTEFORCE_ACCOUNT_LOCKOUT` | duration | No | `1m` | How long one lock lasts. After an attack stops, the owner is back in within `BRUTEFORCE_ACCOUNT_WINDOW` at most. An attacker who keeps going can keep the account locked |
 | `TRUSTED_PROXIES` | string | No | empty | Comma-separated IP addresses and CIDR ranges of the proxies whose `X-Forwarded-For` and `X-Real-IP` headers are believed, such as `127.0.0.1,10.0.0.0/8`. The login lockout counts failures per client address. A request from any other address counts as coming from the address it connected from, so with the setting empty (its own default, and the single-mode bundles' setting) no header is believed. The cluster Compose files and the Helm chart set loopback and the private ranges when it is unset, and an explicitly empty value there trusts nobody. For a request from a listed proxy, the client is the last `X-Forwarded-For` address that isn't listed here (the leftmost when all are), or `X-Real-IP` when there is no `X-Forwarded-For`; an `X-Forwarded-For` it can't read makes the client the proxy's own address. An invalid entry stops startup |
 | `CORS_ORIGINS` | string | No | empty | Comma-separated origins whose pages may read the API's responses, such as `https://status.example.com,http://localhost:8383`. Empty (the default) allows the origin of `CLIENT_URL`: its scheme, host and port, without a path. A default port (`:80` for `http`, `:443` for `https`) is left out, as browsers leave it out. A request from any other origin is still served, but its browser won't hand the response to the page. `*` alone allows any origin. Responses never allow credentials, since the API takes its token in the `Authorization` header. The web app calling the API on its own origin needs no entry. With `API_URL` set to another origin, list the web app's origin and those of your status page custom domains. `/metrics` is never readable from another origin. An entry that isn't an origin (`https://x.example/path`, `example.com`, or `*` next to other entries) stops startup |
+| `KUMA_IMPORT_MAX_MB` | int | No | `1024` | The largest Uptime Kuma database an owner may upload to import, in MiB, from 1 to 102400. The upload is kept in the temporary directory (`TMPDIR`, `/tmp` by default) until it is read. Each API server reads one file at a time, so that directory needs as much free space on each. A reverse proxy in front of Peekaping needs a request size limit at least as large |
 
 ### Install settings
 
@@ -183,6 +184,31 @@ In `open` mode, the workspace of a new account is suspended until its owner has 
 
 Signups without an invite are limited to 5 an hour per client address (see `TRUSTED_PROXIES`) in `open` mode, counted in the memory of each API replica; more answer 429. Behind a reverse proxy, set `TRUSTED_PROXIES` to the proxy's address or range (such as `127.0.0.1,10.0.0.0/8`) when you use `open` mode: without it every signup comes from the proxy's address and all visitors share one limit of 5 an hour, so the sixth signup of any visitor is refused. The server logs a warning at startup, and when an instance admin saves `open`, when signup is open and `TRUSTED_PROXIES` is empty. A signup through an invite is not limited and needs no Turnstile answer: the invite is the proof that the visitor is wanted. In `open` mode, signing up with an email that already has an account answers 409, which tells the visitor that the address is registered; the limit of 5 signups an hour per client address and the Turnstile check (when set) are what hold back someone who tries addresses one by one, and "Forgot password" stays silent about which addresses have accounts. `GET /api/v1/auth/config` also returns `signupMode` and `signupOpen`: true in `open` mode, and in `invite` mode while the install has no user.
 
+### SSO Configuration
+
+People can sign in through one OpenID Connect provider. These apply to the api and to `peekaping`, and are read from the environment only. [Single sign-on](../self-hosting/sso.md) explains the setup, who gets in, and what each choice risks.
+
+| Variable | Type | Required | Default | Description |
+|----------|------|----------|---------|-------------|
+| `OIDC_ISSUER_URL` | string | With the client | empty | The provider's issuer URL. Set it, the client ID and the client secret together: some without the others stop startup. The provider is contacted at the first sign-in, not at startup |
+| `OIDC_CLIENT_ID` | string | With the issuer | empty | The client's ID. Its redirect URI is `<CLIENT_URL>/sso/callback` |
+| `OIDC_CLIENT_SECRET` | string | With the issuer | empty | The client's secret. It is masked in the startup log |
+| `OIDC_PROVIDER_NAME` | string | No | `SSO` | The provider's name on the sign-in button |
+| `OIDC_SCOPES` | string | No | `openid email profile` | The scopes to ask for, separated by spaces |
+| `OIDC_AUTO_CREATE_USERS` | bool | No | `false` | Make an account, as a member of the oldest workspace, for anyone the provider signs in. Off, someone without an account needs an invite |
+| `OIDC_TRUST_EMAIL` | bool | No | `false` | Take the provider's email addresses as verified when it doesn't say so |
+| `DISABLE_PASSWORD_LOGIN` | bool | No | `false` | Refuse sign-in and signup with a password. Needs the provider to be set up, or startup stops |
+
+### Login off configuration
+
+For one person at home: see [Run without login](../self-hosting/disable-login.md).
+
+| Variable | Type | Required | Default | Description |
+|----------|------|----------|---------|-------------|
+| `DISABLE_AUTH` | bool | No | `false` | Open the web app without a login page. Anyone who can reach the server has full control of it. Startup stops when the install has more than one user, or with `SIGNUP_MODE=open`, `OIDC_ISSUER_URL` or `CORS_ORIGINS=*` |
+
+The web app gets its session from `POST /api/v1/auth/open-session`, which needs no credentials and answers 404 while login is on. The rest of the API needs that session or an API key, as always.
+
 ### Suspended workspaces
 
 An instance admin lists the install's workspaces with `GET /api/v1/admin/workspaces` and suspends or resumes one with `PATCH /api/v1/admin/workspaces/{id}` and `{"suspended": true}` or `false`. Both are for an instance admin signed in as a user: anyone else, and any API key, gets 403. The list shows counts and metadata only (name, owners' emails, members, active and paused monitors, status pages, custom domains, and whether, why and since when the workspace is suspended), never a monitor's target, a channel or anything else inside a workspace. Each suspend and resume is logged with who did it.
@@ -207,7 +233,7 @@ An instance admin deletes a workspace with `DELETE /api/v1/admin/workspaces/{id}
 
 | Variable | Type | Required | Default | Description |
 |----------|------|----------|---------|-------------|
-| `DISABLED_MONITOR_TYPES` | string | No | empty | Comma-separated monitor types to turn off, such as `docker` or `docker,snmp`. Spaces are trimmed and case is ignored. The types are the ones in the monitor type list: `dns`, `docker`, `http`, `http-json-query`, `http-keyword`, `grpc-keyword`, `kafka-producer`, `mongodb`, `mqtt`, `mysql`, `ping`, `postgres`, `push`, `rabbitmq`, `redis`, `smtp`, `snmp`, `sqlserver` and `tcp`. A type the server does not know stops startup and lists the known ones. Empty (the default) turns nothing off |
+| `DISABLED_MONITOR_TYPES` | string | No | empty | Comma-separated monitor types to turn off, such as `docker` or `docker,snmp`. Spaces are trimmed and case is ignored. The types are the ones in the monitor type list: `dns`, `docker`, `http`, `http-json-query`, `http-keyword`, `grpc-keyword`, `kafka-producer`, `manual`, `mongodb`, `mqtt`, `mysql`, `ping`, `postgres`, `push`, `rabbitmq`, `redis`, `smtp`, `snmp`, `sqlserver`, `tcp` and `websocket`. A type the server does not know stops startup and lists the known ones. Empty (the default) turns nothing off |
 
 With a type turned off:
 
@@ -226,10 +252,20 @@ With a type turned off:
 With it on, these addresses are blocked: loopback (`127.0.0.0/8`, `::1`), the private ranges `10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16`, carrier-grade NAT (`100.64.0.0/10`), `0.0.0.0/8` and the unspecified address, link-local addresses (`169.254.0.0/16`, which holds the metadata service at `169.254.169.254`, and `fe80::/10`), IPv6 unique-local addresses (`fc00::/7`), multicast, and the broadcast address. An IPv4-mapped IPv6 address counts as its IPv4 address. Unix sockets are blocked too.
 
 - The address a check connects to is what is checked, after the name is resolved. A hostname that resolves only to blocked addresses, an HTTP redirect to one, and a DNS answer that changes between lookups are all refused, and the check is Down with "target address is not allowed". A hostname with both blocked and allowed answers is not refused as a whole: the check refuses each blocked address and may connect to an allowed one, and ping drops the blocked answers and fails only when none is left. Such a check can then be Down with a connection error, from an allowed address that didn't answer, rather than "target address is not allowed". The target and redirect checks apply to the connections a check makes itself: behind a proxy, the check connects only to the proxy, so the proxy's address is what is checked, and the proxy dials the target and any redirect.
-- This covers every monitor type that connects out: HTTP, keyword and JSON query (including the OAuth token request, mTLS, NTLM and the proxy), TCP, ping, DNS, SMTP, SNMP, PostgreSQL, MySQL, SQL Server, MongoDB, Redis, MQTT, RabbitMQ, Kafka, gRPC and Docker. For an HTTP monitor behind a proxy, the address checked is the proxy's: the proxy connects to the target. A Kafka monitor's brokers are checked too when the cluster announces them, an MQTT monitor ignores the `all_proxy` of the environment, a gRPC target that names a DNS server (`dns://server/host:port`) is refused, and a Docker monitor over a Unix socket (the `socket` connection type) is Down.
+- This covers every monitor type that connects out: HTTP, keyword and JSON query (including the OAuth token request, mTLS, NTLM and the proxy), WebSocket, TCP, ping, DNS, SMTP, SNMP, PostgreSQL, MySQL, SQL Server, MongoDB, Redis, MQTT, RabbitMQ, Kafka, gRPC and Docker. For an HTTP monitor behind a proxy, the address checked is the proxy's: the proxy connects to the target. A Kafka monitor's brokers are checked too when the cluster announces them, an MQTT monitor ignores the `all_proxy` of the environment, a gRPC target that names a DNS server (`dns://server/host:port`) is refused, and a Docker monitor over a Unix socket (the `socket` connection type) is Down.
 - Saving a monitor whose target is an IP address that is blocked answers 400 with the code `TARGET_NOT_ALLOWED`, on create, `PUT` and `PATCH`. So does saving a proxy whose host is one. A hostname is saved, since what it resolves to can change and is checked at each check. A monitor or proxy stored before the setting was turned on is kept, and its checks are refused.
 - Notification channels connect to addresses users type, so they are covered too: the webhook, Slack, Discord, Teams, Google Chat, Mattermost, WeCom, ntfy, Gotify, Matrix, Signal, Telegram, WhatsApp, PagerDuty, PagerTree and Grafana OnCall channels send through the same check, and so does the SMTP channel's server. A webhook, a redirect from one, or a host name that resolves to a blocked address sends nothing. Saving or testing a channel whose URL or SMTP host is a blocked IP address answers 400 with the code `TARGET_NOT_ALLOWED`; a name is saved, and a test that dials one that resolves to a blocked address answers 400 with "target address is not allowed". The account emails (`ACCOUNT_SMTP_*`) and the install email channel, which sends through them, are the install's own setting and are not checked. A proxy set in the server's environment (`HTTPS_PROXY`, `HTTP_PROXY`) is the install's too, so the channel connects to it even at a private address. What the proxy would dial is checked before the request goes to it instead: a URL or a redirect whose host is a blocked address, or a name that resolves to one, sends nothing, and the proxy never sees it. The proxy resolves the name again when it dials, though, so split DNS (the proxy's resolver answering differently from the server's) or DNS rebinding can still reach a private address through it. An install that turns `BLOCK_PRIVATE_TARGETS` on and sends notifications through a proxy must enforce the destination rules at the proxy, or leave `HTTPS_PROXY` (and `HTTP_PROXY`) unset for the server.
 - A remote probe blocks private targets when its own `BLOCK_PRIVATE_TARGETS` is on, or when the server it connects to has it on: the server states its setting when the probe says hello, and the probe follows it at each hello. A server from before the setting leaves it out, which means off. A probe from before the setting ignores it, so its hello doesn't say that it blocks private targets (`enforces_private_target_block`): a server with `BLOCK_PRIVATE_TARGETS` on deals such an instance no monitors, logs a warning once for each, and lists it in the probe API with `enforces_private_target_block: false`. Upgrade the probes (in cluster mode, the local probe's `peekaping-probe` instances too) before turning the setting on, or they get no work.
+
+### Domain expiry lookups
+
+The api (the leader replica in cluster mode) and `peekaping` look up when the domains of monitors expire, for the monitors that have [domain expiry notifications](../domain-expiry.md) on. Without such a monitor, nothing is requested.
+
+| Variable | Type | Required | Default | Description |
+|----------|------|----------|---------|-------------|
+| `RDAP_BOOTSTRAP_URL` | string | No | `https://data.iana.org/rdap/dns.json` | The list of the RDAP server of each top-level domain, in the format of [RFC 9224](https://www.rfc-editor.org/rfc/rfc9224). Set it to a copy when the server can't reach IANA |
+
+The server needs HTTPS access to that address and to the registries it lists, and uses `HTTPS_PROXY` when it is set. `BLOCK_PRIVATE_TARGETS` doesn't apply to these requests: their address comes from the list, never from a user.
 
 ### Verifying custom domains
 
@@ -274,7 +310,7 @@ A negative value stops startup with a configuration error.
 
 A negative value stops startup with a configuration error.
 
-- The host is the one the check dials: the host of an HTTP URL, a TCP, ping, database or broker host, a DNS monitor's resolver. Host names are compared in lower case. A monitor that dials several hosts takes a turn on each and waits for the latest. A push monitor dials nothing and is never limited, and neither is a monitor under maintenance.
+- The host is the one the check dials: the host of an HTTP or WebSocket URL, a TCP, ping, database or broker host, a DNS monitor's resolver. Host names are compared in lower case. A monitor that dials several hosts takes a turn on each and waits for the latest. A push or manual monitor dials nothing and is never limited, and neither is a monitor under maintenance.
 - Checks to one host are spaced evenly: at 60 a minute, they start a second apart. A check whose turn is at most a few seconds away (a quarter of its check interval, at most 5 seconds) waits for it, before its own timeout starts. A check whose turn is further away skips that tick: it makes no heartbeat, no Down and no notification, takes no check slot, and logs at debug level with the host. The monitor is checked again on its next tick. The first skip for a host, and then at most one a minute, is logged at info with how many checks were skipped.
 - The cap is per checking process: the scheduler of `peekaping`, the push checks of the api, and each `peekaping-probe` instance count for themselves. With 3 probe instances and a cap of 60, a host may see up to 180 checks a minute.
 - A remote probe uses the stricter of its own `CHECKS_PER_HOST_PER_MINUTE` and the server's (the smaller one that is not 0, or whichever is set). The server states its value when the probe says hello, and the probe follows it at each hello. A server or probe from before the setting left it out, which means off.
@@ -373,9 +409,10 @@ The API server exposes the following endpoint groups:
 
 - `/api/v1/auth` - Authentication (login, register, logout, 2FA), and with [account emails](#account-emails-configuration) the password reset (`forgot-password`, `reset-password`) and email verification (`verify-email`, `verify-email/resend`) routes. `GET /api/v1/auth/config` is public and says whether account emails are on
 - `/api/v1/monitors` - Monitor management
+- `/api/v1/monitor-groups` - Monitor groups: nested groups of monitors, their order, and pause and resume for everything inside one
 - `/api/v1/heartbeats` - Heartbeat data retrieval
 - `/api/v1/notification-channels` - Notification channel configuration
-- `/api/v1/status-pages` - Status page management
+- `/api/v1/status-pages` - Status page management: the page, its custom domains, its [incidents](../status-pages.md#incidents), its [custom CSS](../status-pages.md#custom-css), and its monitors in order and in named sections
 - `/api/v1/proxies` - Proxy configuration
 - `/api/v1/settings` - User-editable settings (only `KEEP_DATA_PERIOD_DAYS`; other keys return 404)
 - `/api/v1/stats` - Statistics and analytics

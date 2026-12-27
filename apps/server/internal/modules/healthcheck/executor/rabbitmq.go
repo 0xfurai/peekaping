@@ -111,7 +111,7 @@ func (r *RabbitMQExecutor) Execute(ctx context.Context, monitor *Monitor, proxyM
 		message, err := r.tryNode(timeoutCtx, client, cfg, nodeURL, len(cfg.Nodes)-i)
 		if err == nil {
 			endTime := time.Now()
-			r.logger.Infof("RabbitMQ health check successful: %s", monitor.Name)
+			r.logger.Debugf("RabbitMQ health check successful: %s", monitor.Name)
 			return &Result{
 				Status:    shared.MonitorStatusUp,
 				Message:   message,

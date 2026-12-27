@@ -136,6 +136,7 @@ type parts struct {
 	NotificationHistory  notification_sent_history.Service
 	TLSInfo              monitor_tls_info.Service
 	AccountTokens        auth.AccountRepository
+	Accounts             auth.Service
 	LoginState           *bruteforce.StateCleaner
 	CleanupLock          cleanup.RunLock
 	Monitors             monitor.Service
@@ -277,6 +278,26 @@ type jobs struct {
 	usagePingDone      <-chan struct{}
 }
 
+// prepareInstall stores what the install needs before it serves requests: the settings, the user of
+// an install without login and the local probe's token.
+func prepareInstall(ctx context.Context, p parts, cfg *config.Config, logger *zap.SugaredLogger) error {
+	if err := p.Settings.InitializeSettings(ctx); err != nil {
+		return fmt.Errorf("failed to initialize JWT settings: %w", err)
+	}
+
+	// DISABLE_AUTH needs an install with one user. One with more stops startup.
+	if err := p.Accounts.ApplyLoginMode(ctx); err != nil {
+		return err
+	}
+
+	// PROBE_BOOTSTRAP_TOKEN becomes the local probe's token, so that a stack comes up with a probe
+	// token and no UI step. A token that can't be stored stops startup.
+	if err := app.BootstrapLocalProbeToken(ctx, p.Probes, cfg.ProbeBootstrapToken, logger); err != nil {
+		return fmt.Errorf("failed to bootstrap the local probe: %w", err)
+	}
+	return nil
+}
+
 // startJobs starts the cleanup cron, the settings, the local probe's token, the error reporting
 // choice, the listeners, the notification queue, the status repair, the metrics collector and the
 // usage ping. The notification listener subscribes before the queue consumer starts. When one fails, it returns
@@ -295,14 +316,8 @@ func startJobs(ctx context.Context, p parts, cfg *config.Config, logger *zap.Sug
 	}
 	j.cleanup = hourly
 
-	if err := p.Settings.InitializeSettings(ctx); err != nil {
-		return j, fmt.Errorf("failed to initialize JWT settings: %w", err)
-	}
-
-	// PROBE_BOOTSTRAP_TOKEN becomes the local probe's token, so that a stack comes up with a probe
-	// token and no UI step. A token that can't be stored stops startup.
-	if err := app.BootstrapLocalProbeToken(ctx, p.Probes, cfg.ProbeBootstrapToken, logger); err != nil {
-		return j, fmt.Errorf("failed to bootstrap the local probe: %w", err)
+	if err := prepareInstall(ctx, p, cfg, logger); err != nil {
+		return j, err
 	}
 
 	// A cluster that was upgraded without deploying probes has monitors and nothing that checks
@@ -445,7 +460,7 @@ func (j *jobs) stop(ctx context.Context, logger *zap.SugaredLogger) error {
 // (websocketClosed is closed once it has). The metrics server stops right after, in the same
 // share. The background jobs stop, so nothing publishes events any more, and the HTTP handlers
 // the HTTP server left running return, in the jobs' share. The event bus lets the handlers of the
-// queued events finish. The database closes last, and only once nothing uses it.
+// queued events finish, and the stats they counted are saved. The database closes last, and only once nothing uses it.
 func shutdown(httpServer *http.Server, metricsServer *metrics.Server, handlers *graceful.RunningHandlers, websocketClosed <-chan struct{}, p parts, j *jobs, dbType string, logger *zap.SugaredLogger) error {
 	var errs []error
 
@@ -495,6 +510,10 @@ func shutdown(httpServer *http.Server, metricsServer *metrics.Server, handlers *
 		running = append(running, "event handlers")
 	} else {
 		logger.Info("Closed the event bus")
+	}
+	// The last checks' stats are counted by now, and wait to be saved
+	if err := p.Stats.Flush(busCtx); err != nil {
+		errs = append(errs, fmt.Errorf("failed to save the last stats: %w", err))
 	}
 
 	// Closing the database under a job, an HTTP handler or an event handler would fail it halfway

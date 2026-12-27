@@ -19,6 +19,7 @@ import {
   postMonitorsMutation,
   putMonitorsByIdMutation,
   getMonitorsByIdOptions,
+  getMonitorsByIdDomainExpiryQueryKey,
   getMonitorsByIdQueryKey,
 } from "@/api/@tanstack/react-query.gen";
 import { toast } from "sonner";
@@ -192,11 +193,14 @@ export const MonitorFormProvider: React.FC<MonitorFormProviderProps> = ({
     );
   }, [presetsType, disabledTypes, minCheckInterval, form]);
 
-  // In edit mode the form shows the saved monitor once it is loaded
+  // In edit mode the form shows the saved monitor once it is loaded. When the same monitor is read
+  // again, such as after a move to another group was saved, what the user has changed stays.
+  const shownMonitorId = useRef<string>(undefined);
   useEffect(() => {
     if (mode !== "edit" || !monitor?.data) return;
     try {
-      form.reset(deserializeMonitor(monitor.data));
+      form.reset(deserializeMonitor(monitor.data), { keepDirtyValues: shownMonitorId.current === monitor.data.id });
+      shownMonitorId.current = monitor.data.id;
     } catch (error) {
       console.error("Failed to deserialize monitor data:", error);
       toast.error("Failed to load monitor data");
@@ -259,6 +263,10 @@ export const MonitorFormProvider: React.FC<MonitorFormProviderProps> = ({
       });
       queryClient.removeQueries({
         queryKey: getMonitorsByIdQueryKey({ path: { id: monitorId! } }),
+      });
+      // The target can be on another domain now
+      queryClient.removeQueries({
+        queryKey: getMonitorsByIdDomainExpiryQueryKey({ path: { id: monitorId! } }),
       });
 
       navigate(workspacePath(`/monitors/${monitorId}`));

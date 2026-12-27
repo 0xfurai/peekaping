@@ -172,7 +172,7 @@ export default function WebhookForm() {
                 href="https://docs.peekaping.com/notifications/webhook#verify-the-signature"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline text-blue-600"
+                className="underline text-link"
               >
                 {t("notifications.form.webhook.signing_secret_docs_link")}
               </a>

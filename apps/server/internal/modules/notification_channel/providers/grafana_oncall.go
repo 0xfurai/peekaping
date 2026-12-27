@@ -100,7 +100,11 @@ func (g *GrafanaOncallSender) Send(
 func (g *GrafanaOncallSender) buildPayload(message string, m *monitor.Model, hb *heartbeat.Model) map[string]interface{} {
 	var payload map[string]interface{}
 
+	slowKey, slowStatus, isSlow := m.SlowResponseIncident()
+
 	switch {
+	case isSlow:
+		payload = grafanaOncallSlowResponsePayload(message, m, slowKey, slowStatus)
 	case hb == nil && m.IsProbeEvent():
 		// A probe's notification has no heartbeat, so the status of its stand-in monitor says
 		// whether the probe went offline or came back online
@@ -108,6 +112,13 @@ func (g *GrafanaOncallSender) buildPayload(message string, m *monitor.Model, hb 
 		if payload == nil {
 			g.logger.Warnf("Unknown probe status: %d", m.Status)
 			return nil
+		}
+	case hb == nil && m.IsDomainExpiry():
+		payload = map[string]interface{}{
+			"title":     domainAlertTitle(m),
+			"message":   message,
+			"state":     "alerting",
+			"alert_uid": domainAlertID(m),
 		}
 	case hb == nil:
 		// General notification
@@ -121,7 +132,7 @@ func (g *GrafanaOncallSender) buildPayload(message string, m *monitor.Model, hb 
 		payload = grafanaOncallHeartbeatPayload(m, hb)
 	}
 
-	// Certificate expiry notifications come with the monitor but no heartbeat
+	// Certificate and domain expiry notifications come with the monitor but no heartbeat
 	if m != nil {
 		addGrafanaOncallMonitorFields(payload, m)
 	}
@@ -192,6 +203,21 @@ func grafanaOncallProbePayload(message string, probe *monitor.Model) map[string]
 	}
 }
 
+// grafanaOncallSlowResponsePayload is the alert for a monitor whose checks became slow, or the one
+// that resolves it when the response time is back to normal, in the alert group with this key
+func grafanaOncallSlowResponsePayload(message string, m *monitor.Model, key string, status shared.MonitorStatus) map[string]interface{} {
+	title, state := fmt.Sprintf("%s is slow", m.Name), "alerting"
+	if status == shared.MonitorStatusUp {
+		title, state = fmt.Sprintf("%s response time recovered", m.Name), "ok"
+	}
+	return map[string]interface{}{
+		"title":     title,
+		"message":   message,
+		"state":     state,
+		"alert_uid": key,
+	}
+}
+
 // addGrafanaOncallMonitorFields adds the monitor's ID, type, tags and target to the payload,
 // for OnCall to route and group alerts by.
 func addGrafanaOncallMonitorFields(payload map[string]interface{}, m *monitor.Model) {
@@ -211,7 +237,7 @@ func addGrafanaOncallMonitorFields(payload map[string]interface{}, m *monitor.Mo
 	addGrafanaOncallTarget(payload, m)
 }
 
-// addGrafanaOncallTarget adds what the monitor checks to the payload: the URL of an HTTP monitor,
+// addGrafanaOncallTarget adds what the monitor checks to the payload: the URL of an HTTP or WebSocket monitor,
 // or the host of a TCP, ping, DNS or gRPC one
 func addGrafanaOncallTarget(payload map[string]interface{}, m *monitor.Model) {
 	var cfg struct {
@@ -225,7 +251,7 @@ func addGrafanaOncallTarget(payload map[string]interface{}, m *monitor.Model) {
 
 	// Other monitor types are left out: their config, such as a database DSN, can hold credentials
 	switch m.Type {
-	case "http", "http-keyword", "http-json-query":
+	case "http", "http-keyword", "http-json-query", "websocket":
 		setIfNotEmpty(payload, "monitor_url", urlWithoutSecrets(cfg.URL))
 	case "tcp", "ping", "dns":
 		setIfNotEmpty(payload, "monitor_host", cfg.Host)

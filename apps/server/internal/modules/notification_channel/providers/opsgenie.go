@@ -60,12 +60,12 @@ func (o *OpsgenieSender) getOpsgenieURL(region string) string {
 	}
 }
 
-// getPriority converts priority string to Opsgenie priority format
-func (o *OpsgenieSender) getPriority(priority string) string {
-	if priority == "" {
+// getPriority converts the priority to Opsgenie's format. It is 0 for a channel that sets none.
+func (o *OpsgenieSender) getPriority(priority int) string {
+	if priority == 0 {
 		return "P3" // Default priority
 	}
-	return fmt.Sprintf("P%s", priority)
+	return fmt.Sprintf("P%d", priority)
 }
 
 // Send sends a notification to Opsgenie
@@ -85,15 +85,8 @@ func (o *OpsgenieSender) Send(
 	baseURL := o.getOpsgenieURL(cfg.Region)
 	textMsg := "Peekaping Alert"
 
-	// A probe's notification has no heartbeat, so the status of its stand-in monitor says whether
-	// the probe went offline or came back online
-	if heartbeat == nil && monitor.IsProbeEvent() {
-		return o.sendProbeAlert(ctx, cfg, baseURL, message, monitor, textMsg)
-	}
-
-	// Handle test notification (when heartbeat is nil)
 	if heartbeat == nil {
-		return o.sendTestNotification(ctx, cfg, baseURL, message)
+		return o.sendWithoutHeartbeat(ctx, cfg, baseURL, message, monitor, textMsg)
 	}
 
 	monitorName := unknownMonitorName
@@ -113,6 +106,23 @@ func (o *OpsgenieSender) Send(
 	default:
 		o.logger.Warnf("Unknown heartbeat status: %d", heartbeat.Status)
 		return nil
+	}
+}
+
+// sendWithoutHeartbeat sends what isn't about an outage: a probe's change, a slow response, a domain's
+// expiry or a test
+func (o *OpsgenieSender) sendWithoutHeartbeat(ctx context.Context, cfg *OpsgenieConfig, baseURL, message string, monitor *monitor.Model, textMsg string) error {
+	if alias, status, ok := monitor.SlowResponseIncident(); ok {
+		return o.sendSlowResponseAlert(ctx, cfg, baseURL, message, monitor.Name, alias, status)
+	}
+	switch {
+	case monitor.IsProbeEvent():
+		// The status of the probe's stand-in monitor says whether it went offline or came back online
+		return o.sendProbeAlert(ctx, cfg, baseURL, message, monitor, textMsg)
+	case monitor.IsDomainExpiry():
+		return o.sendDownAlert(ctx, cfg, baseURL, message, domainAlertTitle(monitor), domainAlertID(monitor), textMsg)
+	default:
+		return o.sendTestNotification(ctx, cfg, baseURL, message)
 	}
 }
 
@@ -144,6 +154,15 @@ func (o *OpsgenieSender) sendProbeAlert(ctx context.Context, cfg *OpsgenieConfig
 	}
 }
 
+// sendSlowResponseAlert opens the alert with this alias when the monitor's checks became slow, and
+// closes it when the response time is back to normal
+func (o *OpsgenieSender) sendSlowResponseAlert(ctx context.Context, cfg *OpsgenieConfig, baseURL, message, monitorName, alias string, status shared.MonitorStatus) error {
+	if status == shared.MonitorStatusUp {
+		return o.sendUpAlert(ctx, cfg, baseURL, alias)
+	}
+	return o.sendDownAlert(ctx, cfg, baseURL, message, monitorName, alias, "Peekaping Slow Response")
+}
+
 // sendDownAlert sends an alert when monitor is down
 func (o *OpsgenieSender) sendDownAlert(ctx context.Context, cfg *OpsgenieConfig, baseURL, message, name, alias, textMsg string) error {
 	data := map[string]any{
@@ -151,7 +170,7 @@ func (o *OpsgenieSender) sendDownAlert(ctx context.Context, cfg *OpsgenieConfig,
 		"alias":       alias,
 		"description": message,
 		"source":      "Peekaping",
-		"priority":    o.getPriority(fmt.Sprintf("%d", cfg.Priority)),
+		"priority":    o.getPriority(cfg.Priority),
 	}
 
 	return o.postToOpsgenie(ctx, cfg, baseURL, data)

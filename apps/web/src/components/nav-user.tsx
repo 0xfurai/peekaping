@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOutIcon, MoreVerticalIcon, SettingsIcon, ShieldCheckIcon } from "lucide-react";
+import { LogOutIcon, MoreVerticalIcon, SettingsIcon, ShieldCheckIcon, ShieldOffIcon } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/sidebar";
 import { useAuthStore } from "@/store/auth";
 import { useNavigate } from "react-router-dom";
+import { useLoginOff } from "@/hooks/useLoginOff";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useWorkspacePath } from "@/hooks/useWorkspacePath";
 
@@ -42,7 +43,20 @@ export function NavUser({
     navigate("/login");
   };
 
-  const initial = user.email.charAt(0).toUpperCase();
+  // Without login nobody is signed in as anyone: the menu says so in place of the account's address
+  const loginOff = useLoginOff();
+  const initial = loginOff ? <ShieldOffIcon className="size-4" /> : user.email.charAt(0).toUpperCase();
+  const identity = loginOff ? (
+    <span className="truncate font-medium">{t("login_off.title")}</span>
+  ) : (
+    <>
+      <span className="truncate font-medium">{user.name}</span>
+      {/* The app has no name for a user but the address, which is enough to say once */}
+      {user.email !== user.name && (
+        <span className="truncate text-xs text-muted-foreground">{user.email}</span>
+      )}
+    </>
+  );
 
   return (
     <SidebarMenu>
@@ -53,17 +67,14 @@ export function NavUser({
               size="lg"
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
-              <Avatar className="h-8 w-8 rounded-lg grayscale">
+              <Avatar className="h-8 w-8 rounded-lg">
                 {/* <AvatarImage src={user.avatar} alt={user.name} /> */}
                 <AvatarFallback className="rounded-lg">
                   {initial}
                 </AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{user.name}</span>
-                <span className="truncate text-xs text-muted-foreground">
-                  {user.email}
-                </span>
+                {identity}
               </div>
               <MoreVerticalIcon className="ml-auto size-4" />
             </SidebarMenuButton>
@@ -83,10 +94,7 @@ export function NavUser({
                   </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">{user.name}</span>
-                  <span className="truncate text-xs text-muted-foreground">
-                    {user.email}
-                  </span>
+                  {identity}
                 </div>
               </div>
             </DropdownMenuLabel>
@@ -105,12 +113,16 @@ export function NavUser({
               </DropdownMenuItem>
             </DropdownMenuGroup>
 
-            <DropdownMenuSeparator />
+            {!loginOff && (
+              <>
+                <DropdownMenuSeparator />
 
-            <DropdownMenuItem onClick={handleLogout}>
-              <LogOutIcon />
-              {t("common.logout")}
-            </DropdownMenuItem>
+                <DropdownMenuItem onClick={handleLogout}>
+                  <LogOutIcon />
+                  {t("common.logout")}
+                </DropdownMenuItem>
+              </>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

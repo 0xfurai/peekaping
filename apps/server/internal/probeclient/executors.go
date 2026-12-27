@@ -7,11 +7,8 @@ import (
 	"time"
 
 	"peekaping/internal/modules/healthcheck/executor"
+	"peekaping/internal/modules/shared"
 )
-
-// pushType is the monitor type whose "check" is reading the time of the last push from the
-// database, which stays in the API. A probe never runs one.
-const pushType = "push"
 
 // Registry is the executors a probe was built with. executor.ExecutorRegistry is one.
 type Registry interface {
@@ -23,7 +20,7 @@ type Registry interface {
 
 // Executors is what the probe's scheduler finds its executors in: the registry's, except that
 // every type it can't run has one that reports the gap. A monitor of a type the probe has no
-// executor for, or a push monitor, gets a Down result saying so, instead of no check at all.
+// executor for, or that the server judges itself (shared.ServerTypes), gets a Down result saying so, instead of no check at all.
 type Executors struct {
 	registry Registry
 }
@@ -35,7 +32,7 @@ func NewExecutors(registry Registry) *Executors {
 
 // GetExecutor returns the executor of the monitor type. It never reports a type missing.
 func (e *Executors) GetExecutor(monitorType string) (executor.Executor, bool) {
-	if monitorType != pushType {
+	if !shared.IsServerType(monitorType) {
 		if found, ok := e.registry.GetExecutor(monitorType); ok {
 			return found, true
 		}
@@ -43,10 +40,11 @@ func (e *Executors) GetExecutor(monitorType string) (executor.Executor, bool) {
 	return unsupported{monitorType: monitorType}, true
 }
 
-// SupportedTypes are the monitor types the probe runs, sorted: every type of the registry but push.
+// SupportedTypes are the monitor types the probe runs, sorted: every type of the registry but
+// the ones the server judges itself, push and manual.
 // It is what hello tells the server.
 func (e *Executors) SupportedTypes() []string {
-	types := slices.DeleteFunc(slices.Clone(e.registry.Types()), func(monitorType string) bool { return monitorType == pushType })
+	types := slices.DeleteFunc(slices.Clone(e.registry.Types()), shared.IsServerType)
 	slices.Sort(types)
 	return types
 }

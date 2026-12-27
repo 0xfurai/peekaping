@@ -13,9 +13,6 @@ import {
 } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { useSearchParams } from "@/hooks/useSearchParams";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Label } from "@/components/ui/label";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -31,6 +28,7 @@ import { Loader2 } from "lucide-react";
 import { commonMutationErrorHandler } from "@/lib/utils";
 import ProxyCard from "./components/proxy-card";
 import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
+import { ListPanel, ListSkeleton, ListToolbar } from "@/components/list-panel";
 import EmptyList from "@/components/empty-list";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useDelayedLoading } from "@/hooks/useDelayedLoading";
@@ -124,44 +122,35 @@ const ProxiesPage = () => {
   return (
     <Layout pageName={t("proxies.page_name")} onCreate={() => navigate(workspacePath("/proxies/new"))}>
       <div>
-        <div className="mb-4 flex justify-center sm:justify-end gap-4">
-          <div className="flex flex-col gap-1 w-full sm:w-auto">
-            <Label htmlFor="search-proxies">{t("proxies.search_label")}</Label>
-            <Input
-              id="search-proxies"
-              placeholder={t("proxies.search_placeholder")}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full sm:w-[400px]"
-            />
-          </div>
-        </div>
+        <ListToolbar
+          id="search-proxies"
+          label={t("proxies.search_label")}
+          placeholder={t("proxies.search_placeholder")}
+          value={search}
+          onChange={setSearch}
+        />
 
         {proxies.length === 0 && shouldShowSkeleton && (
-          <div className="flex flex-col space-y-2 mb-2">
-            {Array.from({ length: 7 }, (_, id) => (
-              <Skeleton className="h-[68px] w-full rounded-xl" key={id} />
-            ))}
-          </div>
+          <ListSkeleton rows={7} />
         )}
 
         {/* Proxies list */}
-        {proxies.map((proxy) => (
-          <ProxyCard
-            key={proxy.id}
-            proxy={proxy}
-            onClick={() => navigate(workspacePath(`/proxies/${proxy.id}/edit`))}
-            onDelete={() => handleDeleteClick(proxy)}
-          />
-        ))}
+        {proxies.length > 0 && (
+          <ListPanel>
+            {proxies.map((proxy) => (
+              <ProxyCard
+                key={proxy.id}
+                proxy={proxy}
+                onClick={() => navigate(workspacePath(`/proxies/${proxy.id}/edit`))}
+                onDelete={() => handleDeleteClick(proxy)}
+              />
+            ))}
+          </ListPanel>
+        )}
         {/* Sentinel for infinite scroll */}
         <div ref={sentinelRef} style={{ height: 1 }} />
         {isFetchingNextPage && (
-          <div className="flex flex-col space-y-2 mb-2">
-            {Array.from({ length: 3 }, (_, i) => (
-              <Skeleton key={i} className="h-[68px] w-full rounded-xl" />
-            ))}
-          </div>
+          <ListSkeleton rows={3} />
         )}
 
         {proxies.length === 0 && !isLoading && (
@@ -192,7 +181,7 @@ const ProxiesPage = () => {
             <AlertDialogAction
               onClick={handleConfirmDelete}
               disabled={deleteMutation.isPending}
-              className="bg-red-600 hover:bg-red-700 focus:ring-red-600"
+              className="bg-destructive text-white hover:bg-destructive/90"
             >
               {deleteMutation.isPending && (
                 <Loader2 className="animate-spin mr-2 h-4 w-4" />

@@ -349,6 +349,9 @@ func newHarness(t *testing.T, options ...func(*Config)) *harness {
 		option(&cfg)
 	}
 	h.s = New(cfg)
+	// Every monitor falls due on the multiples of its interval, so that a test knows when.
+	// The phase tests use the real phases.
+	h.s.phase = func(string, time.Duration) time.Duration { return 0 }
 	return h
 }
 

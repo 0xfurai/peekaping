@@ -4,13 +4,15 @@ import { Loader2 } from "lucide-react";
 import { getMeQueryKey, postWorkspaceDeletionMutation } from "@/api/@tanstack/react-query.gen";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useTimezone } from "@/context/timezone-context";
 import { useCancelWorkspaceDeletion } from "@/hooks/useCancelWorkspaceDeletion";
 import { useCurrentWorkspace } from "@/hooks/useCurrentWorkspace";
+import { useLoginOff } from "@/hooks/useLoginOff";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { dismissWhileIdle } from "@/lib/admin-users";
 import { canDeleteWorkspace } from "@/lib/admin-workspaces";
@@ -22,13 +24,12 @@ import { deletionNotice, formatDeletionDate } from "@/lib/workspace-deletion";
 // until it is gone. An admin or a member doesn't get the card; the banner tells them the date.
 export function DangerZoneCard() {
   const workspace = useCurrentWorkspace();
+  const loginOff = useLoginOff();
   if (workspace?.role !== "owner") return null;
   const notice = deletionNotice(workspace);
-  return notice ? (
-    <ScheduledDeletionCard scheduledAt={notice.scheduledAt} />
-  ) : (
-    <DeleteWorkspaceCard name={workspace.name} />
-  );
+  if (notice) return <ScheduledDeletionCard scheduledAt={notice.scheduledAt} />;
+  // Without login the install needs its workspace, and nobody has shown that they own it
+  return loginOff ? null : <DeleteWorkspaceCard name={workspace.name} />;
 }
 
 function ScheduledDeletionCard({ scheduledAt }: { scheduledAt: string }) {
@@ -36,7 +37,7 @@ function ScheduledDeletionCard({ scheduledAt }: { scheduledAt: string }) {
   const { timezone } = useTimezone();
   const { cancel, pending } = useCancelWorkspaceDeletion();
   return (
-    <Card className="border-destructive/50">
+    <SectionCard danger>
       <CardHeader>
         <CardTitle>{t("settings.danger_zone.title")}</CardTitle>
         <CardDescription>
@@ -49,7 +50,7 @@ function ScheduledDeletionCard({ scheduledAt }: { scheduledAt: string }) {
           {t("workspaces.deletion.cancel")}
         </Button>
       </CardContent>
-    </Card>
+    </SectionCard>
   );
 }
 
@@ -57,7 +58,7 @@ function DeleteWorkspaceCard({ name }: { name: string }) {
   const { t } = useLocalizedTranslation();
   const [open, setOpen] = useState(false);
   return (
-    <Card className="border-destructive/50">
+    <SectionCard danger>
       <CardHeader>
         <CardTitle>{t("settings.danger_zone.title")}</CardTitle>
         <CardDescription>{t("settings.danger_zone.description")}</CardDescription>
@@ -68,7 +69,7 @@ function DeleteWorkspaceCard({ name }: { name: string }) {
         </Button>
       </CardContent>
       <DeleteWorkspaceDialog name={name} open={open} onClose={() => setOpen(false)} />
-    </Card>
+    </SectionCard>
   );
 }
 

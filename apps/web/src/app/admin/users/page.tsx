@@ -33,10 +33,8 @@ const UsersPage = () => {
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
-    <Layout pageName={t("admin.users.page_name")} isLoading={isLoading}>
+    <Layout pageName={t("admin.users.page_name")} description={t("admin.users.description")} isLoading={isLoading}>
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-muted-foreground">{t("admin.users.description")}</p>
-
         <div className="flex flex-wrap items-center gap-3">
           <Input
             type="search"
@@ -63,8 +61,8 @@ const UsersPage = () => {
         )}
 
         {users.length > 0 && (
-          <Card>
-            <CardContent>
+          <Card className="py-2">
+            <CardContent className="px-3">
               <UsersTable
                 users={users}
                 currentUserId={currentUserId}

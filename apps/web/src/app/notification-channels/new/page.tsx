@@ -1,7 +1,6 @@
 import Layout from "@/layout";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import CreateNotificationChannel from "../components/create-notification-channel";
-import { BackButton } from "@/components/back-button";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useWorkspacePath } from "@/hooks/useWorkspacePath";
 import { createsDefaultChannel } from "../channel-payload";
@@ -14,9 +13,9 @@ const NewNotificationChannel = () => {
   const isDefault = createsDefaultChannel(searchParams);
 
   return (
-    <Layout pageName={t("notifications.new.title")}>
-      <BackButton to="/notification-channels" />
+    <Layout parent={{ title: t("navigation.notification_channels"), to: "/notification-channels" }} pageName={t("notifications.new.title")}>
       <CreateNotificationChannel
+        hideTitle
         isDefault={isDefault}
         onSuccess={() => navigate(workspacePath("/notification-channels"))}
       />

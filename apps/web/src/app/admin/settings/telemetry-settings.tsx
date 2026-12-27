@@ -8,13 +8,8 @@ import {
   getTelemetryQueryKey,
   putTelemetryMutation,
 } from "@/api/@tanstack/react-query.gen";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-  CardDescription,
-} from "@/components/ui/card";
+import { CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -45,7 +40,7 @@ export const TelemetrySetting = () => {
   });
 
   return (
-    <Card id="usage-statistics">
+    <SectionCard id="usage-statistics">
       <CardHeader>
         <CardTitle>{t("settings.telemetry.title")}</CardTitle>
         <CardDescription>
@@ -106,7 +101,7 @@ export const TelemetrySetting = () => {
           </>
         )}
       </CardContent>
-    </Card>
+    </SectionCard>
   );
 };
 
@@ -132,7 +127,7 @@ export const ErrorReportingSetting = () => {
   });
 
   return (
-    <Card id="error-reports">
+    <SectionCard id="error-reports">
       <CardHeader>
         <CardTitle>{t("settings.error_reporting.title")}</CardTitle>
         <CardDescription>
@@ -181,6 +176,6 @@ export const ErrorReportingSetting = () => {
           </>
         )}
       </CardContent>
-    </Card>
+    </SectionCard>
   );
 };

@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Monitorlaringiz elektron pochtangizni tasdiqlaganingizdan so'ng ishga tushadi.",
       "member_message": "Bu ish maydonining monitorlari egasi elektron pochtasini tasdiqlaganidan so'ng ishga tushadi."
+    },
+    "sso": {
+      "or": "yoki",
+      "continue_with": "{{provider}} orqali davom etish",
+      "errors": {
+        "unavailable": "Kirish provayderiga ulanib bo'lmadi. Keyinroq qayta urinib ko'ring.",
+        "expired": "Kirish yakunlanmadi. Qayta urinib ko'ring.",
+        "email_unverified": "Kirish provayderi email manzilingizni tasdiqlamadi. Administratordan yordam so'rang.",
+        "no_account": "Email manzilingiz uchun hisob yo'q. Administratordan taklif so'rang.",
+        "account_unverified": "Email manzilingiz bilan hisob mavjud, lekin manzil tasdiqlanmagan. Uning parolini tiklang, so'ng qayta kiring.",
+        "account_disabled": "Bu hisob o'chirib qo'yilgan. Administratordan yordam so'rang.",
+        "wrong_code": "Kod noto'g'ri. Qayta urinib ko'ring."
+      }
     }
   },
   "bars": {
@@ -355,8 +368,9 @@
   },
   "common": {
     "active": "Faol",
+    "add_monitors_with_tag": "Etiketli barcha monitorlarni qo'shish",
+    "add_monitors_with_tag_failed": "Etiket monitorlarini qo'shib bo'lmadi",
     "all": "Barchasi",
-    "back": "Orqaga",
     "cancel": "Bekor",
     "clear_all": "Barchasini tozalash",
     "clear_all_filters": "Barcha filterlarni tozalash",
@@ -391,7 +405,6 @@
     "security": "Xavfsizlik",
     "select": "Tanlang",
     "select_monitors": "Monitorlarni tanlang...",
-    "select_tags": "Etiketlarni tanlang",
     "settings": "Sozlamalar",
     "tags": "Etiketlar",
     "unknown": "Noma'lum",
@@ -465,6 +478,12 @@
       "title": "Bu taklifdan foydalanib bo'lmaydi",
       "unknown": "Bu taklifdan foydalanib bo'lmaydi. Yangisini so'rang."
     }
+  },
+  "login_off": {
+    "address_not_allowed": "Kirish oʻchirilgan, shuning uchun Peekaping faqat mahalliy yoki oʻz manzilida ochiladi. Agar {{origin}} sizniki boʻlsa, uni CLIENT_URL ga yozing va Peekapingni qayta ishga tushiring.",
+    "docs_link": "Kirishsiz ishlatish haqida batafsil",
+    "title": "Kirish oʻchirilgan",
+    "warning": "Bu manzilni ocha oladigan har bir kishi Peekapingni, jumladan saqlangan parollar va kalitlarni toʻliq boshqaradi. Uni hech qachon internetga ochmang."
   },
   "maintenance": {
     "card": {
@@ -679,9 +698,7 @@
     "filtering_by_tags": "Taglar bo'yicha filtr",
     "filters": {
       "monitor_status": "Holat",
-      "monitor_status_placeholder": "Monitoring holati",
-      "search_placeholder": "Monitorlarni nomi bo'yicha qidirish...",
-      "status_placeholder": "Holati"
+      "search_placeholder": "Monitorlarni nomi bo'yicha qidirish..."
     },
     "form": {
       "buttons": {
@@ -751,6 +768,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Qabul qilingan holat kodlari",
+          "accepted_status_codes_description": "2XX kabi sinfni tanlang yoki 200 yoki 301 kabi kodni qidirib tanlang. Faqat shu kodni qabul qilish uchun boshqa tanlovlarni olib tashlang.",
           "ignore_tls": "HTTPS saytlar uchun TLS/SSL xatolarini e’tiborsiz qoldiring",
           "ignore_tls_description": "TLS sertifikat tasdiqlashini o'tkazib yuboring. Diqqat bilan foydalaning – bu ulanishlarni xavfsizsiz qiladi.",
           "max_redirects": "Maksimum yo‘naltirishlar",
@@ -835,6 +853,9 @@
         "security_title": "Xavfsizlik",
         "topic_description": "Xabar yuborish uchun Kafka mavzusi"
       },
+      "manual": {
+        "description": "Peekaping hech narsani tekshirmaydi. Monitor shu yerda yoki o‘z sahifasida tanlagan holatingizni saqlaydi."
+      },
       "mongodb": {
         "command_description": "MongoDB buyrug'ini JSON shaklida bajarish. Ko'rsatilmasa, 'ping' bo'ladi.",
         "command_label": "Buyruq (ixtiyoriy)",
@@ -916,6 +937,10 @@
         "title": "Redis Konfiguratsiyasi"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Domen roʻyxati tugashidan 30, 14, 7 va 1 kun oldin hamda muddati tugaganda bir marta bildirishnoma yuboradi.",
+          "label": "Domen muddati tugashidan oldin xabar berish"
+        },
         "intervals": {
           "heartbeat_retry": "Qayta urinish intervali (Har {{seconds}} soniyada qayta urinib ko'rish)",
           "interval_too_short": "{{minimum}} soniyadan kam bo'lmasligi kerak",
@@ -963,6 +988,26 @@
           "selected_proxy": "Tanlangan proksi",
           "title": "Proksi"
         },
+        "slow_response": {
+          "consecutive_description": "Bildirishnoma yuborishdan oldin ketma-ket nechta sekin Up tekshiruvi kerakligi. Javob vaqti me'yoriga qaytganda tiklanish xabari yuboriladi.",
+          "consecutive_invalid": "1 yoki undan katta butun son kiriting",
+          "consecutive_label": "Ketma-ket sekin tekshiruvlar",
+          "description": "Tekshiruvlar muvaffaqiyatli (Up) bo'lsa-da, kutilganidan uzoq davom etganda bildirishnoma yuboradi. Monitor holati yoki uptime % ni o'zgartirmaydi.",
+          "min_ms_description": "Millisekundlarda ixtiyoriy quyi chegara. Bundan tezroq javoblar uchun ogohlantirish yuborilmaydi (tavsiya: 100 ms).",
+          "min_ms_invalid": "0 yoki undan katta butun son kiriting",
+          "min_ms_label": "Minimal chegara (ms)",
+          "mode_baseline": "Odatdagidan sekinroq (24 soatlik o'rtachaning karralisi)",
+          "mode_fixed": "Belgilangan chegara (ms)",
+          "mode_label": "Sekin javob ogohlantirish rejimi",
+          "mode_off": "O'chiq",
+          "multiplier_description": "Javob vaqti 24 soatlik o'rtachaning ushbu karralisidan oshganda ogohlantirish (24 soat ichida kamida 10 ta tekshiruv talab qilinadi).",
+          "multiplier_invalid": "1 dan katta son kiriting",
+          "multiplier_label": "24 soatlik o'rtacha ko'paytuvchisi",
+          "threshold_description": "Javob vaqti millisekundlarda ushbu qiymatdan oshganda ogohlantirish.",
+          "threshold_invalid": "1 ms yoki undan katta butun son kiriting",
+          "threshold_label": "Javob vaqti chegarasi (ms)",
+          "title": "Sekin javob ogohlantirishi"
+        },
         "run_from": {
           "default_locations": "Standart joylashuvlarda ishlaydi",
           "label": "Quyidan ishga tushirish"
@@ -971,6 +1016,12 @@
           "label": "Teglar",
           "no_tags": "Teglar mavjud emas",
           "placeholder": "Taglarni tanlang"
+        },
+        "upside_down": {
+          "description": "Muvaffaqiyatsiz tekshiruv \"{{up}}\", muvaffaqiyatlisi esa \"{{down}}\" deb hisoblanadi. Masalan, yopiq turishi kerak bo'lgan port uchun.",
+          "label": "Teskari rejim",
+          "push_description": "Push monitorni \"{{down}}\" holatiga o'tkazadi, push kelmagan interval esa uni \"{{up}}\" holatiga qaytaradi.",
+          "slow_response_off": "Teskari rejimda sekin javob ogohlantirishlari o'chiq: tekshiruvi muvaffaqiyatsiz bo'lganda monitor \"{{up}}\" holatida bo'ladi."
         }
       },
       "snmp": {
@@ -1020,6 +1071,7 @@
         "http_json_query": "HTTP(s) - JSON soʻrovi",
         "http_keyword": "HTTP(s) - Kalit soʻz",
         "kafka": "Kafka ishlab chiqaruvchisi monitoringi",
+        "manual": "Qo‘lda boshqariladigan monitor (holatni o‘zingiz belgilaysiz)",
         "mongodb": "MongoDB ma'lumotlar bazasini kuzatuvchi",
         "mqtt": "MQTT broker nazorati",
         "mysql": "MySQL/MariaDB kuzatuvchi",
@@ -1031,7 +1083,15 @@
         "snmp": "SNMP nazorati",
         "sqlserver": "Microsoft SQL Server nazorati",
         "tcp": "TCP Port monitori",
+        "websocket": "WebSocket Kuzatuvchisi",
         "smtp": "SMTP pochta serveri monitor"
+      },
+      "websocket": {
+        "ignore_accept": "Noto‘g‘ri Sec-WebSocket-Accept sarlavhasini e’tiborsiz qoldirish",
+        "ignore_accept_description": "Ulanishni ochadigan, lekin qo‘l siqishga noto‘g‘ri javob beradigan server uchun.",
+        "subprotocols": "Subprotokollar",
+        "subprotocols_description": "Bir nechtasini vergul bilan ajrating. Server ularning hech birini qabul qilmasa, monitor o‘chirilgan hisoblanadi.",
+        "title": "WebSocket Ulanishi"
       },
       "smtp": {
         "authentication_title": "Autentifikatsiya (Ixtiyoriy)",
@@ -1062,6 +1122,12 @@
         "use_direct_tls": "Direct TLS (SMTPS) ni ishlatish",
         "use_direct_tls_description": "Direct TLS bog‘lanishini (SMTPS) STARTTLS o‘rniga ishlating. Port 465 uchun majburiy. Agar belgilangan bo‘lmasa, STARTTLS (587/25 portlari uchun) ishlatiladi.",
         "port_465_warning": "Port 465 odatda to'g'ridan-to'g'ri TLS (SMTPS) talab qiladi. Xavfsiz ulanishlar uchun 'Direct TLS (SMTPS) ni ishlatish' ni yoqing."
+      },
+      "sections": {
+        "general": "Nima tekshirilishi va qanday nom bilan ko‘rinishi.",
+        "intervals": "Qanchalik tez-tez tekshirilishi va nechta xato o‘chirilgan deb hisoblanishi.",
+        "notifications": "Holat o‘zgarganda kim xabar oladi.",
+        "organize_title": "Teglar va joylashuv"
       }
     },
     "page": {
@@ -1105,6 +1171,17 @@
           "title": "Monitor ma'lumotlarini tozalash"
         }
       },
+      "domain": {
+        "checking": "Domen qidirilmoqda…",
+        "expired": "Muddati tugagan",
+        "lookup_failed": "Oxirgi soʻrov muvaffaqiyatsiz tugadi.",
+        "lookup_retry": "Bir soat ichida qayta uriniladi.",
+        "no_domain": "Bu nishonning roʻyxatdan oʻtgan domeni yoʻq.",
+        "no_expiry_date": "Reyestr bu domen uchun tugash sanasini bermaydi.",
+        "not_found": "Reyestr bu domenni bilmaydi.",
+        "title": "Domen",
+        "unsupported_tld": "Bu domen reyestri tugash sanalarini RDAP orqali eʼlon qilmaydi."
+      },
       "expiring_soon": "Yaqin muddatda tugaydi",
       "for": "uchun",
       "live_status": "Canli Holati",
@@ -1120,6 +1197,8 @@
       "monitor_for": "monitor qilish uchun",
       "no_certificate_data": "Sertifikat ma'lumotlari yo'q",
       "seconds": "soniyalar",
+      "set_status": "Holatni belgilash",
+      "slow_response_threshold_line": "Chegara: {{ms}} ms",
       "stats": {
         "last_24_hours": "Oxirgi 24 soat",
         "last_30_days": "So'nggi 30 kun",
@@ -1132,10 +1211,15 @@
         "paused": "To'xtatildi",
         "pending": "Kutilmoqda",
         "up": "Onlayn"
-      }
+      },
+      "last_check": "Oxirgi tekshiruv"
     },
     "stale": {
       "not_checked_since": "{{time}} dan beri tekshirilmagan"
+    },
+    "overview": {
+      "down": "O‘chirilgan kuzatishlar: {{number}}",
+      "none_down": "O‘chirilgan kuzatish yo‘q"
     }
   },
   "navigation": {
@@ -1154,6 +1238,7 @@
       "test": "Sinov",
       "testing": "Sinov..."
     },
+    "all_checks": "Barcha tekshiruvlar",
     "aria": {
       "delete": "O'chirish {{name}}"
     },
@@ -1167,6 +1252,27 @@
       "title": "Bildirish kanallari topilmadi"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Konfiguratsiya Apprise serverida saqlangan kalit.",
+        "config_key_label": "Konfiguratsiya kaliti",
+        "custom_message_description": "Maxsus xabar shabloni. Mavjud o'zgaruvchilar",
+        "custom_message_description_2": "Standart xabarni qo‘llash uchun bo‘sh qoldiring.",
+        "custom_message_label": "Maxsus Xabar",
+        "custom_title_description": "Bildirishnoma uchun maxsus sarlavha. Mavjud o'zgaruvchilar: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Ushbu maydonni bo‘sh qoldiring, shunda standart \"Peekaping\" sarlavhasi ishlatiladi.",
+        "custom_title_label": "Maxsus sarlavha",
+        "docs_link": "Qanday sozlash kerak",
+        "format_label": "Xabar formati",
+        "format_text": "Oddiy matn",
+        "send_to_config_key": "Serverda saqlangan konfiguratsiya",
+        "send_to_label": "Qayerga yuborish",
+        "server_url_description": "Apprise serveringizning URL manzili. Ushbu ilovadan kirish mumkinligiga ishonch hosil qiling.",
+        "server_url_label": "Server URL",
+        "services_link": "Qo‘llab-quvvatlanadigan xizmatlar va ularning URL manzillari",
+        "tags_description": "Faqat shu etiketlarga ega xizmatlarga xabar berish. Vergul etiketlarning istalgan birini, bo‘sh joy esa hammasini bildiradi. Etiketsiz xizmatlarga xabar berish uchun bo‘sh qoldiring.",
+        "tags_label": "Etiketlar",
+        "urls_description": "Har qatorda bitta URL, har bir xizmat uchun alohida.",
+        "urls_label": "Apprise URL manzillari"
+      },
       "discord": {
         "bot_display_name_description": "Discord xabarlari yuboruvchisi sifatida paydo bo‘ladigan nom.",
         "bot_display_name_label": "Bot ko'rsatish nomi",
@@ -1285,6 +1391,8 @@
         "authentication_type_token_description": "Autentifikatsiya uchun kirish tokenidan foydalaning.",
         "custom_message_description": "Maxsus xabar mazmuni. Mavjud o'zgaruvchilar",
         "custom_message_label": "Maxsus Xabar",
+        "ignore_tls_description": "Server sertifikatini tekshirmasdan yuborish, o'zi imzolagan sertifikatli shaxsiy server uchun. Ehtiyot bilan foydalaning: yo'ldagi har kim bildirishnomalarni o'qishi va o'zgartirishi mumkin.",
+        "ignore_tls_label": "TLS/SSL xatolarini e'tiborsiz qoldirish",
         "password_required": "Asosiy autentifikatsiya uchun parol talab qilinadi",
         "priority_1": "Min (Eng past)",
         "priority_2": "Past",
@@ -1872,7 +1980,8 @@
         "copy_success": "Copied to clipboard",
         "delete_confirm": "Are you sure you want to delete this API key? This action cannot be undone."
       }
-    }
+    },
+    "sso_only": "Siz SSO orqali kirasiz, shuning uchun hisobingizda parol yo'q."
   },
   "sendgrid": {
     "api_key_description": "SendGrid API kalitingiz. SendGrid hisobingizdagi Sozlamalar → API kalitlari bo'limida birini yaratishingiz mumkin. \"Mail Send\" ruxsatiga ega ekanligiga ishonch hosil qiling.",
@@ -1977,7 +2086,9 @@
         "notificationChannels": "Xabarnoma kanallari",
         "monitors": "Kuzatishlar",
         "maintenances": "Texnik xizmat oynalari",
-        "statusPages": "Holat sahifalari"
+        "statusPages": "Holat sahifalari",
+        "incidents": "Hodisalar",
+        "monitorGroups": "Monitor guruhlari"
       },
       "changes": {
         "tag_reused": "\"{{name}}\" etiketi bu ish maydonida allaqachon bor, shuning uchun uning kuzatishlari shuni ishlatadi.",
@@ -1999,6 +2110,54 @@
         "custom_domain_dropped_over_limit": "{{name}} maxsus domeni qoldirildi: bu ish maydoni rejasida yana bittasi uchun joy yo'q.",
         "retention_capped": "Ma'lumotlarni saqlash muddati {{from}} o'rniga {{to}} kun, bu ish maydoni rejasi ruxsat beradigan eng ko'p muddat.",
         "unknown": "Import {{subject}} ni ({{kind}}) o'zgartirdi."
+      },
+      "kuma": {
+        "title": "Uptime Kuma'dan",
+        "description": "Uptime Kuma 2.x yoki 3.0 o'rnatmasining kuma.db faylini tanlang. Bu yerda biror narsa o'zgarishidan oldin nimalar ko'chirilishini ko'rasiz.",
+        "file_label": "Uptime Kuma ma'lumotlar bazasi (kuma.db)",
+        "guide": "Uptime Kuma'dan qanday o'tiladi",
+        "reading": "{{file}} o'qilmoqda...",
+        "not_kuma": "Bu fayl Uptime Kuma ma'lumotlar bazasi emas.",
+        "damaged": "Bu ma'lumotlar bazasi shikastlangan. Uptime Kuma'ni to'xtating, uning kuma.db faylini qaytadan nusxalang va yangi nusxani tanlang.",
+        "old_version": "Bu ma'lumotlar bazasi Uptime Kuma 1.x dan. Avval Uptime Kuma'ni 2.x ga yangilang, so'ng uning kuma.db faylini tanlang.",
+        "setup_too_large": "Bu ma'lumotlar bazasidagi sozlamalar import qilish uchun juda katta.",
+        "too_large": "Bu fayl bu server qabul qiladiganidan katta. Chegara KUMA_IMPORT_MAX_MB bilan belgilanadi. Uning oldidagi teskari proksining o'z chegarasi bo'lishi mumkin.",
+        "busy": "Server boshqa faylni o'qimoqda. Birozdan so'ng qayta urinib ko'ring.",
+        "settings_changed": "Bu ish maydonining sozlamalari oldindan ko'rishdan keyin o'zgargan. Endi nima o'zgarishini tekshiring, so'ng import qiling.",
+        "unknown": "Server javobi yetib kelmadi, shuning uchun import tugagan bo'lishi mumkin. Qayta import qilishdan oldin monitorlaringizni tekshiring, aks holda hammasi ikki marta qo'shiladi.",
+        "preview_title": "{{file}} dan nimalar ko'chiriladi",
+        "preview_description": "Hali hech narsa o'zgarmadi. Import bu yozuvlarni shu ish maydonida bor yozuvlar yoniga qo'shadi, faol kuzatishlar esa darhol ishlay boshlaydi.",
+        "comes_over": "Ko'chiriladi",
+        "nothing": "Bu ma'lumotlar bazasida import qilsa bo'ladigan hech narsa yo'q.",
+        "left_out": "Ko'chirilmaydi",
+        "changed": "O'zgartirilgan holda ko'chiriladi",
+        "all": "Hammasi Uptime Kuma'dagidek ko'chiriladi.",
+        "paused": "to'xtatilgan",
+        "open_incidents": "Import qilganda holat sahifasi bilan birga ommaga ochiladigan ochiq hodisalar: {{number}}",
+        "loses_channel": "Uni yo'qotadigan kuzatishlar: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping'da {{reason}} turidagi kuzatishlar yo'q.",
+          "invalid": "Peekaping buni qabul qila olmaydi: {{reason}}",
+          "provider": "Peekaping'da {{reason}} uchun xabarnoma kanali yo'q.",
+          "apprise": "Uptime Kuma Apprise'ni o'zi ishga tushiradi, Peekaping esa Apprise API serveri orqali yuboradi. O'z serveringiz manzili bilan Apprise kanalini qo'shing.",
+          "maintenance": "Bu texnik xizmat oynasini import qilib bo'lmaydi: {{reason}}",
+          "setting": "Peekaping'da \"{{reason}}\" kabi sozlama yo'q, shuning uchun u qoldiriladi.",
+          "custom_css": "Maxsus CSS qoldirib ketiladi, chunki u Uptime Kuma sahifasi uchun yozilgan.",
+          "value": "\"{{reason}}\" sozlamasi boshqa qiymat oladi.",
+          "webhook_payload": "Webhook Uptime Kuma'ning emas, Peekaping'ning ma'lumot formatini yuboradi. Uni qabul qiladigan tizimni tekshiring.",
+          "page_group": "Monitor guruhi holat sahifasida bo'la olmaydi, shuning uchun uning o'rniga guruhdagi kuzatishlar turadi.",
+          "name": "Nom Peekaping qabul qiladigan nomga o'zgartiriladi.",
+          "paused_by_group": "To'xtatilgan, chunki Uptime Kuma'da \"{{reason}}\" guruhi to'xtatilgan.",
+          "push_url": "Manzil bu serverda /api/push/ dan /api/v1/push/ ga o'zgaradi. Uni chaqiradigan hamma narsani import qilingan monitor ko'rsatadigan push URL bilan yangilang.",
+          "users": "Foydalanuvchilar: {{number}}. Buning o'rniga odamlarni bu ish maydoniga taklif qiling.",
+          "api_keys": "API kalitlari: {{number}}. Peekaping'da yangilarini yarating.",
+          "incidents": "Holat sahifalaridagi hodisalar: {{number}}",
+          "remote_browsers": "Masofaviy brauzerlar: {{number}}",
+          "retention": "Bu ish maydoni tarixini {{from}} o'rniga {{to}} kun saqlaydi.",
+          "cert_days": "Bu ish maydoni sertifikat muddati tugashi haqida {{from}} o'rniga {{to}} kun oldin ogohlantiradi.",
+          "cert_days_on": "Bu ish maydoni sertifikat muddati tugashi haqida {{to}} kun oldin ogohlantira boshlaydi.",
+          "cert_days_off": "Bu ish maydoni sertifikatlar muddati tugashi haqida ogohlantirishni to'xtatadi."
+        }
       }
     }
   },
@@ -2022,8 +2181,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Ta'sirlangan monitorlar",
-    "affected_monitors_info": "Ushbu texnik xizmat ko‘rsatishdan ta'sirlangan kuzatuvchilarni tanlang",
     "auto_refresh_interval": "Avtomatik yangilash intervali (soniya)",
     "basic_information": "Bosh ma'lumot",
     "create_status_page": "Status sahifasini yaratish",
@@ -2090,7 +2247,52 @@
     "show_locations_info": "Bir nechta joylashuvdan tekshiriladigan monitorlar uchun har bir joylashuvning holati va tarixi ko'rsatiladi",
     "slug_already_used": "Bu manzildan boshqa holat sahifasi allaqachon foydalanmoqda",
     "update_status_page": "Holat sahifasini yangilash",
-    "view_page": "Sahifani ko‘rish"
+    "view_page": "Sahifani ko‘rish",
+    "sections": {
+      "add": "Bo'lim qo'shish",
+      "add_group": "Guruhni bo'lim sifatida qo'shish",
+      "add_group_failed": "Guruhni bo'lim sifatida qo'shib bo'lmadi",
+      "drag_outside": "{{name}} monitori o'z bo'limidan chiqariladi.",
+      "empty": "Bu bo'limda monitorlar yo'q. Bu yerga torting yoki pastda qo'shing.",
+      "move_down": "{{name}} bo'limini pastga surish",
+      "move_up": "{{name}} bo'limini yuqoriga surish",
+      "name": "Bo'lim nomi",
+      "name_required": "Bu bo'lim uchun nom kiriting",
+      "name_too_long": "Bo'lim nomi ko'pi bilan {{max}} ta belgidan iborat bo'lishi mumkin",
+      "outside": "Bo'limsiz monitorlar",
+      "outside_empty": "Monitorni bo'limidan chiqarish uchun uni bu yerga torting.",
+      "remove": "{{name}} bo'limini olib tashlash",
+      "remove_hint": "Bo'lim olib tashlansa, uning monitorlari sahifada bo'limlardan tashqarida qoladi.",
+      "remove_monitor": "{{name}}ni olib tashlash",
+      "unnamed": "{{number}}-bo'lim"
+    },
+    "custom_css": {
+      "label": "Maxsus CSS",
+      "info": "Faqat ommaviy sahifani bezaydi. Boshqa manzillardan shrift, rasm yoki uslublar jadvalini yuklay olmaydi.",
+      "docs_link": "Klass nomlari va qoidalar",
+      "too_long": "Maxsus CSS ko‘pi bilan {{max}} belgidan iborat bo‘lishi mumkin"
+    },
+    "incidents": {
+      "title": "Hodisalar",
+      "info": "Siz hal qilguningizcha ommaviy sahifa tepasida turadigan xabarlar. Har bir o‘zgarish darhol saqlanadi.",
+      "post": "Hodisani e’lon qilish",
+      "edit": "Hodisani tahrirlash",
+      "delete": "Hodisani o‘chirish",
+      "delete_description": "\"{{title}}\" butunlay o‘chiriladi. Saqlab qolish uchun o‘rniga uni hal qilingan deb belgilang.",
+      "message": "Xabar",
+      "severity": "Jiddiylik",
+      "severity_info": "Ma’lumot",
+      "severity_warning": "Ogohlantirish",
+      "severity_critical": "Jiddiy",
+      "title_required": "Sarlavha kiriting",
+      "resolve": "Hal qilish",
+      "reopen": "Qayta ochish",
+      "resolved": "Hal qilindi: {{time}}",
+      "posted": "E’lon qilindi: {{time}}",
+      "updated": "Yangilandi: {{time}}",
+      "none": "Hali hodisalar yo‘q",
+      "save_failed": "Hodisani saqlab bo‘lmadi"
+    }
   },
   "tags": {
     "confirm_delete_description": "Bu amaliyotni bekor qilish mumkin emas. Bu amal {{name}} yorlig'ini doimiy ravishda o'chiradi va u barcha monitorlardan olib tashlanadi.",
@@ -2141,7 +2343,6 @@
     "average": "O'rtacha",
     "last_24_hours": "Oxirgi 24 soat",
     "last_3_hours": "Oxirgi 3 soat",
-    "last_3_months": "So'nggi 3 oy",
     "last_30_minutes": "Oxirgi 30 daqiqa",
     "last_6_hours": "Oxirgi 6 soat",
     "last_7_days": "So‘nggi 7 kun",
@@ -2272,5 +2473,44 @@
     "days": "{{value}} kun",
     "near": "Cheklovga yaqin",
     "reached": "Cheklovda"
+  },
+  "monitor_groups": {
+    "edit": "Guruhlarni tahrirlash",
+    "edit_done": "Tayyor",
+    "new_group": "Yangi guruh",
+    "new_group_inside": "Ichida yangi guruh",
+    "rename": "Nomini o'zgartirish",
+    "move_to": "Ko'chirish",
+    "top_level": "Eng yuqori daraja",
+    "pause_all": "Hammasini to'xtatib turish",
+    "resume_all": "Hammasini davom ettirish",
+    "resume_all_hint": "Bittalab to'xtatilgan monitorlar ham davom etadi.",
+    "actions": "{{name}} uchun amallar",
+    "running_count": "{{total}} tadan {{running}} tasi ishlayapti",
+    "nothing_running": "Hech narsa ishlamayapti",
+    "empty": "Bu guruhda monitor yo'q",
+    "drop_ungrouped": "Guruhdan chiqarish uchun shu yerga tashlang",
+    "move_inside": "Ichiga ko'chirish",
+    "name": "Guruh nomi",
+    "pause_title": "{{name}} ichidagi barcha monitorlar to'xtatilsinmi?",
+    "pause_description": "Bu guruh va uning ichki guruhlaridagi monitorlar davom ettirilmaguncha tekshirilmaydi.",
+    "delete_title": "{{name}} guruhi o'chirilsinmi?",
+    "delete_description": "Uning monitorlari va ichki guruhlari saqlanadi va bir daraja yuqoriga ko'tariladi.",
+    "save_failed": "Guruhni o'zgartirib bo'lmadi",
+    "move_failed": "Ko'chirib bo'lmadi, shuning uchun hammasi joyiga qaytdi",
+    "reorder": "{{name}} tartibini o'zgartirish",
+    "drag_instructions": "Elementni ko'chirish uchun Bo'sh joy yoki Enter tugmasini bosing. Joyini yuqoriga va pastga strelkalari bilan tanlang, so'ng tashlash uchun Bo'sh joy yoki Enter, bekor qilish uchun Escape tugmasini bosing.",
+    "drag_picked_up": "{{name}} olindi.",
+    "drag_no_change": "{{name}} o'z joyida qoladi.",
+    "drag_before": "{{name}} {{target}} oldiga o'tadi.",
+    "drag_after": "{{name}} {{target}} ortiga o'tadi.",
+    "drag_into": "{{name}} {{target}} ichiga o'tadi.",
+    "drag_ungroup": "{{name}} guruhidan chiqariladi.",
+    "drag_top_level": "{{name}} eng yuqori darajaga o'tadi.",
+    "drag_cancelled": "{{name}} ko'chirilishi bekor qilindi.",
+    "group": "Guruh",
+    "none": "Guruhsiz",
+    "add_monitors": "Guruh monitorlarini qo'shish",
+    "add_monitors_failed": "Guruh monitorlarini qo'shib bo'lmadi"
   }
 }

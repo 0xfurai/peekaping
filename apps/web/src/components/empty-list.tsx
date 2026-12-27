@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 
 const EmptyList = ({
@@ -17,25 +18,17 @@ const EmptyList = ({
   secondaryTo?: string;
 }) => {
   const primary = (
-    <button
-      onClick={onClick}
-      className="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors"
-    >
-      {actionText}
-    </button>
+    <Button onClick={onClick}>{actionText}</Button>
   );
   const secondary =
     secondaryActionText && secondaryTo ? (
-      <Link
-        to={secondaryTo}
-        className="inline-flex items-center px-4 py-2 border border-input bg-background rounded-md hover:bg-accent hover:text-accent-foreground transition-colors"
-      >
-        {secondaryActionText}
-      </Link>
+      <Button variant="outline" asChild>
+        <Link to={secondaryTo}>{secondaryActionText}</Link>
+      </Button>
     ) : null;
 
   return (
-    <div className="flex flex-col items-center justify-center py-12 text-center">
+    <div className="flex flex-col items-center justify-center rounded-2xl border bg-card px-6 py-16 text-center shadow-panel">
       <h3 className="text-lg font-semibold mb-2">{title}</h3>
       <p className="text-muted-foreground mb-6 max-w-sm">{text}</p>
       {secondary ? (

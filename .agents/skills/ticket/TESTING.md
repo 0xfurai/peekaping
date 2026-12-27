@@ -90,6 +90,7 @@ PROBE_OFFLINE_AFTER=2m
 PROBE_BOOTSTRAP_TOKEN=e2e-local-probe-token-0123456789abcdef0123456789
 TELEMETRY_URL=http://127.0.0.1:9/v1/ping
 ERROR_REPORTING_DSN=http://public@127.0.0.1:9/1
+RDAP_BOOTSTRAP_URL=http://e2e-target:3033/rdap-servers
 ENV
 export COMPOSE_FILE=docker-compose.dev.sqlite.yml:docker-compose.e2e.yml
 docker build -f apps/server/infra/Dockerfile.probe -t peekaping-probe apps/server   # the remote probe specs start this image
@@ -100,6 +101,8 @@ docker compose down
 ```
 
 `PROBE_OFFLINE_AFTER=2m`, the shortest the server takes, lets `e2e/remote-probe.spec.ts` wait for a stopped probe to be reported offline in about a minute and a half. That spec starts and stops `peekaping-probe` containers itself, on the stack's network (`E2E_PROBE_NETWORK` and `E2E_PROBE_URL` name them when it can't find them).
+
+`RDAP_BOOTSTRAP_URL` makes the domain expiry lookups ask `e2e-target`, which `e2e/domain-expiry.spec.ts` tells when a `.test` domain expires.
 
 `PROBE_BOOTSTRAP_TOKEN` is the token of the local probe (at least 32 characters, any value in a test stack). The api stores it at startup, and the stack's `probe` service sends it. The `probe` service is what checks the monitors. The compose files refuse to start without it.
 
@@ -121,6 +124,26 @@ E2E_MAILPIT_URL=http://localhost:8025 PW_TEST_HTML_REPORT_OPEN=never bunx playwr
 ```
 
 `--grep` leaves the setup project running. Remove the sender lines from `.env` before the next default run: they lock the sender in Admin → Settings, so `e2e/admin-settings.spec.ts` skips, and with no `E2E_MAILPIT_URL` a new database's first user can't verify their email. Open signup allows 5 signups an hour per client address, which the suite stays under (the setup and one spec per run).
+
+The login-off suite (`e2e/login-off.spec.ts`, tagged `@login-off`) needs an install without a login page, so a default run skips it. Add `DISABLE_AUTH=true` to `.env` (without the cloud suite's or the SSO lines: the api refuses to start with them), start the stack, and run only the tagged specs. A database with the e2e admin works too, if that is its only user:
+
+```sh
+echo "DISABLE_AUTH=true" >> .env
+docker compose up -d --build --wait --wait-timeout 120
+PW_TEST_HTML_REPORT_OPEN=never bunx playwright test --grep @login-off
+```
+
+`e2e/sso.spec.ts` signs in through a real Keycloak, which is large, so it only starts with the `sso` compose profile, and the spec skips without `E2E_KEYCLOAK_URL`. Before `docker compose up`, add the provider to `.env`:
+
+```sh
+cat >> .env <<'ENV'
+OIDC_ISSUER_URL=http://keycloak:8180/realms/e2e
+OIDC_CLIENT_ID=peekaping
+OIDC_CLIENT_SECRET=e2e-sso-client-secret
+OIDC_PROVIDER_NAME=Keycloak
+ENV
+export COMPOSE_PROFILES=sso E2E_KEYCLOAK_URL=http://localhost:8180
+```
 
 The usage ping and error reports are on by default, so a test stack must not reach Peekaping's endpoints. The two lines at the end of the `.env` above point them at an address nothing listens on (an empty `ERROR_REPORTING_DSN` would mean Peekaping's own Sentry project, so it is a dead DSN instead). The dev compose files default to the same values, and CI's `.env` sets them. A Go test that starts the app, or sets up error reporting, gives it a server or DSN of its own: `go test ./internal/reporting/` fails on one that doesn't.
 

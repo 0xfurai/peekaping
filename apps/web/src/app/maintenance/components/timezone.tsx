@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { getTimezoneOffsetLabel, sortedTimezones } from "@/lib/timezones";
+import { getSortedTimezones, getTimezoneOffsetLabel } from "@/lib/timezones";
 import { useFormContext } from "react-hook-form";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 
@@ -23,7 +23,7 @@ const Timezone = () => {
   const timezoneOptions = [
     { value: "SAME_AS_SERVER", label: t("maintenance.form.same_as_server") },
     { value: "UTC", label: "UTC" },
-    ...sortedTimezones.map((el) => ({
+    ...getSortedTimezones().map((el) => ({
       value: el,
       label: `${el} (${getTimezoneOffsetLabel(el)})`,
     })),

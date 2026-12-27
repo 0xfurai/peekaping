@@ -12,6 +12,20 @@ type MiddlewareProvider struct {
 	tokenMaker *TokenMaker
 }
 
+// WithLogin is for a route that makes no sense, or is not safe, while login is off (DISABLE_AUTH):
+// one that changes an account or brings a second person in. It answers 403 then.
+func (p *MiddlewareProvider) WithLogin() httpx.Middleware {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if p.tokenMaker.loginOff {
+				httpx.JSON(w, http.StatusForbidden, utils.NewFailResponse(ErrLoginOff.Error()))
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
 // NewMiddlewareProvider creates a new middleware provider
 func NewMiddlewareProvider(tokenMaker *TokenMaker) *MiddlewareProvider {
 	return &MiddlewareProvider{

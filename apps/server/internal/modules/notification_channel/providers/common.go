@@ -9,6 +9,7 @@ import (
 	"peekaping/internal/modules/heartbeat"
 	"peekaping/internal/modules/monitor"
 	"peekaping/internal/validation"
+	"slices"
 	"strings"
 )
 
@@ -71,7 +72,7 @@ func peekapingLink(baseURL string, m *monitor.Model) string {
 	return baseURL + "/monitors/" + m.ID
 }
 
-// monitorAddress returns what a monitor checks: the URL of an HTTP monitor, or the host of a
+// monitorAddress returns what a monitor checks: the URL of an HTTP or WebSocket monitor, or the host of a
 // TCP, ping or DNS monitor (with the port for TCP). It returns "" for other monitor types.
 func monitorAddress(m *monitor.Model) string {
 	if m == nil || m.Config == "" {
@@ -88,7 +89,7 @@ func monitorAddress(m *monitor.Model) string {
 	}
 
 	switch m.Type {
-	case "http", "http-keyword", "http-json-query":
+	case "http", "http-keyword", "http-json-query", "websocket":
 		return cfg.URL
 	case "tcp":
 		if cfg.Host != "" && cfg.Port > 0 {
@@ -104,7 +105,7 @@ func monitorAddress(m *monitor.Model) string {
 }
 
 // shareableAddress returns a title and value for what the monitor checks, plus a link when it is
-// an HTTP(S) URL. Notifications are seen by everyone in the channel, so credentials, query and
+// an HTTP(S) URL. A ws:// or wss:// URL is no link, since a browser can't open one. Notifications are seen by everyone in the channel, so credentials, query and
 // fragment are dropped from URLs. It returns "" for all three when there is no address.
 func shareableAddress(m *monitor.Model) (title, value, link string) {
 	address := monitorAddress(m)
@@ -113,7 +114,7 @@ func shareableAddress(m *monitor.Model) (title, value, link string) {
 	}
 
 	u, err := url.Parse(address)
-	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+	if err != nil || !slices.Contains([]string{"http", "https", "ws", "wss"}, u.Scheme) || u.Host == "" {
 		// A host or host:port, which isn't a link
 		return "Host", address, ""
 	}
@@ -122,6 +123,9 @@ func shareableAddress(m *monitor.Model) (title, value, link string) {
 	u.ForceQuery = false
 	u.Fragment = ""
 	u.RawFragment = ""
+	if u.Scheme == "ws" || u.Scheme == "wss" {
+		return "URL", u.String(), ""
+	}
 	return "URL", u.String(), u.String()
 }
 
@@ -218,4 +222,16 @@ func humanReadableStatusColor(status int) int {
 	default:
 		return 7041664
 	}
+}
+
+// domainAlertID identifies the incident of a domain's expiry, in the form of PagerDuty's dedup key.
+// It isn't the monitor's: the monitor's recovery must not resolve it, and the notifications for the
+// same domain on its later days add to it.
+func domainAlertID(m *monitor.Model) string {
+	return "Peekaping/domain/" + m.ExpiringDomain
+}
+
+// domainAlertTitle is the title of the incident of a domain's expiry
+func domainAlertTitle(m *monitor.Model) string {
+	return "Domain expiry: " + m.ExpiringDomain
 }

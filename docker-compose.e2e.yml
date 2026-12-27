@@ -14,6 +14,11 @@
 # saves in Admin → Settings and removes again. The tests read it through its
 # HTTP API on localhost:8025 (E2E_MAILPIT_URL). A server run natively, outside
 # the stack, sends to localhost:1025 instead (E2E_MAILPIT_SMTP_HOST=localhost).
+#
+# Keycloak is the SSO provider of e2e/sso.spec.ts. It is large, so it only starts with the `sso`
+# profile (COMPOSE_PROFILES=sso). The api and the browser must reach it by one address, the issuer
+# in its tokens: http://keycloak:8180/realms/e2e. The api finds that name on the network, and the
+# spec points its browser's `keycloak` at the published port.
 networks:
   appnet:
 
@@ -60,3 +65,20 @@ services:
       retries: 5
       start_period: 30s
       start_interval: 1s
+
+  keycloak:
+    image: keycloak/keycloak:26.8.4
+    profiles: ["sso"]
+    restart: unless-stopped
+    command: ["start-dev", "--http-port=8180", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    volumes:
+      - ./e2e/keycloak:/opt/keycloak/data/import:ro
+    # Loopback only: the admin password above is public
+    ports:
+      - "127.0.0.1:8180:8180"
+    networks:
+      - default
+      - appnet

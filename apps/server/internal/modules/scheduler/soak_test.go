@@ -38,6 +38,7 @@ import (
 	"peekaping/internal/modules/stale"
 	"peekaping/internal/modules/stats"
 	"peekaping/internal/modules/tag"
+	"peekaping/internal/modules/workspace/workspacetest"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -101,8 +102,9 @@ func TestSoak(t *testing.T) {
 		bus events.EventBus,
 		sqlDB *bun.DB,
 	) error {
+		workspacetest.OldestOrAdd(t, sqlDB)
 		for i := range monitors {
-			if _, err := monitorService.Create(ctx, &monitor.CreateUpdateDto{
+			if _, err := monitorService.Create(ctx, workspacetest.ID, &monitor.CreateUpdateDto{
 				Type:          "http",
 				Name:          fmt.Sprintf("Soak %04d", i),
 				Interval:      int(interval / time.Second),
@@ -136,9 +138,6 @@ func TestSoak(t *testing.T) {
 		return nil
 	}))
 
-	// Start halfway between two rounds of checks, so that the samples, a whole number of
-	// minutes later, are taken while no checks are running
-	time.Sleep(time.Until(nextAligned(time.Now().Add(-interval/2), interval).Add(interval / 2)))
 	startedAt := time.Now()
 	require.NoError(t, s.Start(ctx))
 	watchdogCtx, stopWatchdog := context.WithCancel(ctx)
@@ -186,11 +185,8 @@ func TestSoak(t *testing.T) {
 	}
 	require.Len(t, beats, monitors, "every monitor has heartbeats")
 
-	// A check right away, then one on each multiple of the interval until the stop
-	due := 1
-	for b := nextAligned(startedAt, interval); !b.After(stoppedAt); b = b.Add(interval) {
-		due++
-	}
+	// A check right away, then one in each whole interval until the stop
+	due := 1 + int(stoppedAt.Sub(startedAt)/interval)
 	var (
 		fewest   = due
 		worstGap time.Duration
@@ -213,7 +209,7 @@ func TestSoak(t *testing.T) {
 			}
 		}
 		for _, at := range times[1:] {
-			lateness = append(lateness, at.Sub(at.Truncate(interval)))
+			lateness = append(lateness, at.Sub(nextDue(at, interval, phaseOf(id, interval)).Add(-interval)))
 		}
 	}
 	slices.Sort(lateness)

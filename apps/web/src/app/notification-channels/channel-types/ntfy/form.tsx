@@ -3,6 +3,7 @@ import { FormField, FormItem, FormLabel, FormControl, FormMessage, FormDescripti
 import { SecretInput } from "../../components/saved-secrets";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { useFormContext } from "react-hook-form";
 import * as React from "react";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
@@ -54,6 +55,28 @@ export default function NtfyForm() {
             </FormControl>
             <FormDescription>
               {t("notifications.form.ntfy.server_url_description")}
+            </FormDescription>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+
+      <FormField
+        control={form.control}
+        name="ignore_tls_errors"
+        render={({ field }) => (
+          <FormItem>
+            <div className="flex items-center gap-2">
+              <FormControl>
+                <Switch
+                  checked={field.value || false}
+                  onCheckedChange={field.onChange}
+                />
+              </FormControl>
+              <FormLabel>{t("notifications.form.ntfy.ignore_tls_label")}</FormLabel>
+            </div>
+            <FormDescription>
+              {t("notifications.form.ntfy.ignore_tls_description")}
             </FormDescription>
             <FormMessage />
           </FormItem>

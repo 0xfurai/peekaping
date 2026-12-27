@@ -16,8 +16,6 @@ import (
 	"peekaping/cmd/bun/migrations"
 	"peekaping/internal/config"
 	"peekaping/internal/infra"
-	"peekaping/internal/modules/events"
-	"peekaping/internal/modules/events/eventstest"
 	"peekaping/internal/modules/shared"
 	"peekaping/internal/modules/stats"
 
@@ -29,7 +27,6 @@ import (
 	"github.com/uptrace/bun/driver/pgdriver"
 	"github.com/uptrace/bun/migrate"
 	"go.uber.org/zap"
-	"go.uber.org/zap/zaptest/observer"
 )
 
 // sqliteDB opens an empty SQLite database in a temp dir, with the settings the server uses.
@@ -291,23 +288,6 @@ func TestEachCheckWritesStatsWithOneStatementPerPeriod(t *testing.T) {
 			assert.Equal(t, int64(3), statements.Load()-before, hb.name)
 		}
 	})
-}
-
-func TestFailedStatsAggregationForAHeartbeatIsLogged(t *testing.T) {
-	core, logs := observer.New(zap.ErrorLevel)
-	// No migrations, so there are no stats tables and aggregating fails.
-	svc := stats.NewService(stats.NewSQLRepository(sqliteDB(t)), zap.New(core).Sugar())
-	bus := eventstest.NewBus()
-	svc.RegisterEventHandlers(bus)
-
-	monitorID := uuid.NewString()
-	require.NoError(t, events.Publish(context.Background(), bus, events.HeartbeatEvent,
-		shared.HeartBeatModel{MonitorID: monitorID, Status: shared.MonitorStatusUp, Ping: 100, Time: time.Now()}))
-
-	require.Equal(t, 1, logs.Len())
-	fields := logs.All()[0].ContextMap()
-	assert.Equal(t, monitorID, fields["monitor_id"])
-	assert.Contains(t, fields["error"], "no such table")
 }
 
 func TestSummarizeCountsDownHeartbeats20HoursAgoIn24HourUptime(t *testing.T) {

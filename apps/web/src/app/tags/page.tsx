@@ -10,15 +10,11 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { useSearchParams } from "@/hooks/useSearchParams";
 import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
 import { useDelayedLoading } from "@/hooks/useDelayedLoading";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Label } from "@/components/ui/label";
+import { ListPanel, ListRow, ListSkeleton, ListToolbar } from "@/components/list-panel";
 import EmptyList from "@/components/empty-list";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Pencil, Trash2 } from "lucide-react";
+import { Tag as TagIcon, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,7 +29,6 @@ import { toast } from "sonner";
 import { useMutation } from "@tanstack/react-query";
 import {
   commonMutationErrorHandler,
-  getContrastingTextColor,
   invalidateByPartialQueryKey,
 } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
@@ -129,40 +124,23 @@ const TagsPage = () => {
   return (
     <Layout pageName={t("navigation.tags")} onCreate={handleCreate}>
       <div>
-        <div className="mb-4 space-y-4">
-          <div className="flex flex-col gap-4 sm:flex-row sm:justify-end sm:gap-4 items-end">
-            {hasParams() && (
-              <div className="flex justify-start">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={clearAllFilters}
-                  className="w-fit h-[36px]"
-                >
-                  {t("common.clear_all_filters")}
-                </Button>
-              </div>
-            )}
-            <div className="flex flex-col gap-1 w-full sm:w-auto">
-              <Label htmlFor="search-tags">{t("common.search")}</Label>
-              <Input
-                id="search-tags"
-                placeholder={t("tags.search_placeholder")}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full sm:w-[400px]"
-              />
-            </div>
-          </div>
-        </div>
+        <ListToolbar
+          id="search-tags"
+          label={t("common.search")}
+          placeholder={t("tags.search_placeholder")}
+          value={search}
+          onChange={setSearch}
+        >
+          {hasParams() && (
+            <Button variant="ghost" onClick={clearAllFilters}>
+              {t("common.clear_all_filters")}
+            </Button>
+          )}
+        </ListToolbar>
 
         {/* Tags list */}
         {tags.length === 0 && shouldShowSkeleton && (
-          <div className="space-y-4">
-            {Array.from({ length: 6 }, (_, id) => (
-              <Skeleton className="h-[68px] w-full rounded-xl" key={id} />
-            ))}
-          </div>
+          <ListSkeleton rows={6} />
         )}
 
         {/* No tags state */}
@@ -175,68 +153,54 @@ const TagsPage = () => {
           />
         )}
 
-        {/* Tags grid */}
-        <div className="space-y-4">
-          {tags.map((tag) => (
-            <Card
-              key={tag.id}
-              className="hover:shadow-md transition-shadow py-2"
-            >
-              <CardContent className="px-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4 flex-1">
-                    <Badge
-                      className="px-3 py-1 text-white flex-shrink-0"
-                      style={{
-                        backgroundColor: tag.color,
-                        color: getContrastingTextColor(tag.color!),
-                      }}
-                    >
-                      {tag.name}
-                    </Badge>
-                    <div className="flex-1 min-w-0  hidden sm:block">
-                      {tag.description && (
-                        <p className="text-sm text-muted-foreground truncate">
-                          {tag.description}
-                        </p>
-                      )}
-                    </div>
-                    <div className="text-xs text-muted-foreground mt-1 mr-4 hidden sm:block">
+        {tags.length > 0 && (
+          <ListPanel>
+            {tags.map((tag) => (
+              <ListRow
+                key={tag.id}
+                icon={TagIcon}
+                title={
+                  <span className="flex items-center gap-2">
+                    <span
+                      className="size-2.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: tag.color }}
+                      aria-hidden
+                    />
+                    {tag.name}
+                  </span>
+                }
+                meta={
+                  <span className="flex flex-wrap gap-x-3">
+                    {tag.description && <span className="min-w-0 break-words">{tag.description}</span>}
+                    <span>
                       {t("common.created")}: {new Date(tag.created_at!).toLocaleDateString()}
-                    </div>
-                  </div>
-                  <div className="flex gap-2 flex-shrink-0">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleEdit(tag)}
-                      className="h-8 w-8 p-0"
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleDelete(tag)}
-                      className="h-8 w-8 p-0 text-red-500 hover:text-red-600"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                    </span>
+                  </span>
+                }
+                onClick={() => handleEdit(tag)}
+                actions={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="hover:text-destructive"
+                    aria-label={`${t("common.delete")} ${tag.name}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      handleDelete(tag);
+                    }}
+                  >
+                    <Trash2 />
+                  </Button>
+                }
+              />
+            ))}
+          </ListPanel>
+        )}
 
         {/* Sentinel for infinite scroll */}
         <div ref={sentinelRef} style={{ height: 1 }} />
         {isFetchingNextPage && (
-          <div className="space-y-4">
-            {Array.from({ length: 3 }, (_, i) => (
-              <Skeleton key={i} className="h-[68px] w-full rounded-xl" />
-            ))}
-          </div>
+          <ListSkeleton rows={3} />
         )}
 
         {/* Delete Confirmation Dialog */}
@@ -254,7 +218,7 @@ const TagsPage = () => {
                 onClick={() =>
                   deleteMutation.mutate({ path: { id: selectedTag?.id || "" } })
                 }
-                className="bg-red-500 hover:bg-red-600"
+                className="bg-destructive text-white hover:bg-destructive/90"
                 disabled={deleteMutation.isPending}
               >
                 {t("common.delete")}

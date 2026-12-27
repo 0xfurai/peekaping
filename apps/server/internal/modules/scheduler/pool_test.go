@@ -104,8 +104,8 @@ func TestScheduler_ACheckWaitingForASlotIsCancelledLikeARunningOne(t *testing.T)
 	if h.exec.countFor("a") == 1 {
 		waiting = "b"
 	}
+	eventually(t, 10*time.Second, func() bool { return h.checkOf(waiting) != nil }, "the other check waits for the slot")
 	waited := h.checkOf(waiting)
-	require.NotNil(t, waited, "the other check waits for the slot")
 
 	h.edit(waiting)
 	// The scheduler gets the edit on a goroutine of its own. The slot must still be taken

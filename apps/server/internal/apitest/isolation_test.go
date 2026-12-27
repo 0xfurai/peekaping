@@ -38,6 +38,7 @@ import (
 	"testing"
 	"time"
 
+	"peekaping/internal/modules/domain_expiry"
 	"peekaping/internal/modules/monitor_tls_info"
 	"peekaping/internal/modules/workspace"
 	"peekaping/internal/modules/workspaceport"
@@ -49,7 +50,7 @@ import (
 )
 
 // isolationKinds are the kinds of record that a path or a body names by ID
-var isolationKinds = []string{"monitor", "channel", "proxy", "tag", "maintenance", "status page", "API key", "member", "invite", "invite token"}
+var isolationKinds = []string{"monitor", "channel", "proxy", "tag", "maintenance", "status page", "API key", "member", "invite", "invite token", "monitor group", "incident"}
 
 // isolationIDs are the IDs of the records of one kind each, by kind
 type isolationIDs map[string]string
@@ -129,7 +130,10 @@ func monitorNaming(name, field string, kind string, list bool) func(isolationIDs
 // workspace, by method and path. A new route of that kind needs a case here (docs/adr/0005 section 8):
 // B calls it with A's IDs and gets what it gets for an ID that no record has.
 var isolationCases = map[string]isolationCase{
-	"GET /api/v1/monitors": byID("", listOf()),
+	"GET /api/v1/monitors": byID("", func(ids isolationIDs) []isolationRequest {
+		// A's group holds nothing that B can see
+		return append(listOf()(ids), isolationRequest{name: "in A's group", query: "?group_id=" + ids["monitor group"], own: true, status: http.StatusOK})
+	}),
 	"GET /api/v1/monitors/batch": byID("", func(ids isolationIDs) []isolationRequest {
 		return []isolationRequest{{query: "?ids=" + ids["monitor"], status: http.StatusOK}}
 	}),
@@ -138,7 +142,7 @@ var isolationCases = map[string]isolationCase{
 		for _, link := range []struct {
 			name, field, kind string
 			list              bool
-		}{{"naming a channel", "notification_ids", "channel", true}, {"naming a tag", "tag_ids", "tag", true}, {"naming a proxy", "proxy_id", "proxy", false}} {
+		}{{"naming a channel", "notification_ids", "channel", true}, {"naming a tag", "tag_ids", "tag", true}, {"naming a proxy", "proxy_id", "proxy", false}, {"naming a group", "group_id", "monitor group", false}} {
 			requests = append(requests, monitorNaming(link.name, link.field, link.kind, link.list)(ids)...)
 		}
 		return requests
@@ -148,14 +152,27 @@ var isolationCases = map[string]isolationCase{
 	"PATCH /api/v1/monitors/{id}":      byID("monitor", withBody(map[string]any{"name": "Hijacked", "active": false})),
 	"DELETE /api/v1/monitors/{id}":     byID("monitor", plain),
 	"POST /api/v1/monitors/{id}/reset": byID("monitor", plain),
+	"POST /api/v1/monitors/{id}/move":  byID("monitor", withBody(map[string]any{"group_id": ""})),
 	"GET /api/v1/monitors/{id}/heartbeats": byID("monitor", func(isolationIDs) []isolationRequest {
 		return []isolationRequest{notFound("", nil), {name: "important", query: "?important=true&reverse=true", status: http.StatusNotFound}}
 	}),
 	"GET /api/v1/monitors/{id}/stats/points": byID("monitor", func(isolationIDs) []isolationRequest {
 		return []isolationRequest{{query: "?granularity=hour&since=" + isolationSince, status: http.StatusNotFound}}
 	}),
-	"GET /api/v1/monitors/{id}/stats/uptime": byID("monitor", plain),
-	"GET /api/v1/monitors/{id}/tls":          byID("monitor", plain),
+	"GET /api/v1/monitors/{id}/stats/uptime":  byID("monitor", plain),
+	"GET /api/v1/monitors/{id}/tls":           byID("monitor", plain),
+	"GET /api/v1/monitors/{id}/domain-expiry": byID("monitor", plain),
+
+	"GET /api/v1/monitor-groups": byID("", listOf()),
+	"POST /api/v1/monitor-groups": byID("", func(ids isolationIDs) []isolationRequest {
+		return []isolationRequest{{name: "inside A's group", body: map[string]any{"name": "Doomed", "parent_id": ids["monitor group"]}, status: http.StatusBadRequest}}
+	}),
+	"GET /api/v1/monitor-groups/{id}":         byID("monitor group", plain),
+	"PATCH /api/v1/monitor-groups/{id}":       byID("monitor group", withBody(map[string]any{"name": "Hijacked", "parent_id": ""})),
+	"DELETE /api/v1/monitor-groups/{id}":      byID("monitor group", plain),
+	"POST /api/v1/monitor-groups/{id}/move":   byID("monitor group", withBody(map[string]any{"parent_id": ""})),
+	"POST /api/v1/monitor-groups/{id}/pause":  byID("monitor group", plain),
+	"POST /api/v1/monitor-groups/{id}/resume": byID("monitor group", plain),
 
 	"GET /api/v1/notification-channels": byID("", listOf()),
 	"POST /api/v1/notification-channels": byID("", func(isolationIDs) []isolationRequest {
@@ -202,20 +219,28 @@ var isolationCases = map[string]isolationCase{
 
 	"GET /api/v1/status-pages": byID("", listOf()),
 	"POST /api/v1/status-pages": byID("", func(ids isolationIDs) []isolationRequest {
-		return []isolationRequest{{name: "showing A's monitor", body: with(statusPageBody("Doomed"), "monitor_ids", []string{ids["monitor"]}), status: http.StatusBadRequest}}
+		return []isolationRequest{
+			{name: "showing A's monitor", body: with(statusPageBody("Doomed"), "monitor_ids", []string{ids["monitor"]}), status: http.StatusBadRequest},
+			{name: "with A's monitor in a section", body: with(statusPageBody("Doomed"), "sections", sections(section("Doomed", ids["monitor"]))), status: http.StatusBadRequest},
+		}
 	}),
 	"GET /api/v1/status-pages/{id}": byID("status page", plain),
 	"PATCH /api/v1/status-pages/{id}": byID("status page", func(isolationIDs) []isolationRequest {
 		return []isolationRequest{
 			notFound("title", map[string]any{"title": "Hijacked", "published": false}),
 			notFound("monitors", map[string]any{"monitor_ids": []string{}}),
+			notFound("sections", map[string]any{"sections": sections(section("Hijacked"))}),
 			notFound("domains", map[string]any{"domains": []string{"hijacked.example"}}),
 		}
 	}),
 	"DELETE /api/v1/status-pages/{id}": byID("status page", plain),
 	// the verification state of A's page's domains, and a check of one of them
-	"GET /api/v1/status-pages/domains/{id}":                  byID("status page", plain),
-	"POST /api/v1/status-pages/domains/{id}/{domain}/verify": byID("status page", plain),
+	"GET /api/v1/status-pages/domains/{id}":                   byID("status page", plain),
+	"POST /api/v1/status-pages/domains/{id}/{domain}/verify":  byID("status page", plain),
+	"GET /api/v1/status-pages/incidents/{id}":                 byID("status page", plain),
+	"POST /api/v1/status-pages/incidents/{id}":                byID("status page", withBody(map[string]any{"title": "Hijacked"})),
+	"PATCH /api/v1/status-pages/incidents/{id}/{incidentId}":  byID("status page", withBody(map[string]any{"title": "Hijacked"})),
+	"DELETE /api/v1/status-pages/incidents/{id}/{incidentId}": byID("status page", plain),
 
 	"GET /api/v1/settings/key/{key}": byID("", func(isolationIDs) []isolationRequest {
 		// B has a period of its own, which is not A's
@@ -272,6 +297,11 @@ var isolationCases = map[string]isolationCase{
 		doc.Tags = []workspaceport.Tag{docTag("t1", aliceOnly+"-tag")}
 		doc.StatusPages = []workspaceport.StatusPage{docPage("p1", aliceOnly+"-page")}
 		return []isolationRequest{{name: "named like A's", body: doc, status: http.StatusOK, own: true, sameName: true}}
+	}),
+	"POST /api/v1/workspace/import/kuma": byID("", func(isolationIDs) []isolationRequest {
+		// The file goes through the import above once it is read, and TestKumaImport_StaysInItsWorkspace
+		// sends one named like another workspace's records
+		return []isolationRequest{{name: "not a database", body: "not a database", status: http.StatusBadRequest, own: true}}
 	}),
 	"GET /api/v1/workspace/export/heartbeats": byID("", func(isolationIDs) []isolationRequest {
 		// B's file holds the heartbeats of B's monitors: none of A's, which A's monitor IDs would show
@@ -465,19 +495,25 @@ func newIsolationWorld(t *testing.T, a *app) *isolationWorld {
 	proxy := decode[created](t, a.request(t, http.MethodPost, "/api/v1/proxies", proxyBody(aliceOnly+".example"), a.asAdmin), http.StatusCreated).ID
 	tag := decode[created](t, a.request(t, http.MethodPost, "/api/v1/tags", tagBody(aliceOnly+"-tag"), a.asAdmin), http.StatusCreated).ID
 	monitor := a.createMonitorWithHistory(t, aliceOnly+" monitor", channel, tag)
-	require.NoError(t, a.container.Invoke(func(tls monitor_tls_info.Repository) error {
+	group := a.createGroup(t, aliceOnly+" group", "").ID
+	require.Equal(t, http.StatusOK, a.request(t, http.MethodPatch, "/api/v1/monitors/"+monitor, map[string]any{"group_id": group}, a.asAdmin).Code)
+	require.NoError(t, a.container.Invoke(func(tls monitor_tls_info.Repository, domains domain_expiry.Repository) error {
+		if err := domains.Save(context.Background(), &domain_expiry.State{MonitorID: monitor, Domain: aliceOnly + ".example", NextLookupAt: time.Now()}); err != nil {
+			return err
+		}
 		_, err := tls.Upsert(context.Background(), monitor, `{"valid":true}`)
 		return err
 	}))
 	maintenance := decode[created](t, a.request(t, http.MethodPost, "/api/v1/maintenances", with(maintenanceBody(aliceOnly+" window"), "monitor_ids", []string{monitor}), a.asAdmin), http.StatusCreated).ID
 	page := a.createStatusPage(t, statusPage{slug: aliceOnly + "-page", published: true, monitors: []string{monitor}, domains: []string{aliceOnly + ".example.com"}})
+	incident := a.postIncident(t, page, map[string]any{"title": aliceOnly + " incident"}).ID
 	key := a.createKey(t, aliceOnly+" key", a.asAdmin)
 	invited := a.invite(t, aliceOnly+"-invitee@example.com", "member", a.asAdmin)
 	decode[settingResponse](t, a.request(t, http.MethodPut, retentionPath, map[string]any{"value": aliceRetention, "type": "int"}, a.asAdmin), http.StatusOK)
 	for _, k := range decode[[]apiKeyResponse](t, a.request(t, http.MethodGet, "/api/v1/api-keys", nil, a.asAdmin), http.StatusOK) {
 		w.aliceKeys = append(w.aliceKeys, k.ID)
 	}
-	for kind, id := range map[string]string{"monitor": monitor, "channel": channel, "proxy": proxy, "tag": tag, "maintenance": maintenance, "status page": page, "API key": key, "member": a.userID(t, adminEmail), "invite": invited.ID, "invite token": invited.Token} {
+	for kind, id := range map[string]string{"monitor group": group, "monitor": monitor, "channel": channel, "proxy": proxy, "tag": tag, "maintenance": maintenance, "status page": page, "incident": incident, "API key": key, "member": a.userID(t, adminEmail), "invite": invited.ID, "invite token": invited.Token} {
 		w.ids[kind] = id
 		w.missing[kind] = uuid.NewString()
 	}
@@ -488,6 +524,7 @@ func newIsolationWorld(t *testing.T, a *app) *isolationWorld {
 		m.create(t, a, "bobs "+m.name, w.bob)
 	}
 	a.createMonitorAs(t, w.bob, "Bobs", "bobs-token")
+	decode[created](t, a.request(t, http.MethodPost, groupsPath, map[string]any{"name": "Bobs group"}, w.bob), http.StatusCreated)
 	a.invite(t, "bobs-invitee@example.com", "member", w.bob)
 	return w
 }
@@ -517,6 +554,7 @@ func (w *isolationWorld) build(t *testing.T, key string, c isolationCase, r isol
 	method, path, _ := strings.Cut(key, " ")
 	path = strings.ReplaceAll(path, "{key}", "KEEP_DATA_PERIOD_DAYS")
 	path = strings.ReplaceAll(path, "{domain}", aliceOnly+".example.com") // the domain of A's status page
+	path = strings.ReplaceAll(path, "{incidentId}", ids["incident"])      // an incident of A's status page
 	if c.kind != "" {
 		path = strings.ReplaceAll(strings.ReplaceAll(path, "{id}", ids[c.kind]), "{userId}", ids[c.kind])
 	}
@@ -606,9 +644,11 @@ func (w *isolationWorld) apiView(t *testing.T) map[string]string {
 	paths := []string{
 		"/api/v1/monitors", "/api/v1/monitors/" + w.ids["monitor"], "/api/v1/monitors/" + w.ids["monitor"] + "/heartbeats",
 		"/api/v1/monitors/" + w.ids["monitor"] + "/stats/uptime", "/api/v1/monitors/" + w.ids["monitor"] + "/tls",
+		"/api/v1/monitors/" + w.ids["monitor"] + "/domain-expiry",
 		"/api/v1/notification-channels", "/api/v1/notification-channels/" + w.ids["channel"],
 		"/api/v1/proxies", "/api/v1/proxies/" + w.ids["proxy"],
 		"/api/v1/tags", "/api/v1/tags/" + w.ids["tag"],
+		"/api/v1/monitor-groups", "/api/v1/monitor-groups/" + w.ids["monitor group"],
 		"/api/v1/maintenances", "/api/v1/maintenances/" + w.ids["maintenance"],
 		"/api/v1/status-pages", "/api/v1/status-pages/" + w.ids["status page"],
 		"/api/v1/api-keys", "/api/v1/api-keys/" + w.ids["API key"],
@@ -724,6 +764,7 @@ func TestIsolation_AMemberOfAnotherWorkspaceReachesNothingOfThisOne(t *testing.T
 		require.NotEmpty(t, before.db["monitors"])
 		require.NotEmpty(t, before.db["heartbeats"])
 		require.NotEmpty(t, before.db["monitor_tls_info"])
+		require.NotEmpty(t, before.db["monitor_domain_expiry"])
 
 		t.Run("as a member", func(t *testing.T) {
 			w.walk(t, w.bob, false, func(string) bool { return false })

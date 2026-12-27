@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "メールアドレスを確認すると、モニターが開始されます。",
       "member_message": "このワークスペースのモニターは、オーナーがメールアドレスを確認すると開始されます。"
+    },
+    "sso": {
+      "or": "または",
+      "continue_with": "{{provider}} で続行",
+      "errors": {
+        "unavailable": "サインインプロバイダーに接続できません。後でもう一度お試しください。",
+        "expired": "サインインが完了しませんでした。もう一度お試しください。",
+        "email_unverified": "サインインプロバイダーがメールアドレスを確認しませんでした。管理者に問い合わせてください。",
+        "no_account": "このメールアドレスのアカウントはありません。管理者に招待を依頼してください。",
+        "account_unverified": "このメールアドレスのアカウントはありますが、アドレスが確認されていません。パスワードをリセットしてから、もう一度サインインしてください。",
+        "account_disabled": "このアカウントは無効になっています。管理者に問い合わせてください。",
+        "wrong_code": "コードが正しくありません。もう一度お試しください。"
+      }
     }
   },
   "bars": {
@@ -355,8 +368,9 @@
   },
   "common": {
     "active": "アクティブ",
+    "add_monitors_with_tag": "タグの監視対象をすべて追加",
+    "add_monitors_with_tag_failed": "タグの監視対象を追加できませんでした",
     "all": "すべて",
-    "back": "戻る",
     "cancel": "キャンセル",
     "clear_all": "すべてクリア",
     "clear_all_filters": "すべてのフィルターをクリア",
@@ -391,7 +405,6 @@
     "security": "セキュリティ",
     "select": "選択",
     "select_monitors": "監視対象を選択...",
-    "select_tags": "タグを選択",
     "settings": "設定",
     "tags": "タグ",
     "unknown": "不明",
@@ -465,6 +478,12 @@
       "title": "この招待は使用できません",
       "unknown": "この招待は使用できません。新しい招待を依頼してください。"
     }
+  },
+  "login_off": {
+    "address_not_allowed": "ログインがオフのため、Peekaping はローカルアドレスか自身のアドレスでのみ開きます。{{origin}} がご自身のものであれば、CLIENT_URL に設定して Peekaping を再起動してください。",
+    "docs_link": "ログインなしでの運用について詳しく見る",
+    "title": "ログインはオフです",
+    "warning": "このアドレスを開ける人は誰でも、保存されたパスワードやキーを含め、Peekaping を完全に操作できます。絶対にインターネットに公開しないでください。"
   },
   "maintenance": {
     "card": {
@@ -679,9 +698,7 @@
     "filtering_by_tags": "タグでフィルタリング",
     "filters": {
       "monitor_status": "ステータス",
-      "monitor_status_placeholder": "監視状況",
-      "search_placeholder": "名前でモニターを検索…",
-      "status_placeholder": "ステータス"
+      "search_placeholder": "名前でモニターを検索…"
     },
     "form": {
       "buttons": {
@@ -751,6 +768,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "許容ステータスコード",
+          "accepted_status_codes_description": "2XX などのクラスを選ぶか、200 や 301 などのコードを検索して選択します。そのコードだけを受け入れるには、ほかの選択を外してください。",
           "ignore_tls": "HTTPSサイトのTLS/SSLエラーを無視する",
           "ignore_tls_description": "TLS証明書の検証をスキップします。注意して使用してください - 接続の安全性が低下します。",
           "max_redirects": "最大リダイレクト数",
@@ -835,6 +853,9 @@
         "security_title": "セキュリティ",
         "topic_description": "メッセージを送信する Kafka トピック"
       },
+      "manual": {
+        "description": "Peekaping は何もチェックしません。モニターは、ここまたはモニターのページで選んだステータスを保ちます。"
+      },
       "mongodb": {
         "command_description": "MongoDB コマンドを JSON 形式で実行します。指定がない場合はデフォルトで ping が使用されます。",
         "command_label": "コマンド（任意）",
@@ -916,6 +937,10 @@
         "title": "Redis設定"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "ドメイン登録の期限切れの30日前、14日前、7日前、1日前と、期限が切れたときに1回通知を送信します。",
+          "label": "ドメインの有効期限前に通知する"
+        },
         "intervals": {
           "heartbeat_retry": "ハートビートリトライ間隔（{{seconds}} 秒ごとにリトライ）",
           "interval_too_short": "{{minimum}}秒より短くすることはできません",
@@ -963,6 +988,26 @@
           "selected_proxy": "選択済みプロキシ",
           "title": "プロキシ"
         },
+        "slow_response": {
+          "consecutive_description": "通知を送信するまでに必要な連続した低速 Up チェック回数。応答時間が正常に戻ると復旧メッセージが送信されます。",
+          "consecutive_invalid": "1 以上の整数を入力してください",
+          "consecutive_label": "連続低速チェック回数",
+          "description": "チェックは成功 (Up) でも想定より時間がかかった場合に通知します。モニターのステータスや稼働率 % は変更されません。",
+          "min_ms_description": "ミリ秒単位の任意の下限値。この値より速い応答ではアラートが発生しません（推奨: 100 ms）。",
+          "min_ms_invalid": "0 以上の整数を入力してください",
+          "min_ms_label": "最小しきい値下限 (ms)",
+          "mode_baseline": "通常より遅い（24時間平均の倍率）",
+          "mode_fixed": "固定しきい値 (ms)",
+          "mode_label": "応答遅延アラートモード",
+          "mode_off": "オフ",
+          "multiplier_description": "応答時間が24時間平均のこの倍率を超えた場合にアラートします（24時間履歴に10回以上のチェックが必要）。",
+          "multiplier_invalid": "1 より大きい数値を入力してください",
+          "multiplier_label": "24時間平均の倍率",
+          "threshold_description": "応答時間がこの値（ミリ秒）を超えた場合にアラートします。",
+          "threshold_invalid": "1 ms 以上の整数を入力してください",
+          "threshold_label": "応答時間しきい値 (ms)",
+          "title": "応答遅延アラート"
+        },
         "run_from": {
           "default_locations": "デフォルトのロケーションで実行されます",
           "label": "実行元"
@@ -971,6 +1016,12 @@
           "label": "タグ",
           "no_tags": "タグがありません",
           "placeholder": "タグを選択"
+        },
+        "upside_down": {
+          "description": "失敗したチェックを「{{up}}」、成功したチェックを「{{down}}」として扱います。たとえば、閉じたままにしておくべきポートの監視に使えます。",
+          "label": "反転モード",
+          "push_description": "プッシュを受け取るとモニターは「{{down}}」になり、プッシュのない間隔が過ぎると「{{up}}」に戻ります。",
+          "slow_response_off": "反転モードでは応答遅延アラートはオフになります。チェックが失敗したときにモニターが「{{up}}」になるためです。"
         }
       },
       "snmp": {
@@ -1020,6 +1071,7 @@
         "http_json_query": "HTTP(s) - JSON クエリ",
         "http_keyword": "HTTP(s) - キーワード",
         "kafka": "Kafkaプロデューサー監視",
+        "manual": "手動モニター（ステータスを自分で設定）",
         "mongodb": "MongoDB データベースモニター",
         "mqtt": "MQTTブローカー監視",
         "mysql": "MySQL/MariaDB 監視",
@@ -1031,7 +1083,15 @@
         "snmp": "SNMP監視",
         "sqlserver": "Microsoft SQL Server 監視",
         "tcp": "TCPポートモニター",
+        "websocket": "WebSocketモニター",
         "smtp": "SMTPメールサーバー監視"
+      },
+      "websocket": {
+        "ignore_accept": "誤った Sec-WebSocket-Accept ヘッダーを無視する",
+        "ignore_accept_description": "接続は開くものの、ハンドシェイクに正しく応答しないサーバー向けです。",
+        "subprotocols": "サブプロトコル",
+        "subprotocols_description": "複数ある場合はカンマで区切ります。サーバーがどれも受け入れない場合、モニターは停止になります。",
+        "title": "WebSocket接続"
       },
       "smtp": {
         "authentication_title": "認証（オプション）",
@@ -1062,6 +1122,12 @@
         "use_direct_tls": "直接TLS（SMTPS）を使用",
         "use_direct_tls_description": "STARTTLS の代わりに直接 TLS 接続（SMTPS）を使用します。ポート 465 で必須です。チェックを外すと STARTTLS（ポート 587/25）を使用します。",
         "port_465_warning": "ポート465は通常、直接TLS（SMTPS）が必要です。安全な接続のために「直接TLS（SMTPS）を使用」を有効にしてください。"
+      },
+      "sections": {
+        "general": "チェックする対象と、表示する名前です。",
+        "intervals": "チェックの間隔と、停止と判断するまでの失敗回数です。",
+        "notifications": "ステータスが変わったときの通知先です。",
+        "organize_title": "タグと場所"
       }
     },
     "page": {
@@ -1105,6 +1171,17 @@
           "title": "監視データをリセット"
         }
       },
+      "domain": {
+        "checking": "ドメインを照会しています…",
+        "expired": "期限切れ",
+        "lookup_failed": "前回の照会に失敗しました。",
+        "lookup_retry": "1時間以内に再試行します。",
+        "no_domain": "この監視対象には登録ドメインがありません。",
+        "no_expiry_date": "レジストリはこのドメインの有効期限を提供していません。",
+        "not_found": "レジストリにこのドメインの情報がありません。",
+        "title": "ドメイン",
+        "unsupported_tld": "このドメインのレジストリは RDAP で有効期限を公開していません。"
+      },
       "expiring_soon": "まもなく期限切れ",
       "for": "対象",
       "live_status": "ライブステータス",
@@ -1120,6 +1197,8 @@
       "monitor_for": "監視対象",
       "no_certificate_data": "証明書データなし",
       "seconds": "秒",
+      "set_status": "ステータスを設定",
+      "slow_response_threshold_line": "しきい値: {{ms}} ms",
       "stats": {
         "last_24_hours": "過去 24 時間",
         "last_30_days": "過去30日",
@@ -1132,10 +1211,15 @@
         "paused": "停止中",
         "pending": "保留中",
         "up": "稼働中"
-      }
+      },
+      "last_check": "最終チェック"
     },
     "stale": {
       "not_checked_since": "{{time}} 以降チェックされていません"
+    },
+    "overview": {
+      "down": "停止中のモニター: {{number}}",
+      "none_down": "停止中のモニターはありません"
     }
   },
   "navigation": {
@@ -1154,6 +1238,7 @@
       "test": "テスト",
       "testing": "テスト中…"
     },
+    "all_checks": "すべてのチェック",
     "aria": {
       "delete": "削除 {{name}}"
     },
@@ -1167,6 +1252,27 @@
       "title": "通知チャンネルが見つかりません"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Appriseサーバーで設定が保存されているキーです。",
+        "config_key_label": "設定キー",
+        "custom_message_description": "カスタムメッセージテンプレート。利用可能な変数",
+        "custom_message_description_2": "空欄のままにすると、デフォルトのメッセージが使用されます。",
+        "custom_message_label": "カスタムメッセージ",
+        "custom_title_description": "通知のカスタムタイトル。利用可能な変数: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}。空欄にすると、デフォルトの「Peekaping」タイトルが使用されます。",
+        "custom_title_label": "カスタムタイトル",
+        "docs_link": "設定方法",
+        "format_label": "メッセージ形式",
+        "format_text": "プレーンテキスト",
+        "send_to_config_key": "サーバーに保存された設定",
+        "send_to_label": "送信先",
+        "server_url_description": "AppriseサーバーのURLです。このアプリケーションからアクセスできることを確認してください。",
+        "server_url_label": "サーバーURL",
+        "services_link": "対応サービスとURL",
+        "tags_description": "これらのタグを持つサービスにのみ通知します。カンマはいずれかのタグ、スペースはすべてのタグを意味します。空欄のままにすると、タグのないサービスに通知します。",
+        "tags_label": "タグ",
+        "urls_description": "1行に1つずつ、通知するサービスごとのURLを入力します。",
+        "urls_label": "Apprise URL"
+      },
       "discord": {
         "bot_display_name_description": "Discordメッセージの送信者として表示される名前です。",
         "bot_display_name_label": "ボット表示名",
@@ -1285,6 +1391,8 @@
         "authentication_type_token_description": "認証にアクセストークンを使用してください。",
         "custom_message_description": "カスタムメッセージ内容。利用可能な変数",
         "custom_message_label": "カスタムメッセージ",
+        "ignore_tls_description": "サーバーの証明書を確認せずに送信します。自己署名証明書を使うセルフホストのサーバー向けです。注意して使ってください。途中の第三者が通知を読んだり書き換えたりできます。",
+        "ignore_tls_label": "TLS/SSL エラーを無視",
         "password_required": "基本認証にはパスワードが必須です",
         "priority_1": "最小（最低）",
         "priority_2": "低",
@@ -1873,7 +1981,8 @@
         "copy_success": "クリップボードにコピーしました",
         "delete_confirm": "このAPIキーを削除してもよろしいですか？この操作は元に戻せません。"
       }
-    }
+    },
+    "sso_only": "SSO でサインインしているため、アカウントにパスワードはありません。"
   },
   "sendgrid": {
     "api_key_description": "SendGrid API キー。SendGrid アカウントの設定 → API キーで作成できます。'Mail Send' 権限が付与されていることを確認してください。",
@@ -1978,7 +2087,9 @@
         "notificationChannels": "通知チャンネル",
         "monitors": "モニター",
         "maintenances": "メンテナンス時間帯",
-        "statusPages": "ステータスページ"
+        "statusPages": "ステータスページ",
+        "incidents": "インシデント",
+        "monitorGroups": "モニターグループ"
       },
       "changes": {
         "tag_reused": "タグ「{{name}}」はすでにこのワークスペースにあるため、そのモニターはこのタグを使います。",
@@ -2000,6 +2111,54 @@
         "custom_domain_dropped_over_limit": "カスタムドメイン{{name}}は除外されました。このワークスペースのプランには、もう1つ追加する余裕がありません。",
         "retention_capped": "データ保存期間は{{from}}日ではなく{{to}}日です。これはこのワークスペースのプランで許可される最長の期間です。",
         "unknown": "インポートにより{{subject}}（{{kind}}）が変更されました。"
+      },
+      "kuma": {
+        "title": "Uptime Kumaから",
+        "description": "Uptime Kuma 2.xまたは3.0のインストールにあるkuma.dbファイルを選択してください。ここで何かが変更される前に、何が移行されるかを確認できます。",
+        "file_label": "Uptime Kumaのデータベース（kuma.db）",
+        "guide": "Uptime Kumaから乗り換える方法",
+        "reading": "{{file}}を読み込み中...",
+        "not_kuma": "このファイルはUptime Kumaのデータベースではありません。",
+        "damaged": "このデータベースは破損しています。Uptime Kumaを停止し、kuma.dbをもう一度コピーして、新しいコピーを選択してください。",
+        "old_version": "このデータベースはUptime Kuma 1.xのものです。先にUptime Kumaを2.xにアップグレードしてから、そのkuma.dbを選択してください。",
+        "setup_too_large": "このデータベースの設定内容は大きすぎるためインポートできません。",
+        "too_large": "このファイルは、このサーバーが受け付けるサイズを超えています。上限はKUMA_IMPORT_MAX_MBで設定します。手前のリバースプロキシに独自の上限がある場合もあります。",
+        "busy": "サーバーは別のファイルを読み込み中です。しばらくしてからもう一度お試しください。",
+        "settings_changed": "プレビューの後にこのワークスペースの設定が変更されました。変更内容をもう一度確認してからインポートしてください。",
+        "unknown": "サーバーの応答が届かなかったため、インポートは完了している可能性があります。もう一度インポートする前にモニターを確認してください。確認しないと、すべてが二重に追加されることがあります。",
+        "preview_title": "{{file}}から移行されるもの",
+        "preview_description": "まだ何も変更されていません。インポートすると、これらのレコードはこのワークスペースにすでにあるものと並んで追加され、有効なモニターはすぐに実行を開始します。",
+        "comes_over": "移行されるもの",
+        "nothing": "このデータベースにはインポートできるものがありません。",
+        "left_out": "移行されないもの",
+        "changed": "変更して移行されるもの",
+        "all": "すべてUptime Kumaのとおりに移行されます。",
+        "paused": "一時停止中",
+        "open_incidents": "インポートするとステータスページとともに公開される未解決のインシデント: {{number}}",
+        "loses_channel": "この通知チャンネルが外れるモニター: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekapingには{{reason}}タイプのモニターがありません。",
+          "invalid": "Peekapingではこれを取り込めません: {{reason}}",
+          "provider": "Peekapingには{{reason}}用の通知チャンネルがありません。",
+          "apprise": "Uptime Kumaは自身でAppriseを実行しますが、PeekapingはApprise APIサーバーを通じて送信します。お使いのサーバーのアドレスでAppriseチャンネルを追加してください。",
+          "maintenance": "このメンテナンス時間帯はインポートできません: {{reason}}",
+          "setting": "Peekapingには「{{reason}}」のような設定がないため、除外されます。",
+          "custom_css": "カスタムCSSはUptime Kumaのページ用に書かれているため、取り込まれません。",
+          "value": "設定「{{reason}}」は別の値になります。",
+          "webhook_payload": "WebhookはUptime KumaではなくPeekapingのデータ形式で送信します。受信側を確認してください。",
+          "page_group": "モニターグループはステータスページに表示できないため、代わりにグループ内のモニターが表示されます。",
+          "name": "名前はPeekapingが受け付けるものに変更されます。",
+          "paused_by_group": "Uptime Kumaでグループ「{{reason}}」が一時停止されているため、一時停止になります。",
+          "push_url": "このサーバーではアドレスが/api/push/から/api/v1/push/に変わります。呼び出している側を、インポートしたモニターに表示されるプッシュURLに更新してください。",
+          "users": "ユーザー: {{number}}。代わりに、このワークスペースにメンバーを招待してください。",
+          "api_keys": "APIキー: {{number}}。Peekapingで新しく作成してください。",
+          "incidents": "ステータスページのインシデント: {{number}}",
+          "remote_browsers": "リモートブラウザ: {{number}}",
+          "retention": "このワークスペースは履歴を{{from}}日ではなく{{to}}日間保存します。",
+          "cert_days": "このワークスペースは証明書の期限切れを{{from}}日前ではなく{{to}}日前に通知します。",
+          "cert_days_on": "このワークスペースは証明書の期限切れを{{to}}日前に通知するようになります。",
+          "cert_days_off": "このワークスペースは証明書の期限切れを通知しなくなります。"
+        }
       }
     }
   },
@@ -2023,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "影響を受けたモニター",
-    "affected_monitors_info": "このメンテナンスで影響を受けるモニターを選択",
     "auto_refresh_interval": "自動更新間隔（秒）",
     "basic_information": "基本情報",
     "create_status_page": "ステータスページを作成",
@@ -2091,7 +2248,52 @@
     "show_locations_info": "複数の場所からチェックされるモニターについて、場所ごとのステータスと履歴を表示します",
     "slug_already_used": "このアドレスは別のステータスページですでに使用されています",
     "update_status_page": "ステータスページを更新",
-    "view_page": "ページを表示"
+    "view_page": "ページを表示",
+    "sections": {
+      "add": "セクションを追加",
+      "add_group": "グループをセクションとして追加",
+      "add_group_failed": "グループをセクションとして追加できませんでした",
+      "drag_outside": "{{name}} はセクションから外れます。",
+      "empty": "このセクションには監視対象がありません。ここにドラッグするか、下で追加してください。",
+      "move_down": "セクション「{{name}}」を下へ移動",
+      "move_up": "セクション「{{name}}」を上へ移動",
+      "name": "セクション名",
+      "name_required": "このセクションの名前を入力してください",
+      "name_too_long": "セクション名は {{max}} 文字以内で入力してください",
+      "outside": "セクションに属さない監視対象",
+      "outside_empty": "監視対象をここにドラッグすると、セクションから外れます。",
+      "remove": "セクション「{{name}}」を削除",
+      "remove_hint": "セクションを削除しても、その監視対象はセクションの外でページに残ります。",
+      "remove_monitor": "{{name}} を削除",
+      "unnamed": "セクション {{number}}"
+    },
+    "custom_css": {
+      "label": "カスタム CSS",
+      "info": "公開ページにのみ適用されます。他のアドレスからフォント、画像、スタイルシートを読み込むことはできません。",
+      "docs_link": "クラス名とルール",
+      "too_long": "カスタム CSS は {{max}} 文字以内で入力してください"
+    },
+    "incidents": {
+      "title": "インシデント",
+      "info": "解決するまで公開ページの上部に表示されるお知らせです。変更はすぐに保存されます。",
+      "post": "インシデントを投稿",
+      "edit": "インシデントを編集",
+      "delete": "インシデントを削除",
+      "delete_description": "「{{title}}」は完全に削除されます。残しておくには、代わりに解決済みにしてください。",
+      "message": "メッセージ",
+      "severity": "重大度",
+      "severity_info": "情報",
+      "severity_warning": "警告",
+      "severity_critical": "重大",
+      "title_required": "タイトルを入力してください",
+      "resolve": "解決",
+      "reopen": "再オープン",
+      "resolved": "解決: {{time}}",
+      "posted": "投稿: {{time}}",
+      "updated": "更新: {{time}}",
+      "none": "インシデントはまだありません",
+      "save_failed": "インシデントを保存できませんでした"
+    }
   },
   "tags": {
     "confirm_delete_description": "この操作は元に戻せません。タグ「{{name}}」を永久に削除し、すべてのモニターからも削除されます。",
@@ -2142,7 +2344,6 @@
     "average": "平均",
     "last_24_hours": "過去24時間",
     "last_3_hours": "過去 3 時間",
-    "last_3_months": "直近3か月",
     "last_30_minutes": "過去30分",
     "last_6_hours": "直近6時間",
     "last_7_days": "過去7日間",
@@ -2273,5 +2474,44 @@
     "days": "{{value}} 日",
     "near": "上限に近づいています",
     "reached": "上限に達しています"
+  },
+  "monitor_groups": {
+    "edit": "グループを編集",
+    "edit_done": "完了",
+    "new_group": "新しいグループ",
+    "new_group_inside": "中に新しいグループ",
+    "rename": "名前を変更",
+    "move_to": "移動先",
+    "top_level": "最上位",
+    "pause_all": "すべて一時停止",
+    "resume_all": "すべて再開",
+    "resume_all_hint": "個別に一時停止した監視対象も再開されます。",
+    "actions": "{{name}} の操作",
+    "running_count": "{{total}} 件中 {{running}} 件が稼働中",
+    "nothing_running": "稼働中なし",
+    "empty": "このグループに監視対象はありません",
+    "drop_ungrouped": "ここにドロップするとグループから外れます",
+    "move_inside": "中へ移動",
+    "name": "グループ名",
+    "pause_title": "{{name}} の監視対象をすべて一時停止しますか？",
+    "pause_description": "このグループと内側のグループの監視対象は、再開するまでチェックされません。",
+    "delete_title": "グループ {{name}} を削除しますか？",
+    "delete_description": "監視対象と内側のグループは残り、1 つ上の階層に移動します。",
+    "save_failed": "グループを変更できませんでした",
+    "move_failed": "移動できなかったため、元の位置に戻しました",
+    "reorder": "{{name}} を並べ替え",
+    "drag_instructions": "項目を移動するには、スペースキーか Enter キーを押します。上下の矢印キーで移動先を選び、スペースキーか Enter キーでドロップするか、Escape キーでキャンセルします。",
+    "drag_picked_up": "{{name}} を持ち上げました。",
+    "drag_no_change": "{{name}} はそのままです。",
+    "drag_before": "{{name}} は {{target}} の前に移動します。",
+    "drag_after": "{{name}} は {{target}} の後に移動します。",
+    "drag_into": "{{name}} は {{target}} の中に移動します。",
+    "drag_ungroup": "{{name}} はグループから外れます。",
+    "drag_top_level": "{{name}} は最上位に移動します。",
+    "drag_cancelled": "{{name}} の移動をキャンセルしました。",
+    "group": "グループ",
+    "none": "グループなし",
+    "add_monitors": "グループの監視対象を追加",
+    "add_monitors_failed": "グループの監視対象を追加できませんでした"
   }
 }

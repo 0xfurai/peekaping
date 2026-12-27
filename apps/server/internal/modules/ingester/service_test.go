@@ -92,6 +92,17 @@ func TestService_IngestDropsAResultForAMonitorOfADisabledType(t *testing.T) {
 	assert.Empty(t, ti.certs.checked, "its certificate is not looked at either")
 }
 
+func TestService_IngestDropsAResultForAMonitorWhoseTypeChanged(t *testing.T) {
+	ti := newTestIngester()
+	ti.locations.err = shared.ErrMonitorTypeChanged
+	result := checkResult(monitorSettings{}, down)
+
+	require.NoError(t, ti.service.Ingest(context.Background(), &result))
+
+	assert.Nil(t, ti.heartbeats.latest())
+	assert.Empty(t, ti.bus.TakeTopics())
+}
+
 // PP-155: a result for a monitor of a suspended workspace, in flight or from a probe that was dealt
 // the monitor before the suspension, is dropped: no heartbeat, no status change, no notification
 func TestService_IngestDropsAResultForAMonitorOfASuspendedWorkspace(t *testing.T) {

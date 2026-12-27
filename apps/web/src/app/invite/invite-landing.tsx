@@ -31,6 +31,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Loading } from "@/components/loading";
+import { SsoSignIn } from "@/components/sso-sign-in";
+import { useAuthConfig } from "@/hooks/useAuthConfig";
 import { useEnterWorkspace } from "@/hooks/useEnterWorkspace";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { acceptInviteAndEnter } from "@/lib/accept-invite-and-enter";
@@ -236,6 +238,7 @@ export function InviteLandingView({ token, signedIn }: { token: string; signedIn
   const { t } = useLocalizedTranslation();
   const previewQuery = useQuery(getInvitesByTokenOptions({ path: { token } }));
   const meQuery = useQuery({ ...getMeOptions(), enabled: signedIn });
+  const passwordLogin = useAuthConfig().config?.passwordLogin !== false;
 
   const preview = previewQuery.data?.data;
   const currentEmail = meQuery.data?.data?.user.email;
@@ -293,7 +296,13 @@ export function InviteLandingView({ token, signedIn }: { token: string; signedIn
 
   return card(
     t("invite.title", { workspace: preview.workspaceName }),
-    t("invite.signup_description", { workspace: preview.workspaceName, role }),
-    <SignUpThroughInvite token={token} preview={preview} />
+    t(passwordLogin ? "invite.signup_description" : "invite.description", { workspace: preview.workspaceName, role }),
+    <div className="grid gap-6">
+      {passwordLogin && <SignUpThroughInvite token={token} preview={preview} />}
+      <SsoSignIn inviteToken={token} />
+      {!passwordLogin && (
+        <p className="text-center text-sm text-muted-foreground">{t("invite.for_email", { email: preview.email })}</p>
+      )}
+    </div>
   );
 }

@@ -69,6 +69,12 @@ func (r *memoryWorkspaceRepository) SetByKey(_ context.Context, id workspace.ID,
 	return &stored, nil
 }
 
+func (r *memoryWorkspaceRepository) ReplaceByKey(ctx context.Context, id workspace.ID, key string, entity *setting.Model) (*setting.Model, error) {
+	before, _ := r.GetByKey(ctx, id, key)
+	_, err := r.SetByKey(ctx, id, key, entity)
+	return before, err
+}
+
 func (r *memoryWorkspaceRepository) DeleteByKey(_ context.Context, id workspace.ID, key string) error {
 	delete(r.settings[id], key)
 	return nil

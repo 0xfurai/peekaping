@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inviteNextPath, safeNextPath } from "./next-path";
+import { inviteNextPath, inviteTokenOf, safeNextPath } from "./next-path";
 
 describe("safeNextPath", () => {
   it.each([
@@ -23,5 +23,13 @@ describe("safeNextPath", () => {
 describe("inviteNextPath", () => {
   it("is the login address that returns to the invite", () => {
     expect(inviteNextPath("tok_abc")).toBe("/login?next=%2Finvite%2Ftok_abc");
+  });
+});
+
+describe("inviteTokenOf", () => {
+  it("is the token of an invite path, and none for any other", () => {
+    expect(inviteTokenOf("/invite/pki_1")).toBe("pki_1");
+    expect(inviteTokenOf("https://evil.example/invite/pki_1")).toBeUndefined();
+    expect(inviteTokenOf(null)).toBeUndefined();
   });
 });

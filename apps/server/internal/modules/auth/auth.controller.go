@@ -23,7 +23,9 @@ type Controller struct {
 	service  Service
 	accounts *AccountService
 	signup   *SignupGate
+	oidc     *OIDCClient
 	proxies  *httpx.TrustedProxies
+	origins  *httpx.CORSOrigins
 	logger   *zap.SugaredLogger
 
 	// The limits on the routes that send an email, per email address and per client address. They
@@ -33,6 +35,9 @@ type Controller struct {
 	// The limits on the routes that spend a link, per client address. A request counts whether
 	// its token is good or not: the limit is on guessing.
 	resetByIP, verifyByIP *ratelimit.Limiter
+
+	// The limits on the routes of an SSO sign-in, per client address
+	ssoStartByIP, ssoFinishByIP *ratelimit.Limiter
 }
 
 // The most emails the account routes send per hour to one address, and per hour from one client
@@ -47,14 +52,18 @@ func NewController(
 	service Service,
 	accounts *AccountService,
 	signup *SignupGate,
+	oidc *OIDCClient,
 	proxies *httpx.TrustedProxies,
+	origins *httpx.CORSOrigins,
 	logger *zap.SugaredLogger,
 ) *Controller {
 	return &Controller{
 		service:  service,
 		accounts: accounts,
 		signup:   signup,
+		oidc:     oidc,
 		proxies:  proxies,
+		origins:  origins,
 		logger:   logger,
 
 		forgotByEmail: ratelimit.New(maxAccountEmailsPerAddress, time.Hour),
@@ -63,6 +72,8 @@ func NewController(
 		resendByIP:    ratelimit.New(maxAccountEmailsPerClient, time.Hour),
 		resetByIP:     ratelimit.New(maxLinkAttemptsPerClient, time.Hour),
 		verifyByIP:    ratelimit.New(maxLinkAttemptsPerClient, time.Hour),
+		ssoStartByIP:  ratelimit.New(maxSSORequestsPerClient, time.Hour),
+		ssoFinishByIP: ratelimit.New(maxSSORequestsPerClient, time.Hour),
 	}
 }
 
@@ -136,6 +147,9 @@ func (c *Controller) admitSignup(ctx context.Context, request *http.Request, dto
 
 // registerFailure answers the error of the service
 func (c *Controller) registerFailure(err error, dto RegisterDto) error {
+	if errors.Is(err, ErrPasswordLoginOff) || errors.Is(err, ErrLoginOff) {
+		return httpx.Fail(http.StatusForbidden, utils.NewFailResponse(err.Error()))
+	}
 	// Signing up with an address that has an account is for the visitor to fix, with a way out
 	if errors.Is(err, ErrEmailTaken) && dto.InviteToken == "" {
 		c.logger.Infow("Registration refused: an account with this email exists")
@@ -208,6 +222,9 @@ func (c *Controller) Login(ctx context.Context, input *LoginInput) (*httpx.Outpu
 	}
 
 	response, err := c.service.Login(ctx, dto)
+	if errors.Is(err, ErrPasswordLoginOff) {
+		return nil, httpx.Fail(http.StatusForbidden, utils.NewFailResponse(err.Error()))
+	}
 	if err != nil {
 		c.logger.Errorw("Failed to login admin", "error", err)
 		return nil, httpx.Fail(http.StatusUnauthorized, utils.NewFailResponse(err.Error()))

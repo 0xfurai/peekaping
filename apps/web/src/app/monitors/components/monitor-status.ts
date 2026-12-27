@@ -3,8 +3,8 @@ import { CheckCircle, Clock, Wrench, XCircle, type LucideIcon } from "lucide-rea
 export interface MonitorStatusView {
   name: (t: (key: string) => string) => string;
   icon: LucideIcon;
-  tileColor: string;
   cardColor: string;
+  tileColor: string;
   pageColor: string;
 }
 
@@ -15,30 +15,30 @@ const monitorStatusViews: Partial<Record<number, MonitorStatusView>> = {
   0: {
     name: (t) => t("monitors.view.status.down"),
     icon: XCircle,
-    cardColor: "text-red-500",
-    tileColor: "bg-red-500",
-    pageColor: "text-red-400",
+    cardColor: "text-status-down",
+    tileColor: "bg-status-down",
+    pageColor: "text-status-down",
   },
   1: {
     name: (t) => t("monitors.view.status.up"),
     icon: CheckCircle,
-    cardColor: "text-green-500",
-    tileColor: "bg-green-500",
-    pageColor: "text-green-400",
+    cardColor: "text-status-up",
+    tileColor: "bg-status-up",
+    pageColor: "text-status-up",
   },
   2: {
     name: (t) => t("monitors.view.status.pending"),
     icon: Clock,
-    cardColor: "text-orange-500",
-    tileColor: "bg-orange-500",
-    pageColor: "text-orange-400",
+    cardColor: "text-status-pending",
+    tileColor: "bg-status-pending",
+    pageColor: "text-status-pending",
   },
   3: {
     name: (t) => t("monitors.view.status.maintenance"),
     icon: Wrench,
-    cardColor: "text-blue-500",
-    tileColor: "bg-blue-500",
-    pageColor: "text-blue-400",
+    cardColor: "text-status-maintenance",
+    tileColor: "bg-status-maintenance",
+    pageColor: "text-status-maintenance",
   },
 };
 

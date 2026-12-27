@@ -175,7 +175,7 @@ func (p *PingExecutor) Execute(ctx context.Context, m *Monitor, proxyModel *Prox
 		}
 	}
 
-	p.logger.Infof("Ping successful: %s, RTT: %v", m.Name, rtt)
+	p.logger.Debugf("Ping successful: %s, RTT: %v", m.Name, rtt)
 
 	// The response time is the echo's round trip, not the whole check with its name lookup and socket
 	// setup. With the system ping it is the time the command printed, or how long it ran when the

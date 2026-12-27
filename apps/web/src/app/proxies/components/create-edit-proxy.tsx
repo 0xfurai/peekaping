@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
+import { FormActions, FormSection } from "@/components/section-card";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -85,8 +86,9 @@ export default function CreateEditProxy({
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="space-y-6 max-w-[600px]"
+        className="space-y-10"
       >
+        <FormSection title={t("ui.general")}>
         <FormField
           control={form.control}
           name="protocol"
@@ -200,12 +202,16 @@ export default function CreateEditProxy({
           </>
         )}
 
+        </FormSection>
+
+        <FormActions>
         <Button type="submit" disabled={isSubmitting || isLoading}>
           {(isSubmitting || isLoading) && (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           )}
           {isSubmitting || isLoading ? t("common.saving") : mode === "create" ? t("common.save") : t("common.update")}
         </Button>
+        </FormActions>
       </form>
     </Form>
   );

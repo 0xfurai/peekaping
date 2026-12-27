@@ -1,12 +1,12 @@
 import Layout from "@/layout";
 import CreateEditForm from "../components/create-edit-form";
+import IncidentsCard from "../components/incidents-card";
+import { layoutFromStatusPage } from "../components/section-layout";
 import { useParams } from "react-router-dom";
-import { BackButton } from "@/components/back-button";
 import { useQuery } from "@tanstack/react-query";
-import {
-  getMonitorsBatchOptions,
-  getStatusPagesByIdOptions,
-} from "@/api/@tanstack/react-query.gen";
+import { getStatusPagesByIdOptions } from "@/api/@tanstack/react-query.gen";
+import { LoadError } from "@/components/load-error";
+import { useMonitorsByIds } from "@/hooks/useMonitorsByIds";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 
 const EditStatusPageContent = () => {
@@ -18,16 +18,14 @@ const EditStatusPageContent = () => {
     enabled: !!statusPageId,
   });
 
-  const { data: monitorsData, isLoading: monitorsDataIsLoading } = useQuery({
-    ...getMonitorsBatchOptions({
-      query: {
-        ids: statusPage?.data?.monitor_ids?.join(",") || "",
-      },
-    }),
-    enabled: !!statusPage?.data?.monitor_ids?.length,
-  });
+  const {
+    monitors,
+    isLoading: monitorsAreLoading,
+    isError: monitorsFailed,
+    refetch: refetchMonitors,
+  } = useMonitorsByIds(statusPage?.data?.monitor_ids);
 
-  if (statusPageIsLoading || monitorsDataIsLoading) {
+  if (statusPageIsLoading || monitorsAreLoading) {
     return (
       <Layout pageName={t("status_pages.edit_page_name")}>
         <div>{t("common.loading")}</div>
@@ -43,15 +41,21 @@ const EditStatusPageContent = () => {
     );
   }
 
+  if (monitorsFailed) {
+    return (
+      <Layout pageName={t("status_pages.edit_page_name")}>
+        <LoadError onRetry={refetchMonitors} />
+      </Layout>
+    );
+  }
+
   const statusPageData = statusPage?.data;
 
   return (
-    <Layout pageName={`${t("status_pages.edit_page_name")}: ${statusPageData.title}`}>
-      <BackButton to="/status-pages" />
-      <div className="flex flex-col gap-4">
-        <p className="text-gray-500">
-          {t("status_pages.messages.update_description")}
-        </p>
+    <Layout description={t("status_pages.messages.update_description")} parent={{ title: t("navigation.status_pages"), to: "/status-pages" }} pageName={`${t("status_pages.edit_page_name")}: ${statusPageData.title}`}>
+      <div className="flex flex-col gap-10">
+
+        <IncidentsCard statusPageId={statusPageId!} />
 
         <CreateEditForm
           mode="edit"
@@ -62,14 +66,17 @@ const EditStatusPageContent = () => {
             description: statusPageData.description || "",
             icon: statusPageData.icon || "",
             footer_text: statusPageData.footer_text || "",
+            custom_css: statusPageData.custom_css || "",
             auto_refresh_interval: statusPageData?.auto_refresh_interval || 0,
             published: Boolean(statusPageData?.published),
             show_locations: Boolean(statusPageData?.show_locations),
             domains: statusPageData.domains || [],
-            monitors: monitorsData?.data?.map((monitor) => ({
-              label: monitor.name || "",
-              value: monitor.id || "",
-            })),
+            // In the server's order, whatever order the monitors were read in
+            ...layoutFromStatusPage(
+              statusPageData.monitor_ids ?? [],
+              statusPageData.sections,
+              monitors.map((monitor) => ({ label: monitor.name || "", value: monitor.id || "" }))
+            ),
           }}
         />
       </div>

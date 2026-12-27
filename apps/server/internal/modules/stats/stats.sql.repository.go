@@ -1,9 +1,11 @@
 package stats
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	"math"
+	"slices"
 	"time"
 
 	"peekaping/internal/dbtx"
@@ -95,12 +97,66 @@ func statTable(period StatPeriod) string {
 // timestamp, and creates the row if there isn't one, in one statement. Concurrent
 // heartbeats in the same bucket therefore can't overwrite each other's counts.
 func (r *SQLRepositoryImpl) AddToStat(ctx context.Context, stat *Stat, period StatPeriod) error {
-	sm := toSQLModel(stat)
-	if sm.ProbeID == "" {
-		sm.ProbeID = shared.LocalProbeID
+	return addToStats(ctx, r.db, []*Stat{stat}, period)
+}
+
+// statBatchSize is how many stats one INSERT adds
+const statBatchSize = 500
+
+// AddToStats adds the stats in the order of their monitors, which keeps the rows of one database
+// page together, and has replicas that write at once take PostgreSQL's row locks in one order.
+func (r *SQLRepositoryImpl) AddToStats(ctx context.Context, stats map[StatPeriod][]*Stat) error {
+	return dbtx.NewSQLTransactor(r.db).WithTx(ctx, func(ctx context.Context) error {
+		db := dbtx.DB(ctx, r.db)
+		for _, period := range []StatPeriod{StatMinutely, StatHourly, StatDaily} {
+			sorted := slices.SortedFunc(slices.Values(stats[period]), func(a, b *Stat) int {
+				return cmp.Or(cmp.Compare(a.MonitorID, b.MonitorID), a.Timestamp.Compare(b.Timestamp), cmp.Compare(a.ProbeID, b.ProbeID))
+			})
+			for batch := range slices.Chunk(sorted, statBatchSize) {
+				kept, err := ofExistingMonitors(ctx, db, batch)
+				if err != nil {
+					return err
+				}
+				if len(kept) == 0 {
+					continue
+				}
+				if err := addToStats(ctx, db, kept, period); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	})
+}
+
+// ofExistingMonitors returns the stats whose monitor hasn't been deleted
+func ofExistingMonitors(ctx context.Context, db bun.IDB, stats []*Stat) ([]*Stat, error) {
+	ids := make([]string, len(stats))
+	for i, stat := range stats {
+		ids[i] = stat.MonitorID
 	}
-	_, err := r.db.NewInsert().
-		Model(sm).
+	var found []string
+	if err := db.NewSelect().Table("monitors").Column("id").Where("id IN (?)", bun.In(slices.Compact(ids))).Scan(ctx, &found); err != nil {
+		return nil, err
+	}
+	exists := make(map[string]bool, len(found))
+	for _, id := range found {
+		exists[id] = true
+	}
+	return slices.DeleteFunc(slices.Clone(stats), func(stat *Stat) bool { return !exists[stat.MonitorID] }), nil
+}
+
+// addToStats adds the stats to the period's rows in one statement
+func addToStats(ctx context.Context, db bun.IDB, stats []*Stat, period StatPeriod) error {
+	sms := make([]*sqlModel, len(stats))
+	for i, stat := range stats {
+		sms[i] = toSQLModel(stat)
+		if sms[i].ProbeID == "" {
+			sms[i].ProbeID = shared.LocalProbeID
+		}
+	}
+	_, err := db.NewInsert().
+		Model(&sms).
 		ModelTableExpr(statTable(period)).
 		On("CONFLICT (monitor_id, timestamp, probe_id) DO UPDATE").
 		Set("up = s.up + EXCLUDED.up").

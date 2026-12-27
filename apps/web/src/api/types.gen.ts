@@ -437,13 +437,35 @@ export type ApiKeyUpdateApiKeyDto = {
 export type AuthAuthConfigResponse = {
   accountEmails: boolean;
   firstSignup: boolean;
+  loginOff: boolean;
+  passwordLogin: boolean;
   signupMode: "invite" | "open";
   signupOpen: boolean;
+  ssoProviderName: string | null;
   turnstileSiteKey: string | null;
 };
 
 export type AuthDeleteAccountDto = {
   password: string;
+  [key: string]: unknown | string;
+};
+
+export type AuthFinishSsoDto = {
+  code: string;
+  flow: string;
+  inviteToken?: string;
+  state: string;
+  [key: string]: unknown | string | undefined;
+};
+
+export type AuthFinishSsoResponse = {
+  login: AuthLoginResponse | null;
+  twoFaToken: string | null;
+};
+
+export type AuthFinishSsoTwoFaDto = {
+  code: string;
+  twoFaToken: string;
   [key: string]: unknown | string;
 };
 
@@ -494,6 +516,7 @@ export type AuthMeResponse = {
 export type AuthMeUser = {
   email: string;
   emailVerified: boolean;
+  hasPassword: boolean;
   id: string;
   instanceAdmin: boolean;
 };
@@ -533,6 +556,30 @@ export type AuthResetPasswordDto = {
   password: string;
   token: string;
   [key: string]: unknown | string;
+};
+
+export type AuthSsoErrorBody = {
+  code:
+    | "SSO_UNAVAILABLE"
+    | "SSO_EXPIRED"
+    | "SSO_REFUSED"
+    | "SSO_NO_EMAIL"
+    | "SSO_EMAIL_UNVERIFIED"
+    | "SSO_NO_ACCOUNT"
+    | "SSO_ACCOUNT_UNVERIFIED"
+    | "SSO_ACCOUNT_DISABLED"
+    | "SSO_WRONG_CODE";
+};
+
+export type AuthSsoErrorResponse = {
+  data: null;
+  error: AuthSsoErrorBody;
+  message: string;
+};
+
+export type AuthStartSsoResponse = {
+  authorizationUrl: string;
+  flow: string;
 };
 
 export type AuthTwoFaDisableRequestDto = {
@@ -578,6 +625,35 @@ export type BruteforceBlockResponse = {
   message: string;
   retry_after: number;
   success: boolean;
+};
+
+export type DomainExpiryInfo = {
+  /**
+   * When the expiry date was last read. Null when it never was.
+   */
+  checked_at: string | null;
+  /**
+   * The days until the domain expires, rounded up, and 0 once it has expired. Null when the date isn't known.
+   */
+  days_remaining: number | null;
+  /**
+   * The registered domain of the monitor's target. Empty when the target has none, such as an IP address.
+   */
+  domain: string;
+  /**
+   * When the domain's registration expires, as last read from its registry. Null when it isn't known.
+   */
+  expires_at: string | null;
+  /**
+   * Why the last lookup gave no expiry date, and empty when it gave one: no_domain (the target has no registered domain), unsupported_tld (the registry has no RDAP server), not_found (the registry doesn't know the domain), no_expiry_date (the registry doesn't publish it) or lookup_failed (tried again within the hour).
+   */
+  reason:
+    | ""
+    | "no_domain"
+    | "unsupported_tld"
+    | "not_found"
+    | "no_expiry_date"
+    | "lookup_failed";
 };
 
 export type DomainStatusPageCnameRecord = {
@@ -661,6 +737,26 @@ export type InternalHealthResponse = {
 
 export type InternalVersionResponse = {
   version: string;
+};
+
+export type KumaimporthttpReport = {
+  /**
+   * Everything that comes over differently from how Uptime Kuma has it, or doesn't come over
+   */
+  changes: Array<WorkspaceportChange> | null;
+  created: WorkspaceportCreated;
+  /**
+   * Whether this is a preview, which changed nothing
+   */
+  preview: boolean;
+  /**
+   * The records the import would make, in a preview only
+   */
+  records?: WorkspaceportPlannedRecords;
+  /**
+   * The settings of the workspace that the import would replace, as one text, in a preview only. Send it back as it is when you import.
+   */
+  replaces?: string;
 };
 
 export type LimitsReachedError = {
@@ -846,6 +942,14 @@ export type MaintenancePartialUpdateDto = {
 export type MonitorCreateUpdateDto = {
   active?: boolean;
   config?: string;
+  /**
+   * Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp, mqtt and websocket. Omitted on create, it is off; omitted on update, the monitor keeps its setting.
+   */
+  domain_expiry_notification?: boolean | null;
+  /**
+   * The monitor group the monitor is in, empty for none. Omitted on create, it is in none; omitted on update, it stays where it is.
+   */
+  group_id?: string | null;
   interval: number;
   /**
    * How many of the monitor's locations must be Down for the monitor to be Down: any (one is enough), all (every location that counts) or at_least (location_threshold of them). Omitted on create, the rule is any; omitted on update, the monitor keeps its rule. Locations whose probe is offline, or that haven't reported, don't count.
@@ -859,7 +963,7 @@ export type MonitorCreateUpdateDto = {
   name: string;
   notification_ids: Array<string>;
   /**
-   * The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted on create (not an empty list), the monitor runs on the default probes that aren't disabled and run its type, which an instance admin chooses and which is local until then; omitted on update, it keeps its probes. A push monitor runs on local only.
+   * The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted on create (not an empty list), the monitor runs on the default probes that aren't disabled and run its type, which an instance admin chooses and which is local until then; omitted on update, it keeps its probes. A push or manual monitor runs on local only.
    */
   probe_ids?: Array<string> | null;
   proxy_id?: string;
@@ -869,19 +973,51 @@ export type MonitorCreateUpdateDto = {
   push_token?: string;
   resend_interval?: number;
   retry_interval: number;
+  /**
+   * Consecutive slow Up checks before sending a slow response notification (default 3, >= 1).
+   */
+  slow_response_consecutive?: number | null;
+  /**
+   * With baseline slow response mode, minimum response time floor in milliseconds (>= 0).
+   */
+  slow_response_min_ms?: number | null;
+  /**
+   * Slow response notification mode while checks are Up: off (default), fixed (threshold in ms), or baseline (multiplier of 24h average).
+   */
+  slow_response_mode?: "off" | "fixed" | "baseline";
+  /**
+   * With baseline slow response mode, multiplier over 24h average response time (> 1).
+   */
+  slow_response_multiplier?: number | null;
+  /**
+   * With fixed slow response mode, response time threshold in milliseconds (>= 1).
+   */
+  slow_response_threshold_ms?: number | null;
   tag_ids?: Array<string> | null;
   timeout: number;
   type: string;
+  /**
+   * Whether a check that fails counts as Up and one that passes as Down. Omitted on create, it is false; omitted on update, the monitor keeps its setting. It can't be combined with slow response alerts.
+   */
+  upside_down?: boolean | null;
   [key: string]:
     | unknown
     | boolean
     | string
+    | (boolean | null)
+    | (string | null)
     | number
     | ("any" | "all" | "at_least")
     | (number | null)
     | Array<string>
     | (Array<string> | null)
+    | (number | null)
+    | (number | null)
+    | ("off" | "fixed" | "baseline")
+    | (number | null)
+    | (number | null)
     | (Array<string> | null)
+    | (boolean | null)
     | undefined;
 };
 
@@ -957,6 +1093,14 @@ export type MonitorMonitorResponseDto = {
   active: boolean;
   config: string;
   created_at: string;
+  /**
+   * Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired.
+   */
+  domain_expiry_notification: boolean;
+  /**
+   * The monitor group the monitor is in, empty for none
+   */
+  group_id: string;
   id: string;
   interval: number;
   last_heartbeat?: HeartbeatModel;
@@ -980,6 +1124,10 @@ export type MonitorMonitorResponseDto = {
    */
   over_limit: boolean;
   /**
+   * The monitor's place among those of its group, or among the ungrouped ones. The list filtered by group_id is ordered by position and then newest first; 0 is a monitor nobody has placed.
+   */
+  position: number;
+  /**
    * The probes that run the monitor's checks, by id: one or more. local is Peekaping itself.
    */
   probe_ids: Array<string>;
@@ -987,6 +1135,26 @@ export type MonitorMonitorResponseDto = {
   push_token: string;
   resend_interval: number;
   retry_interval: number;
+  /**
+   * How many consecutive slow Up checks are required before a slow response notification is sent.
+   */
+  slow_response_consecutive: number;
+  /**
+   * With baseline slow response mode, the minimum response time floor in milliseconds below which no slow response alert is sent. Null with any other mode.
+   */
+  slow_response_min_ms: number | null;
+  /**
+   * When to send a slow response notification while checks are still Up: off (default), fixed (response time above slow_response_threshold_ms), or baseline (response time above slow_response_multiplier times the 24h average).
+   */
+  slow_response_mode: "off" | "fixed" | "baseline";
+  /**
+   * With baseline slow response mode, the multiplier applied to the 24h average response time (must be greater than 1). Null with any other mode.
+   */
+  slow_response_multiplier: number | null;
+  /**
+   * With fixed slow response mode, the response time threshold in milliseconds. Null with any other mode.
+   */
+  slow_response_threshold_ms: number | null;
   stale_since?: string;
   status: number;
   tag_ids: Array<string>;
@@ -997,6 +1165,10 @@ export type MonitorMonitorResponseDto = {
    */
   type_disabled: boolean;
   updated_at: string;
+  /**
+   * Whether the monitor is upside down: a check that fails counts as Up, and one that passes as Down. For a push monitor, a push takes it Down and an interval without one brings it back Up.
+   */
+  upside_down: boolean;
 };
 
 export type MonitorMonitorTypeDisabledError = {
@@ -1013,9 +1185,33 @@ export type MonitorMonitorTypeDisabledResponse = {
   message: string;
 };
 
+export type MonitorMoveDto = {
+  /**
+   * Put the monitor directly after this one, a monitor of the same group
+   */
+  after_id?: string;
+  /**
+   * Put the monitor directly before this one, a monitor of the same group. Without before_id and after_id it goes first.
+   */
+  before_id?: string;
+  /**
+   * The monitor group to put the monitor in, empty for none
+   */
+  group_id: string;
+  [key: string]: unknown | string | undefined;
+};
+
 export type MonitorPartialUpdateDto = {
   active?: boolean | null;
   config?: string | null;
+  /**
+   * Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp, mqtt and websocket. Omitted, the monitor keeps its setting.
+   */
+  domain_expiry_notification?: boolean | null;
+  /**
+   * The monitor group to move the monitor into, empty for none. Omitted, the monitor stays where it is.
+   */
+  group_id?: string | null;
   interval?: number | null;
   /**
    * How many of the monitor's locations must be Down for the monitor to be Down: any, all or at_least. Omitted, the monitor keeps its rule.
@@ -1029,19 +1225,45 @@ export type MonitorPartialUpdateDto = {
   name?: string | null;
   notification_ids?: Array<string> | null;
   /**
-   * The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted, the monitor keeps its probes. A push monitor runs on local only.
+   * The probes that run the monitor's checks, by id: one or more, none twice, and each must run the monitor's type. Omitted, the monitor keeps its probes. A push or manual monitor runs on local only.
    */
   probe_ids?: Array<string> | null;
   proxy_id?: string | null;
   push_token?: string | null;
   resend_interval?: number | null;
   retry_interval?: number | null;
+  /**
+   * Consecutive slow Up checks before alerting (>= 1).
+   */
+  slow_response_consecutive?: number | null;
+  /**
+   * With baseline slow response mode, minimum response time floor in milliseconds (>= 0).
+   */
+  slow_response_min_ms?: number | null;
+  /**
+   * Slow response notification mode: off, fixed or baseline.
+   */
+  slow_response_mode?: "off" | "fixed" | "baseline" | null;
+  /**
+   * With baseline slow response mode, multiplier over 24h average response time (> 1).
+   */
+  slow_response_multiplier?: number | null;
+  /**
+   * With fixed slow response mode, response time threshold in milliseconds (>= 1).
+   */
+  slow_response_threshold_ms?: number | null;
   status?: number | null;
   tag_ids?: Array<string> | null;
   timeout?: number | null;
   type?: string | null;
+  /**
+   * Whether a check that fails counts as Up and one that passes as Down. Omitted, the monitor keeps its setting. It can't be combined with slow response alerts.
+   */
+  upside_down?: boolean | null;
   [key: string]:
     | unknown
+    | (boolean | null)
+    | (string | null)
     | (boolean | null)
     | (string | null)
     | (number | null)
@@ -1056,9 +1278,15 @@ export type MonitorPartialUpdateDto = {
     | (number | null)
     | (number | null)
     | (number | null)
+    | (number | null)
+    | ("off" | "fixed" | "baseline" | null)
+    | (number | null)
+    | (number | null)
+    | (number | null)
     | (Array<string> | null)
     | (number | null)
     | (string | null)
+    | (boolean | null)
     | undefined;
 };
 
@@ -1090,6 +1318,73 @@ export type MonitorStatPointsSummaryDto = {
    */
   probe_id?: string;
   uptime: number | null;
+};
+
+export type MonitorGroupCreateDto = {
+  /**
+   * 1 to 150 characters, not blank
+   */
+  name: string;
+  /**
+   * The group to put the new one in. Omitted or empty is the top level.
+   */
+  parent_id?: string | null;
+  [key: string]: unknown | string | (string | null) | undefined;
+};
+
+export type MonitorGroupModel = {
+  created_at: string;
+  id: string;
+  /**
+   * The monitors in the group and the groups inside it
+   */
+  monitor_count: number;
+  name: string;
+  /**
+   * The group this one sits in, empty at the top level
+   */
+  parent_id: string;
+  /**
+   * The place among the groups of the same parent. Groups are ordered by position and then newest first; 0 is a group nobody has placed.
+   */
+  position: number;
+  /**
+   * Those of monitor_count that run: active, of a type that is on and within the workspace's limit
+   */
+  running_monitor_count: number;
+  /**
+   * The worst status among the running monitors of the group and the groups inside it: 0 Down, then 2 Pending, 3 Maintenance, 1 Up. Null when no monitor in it is running.
+   */
+  status: number | null;
+  updated_at: string;
+};
+
+export type MonitorGroupMoveDto = {
+  /**
+   * Put the group directly after this one, a group of the same parent
+   */
+  after_id?: string;
+  /**
+   * Put the group directly before this one, a group of the same parent. Without before_id and after_id it goes first.
+   */
+  before_id?: string;
+  /**
+   * The group to put this one in, empty for the top level
+   */
+  parent_id: string;
+  [key: string]: unknown | string | undefined;
+};
+
+export type MonitorGroupPartialUpdateDto = {
+  /**
+   * 1 to 150 characters, not blank
+   */
+  name?: string | null;
+  /**
+   * The group to move this one into; empty is the top level. Omitted, the group stays where it is.
+   */
+  parent_id?: string | null;
+  [key: string]: unknown | (string | null) | (string | null) | undefined;
 };
 
 export type NetguardTargetError = {
@@ -1153,7 +1448,7 @@ export type ProbeAssignAllMonitorsResponse = {
 
 export type ProbeCreateProbeDto = {
   /**
-   * Assign the probe every monitor it can run (push monitors excepted) when its first instance says hello. Defaults to false.
+   * Assign the probe every monitor it can run (push and manual monitors excepted) when its first instance says hello. Defaults to false.
    */
   assign_all_monitors?: boolean;
   location?: string;
@@ -1313,6 +1608,7 @@ export type ProbeprotoMonitor = {
   timeout: number;
   type: string;
   updated_at: string;
+  upside_down?: boolean;
 };
 
 export type ProbeprotoProbeInfo = {
@@ -1453,18 +1749,45 @@ export type SharedTlsInfo = {
   valid: boolean;
 };
 
+export type StatusPageCreateIncidentDto = {
+  /**
+   * Plain text of at most 5000 characters, which may have line breaks
+   */
+  message?: string;
+  severity?: "info" | "warning" | "critical";
+  /**
+   * 1 to 150 characters, not blank
+   */
+  title: string;
+  [key: string]:
+    | unknown
+    | string
+    | ("info" | "warning" | "critical")
+    | undefined;
+};
+
 export type StatusPageCreateStatusPageDto = {
   auto_refresh_interval?: number;
+  /**
+   * CSS the public page applies, at most 50000 characters. It can't load anything: @import, image-set(), image(), src() and a url() that is not a data: URL or a #fragment answer 400.
+   */
   custom_css?: string;
   description?: string;
   domains?: Array<string> | null;
   footer_text?: string;
   google_analytics_tag_id?: string;
   icon?: string;
+  /**
+   * Every monitor of the page, in order
+   */
   monitor_ids?: Array<string> | null;
   password?: string;
   published?: boolean;
   search_engine_index?: boolean;
+  /**
+   * The page's sections in order
+   */
+  sections?: Array<StatusPageStatusPageSectionDto> | null;
   show_certificate_expiry?: boolean;
   /**
    * List each location of a monitor that runs on several probes on the public page. Off by default.
@@ -1482,6 +1805,7 @@ export type StatusPageCreateStatusPageDto = {
     | (Array<string> | null)
     | (Array<string> | null)
     | boolean
+    | (Array<StatusPageStatusPageSectionDto> | null)
     | undefined;
 };
 
@@ -1499,9 +1823,26 @@ export type StatusPageDomainStatusesDto = {
   verificationRequired: boolean;
 };
 
+export type StatusPageIncident = {
+  created_at: string;
+  id: string;
+  /**
+   * Plain text, which may have line breaks
+   */
+  message: string;
+  /**
+   * When the incident was resolved, null while it is open
+   */
+  resolved_at: string | null;
+  severity: "info" | "warning" | "critical";
+  title: string;
+  updated_at: string;
+};
+
 export type StatusPageModel = {
   auto_refresh_interval: number;
   created_at: string;
+  custom_css: string;
   description: string;
   footer_text: string;
   icon: string;
@@ -1527,6 +1868,10 @@ export type StatusPageMonitorWithHeartbeatsAndUptimeDto = {
   locations?: Array<StatusPagePublicLocationDto> | null;
   name: string;
   /**
+   * The section of the status page the monitor is in, empty for none
+   */
+  section_id: string;
+  /**
    * The monitor's status: 0 Down, 1 Up, 2 Pending, 3 Maintenance
    */
   status: number;
@@ -1545,6 +1890,18 @@ export type StatusPagePublicHeartbeatDto = {
   time: string;
 };
 
+export type StatusPagePublicIncidentDto = {
+  created_at: string;
+  id: string;
+  /**
+   * Plain text, which may have line breaks
+   */
+  message: string;
+  severity: "info" | "warning" | "critical";
+  title: string;
+  updated_at: string;
+};
+
 export type StatusPagePublicLocationDto = {
   heartbeats: Array<StatusPagePublicHeartbeatDto> | null;
   name: string;
@@ -1558,6 +1915,35 @@ export type StatusPagePublicLocationDto = {
   uptime_24h: number | null;
 };
 
+export type StatusPagePublicSectionDto = {
+  id: string;
+  name: string;
+};
+
+export type StatusPagePublicStatusPageDto = {
+  auto_refresh_interval: number;
+  created_at: string;
+  custom_css: string;
+  description: string;
+  footer_text: string;
+  icon: string;
+  id: string;
+  /**
+   * The page's open incidents, newest first
+   */
+  incidents: Array<StatusPagePublicIncidentDto>;
+  published: boolean;
+  /**
+   * The page's sections in order
+   */
+  sections: Array<StatusPagePublicSectionDto>;
+  show_locations: boolean;
+  slug: string;
+  theme: string;
+  title: string;
+  updated_at: string;
+};
+
 export type StatusPageSlugAlreadyUsedError = {
   code: string;
   slug: string;
@@ -1565,6 +1951,26 @@ export type StatusPageSlugAlreadyUsedError = {
 
 export type StatusPageSlugErrorResponse = {
   error: StatusPageSlugAlreadyUsedError;
+};
+
+export type StatusPageStatusPageSectionDto = {
+  /**
+   * The section's monitors in order. Each is on the page, whether monitor_ids lists it or not, and in one section only.
+   */
+  monitor_ids?: Array<string> | null;
+  /**
+   * 1 to 150 characters, not blank
+   */
+  name: string;
+};
+
+export type StatusPageStatusPageSectionResponseDto = {
+  id: string;
+  /**
+   * The section's monitors in order
+   */
+  monitor_ids: Array<string>;
+  name: string;
 };
 
 export type StatusPageStatusPageWithMonitorsResponseDto = {
@@ -1577,10 +1983,17 @@ export type StatusPageStatusPageWithMonitorsResponseDto = {
   google_analytics_tag_id: string;
   icon: string;
   id: string;
+  /**
+   * Every monitor of the page in the order it shows them: those in no section first, and then section by section
+   */
   monitor_ids: Array<string> | null;
   password?: string;
   published: boolean;
   search_engine_index: boolean;
+  /**
+   * The page's sections in order
+   */
+  sections: Array<StatusPageStatusPageSectionResponseDto>;
   show_certificate_expiry: boolean;
   show_locations: boolean;
   show_powered_by: boolean;
@@ -1601,18 +2014,51 @@ export type StatusPageUnavailableResponse = {
   message: string;
 };
 
+export type StatusPageUpdateIncidentDto = {
+  /**
+   * Plain text of at most 5000 characters, which may have line breaks
+   */
+  message?: string | null;
+  /**
+   * True resolves the incident, which takes it off the public page, and false opens it again. Resolving a resolved incident keeps the time it was resolved.
+   */
+  resolved?: boolean | null;
+  severity?: "info" | "warning" | "critical" | null;
+  /**
+   * 1 to 150 characters, not blank
+   */
+  title?: string | null;
+  [key: string]:
+    | unknown
+    | (string | null)
+    | (boolean | null)
+    | ("info" | "warning" | "critical" | null)
+    | (string | null)
+    | undefined;
+};
+
 export type StatusPageUpdateStatusPageDto = {
   auto_refresh_interval?: number | null;
+  /**
+   * CSS the public page applies, at most 50000 characters. It can't load anything: @import, image-set(), image(), src() and a url() that is not a data: URL or a #fragment answer 400.
+   */
   custom_css?: string | null;
   description?: string | null;
   domains?: Array<string> | null;
   footer_text?: string | null;
   google_analytics_tag_id?: string | null;
   icon?: string | null;
+  /**
+   * Every monitor of the page, in order. Without sections, those no longer listed leave the page and their section, and new ones are in no section.
+   */
   monitor_ids?: Array<string> | null;
   password?: string | null;
   published?: boolean | null;
   search_engine_index?: boolean | null;
+  /**
+   * Replaces the page's sections, in order; an empty list removes them. Without monitor_ids the page keeps its monitors. With monitor_ids the page holds the monitors either one lists.
+   */
+  sections?: Array<StatusPageStatusPageSectionDto> | null;
   show_certificate_expiry?: boolean | null;
   /**
    * List each location of a monitor that runs on several probes on the public page.
@@ -1636,6 +2082,7 @@ export type StatusPageUpdateStatusPageDto = {
     | (string | null)
     | (boolean | null)
     | (boolean | null)
+    | (Array<StatusPageStatusPageSectionDto> | null)
     | (boolean | null)
     | (boolean | null)
     | (boolean | null)
@@ -1777,6 +2224,11 @@ export type UtilsApiResponseArrayMonitorMonitorResponseDto = {
   message: string;
 };
 
+export type UtilsApiResponseArrayMonitorGroupModel = {
+  data: Array<MonitorGroupModel> | null;
+  message: string;
+};
+
 export type UtilsApiResponseArrayNotificationChannelModel = {
   data: Array<NotificationChannelModel> | null;
   message: string;
@@ -1794,6 +2246,11 @@ export type UtilsApiResponseArrayProbeProbeResponse = {
 
 export type UtilsApiResponseArrayProxyModel = {
   data: Array<ProxyModel> | null;
+  message: string;
+};
+
+export type UtilsApiResponseArrayStatusPageIncident = {
+  data: Array<StatusPageIncident> | null;
   message: string;
 };
 
@@ -1872,6 +2329,11 @@ export type UtilsApiResponseAuthAuthConfigResponse = {
   message: string;
 };
 
+export type UtilsApiResponseAuthFinishSsoResponse = {
+  data: AuthFinishSsoResponse;
+  message: string;
+};
+
 export type UtilsApiResponseAuthLoginResponse = {
   data: AuthLoginResponse;
   message: string;
@@ -1879,6 +2341,11 @@ export type UtilsApiResponseAuthLoginResponse = {
 
 export type UtilsApiResponseAuthMeResponse = {
   data: AuthMeResponse;
+  message: string;
+};
+
+export type UtilsApiResponseAuthStartSsoResponse = {
+  data: AuthStartSsoResponse;
   message: string;
 };
 
@@ -1909,6 +2376,11 @@ export type UtilsApiResponseMonitorMonitorResponseDto = {
 
 export type UtilsApiResponseMonitorStatPointsSummaryDto = {
   data: MonitorStatPointsSummaryDto;
+  message: string;
+};
+
+export type UtilsApiResponseMonitorGroupModel = {
+  data: MonitorGroupModel;
   message: string;
 };
 
@@ -1957,8 +2429,18 @@ export type UtilsApiResponseStatusPageDomainStatusesDto = {
   message: string;
 };
 
+export type UtilsApiResponseStatusPageIncident = {
+  data: StatusPageIncident;
+  message: string;
+};
+
 export type UtilsApiResponseStatusPageModel = {
   data: StatusPageModel;
+  message: string;
+};
+
+export type UtilsApiResponseStatusPagePublicStatusPageDto = {
+  data: StatusPagePublicStatusPageDto;
   message: string;
 };
 
@@ -1994,6 +2476,11 @@ export type UtilsApiResponseWorkspaceWorkspacehttpScheduledDeletionResponse = {
 
 export type UtilsApiResponseWorkspaceWorkspacehttpWorkspaceResponse = {
   data: WorkspacehttpWorkspaceResponse;
+  message: string;
+};
+
+export type UtilsNullableApiResponseDomainExpiryInfo = {
+  data: DomainExpiryInfo | null;
   message: string;
 };
 
@@ -2101,6 +2588,10 @@ export type WorkspaceportChange = {
    */
   kind: string;
   /**
+   * The names of the monitors the change also affects, for example those that used a skipped channel
+   */
+  monitors?: Array<string> | null;
+  /**
    * The record's name, title, slug, domain or address, to tell it by
    */
   name?: string;
@@ -2115,11 +2606,13 @@ export type WorkspaceportChange = {
     | "tag"
     | "proxy"
     | "notificationChannel"
+    | "monitorGroup"
     | "monitor"
     | "maintenance"
     | "statusPage"
     | "customDomain"
-    | "settings";
+    | "settings"
+    | "file";
   /**
    * The record's ref in the file
    */
@@ -2131,7 +2624,12 @@ export type WorkspaceportChange = {
 };
 
 export type WorkspaceportCreated = {
+  /**
+   * The incidents of the status pages
+   */
+  incidents: number;
   maintenances: number;
+  monitorGroups: number;
   monitors: number;
   notificationChannels: number;
   proxies: number;
@@ -2151,6 +2649,7 @@ export type WorkspaceportDocument = {
   exportedAt?: string;
   format?: string;
   maintenances?: Array<WorkspaceportMaintenance> | null;
+  monitorGroups?: Array<WorkspaceportMonitorGroup> | null;
   monitors?: Array<WorkspaceportMonitor> | null;
   notificationChannels?: Array<WorkspaceportNotificationChannel> | null;
   proxies?: Array<WorkspaceportProxy> | null;
@@ -2164,6 +2663,7 @@ export type WorkspaceportDocument = {
     | string
     | boolean
     | (Array<WorkspaceportMaintenance> | null)
+    | (Array<WorkspaceportMonitorGroup> | null)
     | (Array<WorkspaceportMonitor> | null)
     | (Array<WorkspaceportNotificationChannel> | null)
     | (Array<WorkspaceportProxy> | null)
@@ -2218,20 +2718,36 @@ export type WorkspaceportMonitor = {
   config: {
     [key: string]: unknown;
   };
+  domainExpiryNotification?: boolean;
+  groupRef?: string;
   interval: number;
   locationRule: string;
   locationThreshold?: number;
   maxRetries: number;
   name: string;
   notificationChannelRefs: Array<string> | null;
+  position?: number;
   proxyRef?: string;
   pushToken?: string;
   ref: string;
   resendInterval: number;
   retryInterval: number;
+  slowResponseConsecutive?: number;
+  slowResponseMinMs?: number;
+  slowResponseMode?: string;
+  slowResponseMultiplier?: number;
+  slowResponseThresholdMs?: number;
   tagRefs: Array<string> | null;
   timeout: number;
   type: string;
+  upsideDown?: boolean;
+};
+
+export type WorkspaceportMonitorGroup = {
+  name: string;
+  parentRef?: string;
+  position: number;
+  ref: string;
 };
 
 export type WorkspaceportNotificationChannel = {
@@ -2247,6 +2763,64 @@ export type WorkspaceportNotificationChannel = {
   ref: string;
   sensitiveFields: Array<string> | null;
   type: string;
+};
+
+export type WorkspaceportPlannedChannel = {
+  name: string;
+  type: string;
+};
+
+export type WorkspaceportPlannedGroup = {
+  name: string;
+  /**
+   * The ref of the group it is in
+   */
+  parentRef?: string;
+  ref: string;
+};
+
+export type WorkspaceportPlannedIncident = {
+  /**
+   * The title of its status page
+   */
+  page: string;
+  /**
+   * Whether visitors see it right after the import: it is open and its status page is published
+   */
+  public: boolean;
+  title: string;
+};
+
+export type WorkspaceportPlannedMonitor = {
+  /**
+   * false for a monitor that comes in paused
+   */
+  active: boolean;
+  /**
+   * The ref of the group it is in
+   */
+  groupRef?: string;
+  name: string;
+  type: string;
+};
+
+export type WorkspaceportPlannedPage = {
+  slug: string;
+  title: string;
+};
+
+export type WorkspaceportPlannedRecords = {
+  incidents: Array<WorkspaceportPlannedIncident> | null;
+  maintenances: Array<string> | null;
+  monitorGroups: Array<WorkspaceportPlannedGroup> | null;
+  monitors: Array<WorkspaceportPlannedMonitor> | null;
+  notificationChannels: Array<WorkspaceportPlannedChannel> | null;
+  /**
+   * Each proxy's address
+   */
+  proxies: Array<string> | null;
+  statusPages: Array<WorkspaceportPlannedPage> | null;
+  tags: Array<string> | null;
 };
 
 export type WorkspaceportProblem = {
@@ -2279,17 +2853,34 @@ export type WorkspaceportSettings = {
 
 export type WorkspaceportStatusPage = {
   autoRefreshInterval: number;
+  customCss?: string;
   description: string;
   domains: Array<string> | null;
   footerText: string;
   icon: string;
+  incidents?: Array<WorkspaceportStatusPageIncident> | null;
   monitorRefs: Array<string> | null;
   published: boolean;
   ref: string;
+  sections?: Array<WorkspaceportStatusPageSection> | null;
   showLocations: boolean;
   slug: string;
   theme: string;
   title: string;
+};
+
+export type WorkspaceportStatusPageIncident = {
+  createdAt: string;
+  message: string;
+  resolvedAt?: string;
+  severity: "info" | "warning" | "critical";
+  title: string;
+  updatedAt: string;
+};
+
+export type WorkspaceportStatusPageSection = {
+  monitorRefs: Array<string> | null;
+  name: string;
 };
 
 export type WorkspaceportTag = {
@@ -3077,6 +3668,10 @@ export type PostAuth2FaDisableErrors = {
    * Unauthorized
    */
   401: HttpxErrorBody;
+  /**
+   * Forbidden
+   */
+  403: HttpxErrorBody;
 };
 
 export type PostAuth2FaDisableError =
@@ -3108,6 +3703,10 @@ export type PostAuth2FaSetupErrors = {
    * Unauthorized
    */
   401: HttpxErrorBody;
+  /**
+   * Forbidden
+   */
+  403: HttpxErrorBody;
 };
 
 export type PostAuth2FaSetupError =
@@ -3139,6 +3738,10 @@ export type PostAuth2FaVerifyErrors = {
    * Unauthorized
    */
   401: HttpxErrorBody;
+  /**
+   * Forbidden
+   */
+  403: HttpxErrorBody;
 };
 
 export type PostAuth2FaVerifyError =
@@ -3236,6 +3839,10 @@ export type PostAuthLoginErrors = {
    */
   401: HttpxErrorBody;
   /**
+   * Forbidden
+   */
+  403: HttpxErrorBody;
+  /**
    * Request Entity Too Large
    */
   413: HttpxErrorBody;
@@ -3274,6 +3881,10 @@ export type DeleteAuthMeErrors = {
    */
   401: HttpxErrorBody;
   /**
+   * Forbidden
+   */
+  403: HttpxErrorBody;
+  /**
    * Conflict
    */
   409: AuthLastOwnerErrorResponse | HttpxErrorBody;
@@ -3295,6 +3906,41 @@ export type DeleteAuthMeResponses = {
 export type DeleteAuthMeResponse =
   DeleteAuthMeResponses[keyof DeleteAuthMeResponses];
 
+export type PostAuthOpenSessionData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/api/v1/auth/open-session";
+};
+
+export type PostAuthOpenSessionErrors = {
+  /**
+   * Forbidden
+   */
+  403: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostAuthOpenSessionError =
+  PostAuthOpenSessionErrors[keyof PostAuthOpenSessionErrors];
+
+export type PostAuthOpenSessionResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseAuthLoginResponse;
+};
+
+export type PostAuthOpenSessionResponse =
+  PostAuthOpenSessionResponses[keyof PostAuthOpenSessionResponses];
+
 export type PutAuthPasswordData = {
   body: AuthUpdatePasswordDto;
   path?: never;
@@ -3311,6 +3957,10 @@ export type PutAuthPasswordErrors = {
    * Unauthorized
    */
   401: HttpxErrorBody;
+  /**
+   * Forbidden
+   */
+  403: HttpxErrorBody;
   /**
    * Internal Server Error
    */
@@ -3450,6 +4100,151 @@ export type PostAuthResetPasswordResponses = {
 
 export type PostAuthResetPasswordResponse =
   PostAuthResetPasswordResponses[keyof PostAuthResetPasswordResponses];
+
+export type PostAuthSso2FaData = {
+  body: AuthFinishSsoTwoFaDto;
+  path?: never;
+  query?: never;
+  url: "/api/v1/auth/sso/2fa";
+};
+
+export type PostAuthSso2FaErrors = {
+  /**
+   * Bad Request
+   */
+  400: AuthSsoErrorResponse | HttpxErrorBody;
+  /**
+   * Forbidden
+   */
+  403: AuthSsoErrorResponse;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Request Entity Too Large
+   */
+  413: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostAuthSso2FaError =
+  PostAuthSso2FaErrors[keyof PostAuthSso2FaErrors];
+
+export type PostAuthSso2FaResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseAuthLoginResponse;
+};
+
+export type PostAuthSso2FaResponse =
+  PostAuthSso2FaResponses[keyof PostAuthSso2FaResponses];
+
+export type PostAuthSsoCallbackData = {
+  body: AuthFinishSsoDto;
+  path?: never;
+  query?: never;
+  url: "/api/v1/auth/sso/callback";
+};
+
+export type PostAuthSsoCallbackErrors = {
+  /**
+   * Bad Request
+   */
+  400: AuthSsoErrorResponse | HttpxErrorBody;
+  /**
+   * Forbidden
+   */
+  403: AuthSsoErrorResponse | LimitsReachedResponse | HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Conflict
+   */
+  409: HttpxErrorBody;
+  /**
+   * Gone
+   */
+  410: HttpxErrorBody;
+  /**
+   * Request Entity Too Large
+   */
+  413: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+  /**
+   * Bad Gateway
+   */
+  502: AuthSsoErrorResponse;
+};
+
+export type PostAuthSsoCallbackError =
+  PostAuthSsoCallbackErrors[keyof PostAuthSsoCallbackErrors];
+
+export type PostAuthSsoCallbackResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseAuthFinishSsoResponse;
+};
+
+export type PostAuthSsoCallbackResponse =
+  PostAuthSsoCallbackResponses[keyof PostAuthSsoCallbackResponses];
+
+export type PostAuthSsoStartData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/api/v1/auth/sso/start";
+};
+
+export type PostAuthSsoStartErrors = {
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+  /**
+   * Bad Gateway
+   */
+  502: AuthSsoErrorResponse;
+};
+
+export type PostAuthSsoStartError =
+  PostAuthSsoStartErrors[keyof PostAuthSsoStartErrors];
+
+export type PostAuthSsoStartResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseAuthStartSsoResponse;
+};
+
+export type PostAuthSsoStartResponse =
+  PostAuthSsoStartResponses[keyof PostAuthSsoStartResponses];
 
 export type PostAuthVerifyEmailData = {
   body: AuthVerifyEmailDto;
@@ -4866,6 +5661,404 @@ export type GetMeResponses = {
 
 export type GetMeResponse = GetMeResponses[keyof GetMeResponses];
 
+export type GetMonitorGroupsData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path?: never;
+  query?: never;
+  url: "/api/v1/monitor-groups";
+};
+
+export type GetMonitorGroupsErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type GetMonitorGroupsError =
+  GetMonitorGroupsErrors[keyof GetMonitorGroupsErrors];
+
+export type GetMonitorGroupsResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseArrayMonitorGroupModel;
+};
+
+export type GetMonitorGroupsResponse =
+  GetMonitorGroupsResponses[keyof GetMonitorGroupsResponses];
+
+export type PostMonitorGroupsData = {
+  body: MonitorGroupCreateDto;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path?: never;
+  query?: never;
+  url: "/api/v1/monitor-groups";
+};
+
+export type PostMonitorGroupsErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpxErrorBody;
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostMonitorGroupsError =
+  PostMonitorGroupsErrors[keyof PostMonitorGroupsErrors];
+
+export type PostMonitorGroupsResponses = {
+  /**
+   * Created
+   */
+  201: UtilsApiResponseMonitorGroupModel;
+};
+
+export type PostMonitorGroupsResponse =
+  PostMonitorGroupsResponses[keyof PostMonitorGroupsResponses];
+
+export type DeleteMonitorGroupsByIdData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor group ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitor-groups/{id}";
+};
+
+export type DeleteMonitorGroupsByIdErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type DeleteMonitorGroupsByIdError =
+  DeleteMonitorGroupsByIdErrors[keyof DeleteMonitorGroupsByIdErrors];
+
+export type DeleteMonitorGroupsByIdResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseAny;
+};
+
+export type DeleteMonitorGroupsByIdResponse =
+  DeleteMonitorGroupsByIdResponses[keyof DeleteMonitorGroupsByIdResponses];
+
+export type GetMonitorGroupsByIdData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor group ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitor-groups/{id}";
+};
+
+export type GetMonitorGroupsByIdErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type GetMonitorGroupsByIdError =
+  GetMonitorGroupsByIdErrors[keyof GetMonitorGroupsByIdErrors];
+
+export type GetMonitorGroupsByIdResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseMonitorGroupModel;
+};
+
+export type GetMonitorGroupsByIdResponse =
+  GetMonitorGroupsByIdResponses[keyof GetMonitorGroupsByIdResponses];
+
+export type PatchMonitorGroupsByIdData = {
+  body: MonitorGroupPartialUpdateDto;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor group ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitor-groups/{id}";
+};
+
+export type PatchMonitorGroupsByIdErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpxErrorBody;
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PatchMonitorGroupsByIdError =
+  PatchMonitorGroupsByIdErrors[keyof PatchMonitorGroupsByIdErrors];
+
+export type PatchMonitorGroupsByIdResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseMonitorGroupModel;
+};
+
+export type PatchMonitorGroupsByIdResponse =
+  PatchMonitorGroupsByIdResponses[keyof PatchMonitorGroupsByIdResponses];
+
+export type PostMonitorGroupsByIdMoveData = {
+  body: MonitorGroupMoveDto;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor group ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitor-groups/{id}/move";
+};
+
+export type PostMonitorGroupsByIdMoveErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpxErrorBody;
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostMonitorGroupsByIdMoveError =
+  PostMonitorGroupsByIdMoveErrors[keyof PostMonitorGroupsByIdMoveErrors];
+
+export type PostMonitorGroupsByIdMoveResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseMonitorGroupModel;
+};
+
+export type PostMonitorGroupsByIdMoveResponse =
+  PostMonitorGroupsByIdMoveResponses[keyof PostMonitorGroupsByIdMoveResponses];
+
+export type PostMonitorGroupsByIdPauseData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor group ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitor-groups/{id}/pause";
+};
+
+export type PostMonitorGroupsByIdPauseErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostMonitorGroupsByIdPauseError =
+  PostMonitorGroupsByIdPauseErrors[keyof PostMonitorGroupsByIdPauseErrors];
+
+export type PostMonitorGroupsByIdPauseResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseMonitorGroupModel;
+};
+
+export type PostMonitorGroupsByIdPauseResponse =
+  PostMonitorGroupsByIdPauseResponses[keyof PostMonitorGroupsByIdPauseResponses];
+
+export type PostMonitorGroupsByIdResumeData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor group ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitor-groups/{id}/resume";
+};
+
+export type PostMonitorGroupsByIdResumeErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Forbidden
+   */
+  403: LimitsReachedResponse | HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostMonitorGroupsByIdResumeError =
+  PostMonitorGroupsByIdResumeErrors[keyof PostMonitorGroupsByIdResumeErrors];
+
+export type PostMonitorGroupsByIdResumeResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseMonitorGroupModel;
+};
+
+export type PostMonitorGroupsByIdResumeResponse =
+  PostMonitorGroupsByIdResumeResponses[keyof PostMonitorGroupsByIdResumeResponses];
+
 export type GetMonitorsData = {
   body?: never;
   headers?: {
@@ -4880,6 +6073,10 @@ export type GetMonitorsData = {
      * Active status
      */
     active?: boolean;
+    /**
+     * A monitor group's ID for the monitors directly in it, or none for the ungrouped ones. With it the monitors are ordered by position and then newest first; without it, newest first.
+     */
+    group_id?: string;
     /**
      * Items per page
      */
@@ -4900,6 +6097,10 @@ export type GetMonitorsData = {
      * Comma-separated list of tag IDs to filter by
      */
     tag_ids?: string;
+    /**
+     * Monitor type to filter by
+     */
+    type?: string;
   };
   url: "/api/v1/monitors";
 };
@@ -5264,6 +6465,56 @@ export type PutMonitorsByIdResponses = {
 export type PutMonitorsByIdResponse =
   PutMonitorsByIdResponses[keyof PutMonitorsByIdResponses];
 
+export type GetMonitorsByIdDomainExpiryData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitors/{id}/domain-expiry";
+};
+
+export type GetMonitorsByIdDomainExpiryErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type GetMonitorsByIdDomainExpiryError =
+  GetMonitorsByIdDomainExpiryErrors[keyof GetMonitorsByIdDomainExpiryErrors];
+
+export type GetMonitorsByIdDomainExpiryResponses = {
+  /**
+   * OK
+   */
+  200: UtilsNullableApiResponseDomainExpiryInfo;
+};
+
+export type GetMonitorsByIdDomainExpiryResponse =
+  GetMonitorsByIdDomainExpiryResponses[keyof GetMonitorsByIdDomainExpiryResponses];
+
 export type GetMonitorsByIdHeartbeatsData = {
   body?: never;
   headers?: {
@@ -5338,6 +6589,60 @@ export type GetMonitorsByIdHeartbeatsResponses = {
 
 export type GetMonitorsByIdHeartbeatsResponse =
   GetMonitorsByIdHeartbeatsResponses[keyof GetMonitorsByIdHeartbeatsResponses];
+
+export type PostMonitorsByIdMoveData = {
+  body: MonitorMoveDto;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Monitor ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/monitors/{id}/move";
+};
+
+export type PostMonitorsByIdMoveErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpxErrorBody;
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostMonitorsByIdMoveError =
+  PostMonitorsByIdMoveErrors[keyof PostMonitorsByIdMoveErrors];
+
+export type PostMonitorsByIdMoveResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseMonitorMonitorResponseDto;
+};
+
+export type PostMonitorsByIdMoveResponse =
+  PostMonitorsByIdMoveResponses[keyof PostMonitorsByIdMoveResponses];
 
 export type PostMonitorsByIdResetData = {
   body?: never;
@@ -6981,7 +8286,7 @@ export type GetStatusPagesDomainByDomainResponses = {
   /**
    * OK
    */
-  200: UtilsApiResponseStatusPageModel;
+  200: UtilsApiResponseStatusPagePublicStatusPageDto;
 };
 
 export type GetStatusPagesDomainByDomainResponse =
@@ -7091,6 +8396,222 @@ export type PostStatusPagesDomainsByIdByDomainVerifyResponses = {
 export type PostStatusPagesDomainsByIdByDomainVerifyResponse =
   PostStatusPagesDomainsByIdByDomainVerifyResponses[keyof PostStatusPagesDomainsByIdByDomainVerifyResponses];
 
+export type GetStatusPagesIncidentsByIdData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Status Page ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/status-pages/incidents/{id}";
+};
+
+export type GetStatusPagesIncidentsByIdErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type GetStatusPagesIncidentsByIdError =
+  GetStatusPagesIncidentsByIdErrors[keyof GetStatusPagesIncidentsByIdErrors];
+
+export type GetStatusPagesIncidentsByIdResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseArrayStatusPageIncident;
+};
+
+export type GetStatusPagesIncidentsByIdResponse =
+  GetStatusPagesIncidentsByIdResponses[keyof GetStatusPagesIncidentsByIdResponses];
+
+export type PostStatusPagesIncidentsByIdData = {
+  body: StatusPageCreateIncidentDto;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Status Page ID
+     */
+    id: string;
+  };
+  query?: never;
+  url: "/api/v1/status-pages/incidents/{id}";
+};
+
+export type PostStatusPagesIncidentsByIdErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpxErrorBody;
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostStatusPagesIncidentsByIdError =
+  PostStatusPagesIncidentsByIdErrors[keyof PostStatusPagesIncidentsByIdErrors];
+
+export type PostStatusPagesIncidentsByIdResponses = {
+  /**
+   * Created
+   */
+  201: UtilsApiResponseStatusPageIncident;
+};
+
+export type PostStatusPagesIncidentsByIdResponse =
+  PostStatusPagesIncidentsByIdResponses[keyof PostStatusPagesIncidentsByIdResponses];
+
+export type DeleteStatusPagesIncidentsByIdByIncidentIdData = {
+  body?: never;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Status Page ID
+     */
+    id: string;
+    /**
+     * Incident ID
+     */
+    incidentId: string;
+  };
+  query?: never;
+  url: "/api/v1/status-pages/incidents/{id}/{incidentId}";
+};
+
+export type DeleteStatusPagesIncidentsByIdByIncidentIdErrors = {
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type DeleteStatusPagesIncidentsByIdByIncidentIdError =
+  DeleteStatusPagesIncidentsByIdByIncidentIdErrors[keyof DeleteStatusPagesIncidentsByIdByIncidentIdErrors];
+
+export type DeleteStatusPagesIncidentsByIdByIncidentIdResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseAny;
+};
+
+export type DeleteStatusPagesIncidentsByIdByIncidentIdResponse =
+  DeleteStatusPagesIncidentsByIdByIncidentIdResponses[keyof DeleteStatusPagesIncidentsByIdByIncidentIdResponses];
+
+export type PatchStatusPagesIncidentsByIdByIncidentIdData = {
+  body: StatusPageUpdateIncidentDto;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path: {
+    /**
+     * Status Page ID
+     */
+    id: string;
+    /**
+     * Incident ID
+     */
+    incidentId: string;
+  };
+  query?: never;
+  url: "/api/v1/status-pages/incidents/{id}/{incidentId}";
+};
+
+export type PatchStatusPagesIncidentsByIdByIncidentIdErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpxErrorBody;
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PatchStatusPagesIncidentsByIdByIncidentIdError =
+  PatchStatusPagesIncidentsByIdByIncidentIdErrors[keyof PatchStatusPagesIncidentsByIdByIncidentIdErrors];
+
+export type PatchStatusPagesIncidentsByIdByIncidentIdResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseStatusPageIncident;
+};
+
+export type PatchStatusPagesIncidentsByIdByIncidentIdResponse =
+  PatchStatusPagesIncidentsByIdByIncidentIdResponses[keyof PatchStatusPagesIncidentsByIdByIncidentIdResponses];
+
 export type GetStatusPagesSlugBySlugData = {
   body?: never;
   path: {
@@ -7125,7 +8646,7 @@ export type GetStatusPagesSlugBySlugResponses = {
   /**
    * OK
    */
-  200: UtilsApiResponseStatusPageModel;
+  200: UtilsApiResponseStatusPagePublicStatusPageDto;
 };
 
 export type GetStatusPagesSlugBySlugResponse =
@@ -8149,6 +9670,80 @@ export type PostWorkspaceImportResponses = {
 
 export type PostWorkspaceImportResponse =
   PostWorkspaceImportResponses[keyof PostWorkspaceImportResponses];
+
+export type PostWorkspaceImportKumaData = {
+  body: Blob | File;
+  headers?: {
+    /**
+     * The workspace the request runs in. Without it, the user's default workspace, the one they joined first. An API key always runs in its own workspace.
+     */
+    "X-Workspace-ID"?: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * true to answer what the import would do, and change nothing
+     */
+    preview?: boolean;
+    /**
+     * The replaces of the preview that the user agreed to, for the import after it. If the import would now replace the workspace's settings differently, it is refused with 409 (KUMA_SETTINGS_CHANGED). Without it nothing is compared.
+     */
+    replaces?: string;
+  };
+  url: "/api/v1/workspace/import/kuma";
+};
+
+export type PostWorkspaceImportKumaErrors = {
+  /**
+   * Bad Request
+   */
+  400: WorkspaceportImportRejectedResponse | HttpxErrorBody;
+  /**
+   * Unauthorized
+   */
+  401: HttpxErrorBody;
+  /**
+   * Forbidden
+   */
+  403: LimitsReachedResponse | HttpxErrorBody;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Request Timeout
+   */
+  408: HttpxErrorBody;
+  /**
+   * Conflict
+   */
+  409: WorkspaceportImportRejectedResponse | HttpxErrorBody;
+  /**
+   * Request Entity Too Large
+   */
+  413: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: HttpxErrorBody;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+};
+
+export type PostWorkspaceImportKumaError =
+  PostWorkspaceImportKumaErrors[keyof PostWorkspaceImportKumaErrors];
+
+export type PostWorkspaceImportKumaResponses = {
+  /**
+   * OK
+   */
+  200: KumaimporthttpReport;
+};
+
+export type PostWorkspaceImportKumaResponse =
+  PostWorkspaceImportKumaResponses[keyof PostWorkspaceImportKumaResponses];
 
 export type GetWorkspaceInvitesData = {
   body?: never;

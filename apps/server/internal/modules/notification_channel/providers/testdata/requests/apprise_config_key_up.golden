@@ -1,0 +1,13 @@
+POST https://user:pass@example.com/apprise/notify/home_ops-1
+Accept: application/json
+Authorization: Basic dXNlcjpwYXNz
+Content-Type: application/json
+User-Agent: Peekaping-Apprise/<version>
+
+{
+  "tag": "ops, family",
+  "title": "Public API is UP",
+  "body": "**200 - OK** in 42 ms",
+  "type": "success",
+  "format": "markdown"
+}

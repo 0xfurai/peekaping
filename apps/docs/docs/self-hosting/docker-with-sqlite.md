@@ -47,6 +47,8 @@ services:
 
 Then open `http://localhost:8383` and create your admin account.
 
+The same port serves the API. It is published by the `-p 8383:8383` line above, so no extra port is needed. The API is at `http://localhost:8383/api/v1/`, and the API reference is at `http://localhost:8383/docs`. `http://localhost:8383/swagger/index.html` redirects there. To reach the API from another machine, use the server's address in place of `localhost`, and see [Reverse proxy and HTTPS](./reverse-proxy.md) before you expose it to the internet.
+
 `peekaping` runs as a non-root user. See [Single-mode user and permissions](./single-user.md) to set `PUID`/`PGID`, to start the container with `--user`, and for what Docker and ping monitors need.
 
 ### Settings
@@ -459,6 +461,21 @@ http {
 
     # Pure API calls
     location /api/ {
+      proxy_pass         http://api;
+      proxy_set_header   Host $host;
+      proxy_set_header   X-Real-IP $remote_addr;
+      # Replace the client's X-Forwarded-For: the api trusts this gateway's header
+      proxy_set_header   X-Forwarded-For $remote_addr;
+    }
+
+    # Imports of a workspace, whose body is a big file: the api has its own limits
+    # (KUMA_IMPORT_MAX_MB). The file goes straight on to the api, which refuses a caller who may not
+    # import before it reads one.
+    location /api/v1/workspace/import {
+      client_max_body_size    0;
+      proxy_request_buffering off;
+      proxy_http_version      1.1;
+      proxy_read_timeout      300s;
       proxy_pass         http://api;
       proxy_set_header   Host $host;
       proxy_set_header   X-Real-IP $remote_addr;

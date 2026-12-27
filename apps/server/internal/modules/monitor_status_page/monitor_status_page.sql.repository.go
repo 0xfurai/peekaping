@@ -17,6 +17,8 @@ type sqlModel struct {
 	ID           string    `bun:"id,pk"`
 	MonitorID    string    `bun:"monitor_id,notnull"`
 	StatusPageID string    `bun:"status_page_id,notnull"`
+	SectionID    string    `bun:"section_id,nullzero"`
+	Position     int       `bun:"position,notnull"`
 	CreatedAt    time.Time `bun:"created_at,nullzero,notnull,default:current_timestamp"`
 	UpdatedAt    time.Time `bun:"updated_at,nullzero,notnull,default:current_timestamp"`
 }
@@ -26,6 +28,8 @@ func toDomainModelFromSQL(sm *sqlModel) *Model {
 		ID:           sm.ID,
 		MonitorID:    sm.MonitorID,
 		StatusPageID: sm.StatusPageID,
+		SectionID:    sm.SectionID,
+		Order:        sm.Position,
 		CreatedAt:    sm.CreatedAt,
 		UpdatedAt:    sm.UpdatedAt,
 	}
@@ -147,6 +151,7 @@ func (r *SQLRepositoryImpl) AddMonitorToStatusPage(ctx context.Context, statusPa
 		ID:           uuid.New().String(),
 		MonitorID:    monitorID,
 		StatusPageID: statusPageID,
+		Position:     order,
 		CreatedAt:    time.Now(),
 		UpdatedAt:    time.Now(),
 	}
@@ -172,7 +177,7 @@ func (r *SQLRepositoryImpl) GetMonitorsForStatusPage(ctx context.Context, status
 	err := dbtx.DB(ctx, r.db).NewSelect().
 		Model(&sms).
 		Where("status_page_id = ?", statusPageID).
-		Order("created_at DESC").
+		Order("position ASC", "created_at DESC", "id DESC").
 		Scan(ctx)
 	if err != nil {
 		return nil, err
@@ -218,19 +223,19 @@ func (r *SQLRepositoryImpl) FindByStatusPageAndMonitor(ctx context.Context, stat
 	return toDomainModelFromSQL(sm), nil
 }
 
-func (r *SQLRepositoryImpl) UpdateMonitorOrder(ctx context.Context, statusPageID, monitorID string, order int) (*Model, error) {
-	// For this simple implementation, we'll just update the updated_at timestamp
-	// In a real implementation, you'd have an order field
+func (r *SQLRepositoryImpl) PlaceMonitor(ctx context.Context, statusPageID, monitorID, sectionID string, position int) error {
+	var section *string
+	if sectionID != "" {
+		section = &sectionID
+	}
 	_, err := dbtx.DB(ctx, r.db).NewUpdate().
 		Model((*sqlModel)(nil)).
+		Set("section_id = ?", section).
+		Set("position = ?", position).
 		Set("updated_at = ?", time.Now()).
 		Where("status_page_id = ? AND monitor_id = ?", statusPageID, monitorID).
 		Exec(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	return r.FindByStatusPageAndMonitor(ctx, statusPageID, monitorID)
+	return err
 }
 
 func (r *SQLRepositoryImpl) UpdateMonitorActiveStatus(ctx context.Context, statusPageID, monitorID string, active bool) (*Model, error) {

@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Dine monitorer starter, når du har bekræftet din e-mail.",
       "member_message": "Dette arbejdsområdes monitorer starter, når dets ejer har bekræftet sin e-mail."
+    },
+    "sso": {
+      "or": "eller",
+      "continue_with": "Fortsæt med {{provider}}",
+      "errors": {
+        "unavailable": "Loginudbyderen kan ikke nås. Prøv igen senere.",
+        "expired": "Login blev ikke gennemført. Prøv igen.",
+        "email_unverified": "Din loginudbyder bekræftede ikke din e-mailadresse. Bed en administrator om hjælp.",
+        "no_account": "Der er ingen konto til din e-mailadresse. Bed en administrator om en invitation.",
+        "account_unverified": "Der findes en konto med din e-mailadresse, men adressen er ikke bekræftet. Nulstil adgangskoden, og log ind igen.",
+        "account_disabled": "Denne konto er deaktiveret. Bed en administrator om hjælp.",
+        "wrong_code": "Koden er forkert. Prøv igen."
+      }
     }
   },
   "bars": {
@@ -355,8 +368,9 @@
   },
   "common": {
     "active": "Aktiv",
+    "add_monitors_with_tag": "Tilføj alle overvågninger med et tag",
+    "add_monitors_with_tag_failed": "Taggets overvågninger kunne ikke tilføjes",
     "all": "Alle",
-    "back": "Tilbage",
     "cancel": "Annullér",
     "clear_all": "Ryd alt",
     "clear_all_filters": "Ryd alle filtre",
@@ -391,7 +405,6 @@
     "security": "Sikkerhed",
     "select": "Vælg",
     "select_monitors": "Vælg overvågninger...",
-    "select_tags": "Vælg tags",
     "settings": "Indstillinger",
     "tags": "Tags",
     "unknown": "Ukendt",
@@ -465,6 +478,12 @@
       "title": "Denne invitation kan ikke bruges",
       "unknown": "Denne invitation kan ikke bruges. Bed om en ny."
     }
+  },
+  "login_off": {
+    "address_not_allowed": "Login er slået fra, så Peekaping åbner kun på en lokal adresse eller på sin egen. Hvis {{origin}} er din, skal du angive den i CLIENT_URL og genstarte Peekaping.",
+    "docs_link": "Læs mere om at køre uden login",
+    "title": "Login er slået fra",
+    "warning": "Alle, der kan åbne denne adresse, har fuld kontrol over Peekaping, også gemte adgangskoder og nøgler. Gør den aldrig tilgængelig fra internettet."
   },
   "maintenance": {
     "card": {
@@ -679,9 +698,7 @@
     "filtering_by_tags": "Filtrering efter tags",
     "filters": {
       "monitor_status": "Status",
-      "monitor_status_placeholder": "Monitorstatus",
-      "search_placeholder": "Søg monitorer efter navn...",
-      "status_placeholder": "Status"
+      "search_placeholder": "Søg monitorer efter navn..."
     },
     "form": {
       "buttons": {
@@ -751,6 +768,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Accepterede statuskoder",
+          "accepted_status_codes_description": "Vælg en klasse som 2XX, eller søg efter en kode som 200 eller 301, og vælg den. Fjern de andre valg for kun at acceptere den kode.",
           "ignore_tls": "Ignorer TLS/SSL-fejl for HTTPS-websteder",
           "ignore_tls_description": "Spring TLS-certifikatvalidering over. Brug med forsigtighed – dette gør forbindelserne mindre sikre.",
           "max_redirects": "Maksimale omdirigeringer",
@@ -835,6 +853,9 @@
         "security_title": "Sikkerhed",
         "topic_description": "Kafka-emne, som beskeder skal produceres til"
       },
+      "manual": {
+        "description": "Peekaping kontrollerer ingenting. Overvågningen beholder den status, du vælger her eller på dens side."
+      },
       "mongodb": {
         "command_description": "MongoDB-kommando, der køres som JSON. Standard er ping, hvis ingen angives.",
         "command_label": "Kommando (valgfri)",
@@ -916,6 +937,10 @@
         "title": "Redis-konfiguration"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Sender en notifikation 30, 14, 7 og 1 dag før domænets registrering udløber, og én gang, når den er udløbet.",
+          "label": "Giv besked, før domænet udløber"
+        },
         "intervals": {
           "heartbeat_retry": "Heartbeat Genforsøgsinterval (Genforsøg hver {{seconds}} sekunder)",
           "interval_too_short": "Må ikke være under {{minimum}} sekunder",
@@ -963,6 +988,26 @@
           "selected_proxy": "Valgt proxy",
           "title": "Proxy"
         },
+        "slow_response": {
+          "consecutive_description": "Hvor mange på hinanden følgende langsomme Up-tjek der kræves før en notifikation sendes. En gendannelsesbesked sendes, når svartiden er normal igen.",
+          "consecutive_invalid": "Indtast et heltal på 1 eller derover",
+          "consecutive_label": "Langsomme tjek i træk",
+          "description": "Send en notifikation, når tjek lykkes (Up), men tager længere tid end forventet. Ændrer ikke monitorstatus eller oppetid-%.",
+          "min_ms_description": "Valgfri nedre grænse i millisekunder. Hurtigere svar udløser ikke en advarsel (anbefalet: 100 ms).",
+          "min_ms_invalid": "Indtast et heltal på 0 eller derover",
+          "min_ms_label": "Minimumsgrænse (ms)",
+          "mode_baseline": "Langsommere end normalt (faktor af 24t gennemsnit)",
+          "mode_fixed": "Fast grænse (ms)",
+          "mode_label": "Tilstand for langsom svartid",
+          "mode_off": "Fra",
+          "multiplier_description": "Advar når svartiden overstiger denne faktor af 24t gennemsnittet (kræver mindst 10 tjek på 24t).",
+          "multiplier_invalid": "Indtast et tal større end 1",
+          "multiplier_label": "Faktor af 24t gennemsnit",
+          "threshold_description": "Advar når svartiden overstiger denne værdi i millisekunder.",
+          "threshold_invalid": "Indtast et heltal på 1 ms eller derover",
+          "threshold_label": "Svartidsgrænse (ms)",
+          "title": "Advarsel om langsom svartid"
+        },
         "run_from": {
           "default_locations": "Kører på standardplaceringerne",
           "label": "Kør fra"
@@ -971,6 +1016,12 @@
           "label": "Etiketter",
           "no_tags": "Ingen tags tilgængelige",
           "placeholder": "Vælg tags"
+        },
+        "upside_down": {
+          "description": "Et tjek, der fejler, tæller som \"{{up}}\", og et, der lykkes, som \"{{down}}\". For eksempel til en port, der skal forblive lukket.",
+          "label": "Omvendt tilstand",
+          "push_description": "Et push sætter monitoren til \"{{down}}\", og et interval uden push sætter den tilbage til \"{{up}}\".",
+          "slow_response_off": "I omvendt tilstand er advarsler om langsom svartid slået fra: monitoren er \"{{up}}\", når dens tjek fejler."
         }
       },
       "snmp": {
@@ -1020,6 +1071,7 @@
         "http_json_query": "HTTP(s) - JSON-forespørgsel",
         "http_keyword": "HTTP(s) - Nøgleord",
         "kafka": "Kafka-producentovervågning",
+        "manual": "Manuel overvågning (du angiver selv status)",
         "mongodb": "MongoDB-databasemonitor",
         "mqtt": "MQTT-brokerovervågning",
         "mysql": "MySQL/MariaDB Overvågning",
@@ -1031,7 +1083,15 @@
         "snmp": "SNMP-overvågning",
         "sqlserver": "Microsoft SQL Server-overvågning",
         "tcp": "TCP-portovervågning",
+        "websocket": "WebSocket-overvågning",
         "smtp": "SMTP-mailserverovervågning"
+      },
+      "websocket": {
+        "ignore_accept": "Ignorer en forkert Sec-WebSocket-Accept-header",
+        "ignore_accept_description": "Til en server, der åbner forbindelsen, men besvarer handshaket forkert.",
+        "subprotocols": "Underprotokoller",
+        "subprotocols_description": "Adskil flere med kommaer. Overvågningen er nede, hvis serveren ikke accepterer nogen af dem.",
+        "title": "WebSocket-forbindelse"
       },
       "smtp": {
         "authentication_title": "Godkendelse (Valgfrit)",
@@ -1062,6 +1122,12 @@
         "use_direct_tls": "Brug direkte TLS (SMTPS)",
         "use_direct_tls_description": "Brug direkte TLS-forbindelse (SMTPS) i stedet for STARTTLS. Påkrævet for port 465. Hvis ikke afkrydset, anvendes STARTTLS (for porte 587/25).",
         "port_465_warning": "Port 465 kræver typisk direkte TLS (SMTPS). Aktivér “Brug direkte TLS (SMTPS)” for sikre forbindelser."
+      },
+      "sections": {
+        "general": "Hvad der skal tjekkes, og hvilket navn du ser det under.",
+        "intervals": "Hvor ofte der tjekkes, og hvor mange fejl der skal til, før den er nede.",
+        "notifications": "Hvem der får besked, når status ændres.",
+        "organize_title": "Etiketter og placering"
       }
     },
     "page": {
@@ -1105,6 +1171,17 @@
           "title": "Nulstil monitordata"
         }
       },
+      "domain": {
+        "checking": "Slår domænet op…",
+        "expired": "Udløbet",
+        "lookup_failed": "Det seneste opslag mislykkedes.",
+        "lookup_retry": "Det prøves igen inden for en time.",
+        "no_domain": "Dette mål har intet registreret domæne.",
+        "no_expiry_date": "Registret oplyser ingen udløbsdato for dette domæne.",
+        "not_found": "Registret kender ikke dette domæne.",
+        "title": "Domæne",
+        "unsupported_tld": "Registret for dette domæne offentliggør ikke udløbsdatoer via RDAP."
+      },
       "expiring_soon": "Udløber snart",
       "for": "for",
       "live_status": "Live-status",
@@ -1120,6 +1197,8 @@
       "monitor_for": "overvåg for",
       "no_certificate_data": "Ingen certifikatdata",
       "seconds": "sekunder",
+      "set_status": "Angiv status",
+      "slow_response_threshold_line": "Grænse: {{ms}} ms",
       "stats": {
         "last_24_hours": "Seneste 24 timer",
         "last_30_days": "Seneste 30 dage",
@@ -1132,10 +1211,15 @@
         "paused": "Pause",
         "pending": "Afventer",
         "up": "Op"
-      }
+      },
+      "last_check": "Seneste tjek"
     },
     "stale": {
       "not_checked_since": "Ikke tjekket siden {{time}}"
+    },
+    "overview": {
+      "down": "Overvågninger nede: {{number}}",
+      "none_down": "Ingen overvågninger er nede"
     }
   },
   "navigation": {
@@ -1154,6 +1238,7 @@
       "test": "Test",
       "testing": "Tester..."
     },
+    "all_checks": "Alle kontroller",
     "aria": {
       "delete": "Slet {{name}}"
     },
@@ -1167,6 +1252,27 @@
       "title": "Ingen notifikationskanaler fundet"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Nøglen, som konfigurationen er gemt under på Apprise-serveren.",
+        "config_key_label": "Konfigurationsnøgle",
+        "custom_message_description": "Brugerdefineret beskedskabelon. Tilgængelige variabler",
+        "custom_message_description_2": "Efterlades tomt for at bruge standardbeskeden.",
+        "custom_message_label": "Brugerdefineret besked",
+        "custom_title_description": "Brugerdefineret titel til notifikationen. Tilgængelige variabler: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Lad stå tomt for at bruge standardtitlen \"Peekaping\".",
+        "custom_title_label": "Tilpasset titel",
+        "docs_link": "Sådan sættes det op",
+        "format_label": "Beskedformat",
+        "format_text": "Almindelig tekst",
+        "send_to_config_key": "En konfiguration gemt på serveren",
+        "send_to_label": "Send til",
+        "server_url_description": "URL'en på din Apprise-server. Sørg for, at den er tilgængelig fra denne applikation.",
+        "server_url_label": "Server-URL",
+        "services_link": "Understøttede tjenester og deres URL'er",
+        "tags_description": "Giv kun besked til tjenester med disse mærker. Et komma betyder et hvilket som helst af mærkerne, et mellemrum betyder dem alle. Lad feltet være tomt for at give besked til tjenester uden mærker.",
+        "tags_label": "Mærker",
+        "urls_description": "Én URL pr. linje, en for hver tjeneste der skal have besked.",
+        "urls_label": "Apprise-URL'er"
+      },
       "discord": {
         "bot_display_name_description": "Navnet, der vises som afsender af Discord-beskederne.",
         "bot_display_name_label": "Bot-navn",
@@ -1285,6 +1391,8 @@
         "authentication_type_token_description": "Brug et adgangstoken til autentificering.",
         "custom_message_description": "Brugerdefineret beskedindhold. Tilgængelige variabler",
         "custom_message_label": "Brugerdefineret besked",
+        "ignore_tls_description": "Send uden at kontrollere serverens certifikat, til en selvhostet server med et selvsigneret certifikat. Brug med forsigtighed: alle undervejs kan læse og ændre notifikationerne.",
+        "ignore_tls_label": "Ignorer TLS/SSL-fejl",
         "password_required": "Adgangskode er påkrævet for grundlæggende godkendelse",
         "priority_1": "Min (Laveste)",
         "priority_2": "Lav",
@@ -1873,7 +1981,8 @@
         "copy_success": "Copied to clipboard",
         "delete_confirm": "Are you sure you want to delete this API key? This action cannot be undone."
       }
-    }
+    },
+    "sso_only": "Du logger ind via SSO, så din konto har ingen adgangskode."
   },
   "sendgrid": {
     "api_key_description": "Din SendGrid API-nøgle. Du kan oprette en i din SendGrid-konto under Indstillinger → API-nøgler. Sørg for, at den har tilladelserne \"Mail Send\".",
@@ -1978,7 +2087,9 @@
         "notificationChannels": "Notifikationskanaler",
         "monitors": "Monitorer",
         "maintenances": "Vedligeholdelsesvinduer",
-        "statusPages": "Statussider"
+        "statusPages": "Statussider",
+        "incidents": "Hændelser",
+        "monitorGroups": "Monitorgrupper"
       },
       "changes": {
         "tag_reused": "Tagget \"{{name}}\" findes allerede i dette arbejdsområde, så monitorerne bruger det.",
@@ -2000,6 +2111,54 @@
         "custom_domain_dropped_over_limit": "Det egne domæne {{name}} blev udeladt: dette arbejdsområdes abonnement har ikke plads til endnu et.",
         "retention_capped": "Dataopbevaringsperioden er {{to}} dage i stedet for {{from}}, det meste, dette arbejdsområdes abonnement tillader.",
         "unknown": "Importen ændrede {{subject}} ({{kind}})."
+      },
+      "kuma": {
+        "title": "Fra Uptime Kuma",
+        "description": "Vælg filen kuma.db fra en installation af Uptime Kuma 2.x eller 3.0. Du ser, hvad der kommer med over, før noget ændres her.",
+        "file_label": "Uptime Kuma-database (kuma.db)",
+        "guide": "Sådan skifter du fra Uptime Kuma",
+        "reading": "Læser {{file}}...",
+        "not_kuma": "Denne fil er ikke en Uptime Kuma-database.",
+        "damaged": "Denne database er beskadiget. Stop Uptime Kuma, kopiér dens kuma.db igen, og vælg den nye kopi.",
+        "old_version": "Denne database er fra Uptime Kuma 1.x. Opgradér først Uptime Kuma til 2.x, og vælg derefter dens kuma.db.",
+        "setup_too_large": "Opsætningen i denne database er for stor til at importere.",
+        "too_large": "Filen er større, end denne server tager imod. KUMA_IMPORT_MAX_MB angiver grænsen. En reverse proxy foran den kan have sin egen grænse.",
+        "busy": "Serveren læser en anden fil. Prøv igen om et øjeblik.",
+        "settings_changed": "Indstillingerne for dette arbejdsområde er ændret siden forhåndsvisningen. Se, hvad der ændres nu, og importér derefter.",
+        "unknown": "Serverens svar nåede ikke frem, så importen kan være gennemført. Tjek dine monitorer, før du importerer igen, ellers tilføjes alt to gange.",
+        "preview_title": "Det kommer med over fra {{file}}",
+        "preview_description": "Intet er ændret endnu. En import tilføjer disse poster ved siden af dem, der allerede er i dette arbejdsområde, og aktive monitorer begynder at køre med det samme.",
+        "comes_over": "Kommer med",
+        "nothing": "Intet i denne database kan importeres.",
+        "left_out": "Kommer ikke med",
+        "changed": "Kommer med i ændret form",
+        "all": "Alt kommer med over, som det er i Uptime Kuma.",
+        "paused": "sat på pause",
+        "open_incidents": "Åbne hændelser, der bliver offentlige med deres statusside ved importen: {{number}}",
+        "loses_channel": "Monitorer, der mister den: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping har ingen monitorer af typen {{reason}}.",
+          "invalid": "Peekaping kan ikke tage imod dette: {{reason}}",
+          "provider": "Peekaping har ingen notifikationskanal til {{reason}}.",
+          "apprise": "Uptime Kuma kører selv Apprise, mens Peekaping sender gennem en Apprise API-server. Tilføj en Apprise-kanal med adressen på din server.",
+          "maintenance": "Dette vedligeholdelsesvindue kan ikke importeres: {{reason}}",
+          "setting": "Peekaping har ingen indstilling som \"{{reason}}\", så den udelades.",
+          "custom_css": "Brugerdefineret CSS udelades, fordi den er skrevet til Uptime Kumas side.",
+          "value": "Indstillingen \"{{reason}}\" får en anden værdi.",
+          "webhook_payload": "Webhooken sender data i Peekapings format, ikke Uptime Kumas. Kontrollér det, der modtager dem.",
+          "page_group": "En monitorgruppe kan ikke være på en statusside, så monitorerne i den er der i stedet.",
+          "name": "Navnet ændres til et, som Peekaping accepterer.",
+          "paused_by_group": "Sat på pause, fordi gruppen \"{{reason}}\" er sat på pause i Uptime Kuma.",
+          "push_url": "Adressen på denne server ændres fra /api/push/ til /api/v1/push/. Opdatér det, der kalder den, med den push-URL, som den importerede monitor viser.",
+          "users": "Brugere: {{number}}. Invitér i stedet folk til dette arbejdsområde.",
+          "api_keys": "API-nøgler: {{number}}. Opret nye i Peekaping.",
+          "incidents": "Hændelser på statussider: {{number}}",
+          "remote_browsers": "Fjernbrowsere: {{number}}",
+          "retention": "Dette arbejdsområde gemmer sin historik i {{to}} dage i stedet for {{from}}.",
+          "cert_days": "Dette arbejdsområde advarer om et certifikat, der udløber, {{to}} dage før i stedet for {{from}}.",
+          "cert_days_on": "Dette arbejdsområde begynder at advare om et certifikat, der udløber, {{to}} dage før.",
+          "cert_days_off": "Dette arbejdsområde holder op med at advare om certifikater, der udløber."
+        }
       }
     }
   },
@@ -2023,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Berørte monitorer",
-    "affected_monitors_info": "Vælg overvågninger, der vil blive påvirket af denne vedligeholdelse",
     "auto_refresh_interval": "Auto Opdateringsinterval (sekunder)",
     "basic_information": "Basisinformation",
     "create_status_page": "Opret statusside",
@@ -2091,7 +2248,52 @@
     "show_locations_info": "For overvågninger, der kontrolleres fra flere placeringer, vises status og historik for hver placering",
     "slug_already_used": "En anden statusside bruger allerede denne adresse",
     "update_status_page": "Opdater Statusside",
-    "view_page": "Vis side"
+    "view_page": "Vis side",
+    "sections": {
+      "add": "Tilføj sektion",
+      "add_group": "Tilføj gruppe som sektion",
+      "add_group_failed": "Gruppen kunne ikke tilføjes som sektion",
+      "drag_outside": "{{name}} tages ud af sin sektion.",
+      "empty": "Ingen monitorer i denne sektion. Træk en hertil, eller tilføj en nedenfor.",
+      "move_down": "Flyt sektionen {{name}} ned",
+      "move_up": "Flyt sektionen {{name}} op",
+      "name": "Sektionsnavn",
+      "name_required": "Angiv et navn til sektionen",
+      "name_too_long": "Et sektionsnavn må højst have {{max}} tegn",
+      "outside": "Monitorer uden sektion",
+      "outside_empty": "Træk en monitor hertil for at tage den ud af sin sektion.",
+      "remove": "Fjern sektionen {{name}}",
+      "remove_hint": "Når du fjerner en sektion, bliver dens monitorer på siden uden for sektionerne.",
+      "remove_monitor": "Fjern {{name}}",
+      "unnamed": "Sektion {{number}}"
+    },
+    "custom_css": {
+      "label": "Brugerdefineret CSS",
+      "info": "Styler kun den offentlige side. Den kan ikke indlæse skrifttyper, billeder eller stylesheets fra andre adresser.",
+      "docs_link": "Klassenavne og regler",
+      "too_long": "Brugerdefineret CSS må højst have {{max}} tegn"
+    },
+    "incidents": {
+      "title": "Hændelser",
+      "info": "Meddelelser øverst på den offentlige side, indtil du løser dem. Hver ændring gemmes med det samme.",
+      "post": "Opret hændelse",
+      "edit": "Rediger hændelse",
+      "delete": "Slet hændelse",
+      "delete_description": "\"{{title}}\" slettes permanent. Løs den i stedet, hvis du vil beholde den.",
+      "message": "Besked",
+      "severity": "Alvorlighed",
+      "severity_info": "Information",
+      "severity_warning": "Advarsel",
+      "severity_critical": "Kritisk",
+      "title_required": "Indtast en titel",
+      "resolve": "Løs",
+      "reopen": "Genåbn",
+      "resolved": "Løst {{time}}",
+      "posted": "Oprettet {{time}}",
+      "updated": "Opdateret {{time}}",
+      "none": "Ingen hændelser endnu",
+      "save_failed": "Hændelsen kunne ikke gemmes"
+    }
   },
   "tags": {
     "confirm_delete_description": "Denne handling kan ikke fortrydes. Dette vil permanent slette taggen \"{{name}}\" og fjerne den fra alle monitorer.",
@@ -2142,7 +2344,6 @@
     "average": "Gennemsnit",
     "last_24_hours": "Seneste 24 timer",
     "last_3_hours": "Sidste 3 timer",
-    "last_3_months": "Seneste 3 måneder",
     "last_30_minutes": "Seneste 30 minutter",
     "last_6_hours": "Seneste 6 timer",
     "last_7_days": "Seneste 7 dage",
@@ -2273,5 +2474,44 @@
     "days": "{{value}} dage",
     "near": "Tæt på grænsen",
     "reached": "På grænsen"
+  },
+  "monitor_groups": {
+    "edit": "Rediger grupper",
+    "edit_done": "Færdig",
+    "new_group": "Ny gruppe",
+    "new_group_inside": "Ny undergruppe",
+    "rename": "Omdøb",
+    "move_to": "Flyt til",
+    "top_level": "Øverste niveau",
+    "pause_all": "Sæt alle på pause",
+    "resume_all": "Genoptag alle",
+    "resume_all_hint": "Monitorer, der er sat på pause enkeltvis, genoptages også.",
+    "actions": "Handlinger for {{name}}",
+    "running_count": "{{running}} af {{total}} kører",
+    "nothing_running": "Intet kører",
+    "empty": "Ingen monitorer i denne gruppe",
+    "drop_ungrouped": "Slip her for at tage den ud af gruppen",
+    "move_inside": "Flyt ind i",
+    "name": "Gruppenavn",
+    "pause_title": "Sæt alle monitorer i {{name}} på pause?",
+    "pause_description": "Ingen monitor i denne gruppe eller dens undergrupper tjekkes, før den genoptages.",
+    "delete_title": "Slet gruppen {{name}}?",
+    "delete_description": "Dens monitorer og undergrupper beholdes og rykker et niveau op.",
+    "save_failed": "Gruppen kunne ikke ændres",
+    "move_failed": "Flytningen mislykkedes, så alt er tilbage på plads",
+    "reorder": "Omarranger {{name}}",
+    "drag_instructions": "Tryk på mellemrum eller Enter for at flytte. Vælg placeringen med pil op og pil ned, og tryk på mellemrum eller Enter for at slippe, eller Escape for at annullere.",
+    "drag_picked_up": "{{name}} er taget op.",
+    "drag_no_change": "{{name}} bliver, hvor den er.",
+    "drag_before": "{{name}} flyttes før {{target}}.",
+    "drag_after": "{{name}} flyttes efter {{target}}.",
+    "drag_into": "{{name}} flyttes ind i {{target}}.",
+    "drag_ungroup": "{{name}} tages ud af sin gruppe.",
+    "drag_top_level": "{{name}} flyttes til øverste niveau.",
+    "drag_cancelled": "Flytningen af {{name}} blev annulleret.",
+    "group": "Gruppe",
+    "none": "Ingen gruppe",
+    "add_monitors": "Tilføj en gruppes monitorer",
+    "add_monitors_failed": "Gruppens monitorer kunne ikke tilføjes"
   }
 }

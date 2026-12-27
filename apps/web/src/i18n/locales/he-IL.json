@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "הניטורים שלך יתחילו לפעול לאחר שתאמתו את האימייל.",
       "member_message": "הניטורים של סביבת העבודה הזו יתחילו לפעול לאחר שהבעלים שלה יאמת את האימייל שלו."
+    },
+    "sso": {
+      "or": "או",
+      "continue_with": "המשך עם {{provider}}",
+      "errors": {
+        "unavailable": "אין גישה לספק ההתחברות. נסה שוב מאוחר יותר.",
+        "expired": "ההתחברות לא הושלמה. נסה שוב.",
+        "email_unverified": "ספק ההתחברות לא אישר את כתובת האימייל שלך. בקש עזרה ממנהל.",
+        "no_account": "אין חשבון עבור כתובת האימייל שלך. בקש הזמנה ממנהל.",
+        "account_unverified": "קיים חשבון עם כתובת האימייל שלך, אך הכתובת לא אומתה. אפס את הסיסמה שלו והתחבר שוב.",
+        "account_disabled": "החשבון הזה מושבת. בקש עזרה ממנהל.",
+        "wrong_code": "הקוד שגוי. נסה שוב."
+      }
     }
   },
   "bars": {
@@ -355,8 +368,9 @@
   },
   "common": {
     "active": "פעיל",
+    "add_monitors_with_tag": "הוספת כל המעקבים עם תגית",
+    "add_monitors_with_tag_failed": "לא ניתן היה להוסיף את המעקבים של התגית",
     "all": "הכל",
-    "back": "חזור",
     "cancel": "ביטול",
     "clear_all": "נקה הכל",
     "clear_all_filters": "נקה את כל המסננים",
@@ -391,7 +405,6 @@
     "security": "אבטחה",
     "select": "בחר",
     "select_monitors": "בחר מעקבים…",
-    "select_tags": "בחר תגיות",
     "settings": "הגדרות",
     "tags": "תגיות",
     "unknown": "לא ידוע",
@@ -465,6 +478,12 @@
       "title": "אי אפשר להשתמש בהזמנה הזו",
       "unknown": "אי אפשר להשתמש בהזמנה הזו. בקש הזמנה חדשה."
     }
+  },
+  "login_off": {
+    "address_not_allowed": "ההתחברות כבויה, ולכן Peekaping נפתח רק בכתובת מקומית או בכתובת שלו. אם {{origin}} שייכת לך, יש להגדיר אותה ב-CLIENT_URL ולהפעיל מחדש את Peekaping.",
+    "docs_link": "מידע נוסף על הפעלה ללא התחברות",
+    "title": "ההתחברות כבויה",
+    "warning": "לכל מי שיכול לפתוח את הכתובת הזו יש שליטה מלאה ב-Peekaping, כולל הסיסמאות והמפתחות השמורים. לעולם אין לחשוף אותה לאינטרנט."
   },
   "maintenance": {
     "card": {
@@ -679,9 +698,7 @@
     "filtering_by_tags": "סינון לפי תגיות",
     "filters": {
       "monitor_status": "סטטוס",
-      "monitor_status_placeholder": "מצב המעקב",
-      "search_placeholder": "חפש מניטורים לפי שם...",
-      "status_placeholder": "סטטוס"
+      "search_placeholder": "חפש מניטורים לפי שם..."
     },
     "form": {
       "buttons": {
@@ -751,6 +768,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "קודי סטטוס מקובלים",
+          "accepted_status_codes_description": "בחרו מחלקה כמו 2XX, או חפשו קוד כמו 200 או 301 ובחרו בו. כדי לקבל רק את הקוד הזה, הסירו את שאר הבחירות.",
           "ignore_tls": "התעלם מאשגי TLS/SSL עבור אתרי HTTPS",
           "ignore_tls_description": "דלג על אימות תעודת TLS. השתמש בזה בזהירות - כך החיבורים הופכים לפחות מאובטחים.",
           "max_redirects": "הפניות מרביות",
@@ -835,6 +853,9 @@
         "security_title": "אבטחה",
         "topic_description": "הנושא של Kafka לשליחת הודעות אליו"
       },
+      "manual": {
+        "description": "Peekaping לא בודק דבר. המוניטור שומר על הסטטוס שנבחר כאן או בעמוד שלו."
+      },
       "mongodb": {
         "command_description": "פקודת MongoDB לביצוע כ‑JSON. ברירת המחדל היא ping אם לא צויינה.",
         "command_label": "פקודה (אופציונלי)",
@@ -916,6 +937,10 @@
         "title": "הגדרות Redis"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "שולח התראה 30, 14, 7 ימים ויום אחד לפני שרישום הדומיין פוקע, ופעם אחת לאחר שפקע.",
+          "label": "התראה לפני פקיעת הדומיין"
+        },
         "intervals": {
           "heartbeat_retry": "מרווח ניסיון חוזר של Heartbeat (ניסיון חוזר כל {{seconds}} שניות)",
           "interval_too_short": "לא יכול להיות פחות מ-{{minimum}} שניות",
@@ -963,6 +988,26 @@
           "selected_proxy": "פרוקסי נבחר",
           "title": "פרוקסי"
         },
+        "slow_response": {
+          "consecutive_description": "כמה בדיקות Up איטיות ברצף נדרשות לפני שליחת התראה. הודעת התאוששות נשלחת כשזמן התגובה חוזר לתקין.",
+          "consecutive_invalid": "הזן מספר שלם, 1 ומעלה",
+          "consecutive_label": "בדיקות איטיות ברצף",
+          "description": "שליחת התראה כאשר הבדיקות מצליחות (Up) אך נמשכות יותר מהצפוי. אינו משנה את סטטוס המוניטור או אחוז הזמינות.",
+          "min_ms_description": "רצפה אופציונלית במילישניות. התראות לא יופעלו עבור תגובות מהירות מערך זה (מומלץ: 100 מ״ש).",
+          "min_ms_invalid": "הזן מספר שלם, 0 ומעלה",
+          "min_ms_label": "סף מינימלי (מ״ש)",
+          "mode_baseline": "איטי מהרגיל (מכפיל ממוצע 24 שעות)",
+          "mode_fixed": "סף קבוע (מ״ש)",
+          "mode_label": "מצב התראת תגובה איטית",
+          "mode_off": "כבוי",
+          "multiplier_description": "התראה כאשר זמן התגובה חורג ממכפיל זה של ממוצע 24 השעות (דורש לפחות 10 בדיקות ב-24 שעות).",
+          "multiplier_invalid": "הזן מספר גדול מ-1",
+          "multiplier_label": "מכפיל ממוצע 24 שעות",
+          "threshold_description": "התראה כאשר זמן התגובה חורג מערך זה במילישניות.",
+          "threshold_invalid": "הזן מספר שלם, 1 מ״ש ומעלה",
+          "threshold_label": "סף זמן תגובה (מ״ש)",
+          "title": "התראת תגובה איטית"
+        },
         "run_from": {
           "default_locations": "רץ במיקומי ברירת המחדל",
           "label": "הרצה מ"
@@ -971,6 +1016,12 @@
           "label": "תגיות",
           "no_tags": "אין תגיות זמינות",
           "placeholder": "בחר תגיות"
+        },
+        "upside_down": {
+          "description": "בדיקה שנכשלת נחשבת \"{{up}}\", ובדיקה שמצליחה נחשבת \"{{down}}\". לדוגמה, עבור פורט שחייב להישאר סגור.",
+          "label": "מצב הפוך",
+          "push_description": "קריאת push מעבירה את המוניטור למצב \"{{down}}\", ומרווח ללא push מחזיר אותו למצב \"{{up}}\".",
+          "slow_response_off": "במצב הפוך התראות על תגובה איטית כבויות: המוניטור במצב \"{{up}}\" כאשר הבדיקה שלו נכשלת."
         }
       },
       "snmp": {
@@ -1020,6 +1071,7 @@
         "http_json_query": "HTTP(s) - שאילתת JSON",
         "http_keyword": "HTTP(s) - מילת מפתח",
         "kafka": "מעקב מפיק Kafka",
+        "manual": "מוניטור ידני (הסטטוס נקבע על ידך)",
         "mongodb": "מעקב מסד נתונים MongoDB",
         "mqtt": "מעקב בורקר MQTT",
         "mysql": "מעקב MySQL/MariaDB",
@@ -1031,7 +1083,15 @@
         "snmp": "מוניטור SNMP",
         "sqlserver": "מעקב Microsoft SQL Server",
         "tcp": "מעקב פורט TCP",
+        "websocket": "מוניטור WebSocket",
         "smtp": "ניטור שרת דוא\"ל SMTP"
+      },
+      "websocket": {
+        "ignore_accept": "התעלמות מכותרת Sec-WebSocket-Accept שגויה",
+        "ignore_accept_description": "עבור שרת שפותח את החיבור אך משיב באופן שגוי ללחיצת היד.",
+        "subprotocols": "תת-פרוטוקולים",
+        "subprotocols_description": "הפרידו בין כמה בפסיקים. המוניטור ייחשב לא זמין אם השרת לא מקבל אף אחד מהם.",
+        "title": "חיבור WebSocket"
       },
       "smtp": {
         "authentication_title": "אימות (אופציונלי)",
@@ -1062,6 +1122,12 @@
         "use_direct_tls": "השתמש ב־TLS ישיר (SMTPS)",
         "use_direct_tls_description": "השתמש בחיבור TLS ישיר (SMTPS) במקום STARTTLS. נדרש עבור פורט 465. אם לא מסומן, משתמש ב‑STARTTLS (לפורט 587/25).",
         "port_465_warning": "הפורט 465 דורש בדרך כלל TLS ישיר (SMTPS). אנא אפשר 'השתמש ב־TLS ישיר (SMTPS)' לחיבורים מאובטחים."
+      },
+      "sections": {
+        "general": "מה לבדוק, ובאיזה שם זה יוצג.",
+        "intervals": "באיזו תדירות לבדוק, וכמה כשלים נחשבים לאי-זמינות.",
+        "notifications": "מי מקבל הודעה כשהמצב משתנה.",
+        "organize_title": "תגיות ומיקום"
       }
     },
     "page": {
@@ -1105,6 +1171,17 @@
           "title": "איפוס נתוני המוניטור"
         }
       },
+      "domain": {
+        "checking": "מחפש את הדומיין…",
+        "expired": "פג תוקף",
+        "lookup_failed": "החיפוש האחרון נכשל.",
+        "lookup_retry": "יתבצע ניסיון נוסף בתוך שעה.",
+        "no_domain": "ליעד הזה אין דומיין רשום.",
+        "no_expiry_date": "הרשם אינו מציין תאריך תפוגה לדומיין הזה.",
+        "not_found": "הרשם אינו מכיר את הדומיין הזה.",
+        "title": "דומיין",
+        "unsupported_tld": "הרשם של הדומיין הזה אינו מפרסם תאריכי תפוגה דרך RDAP."
+      },
       "expiring_soon": "פוג בקרוב",
       "for": "ל",
       "live_status": "מצב חי",
@@ -1120,6 +1197,8 @@
       "monitor_for": "מעקב אחר",
       "no_certificate_data": "אין נתוני תעודה",
       "seconds": "שניות",
+      "set_status": "קביעת סטטוס",
+      "slow_response_threshold_line": "סף: {{ms}} מ״ש",
       "stats": {
         "last_24_hours": "24 השעות האחרונות",
         "last_30_days": "30 הימים האחרונים",
@@ -1132,10 +1211,15 @@
         "paused": "השהיה",
         "pending": "ממתין",
         "up": "מופעל"
-      }
+      },
+      "last_check": "בדיקה אחרונה"
     },
     "stale": {
       "not_checked_since": "לא נבדק מאז {{time}}"
+    },
+    "overview": {
+      "down": "מוניטורים לא זמינים: {{number}}",
+      "none_down": "אין מוניטורים שאינם זמינים"
     }
   },
   "navigation": {
@@ -1154,6 +1238,7 @@
       "test": "בדיקה",
       "testing": "בבדיקה..."
     },
+    "all_checks": "כל הבדיקות",
     "aria": {
       "delete": "מחק {{name}}"
     },
@@ -1167,6 +1252,27 @@
       "title": "לא נמצאו ערוצי התראות"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "המפתח שתחתיו נשמרה התצורה בשרת Apprise.",
+        "config_key_label": "מפתח תצורה",
+        "custom_message_description": "תבנית הודעה מותאמת אישית. משתנים זמינים",
+        "custom_message_description_2": "השאר ריק כדי להשתמש במסר ברירת המחדל.",
+        "custom_message_label": "הודעה מותאמת",
+        "custom_title_description": "שם מותאם אישית להודעה. משתנים זמינים: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. השאר ריק כדי להשתמש בשם ברירת המחדל \"Peekaping\".",
+        "custom_title_label": "כותרת מותאמת",
+        "docs_link": "איך להגדיר",
+        "format_label": "פורמט ההודעה",
+        "format_text": "טקסט רגיל",
+        "send_to_config_key": "תצורה שנשמרה בשרת",
+        "send_to_label": "שליחה אל",
+        "server_url_description": "כתובת ה-URL של שרת Apprise שלך. ודא שהיא ניתנת לגישה מהיישום הזה.",
+        "server_url_label": "כתובת שרת",
+        "services_link": "שירותים נתמכים וכתובות ה-URL שלהם",
+        "tags_description": "שליחת התראה רק לשירותים עם התגיות האלה. פסיק פירושו כל אחת מהתגיות, רווח פירושו כולן. השאר ריק כדי לשלוח לשירותים ללא תגיות.",
+        "tags_label": "תגיות",
+        "urls_description": "כתובת URL אחת בכל שורה, אחת לכל שירות שיקבל התראה.",
+        "urls_label": "כתובות URL של Apprise"
+      },
       "discord": {
         "bot_display_name_description": "השם שיופיע כשולח הודעות ב‑Discord.",
         "bot_display_name_label": "שם תצוגה של הבוט",
@@ -1285,6 +1391,8 @@
         "authentication_type_token_description": "השתמש בטוקן גישה לאימות.",
         "custom_message_description": "תוכן הודעה מותאם אישית. משתנים זמינים",
         "custom_message_label": "הודעה מותאמת אישית",
+        "ignore_tls_description": "שליחה בלי לבדוק את תעודת השרת, לשרת באירוח עצמי עם תעודה בחתימה עצמית. השתמשו בזהירות: כל מי שבאמצע הדרך יוכל לקרוא ולשנות את ההתראות.",
+        "ignore_tls_label": "התעלם משגיאות TLS/SSL",
         "password_required": "סיסמה נדרשת לאימות בסיסי",
         "priority_1": "מינימלי (הכי נמוך)",
         "priority_2": "נמוך",
@@ -1873,7 +1981,8 @@
         "copy_success": "Copied to clipboard",
         "delete_confirm": "Are you sure you want to delete this API key? This action cannot be undone."
       }
-    }
+    },
+    "sso_only": "ההתחברות שלך היא דרך SSO, ולכן לחשבון שלך אין סיסמה."
   },
   "sendgrid": {
     "api_key_description": "מפתח ה-API של SendGrid שלך. ניתן ליצור אחד בחשבון SendGrid שלך תחת הגדרות → מפתחות API. ודא שיש לו הרשאות \"שליחת דואר\".",
@@ -1978,7 +2087,9 @@
         "notificationChannels": "ערוצי התראות",
         "monitors": "מעקבים",
         "maintenances": "חלונות תחזוקה",
-        "statusPages": "דפי סטטוס"
+        "statusPages": "דפי סטטוס",
+        "incidents": "תקריות",
+        "monitorGroups": "קבוצות מעקבים"
       },
       "changes": {
         "tag_reused": "התגית \"{{name}}\" כבר קיימת בסביבת העבודה הזו, ולכן המעקבים שלה משתמשים בה.",
@@ -2000,6 +2111,54 @@
         "custom_domain_dropped_over_limit": "הדומיין המותאם אישית {{name}} הושמט: בתוכנית של סביבת העבודה הזו אין מקום לעוד אחד.",
         "retention_capped": "תקופת שמירת הנתונים היא {{to}} ימים במקום {{from}}, המקסימום שהתוכנית של סביבת העבודה הזו מאפשרת.",
         "unknown": "הייבוא שינה את {{subject}} ({{kind}})."
+      },
+      "kuma": {
+        "title": "מתוך Uptime Kuma",
+        "description": "בחרו את קובץ kuma.db של התקנת Uptime Kuma בגרסה 2.x או 3.0. תראו מה עובר לכאן לפני שמשהו משתנה כאן.",
+        "file_label": "מסד הנתונים של Uptime Kuma‏ (kuma.db)",
+        "guide": "איך עוברים מ-Uptime Kuma",
+        "reading": "קורא את {{file}}...",
+        "not_kuma": "הקובץ הזה אינו מסד נתונים של Uptime Kuma.",
+        "damaged": "מסד הנתונים הזה פגום. עצרו את Uptime Kuma, העתיקו שוב את קובץ kuma.db שלו ובחרו את העותק החדש.",
+        "old_version": "מסד הנתונים הזה הוא של Uptime Kuma 1.x. שדרגו קודם את Uptime Kuma לגרסה 2.x, ואז בחרו את קובץ kuma.db שלו.",
+        "setup_too_large": "ההגדרות במסד הנתונים הזה גדולות מדי לייבוא.",
+        "too_large": "הקובץ הזה גדול יותר ממה שהשרת הזה מקבל. המגבלה נקבעת על ידי KUMA_IMPORT_MAX_MB. לפרוקסי הפוך שלפניו יכולה להיות מגבלה משלו.",
+        "busy": "השרת קורא כעת קובץ אחר. נסו שוב בעוד רגע.",
+        "settings_changed": "ההגדרות של סביבת העבודה הזו השתנו מאז התצוגה המקדימה. בדקו מה משתנה עכשיו, ואז ייבאו.",
+        "unknown": "תשובת השרת לא הגיעה, ולכן ייתכן שהייבוא הסתיים. בדקו את המוניטורים שלכם לפני ייבוא נוסף, אחרת הכול יתווסף פעמיים.",
+        "preview_title": "מה עובר מתוך {{file}}",
+        "preview_description": "עדיין לא השתנה דבר. ייבוא מוסיף את הרשומות האלה לצד אלה שכבר נמצאות בסביבת העבודה הזו, ומעקבים פעילים מתחילים לפעול מייד.",
+        "comes_over": "מה עובר",
+        "nothing": "אין במסד הנתונים הזה שום דבר שאפשר לייבא.",
+        "left_out": "מה לא עובר",
+        "changed": "מה עובר עם שינויים",
+        "all": "הכול עובר כפי שהוא ב-Uptime Kuma.",
+        "paused": "מושהה",
+        "open_incidents": "תקריות פתוחות שיהפכו לציבוריות עם דף הסטטוס שלהן בעת הייבוא: {{number}}",
+        "loses_channel": "מעקבים שמאבדים אותו: {{monitors}}",
+        "notes": {
+          "monitor_type": "ב-Peekaping אין מעקבים מסוג {{reason}}.",
+          "invalid": "Peekaping לא יכול לקבל את זה: {{reason}}",
+          "provider": "ב-Peekaping אין ערוץ התראות עבור {{reason}}.",
+          "apprise": "Uptime Kuma מריץ את Apprise בעצמו, ואילו Peekaping שולח דרך שרת Apprise API. יש להוסיף ערוץ Apprise עם כתובת השרת שלך.",
+          "maintenance": "לא ניתן לייבא את חלון התחזוקה הזה: {{reason}}",
+          "setting": "ב-Peekaping אין הגדרה כמו \"{{reason}}\", ולכן היא מושמטת.",
+          "custom_css": "CSS מותאם אישית לא מיובא, כי הוא נכתב לדף של Uptime Kuma.",
+          "value": "ההגדרה \"{{reason}}\" מקבלת ערך אחר.",
+          "webhook_payload": "ה-webhook שולח נתונים בפורמט של Peekaping, לא של Uptime Kuma. בדקו את מה שמקבל אותו.",
+          "page_group": "קבוצת מעקבים לא יכולה להופיע בדף סטטוס, ולכן המעקבים שבה מופיעים שם במקומה.",
+          "name": "השם משתנה לשם ש-Peekaping מקבל.",
+          "paused_by_group": "מושהה, מכיוון שהקבוצה \"{{reason}}\" מושהית ב-Uptime Kuma.",
+          "push_url": "הכתובת משתנה מ-/api/push/ ל-/api/v1/push/ בשרת הזה. עדכנו את מה שקורא לה בכתובת הפוש שהמוניטור המיובא מציג.",
+          "users": "משתמשים: {{number}}. במקום זאת, הזמינו אנשים לסביבת העבודה הזו.",
+          "api_keys": "מפתחות API: {{number}}. צרו מפתחות חדשים ב-Peekaping.",
+          "incidents": "אירועים בדפי סטטוס: {{number}}",
+          "remote_browsers": "דפדפנים מרוחקים: {{number}}",
+          "retention": "סביבת העבודה הזו שומרת את ההיסטוריה שלה {{to}} ימים במקום {{from}}.",
+          "cert_days": "סביבת העבודה הזו מתריעה על אישור שעומד לפוג {{to}} ימים מראש במקום {{from}}.",
+          "cert_days_on": "סביבת העבודה הזו מתחילה להתריע על אישור שעומד לפוג {{to}} ימים מראש.",
+          "cert_days_off": "סביבת העבודה הזו מפסיקה להתריע על אישורים שעומדים לפוג."
+        }
       }
     }
   },
@@ -2023,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "מוניטורים מושפעים",
-    "affected_monitors_info": "בחר מעקבים שנשפיע עליהם תחזוקה זו",
     "auto_refresh_interval": "מרווח רענון אוטומטי (שניות)",
     "basic_information": "מידע בסיסי",
     "create_status_page": "צור דף מצב",
@@ -2091,7 +2248,52 @@
     "show_locations_info": "עבור מוניטורים הנבדקים ממספר מיקומים, יוצגו המצב וההיסטוריה של כל מיקום",
     "slug_already_used": "דף סטטוס אחר כבר משתמש בכתובת הזו",
     "update_status_page": "עדכן דף סטטוס",
-    "view_page": "הצג עמוד"
+    "view_page": "הצג עמוד",
+    "sections": {
+      "add": "הוספת מקטע",
+      "add_group": "הוספת קבוצה כמקטע",
+      "add_group_failed": "לא ניתן היה להוסיף את הקבוצה כמקטע",
+      "drag_outside": "{{name}} יוצא מהמקטע שלו.",
+      "empty": "אין מוניטורים במקטע זה. גררו לכאן מוניטור או הוסיפו אחד למטה.",
+      "move_down": "הזזת המקטע {{name}} למטה",
+      "move_up": "הזזת המקטע {{name}} למעלה",
+      "name": "שם המקטע",
+      "name_required": "יש להזין שם למקטע זה",
+      "name_too_long": "שם מקטע יכול להכיל לכל היותר {{max}} תווים",
+      "outside": "מוניטורים ללא מקטע",
+      "outside_empty": "גררו לכאן מוניטור כדי להוציא אותו מהמקטע שלו.",
+      "remove": "הסרת המקטע {{name}}",
+      "remove_hint": "בהסרת מקטע, המוניטורים שלו נשארים בדף מחוץ למקטעים.",
+      "remove_monitor": "הסרת {{name}}",
+      "unnamed": "מקטע {{number}}"
+    },
+    "custom_css": {
+      "label": "CSS מותאם אישית",
+      "info": "מעצב רק את העמוד הציבורי. הוא לא יכול לטעון גופנים, תמונות או גיליונות סגנון מכתובות אחרות.",
+      "docs_link": "שמות מחלקות וכללים",
+      "too_long": "CSS מותאם אישית יכול להכיל עד {{max}} תווים"
+    },
+    "incidents": {
+      "title": "תקריות",
+      "info": "הודעות בראש העמוד הציבורי עד שתסמנו אותן כפתורות. כל שינוי נשמר מיד.",
+      "post": "פרסום תקרית",
+      "edit": "עריכת תקרית",
+      "delete": "מחיקת תקרית",
+      "delete_description": "\"{{title}}\" תימחק לצמיתות. כדי לשמור אותה, סמנו אותה כפתורה במקום זאת.",
+      "message": "הודעה",
+      "severity": "חומרה",
+      "severity_info": "מידע",
+      "severity_warning": "אזהרה",
+      "severity_critical": "קריטי",
+      "title_required": "הזינו כותרת",
+      "resolve": "סימון כפתורה",
+      "reopen": "פתיחה מחדש",
+      "resolved": "נפתרה {{time}}",
+      "posted": "פורסמה {{time}}",
+      "updated": "עודכנה {{time}}",
+      "none": "אין עדיין תקריות",
+      "save_failed": "לא ניתן היה לשמור את התקרית"
+    }
   },
   "tags": {
     "confirm_delete_description": "פעולה זו לא ניתנת לביטול. פעולה זו תמחק לצמיתות את התווית \"{{name}}\" ותסיר אותה מכל המוניטורים.",
@@ -2142,7 +2344,6 @@
     "average": "ממוצע",
     "last_24_hours": "24 השעות האחרונות",
     "last_3_hours": "3 השעות האחרונות",
-    "last_3_months": "3 החודשים האחרונים",
     "last_30_minutes": "30 דקות אחרונות",
     "last_6_hours": "6 השעות האחרונות",
     "last_7_days": "7 הימים האחרונים",
@@ -2273,5 +2474,44 @@
     "days": "{{value}} ימים",
     "near": "קרוב למגבלה",
     "reached": "במגבלה"
+  },
+  "monitor_groups": {
+    "edit": "עריכת קבוצות",
+    "edit_done": "סיום",
+    "new_group": "קבוצה חדשה",
+    "new_group_inside": "קבוצה חדשה בפנים",
+    "rename": "שינוי שם",
+    "move_to": "העברה אל",
+    "top_level": "הרמה העליונה",
+    "pause_all": "השהיית הכול",
+    "resume_all": "חידוש הכול",
+    "resume_all_hint": "גם מעקבים שהושהו אחד־אחד יחודשו.",
+    "actions": "פעולות עבור {{name}}",
+    "running_count": "{{running}} מתוך {{total}} פועלים",
+    "nothing_running": "שום דבר לא פועל",
+    "empty": "אין מעקבים בקבוצה הזו",
+    "drop_ungrouped": "שחררו כאן כדי להוציא מהקבוצה",
+    "move_inside": "העברה פנימה",
+    "name": "שם הקבוצה",
+    "pause_title": "להשהות את כל המעקבים ב־{{name}}?",
+    "pause_description": "אף מעקב בקבוצה הזו או בתת־הקבוצות שלה לא ייבדק עד לחידוש.",
+    "delete_title": "למחוק את הקבוצה {{name}}?",
+    "delete_description": "המעקבים ותת־הקבוצות שלה נשמרים ועולים רמה אחת.",
+    "save_failed": "לא ניתן היה לשנות את הקבוצה",
+    "move_failed": "ההעברה נכשלה, ולכן הכול חזר למקומו",
+    "reorder": "שינוי הסדר של {{name}}",
+    "drag_instructions": "כדי להזיז פריט, הקישו רווח או Enter. בחרו את המקום בחצים למעלה ולמטה, ואז הקישו רווח או Enter כדי לשחרר, או Escape לביטול.",
+    "drag_picked_up": "{{name}} נבחר.",
+    "drag_no_change": "{{name}} נשאר במקומו.",
+    "drag_before": "{{name}} יעבור לפני {{target}}.",
+    "drag_after": "{{name}} יעבור אחרי {{target}}.",
+    "drag_into": "{{name}} יעבור לתוך {{target}}.",
+    "drag_ungroup": "{{name}} יוצא מהקבוצה שלו.",
+    "drag_top_level": "{{name}} יעבור לרמה העליונה.",
+    "drag_cancelled": "ההעברה של {{name}} בוטלה.",
+    "group": "קבוצה",
+    "none": "ללא קבוצה",
+    "add_monitors": "הוספת המעקבים של קבוצה",
+    "add_monitors_failed": "לא ניתן היה להוסיף את המעקבים של הקבוצה"
   }
 }

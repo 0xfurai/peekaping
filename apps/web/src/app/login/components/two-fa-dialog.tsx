@@ -22,9 +22,7 @@ import { z } from "zod";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 
 interface TwoFADialogProps {
-  email: string;
-  password: string;
-  onSubmit: (data: { email: string; password: string; code: string }) => void;
+  onSubmit: (data: { code: string }) => void;
   error?: string | null;
   loading?: boolean;
 }
@@ -36,8 +34,6 @@ const twoFaSchema = z.object({
 type TwoFaFormValues = z.infer<typeof twoFaSchema>;
 
 export function TwoFADialog({
-  email,
-  password,
   onSubmit,
   error,
   loading,
@@ -50,7 +46,7 @@ export function TwoFADialog({
   });
 
   function handleSubmit(values: TwoFaFormValues) {
-    onSubmit({ email, password, code: values.code });
+    onSubmit({ code: values.code });
   }
 
   return (

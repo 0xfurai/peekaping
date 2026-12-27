@@ -39,7 +39,7 @@ func RegisterPushEndpoint(
 		return monitorService.FindOneByPushTokenAnyWorkspace(ctx, token)
 	}
 	handler := &pushHandler{findByToken: findByToken, ingesterService: ingesterService, maintenanceService: maintenanceService, logger: logger}
-	httpx.Register(router, "GET", "/push/{token}", httpx.Operation{Summary: "Send a heartbeat to a push monitor", Description: "Stores the push as the monitor's heartbeat. 404 when no monitor has the token, 400 when the monitor is paused, and 403 when the monitor's workspace is suspended (a new account's workspace is, until its owner verifies their email address, and an instance admin can suspend one), when its type is turned off on this install (DISABLED_MONITOR_TYPES), or when it is past its workspace's limit of active monitors: the push is not stored and sends no notification.", Tags: []string{"Push"}, Errors: []int{400, 403, 404, 500}}, handler.handle)
+	httpx.Register(router, "GET", "/push/{token}", httpx.Operation{Summary: "Send a heartbeat to a push monitor", Description: "Stores the push as the monitor's heartbeat. 404 when no push monitor has the token, 400 when the monitor is paused, and 403 when the monitor's workspace is suspended (a new account's workspace is, until its owner verifies their email address, and an instance admin can suspend one), when its type is turned off on this install (DISABLED_MONITOR_TYPES), or when it is past its workspace's limit of active monitors: the push is not stored and sends no notification.", Tags: []string{"Push"}, Errors: []int{400, 403, 404, 500}}, handler.handle)
 }
 
 // pushHandler answers the push URL
@@ -59,7 +59,8 @@ func (h *pushHandler) handle(ctx context.Context, input *PushInput) (*httpx.Outp
 		h.logger.Errorw("Failed to find monitor with push token", "error", err)
 		return nil, httpx.Fail(http.StatusNotFound, utils.NewFailResponse("Monitor not found for pushToken"))
 	}
-	if monitor == nil {
+	// A push monitor that was changed to another type keeps its token, which then reports nothing
+	if monitor == nil || monitor.Type != shared.MonitorTypePush {
 		h.logger.Errorw("Monitor not found for push token")
 		return nil, httpx.Fail(http.StatusNotFound, utils.NewFailResponse("Monitor not found for pushToken"))
 	}

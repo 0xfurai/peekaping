@@ -1,0 +1,11 @@
+POST https://apprise.example.com/notify/home
+Accept: application/json
+Content-Type: application/json
+User-Agent: Peekaping-Apprise/<version>
+
+{
+  "title": "Peekaping",
+  "body": "Probe Frankfurt is online",
+  "type": "success",
+  "format": "text"
+}

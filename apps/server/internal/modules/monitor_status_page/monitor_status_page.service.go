@@ -25,7 +25,9 @@ type Service interface {
 	GetMonitorsForStatusPage(ctx context.Context, statusPageID string) ([]*Model, error)
 	GetStatusPagesForMonitor(ctx context.Context, monitorID string) ([]*Model, error)
 	FindByStatusPageAndMonitor(ctx context.Context, statusPageID, monitorID string) (*Model, error)
-	UpdateMonitorOrder(ctx context.Context, statusPageID, monitorID string, order int) (*Model, error)
+	// PlaceMonitor puts a monitor of the page in a section, or in none when sectionID is empty, at
+	// a position
+	PlaceMonitor(ctx context.Context, statusPageID, monitorID, sectionID string, position int) error
 	UpdateMonitorActiveStatus(ctx context.Context, statusPageID, monitorID string, active bool) (*Model, error)
 	DeleteAllMonitorsForStatusPage(ctx context.Context, statusPageID string) error
 	// RequireMonitors is nil when every monitor is in the workspace, and otherwise an error that
@@ -95,8 +97,8 @@ func (mr *ServiceImpl) FindByStatusPageAndMonitor(ctx context.Context, statusPag
 	return mr.repository.FindByStatusPageAndMonitor(ctx, statusPageID, monitorID)
 }
 
-func (mr *ServiceImpl) UpdateMonitorOrder(ctx context.Context, statusPageID, monitorID string, order int) (*Model, error) {
-	return mr.repository.UpdateMonitorOrder(ctx, statusPageID, monitorID, order)
+func (mr *ServiceImpl) PlaceMonitor(ctx context.Context, statusPageID, monitorID, sectionID string, position int) error {
+	return mr.repository.PlaceMonitor(ctx, statusPageID, monitorID, sectionID, position)
 }
 
 func (mr *ServiceImpl) UpdateMonitorActiveStatus(ctx context.Context, statusPageID, monitorID string, active bool) (*Model, error) {

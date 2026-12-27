@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Teie monitorid käivituvad pärast e-posti aadressi kinnitamist.",
       "member_message": "Selle tööruumi monitorid käivituvad pärast seda, kui selle omanik on oma e-posti aadressi kinnitanud."
+    },
+    "sso": {
+      "or": "või",
+      "continue_with": "Jätka teenusega {{provider}}",
+      "errors": {
+        "unavailable": "Sisselogimisteenusega ei saa ühendust. Proovi hiljem uuesti.",
+        "expired": "Sisselogimine jäi pooleli. Proovi uuesti.",
+        "email_unverified": "Sisselogimisteenus ei kinnitanud sinu e-posti aadressi. Palu abi administraatorilt.",
+        "no_account": "Sinu e-posti aadressiga kontot ei ole. Palu administraatorilt kutset.",
+        "account_unverified": "Sinu e-posti aadressiga konto on olemas, kuid aadress on kinnitamata. Lähtesta selle parool ja logi uuesti sisse.",
+        "account_disabled": "See konto on keelatud. Palu abi administraatorilt.",
+        "wrong_code": "Kood on vale. Proovi uuesti."
+      }
     }
   },
   "bars": {
@@ -355,8 +368,9 @@
   },
   "common": {
     "active": "Aktiivne",
+    "add_monitors_with_tag": "Lisa kõik sildiga monitoorid",
+    "add_monitors_with_tag_failed": "Sildi monitoore ei õnnestunud lisada",
     "all": "Kõik",
-    "back": "Tagasi",
     "cancel": "Tühista",
     "clear_all": "Tühjenda kõik",
     "clear_all_filters": "Eemalda kõik filtrid",
@@ -391,7 +405,6 @@
     "security": "Turvalisus",
     "select": "Vali",
     "select_monitors": "Vali monitoorid…",
-    "select_tags": "Vali sildid",
     "settings": "Seaded",
     "tags": "Märgid",
     "unknown": "Tundmatu",
@@ -465,6 +478,12 @@
       "title": "Seda kutset ei saa kasutada",
       "unknown": "Seda kutset ei saa kasutada. Palu uut."
     }
+  },
+  "login_off": {
+    "address_not_allowed": "Sisselogimine on välja lülitatud, seega avaneb Peekaping ainult kohalikul või oma aadressil. Kui {{origin}} on sinu oma, määra see CLIENT_URL väärtuseks ja taaskäivita Peekaping.",
+    "docs_link": "Loe lähemalt sisselogimiseta kasutamise kohta",
+    "title": "Sisselogimine on välja lülitatud",
+    "warning": "Igaühel, kes saab selle aadressi avada, on Peekapingi üle täielik kontroll, sealhulgas salvestatud paroolide ja võtmete üle. Ära tee seda kunagi internetist kättesaadavaks."
   },
   "maintenance": {
     "card": {
@@ -679,9 +698,7 @@
     "filtering_by_tags": "Filtreerimine siltide järgi",
     "filters": {
       "monitor_status": "Staatus",
-      "monitor_status_placeholder": "Monitoori olek",
-      "search_placeholder": "Otsi monitoore nime järgi...",
-      "status_placeholder": "Staatus"
+      "search_placeholder": "Otsi monitoore nime järgi..."
     },
     "form": {
       "buttons": {
@@ -751,6 +768,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Vastuvõetud olekukoodid",
+          "accepted_status_codes_description": "Valige klass, näiteks 2XX, või otsige kood, näiteks 200 või 301, ja valige see. Ainult selle koodi aktsepteerimiseks eemaldage muud valikud.",
           "ignore_tls": "Ignoreeri TLS/SSL- vigu HTTPS veebisaitidel",
           "ignore_tls_description": "Jäta TLS-sertifikaadi valideerimine vahele. Kasuta ettevaatusega – see muudab ühendused vähem turvaliseks.",
           "max_redirects": "Maksimaalne ümbersuunamiste arv",
@@ -835,6 +853,9 @@
         "security_title": "Turvalisus",
         "topic_description": "Kafka teema, kuhu sõnumeid toimetada"
       },
+      "manual": {
+        "description": "Peekaping ei kontrolli midagi. Jälgija hoiab olekut, mille valid siin või selle lehel."
+      },
       "mongodb": {
         "command_description": "MongoDB käsk, mis täidetakse JSONina. Kui pole määratud, kasutatakse vaikimisi ping.",
         "command_label": "Käsk (valikuline)",
@@ -916,6 +937,10 @@
         "title": "Redis'i konfiguratsioon"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Saadab teavituse 30, 14, 7 ja 1 päev enne domeeni registreeringu aegumist ning ühe korra, kui see on aegunud.",
+          "label": "Teavita enne domeeni aegumist"
+        },
         "intervals": {
           "heartbeat_retry": "Püütise taaste intervall (Taasta iga {{seconds}} sekundit)",
           "interval_too_short": "Ei tohi olla alla {{minimum}} sekundi",
@@ -963,6 +988,26 @@
           "selected_proxy": "Valitud proksi",
           "title": "Proksi"
         },
+        "slow_response": {
+          "consecutive_description": "Mitu järjestikust aeglast Up-kontrolli on vaja enne teavituse saatmist. Kui vastuseaeg normaliseerub, saadetakse taastumisteade.",
+          "consecutive_invalid": "Sisesta täisarv, 1 või suurem",
+          "consecutive_label": "Järjestikused aeglased kontrollid",
+          "description": "Saada teavitus, kui kontrollid õnnestuvad (Up), kuid võtavad oodatust kauem aega. Ei muuda monitori olekut ega tööaja %.",
+          "min_ms_description": "Valikuline alampiir millisekundites. Sellest kiiremad vastused hoiatust ei käivita (soovitatav: 100 ms).",
+          "min_ms_invalid": "Sisesta täisarv, 0 või suurem",
+          "min_ms_label": "Minimaalne lävend (ms)",
+          "mode_baseline": "Tavapärasest aeglasem (24h keskmise kordaja)",
+          "mode_fixed": "Kindel lävend (ms)",
+          "mode_label": "Aeglase vastuse hoiatusrežiim",
+          "mode_off": "Väljas",
+          "multiplier_description": "Hoiata, kui vastuseaeg ületab selle 24h keskmise kordaja (nõuab vähemalt 10 kontrolli 24h ajaloos).",
+          "multiplier_invalid": "Sisesta arv, mis on suurem kui 1",
+          "multiplier_label": "24h keskmise kordaja",
+          "threshold_description": "Hoiata, kui vastuseaeg ületab selle väärtuse millisekundites.",
+          "threshold_invalid": "Sisesta täisarv, vähemalt 1 ms",
+          "threshold_label": "Vastuseaja lävend (ms)",
+          "title": "Aeglase vastuse hoiatus"
+        },
         "run_from": {
           "default_locations": "Töötab vaikimisi asukohtades",
           "label": "Käivita asukohtadest"
@@ -971,6 +1016,12 @@
           "label": "Märgid",
           "no_tags": "Silte pole saadaval",
           "placeholder": "Vali sildid"
+        },
+        "upside_down": {
+          "description": "Ebaõnnestunud kontroll loetakse olekuks „{{up}}“ ja õnnestunud olekuks „{{down}}“. Näiteks pordi puhul, mis peab suletuks jääma.",
+          "label": "Pööratud režiim",
+          "push_description": "Push-päring viib monitori olekusse „{{down}}“ ja intervall ilma päringuta toob selle tagasi olekusse „{{up}}“.",
+          "slow_response_off": "Pööratud režiimis on aeglase vastuse hoiatused väljas: monitor on olekus „{{up}}“, kui selle kontroll ebaõnnestub."
         }
       },
       "snmp": {
@@ -1020,6 +1071,7 @@
         "http_json_query": "HTTP(s) - JSON-päring",
         "http_keyword": "HTTP(s) - Märksõna",
         "kafka": "Kafka tootja monitor",
+        "manual": "Käsitsi jälgija (määrad oleku ise)",
         "mongodb": "MongoDB andmebaasi jälgija",
         "mqtt": "MQTT Brokeri jälgija",
         "mysql": "MySQL/MariaDB jälgija",
@@ -1031,7 +1083,15 @@
         "snmp": "SNMP jälgimine",
         "sqlserver": "Microsoft SQL Serveri jälgija",
         "tcp": "TCP-porti jälgija",
+        "websocket": "WebSocket jälgija",
         "smtp": "SMTP meiliserveri monitor"
+      },
+      "websocket": {
+        "ignore_accept": "Ignoreeri vale Sec-WebSocket-Accept päist",
+        "ignore_accept_description": "Serverile, mis avab ühenduse, kuid vastab kätlusele valesti.",
+        "subprotocols": "Alamprotokollid",
+        "subprotocols_description": "Eralda mitu komadega. Jälgija on maas, kui server ei aktsepteeri ühtegi neist.",
+        "title": "WebSocket-ühendus"
       },
       "smtp": {
         "authentication_title": "Autentimine (Valikuline)",
@@ -1062,6 +1122,12 @@
         "use_direct_tls": "Kasuta otsest TLS (SMTPS)",
         "use_direct_tls_description": "Kasuta otse TLS-ühendust (SMTPS) STARTTLS-i asemel. See on vajalik pordi 465 puhul. Kui valikut ei märgi, kasutatakse STARTTLS-i (portidel 587/25).",
         "port_465_warning": "Port 465 nõuab tavaliselt otse TLS (SMTPS). Palun aktiveerige 'Kasutage otse TLS (SMTPS)' turvaliste ühenduste jaoks."
+      },
+      "sections": {
+        "general": "Mida kontrollida ja millise nime all seda näed.",
+        "intervals": "Kui tihti kontrollida ja mitu tõrget tähendab, et see on maas.",
+        "notifications": "Kes saab teada, kui olek muutub.",
+        "organize_title": "Märgid ja asukoht"
       }
     },
     "page": {
@@ -1105,6 +1171,17 @@
           "title": "Lähtesta jälgimise andmed"
         }
       },
+      "domain": {
+        "checking": "Domeeni päring…",
+        "expired": "Aegunud",
+        "lookup_failed": "Viimane päring ebaõnnestus.",
+        "lookup_retry": "Seda proovitakse tunni jooksul uuesti.",
+        "no_domain": "Sellel sihtmärgil pole registreeritud domeeni.",
+        "no_expiry_date": "Register ei anna selle domeeni aegumiskuupäeva.",
+        "not_found": "Register ei tunne seda domeeni.",
+        "title": "Domeen",
+        "unsupported_tld": "Selle domeeni register ei avalda aegumiskuupäevi RDAP-i kaudu."
+      },
       "expiring_soon": "Aegumine varsti",
       "for": "selleks",
       "live_status": "Reaalajas olek",
@@ -1120,6 +1197,8 @@
       "monitor_for": "Monitoorimiseks",
       "no_certificate_data": "Sertifikaatiandmeid pole",
       "seconds": "sekundit",
+      "set_status": "Määra olek",
+      "slow_response_threshold_line": "Lävend: {{ms}} ms",
       "stats": {
         "last_24_hours": "Viimased 24 tundi",
         "last_30_days": "Viimased 30 päeva",
@@ -1132,10 +1211,15 @@
         "paused": "Peatatud",
         "pending": "Ootel",
         "up": "Ülal"
-      }
+      },
+      "last_check": "Viimane kontroll"
     },
     "stale": {
       "not_checked_since": "Pole kontrollitud alates {{time}}"
+    },
+    "overview": {
+      "down": "Maas olevad monitoorid: {{number}}",
+      "none_down": "Ükski monitoor pole maas"
     }
   },
   "navigation": {
@@ -1154,6 +1238,7 @@
       "test": "Testi",
       "testing": "Testimine..."
     },
+    "all_checks": "Kõik kontrollid",
     "aria": {
       "delete": "Kustuta {{name}}"
     },
@@ -1167,6 +1252,27 @@
       "title": "Teavituskanaleid ei leitud"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Võti, mille all on konfiguratsioon Apprise'i serverisse salvestatud.",
+        "config_key_label": "Konfiguratsiooni võti",
+        "custom_message_description": "Kohandatud sõnumimall. Saadaval olevad muutujad",
+        "custom_message_description_2": "Jäta tühjaks, et kasutada vaikimisi sõnumit.",
+        "custom_message_label": "Kohandatud sõnum",
+        "custom_title_description": "Teavituse kohandatud pealkiri. Saadaval olevad muutujad: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Jäta tühjaks, et kasutada vaikimisi \"Peekaping\" pealkirja.",
+        "custom_title_label": "Kohandatud pealkiri",
+        "docs_link": "Kuidas seadistada",
+        "format_label": "Sõnumi vorming",
+        "format_text": "Lihttekst",
+        "send_to_config_key": "Serverisse salvestatud konfiguratsioon",
+        "send_to_label": "Saada",
+        "server_url_description": "Teie Apprise-serveri URL. Veenduge, et see oleks selle rakenduse kaudu kättesaadav.",
+        "server_url_label": "Serveri URL",
+        "services_link": "Toetatud teenused ja nende URL-id",
+        "tags_description": "Teavita ainult nende märksõnadega teenuseid. Koma tähendab ükskõik millist märksõna, tühik kõiki. Jäta tühjaks, et teavitada märksõnadeta teenuseid.",
+        "tags_label": "Märksõnad",
+        "urls_description": "Üks URL rea kohta, iga teavitatava teenuse jaoks eraldi.",
+        "urls_label": "Apprise'i URL-id"
+      },
       "discord": {
         "bot_display_name_description": "Nimi, mis kuvatakse Discordi sõnumite saatjana.",
         "bot_display_name_label": "Boti kuvamisnimi",
@@ -1285,6 +1391,8 @@
         "authentication_type_token_description": "Kasutage ligipääsu tokenit autentimiseks.",
         "custom_message_description": "Kohandatud sõnumi sisu. Saadaolevad muutujad",
         "custom_message_label": "Kohandatud sõnum",
+        "ignore_tls_description": "Saada ilma serveri sertifikaati kontrollimata, isehostitud serverile, millel on endasigneeritud sertifikaat. Kasutage ettevaatlikult: keegi vahepeal võib teavitusi lugeda ja muuta.",
+        "ignore_tls_label": "Eira TLS/SSL-vigu",
         "password_required": "Parool on nõutav põhilise autentimise jaoks",
         "priority_1": "Min (madalaim)",
         "priority_2": "Madal",
@@ -1873,7 +1981,8 @@
         "copy_success": "Copied to clipboard",
         "delete_confirm": "Are you sure you want to delete this API key? This action cannot be undone."
       }
-    }
+    },
+    "sso_only": "Logid sisse SSO kaudu, seega sinu kontol parooli ei ole."
   },
   "sendgrid": {
     "api_key_description": "Sinu SendGridi API võti. Sa võid luua ühe oma SendGridi kontolt seades → API võtmed. Veendu, et sellel on \"Mail Send\" õigused.",
@@ -1978,7 +2087,9 @@
         "notificationChannels": "Teavituskanalid",
         "monitors": "Monitoorid",
         "maintenances": "Hoolduse ajavahemikud",
-        "statusPages": "Olekusivud"
+        "statusPages": "Olekusivud",
+        "incidents": "Intsidendid",
+        "monitorGroups": "Monitoride grupid"
       },
       "changes": {
         "tag_reused": "Silt \"{{name}}\" on selles tööruumis juba olemas, seega kasutavad monitoorid seda.",
@@ -2000,6 +2111,54 @@
         "custom_domain_dropped_over_limit": "Kohandatud domeen {{name}} jäeti välja: selle tööruumi paketis pole ruumi veel ühele.",
         "retention_capped": "Andmete säilitamise periood on {{to}} päeva {{from}} asemel, mis on maksimum, mida selle tööruumi pakett lubab.",
         "unknown": "Import muutis: {{subject}} ({{kind}})."
+      },
+      "kuma": {
+        "title": "Uptime Kumast",
+        "description": "Vali Uptime Kuma 2.x või 3.0 paigalduse fail kuma.db. Näed, mis üle tuuakse, enne kui siin midagi muutub.",
+        "file_label": "Uptime Kuma andmebaas (kuma.db)",
+        "guide": "Kuidas Uptime Kumalt üle minna",
+        "reading": "Faili {{file}} lugemine...",
+        "not_kuma": "See fail ei ole Uptime Kuma andmebaas.",
+        "damaged": "See andmebaas on kahjustatud. Peata Uptime Kuma, kopeeri selle kuma.db uuesti ja vali uus koopia.",
+        "old_version": "See andmebaas pärineb Uptime Kuma versioonist 1.x. Uuenda Uptime Kuma kõigepealt versioonile 2.x ja vali siis selle kuma.db.",
+        "setup_too_large": "Selles andmebaasis olev seadistus on importimiseks liiga suur.",
+        "too_large": "See fail on suurem, kui see server vastu võtab. Piirangu määrab KUMA_IMPORT_MAX_MB. Selle ees oleval pöördproksil võib olla oma piirang.",
+        "busy": "Server loeb teist faili. Proovi hetke pärast uuesti.",
+        "settings_changed": "Selle tööruumi seaded on pärast eelvaadet muutunud. Vaata, mis nüüd muutub, ja impordi siis.",
+        "unknown": "Serveri vastus ei jõudnud kohale, seega võis import lõppeda. Kontrolli oma monitore enne uuesti importimist, muidu lisatakse kõik kaks korda.",
+        "preview_title": "Mis failist {{file}} üle tuuakse",
+        "preview_description": "Midagi pole veel muutunud. Import lisab need kirjed selles tööruumis juba olemasolevate kõrvale ja aktiivsed monitoorid hakkavad kohe tööle.",
+        "comes_over": "Tuuakse üle",
+        "nothing": "Sellest andmebaasist ei saa midagi importida.",
+        "left_out": "Ei tooda üle",
+        "changed": "Tuuakse üle muudetuna",
+        "all": "Kõik tuuakse üle nii, nagu on Uptime Kumas.",
+        "paused": "peatatud",
+        "open_incidents": "Avatud intsidendid, mis muutuvad importimisel koos oma olekulehega avalikuks: {{number}}",
+        "loses_channel": "Monitoorid, mis sellest ilma jäävad: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekapingis pole tüüpi {{reason}} monitoore.",
+          "invalid": "Peekaping ei saa seda vastu võtta: {{reason}}",
+          "provider": "Peekapingis pole teavituskanalit teenusele {{reason}}.",
+          "apprise": "Uptime Kuma käivitab Apprise'i ise, Peekaping aga saadab Apprise API serveri kaudu. Lisa Apprise'i kanal oma serveri aadressiga.",
+          "maintenance": "Seda hoolduse ajavahemikku ei saa importida: {{reason}}",
+          "setting": "Peekapingis pole sellist seadet nagu \"{{reason}}\", seega jäetakse see välja.",
+          "custom_css": "Kohandatud CSS jäetakse välja, sest see on kirjutatud Uptime Kuma lehe jaoks.",
+          "value": "Seade \"{{reason}}\" saab teise väärtuse.",
+          "webhook_payload": "Webhook saadab andmeid Peekapingi vormingus, mitte Uptime Kuma omas. Kontrolli, mis neid vastu võtab.",
+          "page_group": "Monitoride grupp ei saa olla olekusivul, seega on seal selle asemel grupis olevad monitoorid.",
+          "name": "Nimi muudetakse selliseks, mille Peekaping vastu võtab.",
+          "paused_by_group": "Peatatud, sest grupp \"{{reason}}\" on Uptime Kumas peatatud.",
+          "push_url": "Aadress muutub selles serveris /api/push/ asemel /api/v1/push/. Uuenda seda, mis seda välja kutsub, push-URL-iga, mida imporditud monitor näitab.",
+          "users": "Kasutajad: {{number}}. Kutsu inimesed hoopis sellesse tööruumi.",
+          "api_keys": "API võtmed: {{number}}. Loo Peekapingis uued.",
+          "incidents": "Intsidendid olekusivudel: {{number}}",
+          "remote_browsers": "Kaugbrauserid: {{number}}",
+          "retention": "See tööruum säilitab ajalugu {{to}} päeva, mitte {{from}}.",
+          "cert_days": "See tööruum hoiatab aeguva sertifikaadi eest {{to}} päeva ette, mitte {{from}}.",
+          "cert_days_on": "See tööruum hakkab aeguva sertifikaadi eest {{to}} päeva ette hoiatama.",
+          "cert_days_off": "See tööruum ei hoiata enam aeguvate sertifikaatide eest."
+        }
       }
     }
   },
@@ -2023,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Mõjutatud monitoorid",
-    "affected_monitors_info": "Vali monitoorid, mida see hooldus mõjutab",
     "auto_refresh_interval": "Automaatse värskendamise intervall (sekundites)",
     "basic_information": "Põhilised andmed",
     "create_status_page": "Loo olekuleht",
@@ -2091,7 +2248,52 @@
     "show_locations_info": "Mitmest asukohast kontrollitavate monitooride puhul näidatakse iga asukoha olekut ja ajalugu",
     "slug_already_used": "Teine olekuleht kasutab seda aadressi juba",
     "update_status_page": "Uuenda olekulehte",
-    "view_page": "Vaata lehte"
+    "view_page": "Vaata lehte",
+    "sections": {
+      "add": "Lisa jaotis",
+      "add_group": "Lisa grupp jaotisena",
+      "add_group_failed": "Gruppi ei õnnestunud jaotisena lisada",
+      "drag_outside": "{{name}} eemaldatakse oma jaotisest.",
+      "empty": "Selles jaotises pole monitore. Lohista mõni siia või lisa allpool.",
+      "move_down": "Liiguta jaotis {{name}} alla",
+      "move_up": "Liiguta jaotis {{name}} üles",
+      "name": "Jaotise nimi",
+      "name_required": "Sisesta jaotisele nimi",
+      "name_too_long": "Jaotise nimes võib olla kuni {{max}} märki",
+      "outside": "Jaotisteta monitorid",
+      "outside_empty": "Lohista monitor siia, et see jaotisest eemaldada.",
+      "remove": "Eemalda jaotis {{name}}",
+      "remove_hint": "Jaotise eemaldamisel jäävad selle monitorid lehele väljapoole jaotisi.",
+      "remove_monitor": "Eemalda {{name}}",
+      "unnamed": "Jaotis {{number}}"
+    },
+    "custom_css": {
+      "label": "Kohandatud CSS",
+      "info": "Kujundab ainult avalikku lehte. See ei saa laadida fonte, pilte ega laadilehti teistelt aadressidelt.",
+      "docs_link": "Klassinimed ja reeglid",
+      "too_long": "Kohandatud CSS-is võib olla kuni {{max}} märki"
+    },
+    "incidents": {
+      "title": "Intsidendid",
+      "info": "Teated avaliku lehe ülaosas, kuni need lahendatuks märgite. Iga muudatus salvestatakse kohe.",
+      "post": "Postita intsident",
+      "edit": "Muuda intsidenti",
+      "delete": "Kustuta intsident",
+      "delete_description": "\"{{title}}\" kustutatakse jäädavalt. Alleshoidmiseks märkige see hoopis lahendatuks.",
+      "message": "Sõnum",
+      "severity": "Raskusaste",
+      "severity_info": "Teave",
+      "severity_warning": "Hoiatus",
+      "severity_critical": "Kriitiline",
+      "title_required": "Sisestage pealkiri",
+      "resolve": "Lahenda",
+      "reopen": "Ava uuesti",
+      "resolved": "Lahendatud {{time}}",
+      "posted": "Postitatud {{time}}",
+      "updated": "Uuendatud {{time}}",
+      "none": "Intsidente veel pole",
+      "save_failed": "Intsidenti ei saanud salvestada"
+    }
   },
   "tags": {
     "confirm_delete_description": "See tegevus pole tagasivõetav. See kustutab sildi \"{{name}}\" jäädavalt ja eemaldab selle kõikidest monitoritest.",
@@ -2142,7 +2344,6 @@
     "average": "Keskmine",
     "last_24_hours": "Viimased 24 tundi",
     "last_3_hours": "Viimased 3 tundi",
-    "last_3_months": "Viimased 3 kuud",
     "last_30_minutes": "Viimased 30 minutit",
     "last_6_hours": "Viimased 6 tundi",
     "last_7_days": "Viimased 7 päeva",
@@ -2273,5 +2474,44 @@
     "days": "{{value}} päeva",
     "near": "Piirangu lähedal",
     "reached": "Piiril"
+  },
+  "monitor_groups": {
+    "edit": "Muuda gruppe",
+    "edit_done": "Valmis",
+    "new_group": "Uus grupp",
+    "new_group_inside": "Uus alamgrupp",
+    "rename": "Nimeta ümber",
+    "move_to": "Teisalda",
+    "top_level": "Ülemine tase",
+    "pause_all": "Peata kõik",
+    "resume_all": "Jätka kõiki",
+    "resume_all_hint": "Ka ükshaaval peatatud monitorid jätkavad.",
+    "actions": "Toimingud: {{name}}",
+    "running_count": "{{running}}/{{total}} töötab",
+    "nothing_running": "Midagi ei tööta",
+    "empty": "Selles grupis pole monitore",
+    "drop_ungrouped": "Grupist eemaldamiseks lohista siia",
+    "move_inside": "Teisalda sisse",
+    "name": "Grupi nimi",
+    "pause_title": "Kas peatada kõik grupi {{name}} monitorid?",
+    "pause_description": "Ühtegi selle grupi ega alamgruppide monitori ei kontrollita enne jätkamist.",
+    "delete_title": "Kas kustutada grupp {{name}}?",
+    "delete_description": "Selle monitorid ja alamgrupid säilivad ning liiguvad taseme võrra üles.",
+    "save_failed": "Grupi muutmine ebaõnnestus",
+    "move_failed": "Teisaldamine ebaõnnestus, seega on kõik tagasi omal kohal",
+    "reorder": "Muuda järjekorda: {{name}}",
+    "drag_instructions": "Teisaldamiseks vajuta tühikut või sisestusklahvi. Vali koht üles- ja allanooltega ning vajuta paigutamiseks tühikut või sisestusklahvi, katkestamiseks Escape'i.",
+    "drag_picked_up": "{{name}} üles võetud.",
+    "drag_no_change": "{{name}} jääb oma kohale.",
+    "drag_before": "{{name}} läheb enne kirjet {{target}}.",
+    "drag_after": "{{name}} läheb pärast kirjet {{target}}.",
+    "drag_into": "{{name}} läheb gruppi {{target}}.",
+    "drag_ungroup": "{{name}} eemaldatakse oma grupist.",
+    "drag_top_level": "{{name}} läheb ülemisele tasemele.",
+    "drag_cancelled": "Kirje {{name}} teisaldamine katkestati.",
+    "group": "Grupp",
+    "none": "Grupp puudub",
+    "add_monitors": "Lisa grupi monitorid",
+    "add_monitors_failed": "Grupi monitore ei õnnestunud lisada"
   }
 }

@@ -18,8 +18,8 @@ func TestSupportedTypes_OfTheRealRegistry_Slim(t *testing.T) {
 
 	assert.Equal(t, []string{
 		"dns", "http", "http-json-query", "http-keyword", "mqtt", "mysql", "ping", "postgres",
-		"rabbitmq", "redis", "smtp", "snmp", "tcp",
-	}, supported, "every executor it has but push")
+		"rabbitmq", "redis", "smtp", "snmp", "tcp", "websocket",
+	}, supported, "every executor it has but push and manual")
 	for _, left := range []string{"docker", "kafka-producer", "sqlserver", "mongodb", "grpc-keyword"} {
 		assert.NotContains(t, supported, left)
 	}

@@ -210,6 +210,11 @@ describe("nextStepLinks", () => {
     ]);
   });
 
+  it("leaves out members on an install without login", () => {
+    const keys = nextStepLinks({ monitorId: "m1", instanceAdmin: true, loginOff: true }).map((link) => link.key);
+    expect(keys).toEqual(["monitor", "status_pages", "probes"]);
+  });
+
   it("goes to the monitors list when no monitor was made", () => {
     expect(nextStepLinks({ monitorId: null, instanceAdmin: false })[0]).toEqual({ key: "monitors", path: "/monitors" });
   });

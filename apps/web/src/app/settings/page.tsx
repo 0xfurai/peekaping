@@ -1,11 +1,6 @@
 import Layout from "@/layout";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-  CardDescription,
-} from "@/components/ui/card";
+import { CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import TimezoneSelector from "../../components/TimezoneSelector";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -34,6 +29,7 @@ import { Link } from "react-router-dom";
 import { commonMutationErrorHandler } from "@/lib/utils";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useCurrentAccess } from "@/hooks/useCurrentAccess";
+import { useLoginOff } from "@/hooks/useLoginOff";
 import { useWorkspacePath } from "@/hooks/useWorkspacePath";
 import { Label } from "@/components/ui/label";
 import { WorkspaceNameForm } from "@/components/workspace-name-form";
@@ -64,7 +60,7 @@ const WorkspaceNameSetting = () => {
   };
 
   return (
-    <Card>
+    <SectionCard>
       <CardHeader>
         <CardTitle>{t("settings.workspace_name.title")}</CardTitle>
         <CardDescription>{t("settings.workspace_name.description")}</CardDescription>
@@ -79,7 +75,7 @@ const WorkspaceNameSetting = () => {
           onSubmit={submit}
         />
       </CardContent>
-    </Card>
+    </SectionCard>
   );
 };
 
@@ -135,7 +131,7 @@ const KeepDataPeriodSetting = () => {
   }
 
   return (
-    <Card>
+    <SectionCard>
       <CardHeader>
         <CardTitle>{t("settings.data_retention.title")}</CardTitle>
         <CardDescription>
@@ -195,7 +191,7 @@ const KeepDataPeriodSetting = () => {
           </Form>
         )}
       </CardContent>
-    </Card>
+    </SectionCard>
   );
 };
 
@@ -208,7 +204,7 @@ const UsageEntry = () => {
   const { data } = useQuery({ ...getWorkspaceLimitsOptions(), enabled: canManageWorkspace });
   if (!canSeeUsage(role, data?.data)) return null;
   return (
-    <Card>
+    <SectionCard>
       <CardHeader>
         <CardTitle>{t("usage.title")}</CardTitle>
         <CardDescription>{t("usage.description")}</CardDescription>
@@ -218,7 +214,7 @@ const UsageEntry = () => {
           <Link to={workspacePath("/settings/usage")}>{t("usage.open")}</Link>
         </Button>
       </CardContent>
-    </Card>
+    </SectionCard>
   );
 };
 
@@ -226,11 +222,13 @@ const SettingsPage = () => {
   const { t } = useLocalizedTranslation();
   const { canManageWorkspace } = useCurrentAccess();
   const workspacePath = useWorkspacePath();
+  // Without login there is nobody to share the workspace with
+  const loginOff = useLoginOff();
   return (
     <Layout pageName={t("navigation.settings")}>
-      <div className="max-w-xl flex flex-col gap-6">
+      <div className="flex flex-col gap-10">
         {canManageWorkspace && <WorkspaceNameSetting />}
-        <Card>
+        <SectionCard>
           <CardHeader>
             <CardTitle>{t("settings.timezone.title")}</CardTitle>
             <CardDescription>
@@ -240,23 +238,25 @@ const SettingsPage = () => {
           <CardContent>
             <TimezoneSelector />
           </CardContent>
-        </Card>
+        </SectionCard>
         <KeepDataPeriodSetting />
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("members.settings_card.title")}</CardTitle>
-            <CardDescription>
-              {t("members.settings_card.description")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild variant="outline">
-              <Link to={workspacePath("/settings/members")}>
-                {t("members.settings_card.open")}
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
+        {!loginOff && (
+          <SectionCard>
+            <CardHeader>
+              <CardTitle>{t("members.settings_card.title")}</CardTitle>
+              <CardDescription>
+                {t("members.settings_card.description")}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline">
+                <Link to={workspacePath("/settings/members")}>
+                  {t("members.settings_card.open")}
+                </Link>
+              </Button>
+            </CardContent>
+          </SectionCard>
+        )}
         <UsageEntry />
         <ExportCard />
         <ImportCard />

@@ -158,7 +158,7 @@ func TestBadges_HideMonitorsOfATurnedOffType(t *testing.T) {
 		wantShow bool
 	}{
 		{"type turned off", []func(*config.Config){withDisabledMonitorTypes("docker")}, false},
-		{"type left on", nil, true},
+		{"type left on", []func(*config.Config){withAllMonitorTypes}, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

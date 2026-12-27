@@ -3,8 +3,9 @@
 //
 // The records of a document point to each other by ref, not by database ID: a ref is the source
 // record's ID as a string, and only means something inside its document. A document holds no ID of
-// a database, no workspace ID, no timestamp of a record's own and no run state (a monitor's status
-// or last check). It holds saved secrets in full.
+// a database, no workspace ID, no timestamp of a record's own (an incident's aside, which visitors of
+// its status page read) and no run state (a monitor's status or last check). It holds saved secrets in
+// full.
 package workspaceport
 
 import (
@@ -53,7 +54,8 @@ func (c ConfigJSON) String() string {
 
 // Document is a workspace's setup. Every array is ordered by name and then ref, so that two
 // exports of the same data differ in ExportedAt alone. Where a record links to others, the links
-// are refs of records in the same document, sorted.
+// are refs of records in the same document, sorted; a status page's sections and monitors are
+// instead in the order the page shows them.
 type Document struct {
 	Format          string    `json:"format" example:"peekaping-workspace"`
 	Version         int       `json:"version" example:"1"`
@@ -66,6 +68,7 @@ type Document struct {
 	Tags                 []Tag                 `json:"tags"`
 	Proxies              []Proxy               `json:"proxies"`
 	NotificationChannels []NotificationChannel `json:"notificationChannels"`
+	MonitorGroups        []MonitorGroup        `json:"monitorGroups"`
 	Monitors             []Monitor             `json:"monitors"`
 	Maintenances         []Maintenance         `json:"maintenances"`
 	StatusPages          []StatusPage          `json:"statusPages"`
@@ -114,24 +117,45 @@ type NotificationChannel struct {
 	SensitiveFields []string   `json:"sensitiveFields"`
 }
 
+// MonitorGroup is a group of monitors. A group at the top level has no ParentRef. Position is the
+// place among the groups of the same parent, counted from 1 (exportedPositions).
+type MonitorGroup struct {
+	Ref       string `json:"ref"`
+	Name      string `json:"name"`
+	ParentRef string `json:"parentRef,omitempty"`
+	Position  int    `json:"position"`
+}
+
 type Monitor struct {
-	Ref               string     `json:"ref"`
-	Name              string     `json:"name"`
-	Type              string     `json:"type"`
-	Active            bool       `json:"active"`
-	Interval          int        `json:"interval"`
-	Timeout           int        `json:"timeout"`
-	MaxRetries        int        `json:"maxRetries"`
-	RetryInterval     int        `json:"retryInterval"`
-	ResendInterval    int        `json:"resendInterval"`
-	LocationRule      string     `json:"locationRule"`
-	LocationThreshold *int       `json:"locationThreshold,omitempty"`
-	Config            ConfigJSON `json:"config"`
+	Ref               string `json:"ref"`
+	Name              string `json:"name"`
+	Type              string `json:"type"`
+	Active            bool   `json:"active"`
+	Interval          int    `json:"interval"`
+	Timeout           int    `json:"timeout"`
+	MaxRetries        int    `json:"maxRetries"`
+	RetryInterval     int    `json:"retryInterval"`
+	ResendInterval    int    `json:"resendInterval"`
+	LocationRule      string `json:"locationRule"`
+	LocationThreshold *int   `json:"locationThreshold,omitempty"`
+	// DomainExpiryNotification is false in a file from before there was one
+	DomainExpiryNotification bool       `json:"domainExpiryNotification,omitempty"`
+	SlowResponseMode         string     `json:"slowResponseMode,omitempty"`
+	SlowResponseThresholdMs  *int       `json:"slowResponseThresholdMs,omitempty"`
+	SlowResponseMultiplier   *float64   `json:"slowResponseMultiplier,omitempty"`
+	SlowResponseMinMs        *int       `json:"slowResponseMinMs,omitempty"`
+	SlowResponseConsecutive  *int       `json:"slowResponseConsecutive,omitempty"`
+	UpsideDown               bool       `json:"upsideDown,omitempty"`
+	Config                   ConfigJSON `json:"config"`
 	// PushToken is the monitor's push token, which a push monitor has
 	PushToken               string   `json:"pushToken,omitempty"`
 	ProxyRef                string   `json:"proxyRef,omitempty"`
 	NotificationChannelRefs []string `json:"notificationChannelRefs"`
 	TagRefs                 []string `json:"tagRefs"`
+	// GroupRef is the group the monitor is in, and Position its place there, counted
+	// from 1 (exportedPositions)
+	GroupRef string `json:"groupRef,omitempty"`
+	Position int    `json:"position,omitempty"`
 }
 
 type Maintenance struct {
@@ -153,8 +177,9 @@ type Maintenance struct {
 	MonitorRefs   []string `json:"monitorRefs"`
 }
 
-// StatusPage lists its custom domains and its monitors. The server stores no order for a page's
-// monitors, so MonitorRefs are sorted as every other link is.
+// StatusPage lists its custom domains, its monitors and its sections. MonitorRefs is every monitor
+// of the page, in the order the page shows them: those in no section first, and then section by
+// section. Sections are in the page's order, and a file from before sections has none.
 type StatusPage struct {
 	Ref                 string   `json:"ref"`
 	Slug                string   `json:"slug"`
@@ -168,6 +193,30 @@ type StatusPage struct {
 	AutoRefreshInterval int      `json:"autoRefreshInterval"`
 	Domains             []string `json:"domains"`
 	MonitorRefs         []string `json:"monitorRefs"`
+	// Sections are the page's sections. Files exported before there were any don't have them.
+	Sections []StatusPageSection `json:"sections" required:"false"`
+	// CustomCSS is left out for a page that has none, as a file from before there was any does
+	CustomCSS string `json:"customCss,omitempty"`
+	// Incidents are the page's incidents: the open ones first, and each group newest first. Files
+	// exported before they were in it don't have them.
+	Incidents []StatusPageIncident `json:"incidents" required:"false"`
+}
+
+// StatusPageSection is a named part of a status page, with its monitors in order
+type StatusPageSection struct {
+	Name        string   `json:"name"`
+	MonitorRefs []string `json:"monitorRefs"`
+}
+
+// StatusPageIncident is a notice on a status page, with when it was posted, last changed and resolved
+type StatusPageIncident struct {
+	Title    string `json:"title"`
+	Message  string `json:"message"`
+	Severity string `json:"severity" enum:"info,warning,critical"`
+	// ResolvedAt is left out for an open incident
+	ResolvedAt *time.Time `json:"resolvedAt,omitempty"`
+	CreatedAt  time.Time  `json:"createdAt"`
+	UpdatedAt  time.Time  `json:"updatedAt"`
 }
 
 // HeartbeatHeader is the first line of a heartbeat file

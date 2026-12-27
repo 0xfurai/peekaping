@@ -24,6 +24,7 @@ export function withSavedSecret<T extends z.ZodTypeAny>(schema: T) {
 type ConfigFieldKeys = { secrets: string[]; endpoints: string[]; urls: string[] };
 
 export const configFieldKeys: Record<string, ConfigFieldKeys> = {
+  apprise: { secrets: ["apprise_urls", "config_key"], endpoints: ["server_url"], urls: ["server_url"] },
   discord: { secrets: ["webhook_url"], endpoints: ["webhook_url"], urls: [] },
   google_chat: { secrets: ["webhook_url"], endpoints: ["webhook_url"], urls: [] },
   gotify: { secrets: ["application_token"], endpoints: ["server_url"], urls: ["server_url"] },

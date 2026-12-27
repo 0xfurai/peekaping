@@ -47,7 +47,7 @@ func TestSQLRepository_TheQueriesThatPickMonitorsToRunSkipASuspendedWorkspace(t 
 		}
 
 		// Everything else still sees them: a signed-in user's lists and pages, the usage ping, a public page
-		mine, err := repo.FindAll(ctx, otherWorkspace, 0, 10, "", nil, nil, nil)
+		mine, err := repo.FindAll(ctx, otherWorkspace, 0, 10, "", nil, nil, nil, "")
 		require.NoError(t, err)
 		assert.ElementsMatch(t, []string{held.ID, heldOnTheLocalProbeByDefault.ID}, idsOf(mine))
 		all, err := repo.FindAllAnyWorkspace(ctx, 0, 10)

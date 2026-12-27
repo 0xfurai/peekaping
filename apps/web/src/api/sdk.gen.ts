@@ -73,6 +73,9 @@ import type {
   DeleteAuthMeData,
   DeleteAuthMeResponses,
   DeleteAuthMeErrors,
+  PostAuthOpenSessionData,
+  PostAuthOpenSessionResponses,
+  PostAuthOpenSessionErrors,
   PutAuthPasswordData,
   PutAuthPasswordResponses,
   PutAuthPasswordErrors,
@@ -85,6 +88,15 @@ import type {
   PostAuthResetPasswordData,
   PostAuthResetPasswordResponses,
   PostAuthResetPasswordErrors,
+  PostAuthSso2FaData,
+  PostAuthSso2FaResponses,
+  PostAuthSso2FaErrors,
+  PostAuthSsoCallbackData,
+  PostAuthSsoCallbackResponses,
+  PostAuthSsoCallbackErrors,
+  PostAuthSsoStartData,
+  PostAuthSsoStartResponses,
+  PostAuthSsoStartErrors,
   PostAuthVerifyEmailData,
   PostAuthVerifyEmailResponses,
   PostAuthVerifyEmailErrors,
@@ -153,6 +165,30 @@ import type {
   GetMeData,
   GetMeResponses,
   GetMeErrors,
+  GetMonitorGroupsData,
+  GetMonitorGroupsResponses,
+  GetMonitorGroupsErrors,
+  PostMonitorGroupsData,
+  PostMonitorGroupsResponses,
+  PostMonitorGroupsErrors,
+  DeleteMonitorGroupsByIdData,
+  DeleteMonitorGroupsByIdResponses,
+  DeleteMonitorGroupsByIdErrors,
+  GetMonitorGroupsByIdData,
+  GetMonitorGroupsByIdResponses,
+  GetMonitorGroupsByIdErrors,
+  PatchMonitorGroupsByIdData,
+  PatchMonitorGroupsByIdResponses,
+  PatchMonitorGroupsByIdErrors,
+  PostMonitorGroupsByIdMoveData,
+  PostMonitorGroupsByIdMoveResponses,
+  PostMonitorGroupsByIdMoveErrors,
+  PostMonitorGroupsByIdPauseData,
+  PostMonitorGroupsByIdPauseResponses,
+  PostMonitorGroupsByIdPauseErrors,
+  PostMonitorGroupsByIdResumeData,
+  PostMonitorGroupsByIdResumeResponses,
+  PostMonitorGroupsByIdResumeErrors,
   GetMonitorsData,
   GetMonitorsResponses,
   GetMonitorsErrors,
@@ -174,9 +210,15 @@ import type {
   PutMonitorsByIdData,
   PutMonitorsByIdResponses,
   PutMonitorsByIdErrors,
+  GetMonitorsByIdDomainExpiryData,
+  GetMonitorsByIdDomainExpiryResponses,
+  GetMonitorsByIdDomainExpiryErrors,
   GetMonitorsByIdHeartbeatsData,
   GetMonitorsByIdHeartbeatsResponses,
   GetMonitorsByIdHeartbeatsErrors,
+  PostMonitorsByIdMoveData,
+  PostMonitorsByIdMoveResponses,
+  PostMonitorsByIdMoveErrors,
   PostMonitorsByIdResetData,
   PostMonitorsByIdResetResponses,
   PostMonitorsByIdResetErrors,
@@ -282,6 +324,18 @@ import type {
   PostStatusPagesDomainsByIdByDomainVerifyData,
   PostStatusPagesDomainsByIdByDomainVerifyResponses,
   PostStatusPagesDomainsByIdByDomainVerifyErrors,
+  GetStatusPagesIncidentsByIdData,
+  GetStatusPagesIncidentsByIdResponses,
+  GetStatusPagesIncidentsByIdErrors,
+  PostStatusPagesIncidentsByIdData,
+  PostStatusPagesIncidentsByIdResponses,
+  PostStatusPagesIncidentsByIdErrors,
+  DeleteStatusPagesIncidentsByIdByIncidentIdData,
+  DeleteStatusPagesIncidentsByIdByIncidentIdResponses,
+  DeleteStatusPagesIncidentsByIdByIncidentIdErrors,
+  PatchStatusPagesIncidentsByIdByIncidentIdData,
+  PatchStatusPagesIncidentsByIdByIncidentIdResponses,
+  PatchStatusPagesIncidentsByIdByIncidentIdErrors,
   GetStatusPagesSlugBySlugData,
   GetStatusPagesSlugBySlugResponses,
   GetStatusPagesSlugBySlugErrors,
@@ -350,6 +404,9 @@ import type {
   PostWorkspaceImportData,
   PostWorkspaceImportResponses,
   PostWorkspaceImportErrors,
+  PostWorkspaceImportKumaData,
+  PostWorkspaceImportKumaResponses,
+  PostWorkspaceImportKumaErrors,
   GetWorkspaceInvitesData,
   GetWorkspaceInvitesResponses,
   GetWorkspaceInvitesErrors,
@@ -957,6 +1014,7 @@ export const postAuthForgotPassword = <ThrowOnError extends boolean = false>(
 
 /**
  * Login admin
+ * Refused with 403 while passwords are turned off (DISABLE_PASSWORD_LOGIN).
  */
 export const postAuthLogin = <ThrowOnError extends boolean = false>(
   options: Options<PostAuthLoginData, ThrowOnError>
@@ -1000,6 +1058,24 @@ export const deleteAuthMe = <ThrowOnError extends boolean = false>(
       "Content-Type": "application/json",
       ...options.headers,
     },
+  });
+};
+
+/**
+ * Open a session while login is off
+ * Signs in the install's one user without credentials. Only with DISABLE_AUTH=true: 404 otherwise. A page on a public domain name gets a session only if that is the domain of CLIENT_URL or listed in CORS_ORIGINS (403), so that a website can't reach the install through a visitor's browser. The session ends once login is on again.
+ */
+export const postAuthOpenSession = <ThrowOnError extends boolean = false>(
+  options?: Options<PostAuthOpenSessionData, ThrowOnError>
+) => {
+  return (options?.client ?? _heyApiClient).post<
+    PostAuthOpenSessionResponses,
+    PostAuthOpenSessionErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    url: "/api/v1/auth/open-session",
+    ...options,
   });
 };
 
@@ -1093,6 +1169,68 @@ export const postAuthResetPassword = <ThrowOnError extends boolean = false>(
       "Content-Type": "application/json",
       ...options.headers,
     },
+  });
+};
+
+/**
+ * Finish an SSO sign-in with a 2FA code
+ * Signs in an account with 2FA on, with the twoFaToken of /auth/sso/callback and the account's code. An account may be tried with 10 codes in 10 minutes (429).
+ */
+export const postAuthSso2Fa = <ThrowOnError extends boolean = false>(
+  options: Options<PostAuthSso2FaData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).post<
+    PostAuthSso2FaResponses,
+    PostAuthSso2FaErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    url: "/api/v1/auth/sso/2fa",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+};
+
+/**
+ * Finish an SSO sign-in
+ * Spends the code the provider returned with. It signs in the account linked to the provider's user, else links the account with the same email address, which the provider must say is verified (or OIDC_TRUST_EMAIL is on). Someone without an account gets one when inviteToken names them, when they are the install's first user, when signup is open, or with OIDC_AUTO_CREATE_USERS, which makes them a member of the install's first workspace; otherwise they are refused (403 SSO_NO_ACCOUNT). An account with 2FA on gets no session yet: login is null, and twoFaToken goes to /auth/sso/2fa with its code. An invite is refused as at /auth/register.
+ */
+export const postAuthSsoCallback = <ThrowOnError extends boolean = false>(
+  options: Options<PostAuthSsoCallbackData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).post<
+    PostAuthSsoCallbackResponses,
+    PostAuthSsoCallbackErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    url: "/api/v1/auth/sso/callback",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+};
+
+/**
+ * Start an SSO sign-in
+ * Returns the address of the OpenID Connect provider's sign-in page (OIDC_ISSUER_URL) and a flow token that the browser keeps and sends with the code the provider returns to /sso/callback of the web app. 404 when SSO is not set up, and 502 SSO_UNAVAILABLE when the provider can't be reached.
+ */
+export const postAuthSsoStart = <ThrowOnError extends boolean = false>(
+  options?: Options<PostAuthSsoStartData, ThrowOnError>
+) => {
+  return (options?.client ?? _heyApiClient).post<
+    PostAuthSsoStartResponses,
+    PostAuthSsoStartErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    url: "/api/v1/auth/sso/start",
+    ...options,
   });
 };
 
@@ -1641,6 +1779,238 @@ export const getMe = <ThrowOnError extends boolean = false>(
 };
 
 /**
+ * Get monitor groups
+ */
+export const getMonitorGroups = <ThrowOnError extends boolean = false>(
+  options?: Options<GetMonitorGroupsData, ThrowOnError>
+) => {
+  return (options?.client ?? _heyApiClient).get<
+    GetMonitorGroupsResponses,
+    GetMonitorGroupsErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/monitor-groups",
+    ...options,
+  });
+};
+
+/**
+ * Create monitor group
+ */
+export const postMonitorGroups = <ThrowOnError extends boolean = false>(
+  options: Options<PostMonitorGroupsData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).post<
+    PostMonitorGroupsResponses,
+    PostMonitorGroupsErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/monitor-groups",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+};
+
+/**
+ * Delete monitor group
+ */
+export const deleteMonitorGroupsById = <ThrowOnError extends boolean = false>(
+  options: Options<DeleteMonitorGroupsByIdData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).delete<
+    DeleteMonitorGroupsByIdResponses,
+    DeleteMonitorGroupsByIdErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/monitor-groups/{id}",
+    ...options,
+  });
+};
+
+/**
+ * Get monitor group by ID
+ */
+export const getMonitorGroupsById = <ThrowOnError extends boolean = false>(
+  options: Options<GetMonitorGroupsByIdData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).get<
+    GetMonitorGroupsByIdResponses,
+    GetMonitorGroupsByIdErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/monitor-groups/{id}",
+    ...options,
+  });
+};
+
+/**
+ * Update monitor group
+ */
+export const patchMonitorGroupsById = <ThrowOnError extends boolean = false>(
+  options: Options<PatchMonitorGroupsByIdData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).patch<
+    PatchMonitorGroupsByIdResponses,
+    PatchMonitorGroupsByIdErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/monitor-groups/{id}",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+};
+
+/**
+ * Move monitor group into a group and order it
+ */
+export const postMonitorGroupsByIdMove = <ThrowOnError extends boolean = false>(
+  options: Options<PostMonitorGroupsByIdMoveData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).post<
+    PostMonitorGroupsByIdMoveResponses,
+    PostMonitorGroupsByIdMoveErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/monitor-groups/{id}/move",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+};
+
+/**
+ * Pause every monitor in a monitor group
+ */
+export const postMonitorGroupsByIdPause = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<PostMonitorGroupsByIdPauseData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).post<
+    PostMonitorGroupsByIdPauseResponses,
+    PostMonitorGroupsByIdPauseErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/monitor-groups/{id}/pause",
+    ...options,
+  });
+};
+
+/**
+ * Resume every monitor in a monitor group
+ */
+export const postMonitorGroupsByIdResume = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<PostMonitorGroupsByIdResumeData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).post<
+    PostMonitorGroupsByIdResumeResponses,
+    PostMonitorGroupsByIdResumeErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/monitor-groups/{id}/resume",
+    ...options,
+  });
+};
+
+/**
  * Get monitors
  */
 export const getMonitors = <ThrowOnError extends boolean = false>(
@@ -1842,6 +2212,36 @@ export const putMonitorsById = <ThrowOnError extends boolean = false>(
 };
 
 /**
+ * Get when the domain of a monitor's target expires
+ * The data is null until the domain was looked up, which happens within a minute or so of turning domain_expiry_notification on. It stays as it was last read when the setting is turned off.
+ */
+export const getMonitorsByIdDomainExpiry = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<GetMonitorsByIdDomainExpiryData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).get<
+    GetMonitorsByIdDomainExpiryResponses,
+    GetMonitorsByIdDomainExpiryErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/monitors/{id}/domain-expiry",
+    ...options,
+  });
+};
+
+/**
  * Get paginated heartbeats for a monitor
  */
 export const getMonitorsByIdHeartbeats = <ThrowOnError extends boolean = false>(
@@ -1865,6 +2265,37 @@ export const getMonitorsByIdHeartbeats = <ThrowOnError extends boolean = false>(
     ],
     url: "/api/v1/monitors/{id}/heartbeats",
     ...options,
+  });
+};
+
+/**
+ * Move monitor into a group and order it
+ */
+export const postMonitorsByIdMove = <ThrowOnError extends boolean = false>(
+  options: Options<PostMonitorsByIdMoveData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).post<
+    PostMonitorsByIdMoveResponses,
+    PostMonitorsByIdMoveErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/monitors/{id}/move",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
   });
 };
 
@@ -2360,7 +2791,7 @@ export const putProbesById = <ThrowOnError extends boolean = false>(
 
 /**
  * Assign all monitors to a probe
- * Only an instance admin may do this: any other user and any API key get 403. Adds the probe to every monitor it can run now: push monitors are left out, and so are the types the probe's online instances don't run. A probe with no instance yet is assigned every monitor by its first hello instead, and the answer says it is pending.
+ * Only an instance admin may do this: any other user and any API key get 403. Adds the probe to every monitor it can run now: push and manual monitors are left out, and so are the types the probe's online instances don't run. A probe with no instance yet is assigned every monitor by its first hello instead, and the answer says it is pending.
  */
 export const postProbesByIdAssignAllMonitors = <
   ThrowOnError extends boolean = false,
@@ -2612,7 +3043,7 @@ export const putProxiesById = <ThrowOnError extends boolean = false>(
 
 /**
  * Send a heartbeat to a push monitor
- * Stores the push as the monitor's heartbeat. 404 when no monitor has the token, 400 when the monitor is paused, and 403 when the monitor's workspace is suspended (a new account's workspace is, until its owner verifies their email address, and an instance admin can suspend one), when its type is turned off on this install (DISABLED_MONITOR_TYPES), or when it is past its workspace's limit of active monitors: the push is not stored and sends no notification.
+ * Stores the push as the monitor's heartbeat. 404 when no push monitor has the token, 400 when the monitor is paused, and 403 when the monitor's workspace is suspended (a new account's workspace is, until its owner verifies their email address, and an instance admin can suspend one), when its type is turned off on this install (DISABLED_MONITOR_TYPES), or when it is past its workspace's limit of active monitors: the push is not stored and sends no notification.
  */
 export const getPushByToken = <ThrowOnError extends boolean = false>(
   options: Options<GetPushByTokenData, ThrowOnError>
@@ -2849,6 +3280,134 @@ export const postStatusPagesDomainsByIdByDomainVerify = <
     ],
     url: "/api/v1/status-pages/domains/{id}/{domain}/verify",
     ...options,
+  });
+};
+
+/**
+ * Get the incidents of a status page
+ * Every incident of the page: the open ones first, then the resolved ones, each newest first.
+ */
+export const getStatusPagesIncidentsById = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<GetStatusPagesIncidentsByIdData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).get<
+    GetStatusPagesIncidentsByIdResponses,
+    GetStatusPagesIncidentsByIdErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/status-pages/incidents/{id}",
+    ...options,
+  });
+};
+
+/**
+ * Post an incident on a status page
+ * The public page shows the incident at its top until it is resolved.
+ */
+export const postStatusPagesIncidentsById = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<PostStatusPagesIncidentsByIdData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).post<
+    PostStatusPagesIncidentsByIdResponses,
+    PostStatusPagesIncidentsByIdErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/status-pages/incidents/{id}",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+};
+
+/**
+ * Delete an incident of a status page
+ * Deletes the incident for good. Resolve it instead to keep it.
+ */
+export const deleteStatusPagesIncidentsByIdByIncidentId = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<DeleteStatusPagesIncidentsByIdByIncidentIdData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).delete<
+    DeleteStatusPagesIncidentsByIdByIncidentIdResponses,
+    DeleteStatusPagesIncidentsByIdByIncidentIdErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/status-pages/incidents/{id}/{incidentId}",
+    ...options,
+  });
+};
+
+/**
+ * Update an incident of a status page
+ * Changes the fields it is given. resolved takes the incident off the public page, or puts it back.
+ */
+export const patchStatusPagesIncidentsByIdByIncidentId = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<PatchStatusPagesIncidentsByIdByIncidentIdData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).patch<
+    PatchStatusPagesIncidentsByIdByIncidentIdResponses,
+    PatchStatusPagesIncidentsByIdByIncidentIdErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+      {
+        name: "X-API-Key",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/v1/status-pages/incidents/{id}/{incidentId}",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
   });
 };
 
@@ -3445,6 +4004,35 @@ export const postWorkspaceImport = <ThrowOnError extends boolean = false>(
 };
 
 /**
+ * Import an Uptime Kuma database
+ * An owner of the workspace uploads the kuma.db file of an Uptime Kuma 2.x or 3.0 install, and its monitors, groups, tags, notification channels, proxies, maintenance windows and status pages are added to the workspace in one transaction, beside the records there. The body is the file as it is. Stop Uptime Kuma before you copy the file: its newest changes can be in kuma.db-wal, which isn't read. With preview=true nothing changes, and the answer is what the import would do, with the records by name. The server doesn't keep the file: to import after a preview, send it again, with the replaces of the preview, so that settings changed in the meantime are not replaced unseen (409, KUMA_SETTINGS_CHANGED). Everything that comes over changed, or not at all, is listed in changes: the kinds that start with kuma_ are about what Peekaping has no equivalent for, such as a monitor of a type it doesn't have or a channel of a provider it doesn't have, with the monitors that used it; the others are those of the workspace import. The heartbeat history, the users and the API keys don't come over. A file that is no Uptime Kuma database (NOT_KUMA_DATABASE), is damaged (KUMA_DATABASE_DAMAGED), is from Uptime Kuma 1.x (KUMA_VERSION_NOT_SUPPORTED) or holds too large a setup (KUMA_SETUP_TOO_LARGE) is refused with 400. The file may be up to KUMA_IMPORT_MAX_MB, 1024 MiB by default. Each API server reads one file at a time, and answers 429 meanwhile. Only a signed-in owner may import: an admin or a member is refused (403), and so is an API key (401).
+ */
+export const postWorkspaceImportKuma = <ThrowOnError extends boolean = false>(
+  options: Options<PostWorkspaceImportKumaData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).post<
+    PostWorkspaceImportKumaResponses,
+    PostWorkspaceImportKumaErrors,
+    ThrowOnError
+  >({
+    bodySerializer: null,
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+    ],
+    url: "/api/v1/workspace/import/kuma",
+    ...options,
+    headers: {
+      "Content-Type": "application/octet-stream",
+      ...options.headers,
+    },
+  });
+};
+
+/**
  * List the invites of the workspace
  * The invites that were neither used nor revoked. An admin or owner sees them. They hold no token: that is shown once, when the invite is made.
  */
@@ -3722,7 +4310,7 @@ export const getHealthRoot = <ThrowOnError extends boolean = false>(
 
 /**
  * Get the monitors this instance runs
- * A long poll. The answer is the monitors this instance of the probe runs, and a version that names the probe's assignment: its active monitors that are not push monitors and are of a type the probe supports, with their proxies, dealt among the probe's instances seen in the last 60 seconds so that each monitor runs on exactly one of them. Send the version you hold. If it is not the current one, or you send none, the server answers 200 at once. If it is, the server holds the request until a monitor of the probe is created, updated or deleted, or an instance of the probe joins or leaves, and answers 200 then; after 25 seconds without a change it answers 304 with no body, and the instance polls again. The reply is gzipped when Accept-Encoding allows it.
+ * A long poll. The answer is the monitors this instance of the probe runs, and a version that names the probe's assignment: its active monitors that are not push or manual monitors and are of a type the probe supports, with their proxies, dealt among the probe's instances seen in the last 60 seconds so that each monitor runs on exactly one of them. Send the version you hold. If it is not the current one, or you send none, the server answers 200 at once. If it is, the server holds the request until a monitor of the probe is created, updated or deleted, or an instance of the probe joins or leaves, and answers 200 then; after 25 seconds without a change it answers 304 with no body, and the instance polls again. The reply is gzipped when Accept-Encoding allows it.
  */
 export const probeGetAssignments = <ThrowOnError extends boolean = false>(
   options: Options<ProbeGetAssignmentsData, ThrowOnError>

@@ -66,7 +66,7 @@ export default function MonitorTile({ monitor }: { monitor: MonitorMonitorRespon
           aria-label={[monitor.name, label, stale].filter(Boolean).join(", ")}
           className={cn(
             "relative grid size-12 place-items-center rounded-md text-black hover:brightness-110 focus-visible:ring-2 focus-visible:ring-ring",
-            paused ? "bg-yellow-500" : view?.tileColor ?? "bg-muted text-muted-foreground"
+            paused ? "bg-status-paused" : view?.tileColor ?? "bg-muted text-muted-foreground"
           )}
         >
           <Icon aria-hidden />

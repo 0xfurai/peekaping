@@ -15,7 +15,7 @@ const AssignAllWarning = () => {
         href={TOKEN_DOCS_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="underline text-blue-600"
+        className="underline text-link"
       >
         {t("probes.assign_all.docs_link")}
       </a>

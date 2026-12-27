@@ -251,38 +251,38 @@ export default function PushoverForm() {
       />
 
       <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-muted-foreground">
           <span className="text-red-500">*</span> {t("common.required")}
         </p>
-        <p className="text-sm text-gray-600 mt-2">
+        <p className="text-sm text-muted-foreground mt-2">
           {t("notifications.form.pushover.more_info_label")}:{" "}
           <a
             href="https://pushover.net/api"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-600 underline"
+            className="text-link underline"
           >
             https://pushover.net/api
           </a>
         </p>
-        <p className="text-sm text-gray-600 mt-2">
+        <p className="text-sm text-muted-foreground mt-2">
           {t("notifications.form.pushover.more_info_label_2")}:{" "}
           <a
             href="https://pushover.net/apps/build"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-600 underline"
+            className="text-link underline"
           >
             https://pushover.net/apps/build
           </a>
         </p>
-        <p className="text-sm text-gray-600 mt-2">
+        <p className="text-sm text-muted-foreground mt-2">
           {t("notifications.form.pushover.more_info_label_3")}{" "}
           <a
             href="https://pushover.net/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-600 underline"
+            className="text-link underline"
           >
             https://pushover.net/
           </a>

@@ -6,13 +6,8 @@ import {
   getWorkspaceInvitesQueryKey,
 } from "@/api/@tanstack/react-query.gen";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import {
   Table,
   TableBody,
@@ -45,7 +40,7 @@ export function PendingInvitesCard() {
   });
 
   return (
-    <Card>
+    <SectionCard>
       <CardHeader>
         <CardTitle>{t("members.pending.title")}</CardTitle>
         <CardDescription>{t("members.pending.description")}</CardDescription>
@@ -97,6 +92,6 @@ export function PendingInvitesCard() {
           </Table>
         )}
       </CardContent>
-    </Card>
+    </SectionCard>
   );
 }

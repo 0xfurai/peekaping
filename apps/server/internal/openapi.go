@@ -2,6 +2,7 @@ package internal
 
 import (
 	"peekaping/internal/config"
+	"peekaping/internal/kumaimport/kumaimporthttp"
 	"peekaping/internal/modules/admin"
 	"peekaping/internal/modules/api_key"
 	"peekaping/internal/modules/auth"
@@ -11,6 +12,7 @@ import (
 	"peekaping/internal/modules/maintenance"
 	"peekaping/internal/modules/middleware"
 	"peekaping/internal/modules/monitor"
+	"peekaping/internal/modules/monitor_group"
 	"peekaping/internal/modules/notification_channel"
 	"peekaping/internal/modules/probe"
 	"peekaping/internal/modules/probe/protocol"
@@ -34,6 +36,7 @@ func OpenAPI() *oasome.Doc {
 	server := ProvideServer(
 		zap.NewNop().Sugar(), &config.Config{}, nil, nil,
 		monitor.NewMonitorRoute(nil, nil), nil,
+		monitor_group.NewRoute(nil, nil), nil,
 		auth.NewRoute(nil, nil, nil, &bruteforce.AccountGuard{}), nil, nil,
 		notification_channel.NewRoute(nil, nil), nil,
 		proxy.NewRoute(nil, nil), nil,
@@ -50,6 +53,7 @@ func OpenAPI() *oasome.Doc {
 		protocol.NewRoute(nil, nil), nil,
 		workspacehttp.NewRoute(nil, (*middleware.AuthChain)(nil)), nil,
 		workspaceport.NewRoute(nil, (*middleware.AuthChain)(nil)), nil,
+		kumaimporthttp.NewRoute((*middleware.AuthChain)(nil)), nil,
 		admin.NewRoute(nil, (*middleware.AuthChain)(nil)), nil,
 		nil, nil,
 	)

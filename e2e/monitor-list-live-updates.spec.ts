@@ -316,7 +316,7 @@ test('filtered tiles stay live and fetch uptime only for the open tooltip', asyn
     await page.goto('/monitors');
     const toggle = page.getByRole('button', { name: 'Tile view' });
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-    await page.locator('#search-maintenances').fill(prefix);
+    await page.locator('#search-monitors').fill(prefix);
     const cards = page.getByTestId('monitor-card');
     await expect(cards).toHaveCount(2);
     await expect(cards.filter({ hasText: target.name })).toBeVisible();
@@ -378,7 +378,7 @@ test('tiles load the next page once and wrap on narrow screens', async ({ page, 
         secondPageRequests++;
       }
     });
-    await page.locator('#search-maintenances').fill(prefix);
+    await page.locator('#search-monitors').fill(prefix);
     await expect.poll(() => secondPageRequests).toBe(1);
     const tiles = page.getByRole('link', { name: prefix });
     await expect(tiles).toHaveCount(21);
@@ -392,6 +392,9 @@ test('tiles load the next page once and wrap on narrow screens', async ({ page, 
     expect(secondPageRequests).toBe(1);
     await page.getByRole('button', { name: /clear all filters/i }).click();
     await expect(page.getByRole('button', { name: 'Tile view' })).toHaveAttribute('aria-pressed', 'true');
+    // Unfiltered, the tiles stay flat instead of giving way to the grouped cards
+    await expect(page.getByRole('button', { name: 'Edit groups' })).toHaveCount(0);
+    await expect(page.getByTestId('monitor-card')).toHaveCount(0);
   } finally {
     for (const item of created) await deletePushMonitor(request, api, item);
   }

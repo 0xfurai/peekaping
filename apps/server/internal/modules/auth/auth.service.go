@@ -25,6 +25,20 @@ var ErrAccountDisabled = errors.New("this account is disabled")
 type Service interface {
 	Register(ctx context.Context, dto RegisterDto) (*LoginResponse, error)
 	Login(ctx context.Context, dto LoginDto) (*LoginResponse, error)
+	// SignInWithSSO signs in a user the SSO provider vouches for. It finds their account by the
+	// provider's identity, else by their verified email address, else makes one if the invite, the
+	// signup mode or OIDC_AUTO_CREATE_USERS lets it. Errors: ErrSSOOff, ErrSSONoEmail,
+	// ErrSSOEmailUnverified, ErrSSONoAccount, ErrSSOAccountUnverified, ErrAccountDisabled, a
+	// limits.ReachedError and those of an invite.
+	SignInWithSSO(ctx context.Context, identity SSOIdentity, signup SSOSignup) (*SSOResult, error)
+	// FinishSSOTwoFA signs in an account with 2FA on, with the token SignInWithSSO gave and its
+	// code: ErrSSOExpired, ErrWrongTwoFACode, ErrTooManyTwoFACodes or ErrAccountDisabled
+	FinishSSOTwoFA(ctx context.Context, token, code string) (*LoginResponse, error)
+	// OpenSession signs in the install's one user without credentials while login is off, and
+	// returns ErrLoginOn while it is on
+	OpenSession(ctx context.Context) (*LoginResponse, error)
+	// ApplyLoginMode prepares the install for login being off or on. It runs once at startup.
+	ApplyLoginMode(ctx context.Context) error
 	RefreshToken(ctx context.Context, refreshToken string) (*LoginResponse, error)
 	UpdatePassword(ctx context.Context, userId string, dto UpdatePasswordDto) error
 	// DeleteAccount deletes the user's own account after they enter their password: ErrWrongPassword,
@@ -86,6 +100,12 @@ type ServiceImpl struct {
 	// may be a CNAME to now (nil: none), as /me states them
 	verifyCustomDomains     bool
 	customDomainCNAMETarget func(ctx context.Context) string
+	// sso is what SSO sign-ins need. nil is an install without SSO.
+	sso *sso
+	// passwordLoginOff is DISABLE_PASSWORD_LOGIN: nobody signs in or up with a password
+	passwordLoginOff bool
+	// loginOff is DISABLE_AUTH: the install has one user, and nobody signs in or up
+	loginOff bool
 }
 
 // ServiceOption changes how the service behaves
@@ -159,6 +179,12 @@ func NewService(
 }
 
 func (s *ServiceImpl) Register(ctx context.Context, dto RegisterDto) (*LoginResponse, error) {
+	if s.loginOff {
+		return nil, ErrLoginOff
+	}
+	if s.passwordLoginOff {
+		return nil, ErrPasswordLoginOff
+	}
 	if dto.InviteToken != "" {
 		return s.registerThroughInvite(ctx, dto)
 	}
@@ -395,6 +421,12 @@ func (s *ServiceImpl) joinFirstWorkspace(ctx context.Context, userID string, sus
 	return s.workspaces.AddMember(ctx, target.ID, userID, workspace.RoleOwner)
 }
 
+// sendsEmailsTo is whether the install can email the user. The account that an install without login
+// makes has no real address.
+func (s *ServiceImpl) sendsEmailsTo(user *Model) bool {
+	return s.verifier != nil && s.verifier.Enabled() && user.Email != OpenOwnerEmail
+}
+
 func (s *ServiceImpl) Me(ctx context.Context, userId string) (*MeResponse, error) {
 	user, err := s.repo.FindByID(ctx, userId)
 	if err != nil || user == nil {
@@ -405,10 +437,10 @@ func (s *ServiceImpl) Me(ctx context.Context, userId string) (*MeResponse, error
 		return nil, err
 	}
 	me := &MeResponse{
-		User:       &MeUser{ID: user.ID, Email: user.Email, InstanceAdmin: user.InstanceAdmin, EmailVerified: user.EmailVerifiedAt != nil},
+		User:       &MeUser{ID: user.ID, Email: user.Email, InstanceAdmin: user.InstanceAdmin, EmailVerified: user.EmailVerifiedAt != nil, HasPassword: user.Password != ""},
 		Workspaces: make([]MeWorkspace, len(memberships)),
 
-		AccountEmails: s.verifier != nil && s.verifier.Enabled(),
+		AccountEmails: s.sendsEmailsTo(user),
 		// A list, never null, so that the app can read it without a check
 		DisabledMonitorTypes: append([]string{}, s.disabledMonitorTypes...),
 		MinCheckInterval:     max(s.minCheckInterval, config.AbsoluteMinCheckInterval),
@@ -437,6 +469,9 @@ func (s *ServiceImpl) Me(ctx context.Context, userId string) (*MeResponse, error
 }
 
 func (s *ServiceImpl) Login(ctx context.Context, dto LoginDto) (*LoginResponse, error) {
+	if s.passwordLoginOff {
+		return nil, ErrPasswordLoginOff
+	}
 	// Find admin by email
 	user, err := s.repo.FindByEmail(ctx, dto.Email)
 	if err != nil || user == nil {
@@ -515,13 +550,13 @@ func (s *ServiceImpl) RefreshToken(ctx context.Context, refreshToken string) (*L
 	}
 
 	// Generate new access token
-	accessToken, err := s.tokenMaker.CreateAccessTokenForSession(ctx, user, began)
+	accessToken, err := s.tokenMaker.accessToken(ctx, user, began, claims.Open)
 	if err != nil {
 		return nil, err
 	}
 
 	// Generate new refresh token
-	newRefreshToken, err := s.tokenMaker.CreateRefreshTokenForSession(ctx, user, began)
+	newRefreshToken, err := s.tokenMaker.refreshToken(ctx, user, began, claims.Open)
 	if err != nil {
 		return nil, err
 	}

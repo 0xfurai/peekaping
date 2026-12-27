@@ -2,7 +2,8 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { getMeQueryKey } from "@/api/@tanstack/react-query.gen";
+import { getAuthConfigQueryKey, getMeQueryKey } from "@/api/@tanstack/react-query.gen";
+import type { AuthAuthConfigResponse } from "@/api/types.gen";
 import "@/i18n";
 import enUS from "@/i18n/locales/en-US.json";
 
@@ -19,9 +20,25 @@ export type Access = {
   minCheckInterval?: number;
   // Whether the install verifies custom domains, as /me states it. Left out, /me carries false.
   verifyCustomDomains?: boolean;
+  // Whether the account has a password, as /me states it. Left out, it has one.
+  hasPassword?: boolean;
+  // Whether the install runs without login (DISABLE_AUTH). Left out, /auth/config isn't loaded.
+  loginOff?: boolean;
 };
 
 export const USER_EMAIL = "user@example.com";
+
+// GET /auth/config of a self-hosted install that has a user
+export const authConfig = (loginOff: boolean): AuthAuthConfigResponse => ({
+  accountEmails: false,
+  firstSignup: false,
+  loginOff,
+  passwordLogin: true,
+  signupMode: "invite",
+  signupOpen: false,
+  ssoProviderName: null,
+  turnstileSiteKey: null,
+});
 
 // The English text of a key, as the page shows it
 export const text = (key: string): string => {
@@ -47,7 +64,12 @@ export const renderAs = (
   });
   queryClient.setQueryData(getMeQueryKey(), {
     data: {
-      user: { id: "u1", email: USER_EMAIL, instanceAdmin: access.instanceAdmin },
+      user: {
+        id: "u1",
+        email: USER_EMAIL,
+        instanceAdmin: access.instanceAdmin,
+        hasPassword: access.hasPassword ?? true,
+      },
       workspaces: [{ id: WORKSPACE_ID, name: "Main", role: access.role }, ...(access.otherWorkspaces ?? [])],
       defaultWorkspaceId: WORKSPACE_ID,
       disabledMonitorTypes: access.disabledMonitorTypes ?? [],
@@ -55,6 +77,9 @@ export const renderAs = (
       verifyCustomDomains: access.verifyCustomDomains ?? false,
     },
   });
+  if (access.loginOff !== undefined) {
+    queryClient.setQueryData(getAuthConfigQueryKey(), { data: authConfig(access.loginOff), message: "" });
+  }
   seed?.(queryClient);
   return renderToStaticMarkup(
     <QueryClientProvider client={queryClient}>

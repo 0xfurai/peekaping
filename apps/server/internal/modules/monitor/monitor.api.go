@@ -5,12 +5,14 @@ import (
 )
 
 type FindAllParams struct {
-	Q      string `query:"q" doc:"Search query"`
-	Page   int    `query:"page" doc:"Page number" default:"0" minimum:"0"`
-	Limit  int    `query:"limit" doc:"Items per page" default:"10" minimum:"1" maximum:"1000"`
-	Active bool   `query:"active" doc:"Active status"`
-	Status int    `query:"status" doc:"Status"`
-	TagIds string `query:"tag_ids" doc:"Comma-separated list of tag IDs to filter by"`
+	Q       string `query:"q" doc:"Search query"`
+	Page    int    `query:"page" doc:"Page number" default:"0" minimum:"0"`
+	Limit   int    `query:"limit" doc:"Items per page" default:"10" minimum:"1" maximum:"1000"`
+	Active  bool   `query:"active" doc:"Active status"`
+	Status  int    `query:"status" doc:"Status"`
+	TagIds  string `query:"tag_ids" doc:"Comma-separated list of tag IDs to filter by"`
+	Type    string `query:"type" doc:"Monitor type to filter by"`
+	GroupID string `query:"group_id" doc:"A monitor group's ID for the monitors directly in it, or none for the ungrouped ones. With it the monitors are ordered by position and then newest first; without it, newest first."`
 }
 type FindAllInput = httpx.Input[httpx.NoBody, FindAllParams]
 
@@ -32,6 +34,11 @@ type UpdatePartialParams struct {
 	Id string `path:"id" doc:"Monitor ID" required:"true"`
 }
 type UpdatePartialInput = httpx.Input[PartialUpdateDto, UpdatePartialParams]
+
+type MoveParams struct {
+	Id string `path:"id" doc:"Monitor ID" required:"true"`
+}
+type MoveInput = httpx.Input[MoveDto, MoveParams]
 
 type DeleteParams struct {
 	Id string `path:"id" doc:"Monitor ID" required:"true"`
@@ -77,6 +84,11 @@ type GetTLSInfoParams struct {
 	Id string `path:"id" doc:"Monitor ID" required:"true"`
 }
 type GetTLSInfoInput = httpx.Input[httpx.NoBody, GetTLSInfoParams]
+
+type GetDomainExpiryParams struct {
+	Id string `path:"id" doc:"Monitor ID" required:"true"`
+}
+type GetDomainExpiryInput = httpx.Input[httpx.NoBody, GetDomainExpiryParams]
 
 // MonitorTypeDisabledResponse is the answer to a write that gives a monitor a type this install
 // turns off. It is a 400 with the usual message, which names the type, and the reason in a code.

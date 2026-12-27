@@ -2,13 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Navigate } from "react-router-dom";
 import { getWorkspaceLimitsOptions } from "@/api/@tanstack/react-query.gen";
 import Layout from "@/layout";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { useCurrentAccess } from "@/hooks/useCurrentAccess";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useWorkspacePath } from "@/hooks/useWorkspacePath";
@@ -96,9 +91,9 @@ const UsagePage = () => {
 
   const source = usageSource(report, t);
   return (
-    <Layout pageName={t("usage.title")}>
-      <div className="max-w-xl flex flex-col gap-6">
-        <Card>
+    <Layout parent={{ title: t("navigation.settings"), to: "/settings" }} pageName={t("usage.title")}>
+      <div className="flex flex-col gap-10">
+        <SectionCard>
           <CardHeader>
             <CardTitle>{t("usage.title")}</CardTitle>
             <CardDescription>{t("usage.description")}</CardDescription>
@@ -114,7 +109,7 @@ const UsagePage = () => {
               <Row key={row.name} row={row} />
             ))}
           </CardContent>
-        </Card>
+        </SectionCard>
       </div>
     </Layout>
   );

@@ -1,0 +1,11 @@
+POST https://apprise.example.com/notify/home
+Accept: application/json
+Content-Type: application/json
+User-Agent: Peekaping-Apprise/<version>
+
+{
+  "title": "{{ name | nofilter }}",
+  "body": "{{ msg | nofilter }}",
+  "type": "failure",
+  "format": "text"
+}

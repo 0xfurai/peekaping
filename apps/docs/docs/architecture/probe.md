@@ -21,14 +21,14 @@ In cluster mode, the api stores the local probe's token at startup from `PROBE_B
 
 The probe handles:
 
-- **Assignment**: asks the API for its monitors with a long poll. The API deals the local probe's active monitors (push monitors excepted) among its online instances that run the monitor's type, so each monitor is checked by one instance at a time, and deals them again when an instance joins or leaves. Each instance lists the monitor types its build runs when it connects: the full and the [slim](../self-hosting/remote-probes.md#full-and-slim-instances-under-one-token) image can share a token.
+- **Assignment**: asks the API for its monitors with a long poll. The API deals the local probe's active monitors (push and manual monitors excepted) among its online instances that run the monitor's type, so each monitor is checked by one instance at a time, and deals them again when an instance joins or leaves. Each instance lists the monitor types its build runs when it connects: the full and the [slim](../self-hosting/remote-probes.md#full-and-slim-instances-under-one-token) image can share a token.
 - **Scheduling**: runs each monitor's check on its interval, in the probe's own process.
 - **Health check execution**: runs the check for the monitor's type (HTTP, TCP, Ping, DNS and so on).
 - **Proxy support and TLS validation**: routes checks through the monitor's proxy, and reads the TLS certificate.
 - **Timeout management**: enforces each monitor's timeout.
 - **Result delivery**: sends the results to the API in gzipped batches, oldest first. When it can't reach the API it keeps checking and holds up to 10,000 results in memory, then drops the oldest.
 
-A push monitor is never dealt to a probe, because pushes arrive at the API. The API replica that holds the leader lock judges it: a push that doesn't arrive in time counts as Down.
+A push monitor is never dealt to a probe, because pushes arrive at the API. The API replica that holds the leader lock judges it: a push that doesn't arrive in time counts as Down. A manual monitor isn't dealt either: the same replica records the status a person set.
 
 ### Health check executors
 
@@ -41,9 +41,10 @@ The probe runs the same executors as single mode:
 | `ping` / `icmp` | Ping Executor | ICMP ping checks |
 | `dns` | DNS Executor | DNS query resolution |
 | `push` | N/A | The API judges it, not a probe |
+| `manual` | N/A | The API records the status a person set, not a probe |
 | `docker` | Docker Executor | Docker container status checks |
 | `grpc` | gRPC Executor | gRPC health checks |
-| `websocket` | WebSocket Executor | WebSocket connection checks |
+| `websocket` | WebSocket Executor | Connects and checks that the server accepts the upgrade |
 | And more... | | Extensible executor registry |
 
 A monitor of a type the probe has no executor for is Down with `monitor type <type> not supported by this probe`.

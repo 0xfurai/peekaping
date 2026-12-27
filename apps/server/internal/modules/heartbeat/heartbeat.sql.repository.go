@@ -78,8 +78,14 @@ func NewSQLRepository(db *bun.DB) Repository {
 }
 
 func (r *SQLRepositoryImpl) Create(ctx context.Context, heartbeat *Model) (*Model, error) {
+	// Version 7 ids grow with time, so the new entries of the primary key's index share its last page
+	// instead of each rewriting a page of their own
+	id, err := uuid.NewV7()
+	if err != nil {
+		return nil, err
+	}
 	sm := toSQLModel(heartbeat)
-	sm.ID = uuid.New().String()
+	sm.ID = id.String()
 	// A heartbeat that names no probe was made by the local probe
 	if sm.ProbeID == "" {
 		sm.ProbeID = shared.LocalProbeID
@@ -90,7 +96,7 @@ func (r *SQLRepositoryImpl) Create(ctx context.Context, heartbeat *Model) (*Mode
 		sm.Time = time.Now()
 	}
 
-	_, err := r.db.NewInsert().Model(sm).Returning("*").Exec(ctx)
+	_, err = r.db.NewInsert().Model(sm).Returning("*").Exec(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -108,43 +114,6 @@ func (r *SQLRepositoryImpl) FindByID(ctx context.Context, id string) (*Model, er
 		return nil, err
 	}
 	return toDomainModelFromSQL(sm), nil
-}
-
-func (r *SQLRepositoryImpl) FindAll(ctx context.Context, page int, limit int) ([]*Model, error) {
-	var sms []*sqlModel
-	err := r.db.NewSelect().
-		Model(&sms).
-		Order("time DESC").
-		Limit(limit).
-		Offset(page * limit).
-		Scan(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	var models []*Model
-	for _, sm := range sms {
-		models = append(models, toDomainModelFromSQL(sm))
-	}
-	return models, nil
-}
-
-func (r *SQLRepositoryImpl) FindActive(ctx context.Context) ([]*Model, error) {
-	var sms []*sqlModel
-	err := r.db.NewSelect().
-		Model(&sms).
-		Where("status = ?", int(shared.MonitorStatusUp)).
-		Order("time DESC").
-		Scan(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	var models []*Model
-	for _, sm := range sms {
-		models = append(models, toDomainModelFromSQL(sm))
-	}
-	return models, nil
 }
 
 func (r *SQLRepositoryImpl) Delete(ctx context.Context, id string) error {
@@ -263,8 +232,7 @@ const deleteBatchSize = 5000
 
 // DeleteOlderThan deletes the heartbeats of the workspace's monitors older than cutoff, one monitor
 // at a time and in batches, so each batch is served by the (monitor_id, time) index and reads only
-// the rows it deletes, whatever order they were written in. Going through idx_heartbeats_time with
-// the workspace's monitors as a filter would walk the old rows of every other workspace first.
+// the rows it deletes, whatever order they were written in.
 func (r *SQLRepositoryImpl) DeleteOlderThan(ctx context.Context, workspaceID workspace.ID, cutoff time.Time) (int64, error) {
 	var monitorIDs []string
 	err := r.db.NewSelect().

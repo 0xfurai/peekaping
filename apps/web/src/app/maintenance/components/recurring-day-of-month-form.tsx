@@ -35,7 +35,7 @@ const RecurringDayOfMonthForm = () => {
                   key={day}
                   className="flex flex-col items-center space-y-1"
                 >
-                  <FormLabel className="text-xs text-gray-600">{day}</FormLabel>
+                  <FormLabel className="text-xs text-muted-foreground">{day}</FormLabel>
                   <FormControl>
                     <Checkbox
                       checked={field.value?.includes(day)}

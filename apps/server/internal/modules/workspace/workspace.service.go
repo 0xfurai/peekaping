@@ -66,6 +66,12 @@ type Service interface {
 	// many members as its limit, and changes nothing then.
 	AcceptInvite(ctx context.Context, token, userID string) (*Membership, error)
 
+	// JoinFirstAsMember makes the user a member of the install's oldest workspace, for an account that
+	// SSO makes without an invite. It joins the transaction the context carries. A workspace with as
+	// many members as its limit is refused (limits.ReachedError). joined is false when the
+	// install has no workspace.
+	JoinFirstAsMember(ctx context.Context, userID string) (joined bool, err error)
+
 	// CreateWorkspace makes a workspace with the user as its owner and the settings of a new one. A
 	// user who owns as many workspaces as the install's limit is refused (limits.ReachedError).
 	CreateWorkspace(ctx context.Context, userID, name string) (*Membership, error)
@@ -629,6 +635,25 @@ func (s *ServiceImpl) AcceptInvite(ctx context.Context, token, userID string) (*
 	}
 	s.wake(ctx, lifted)
 	return joined, nil
+}
+
+func (s *ServiceImpl) JoinFirstAsMember(ctx context.Context, userID string) (joined bool, err error) {
+	err = s.transactor.WithTx(ctx, func(ctx context.Context) error {
+		first, err := s.workspaces.FindOldest(ctx)
+		if err != nil || first == nil {
+			return err
+		}
+		workspaceLimits, err := s.limitsOf(ctx, first.ID)
+		if err != nil {
+			return err
+		}
+		if err := s.requireRoomForMember(ctx, first.ID, workspaceLimits, false); err != nil {
+			return err
+		}
+		joined = true
+		return s.workspaces.AddMember(ctx, first.ID, userID, RoleMember)
+	})
+	return joined && err == nil, err
 }
 
 // acceptable finds the invite the token names and checks that the user may take it: it can be

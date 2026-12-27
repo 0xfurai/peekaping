@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "驗證電郵後，你的監察項目才會開始運行。",
       "member_message": "此工作區的監察項目會在其擁有人驗證電郵後開始運行。"
+    },
+    "sso": {
+      "or": "或",
+      "continue_with": "使用 {{provider}} 繼續",
+      "errors": {
+        "unavailable": "無法連接登入服務供應商，請稍後再試。",
+        "expired": "登入未完成，請再試一次。",
+        "email_unverified": "你的登入服務供應商未有確認你的電郵地址，請聯絡管理員。",
+        "no_account": "你的電郵地址沒有對應的帳戶，請向管理員索取邀請。",
+        "account_unverified": "已有帳戶使用你的電郵地址，但該地址尚未驗證。請重設其密碼，然後再次登入。",
+        "account_disabled": "此帳戶已停用，請聯絡管理員。",
+        "wrong_code": "驗證碼錯誤，請再試一次。"
+      }
     }
   },
   "bars": {
@@ -355,8 +368,9 @@
   },
   "common": {
     "active": "啟用",
+    "add_monitors_with_tag": "加入帶某個標籤的所有監控",
+    "add_monitors_with_tag_failed": "無法加入該標籤的監控",
     "all": "全部",
-    "back": "返回",
     "cancel": "取消",
     "clear_all": "清除全部",
     "clear_all_filters": "清除全部篩選條件",
@@ -391,7 +405,6 @@
     "security": "安全",
     "select": "選擇",
     "select_monitors": "選擇監控...",
-    "select_tags": "選擇標籤",
     "settings": "設定",
     "tags": "標籤",
     "unknown": "未知",
@@ -465,6 +478,12 @@
       "title": "呢個邀請用唔到",
       "unknown": "呢個邀請用唔到。請再問人攞一個新嘅。"
     }
+  },
+  "login_off": {
+    "address_not_allowed": "登入已關閉，因此 Peekaping 只能透過本地網址或其自身網址開啟。如果 {{origin}} 是您的網址，請將 CLIENT_URL 設為該網址並重新啟動 Peekaping。",
+    "docs_link": "進一步了解免登入運行",
+    "title": "登入已關閉",
+    "warning": "任何能開啟此網址的人都能完全控制 Peekaping，包括已儲存的密碼和金鑰。切勿將其公開到互聯網。"
   },
   "maintenance": {
     "card": {
@@ -679,9 +698,7 @@
     "filtering_by_tags": "按標籤篩選",
     "filters": {
       "monitor_status": "狀態",
-      "monitor_status_placeholder": "監控狀態",
-      "search_placeholder": "按名稱搜尋監控...",
-      "status_placeholder": "狀態"
+      "search_placeholder": "按名稱搜尋監控..."
     },
     "form": {
       "buttons": {
@@ -751,6 +768,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "可接受的狀態碼",
+          "accepted_status_codes_description": "選擇 2XX 等類別，或搜尋 200、301 等狀態碼並選取。若只接受該狀態碼，請移除其他選項。",
           "ignore_tls": "忽略 HTTPS 網站的 TLS/SSL 錯誤",
           "ignore_tls_description": "跳過 TLS 憑證驗證。請謹慎使用——此作法會降低連線的安全性。",
           "max_redirects": "最大重定向次數",
@@ -835,6 +853,9 @@
         "security_title": "安全",
         "topic_description": "要將訊息發送至的 Kafka 主題"
       },
+      "manual": {
+        "description": "Peekaping 不作任何檢查。監控會保持你在此處或其頁面上選擇的狀態。"
+      },
       "mongodb": {
         "command_description": "以 JSON 形式執行的 MongoDB 指令。若未指定，預設為 ping。",
         "command_label": "指令（可選）",
@@ -916,6 +937,10 @@
         "title": "Redis 設定"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "在網域註冊到期前 30、14、7 及 1 日各傳送一次通知，到期後再傳送一次。",
+          "label": "網域到期前通知"
+        },
         "intervals": {
           "heartbeat_retry": "心跳重試間隔（每 {{seconds}} 秒重試）",
           "interval_too_short": "不能少於 {{minimum}} 秒",
@@ -963,6 +988,26 @@
           "selected_proxy": "已選取的代理伺服器",
           "title": "代理伺服器"
         },
+        "slow_response": {
+          "consecutive_description": "發送通知前需要連續出現幾多次較慢嘅正常 (Up) 檢查。回應時間回復正常後會發送恢復通知。",
+          "consecutive_invalid": "請輸入 1 或以上嘅整數",
+          "consecutive_label": "連續慢回應次數",
+          "description": "當檢查成功 (Up) 但耗時超出預期時發送通知。唔會更改監控狀態或者在線率 %。",
+          "min_ms_description": "可選下限值（毫秒）。快過呢個數值嘅回應唔會觸發警示（建議：100 ms）。",
+          "min_ms_invalid": "請輸入 0 或以上嘅整數",
+          "min_ms_label": "最小門檻下限 (ms)",
+          "mode_baseline": "比平時慢（24小時平均值嘅倍數）",
+          "mode_fixed": "固定門檻 (ms)",
+          "mode_label": "慢回應警示模式",
+          "mode_off": "關閉",
+          "multiplier_description": "當回應時間超過 24 小時平均值嘅呢個倍數時警示（24 小時內至少需要 10 次檢查紀錄）。",
+          "multiplier_invalid": "請輸入大過 1 嘅數字",
+          "multiplier_label": "24小時平均值倍數",
+          "threshold_description": "當回應時間超過呢個毫秒值時警示。",
+          "threshold_invalid": "請輸入 1 ms 或以上嘅整數",
+          "threshold_label": "回應時間門檻 (ms)",
+          "title": "慢回應警示"
+        },
         "run_from": {
           "default_locations": "在預設位置執行",
           "label": "執行位置"
@@ -971,6 +1016,12 @@
           "label": "標籤",
           "no_tags": "暫無可用標籤",
           "placeholder": "選擇標籤"
+        },
+        "upside_down": {
+          "description": "檢查失敗會計為「{{up}}」，檢查成功則計為「{{down}}」。例如用於監控必須保持關閉的連接埠。",
+          "label": "反轉模式",
+          "push_description": "收到推送時監控會變為「{{down}}」，經過一個沒有推送的間隔後恢復為「{{up}}」。",
+          "slow_response_off": "反轉模式下慢回應警示會關閉：監控在檢查失敗時才是「{{up}}」。"
         }
       },
       "snmp": {
@@ -1020,6 +1071,7 @@
         "http_json_query": "HTTP(s) - JSON 查詢",
         "http_keyword": "HTTP(s) - 關鍵字",
         "kafka": "Kafka 生產者監控",
+        "manual": "手動監控（由你自行設定狀態）",
         "mongodb": "MongoDB 資料庫監控",
         "mqtt": "MQTT 代理伺服器監控",
         "mysql": "MySQL/MariaDB 監控",
@@ -1031,7 +1083,15 @@
         "snmp": "SNMP 監控",
         "sqlserver": "微軟 SQL 伺服器 監控",
         "tcp": "TCP 端口監控",
+        "websocket": "WebSocket 監控",
         "smtp": "SMTP 郵件伺服器監控"
+      },
+      "websocket": {
+        "ignore_accept": "忽略錯誤的 Sec-WebSocket-Accept 標頭",
+        "ignore_accept_description": "適用於會開啟連線、但握手回應不正確的伺服器。",
+        "subprotocols": "子協定",
+        "subprotocols_description": "多個子協定以逗號分隔。如伺服器一個都不接受，監控即為宕機。",
+        "title": "WebSocket 連線"
       },
       "smtp": {
         "authentication_title": "身份驗證（選填）",
@@ -1062,6 +1122,12 @@
         "use_direct_tls": "使用直接 TLS (SMTPS)",
         "use_direct_tls_description": "使用直接 TLS 連線（SMTPS）而非 STARTTLS。連接埠 465 必須使用此選項。如未勾選，則使用 STARTTLS（適用於連接埠 587/25）。",
         "port_465_warning": "連接埠 465 通常需要直接 TLS（SMTPS）。請啟用「使用直接 TLS (SMTPS)」以建立安全連線。"
+      },
+      "sections": {
+        "general": "要檢查的內容，以及顯示的名稱。",
+        "intervals": "檢查的頻率，以及失敗多少次才算宕機。",
+        "notifications": "狀態改變時通知誰。",
+        "organize_title": "標籤和位置"
       }
     },
     "page": {
@@ -1105,6 +1171,17 @@
           "title": "重設監控資料"
         }
       },
+      "domain": {
+        "checking": "正在查詢網域…",
+        "expired": "已到期",
+        "lookup_failed": "上次查詢失敗。",
+        "lookup_retry": "將於一小時內重試。",
+        "no_domain": "此目標沒有已註冊的網域。",
+        "no_expiry_date": "註冊局沒有提供此網域的到期日。",
+        "not_found": "註冊局沒有此網域的記錄。",
+        "title": "網域",
+        "unsupported_tld": "此網域的註冊局沒有透過 RDAP 公佈到期日。"
+      },
       "expiring_soon": "即將到期",
       "for": "用於",
       "live_status": "實時狀態",
@@ -1120,6 +1197,8 @@
       "monitor_for": "監控對象",
       "no_certificate_data": "沒有證書資料",
       "seconds": "秒",
+      "set_status": "設定狀態",
+      "slow_response_threshold_line": "門檻：{{ms}} ms",
       "stats": {
         "last_24_hours": "最近 24 小時",
         "last_30_days": "過去 30 天",
@@ -1132,10 +1211,15 @@
         "paused": "暫停中",
         "pending": "等待中",
         "up": "上線"
-      }
+      },
+      "last_check": "上次檢查"
     },
     "stale": {
       "not_checked_since": "自 {{time}} 起未有檢查"
+    },
+    "overview": {
+      "down": "宕機的監控：{{number}}",
+      "none_down": "沒有宕機的監控"
     }
   },
   "navigation": {
@@ -1154,6 +1238,7 @@
       "test": "測試",
       "testing": "測試中..."
     },
+    "all_checks": "所有檢查",
     "aria": {
       "delete": "刪除 {{name}}"
     },
@@ -1167,6 +1252,27 @@
       "title": "未找到通知頻道"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "設定在 Apprise 伺服器上儲存時使用的金鑰。",
+        "config_key_label": "設定金鑰",
+        "custom_message_description": "自訂訊息模板。可用變數",
+        "custom_message_description_2": "若留空，將使用預設訊息。",
+        "custom_message_label": "自訂訊息",
+        "custom_title_description": "通知的自訂標題。可用變數：{{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}。留空以使用預設的「Peekaping」標題。",
+        "custom_title_label": "自訂標題",
+        "docs_link": "如何設定",
+        "format_label": "訊息格式",
+        "format_text": "純文字",
+        "send_to_config_key": "儲存在伺服器上的設定",
+        "send_to_label": "傳送至",
+        "server_url_description": "Apprise 伺服器的網址。請確保該網址能被本應用程式存取。",
+        "server_url_label": "伺服器網址",
+        "services_link": "支援的服務及其網址",
+        "tags_description": "只通知帶有這些標籤的服務。逗號代表任何一個標籤，空格代表全部標籤。留空則通知沒有標籤的服務。",
+        "tags_label": "標籤",
+        "urls_description": "每行一個網址，每個要通知的服務各一個。",
+        "urls_label": "Apprise 網址"
+      },
       "discord": {
         "bot_display_name_description": "在 Discord 訊息中顯示為發件人的名稱。",
         "bot_display_name_label": "機器人顯示名稱",
@@ -1285,6 +1391,8 @@
         "authentication_type_token_description": "使用存取權杖進行身分驗證",
         "custom_message_description": "自定义消息内容。可用变量",
         "custom_message_label": "自訂訊息",
+        "ignore_tls_description": "發送時不驗證伺服器證書，適用於使用自簽證書的自架伺服器。請謹慎使用：中途的任何人都可能讀取及篡改通知。",
+        "ignore_tls_label": "忽略 TLS/SSL 錯誤",
         "password_required": "基本認證需要密碼",
         "priority_1": "最低",
         "priority_2": "低",
@@ -1873,7 +1981,8 @@
         "copy_success": "Copied to clipboard",
         "delete_confirm": "Are you sure you want to delete this API key? This action cannot be undone."
       }
-    }
+    },
+    "sso_only": "你透過 SSO 登入，因此你的帳戶沒有密碼。"
   },
   "sendgrid": {
     "api_key_description": "您的 SendGrid API 金鑰。您可以在 SendGrid 帳戶的設定 → API 金鑰中建立一個。請確保它具有「郵件發送」權限。",
@@ -1978,7 +2087,9 @@
         "notificationChannels": "通知頻道",
         "monitors": "監控",
         "maintenances": "維護時段",
-        "statusPages": "狀態頁面"
+        "statusPages": "狀態頁面",
+        "incidents": "事故",
+        "monitorGroups": "監控群組"
       },
       "changes": {
         "tag_reused": "標籤「{{name}}」已存在於此工作區，因此其監控會使用它。",
@@ -2000,6 +2111,54 @@
         "custom_domain_dropped_over_limit": "自訂網域 {{name}} 已被略過：此工作區的方案已沒有空間再加入一個。",
         "retention_capped": "資料保留期限為 {{to}} 日，而不是 {{from}} 日，這是此工作區的方案允許的最長期限。",
         "unknown": "匯入更改了 {{subject}}（{{kind}}）。"
+      },
+      "kuma": {
+        "title": "由 Uptime Kuma 匯入",
+        "description": "選擇某個 Uptime Kuma 2.x 或 3.0 安裝的 kuma.db 檔案。在此處作出任何更改前，你可以先查看哪些內容會轉移過來。",
+        "file_label": "Uptime Kuma 資料庫（kuma.db）",
+        "guide": "如何由 Uptime Kuma 轉用",
+        "reading": "正在讀取 {{file}}...",
+        "not_kuma": "此檔案不是 Uptime Kuma 資料庫。",
+        "damaged": "此資料庫已損毀。請停止 Uptime Kuma，重新複製其 kuma.db，然後選擇新的副本。",
+        "old_version": "此資料庫來自 Uptime Kuma 1.x。請先將 Uptime Kuma 升級至 2.x，然後選擇其 kuma.db。",
+        "setup_too_large": "此資料庫中的設定過大，無法匯入。",
+        "too_large": "此檔案超過此伺服器可接受的大小。上限由 KUMA_IMPORT_MAX_MB 設定。前面的反向代理可能有自己的上限。",
+        "busy": "伺服器正在讀取另一個檔案。請稍後再試。",
+        "settings_changed": "預覽之後，此工作區的設定已更改。請查看現在會更改甚麼，然後再匯入。",
+        "unknown": "未收到伺服器的回應，因此匯入可能已完成。再次匯入前請檢查你的監控，否則所有內容會被加入兩次。",
+        "preview_title": "{{file}} 中會轉移的內容",
+        "preview_description": "目前尚未作出任何更改。匯入會將這些記錄加在此工作區已有記錄的旁邊，啟用中的監控會立即開始運行。",
+        "comes_over": "會轉移",
+        "nothing": "此資料庫中沒有任何可匯入的內容。",
+        "left_out": "不會轉移",
+        "changed": "更改後轉移",
+        "all": "所有內容都會按 Uptime Kuma 中的原樣轉移。",
+        "paused": "暫停中",
+        "open_incidents": "匯入後會連同狀態頁面一併公開的未解決事故：{{number}}",
+        "loses_channel": "將失去該頻道的監控：{{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping 沒有 {{reason}} 類型的監控。",
+          "invalid": "Peekaping 無法接收此項目：{{reason}}",
+          "provider": "Peekaping 沒有適用於 {{reason}} 的通知頻道。",
+          "apprise": "Uptime Kuma 會自行執行 Apprise，而 Peekaping 則透過 Apprise API 伺服器傳送。請以你的伺服器地址新增一個 Apprise 頻道。",
+          "maintenance": "無法匯入此維護時段：{{reason}}",
+          "setting": "Peekaping 沒有類似「{{reason}}」的設定，因此會略過。",
+          "custom_css": "自訂 CSS 不會匯入，因為它是為 Uptime Kuma 的頁面編寫的。",
+          "value": "設定「{{reason}}」會改用另一個值。",
+          "webhook_payload": "Webhook 傳送的是 Peekaping 的資料格式，而不是 Uptime Kuma 的。請檢查接收端。",
+          "page_group": "監控群組不能放在狀態頁面上，因此改為放置群組中的監控。",
+          "name": "名稱已改為 Peekaping 可接受的名稱。",
+          "paused_by_group": "已暫停，因為群組「{{reason}}」在 Uptime Kuma 中處於暫停狀態。",
+          "push_url": "在此伺服器上，地址會由 /api/push/ 改為 /api/v1/push/。請將所有呼叫它的程式更新為匯入的監控所顯示的推送 URL。",
+          "users": "用戶：{{number}}。請改為邀請他們加入此工作區。",
+          "api_keys": "API 金鑰：{{number}}。請在 Peekaping 建立新金鑰。",
+          "incidents": "狀態頁面上的事件：{{number}}",
+          "remote_browsers": "遙距瀏覽器：{{number}}",
+          "retention": "此工作區會保留歷史記錄 {{to}} 日，而不是 {{from}} 日。",
+          "cert_days": "此工作區會在憑證到期前 {{to}} 日提醒，而不是 {{from}} 日。",
+          "cert_days_on": "此工作區會開始在憑證到期前 {{to}} 日提醒。",
+          "cert_days_off": "此工作區不會再提醒憑證到期。"
+        }
       }
     }
   },
@@ -2023,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "受影響的監控",
-    "affected_monitors_info": "選擇將受此維護影響的監控項目",
     "auto_refresh_interval": "自動重新整理間隔（秒）",
     "basic_information": "基本資訊",
     "create_status_page": "建立狀態頁面",
@@ -2091,7 +2248,52 @@
     "show_locations_info": "對於從多個位置檢查的監測項目，顯示每個位置的狀態和歷史記錄",
     "slug_already_used": "另一個狀態頁已在使用此地址",
     "update_status_page": "更新狀態頁面",
-    "view_page": "查看頁面"
+    "view_page": "查看頁面",
+    "sections": {
+      "add": "新增分區",
+      "add_group": "將群組新增為分區",
+      "add_group_failed": "無法將群組新增為分區",
+      "drag_outside": "{{name}} 將移出分區。",
+      "empty": "此分區沒有監控。將監控拖到這裡，或在下方新增。",
+      "move_down": "下移分區 {{name}}",
+      "move_up": "上移分區 {{name}}",
+      "name": "分區名稱",
+      "name_required": "請輸入此分區的名稱",
+      "name_too_long": "分區名稱最多 {{max}} 個字元",
+      "outside": "不屬於任何分區的監控",
+      "outside_empty": "將監控拖到這裡即可移出其分區。",
+      "remove": "移除分區 {{name}}",
+      "remove_hint": "移除分區後，其中的監控仍保留在頁面上，不屬於任何分區。",
+      "remove_monitor": "移除 {{name}}",
+      "unnamed": "分區 {{number}}"
+    },
+    "custom_css": {
+      "label": "自訂 CSS",
+      "info": "只套用於公開頁面。不能從其他網址載入字型、圖片或樣式表。",
+      "docs_link": "類別名稱和規則",
+      "too_long": "自訂 CSS 最多可包含 {{max}} 個字元"
+    },
+    "incidents": {
+      "title": "事故",
+      "info": "在您解決之前，一直顯示在公開頁面頂部的通知。每次更改都會即時儲存。",
+      "post": "發佈事故",
+      "edit": "編輯事故",
+      "delete": "刪除事故",
+      "delete_description": "「{{title}}」將被永久刪除。如要保留，請改為標記為已解決。",
+      "message": "訊息",
+      "severity": "嚴重程度",
+      "severity_info": "資訊",
+      "severity_warning": "警告",
+      "severity_critical": "嚴重",
+      "title_required": "請輸入標題",
+      "resolve": "解決",
+      "reopen": "重新開啟",
+      "resolved": "已解決 {{time}}",
+      "posted": "發佈於 {{time}}",
+      "updated": "更新於 {{time}}",
+      "none": "暫無事故",
+      "save_failed": "無法儲存事故"
+    }
   },
   "tags": {
     "confirm_delete_description": "此操作無法撤銷。此動作將永久刪除標籤「{{name}}」，並將其從所有監控中移除。",
@@ -2142,7 +2344,6 @@
     "average": "平均值",
     "last_24_hours": "最近24小時",
     "last_3_hours": "最近 3 小時",
-    "last_3_months": "最近三個月",
     "last_30_minutes": "最近 30 分鐘",
     "last_6_hours": "最近 6 小時",
     "last_7_days": "最近 7 天",
@@ -2273,5 +2474,44 @@
     "days": "{{value}} 日",
     "near": "接近限額",
     "reached": "已達限額"
+  },
+  "monitor_groups": {
+    "edit": "編輯群組",
+    "edit_done": "完成",
+    "new_group": "新增群組",
+    "new_group_inside": "喺其中新增群組",
+    "rename": "重新命名",
+    "move_to": "移至",
+    "top_level": "最上層",
+    "pause_all": "全部暫停",
+    "resume_all": "全部恢復",
+    "resume_all_hint": "個別暫停的監控亦會恢復。",
+    "actions": "{{name}} 的操作",
+    "running_count": "{{total}} 個中有 {{running}} 個運行中",
+    "nothing_running": "沒有運行中的監控",
+    "empty": "此群組中沒有監控",
+    "drop_ungrouped": "拖到這裏即可移出群組",
+    "move_inside": "移入其中",
+    "name": "群組名稱",
+    "pause_title": "暫停 {{name}} 中的所有監控？",
+    "pause_description": "恢復之前，此群組及其子群組中的監控都不會被檢查。",
+    "delete_title": "刪除群組 {{name}}？",
+    "delete_description": "其中的監控和子群組會保留，並上移一層。",
+    "save_failed": "無法更改群組",
+    "move_failed": "移動失敗，已回復原位",
+    "reorder": "調整 {{name}} 的次序",
+    "drag_instructions": "要移動項目，請按空白鍵或 Enter 鍵。用上下方向鍵選擇位置，再按空白鍵或 Enter 鍵放下，或按 Esc 鍵取消。",
+    "drag_picked_up": "已拿起 {{name}}。",
+    "drag_no_change": "{{name}} 維持原位。",
+    "drag_before": "{{name}} 將移到 {{target}} 之前。",
+    "drag_after": "{{name}} 將移到 {{target}} 之後。",
+    "drag_into": "{{name}} 將移入 {{target}}。",
+    "drag_ungroup": "{{name}} 將移出群組。",
+    "drag_top_level": "{{name}} 將移到最上層。",
+    "drag_cancelled": "已取消移動 {{name}}。",
+    "group": "群組",
+    "none": "沒有群組",
+    "add_monitors": "加入某個群組的監控",
+    "add_monitors_failed": "無法加入該群組的監控"
   }
 }

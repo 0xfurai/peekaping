@@ -64,6 +64,31 @@ test('a Down monitor edited through the API is listed under Down and not under U
   }
 });
 
+// The line above the list counts the monitors that are Down, and leads to them.
+test('the count of Down monitors above the list opens the Down filter', async ({ page, request }) => {
+  test.setTimeout(120_000);
+  const id = randomID();
+  const name = `Counted ${id}`;
+  const created: string[] = [];
+
+  await setTargetStatus(request, id, 500);
+  const api = await adminAPI(page);
+  try {
+    const monitor = await createHTTPMonitor(api, name, targetURL(id));
+    created.push(`monitors/${monitor.id}`);
+    await expect.poll(() => storedStatusOf(api, monitor.id), nextCheck).toBe(0);
+
+    await page.goto('/monitors');
+    // Other specs' monitors can be Down too, so the number is only known to be at least one
+    await page.getByTestId('monitors-overview').getByRole('button', { name: /^Monitors down: [1-9]/ }).click();
+    await expect(page).toHaveURL(/[?&]status=down(&|$)/);
+    await expect(page.getByTestId('monitor-card').filter({ hasText: name })).toBeVisible(listLoads);
+  } finally {
+    for (const path of created.reverse()) await deleteCreated(api, path);
+    await api.dispose();
+  }
+});
+
 // The status stored on the monitor, which the list filters by: 0 is Down.
 async function storedStatusOf(api: APIRequestContext, id: string): Promise<number> {
   const response = await api.get(`monitors/${id}`);

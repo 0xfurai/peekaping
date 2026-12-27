@@ -13,10 +13,11 @@ import { NavMain } from "./nav-main";
 import { NavSecondary } from "./nav-secondary";
 import { NavUser } from "./nav-user";
 import { useAuthStore } from "@/store/auth";
+import { useLoginOff } from "@/hooks/useLoginOff";
 import { useMe } from "@/hooks/useMe";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { inWorkspace } from "@/lib/workspace-path";
-import { VERSION } from "../version";
+import { VersionLink } from "./version-link";
 
 // The sidebar of the admin area (/admin), which is outside every workspace: the install's own
 // pages, and a way back to the user's workspace. Settings stays last.
@@ -27,8 +28,11 @@ export function AdminSidebar(props: React.ComponentProps<typeof Sidebar>) {
   // The user's default workspace, which is where /w-less addresses lead
   const workspace = me?.workspaces?.find((w) => w.id === me.defaultWorkspaceId);
 
+  const loginOff = useLoginOff();
+
   const navMain = [
-    { title: t("admin.nav.users"), url: "/admin/users", icon: UsersIcon, absolute: true },
+    // Without login the install has one user and no way to add or change any
+    ...(loginOff ? [] : [{ title: t("admin.nav.users"), url: "/admin/users", icon: UsersIcon, absolute: true }]),
     { title: t("admin.nav.workspaces"), url: "/admin/workspaces", icon: Building2Icon, absolute: true },
     { title: t("admin.nav.probes"), url: "/admin/probes", icon: Radar, absolute: true },
     { title: t("admin.nav.settings"), url: "/admin/settings", icon: SettingsIcon, absolute: true },
@@ -53,9 +57,10 @@ export function AdminSidebar(props: React.ComponentProps<typeof Sidebar>) {
             >
               <Link to="/admin">
                 <ShieldIcon className="h-5 w-5" />
-                <span className="text-base font-semibold">{t("admin.nav.title")}</span>
+                <span className="text-base font-semibold tracking-tight text-foreground">{t("admin.nav.title")}</span>
               </Link>
             </SidebarMenuButton>
+            <VersionLink />
           </SidebarMenuItem>
           {workspace && (
             <SidebarMenuItem>
@@ -75,16 +80,6 @@ export function AdminSidebar(props: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent>
         <NavMain items={navMain} />
         <NavSecondary items={navSecondary} className="mt-auto" />
-        <div className="text-xs text-muted-foreground w-full mb-2 select-none px-4">
-          <a
-            href={`https://github.com/0xfurai/peekaping/releases/tag/${VERSION}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:underline focus-visible:underline"
-          >
-            v{VERSION}
-          </a>
-        </div>
       </SidebarContent>
 
       <SidebarFooter>

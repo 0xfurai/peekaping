@@ -1,6 +1,13 @@
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test';
-import { adminAPI, createHTTPMonitor, deleteCreated, randomID } from './support/api';
-import { receivedWebhooks, setTargetStatus, targetURL, webhookURL } from './support/fake-target';
+import {
+  adminAPI,
+  createHTTPMonitor,
+  createTypedMonitor,
+  createWebhookChannel as createWebhookChannelByAPI,
+  deleteCreated,
+  randomID,
+} from './support/api';
+import { receivedWebhooks, setTargetStatus, targetURL, targetWebSocketURL, webhookURL } from './support/fake-target';
 
 // Heartbeat statuses as the webhook body carries them.
 const DOWN = 0;
@@ -69,6 +76,61 @@ test('An HTTP monitor sends no Content-Type on a bodyless GET', async ({ page, r
     await expect(currentStatus).toHaveText('Up', nextCheck);
   } finally {
     await deleteCreated(api, `monitors/${monitor.id}`);
+    await api.dispose();
+  }
+});
+
+test('A WebSocket monitor is Up while the server accepts the upgrade, and Down when it refuses', async ({ page, request }) => {
+  test.setTimeout(150_000);
+  const id = randomID();
+
+  const api = await adminAPI(page);
+  const monitor = await createTypedMonitor(api, `WebSocket ${id}`, 'websocket', { url: targetWebSocketURL(id) });
+  try {
+    await page.goto(`/monitors/${monitor.id}`);
+    const currentStatus = page.locator('[data-slot="card"]').filter({ hasText: 'Current status' }).locator('.text-2xl');
+    await expect(currentStatus).toHaveText('Up', nextCheck);
+
+    await setTargetStatus(request, id, 503);
+    await expect(currentStatus).toHaveText('Down', nextCheck);
+    await expect(page.getByText(/WebSocket connection failed: .*503/).first()).toBeVisible();
+  } finally {
+    await deleteCreated(api, `monitors/${monitor.id}`);
+    await api.dispose();
+  }
+});
+
+test('A manual monitor takes the status set on its page and notifies about it', async ({ page, request }) => {
+  test.setTimeout(150_000);
+  const id = randomID();
+  const monitorName = `Manual ${id}`;
+
+  const api = await adminAPI(page);
+  const created: string[] = [];
+  try {
+    const channel = await createWebhookChannelByAPI(api, `Webhook ${id}`, webhookURL(id));
+    created.push(`notification-channels/${channel.id}`);
+    const monitor = await createTypedMonitor(api, monitorName, 'manual', { status: 'up' }, [channel.id]);
+    created.push(`monitors/${monitor.id}`);
+
+    await page.goto(`/monitors/${monitor.id}`);
+    const currentStatus = page.locator('[data-slot="card"]').filter({ hasText: 'Current status' }).locator('.text-2xl');
+    const status = page.getByTestId('manual-status');
+    await expect(currentStatus).toHaveText('Up', nextCheck);
+    await expect(status.getByRole('button', { name: 'Up' })).toHaveAttribute('aria-pressed', 'true');
+
+    await status.getByRole('button', { name: 'Down' }).click();
+    await expect(currentStatus).toHaveText('Down', nextCheck);
+    await expect(status.getByRole('button', { name: 'Down' })).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(async () => (await notifiedTimes(request, id, monitorName, DOWN)).length, nextCheck).toBeGreaterThan(0);
+
+    // The status is kept, not only shown
+    await page.reload();
+    await expect(currentStatus).toHaveText('Down', nextCheck);
+    await status.getByRole('button', { name: 'Up' }).click();
+    await expect(currentStatus).toHaveText('Up', nextCheck);
+  } finally {
+    for (const path of created.reverse()) await deleteCreated(api, path);
     await api.dispose();
   }
 });

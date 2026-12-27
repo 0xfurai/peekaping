@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Overvåkingene dine starter når du har bekreftet e-postadressen din.",
       "member_message": "Overvåkingene i dette arbeidsområdet starter når eieren har bekreftet e-postadressen sin."
+    },
+    "sso": {
+      "or": "eller",
+      "continue_with": "Fortsett med {{provider}}",
+      "errors": {
+        "unavailable": "Innloggingsleverandøren kan ikke nås. Prøv igjen senere.",
+        "expired": "Innloggingen ble ikke fullført. Prøv igjen.",
+        "email_unverified": "Innloggingsleverandøren bekreftet ikke e-postadressen din. Be en administrator om hjelp.",
+        "no_account": "Det finnes ingen konto for e-postadressen din. Be en administrator om en invitasjon.",
+        "account_unverified": "Det finnes en konto med e-postadressen din, men adressen er ikke bekreftet. Tilbakestill passordet, og logg inn på nytt.",
+        "account_disabled": "Denne kontoen er deaktivert. Be en administrator om hjelp.",
+        "wrong_code": "Koden er feil. Prøv igjen."
+      }
     }
   },
   "bars": {
@@ -355,8 +368,9 @@
   },
   "common": {
     "active": "Aktiv",
+    "add_monitors_with_tag": "Legg til alle overvåkningspunkter med en merkelapp",
+    "add_monitors_with_tag_failed": "Kunne ikke legge til merkelappens overvåkningspunkter",
     "all": "Alle",
-    "back": "Tilbake",
     "cancel": "Avbryt",
     "clear_all": "Fjern alle",
     "clear_all_filters": "Fjern alle filter",
@@ -391,7 +405,6 @@
     "security": "Sikkerhet",
     "select": "Velg",
     "select_monitors": "Velg overvåkningspunkter...",
-    "select_tags": "Velg merkelapper",
     "settings": "Innstillinger",
     "tags": "Tagger",
     "unknown": "Ukjent",
@@ -465,6 +478,12 @@
       "title": "Denne invitasjonen kan ikke brukes",
       "unknown": "Denne invitasjonen kan ikke brukes. Be om en ny."
     }
+  },
+  "login_off": {
+    "address_not_allowed": "Innlogging er slått av, så Peekaping åpnes bare på en lokal adresse eller på sin egen. Hvis {{origin}} er din, setter du CLIENT_URL til den og starter Peekaping på nytt.",
+    "docs_link": "Les mer om å kjøre uten innlogging",
+    "title": "Innlogging er slått av",
+    "warning": "Alle som kan åpne denne adressen, har full kontroll over Peekaping, også lagrede passord og nøkler. Gjør den aldri tilgjengelig fra internett."
   },
   "maintenance": {
     "card": {
@@ -679,9 +698,7 @@
     "filtering_by_tags": "Filtrering etter tags",
     "filters": {
       "monitor_status": "Status",
-      "monitor_status_placeholder": "Status for overvåking",
-      "search_placeholder": "Søk i overvåkningsenheter etter navn...",
-      "status_placeholder": "Status"
+      "search_placeholder": "Søk i overvåkningsenheter etter navn..."
     },
     "form": {
       "buttons": {
@@ -751,6 +768,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Aksepterte statuskoder",
+          "accepted_status_codes_description": "Velg en klasse som 2XX, eller søk etter en kode som 200 eller 301 og velg den. Fjern de andre valgene for bare å godta den koden.",
           "ignore_tls": "Ignorer TLS/SSL-feil for HTTPS-nettsteder",
           "ignore_tls_description": "Hopp over TLS-sertifikatvalidering. Bruk med forsiktighet – dette gjør tilkoblinger mindre sikre.",
           "max_redirects": "Maksimale omdirigeringer",
@@ -835,6 +853,9 @@
         "security_title": "Sikkerhet",
         "topic_description": "Kafka-emnet du produserer meldinger til"
       },
+      "manual": {
+        "description": "Peekaping sjekker ingenting. Overvåkingen beholder statusen du velger her eller på siden dens."
+      },
       "mongodb": {
         "command_description": "MongoDB-kommando som skal kjøres som JSON. Standard er ping hvis ikke angitt.",
         "command_label": "Kommando (Valgfritt)",
@@ -916,6 +937,10 @@
         "title": "Redis-konfigurasjon"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Sender et varsel 30, 14, 7 og 1 dag før registreringen av domenet utløper, og én gang når den har utløpt.",
+          "label": "Varsle før domenet utløper"
+        },
         "intervals": {
           "heartbeat_retry": "Heartbeat-retryintervall (forsøk hver {{seconds}} sekund)",
           "interval_too_short": "Kan ikke være under {{minimum}} sekunder",
@@ -963,6 +988,26 @@
           "selected_proxy": "Valgt proxy",
           "title": "Mellomtjener"
         },
+        "slow_response": {
+          "consecutive_description": "Hvor mange påfølgende trege Up-sjekker som kreves før varsel sendes. Gjenopprettingsmelding sendes når svartiden er normal igjen.",
+          "consecutive_invalid": "Skriv inn et heltall på 1 eller mer",
+          "consecutive_label": "Trege sjekker på rad",
+          "description": "Send varsel når sjekker lykkes (Up), men tar lengre tid enn forventet. Endrer ikke monitorstatus eller oppetid-%.",
+          "min_ms_description": "Valgfri nedre grense i millisekunder. Raskere svar utløser ikke varsel (anbefalt: 100 ms).",
+          "min_ms_invalid": "Skriv inn et heltall på 0 eller mer",
+          "min_ms_label": "Minimumsgrense (ms)",
+          "mode_baseline": "Tregere enn vanlig (multiplikator av 24t snitt)",
+          "mode_fixed": "Fast grense (ms)",
+          "mode_label": "Modus for treg svartid-varsel",
+          "mode_off": "Av",
+          "multiplier_description": "Varsle når svartiden overstiger denne faktoren av 24t gjennomsnittet (krever minst 10 sjekker på 24t).",
+          "multiplier_invalid": "Skriv inn et tall større enn 1",
+          "multiplier_label": "Multiplikator av 24t snitt",
+          "threshold_description": "Varsle når svartiden overstiger denne verdien i millisekunder.",
+          "threshold_invalid": "Skriv inn et heltall på 1 ms eller mer",
+          "threshold_label": "Svartidsgrense (ms)",
+          "title": "Varsel om treg svartid"
+        },
         "run_from": {
           "default_locations": "Kjører på standardplasseringene",
           "label": "Kjør fra"
@@ -971,6 +1016,12 @@
           "label": "Tagger",
           "no_tags": "Ingen tagger tilgjengelig",
           "placeholder": "Velg merkelapper"
+        },
+        "upside_down": {
+          "description": "En sjekk som feiler, teller som «{{up}}», og en som lykkes, som «{{down}}». For eksempel for en port som må forbli lukket.",
+          "label": "Omvendt modus",
+          "push_description": "En push setter monitoren til «{{down}}», og et intervall uten push setter den tilbake til «{{up}}».",
+          "slow_response_off": "I omvendt modus er varsler om treg svartid av: monitoren er «{{up}}» når sjekken feiler."
         }
       },
       "snmp": {
@@ -1020,6 +1071,7 @@
         "http_json_query": "HTTP(s) - JSON-spørring",
         "http_keyword": "HTTP(s) - Nøkkelord",
         "kafka": "Kafka-produsentovervåker",
+        "manual": "Manuell overvåking (du angir statusen selv)",
         "mongodb": "MongoDB-databaseovervåking",
         "mqtt": "MQTT-brokerovervåking",
         "mysql": "MySQL/MariaDB-overvåker",
@@ -1031,7 +1083,15 @@
         "snmp": "SNMP-overvåking",
         "sqlserver": "Microsoft SQL Server-overvåker",
         "tcp": "TCP-portmonitor",
+        "websocket": "WebSocket-overvåking",
         "smtp": "SMTP-postservermonitor"
+      },
+      "websocket": {
+        "ignore_accept": "Ignorer en feil Sec-WebSocket-Accept-header",
+        "ignore_accept_description": "For en server som åpner tilkoblingen, men svarer feil på håndtrykket.",
+        "subprotocols": "Underprotokoller",
+        "subprotocols_description": "Skill flere med komma. Overvåkingen er nede hvis serveren ikke godtar noen av dem.",
+        "title": "WebSocket-tilkobling"
       },
       "smtp": {
         "authentication_title": "Autentisering (Valgfritt)",
@@ -1062,6 +1122,12 @@
         "use_direct_tls": "Bruk direkte TLS (SMTPS)",
         "use_direct_tls_description": "Bruk direkte TLS-tilkobling (SMTPS) i stedet for STARTTLS. Påkrevd for port 465. Hvis avkrysset, brukes STARTTLS (for porter 587/25).",
         "port_465_warning": "Port 465 krever vanligvis direkte TLS (SMTPS). Vennligst aktiver 'Bruk direkte TLS (SMTPS)' for sikre tilkoblinger."
+      },
+      "sections": {
+        "general": "Hva som skal sjekkes, og navnet du ser det under.",
+        "intervals": "Hvor ofte det sjekkes, og hvor mange feil som betyr at det er nede.",
+        "notifications": "Hvem som får beskjed når statusen endres.",
+        "organize_title": "Tagger og plassering"
       }
     },
     "page": {
@@ -1105,6 +1171,17 @@
           "title": "Tilbakestill overvåkningsdata"
         }
       },
+      "domain": {
+        "checking": "Slår opp domenet…",
+        "expired": "Utløpt",
+        "lookup_failed": "Det siste oppslaget mislyktes.",
+        "lookup_retry": "Det prøves igjen innen en time.",
+        "no_domain": "Dette målet har ikke noe registrert domene.",
+        "no_expiry_date": "Registeret oppgir ingen utløpsdato for dette domenet.",
+        "not_found": "Registeret kjenner ikke dette domenet.",
+        "title": "Domene",
+        "unsupported_tld": "Registeret for dette domenet publiserer ikke utløpsdatoer via RDAP."
+      },
       "expiring_soon": "Utløper snart",
       "for": "for",
       "live_status": "Direkte status",
@@ -1120,6 +1197,8 @@
       "monitor_for": "overvåk for",
       "no_certificate_data": "Ingen sertifikatdata",
       "seconds": "sekunder",
+      "set_status": "Angi status",
+      "slow_response_threshold_line": "Grense: {{ms}} ms",
       "stats": {
         "last_24_hours": "Siste 24 timer",
         "last_30_days": "Siste 30 dager",
@@ -1132,10 +1211,15 @@
         "paused": "Pauset",
         "pending": "Venter",
         "up": "Opp"
-      }
+      },
+      "last_check": "Siste sjekk"
     },
     "stale": {
       "not_checked_since": "Ikke sjekket siden {{time}}"
+    },
+    "overview": {
+      "down": "Overvåkninger nede: {{number}}",
+      "none_down": "Ingen overvåkninger er nede"
     }
   },
   "navigation": {
@@ -1154,6 +1238,7 @@
       "test": "Test",
       "testing": "Tester..."
     },
+    "all_checks": "Alle kontroller",
     "aria": {
       "delete": "Slett {{name}}"
     },
@@ -1167,6 +1252,27 @@
       "title": "Ingen varslingkanaler funnet"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Nøkkelen konfigurasjonen er lagret under på Apprise-serveren.",
+        "config_key_label": "Konfigurasjonsnøkkel",
+        "custom_message_description": "Egendefinert meldingsmal. Tilgjengelige variabler",
+        "custom_message_description_2": "La stå tomt for å bruke standardmeldingen.",
+        "custom_message_label": "Tilpasset melding",
+        "custom_title_description": "Egendefinert tittel for varselet. Tilgjengelige variabler: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. La stå tomt for å bruke standard \"Peekaping\"-tittel.",
+        "custom_title_label": "Tilpasset tittel",
+        "docs_link": "Slik setter du det opp",
+        "format_label": "Meldingsformat",
+        "format_text": "Ren tekst",
+        "send_to_config_key": "En konfigurasjon lagret på serveren",
+        "send_to_label": "Send til",
+        "server_url_description": "URL-en til Apprise-serveren din. Sørg for at den er tilgjengelig fra denne applikasjonen.",
+        "server_url_label": "Server-URL",
+        "services_link": "Støttede tjenester og URL-ene deres",
+        "tags_description": "Varsle bare tjenester med disse taggene. Komma betyr en hvilken som helst av taggene, mellomrom betyr alle. La stå tomt for å varsle tjenester uten tagger.",
+        "tags_label": "Tagger",
+        "urls_description": "Én URL per linje, en for hver tjeneste som skal varsles.",
+        "urls_label": "Apprise-URL-er"
+      },
       "discord": {
         "bot_display_name_description": "Navnet som vises som avsender i Discord-meldingene.",
         "bot_display_name_label": "Bot-visningsnavn",
@@ -1285,6 +1391,8 @@
         "authentication_type_token_description": "Bruk en tilgangstoken for autentisering.",
         "custom_message_description": "Tilpasset meldingsinnhold. Tilgjengelige variabler",
         "custom_message_label": "Tilpasset melding",
+        "ignore_tls_description": "Send uten å sjekke serverens sertifikat, for en selvdriftet server med selvsignert sertifikat. Bruk med forsiktighet: hvem som helst underveis kan lese og endre varslene.",
+        "ignore_tls_label": "Ignorer TLS/SSL-feil",
         "password_required": "Passord kreves for grunnleggende autentisering",
         "priority_1": "Lav (Lavest)",
         "priority_2": "Lav",
@@ -1873,7 +1981,8 @@
         "copy_success": "Copied to clipboard",
         "delete_confirm": "Are you sure you want to delete this API key? This action cannot be undone."
       }
-    }
+    },
+    "sso_only": "Du logger inn via SSO, så kontoen din har ikke noe passord."
   },
   "sendgrid": {
     "api_key_description": "Din SendGrid API-nøkkel. Du kan opprette en i SendGrid-kontoen din under Innstillinger → API-nøkler. Sørg for at den har \"Mail Send\"-tillatelser.",
@@ -1978,7 +2087,9 @@
         "notificationChannels": "Varslingskanaler",
         "monitors": "Monitorer",
         "maintenances": "Vedlikeholdsvinduer",
-        "statusPages": "Statussider"
+        "statusPages": "Statussider",
+        "incidents": "Hendelser",
+        "monitorGroups": "Monitorgrupper"
       },
       "changes": {
         "tag_reused": "Taggen \"{{name}}\" finnes allerede i dette arbeidsområdet, så monitorene bruker den.",
@@ -2000,6 +2111,54 @@
         "custom_domain_dropped_over_limit": "Det egendefinerte domenet {{name}} ble utelatt: abonnementet til dette arbeidsområdet har ikke plass til enda ett.",
         "retention_capped": "Databeholdelsesperioden er {{to}} dager i stedet for {{from}}, det meste abonnementet til dette arbeidsområdet tillater.",
         "unknown": "Importen endret {{subject}} ({{kind}})."
+      },
+      "kuma": {
+        "title": "Fra Uptime Kuma",
+        "description": "Velg kuma.db-filen fra en installasjon av Uptime Kuma 2.x eller 3.0. Du får se hva som blir med over, før noe endres her.",
+        "file_label": "Uptime Kuma-database (kuma.db)",
+        "guide": "Slik bytter du fra Uptime Kuma",
+        "reading": "Leser {{file}}...",
+        "not_kuma": "Denne filen er ikke en Uptime Kuma-database.",
+        "damaged": "Denne databasen er skadet. Stopp Uptime Kuma, kopier kuma.db på nytt, og velg den nye kopien.",
+        "old_version": "Denne databasen er fra Uptime Kuma 1.x. Oppgrader først Uptime Kuma til 2.x, og velg deretter kuma.db.",
+        "setup_too_large": "Oppsettet i denne databasen er for stort til å importeres.",
+        "too_large": "Filen er større enn det denne serveren tar imot. KUMA_IMPORT_MAX_MB setter grensen. En omvendt proxy foran den kan ha sin egen grense.",
+        "busy": "Serveren leser en annen fil. Prøv igjen om et øyeblikk.",
+        "settings_changed": "Innstillingene for dette arbeidsområdet er endret siden forhåndsvisningen. Se hva som endres nå, og importer deretter.",
+        "unknown": "Svaret fra serveren kom ikke fram, så importen kan være fullført. Sjekk monitorene dine før du importerer igjen, ellers legges alt til to ganger.",
+        "preview_title": "Dette blir med over fra {{file}}",
+        "preview_description": "Ingenting er endret ennå. En import legger disse postene til ved siden av de som allerede er i dette arbeidsområdet, og aktive monitorer begynner å kjøre med en gang.",
+        "comes_over": "Blir med over",
+        "nothing": "Ingenting i denne databasen kan importeres.",
+        "left_out": "Blir ikke med over",
+        "changed": "Blir med over med endringer",
+        "all": "Alt blir med over slik det er i Uptime Kuma.",
+        "paused": "pauset",
+        "open_incidents": "Åpne hendelser som blir offentlige med statussiden sin ved importen: {{number}}",
+        "loses_channel": "Monitorer som mister den: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping har ingen monitorer av typen {{reason}}.",
+          "invalid": "Peekaping kan ikke ta imot dette: {{reason}}",
+          "provider": "Peekaping har ingen varslingskanal for {{reason}}.",
+          "apprise": "Uptime Kuma kjører Apprise selv, mens Peekaping sender gjennom en Apprise API-server. Legg til en Apprise-kanal med adressen til din server.",
+          "maintenance": "Dette vedlikeholdsvinduet kan ikke importeres: {{reason}}",
+          "setting": "Peekaping har ingen innstilling som \"{{reason}}\", så den utelates.",
+          "custom_css": "Egendefinert CSS utelates, fordi den er skrevet for siden til Uptime Kuma.",
+          "value": "Innstillingen \"{{reason}}\" får en annen verdi.",
+          "webhook_payload": "Webhooken sender Peekapings dataformat, ikke Uptime Kumas. Kontroller det som mottar den.",
+          "page_group": "En monitorgruppe kan ikke ligge på en statusside, så monitorene i den ligger der i stedet.",
+          "name": "Navnet endres til et som Peekaping godtar.",
+          "paused_by_group": "Pauset fordi gruppen \"{{reason}}\" er pauset i Uptime Kuma.",
+          "push_url": "Adressen endres fra /api/push/ til /api/v1/push/ på denne serveren. Oppdater det som kaller den, med push-URL-en som den importerte monitoren viser.",
+          "users": "Brukere: {{number}}. Inviter heller folk til dette arbeidsområdet.",
+          "api_keys": "API-nøkler: {{number}}. Opprett nye i Peekaping.",
+          "incidents": "Hendelser på statussider: {{number}}",
+          "remote_browsers": "Eksterne nettlesere: {{number}}",
+          "retention": "Dette arbeidsområdet beholder historikken i {{to}} dager i stedet for {{from}}.",
+          "cert_days": "Dette arbeidsområdet varsler om et sertifikat som utløper {{to}} dager i forveien i stedet for {{from}}.",
+          "cert_days_on": "Dette arbeidsområdet begynner å varsle om et sertifikat som utløper {{to}} dager i forveien.",
+          "cert_days_off": "Dette arbeidsområdet slutter å varsle om sertifikater som utløper."
+        }
       }
     }
   },
@@ -2023,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Berørte overvåkere",
-    "affected_monitors_info": "Velg monitorer som vil bli påvirket av dette vedlikeholdet",
     "auto_refresh_interval": "Automatisk oppdateringsintervall (sekunder)",
     "basic_information": "Grunnleggende informasjon",
     "create_status_page": "Opprett statusside",
@@ -2091,7 +2248,52 @@
     "show_locations_info": "For overvåkinger som sjekkes fra flere plasseringer, vises status og historikk for hver plassering",
     "slug_already_used": "En annen statusside bruker allerede denne adressen",
     "update_status_page": "Oppdater statusside",
-    "view_page": "Se side"
+    "view_page": "Se side",
+    "sections": {
+      "add": "Legg til seksjon",
+      "add_group": "Legg til gruppe som seksjon",
+      "add_group_failed": "Kunne ikke legge til gruppen som seksjon",
+      "drag_outside": "{{name}} tas ut av seksjonen.",
+      "empty": "Ingen overvåkere i denne seksjonen. Dra en hit eller legg til en nedenfor.",
+      "move_down": "Flytt seksjonen {{name}} ned",
+      "move_up": "Flytt seksjonen {{name}} opp",
+      "name": "Seksjonsnavn",
+      "name_required": "Skriv inn et navn på seksjonen",
+      "name_too_long": "Et seksjonsnavn kan ha høyst {{max}} tegn",
+      "outside": "Overvåkere uten seksjon",
+      "outside_empty": "Dra en overvåker hit for å ta den ut av seksjonen.",
+      "remove": "Fjern seksjonen {{name}}",
+      "remove_hint": "Når du fjerner en seksjon, blir overvåkerne stående på siden utenfor seksjonene.",
+      "remove_monitor": "Fjern {{name}}",
+      "unnamed": "Seksjon {{number}}"
+    },
+    "custom_css": {
+      "label": "Egendefinert CSS",
+      "info": "Stiler bare den offentlige siden. Den kan ikke laste inn skrifter, bilder eller stilark fra andre adresser.",
+      "docs_link": "Klassenavn og regler",
+      "too_long": "Egendefinert CSS kan ha maks. {{max}} tegn"
+    },
+    "incidents": {
+      "title": "Hendelser",
+      "info": "Meldinger øverst på den offentlige siden til du løser dem. Hver endring lagres med en gang.",
+      "post": "Publiser hendelse",
+      "edit": "Rediger hendelse",
+      "delete": "Slett hendelse",
+      "delete_description": "\"{{title}}\" slettes for godt. Løs den i stedet hvis du vil beholde den.",
+      "message": "Melding",
+      "severity": "Alvorlighetsgrad",
+      "severity_info": "Informasjon",
+      "severity_warning": "Advarsel",
+      "severity_critical": "Kritisk",
+      "title_required": "Skriv inn en tittel",
+      "resolve": "Løs",
+      "reopen": "Åpne på nytt",
+      "resolved": "Løst {{time}}",
+      "posted": "Publisert {{time}}",
+      "updated": "Oppdatert {{time}}",
+      "none": "Ingen hendelser ennå",
+      "save_failed": "Kunne ikke lagre hendelsen"
+    }
   },
   "tags": {
     "confirm_delete_description": "Denne handlingen kan ikke angres. Dette vil permanent slette taggen '{{name}}' og fjerne den fra alle overvåkningsinstanser.",
@@ -2142,7 +2344,6 @@
     "average": "Gjennomsnitt",
     "last_24_hours": "Siste 24 timer",
     "last_3_hours": "Siste 3 timer",
-    "last_3_months": "Siste 3 måneder",
     "last_30_minutes": "Siste 30 minutter",
     "last_6_hours": "Siste 6 timer",
     "last_7_days": "Siste 7 dager",
@@ -2273,5 +2474,44 @@
     "days": "{{value}} dager",
     "near": "Nær grensen",
     "reached": "På grensen"
+  },
+  "monitor_groups": {
+    "edit": "Rediger grupper",
+    "edit_done": "Ferdig",
+    "new_group": "Ny gruppe",
+    "new_group_inside": "Ny undergruppe",
+    "rename": "Gi nytt navn",
+    "move_to": "Flytt til",
+    "top_level": "Øverste nivå",
+    "pause_all": "Sett alle på pause",
+    "resume_all": "Gjenoppta alle",
+    "resume_all_hint": "Monitorer som er satt på pause én og én, gjenopptas også.",
+    "actions": "Handlinger for {{name}}",
+    "running_count": "{{running}} av {{total}} kjører",
+    "nothing_running": "Ingenting kjører",
+    "empty": "Ingen monitorer i denne gruppen",
+    "drop_ungrouped": "Slipp her for å ta den ut av gruppen",
+    "move_inside": "Flytt inn i",
+    "name": "Gruppenavn",
+    "pause_title": "Sette alle monitorer i {{name}} på pause?",
+    "pause_description": "Ingen monitor i denne gruppen eller undergruppene sjekkes før den gjenopptas.",
+    "delete_title": "Slette gruppen {{name}}?",
+    "delete_description": "Monitorene og undergruppene beholdes og flyttes ett nivå opp.",
+    "save_failed": "Kunne ikke endre gruppen",
+    "move_failed": "Kunne ikke flytte, så alt er tilbake på plass",
+    "reorder": "Endre rekkefølge på {{name}}",
+    "drag_instructions": "Trykk mellomrom eller Enter for å flytte. Velg plassering med pil opp og pil ned, og trykk mellomrom eller Enter for å slippe, eller Escape for å avbryte.",
+    "drag_picked_up": "{{name}} er plukket opp.",
+    "drag_no_change": "{{name}} blir der den er.",
+    "drag_before": "{{name}} flyttes foran {{target}}.",
+    "drag_after": "{{name}} flyttes etter {{target}}.",
+    "drag_into": "{{name}} flyttes inn i {{target}}.",
+    "drag_ungroup": "{{name}} tas ut av gruppen.",
+    "drag_top_level": "{{name}} flyttes til øverste nivå.",
+    "drag_cancelled": "Flyttingen av {{name}} ble avbrutt.",
+    "group": "Gruppe",
+    "none": "Ingen gruppe",
+    "add_monitors": "Legg til monitorer fra en gruppe",
+    "add_monitors_failed": "Kunne ikke legge til gruppens monitorer"
   }
 }

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"peekaping/internal/modules/certificate"
+	"peekaping/internal/modules/domain_expiry"
 	"peekaping/internal/modules/events"
 	"peekaping/internal/modules/probe"
 	"peekaping/internal/modules/queue"
@@ -39,10 +40,13 @@ const (
 var queuedTopics = []string{
 	events.ImportantHeartbeat.Name(),
 	certificate.CertificateExpiry.Name(),
+	domain_expiry.DomainExpiry.Name(),
 	stale.MonitorStale.Name(),
 	stale.MonitorStaleRecovered.Name(),
 	probe.ProbeOffline.Name(),
 	probe.ProbeOnline.Name(),
+	events.SlowResponse.Name(),
+	events.SlowResponseRecovered.Name(),
 }
 
 // queuedEvent is the payload of a notification task: the topic's name, and the event's payload

@@ -9,6 +9,7 @@ import (
 
 	"peekaping/internal/modules/maintenance"
 	"peekaping/internal/modules/monitor"
+	"peekaping/internal/modules/monitor_group"
 	"peekaping/internal/modules/proxy"
 	"peekaping/internal/modules/setting"
 	"peekaping/internal/modules/shared"
@@ -26,7 +27,13 @@ import (
 
 // docRefs are the refs the document holds, by kind
 type docRefs struct {
-	tags, proxies, channels, monitors map[string]bool
+	tags, proxies, channels, groups, monitors map[string]bool
+}
+
+func (s *ServiceImpl) Check(doc *Document) []Problem {
+	var found problems
+	s.checkFile(doc, &found)
+	return found
 }
 
 func (s *ServiceImpl) checkFile(doc *Document, found *problems) {
@@ -36,6 +43,7 @@ func (s *ServiceImpl) checkFile(doc *Document, found *problems) {
 	checkTags(doc, found)
 	checkProxies(doc, found)
 	s.checkChannels(doc, found)
+	checkGroups(doc, found)
 	s.checkMonitors(doc, found)
 	s.checkMaintenances(doc, found)
 	checkStatusPages(doc, found)
@@ -56,6 +64,7 @@ func checkRefs(doc *Document, found *problems) docRefs {
 		tags:     checkKindRefs(found, RecordTag, doc.Tags, func(t Tag) string { return t.Ref }),
 		proxies:  checkKindRefs(found, RecordProxy, doc.Proxies, func(p Proxy) string { return p.Ref }),
 		channels: checkKindRefs(found, RecordNotificationChannel, doc.NotificationChannels, func(c NotificationChannel) string { return c.Ref }),
+		groups:   checkKindRefs(found, RecordMonitorGroup, doc.MonitorGroups, func(g MonitorGroup) string { return g.Ref }),
 		monitors: checkKindRefs(found, RecordMonitor, doc.Monitors, func(m Monitor) string { return m.Ref }),
 	}
 }
@@ -85,12 +94,23 @@ func checkLinks(doc *Document, refs docRefs, found *problems) {
 		}
 		requireRefs(found, RecordMonitor, m.Ref, "notification channel", refs.channels, m.NotificationChannelRefs)
 		requireRefs(found, RecordMonitor, m.Ref, "tag", refs.tags, m.TagRefs)
+		if m.GroupRef != "" {
+			requireRefs(found, RecordMonitor, m.Ref, "monitor group", refs.groups, []string{m.GroupRef})
+		}
+	}
+	for _, g := range doc.MonitorGroups {
+		if g.ParentRef != "" {
+			requireRefs(found, RecordMonitorGroup, g.Ref, "monitor group", refs.groups, []string{g.ParentRef})
+		}
 	}
 	for _, w := range doc.Maintenances {
 		requireRefs(found, RecordMaintenance, w.Ref, "monitor", refs.monitors, w.MonitorRefs)
 	}
 	for _, p := range doc.StatusPages {
 		requireRefs(found, RecordStatusPage, p.Ref, "monitor", refs.monitors, p.MonitorRefs)
+		for _, section := range p.Sections {
+			requireRefs(found, RecordStatusPage, p.Ref, "monitor", refs.monitors, section.MonitorRefs)
+		}
 	}
 	checkKindRefs(found, RecordMaintenance, doc.Maintenances, func(w Maintenance) string { return w.Ref })
 	checkKindRefs(found, RecordStatusPage, doc.StatusPages, func(p StatusPage) string { return p.Ref })
@@ -115,6 +135,61 @@ func checkTags(doc *Document, found *problems) {
 			found.add(RecordTag, t.Ref, "name %q is used by more than one tag", t.Name)
 		}
 		names[t.Name] = true
+	}
+}
+
+// checkGroups holds each group to the rules of the create route, and the tree to having no group
+// inside itself
+func checkGroups(doc *Document, found *problems) {
+	parents := make(map[string]string, len(doc.MonitorGroups))
+	for _, g := range doc.MonitorGroups {
+		parents[g.Ref] = g.ParentRef
+	}
+	looped := insideThemselves(parents)
+	for _, g := range doc.MonitorGroups {
+		if err := validation.Validate.Struct(&monitor_group.CreateDto{Name: g.Name}); err != nil {
+			found.add(RecordMonitorGroup, g.Ref, "%s", describe(err))
+		} else if strings.TrimSpace(g.Name) == "" {
+			found.add(RecordMonitorGroup, g.Ref, "name can't be blank")
+		}
+		checkPosition(found, RecordMonitorGroup, g.Ref, g.Position)
+		if looped[g.Ref] {
+			found.add(RecordMonitorGroup, g.Ref, "is inside itself, through its parentRef")
+		}
+	}
+}
+
+// insideThemselves are the groups that a walk up from comes back to. A group below such a loop is not
+// in it. Each group is walked through once.
+func insideThemselves(parents map[string]string) map[string]bool {
+	looped := map[string]bool{}
+	walkOf := make(map[string]string, len(parents))
+	for start := range parents {
+		ref := start
+		for ref != "" && walkOf[ref] == "" {
+			walkOf[ref] = start
+			ref = parents[ref]
+		}
+		// Stopped at a group this same walk passed: from there up to it again is a loop
+		if ref == "" || walkOf[ref] != start {
+			continue
+		}
+		for !looped[ref] {
+			looped[ref] = true
+			ref = parents[ref]
+		}
+	}
+	return looped
+}
+
+// maxPosition is the highest place a file may give a record. It is far past any real list, and far
+// enough below what the database holds (an int32) that records can still be put after it.
+const maxPosition = 1_000_000_000
+
+// checkPosition refuses a position that can't be a place in a list
+func checkPosition(found *problems, record, ref string, position int) {
+	if position < 0 || position > maxPosition {
+		found.add(record, ref, "position %d is not between 0 and %d", position, maxPosition)
 	}
 }
 
@@ -143,6 +218,7 @@ func (s *ServiceImpl) checkChannels(doc *Document, found *problems) {
 // is not held to them, since it won't be imported.
 func (s *ServiceImpl) checkMonitors(doc *Document, found *problems) {
 	for _, m := range doc.Monitors {
+		checkPosition(found, RecordMonitor, m.Ref, m.Position)
 		if s.deps.MonitorService.TypeDisabled(m.Type) {
 			continue
 		}
@@ -163,7 +239,10 @@ func (s *ServiceImpl) monitorProblem(m Monitor) error {
 	if err := s.deps.MonitorService.ValidateMonitorConfig(dto.Type, dto.Config); err != nil && !errors.As(err, &blocked) {
 		return err
 	}
-	return monitor.CheckLocationRuleShape(dto.LocationRule, dto.LocationThreshold)
+	if err := monitor.CheckLocationRuleShape(dto.LocationRule, dto.LocationThreshold); err != nil {
+		return err
+	}
+	return monitor.CheckSlowResponseShape(dto)
 }
 
 func (s *ServiceImpl) checkMaintenances(doc *Document, found *problems) {
@@ -179,7 +258,35 @@ func checkStatusPages(doc *Document, found *problems) {
 		if err := validation.Validate.Struct(statusPageDto(p)); err != nil {
 			found.add(RecordStatusPage, p.Ref, "%s", describe(err))
 		}
+		if err := status_page.CheckCustomCSS(p.CustomCSS); err != nil {
+			found.add(RecordStatusPage, p.Ref, "%s", err.Error())
+		}
+		if err := status_page.CheckSections(sectionDtos(p.Sections, func(refs []string) []string { return refs })); err != nil {
+			found.add(RecordStatusPage, p.Ref, "%s", err.Error())
+		}
+		for _, incident := range p.Incidents {
+			if err := status_page.CheckIncident(incident.record()); err != nil {
+				found.add(RecordStatusPage, p.Ref, "incident %q is invalid: %s", incident.Title, describe(err))
+			}
+		}
 	}
+}
+
+// record is the incident as the page stores it
+func (i StatusPageIncident) record() *status_page.Incident {
+	return &status_page.Incident{
+		Title: strings.TrimSpace(i.Title), Message: i.Message, Severity: i.Severity, ResolvedAt: i.ResolvedAt, CreatedAt: i.CreatedAt, UpdatedAt: i.UpdatedAt,
+	}
+}
+
+// sectionDtos are a file's sections as the create route's body takes them, with the monitors that
+// monitorIDs gives for each section's refs
+func sectionDtos(sections []StatusPageSection, monitorIDs func(refs []string) []string) []status_page.StatusPageSectionDTO {
+	dtos := make([]status_page.StatusPageSectionDTO, len(sections))
+	for i, section := range sections {
+		dtos[i] = status_page.StatusPageSectionDTO{Name: section.Name, MonitorIDs: monitorIDs(section.MonitorRefs)}
+	}
+	return dtos
 }
 
 func checkSettings(doc *Document, found *problems) {
@@ -231,6 +338,10 @@ func monitorDto(m Monitor) (*monitor.CreateUpdateDto, error) {
 		Type: m.Type, Name: m.Name, Interval: m.Interval, MaxRetries: m.MaxRetries, RetryInterval: m.RetryInterval,
 		Timeout: m.Timeout, ResendInterval: m.ResendInterval, Active: m.Active, NotificationIds: []string{}, TagIds: []string{},
 		Config: config, PushToken: m.PushToken, LocationRule: shared.LocationRule(m.LocationRule), LocationThreshold: m.LocationThreshold,
+		DomainExpiryNotification: &m.DomainExpiryNotification,
+		UpsideDown:               &m.UpsideDown,
+		SlowResponseMode:         shared.SlowResponseMode(m.SlowResponseMode), SlowResponseThresholdMs: m.SlowResponseThresholdMs,
+		SlowResponseMultiplier: m.SlowResponseMultiplier, SlowResponseMinMs: m.SlowResponseMinMs, SlowResponseConsecutive: m.SlowResponseConsecutive,
 	}
 	dto.ApplyPushToken()
 	return dto, nil
@@ -248,6 +359,6 @@ func maintenanceModel(w Maintenance) *maintenance.Model {
 func statusPageDto(p StatusPage) *status_page.CreateStatusPageDTO {
 	return &status_page.CreateStatusPageDTO{
 		Slug: p.Slug, Title: p.Title, Description: p.Description, Icon: p.Icon, Theme: p.Theme, Published: p.Published,
-		ShowLocations: p.ShowLocations, FooterText: p.FooterText, AutoRefreshInterval: p.AutoRefreshInterval,
+		ShowLocations: p.ShowLocations, FooterText: p.FooterText, CustomCSS: p.CustomCSS, AutoRefreshInterval: p.AutoRefreshInterval,
 	}
 }

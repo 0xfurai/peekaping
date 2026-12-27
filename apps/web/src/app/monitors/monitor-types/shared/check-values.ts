@@ -6,6 +6,7 @@ import { LOCAL_PROBE_ID } from "@/app/probes/components/local-probe";
 import { checkedMonitorFormSchema, type MonitorFormValues } from "../registry";
 import { intervalMinimumErrors } from "./intervals-support";
 import { probeTypeError, withEffectiveProbes } from "./probe-support";
+import { withEffectiveIntervals } from "./server-types";
 
 // The monitor form's check: the schema, and a check of the probe that it can't make, since which
 // probes run which types comes from the probes query.
@@ -30,9 +31,11 @@ export const checkMonitorValues = async (
   }
 ) => {
   const onDefaults = mayUseDefaultProbes && values.probe_ids.length === 0;
-  // A push monitor is checked and submitted on the local probe, as its probe field shows it (the
+  // A push or manual monitor is checked and submitted on the local probe, as its probe field shows it (the
   // form keeps the earlier selection for when the type changes back)
-  const effective = withEffectiveProbes(onDefaults ? { ...values, probe_ids: [LOCAL_PROBE_ID] } : values);
+  const effective = withEffectiveIntervals(
+    withEffectiveProbes(onDefaults ? { ...values, probe_ids: [LOCAL_PROBE_ID] } : values)
+  );
   const result = await zodResolver(checkedMonitorFormSchema)(effective, context, options);
   // The install's minimum comes before the schema's own message for a value below 20: it names the
   // number the user has to reach

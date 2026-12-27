@@ -6,10 +6,12 @@ import { postWorkspaceImportMutation } from "@/api/@tanstack/react-query.gen";
 import type { WorkspaceportDocument, WorkspaceportImportResult, WorkspaceportProblem } from "@/api/types.gen";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 import { useCurrentAccess } from "@/hooks/useCurrentAccess";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { dismissWhileIdle } from "@/lib/admin-users";
@@ -23,6 +25,7 @@ import {
   readImportFile,
 } from "@/lib/workspace-import";
 import { workspaceErrorMessage } from "@/lib/workspace-errors";
+import { KumaImport } from "./kuma-import";
 
 type Chosen = { name: string; document: WorkspaceportDocument };
 
@@ -76,7 +79,7 @@ export function ImportCard() {
   };
 
   return (
-    <Card>
+    <SectionCard>
       <CardHeader>
         <CardTitle>{t("settings.workspace_import.title")}</CardTitle>
         <CardDescription>{t("settings.workspace_import.description")}</CardDescription>
@@ -98,6 +101,8 @@ export function ImportCard() {
             <AlertDescription>{fileError}</AlertDescription>
           </Alert>
         )}
+        <Separator className="my-2" />
+        <KumaImport />
       </CardContent>
       <ConfirmImportDialog
         chosen={chosen}
@@ -106,7 +111,7 @@ export function ImportCard() {
         onConfirm={() => chosen && send.mutate({ body: chosen.document })}
       />
       <ImportOutcomeDialog outcome={outcome} onClose={() => setOutcome(null)} />
-    </Card>
+    </SectionCard>
   );
 }
 

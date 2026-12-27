@@ -10,13 +10,8 @@ import {
   postWorkspaceInvitesMutation,
 } from "@/api/@tanstack/react-query.gen";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import {
   Form,
   FormControl,
@@ -75,7 +70,7 @@ export function InviteCard({ actor }: { actor: MemberRole }) {
   };
 
   return (
-    <Card>
+    <SectionCard>
       <CardHeader>
         <CardTitle>{t("members.invite.title")}</CardTitle>
         <CardDescription>{t("members.invite.description")}</CardDescription>
@@ -142,6 +137,6 @@ export function InviteCard({ actor }: { actor: MemberRole }) {
           </Alert>
         )}
       </CardContent>
-    </Card>
+    </SectionCard>
   );
 }

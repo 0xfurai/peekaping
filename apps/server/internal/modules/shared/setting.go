@@ -42,6 +42,9 @@ type SettingService interface {
 type WorkspaceSettingService interface {
 	GetByKey(ctx context.Context, workspaceID workspaceid.ID, key string) (*SettingModel, error)
 	SetByKey(ctx context.Context, workspaceID workspaceid.ID, key string, entity *SettingModel) (*SettingModel, error)
+	// ReplaceByKey stores entity and returns what the workspace held under the key, nil for nothing.
+	// Within a transaction no other write to the key comes in between.
+	ReplaceByKey(ctx context.Context, workspaceID workspaceid.ID, key string, entity *SettingModel) (*SettingModel, error)
 	DeleteByKey(ctx context.Context, workspaceID workspaceid.ID, key string) error
 }
 

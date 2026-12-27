@@ -12,6 +12,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/uptrace/bun"
+	"github.com/uptrace/bun/dialect"
 )
 
 type sqlModel struct {
@@ -30,6 +31,7 @@ type sqlModel struct {
 	CreatedAt           time.Time `bun:"created_at,nullzero,notnull,default:current_timestamp"`
 	UpdatedAt           time.Time `bun:"updated_at,nullzero,notnull,default:current_timestamp"`
 	FooterText          string    `bun:"footer_text"`
+	CustomCSS           string    `bun:"custom_css,notnull"`
 	AutoRefreshInterval int       `bun:"auto_refresh_interval,notnull,default:30"`
 }
 
@@ -47,6 +49,7 @@ func toDomainModelFromSQL(sm *sqlModel) *Model {
 		CreatedAt:           sm.CreatedAt,
 		UpdatedAt:           sm.UpdatedAt,
 		FooterText:          sm.FooterText,
+		CustomCSS:           sm.CustomCSS,
 		AutoRefreshInterval: sm.AutoRefreshInterval,
 	}
 }
@@ -65,6 +68,7 @@ func toSQLModel(m *Model) *sqlModel {
 		CreatedAt:           m.CreatedAt,
 		UpdatedAt:           m.UpdatedAt,
 		FooterText:          m.FooterText,
+		CustomCSS:           m.CustomCSS,
 		AutoRefreshInterval: m.AutoRefreshInterval,
 	}
 }
@@ -213,6 +217,7 @@ func updatedColumns(statusPage *UpdateModel) []columnValue {
 		{"published", given(statusPage.Published)},
 		{"show_locations", given(statusPage.ShowLocations)},
 		{"footer_text", given(statusPage.FooterText)},
+		{"custom_css", given(statusPage.CustomCSS)},
 		{"auto_refresh_interval", given(statusPage.AutoRefreshInterval)},
 	}
 }
@@ -244,6 +249,66 @@ func requireOneRow(result sql.Result, err error) error {
 		return ErrNotFound
 	}
 	return nil
+}
+
+type sectionModel struct {
+	bun.BaseModel `bun:"table:status_page_sections,alias:sps"`
+
+	ID           string    `bun:"id,pk"`
+	StatusPageID string    `bun:"status_page_id,notnull"`
+	Name         string    `bun:"name,notnull"`
+	Position     int       `bun:"position,notnull"`
+	CreatedAt    time.Time `bun:"created_at,notnull"`
+	UpdatedAt    time.Time `bun:"updated_at,notnull"`
+}
+
+func (r *SQLRepositoryImpl) FindSections(ctx context.Context, statusPageID string) ([]*Section, error) {
+	var sms []*sectionModel
+	err := dbtx.DB(ctx, r.db).NewSelect().Model(&sms).
+		Where("status_page_id = ?", statusPageID).
+		Order("position ASC", "id ASC").
+		Scan(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return toSections(sms), nil
+}
+
+// LockPage holds the page's row on PostgreSQL, as an update of its columns does. SQLite has one
+// writer at a time, so there a transaction holds the page already (see limits.LockWorkspace).
+func (r *SQLRepositoryImpl) LockPage(ctx context.Context, statusPageID string) error {
+	if r.db.Dialect().Name() != dialect.PG {
+		return nil
+	}
+	var locked []string
+	return dbtx.DB(ctx, r.db).NewSelect().Model((*sqlModel)(nil)).Column("id").
+		Where("id = ?", statusPageID).For("NO KEY UPDATE").Scan(ctx, &locked)
+}
+
+func (r *SQLRepositoryImpl) ReplaceSections(ctx context.Context, statusPageID string, names []string) ([]*Section, error) {
+	db := dbtx.DB(ctx, r.db)
+	if _, err := db.NewDelete().Model((*sectionModel)(nil)).Where("status_page_id = ?", statusPageID).Exec(ctx); err != nil {
+		return nil, err
+	}
+	now := time.Now()
+	sms := make([]*sectionModel, len(names))
+	for i, name := range names {
+		sms[i] = &sectionModel{ID: uuid.NewString(), StatusPageID: statusPageID, Name: name, Position: i, CreatedAt: now, UpdatedAt: now}
+	}
+	if len(sms) > 0 {
+		if _, err := db.NewInsert().Model(&sms).Exec(ctx); err != nil {
+			return nil, err
+		}
+	}
+	return toSections(sms), nil
+}
+
+func toSections(sms []*sectionModel) []*Section {
+	sections := make([]*Section, len(sms))
+	for i, sm := range sms {
+		sections[i] = &Section{ID: sm.ID, Name: sm.Name}
+	}
+	return sections
 }
 
 func (r *SQLRepositoryImpl) LockWorkspace(ctx context.Context, workspaceID workspace.ID) error {

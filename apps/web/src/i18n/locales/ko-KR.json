@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "이메일을 인증하면 모니터가 시작됩니다.",
       "member_message": "이 워크스페이스의 모니터는 소유자가 이메일을 인증하면 시작됩니다."
+    },
+    "sso": {
+      "or": "또는",
+      "continue_with": "{{provider}}(으)로 계속",
+      "errors": {
+        "unavailable": "로그인 공급자에 연결할 수 없습니다. 나중에 다시 시도하세요.",
+        "expired": "로그인이 완료되지 않았습니다. 다시 시도하세요.",
+        "email_unverified": "로그인 공급자가 이메일 주소를 확인하지 않았습니다. 관리자에게 도움을 요청하세요.",
+        "no_account": "이 이메일 주소의 계정이 없습니다. 관리자에게 초대를 요청하세요.",
+        "account_unverified": "이 이메일 주소의 계정이 있지만 주소가 인증되지 않았습니다. 비밀번호를 재설정한 후 다시 로그인하세요.",
+        "account_disabled": "이 계정은 비활성화되었습니다. 관리자에게 도움을 요청하세요.",
+        "wrong_code": "코드가 올바르지 않습니다. 다시 시도하세요."
+      }
     }
   },
   "bars": {
@@ -355,8 +368,9 @@
   },
   "common": {
     "active": "활성",
+    "add_monitors_with_tag": "태그가 있는 모니터 모두 추가",
+    "add_monitors_with_tag_failed": "태그의 모니터를 추가하지 못했습니다",
     "all": "전체",
-    "back": "뒤로",
     "cancel": "취소",
     "clear_all": "모두 지우기",
     "clear_all_filters": "모든 필터 초기화",
@@ -391,7 +405,6 @@
     "security": "보안",
     "select": "선택",
     "select_monitors": "모니터 선택...",
-    "select_tags": "태그 선택",
     "settings": "설정",
     "tags": "태그",
     "unknown": "알 수 없음",
@@ -465,6 +478,12 @@
       "title": "이 초대는 사용할 수 없습니다",
       "unknown": "이 초대는 사용할 수 없습니다. 새 초대를 요청하세요."
     }
+  },
+  "login_off": {
+    "address_not_allowed": "로그인이 꺼져 있어 Peekaping은 로컬 주소나 자체 주소에서만 열립니다. {{origin}}이(가) 본인의 주소라면 CLIENT_URL에 설정하고 Peekaping을 다시 시작하세요.",
+    "docs_link": "로그인 없이 사용하는 방법 자세히 보기",
+    "title": "로그인이 꺼져 있습니다",
+    "warning": "이 주소를 열 수 있는 사람은 누구나 저장된 비밀번호와 키를 포함해 Peekaping을 완전히 제어할 수 있습니다. 절대 인터넷에 노출하지 마세요."
   },
   "maintenance": {
     "card": {
@@ -679,9 +698,7 @@
     "filtering_by_tags": "태그별 필터링",
     "filters": {
       "monitor_status": "상태",
-      "monitor_status_placeholder": "모니터링 상태",
-      "search_placeholder": "이름으로 모니터를 검색...",
-      "status_placeholder": "상태"
+      "search_placeholder": "이름으로 모니터를 검색..."
     },
     "form": {
       "buttons": {
@@ -751,6 +768,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "허용된 상태 코드",
+          "accepted_status_codes_description": "2XX 같은 클래스를 선택하거나, 200이나 301 같은 코드를 검색해 선택하세요. 그 코드만 허용하려면 다른 선택을 지우세요.",
           "ignore_tls": "HTTPS 웹사이트에서 TLS/SSL 오류 무시",
           "ignore_tls_description": "TLS 인증서 검증을 건너뜁니다. 주의해서 사용하세요 - 연결이 덜 안전해집니다.",
           "max_redirects": "최대 리다이렉션",
@@ -835,6 +853,9 @@
         "security_title": "보안",
         "topic_description": "메시지를 전송할 Kafka 토픽"
       },
+      "manual": {
+        "description": "Peekaping은 아무것도 확인하지 않습니다. 모니터는 여기 또는 모니터 페이지에서 선택한 상태를 유지합니다."
+      },
       "mongodb": {
         "command_description": "실행할 MongoDB 명령을 JSON으로 지정합니다. 지정하지 않으면 기본값은 ping입니다.",
         "command_label": "명령 (선택 사항)",
@@ -916,6 +937,10 @@
         "title": "Redis 설정"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "도메인 등록이 만료되기 30일, 14일, 7일, 1일 전과 만료되었을 때 한 번 알림을 보냅니다.",
+          "label": "도메인 만료 전에 알림"
+        },
         "intervals": {
           "heartbeat_retry": "하트비트 재시도 간격 ({{seconds}}초마다 재시도)",
           "interval_too_short": "{{minimum}}초 미만일 수 없습니다",
@@ -963,6 +988,26 @@
           "selected_proxy": "선택된 프록시",
           "title": "프록시"
         },
+        "slow_response": {
+          "consecutive_description": "알림을 보내기 전에 필요한 연속 느린 Up 확인 횟수입니다. 응답 시간이 정상으로 돌아오면 복구 메시지가 전송됩니다.",
+          "consecutive_invalid": "1 이상의 정수를 입력하세요",
+          "consecutive_label": "연속 느린 확인 횟수",
+          "description": "확인은 성공(Up)했지만 예상보다 오래 걸릴 때 알림을 보냅니다. 모니터 상태나 가동률(%)은 변경되지 않습니다.",
+          "min_ms_description": "밀리초 단위의 선택적 하한선입니다. 이 값보다 빠른 응답에는 알림이 발생하지 않습니다(권장: 100 ms).",
+          "min_ms_invalid": "0 이상의 정수를 입력하세요",
+          "min_ms_label": "최소 임계값 하한 (ms)",
+          "mode_baseline": "평소보다 느림 (24시간 평균 배수)",
+          "mode_fixed": "고정 임계값 (ms)",
+          "mode_label": "느린 응답 알림 모드",
+          "mode_off": "꺼짐",
+          "multiplier_description": "응답 시간이 24시간 평균의 이 배수를 초과하면 알림을 보냅니다(24시간 기록에 최소 10회 확인 필요).",
+          "multiplier_invalid": "1보다 큰 숫자를 입력하세요",
+          "multiplier_label": "24시간 평균 배수",
+          "threshold_description": "응답 시간이 밀리초 단위의 이 값을 초과하면 알림을 보냅니다.",
+          "threshold_invalid": "1 ms 이상의 정수를 입력하세요",
+          "threshold_label": "응답 시간 임계값 (ms)",
+          "title": "느린 응답 알림"
+        },
         "run_from": {
           "default_locations": "기본 위치에서 실행됩니다",
           "label": "실행 위치"
@@ -971,6 +1016,12 @@
           "label": "태그",
           "no_tags": "태그가 없습니다",
           "placeholder": "태그 선택"
+        },
+        "upside_down": {
+          "description": "실패한 확인은 \"{{up}}\", 성공한 확인은 \"{{down}}\"(으)로 처리합니다. 예를 들어 닫혀 있어야 하는 포트에 사용합니다.",
+          "label": "반전 모드",
+          "push_description": "푸시를 받으면 모니터가 \"{{down}}\" 상태가 되고, 푸시 없이 한 간격이 지나면 \"{{up}}\" 상태로 돌아갑니다.",
+          "slow_response_off": "반전 모드에서는 느린 응답 알림이 꺼집니다. 확인이 실패할 때 모니터가 \"{{up}}\" 상태가 되기 때문입니다."
         }
       },
       "snmp": {
@@ -1020,6 +1071,7 @@
         "http_json_query": "HTTP(s) - JSON 쿼리",
         "http_keyword": "HTTP(s) - 키워드",
         "kafka": "카프카 프로듀서 모니터",
+        "manual": "수동 모니터 (상태를 직접 설정)",
         "mongodb": "MongoDB 데이터베이스 모니터",
         "mqtt": "MQTT 브로커 모니터",
         "mysql": "MySQL/MariaDB 모니터",
@@ -1031,7 +1083,15 @@
         "snmp": "SNMP 모니터",
         "sqlserver": "Microsoft SQL Server 모니터",
         "tcp": "TCP 포트 모니터",
+        "websocket": "WebSocket 모니터",
         "smtp": "SMTP 메일 서버 모니터"
+      },
+      "websocket": {
+        "ignore_accept": "잘못된 Sec-WebSocket-Accept 헤더 무시",
+        "ignore_accept_description": "연결은 열지만 핸드셰이크에 올바르게 응답하지 않는 서버에 사용합니다.",
+        "subprotocols": "하위 프로토콜",
+        "subprotocols_description": "여러 개는 쉼표로 구분합니다. 서버가 하나도 수락하지 않으면 모니터는 다운입니다.",
+        "title": "WebSocket 연결"
       },
       "smtp": {
         "authentication_title": "인증 (선택사항)",
@@ -1062,6 +1122,12 @@
         "use_direct_tls": "직접 TLS 사용 (SMTPS)",
         "use_direct_tls_description": "STARTTLS 대신 직접 TLS 연결(SMTPS)을 사용합니다. 포트 465에 필요합니다. 선택 해제 시 STARTTLS(포트 587/25)를 사용합니다.",
         "port_465_warning": "포트 465는 일반적으로 직접 TLS (SMTPS)를 필요로 합니다. 안전한 연결을 위해 '직접 TLS 사용 (SMTPS)'를 활성화하십시오."
+      },
+      "sections": {
+        "general": "확인할 대상과 표시할 이름입니다.",
+        "intervals": "확인 주기와 다운으로 판단하는 실패 횟수입니다.",
+        "notifications": "상태가 바뀌면 알림을 받을 대상입니다.",
+        "organize_title": "태그 및 위치"
       }
     },
     "page": {
@@ -1105,6 +1171,17 @@
           "title": "모니터 데이터 초기화"
         }
       },
+      "domain": {
+        "checking": "도메인 조회 중…",
+        "expired": "만료됨",
+        "lookup_failed": "마지막 조회에 실패했습니다.",
+        "lookup_retry": "한 시간 안에 다시 시도합니다.",
+        "no_domain": "이 대상에는 등록된 도메인이 없습니다.",
+        "no_expiry_date": "레지스트리가 이 도메인의 만료일을 제공하지 않습니다.",
+        "not_found": "레지스트리에 이 도메인이 없습니다.",
+        "title": "도메인",
+        "unsupported_tld": "이 도메인의 레지스트리는 RDAP로 만료일을 공개하지 않습니다."
+      },
       "expiring_soon": "만료 임박",
       "for": "대상",
       "live_status": "실시간 상태",
@@ -1120,6 +1197,8 @@
       "monitor_for": "모니터링 대상",
       "no_certificate_data": "인증서 데이터 없음",
       "seconds": "초",
+      "set_status": "상태 설정",
+      "slow_response_threshold_line": "임계값: {{ms}} ms",
       "stats": {
         "last_24_hours": "지난 24시간",
         "last_30_days": "최근 30일",
@@ -1132,10 +1211,15 @@
         "paused": "일시 중지됨",
         "pending": "대기 중",
         "up": "가동 중"
-      }
+      },
+      "last_check": "마지막 확인"
     },
     "stale": {
       "not_checked_since": "{{time}} 이후 확인되지 않음"
+    },
+    "overview": {
+      "down": "다운된 모니터: {{number}}",
+      "none_down": "다운된 모니터가 없습니다"
     }
   },
   "navigation": {
@@ -1154,6 +1238,7 @@
       "test": "테스트",
       "testing": "테스트 중..."
     },
+    "all_checks": "모든 검사",
     "aria": {
       "delete": "삭제 {{name}}"
     },
@@ -1167,6 +1252,27 @@
       "title": "알림 채널을 찾을 수 없습니다"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "Apprise 서버에 구성이 저장된 키입니다.",
+        "config_key_label": "구성 키",
+        "custom_message_description": "사용자 지정 메시지 템플릿. 사용 가능한 변수",
+        "custom_message_description_2": "기본 메시지를 사용하려면 비워 두세요.",
+        "custom_message_label": "사용자 정의 메시지",
+        "custom_title_description": "알림에 대한 사용자 정의 제목. 사용 가능한 변수: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. 비워 두면 기본 \"Peekaping\" 제목이 사용됩니다.",
+        "custom_title_label": "맞춤 제목",
+        "docs_link": "설정 방법",
+        "format_label": "메시지 형식",
+        "format_text": "일반 텍스트",
+        "send_to_config_key": "서버에 저장된 구성",
+        "send_to_label": "보낼 대상",
+        "server_url_description": "Apprise 서버 URL입니다. 이 애플리케이션에서 접근 가능한지 확인하세요.",
+        "server_url_label": "서버 URL",
+        "services_link": "지원되는 서비스와 URL",
+        "tags_description": "이 태그가 있는 서비스에만 알립니다. 쉼표는 태그 중 하나, 공백은 모든 태그를 뜻합니다. 태그가 없는 서비스에 알리려면 비워 두세요.",
+        "tags_label": "태그",
+        "urls_description": "알림을 받을 서비스마다 한 줄에 URL 하나씩 입력하세요.",
+        "urls_label": "Apprise URL"
+      },
       "discord": {
         "bot_display_name_description": "Discord 메시지에서 발신자로 표시될 이름입니다.",
         "bot_display_name_label": "봇 표시 이름",
@@ -1285,6 +1391,8 @@
         "authentication_type_token_description": "인증에 액세스 토큰을 사용하세요.",
         "custom_message_description": "사용자 정의 메시지 내용. 사용 가능한 변수",
         "custom_message_label": "사용자 정의 메시지",
+        "ignore_tls_description": "서버 인증서를 확인하지 않고 보냅니다. 자체 서명 인증서를 쓰는 자체 호스팅 서버용입니다. 주의해서 사용하세요. 중간에 있는 누구나 알림을 읽고 바꿀 수 있습니다.",
+        "ignore_tls_label": "TLS/SSL 오류 무시",
         "password_required": "기본 인증에 비밀번호가 필요합니다.",
         "priority_1": "최소(가장 낮음)",
         "priority_2": "낮음",
@@ -1873,7 +1981,8 @@
         "copy_success": "클립보드에 복사되었습니다",
         "delete_confirm": "이 API 키를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다."
       }
-    }
+    },
+    "sso_only": "SSO로 로그인하므로 계정에 비밀번호가 없습니다."
   },
   "sendgrid": {
     "api_key_description": "SendGrid API 키입니다. SendGrid 계정의 설정 → API 키에서 새 키를 만들 수 있습니다. 'Mail Send' 권한이 있는지 확인하세요.",
@@ -1978,7 +2087,9 @@
         "notificationChannels": "알림 채널",
         "monitors": "모니터",
         "maintenances": "유지보수 창",
-        "statusPages": "상태 페이지"
+        "statusPages": "상태 페이지",
+        "incidents": "인시던트",
+        "monitorGroups": "모니터 그룹"
       },
       "changes": {
         "tag_reused": "태그 \"{{name}}\"이(가) 이 워크스페이스에 이미 있으므로 해당 모니터가 기존 태그를 사용합니다.",
@@ -2000,6 +2111,54 @@
         "custom_domain_dropped_over_limit": "사용자 지정 도메인 {{name}}이(가) 제외되었습니다. 이 워크스페이스의 요금제에는 사용자 지정 도메인을 더 둘 여유가 없습니다.",
         "retention_capped": "데이터 보존 기간이 {{from}}일 대신 {{to}}일입니다. 이 워크스페이스의 요금제에서 허용하는 최댓값입니다.",
         "unknown": "가져오기에서 {{subject}}({{kind}})이(가) 변경되었습니다."
+      },
+      "kuma": {
+        "title": "Uptime Kuma에서",
+        "description": "Uptime Kuma 2.x 또는 3.0 설치의 kuma.db 파일을 선택하세요. 여기에서 무언가 변경되기 전에 무엇이 넘어오는지 확인할 수 있습니다.",
+        "file_label": "Uptime Kuma 데이터베이스(kuma.db)",
+        "guide": "Uptime Kuma에서 전환하는 방법",
+        "reading": "{{file}} 읽는 중...",
+        "not_kuma": "이 파일은 Uptime Kuma 데이터베이스가 아닙니다.",
+        "damaged": "이 데이터베이스는 손상되었습니다. Uptime Kuma를 중지하고 kuma.db를 다시 복사한 다음 새 복사본을 선택하세요.",
+        "old_version": "이 데이터베이스는 Uptime Kuma 1.x의 것입니다. 먼저 Uptime Kuma를 2.x로 업그레이드한 다음 kuma.db를 선택하세요.",
+        "setup_too_large": "이 데이터베이스의 구성이 너무 커서 가져올 수 없습니다.",
+        "too_large": "이 파일은 이 서버가 받을 수 있는 크기보다 큽니다. 제한은 KUMA_IMPORT_MAX_MB로 설정합니다. 앞단의 리버스 프록시에 자체 제한이 있을 수도 있습니다.",
+        "busy": "서버가 다른 파일을 읽는 중입니다. 잠시 후 다시 시도하세요.",
+        "settings_changed": "미리보기 이후 이 워크스페이스의 설정이 변경되었습니다. 지금 무엇이 바뀌는지 확인한 다음 가져오세요.",
+        "unknown": "서버의 응답이 도착하지 않아 가져오기가 완료되었을 수 있습니다. 다시 가져오기 전에 모니터를 확인하세요. 그러지 않으면 모든 항목이 두 번 추가될 수 있습니다.",
+        "preview_title": "{{file}}에서 넘어오는 항목",
+        "preview_description": "아직 아무것도 변경되지 않았습니다. 가져오면 이 항목들이 이 워크스페이스에 이미 있는 항목 옆에 추가되며, 활성 모니터는 바로 실행되기 시작합니다.",
+        "comes_over": "넘어오는 항목",
+        "nothing": "이 데이터베이스에는 가져올 수 있는 항목이 없습니다.",
+        "left_out": "넘어오지 않는 항목",
+        "changed": "변경되어 넘어오는 항목",
+        "all": "모든 항목이 Uptime Kuma에 있는 그대로 넘어옵니다.",
+        "paused": "일시 중지됨",
+        "open_incidents": "가져오면 상태 페이지와 함께 공개되는 미해결 인시던트: {{number}}",
+        "loses_channel": "이 알림 채널이 빠지는 모니터: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping에는 {{reason}} 유형의 모니터가 없습니다.",
+          "invalid": "Peekaping에서 이 항목을 받을 수 없습니다: {{reason}}",
+          "provider": "Peekaping에는 {{reason}}용 알림 채널이 없습니다.",
+          "apprise": "Uptime Kuma는 Apprise를 직접 실행하지만 Peekaping은 Apprise API 서버를 통해 보냅니다. 사용 중인 서버의 주소로 Apprise 채널을 추가하세요.",
+          "maintenance": "이 유지보수 창은 가져올 수 없습니다: {{reason}}",
+          "setting": "Peekaping에는 \"{{reason}}\" 같은 설정이 없으므로 제외됩니다.",
+          "custom_css": "사용자 지정 CSS는 Uptime Kuma 페이지용으로 작성되어 가져오지 않습니다.",
+          "value": "\"{{reason}}\" 설정은 다른 값으로 바뀝니다.",
+          "webhook_payload": "웹훅은 Uptime Kuma가 아닌 Peekaping의 데이터 형식으로 전송합니다. 웹훅을 받는 쪽을 확인하세요.",
+          "page_group": "모니터 그룹은 상태 페이지에 표시할 수 없으므로 그룹에 속한 모니터가 대신 표시됩니다.",
+          "name": "이름이 Peekaping에서 사용할 수 있는 이름으로 변경됩니다.",
+          "paused_by_group": "Uptime Kuma에서 \"{{reason}}\" 그룹이 일시 중지되어 있어 일시 중지됩니다.",
+          "push_url": "이 서버에서 주소가 /api/push/에서 /api/v1/push/로 바뀝니다. 이 주소를 호출하는 쪽을 가져온 모니터에 표시되는 푸시 URL로 업데이트하세요.",
+          "users": "사용자: {{number}}. 대신 이 워크스페이스에 사람들을 초대하세요.",
+          "api_keys": "API 키: {{number}}. Peekaping에서 새로 만드세요.",
+          "incidents": "상태 페이지의 인시던트: {{number}}",
+          "remote_browsers": "원격 브라우저: {{number}}",
+          "retention": "이 워크스페이스는 기록을 {{from}}일이 아니라 {{to}}일 동안 보관합니다.",
+          "cert_days": "이 워크스페이스는 인증서 만료를 {{from}}일 전이 아니라 {{to}}일 전에 알립니다.",
+          "cert_days_on": "이 워크스페이스는 이제 인증서 만료를 {{to}}일 전에 알립니다.",
+          "cert_days_off": "이 워크스페이스는 더 이상 인증서 만료를 알리지 않습니다."
+        }
       }
     }
   },
@@ -2023,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "영향받는 모니터",
-    "affected_monitors_info": "이 유지보수에 영향을 받을 모니터를 선택하세요",
     "auto_refresh_interval": "자동 새로고침 간격 (초)",
     "basic_information": "기본 정보",
     "create_status_page": "상태 페이지 생성",
@@ -2091,7 +2248,52 @@
     "show_locations_info": "여러 위치에서 확인하는 모니터에 대해 위치별 상태와 기록을 표시합니다",
     "slug_already_used": "다른 상태 페이지가 이미 이 주소를 사용하고 있습니다",
     "update_status_page": "상태 페이지 업데이트",
-    "view_page": "페이지 보기"
+    "view_page": "페이지 보기",
+    "sections": {
+      "add": "섹션 추가",
+      "add_group": "그룹을 섹션으로 추가",
+      "add_group_failed": "그룹을 섹션으로 추가하지 못했습니다",
+      "drag_outside": "{{name}}은(는) 섹션에서 빠집니다.",
+      "empty": "이 섹션에는 모니터가 없습니다. 여기로 끌어오거나 아래에서 추가하세요.",
+      "move_down": "{{name}} 섹션 아래로 이동",
+      "move_up": "{{name}} 섹션 위로 이동",
+      "name": "섹션 이름",
+      "name_required": "이 섹션의 이름을 입력하세요",
+      "name_too_long": "섹션 이름은 최대 {{max}}자까지 입력할 수 있습니다",
+      "outside": "섹션에 없는 모니터",
+      "outside_empty": "모니터를 여기로 끌어오면 섹션에서 빠집니다.",
+      "remove": "{{name}} 섹션 삭제",
+      "remove_hint": "섹션을 삭제해도 그 모니터는 섹션 밖에서 페이지에 남습니다.",
+      "remove_monitor": "{{name}} 제거",
+      "unnamed": "섹션 {{number}}"
+    },
+    "custom_css": {
+      "label": "사용자 지정 CSS",
+      "info": "공개 페이지에만 적용됩니다. 다른 주소에서 글꼴, 이미지 또는 스타일시트를 불러올 수 없습니다.",
+      "docs_link": "클래스 이름과 규칙",
+      "too_long": "사용자 지정 CSS는 최대 {{max}}자까지 입력할 수 있습니다"
+    },
+    "incidents": {
+      "title": "인시던트",
+      "info": "해결할 때까지 공개 페이지 상단에 표시되는 공지입니다. 변경 사항은 바로 저장됩니다.",
+      "post": "인시던트 게시",
+      "edit": "인시던트 편집",
+      "delete": "인시던트 삭제",
+      "delete_description": "\"{{title}}\"이(가) 영구적으로 삭제됩니다. 보관하려면 대신 해결 처리하세요.",
+      "message": "메시지",
+      "severity": "심각도",
+      "severity_info": "정보",
+      "severity_warning": "경고",
+      "severity_critical": "심각",
+      "title_required": "제목을 입력하세요",
+      "resolve": "해결",
+      "reopen": "다시 열기",
+      "resolved": "해결됨 {{time}}",
+      "posted": "게시됨 {{time}}",
+      "updated": "업데이트됨 {{time}}",
+      "none": "아직 인시던트가 없습니다",
+      "save_failed": "인시던트를 저장할 수 없습니다"
+    }
   },
   "tags": {
     "confirm_delete_description": "이 작업은 되돌릴 수 없습니다. 태그 '{{name}}'을(를) 영구적으로 삭제하고 모든 모니터에서 제거합니다.",
@@ -2142,7 +2344,6 @@
     "average": "평균",
     "last_24_hours": "지난 24시간",
     "last_3_hours": "지난 3시간",
-    "last_3_months": "지난 3개월",
     "last_30_minutes": "지난 30분",
     "last_6_hours": "지난 6시간",
     "last_7_days": "최근 7일",
@@ -2273,5 +2474,44 @@
     "days": "{{value}}일",
     "near": "한도에 가까움",
     "reached": "한도에 도달함"
+  },
+  "monitor_groups": {
+    "edit": "그룹 편집",
+    "edit_done": "완료",
+    "new_group": "새 그룹",
+    "new_group_inside": "안에 새 그룹",
+    "rename": "이름 변경",
+    "move_to": "이동 위치",
+    "top_level": "최상위",
+    "pause_all": "모두 일시 중지",
+    "resume_all": "모두 재개",
+    "resume_all_hint": "하나씩 일시 중지한 모니터도 다시 시작됩니다.",
+    "actions": "{{name}} 작업",
+    "running_count": "{{total}}개 중 {{running}}개 실행 중",
+    "nothing_running": "실행 중인 항목 없음",
+    "empty": "이 그룹에 모니터가 없습니다",
+    "drop_ungrouped": "그룹에서 빼려면 여기에 놓으세요",
+    "move_inside": "안으로 이동",
+    "name": "그룹 이름",
+    "pause_title": "{{name}}의 모든 모니터를 일시 중지할까요?",
+    "pause_description": "재개할 때까지 이 그룹과 하위 그룹의 어떤 모니터도 확인하지 않습니다.",
+    "delete_title": "{{name}} 그룹을 삭제할까요?",
+    "delete_description": "모니터와 하위 그룹은 유지되며 한 단계 위로 이동합니다.",
+    "save_failed": "그룹을 변경하지 못했습니다",
+    "move_failed": "이동하지 못해 원래 위치로 되돌렸습니다",
+    "reorder": "{{name}} 순서 변경",
+    "drag_instructions": "항목을 옮기려면 스페이스바나 Enter를 누르세요. 위아래 화살표 키로 위치를 고른 뒤 스페이스바나 Enter로 놓거나 Escape로 취소하세요.",
+    "drag_picked_up": "{{name}}을(를) 집었습니다.",
+    "drag_no_change": "{{name}}은(는) 그대로 있습니다.",
+    "drag_before": "{{name}}은(는) {{target}} 앞으로 이동합니다.",
+    "drag_after": "{{name}}은(는) {{target}} 뒤로 이동합니다.",
+    "drag_into": "{{name}}은(는) {{target}} 안으로 이동합니다.",
+    "drag_ungroup": "{{name}}은(는) 그룹에서 빠집니다.",
+    "drag_top_level": "{{name}}은(는) 최상위로 이동합니다.",
+    "drag_cancelled": "{{name}} 이동을 취소했습니다.",
+    "group": "그룹",
+    "none": "그룹 없음",
+    "add_monitors": "그룹의 모니터 추가",
+    "add_monitors_failed": "그룹의 모니터를 추가하지 못했습니다"
   }
 }

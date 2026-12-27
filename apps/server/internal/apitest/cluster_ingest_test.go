@@ -35,6 +35,12 @@ func (a *app) countedUp(t *testing.T, monitorID string) int {
 	return up
 }
 
+// saveStats has the replica save the stats it counted, which it does on its own every few seconds
+func (a *app) saveStats(t *testing.T) {
+	t.Helper()
+	require.NoError(t, a.container.Invoke(func(s stats.Service) error { return s.Flush(context.Background()) }))
+}
+
 // AC3: the stats count a heartbeat once, with two replicas, however many replicas hear of it. The
 // replica that stored it counts it, from its own bus.
 func TestClusterIngest_AHeartbeatIsCountedOnceByTheReplicaThatStoredIt(t *testing.T) {
@@ -50,12 +56,14 @@ func TestClusterIngest_AHeartbeatIsCountedOnceByTheReplicaThatStoredIt(t *testin
 	require.Eventually(t, func() bool { return a.countedUp(t, monitorID) >= 1 }, 5*time.Second, 10*time.Millisecond, "the replica that stored it counts it")
 	// Long enough for the other replica to have heard of the heartbeat, over Redis, and counted it
 	time.Sleep(500 * time.Millisecond)
+	b.saveStats(t)
 	assert.Equal(t, 1, a.countedUp(t, monitorID), "and the other replica does not")
 
 	w = b.request(t, http.MethodGet, "/api/v1/push/backup-push-token?status=up&ping=12", nil)
 	require.Equal(t, http.StatusOK, w.Code, w.Body.String())
-	require.Eventually(t, func() bool { return a.countedUp(t, monitorID) >= 2 }, 5*time.Second, 10*time.Millisecond, "a heartbeat the other replica stored is counted there")
+	require.Eventually(t, func() bool { b.saveStats(t); return a.countedUp(t, monitorID) >= 2 }, 5*time.Second, 10*time.Millisecond, "a heartbeat the other replica stored is counted there")
 	time.Sleep(500 * time.Millisecond)
+	b.saveStats(t)
 	assert.Equal(t, 2, a.countedUp(t, monitorID), "once")
 }
 
@@ -72,5 +80,5 @@ func TestClusterIngest_OnTheClusterBusEveryReplicaWouldCountAHeartbeat(t *testin
 	w := a.request(t, http.MethodGet, "/api/v1/push/backup-push-token?status=up&ping=12", nil)
 	require.Equal(t, http.StatusOK, w.Code, w.Body.String())
 
-	require.Eventually(t, func() bool { return a.countedUp(t, monitorID) >= 2 }, 5*time.Second, 10*time.Millisecond)
+	require.Eventually(t, func() bool { b.saveStats(t); return a.countedUp(t, monitorID) >= 2 }, 5*time.Second, 10*time.Millisecond)
 }

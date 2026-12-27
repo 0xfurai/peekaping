@@ -201,6 +201,18 @@ func TestPush_RefusesUnknownAndPausedTokens(t *testing.T) {
 	assert.Empty(t, a.storedHeartbeats(t, paused))
 }
 
+func TestPush_RefusesTheTokenOfAMonitorThatIsNoLongerAPushMonitor(t *testing.T) {
+	a := newAppWithAdmin(t)
+	monitorID := a.createMonitor(t, "Nightly backup", "backup-push-token")
+	w := a.request(t, http.MethodPatch, "/api/v1/monitors/"+monitorID, map[string]any{"type": "manual", "config": `{"status":"up"}`}, a.asAdmin)
+	require.Equal(t, http.StatusOK, w.Code, w.Body.String())
+
+	w = a.request(t, http.MethodGet, "/api/v1/push/backup-push-token?status=down", nil)
+
+	assert.Equal(t, http.StatusNotFound, w.Code, w.Body.String())
+	assert.Empty(t, a.storedHeartbeats(t, monitorID))
+}
+
 func TestPush_RecordsMaintenanceDuringMaintenanceWindow(t *testing.T) {
 	a := newAppWithAdmin(t)
 	monitorID := a.createMonitor(t, "Nightly backup", "backup-push-token")

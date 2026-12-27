@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { type CSSProperties, useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -6,61 +6,26 @@ import {
   getStatusPagesSlugBySlugMonitorsOptions,
 } from "@/api/@tanstack/react-query.gen";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import {
-  AlertCircle,
-  CheckCircle,
-  XCircle,
-  Clock,
-  Activity,
-  TrendingUp,
-  RefreshCw,
-  MinusCircle,
-} from "lucide-react";
-import type {
-  StatusPageMonitorWithHeartbeatsAndUptimeDto,
-  StatusPagePublicHeartbeatDto,
-} from "@/api/types.gen";
-import BarHistory from "@/components/bars";
-import { NoData } from "@/components/no-data";
-import {
-  NOT_MONITORED,
-  hasPublicLocations,
-  isPublicMonitorChecked,
-  publicMonitorStatus,
-  statusShownFor,
-} from "../public-status";
+import { AlertCircle, RefreshCw } from "lucide-react";
+import type { StatusPageMonitorWithHeartbeatsAndUptimeDto } from "@/api/types.gen";
+import { bySection, isPublicMonitorChecked, publicMonitorStatus } from "../public-status";
+import { StatusIcon, StatusPageMonitorCard } from "../status-page-monitor-card";
+import { StatusPageIncidentNotice } from "../status-page-incident";
 import { StatusPageUnavailable } from "../status-page-unavailable";
 import { isStatusPageUnavailable } from "@/lib/admin-workspaces";
 import { ThemeToggle } from "../../../components/theme-toggle";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
-import { cn } from "@/lib/utils";
 
-// The bars of a monitor's past heartbeats. A monitor that isn't checked keeps them, dimmed: they
-// are history, not its state.
-const HistoryBars = ({
-  heartbeats,
-  dimmed,
-}: {
-  heartbeats: StatusPagePublicHeartbeatDto[];
-  dimmed: boolean;
-}) => (
-  <div
-    className={cn("w-full", dimmed && "opacity-50")}
-    data-testid="status-page-history"
-  >
-    <BarHistory
-      data={heartbeats}
-      segmentWidth={6}
-      gap={2}
-      barHeight={16}
-      borderRadius={2}
-      tooltip={false}
-    />
-  </div>
-);
+const PANEL = "divide-y overflow-hidden rounded-2xl border bg-card shadow-panel";
+
+// The light over the page, in the colour of its overall status
+const GLOW: Record<number, string> = {
+  0: "color-mix(in oklab, var(--status-down) 20%, transparent)",
+  1: "color-mix(in oklab, var(--status-up) 16%, transparent)",
+  3: "color-mix(in oklab, var(--status-maintenance) 20%, transparent)",
+};
 
 const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
   const params = useParams<{ slug: string }>();
@@ -130,6 +95,9 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
   });
 
   const monitors = monitorsData?.data || [];
+  const { outside, sections } = bySection(statusPage?.sections ?? [], monitors);
+  // During an upgrade the server may still be the version before incidents
+  const incidents = statusPage?.incidents ?? [];
 
   // Auto-refresh logic
   useEffect(() => {
@@ -227,55 +195,6 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
     );
   }
 
-  const getStatusIcon = (status: number) => {
-    switch (status) {
-      case 1: // Up
-        return <CheckCircle className="h-5 w-5 text-green-500" />;
-      case 0: // Down
-        return <XCircle className="h-5 w-5 text-red-500" />;
-      case 2: // Pending, in the colour the monitor list gives it
-        return <Clock className="h-5 w-5 text-orange-500" />;
-      case 3: // Maintenance
-        return <Clock className="h-5 w-5 text-blue-500" />;
-      case NOT_MONITORED:
-        return <MinusCircle className="h-5 w-5 text-gray-500" />;
-      default:
-        return <Activity className="h-5 w-5 text-gray-500" />;
-    }
-  };
-
-  const getStatusText = (status: number) => {
-    switch (status) {
-      case 1:
-        return t("status.messages.operational");
-      case 0:
-        return t("status.messages.down");
-      case 2:
-        return t("monitors.view.status.pending");
-      case 3:
-        return t("status.messages.maintenance");
-      case NOT_MONITORED:
-        return t("status.messages.not_monitored");
-      default:
-        return t("status.messages.unknown");
-    }
-  };
-
-  const getStatusVariant = (
-    status: number | undefined
-  ): "default" | "destructive" | "secondary" | "outline" => {
-    switch (status) {
-      case 1:
-        return "default";
-      case 0:
-        return "destructive";
-      case 3:
-        return "secondary";
-      default:
-        return "outline";
-    }
-  };
-
   const getOverallStatus = () => {
     // A monitor that isn't checked says nothing about the page's state, whatever its last status was
     const checked = monitors.filter(isPublicMonitorChecked);
@@ -297,67 +216,82 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
     return { status: 1, text: t("status.messages.all_systems_operational") };
   };
 
-  // The 24 hour uptime badge: a dash with a "No data" tooltip when the monitor or location had no
-  // heartbeats in the period
-  const uptimeBadge = (uptime: number | null | undefined) => (
-    <Badge
-      variant="outline"
-      className="flex items-center gap-1"
-      data-testid="status-page-uptime"
-    >
-      <TrendingUp className="h-3 w-3" />
-      {uptime == null ? (
-        <>
-          24h <NoData />
-        </>
-      ) : (
-        `24h ${uptime.toFixed(2)}%`
-      )}
-    </Badge>
-  );
-
   const overallStatus = getOverallStatus();
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="max-w-4xl mx-auto p-4">
-        <div className="text-center mb-8">
-          {statusPage.icon && (
-            <div className="mb-4">
-              <img
-                src={statusPage.icon}
-                alt="Status Page Icon"
-                className="h-16 w-16 mx-auto"
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
-                }}
-              />
+    // The status-page-* classes are for the page's custom CSS (apps/docs/docs/status-pages.md)
+    <div
+      className="status-page page-glow min-h-screen bg-background text-foreground"
+      style={{ "--page-glow": GLOW[overallStatus.status] } as CSSProperties}
+    >
+      {/* The server refuses CSS that loads anything. The element leaves with the page. */}
+      {statusPage.custom_css && <style data-testid="status-page-custom-css">{statusPage.custom_css}</style>}
+      <div className="mx-auto max-w-4xl px-4 pt-6 pb-8">
+        <div className="mb-8">
+          <header className="flex items-start justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-4">
+              {statusPage.icon && (
+                <img
+                  src={statusPage.icon}
+                  alt="Status Page Icon"
+                  className="status-page-icon size-12 shrink-0"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                />
+              )}
+              <div className="min-w-0">
+                <h1 className="status-page-title break-words text-xl font-semibold tracking-tight">{statusPage.title}</h1>
+                {statusPage.description && (
+                  <p className="status-page-description text-sm text-muted-foreground">
+                    {statusPage.description}
+                  </p>
+                )}
+              </div>
             </div>
-          )}
-
-          <h1 className="text-3xl font-bold mb-2">{statusPage.title}</h1>
-
-          {statusPage.description && (
-            <p className="text-muted-foreground mb-4">
-              {statusPage.description}
-            </p>
-          )}
-
-          {/* Theme Toggle */}
-          <div className="flex justify-center mb-4">
             <ThemeToggle />
-          </div>
+          </header>
 
           {/* Overall Status */}
-          <div className="flex items-center justify-center gap-2 mb-6">
-            {getStatusIcon(overallStatus.status)}
+          <div className="status-page-overall flex flex-col items-center gap-4 pt-14 pb-12 text-center">
+            <StatusIcon status={overallStatus.status} />
             <span
-              className="text-lg font-semibold"
+              className="text-4xl font-semibold tracking-tight text-balance"
               data-testid="status-page-overall-status"
             >
               {overallStatus.text}
             </span>
+            {/* When the page was last read, and when it reads itself again */}
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground tabular-nums">
+              <span>
+                {t("status.messages.last_updated")}: {formatLastUpdated(lastUpdated)}
+              </span>
+              <span>
+                {t("status.messages.refresh_in")}: {formatCountdown(countdown)}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  refetchStatusPage();
+                  refetchMonitors();
+                  setLastUpdated(new Date());
+                  setCountdown(refreshInterval);
+                }}
+                className="flex cursor-pointer items-center gap-1.5 text-foreground transition-colors hover:text-link"
+              >
+                <RefreshCw className="size-3.5" aria-hidden />
+                {t("status.messages.refresh_now")}
+              </button>
+            </div>
           </div>
+
+          {incidents.length > 0 && (
+            <div className="mb-6 space-y-4">
+              {incidents.map((incident) => (
+                <StatusPageIncidentNotice key={incident.id} incident={incident} />
+              ))}
+            </div>
+          )}
 
           {/* Monitors */}
           <div className="space-y-4">
@@ -379,133 +313,38 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
               </Card>
             )}
 
-            {!monitorsLoading &&
-              monitors.length > 0 &&
-              monitors.map(
-                (monitor: StatusPageMonitorWithHeartbeatsAndUptimeDto) => {
-                  const checked = isPublicMonitorChecked(monitor);
-                  const monitorStatus = statusShownFor(
-                    monitor,
-                    publicMonitorStatus(monitor)
-                  );
-
-                  return (
-                    <Card key={monitor.id} data-testid="status-page-monitor">
-                      <CardContent className="flex flex-col items-center justify-between gap-2 md:flex-row">
-                        <div className="flex justify-between items-center gap-2 w-full">
-                          <div className="flex items-center gap-2">
-                            {getStatusIcon(monitorStatus || 0)}
-                            <div>
-                              <h3 className="font-semibold">{monitor.name}</h3>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-2">
-                            {uptimeBadge(monitor.uptime_24h)}
-
-                            <Badge
-                              variant={
-                                getStatusVariant(monitorStatus)
-                              }
-                              data-testid="status-page-monitor-status"
-                            >
-                              {getStatusText(monitorStatus || 0)}
-                            </Badge>
-                          </div>
-                        </div>
-
-                        {/* One row for each location, when the page shows them */}
-                        {hasPublicLocations(monitor) && (
-                          <div className="w-full space-y-3">
-                            {monitor.locations?.map((location, index) => (
-                              <div
-                                // Probe names aren't unique, and a location names no probe id
-                                key={index}
-                                className="space-y-1"
-                                data-testid="status-page-location"
-                              >
-                                <div className="flex justify-between items-center gap-2">
-                                  <span
-                                    className="text-sm font-medium"
-                                    data-testid="status-page-location-name"
-                                  >
-                                    {location.name}
-                                  </span>
-                                  <div className="flex items-center gap-2">
-                                    {uptimeBadge(location.uptime_24h)}
-                                    <Badge
-                                      variant={getStatusVariant(
-                                        statusShownFor(monitor, location.status)
-                                      )}
-                                      data-testid="status-page-location-status"
-                                    >
-                                      {getStatusText(
-                                        statusShownFor(monitor, location.status)
-                                      )}
-                                    </Badge>
-                                  </div>
-                                </div>
-                                {location.heartbeats &&
-                                  location.heartbeats.length > 0 && (
-                                    <HistoryBars
-                                      heartbeats={location.heartbeats}
-                                      dimmed={!checked}
-                                    />
-                                  )}
-                              </div>
-                            ))}
-                          </div>
-                        )}
-
-                        {/* Heartbeats Section - Only show if there are heartbeats */}
-                        {!hasPublicLocations(monitor) &&
-                          monitor.heartbeats &&
-                          monitor.heartbeats.length > 0 && (
-                            <HistoryBars
-                              heartbeats={monitor.heartbeats}
-                              dimmed={!checked}
-                            />
-                          )}
-                      </CardContent>
-                    </Card>
-                  );
-                }
-              )}
+            {!monitorsLoading && monitors.length > 0 && (
+              <>
+                {outside.length > 0 && (
+                  <div className={PANEL}>
+                    {outside.map((monitor) => (
+                      <StatusPageMonitorCard key={monitor.id} monitor={monitor} />
+                    ))}
+                  </div>
+                )}
+                {sections.map((section) => (
+                  <section key={section.id} className="status-page-section space-y-3" data-testid="status-page-section">
+                    <h2 className="break-words pt-4 text-left text-base font-semibold">{section.name}</h2>
+                    {section.monitors.length > 0 && (
+                      <div className={PANEL}>
+                        {section.monitors.map((monitor) => (
+                          <StatusPageMonitorCard key={monitor.id} monitor={monitor} />
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                ))}
+              </>
+            )}
           </div>
 
           {statusPage.footer_text && (
-            <div className="mt-8 pt-8 border-t text-center">
+            <div className="status-page-footer mt-8 pt-8 border-t text-center">
               <p className="text-sm text-muted-foreground">
                 {statusPage.footer_text}
               </p>
             </div>
           )}
-
-          {/* Auto-refresh info */}
-          <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground mb-4 mt-4">
-            <div className="flex items-center gap-1">
-              <RefreshCw className="h-4 w-4" />
-              <span>{t("status.messages.last_updated")}: {formatLastUpdated(lastUpdated)}</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <Clock className="h-4 w-4" />
-              <span className="w-[150px]">
-                {t("status.messages.refresh_in")}: {formatCountdown(countdown)}
-              </span>
-            </div>
-            <button
-              onClick={() => {
-                refetchStatusPage();
-                refetchMonitors();
-                setLastUpdated(new Date());
-                setCountdown(refreshInterval);
-              }}
-              className="flex items-center gap-1 text-primary hover:text-primary/80 transition-colors"
-            >
-              <RefreshCw className="h-4 w-4" />
-              <span>{t("status.messages.refresh_now")}</span>
-            </button>
-          </div>
         </div>
 
         <div className="text-center">

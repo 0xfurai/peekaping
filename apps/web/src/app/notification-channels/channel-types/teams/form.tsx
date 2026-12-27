@@ -48,7 +48,7 @@ export default function TeamsForm() {
                     href="https://support.microsoft.com/en-us/office/create-incoming-webhooks-with-workflows-for-microsoft-teams-8ae491c7-0394-4861-ba59-055e33f75498"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="underline text-blue-600"
+                    className="underline text-link"
                   >
                     support.microsoft.com
                   </a>

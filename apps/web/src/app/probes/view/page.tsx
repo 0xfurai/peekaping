@@ -5,7 +5,6 @@ import {
   getProbesByIdAvailabilityOptions,
   getProbesByIdOptions,
 } from "@/api/@tanstack/react-query.gen";
-import { BackButton } from "@/components/back-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
@@ -73,8 +72,7 @@ const ProbePage = () => {
 
   if (probeQuery.isError || !probe) {
     return (
-      <Layout pageName={t("probes.page_name")}>
-        <BackButton to="/admin/probes" />
+      <Layout parent={{ title: t("navigation.probes"), to: "/admin/probes" }} pageName={t("probes.page_name")}>
         <p className="text-sm text-muted-foreground" data-testid="probe-error">
           {isNotFound(probeQuery.error)
             ? t("probes.detail.not_found")
@@ -97,12 +95,11 @@ const ProbePage = () => {
   };
 
   return (
-    <Layout pageName={probe.name}>
+    <Layout parent={{ title: t("navigation.probes"), to: "/admin/probes" }} pageName={probe.name} ownHeading>
       <div className="flex flex-col gap-4">
         <div>
-          <BackButton to="/admin/probes" className="mb-2" />
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4">
-            <h2 className="text-xl font-semibold break-words">{probe.name}</h2>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="text-3xl font-semibold tracking-tight break-words">{probe.name}</h1>
             <ProbeStatusBadge status={probe.status} />
             {probe.location && (
               <span className="text-sm text-muted-foreground break-words">

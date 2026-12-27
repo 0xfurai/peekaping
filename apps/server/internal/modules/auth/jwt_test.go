@@ -932,3 +932,41 @@ func TestTokenMaker_VerifyToken_AllowsAFewSecondsOfClockSkewInNotBefore(t *testi
 		})
 	}
 }
+
+// A version from before DISABLE_AUTH ignores the open claim and checks a token against the bare
+// secret, so after a downgrade only a signature it doesn't match keeps an open session out.
+func TestTokenMaker_OpenSessionIsNotSignedWithTheBareSecret(t *testing.T) {
+	ctx := context.Background()
+	mockSettingService := &MockSettingService{}
+	for key, value := range map[string]string{
+		"ACCESS_TOKEN_EXPIRED_IN":    "15m",
+		"REFRESH_TOKEN_EXPIRED_IN":   "720h",
+		shared.AccessTokenSecretKey:  "test-secret",
+		shared.RefreshTokenSecretKey: "test-secret",
+	} {
+		mockSettingService.On("GetByKey", ctx, key).Return(&shared.SettingModel{Key: key, Value: value}, nil)
+	}
+	maker := NewTokenMaker(mockSettingService, zap.NewNop().Sugar()).WithLoginOff(true)
+	user := &Model{ID: "user123", Email: "test@example.com"}
+	bareSecret := func(*jwt.Token) (interface{}, error) { return []byte("test-secret"), nil }
+
+	for tokenType, create := range map[string]func(context.Context, *Model, time.Time, bool) (string, error){
+		"access":  maker.accessToken,
+		"refresh": maker.refreshToken,
+	} {
+		t.Run(tokenType, func(t *testing.T) {
+			open, err := create(ctx, user, time.Now(), true)
+			require.NoError(t, err)
+			_, err = jwt.ParseWithClaims(open, &Claims{}, bareSecret)
+			require.ErrorIs(t, err, jwt.ErrTokenSignatureInvalid)
+			claims, err := maker.VerifyToken(ctx, open, tokenType)
+			require.NoError(t, err)
+			assert.True(t, claims.Open)
+
+			login, err := create(ctx, user, time.Now(), false)
+			require.NoError(t, err)
+			_, err = jwt.ParseWithClaims(login, &Claims{}, bareSecret)
+			require.NoError(t, err)
+		})
+	}
+}

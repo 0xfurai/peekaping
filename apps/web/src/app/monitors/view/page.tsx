@@ -28,8 +28,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { StatusDot } from "@/components/status-dot";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useSocketRoom } from "@/context/websocket-context";
 import { heartbeatEvent, monitorRoom } from "@/lib/socket-rooms";
 import Layout from "@/layout";
@@ -51,19 +53,22 @@ import { toast } from "sonner";
 import { cn, commonMutationErrorHandler } from "@/lib/utils";
 import { showLimitReached } from "@/lib/limit-errors";
 import ImportantNotificationsList from "../components/important-notifications-list";
-import { BackButton } from "@/components/back-button";
 import dayjs from "dayjs";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useProbes } from "@/hooks/useProbes";
-import clsx from "clsx";
 import { formatMonitorTarget } from "../monitor-types/registry";
+import { watchesDomain } from "../monitor-types/shared/domain-expiry-support";
 import { monitorTypeDisabledReason } from "../monitor-types/disabled";
 import { parseMonitorConfig } from "../monitor-types/monitor-target";
 import StaleMarker from "../components/stale-marker";
 import { getMonitorStatusView } from "../components/monitor-status";
 import { currentStatus, hasLocations, heartbeatsOfProbe, instanceToLookUp, monitorStatusOf, sortLocations } from "../locations";
+import DomainCard from "./domain-card";
 import LocationsSection from "./locations-section";
+import ManualStatus from "./manual-status";
 import { NoData } from "@/components/no-data";
+import { useTimezone } from "@/context/timezone-context";
+import { formatDateToTimezone } from "@/lib/formatDateToTimezone";
 import { useWorkspacePath } from "@/hooks/useWorkspacePath";
 
 function formatDuration(ms: number, t: (key: string) => string): string {
@@ -110,11 +115,22 @@ interface TLSInfo {
   certInfo?: CertificateInfo;
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// The columns of the cards on top, by how many of the certificate and the domain join the other three.
+// An odd number leaves the first card a row of its own where there are two columns.
+const CARD_COLUMNS = [
+  "max-sm:*:first:col-span-2 sm:grid-cols-3",
+  "lg:grid-cols-4",
+  "max-xl:*:first:col-span-2 xl:grid-cols-5",
+];
+
 const MonitorPageContent = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const workspacePath = useWorkspacePath();
   const { t } = useLocalizedTranslation();
+  const { timezone } = useTimezone();
   const queryClient = useQueryClient();
   const { probeNames, unsupportedProbeIds, instanceHostnames, isPending: probesPending } = useProbes();
 
@@ -127,6 +143,7 @@ const MonitorPageContent = () => {
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
   const [showConfirmPause, setShowConfirmPause] = useState(false);
   const [showConfirmReset, setShowConfirmReset] = useState(false);
+  const [showAllChecks, setShowAllChecks] = useState(false);
 
   const [heartbeatData, setHeartbeatData] = useState<HeartbeatModel[]>([]);
   // The heartbeats of every location that arrived since the page loaded, for a monitor on more
@@ -172,6 +189,8 @@ const MonitorPageContent = () => {
     if (!monitorType?.startsWith("http") && monitorType !== "smtp") return false;
     return config.check_cert_expiry === true;
   }, [monitor?.type, config]);
+
+  const showDomain = monitor?.domain_expiry_notification === true && watchesDomain(monitor.type);
 
   // Fetch TLS info for HTTP and SMTP monitors using React Query
   // Only fetch when certificate expiry checking is enabled
@@ -346,7 +365,7 @@ const MonitorPageContent = () => {
         queryKey,
         (oldData: {
           pageParams: number[];
-          pages: { data: HeartbeatModel[] }[];
+          pages: { data: HeartbeatModel[] | null }[];
         }) => {
           if (!oldData) {
             // If no data, create a new structure
@@ -356,7 +375,8 @@ const MonitorPageContent = () => {
             };
           }
 
-          const flat = oldData.pages.flatMap((page) => page.data);
+          // The API answers null, not an empty list, for a monitor with no important heartbeats yet
+          const flat = oldData.pages.flatMap((page) => page.data ?? []);
           const filtered = flat.filter((hb) => hb.id !== newHeartbeat.id);
           const newData = [newHeartbeat, ...filtered];
 
@@ -373,6 +393,13 @@ const MonitorPageContent = () => {
         }
       );
     }
+
+    // The list of all checks reads its pages again. The match is exact, since the key of the
+    // important heartbeats contains this one.
+    queryClient.invalidateQueries({
+      queryKey: getMonitorsByIdHeartbeatsInfiniteQueryKey({ path: { id: id! }, query: { limit: 20 } }),
+      exact: true,
+    });
 
     refetchUptimeStats();
     refetchLastImportantHeartbeat();
@@ -459,134 +486,152 @@ const MonitorPageContent = () => {
 
   return (
     <Layout
-      pageName={`Monitors: ${monitor?.name ?? ""}`}
+      parent={{ title: t("navigation.monitors"), to: "/monitors" }}
+      ownHeading
+      pageName={t("monitors.title")}
       isLoading={isLoading}
       error={error && <div>Error: {error.message}</div>}
     >
       <div>
-        <BackButton to="/monitors" />
-        <div className="pl-4">
-          <span className="text-sm text-muted-foreground mr-2">
-            {monitor?.type}
-            {monitorTarget ? ` ${t("monitors.view.monitor_for")}` : null}
-          </span>
-          {monitorTarget?.href ? (
-            <a
-              href={monitorTarget.href}
-              className="text-blue-500 hover:underline break-words"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {monitorTarget.label}
-            </a>
-          ) : monitorTarget ? (
-            <span className="text-muted-foreground break-words">
-              {monitorTarget.label}
-            </span>
-          ) : null}
-          {/* A monitor on several probes lists them as locations below */}
-          {monitor && !probesPending && !showLocations && (
-            <div className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground" data-testid="monitor-probe">
-              <span>{t("probes.monitor_probe", { name: probeNames(monitor.probe_ids)[0] })}</span>
-              {unsupportedProbeIds(monitor).length > 0 && (
-                <span className="flex items-center gap-1 text-amber-500" data-testid="monitor-probe-unsupported">
-                  <AlertTriangle className="w-3 h-3 shrink-0" aria-hidden />
-                  {t("probes.monitor_probe_unsupported", { name: probeNames(monitor.probe_ids)[0], type: monitor.type })}
+        <div className="flex items-start gap-4">
+          <StatusDot
+            large
+            className={cn("mt-1", running ? lastStatusView?.pageColor ?? "text-muted-foreground" : "text-status-paused")}
+          />
+          <div className="min-w-0">
+            <h1 className="text-3xl font-semibold tracking-tight break-words">{monitor?.name}</h1>
+            <div className="mt-1 text-sm">
+              <span className="text-sm text-muted-foreground mr-2">
+                {monitor?.type}
+                {monitorTarget ? ` ${t("monitors.view.monitor_for")}` : null}
+              </span>
+              {monitorTarget?.href ? (
+                <a
+                  href={monitorTarget.href}
+                  className="text-foreground underline decoration-border underline-offset-4 hover:decoration-current break-words"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {monitorTarget.label}
+                </a>
+              ) : monitorTarget ? (
+                <span className="text-muted-foreground break-words">
+                  {monitorTarget.label}
                 </span>
+              ) : null}
+              {monitor?.upside_down && monitor.type !== "manual" && (
+                <Badge variant="outline" className="ml-2" data-testid="monitor-upside-down">
+                  {t("monitors.form.shared.upside_down.label")}
+                </Badge>
+              )}
+              {/* A monitor on several probes lists them as locations below */}
+              {monitor && !probesPending && !showLocations && (
+                <div className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground" data-testid="monitor-probe">
+                  <span>{t("probes.monitor_probe", { name: probeNames(monitor.probe_ids)[0] })}</span>
+                  {unsupportedProbeIds(monitor).length > 0 && (
+                    <span className="flex items-center gap-1 text-amber-500" data-testid="monitor-probe-unsupported">
+                      <AlertTriangle className="w-3 h-3 shrink-0" aria-hidden />
+                      {t("probes.monitor_probe_unsupported", { name: probeNames(monitor.probe_ids)[0], type: monitor.type })}
+                    </span>
+                  )}
+                </div>
               )}
             </div>
-          )}
+          </div>
         </div>
 
-        <div className="mt-4 mb-4">
-          <div className="inline-flex border rounded-md overflow-hidden">
-            <Button
-              variant="ghost"
-              className="rounded-none border-r"
-              disabled={pauseMutation.isPending || typeDisabled}
-              title={typeDisabledReason}
-              data-testid="monitor-pause-toggle"
-              onClick={() => {
-                if (monitor?.active) {
-                  setShowConfirmPause(true);
-                } else {
-                  pauseMutation.mutate({
-                    path: {
-                      id: id!,
-                    },
-                    body: {
-                      active: !monitor?.active,
-                    },
-                  });
-                }
-              }}
-            >
-              {pausable ? (
-                <>
-                  {pauseMutation.isPending ? (
-                    <Loader2 className="animate-spin" />
-                  ) : (
-                    <Pause />
-                  )}
-                  {t("monitors.view.buttons.pause")}
-                </>
-              ) : (
-                <>
-                  {pauseMutation.isPending ? (
-                    <Loader2 className="animate-spin" />
-                  ) : (
-                    <PlayIcon />
-                  )}
-                  {t("monitors.view.buttons.resume")}
-                </>
-              )}
-            </Button>
-            <Button
-              variant="ghost"
-              className="rounded-none border-r"
-              onClick={() => navigate(workspacePath(`/monitors/${id}/edit`))}
-            >
-              <Edit />
-              {t("monitors.view.buttons.edit")}
-            </Button>
-            <Button
-              variant="ghost"
-              className="rounded-none border-r"
-              disabled={typeDisabled}
-              title={typeDisabledReason}
-              onClick={() => {
-                navigate(workspacePath("/monitors/new"), {
-                  state: {
-                    cloneData: monitor,
+        <div className="mt-5 mb-6 flex flex-wrap items-center gap-1 border-b pb-3 [&>button:first-child]:-ml-2.5">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground"
+            disabled={pauseMutation.isPending || typeDisabled}
+            title={typeDisabledReason}
+            data-testid="monitor-pause-toggle"
+            onClick={() => {
+              if (monitor?.active) {
+                setShowConfirmPause(true);
+              } else {
+                pauseMutation.mutate({
+                  path: {
+                    id: id!,
+                  },
+                  body: {
+                    active: !monitor?.active,
                   },
                 });
-              }}
-            >
-              <Copy />
-              {t("monitors.view.buttons.clone")}
-            </Button>
-            <Button
-              variant="destructive"
-              className="rounded-none border-r"
-              disabled={resetMutation.isPending}
-              onClick={() => setShowConfirmReset(true)}
-            >
-              {resetMutation.isPending ? (
-                <Loader2 className="animate-spin" />
-              ) : (
-                <RotateCcw />
-              )}
-              {t("monitors.view.buttons.reset_data")}
-            </Button>
-            <Button
-              variant="destructive"
-              className="rounded-none"
-              onClick={handleDelete}
-            >
-              <Trash />
-              {t("monitors.view.buttons.delete")}
-            </Button>
-          </div>
+              }
+            }}
+          >
+            {pausable ? (
+              <>
+                {pauseMutation.isPending ? (
+                  <Loader2 className="animate-spin" />
+                ) : (
+                  <Pause />
+                )}
+                {t("monitors.view.buttons.pause")}
+              </>
+            ) : (
+              <>
+                {pauseMutation.isPending ? (
+                  <Loader2 className="animate-spin" />
+                ) : (
+                  <PlayIcon />
+                )}
+                {t("monitors.view.buttons.resume")}
+              </>
+            )}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground"
+            onClick={() => navigate(workspacePath(`/monitors/${id}/edit`))}
+          >
+            <Edit />
+            {t("monitors.view.buttons.edit")}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground"
+            disabled={typeDisabled}
+            title={typeDisabledReason}
+            onClick={() => {
+              navigate(workspacePath("/monitors/new"), {
+                state: {
+                  cloneData: monitor,
+                },
+              });
+            }}
+          >
+            <Copy />
+            {t("monitors.view.buttons.clone")}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground hover:text-destructive"
+            disabled={resetMutation.isPending}
+            onClick={() => setShowConfirmReset(true)}
+          >
+            {resetMutation.isPending ? (
+              <Loader2 className="animate-spin" />
+            ) : (
+              <RotateCcw />
+            )}
+            {t("monitors.view.buttons.reset_data")}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground hover:text-destructive"
+            onClick={handleDelete}
+          >
+            <Trash />
+            {t("monitors.view.buttons.delete")}
+          </Button>
         </div>
 
         {typeDisabledReason && (
@@ -600,15 +645,12 @@ const MonitorPageContent = () => {
           </p>
         )}
 
-        <div className="text-white space-y-6 mt-4">
-          <div className="grid grid-cols-4 gap-4 mb-4">
-            <Card
-              className={clsx(
-                "p-4 rounded-xl gap-1 col-span-4",
-                hasCertCheckExpire ? "lg:col-span-1" : "lg:col-span-1"
-              )}
-            >
-              <div className="font-semibold">{t("monitors.view.current_status")}</div>
+        {monitor?.type === "manual" && <ManualStatus monitor={monitor} />}
+
+        <div className="space-y-4">
+          <div className={cn("grid grid-cols-2 gap-4", CARD_COLUMNS[Number(hasCertCheckExpire) + Number(showDomain)])}>
+            <Card className="gap-1 px-5 py-4">
+              <div className="text-sm text-muted-foreground">{t("monitors.view.current_status")}</div>
               {running ? (
                 <div
                   className={cn(
@@ -623,7 +665,7 @@ const MonitorPageContent = () => {
               )}
 
               {running && lastImportantHeartbeatDuration > 0 && (
-                <div className="text-sm text-gray-400">{lihText}</div>
+                <div className="text-sm text-muted-foreground">{lihText}</div>
               )}
               {running && (
                 <StaleMarker
@@ -632,7 +674,7 @@ const MonitorPageContent = () => {
                 />
               )}
               {!running && lastHeartbeat?.time && (
-                <div className="text-sm text-gray-400">
+                <div className="text-sm text-muted-foreground">
                   {formatDuration(
                     dayjs().diff(dayjs(lastHeartbeat?.time), "milliseconds"),
                     t
@@ -641,15 +683,51 @@ const MonitorPageContent = () => {
               )}
             </Card>
 
+            <Card className="gap-1 px-4 sm:px-5 py-4">
+              <div className="text-sm text-muted-foreground">{t("monitors.view.last_check")}</div>
+              <div className="text-xl font-semibold sm:text-2xl tabular-nums">
+                {lastHeartbeat?.time
+                  ? formatDateToTimezone(lastHeartbeat.time, timezone, {
+                      year: undefined,
+                      month: undefined,
+                      day: undefined,
+                    })
+                  : <NoData />}
+              </div>
+              {/* A time alone reads as today's, so an older check, such as a paused monitor's, shows its date */}
+              {lastHeartbeat?.time && Date.now() - new Date(lastHeartbeat.time).getTime() > DAY_MS && (
+                <div className="text-sm text-muted-foreground tabular-nums">
+                  {formatDateToTimezone(lastHeartbeat.time, timezone, {
+                    hour: undefined,
+                    minute: undefined,
+                    second: undefined,
+                  })}
+                </div>
+              )}
+              {lastHeartbeat?.status === 1 && (
+                <div className="text-sm text-muted-foreground tabular-nums">
+                  {lastHeartbeat.ping} {t("timezone.ms")}
+                </div>
+              )}
+            </Card>
+
+            <Card className="gap-1 px-5 py-4">
+              <div className="text-sm text-muted-foreground">{t("monitors.view.check_every")}</div>
+              <div className="text-2xl font-semibold tabular-nums">
+                {monitor?.interval}{" "}
+                <span className="text-base font-normal text-muted-foreground">{t("monitors.view.seconds")}</span>
+              </div>
+            </Card>
+
             {/* Certificate Information Card - Show for HTTPS and SMTP monitors */}
             {hasCertCheckExpire && (
-              <Card className="p-4 rounded-xl gap-1 col-span-4 lg:col-span-1">
-                <div className="font-semibold flex items-center gap-2">
+              <Card className="gap-1 px-5 py-4">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Shield className="w-4 h-4" />
                   {t("monitors.view.certificate")}
                 </div>
                 {tlsLoading ? (
-                  <div className="flex items-center gap-2 text-sm text-gray-400">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Loader2 className="w-4 h-4 animate-spin" />
                     {t("common.loading")}
                   </div>
@@ -660,21 +738,21 @@ const MonitorPageContent = () => {
                         "font-semibold text-lg",
                         tlsInfo.certInfo.daysRemaining &&
                           tlsInfo.certInfo.daysRemaining > 30 &&
-                          "text-green-400",
+                          "text-status-up",
                         tlsInfo.certInfo.daysRemaining &&
                           tlsInfo.certInfo.daysRemaining <= 30 &&
                           tlsInfo.certInfo.daysRemaining > 7 &&
-                          "text-yellow-400",
+                          "text-status-pending",
                         tlsInfo.certInfo.daysRemaining &&
                           tlsInfo.certInfo.daysRemaining <= 7 &&
-                          "text-red-400"
+                          "text-status-down"
                       )}
                     >
                       {tlsInfo.certInfo.daysRemaining
                         ? `${tlsInfo.certInfo.daysRemaining} ${t("common.days")}`
                         : t("common.unknown")}
                     </div>
-                    <div className="text-xs text-gray-400">
+                    <div className="text-xs text-muted-foreground">
                       {tlsInfo.certInfo.validTo && (
                         <>
                           {t("common.expires")}{" "}
@@ -686,82 +764,94 @@ const MonitorPageContent = () => {
                     </div>
                     {tlsInfo.certInfo.daysRemaining &&
                       tlsInfo.certInfo.daysRemaining <= 30 && (
-                        <div className="flex items-center gap-1 text-xs text-yellow-400">
+                        <div className="flex items-center gap-1 text-xs text-status-pending">
                           <AlertTriangle className="w-3 h-3" />
                           {t("monitors.view.expiring_soon")}
                         </div>
                       )}
                   </div>
                 ) : (
-                  <div className="text-sm text-gray-400">
+                  <div className="text-sm text-muted-foreground">
                     {t("monitors.view.no_certificate_data")}
                   </div>
                 )}
               </Card>
             )}
 
-            <Card
-              className={clsx(
-                "p-4 rounded-xl gap-2 col-span-4",
-                hasCertCheckExpire ? "lg:col-span-2" : "lg:col-span-3"
-              )}
-            >
-              {showLocations && id ? (
-                <LocationsSection
-                  monitorId={id}
-                  monitorType={monitor?.type ?? ""}
-                  locations={locations}
-                  unsupportedProbeIds={monitor ? unsupportedProbeIds(monitor) : []}
-                  liveHeartbeats={liveHeartbeats}
-                  instanceHostnames={instanceHostnames}
-                />
-              ) : (
-                <>
-                  <div className="text-white font-semibold">{t("monitors.view.live_status")}</div>
-                  <BarHistory data={heartbeatData} instanceHostnames={instanceHostnames} />
-                </>
-              )}
-              <div className="text-sm text-gray-400">
-                {t("monitors.view.check_every")} {monitor?.interval} {t("monitors.view.seconds")}
-              </div>
-            </Card>
+            {showDomain && id && <DomainCard monitorId={id} running={running} />}
           </div>
+
+          <Card className="gap-3 px-5 py-4">
+            {showLocations && id ? (
+              <LocationsSection
+                monitorId={id}
+                monitorType={monitor?.type ?? ""}
+                locations={locations}
+                unsupportedProbeIds={monitor ? unsupportedProbeIds(monitor) : []}
+                liveHeartbeats={liveHeartbeats}
+                instanceHostnames={instanceHostnames}
+              />
+            ) : (
+              <>
+                <div className="text-sm text-muted-foreground">{t("monitors.view.live_status")}</div>
+                <BarHistory barHeight={32} data={heartbeatData} instanceHostnames={instanceHostnames} />
+              </>
+            )}
+          </Card>
+
+          <Chart
+            id={id!}
+            locations={showLocations ? locations : undefined}
+            slowResponseThresholdMs={
+              monitor?.slow_response_mode === "fixed"
+                ? monitor?.slow_response_threshold_ms ?? null
+                : null
+            }
+          />
+
+          <Card className="gap-4 pt-4 pb-5">
+            <CardHeader className="px-5">
+              <CardTitle>{t("probes.availability.title")}</CardTitle>
+            </CardHeader>
+            <CardContent className="px-0">
+              <div className="grid grid-cols-2 gap-y-4 lg:grid-cols-4">
+                {dataStats.map((item) => {
+                  return (
+                    <div
+                      key={item.label}
+                      className="flex flex-col gap-1.5 border-l px-5 first:border-l-0 max-lg:odd:border-l-0"
+                    >
+                      <span className="text-xs text-muted-foreground">
+                        {item.label}
+                      </span>
+                      <span className="text-xl font-semibold leading-none tabular-nums sm:text-2xl">
+                        {item.value == null ? (
+                          <NoData />
+                        ) : (
+                          <>
+                            {item.value.toLocaleString()}{" "}
+                            <span className="text-sm font-normal text-muted-foreground">
+                              %
+                            </span>
+                          </>
+                        )}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
-        <Card className="mb-4">
-          <CardContent className="">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
-              {dataStats.map((item) => {
-                return (
-                  <div
-                    key={item.label}
-                    className="flex flex-1 flex-col justify-center gap-1 px-4 py-2 text-left md:border-l md:odd:border-l-0 lg:first:border-l-0"
-                  >
-                    <span className="text-xs text-muted-foreground">
-                      {item.label}
-                    </span>
-                    <span className="text-xl font-bold leading-none sm:text-3xl">
-                      {item.value == null ? (
-                        <NoData />
-                      ) : (
-                        <>
-                          {item.value.toLocaleString()}{" "}
-                          <span className="text-sm font-normal text-muted-foreground">
-                            %
-                          </span>
-                        </>
-                      )}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Chart id={id!} locations={showLocations ? locations : undefined} />
-
-        {id && <ImportantNotificationsList monitorId={id} instanceHostnames={instanceHostnames} />}
+        {id && (
+          <ImportantNotificationsList
+            monitorId={id}
+            showAll={showAllChecks}
+            onShowAllChange={setShowAllChecks}
+            instanceHostnames={instanceHostnames}
+          />
+        )}
       </div>
 
       <AlertDialog open={showConfirmDelete}>

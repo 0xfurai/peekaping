@@ -14,7 +14,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { putAuthPasswordMutation } from "@/api/@tanstack/react-query.gen";
 import { toast } from "sonner";
 import { useMutation } from "@tanstack/react-query";
-import { TypographyH4 } from "@/components/ui/typography";
+import { FormSection } from "@/components/section-card";
 import { commonMutationErrorHandler } from "@/lib/utils";
 import { createNewPasswordSchema } from "@/lib/password";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
@@ -65,12 +65,11 @@ const UpdatePassword = () => {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <TypographyH4>{t("security.update_password.title")}</TypographyH4>
+    <FormSection title={t("security.update_password.title")}>
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
-          className="space-y-6 max-w-[600px]"
+          className="space-y-5"
         >
           <FormField
             control={form.control}
@@ -129,7 +128,7 @@ const UpdatePassword = () => {
           <Button type="submit">{t("security.update_password.form.update_password_button")}</Button>
         </form>
       </Form>
-    </div>
+    </FormSection>
   );
 };
 

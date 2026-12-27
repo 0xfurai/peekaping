@@ -32,6 +32,7 @@ func RegisterDependencies(container *dig.Container) error {
 		logger *zap.SugaredLogger,
 	) *AuthChain {
 		return NewAuthChain(jwtMiddleware, apiKeyMiddleware, workspaces, users, trustedProxies, logger).
-			WithAPIRateLimits(cfg.APIRateLimitPerWorkspace, cfg.APIRateLimitPerAPIKey, cfg.APIRateLimitWindow)
+			WithAPIRateLimits(cfg.APIRateLimitPerWorkspace, cfg.APIRateLimitPerAPIKey, cfg.APIRateLimitWindow).
+			WithLoginOff(cfg.DisableAuth)
 	})
 }

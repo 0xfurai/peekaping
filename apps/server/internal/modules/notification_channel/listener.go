@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"peekaping/internal/modules/certificate"
+	"peekaping/internal/modules/domain_expiry"
 	"peekaping/internal/modules/events"
 	"peekaping/internal/modules/heartbeat"
 	"peekaping/internal/modules/monitor"
@@ -92,6 +93,7 @@ func (l *NotificationEventListener) Subscribe(eventBus events.EventBus) {
 	subscriber := events.NewSubscriber(eventBus, "notification", events.SubscriberWorkers(notificationWorkers))
 	events.Subscribe(subscriber, events.ImportantHeartbeat, l.handleNotifyEvent)
 	events.Subscribe(subscriber, certificate.CertificateExpiry, l.handleCertificateExpiryEvent)
+	events.Subscribe(subscriber, domain_expiry.DomainExpiry, l.handleDomainExpiryEvent)
 	events.Subscribe(subscriber, stale.MonitorStale, func(ctx context.Context, staleEvent stale.Event) {
 		l.handleStaleMonitorEvent(ctx, staleEvent, false)
 	})
@@ -103,6 +105,12 @@ func (l *NotificationEventListener) Subscribe(eventBus events.EventBus) {
 	})
 	events.Subscribe(subscriber, probe.ProbeOnline, func(ctx context.Context, probeEvent probe.Event) {
 		l.handleProbeEvent(ctx, probeEvent, true)
+	})
+	events.Subscribe(subscriber, events.SlowResponse, func(ctx context.Context, slowEvent shared.SlowResponseEvent) {
+		l.handleSlowResponseEvent(ctx, slowEvent, false)
+	})
+	events.Subscribe(subscriber, events.SlowResponseRecovered, func(ctx context.Context, slowEvent shared.SlowResponseEvent) {
+		l.handleSlowResponseEvent(ctx, slowEvent, true)
 	})
 }
 
@@ -266,6 +274,151 @@ func (l *NotificationEventListener) handleCertificateExpiryEvent(ctx context.Con
 	// A certificate expiry notification carries no heartbeat
 	message := l.formatCertificateExpiryMessage(&certEvent, monitorModel)
 	l.sendToChannels(ctx, notificationChannels, message, monitorModel, nil)
+}
+
+// handleDomainExpiryEvent notifies that a domain is close to its expiry, or has expired. The
+// monitors that watch it may share channels: each channel is told once, and not at all when it was
+// told already for another monitor on the domain.
+func (l *NotificationEventListener) handleDomainExpiryEvent(ctx context.Context, event domain_expiry.Event) {
+	l.logger.Infof("Domain expiry event received for domain: %s", event.Domain)
+
+	told := l.channelsOf(ctx, event.NotifiedMonitorIDs)
+
+	// The notification of a channel carries the first of its monitors
+	channels := map[string][]*Model{}
+	var carriers []*monitor.Model
+	var names []string
+	for _, monitorID := range event.MonitorIDs {
+		linked, monitorModel := l.findChannels(ctx, monitorID)
+		// It may have been paused, or the setting turned off, since the pass that found the date
+		if monitorModel == nil || !monitorModel.Active || !monitorModel.DomainExpiryNotification {
+			continue
+		}
+		monitorModel.ExpiringDomain = event.Domain
+		carriers = append(carriers, monitorModel)
+		names = append(names, monitorModel.Name)
+		for _, channel := range linked {
+			if !told[channel.ID] {
+				told[channel.ID] = true
+				channels[monitorID] = append(channels[monitorID], channel)
+			}
+		}
+	}
+
+	message := domainExpiryMessage(event, names)
+	for _, carrier := range carriers {
+		// A domain expiry notification carries no heartbeat
+		l.sendToChannels(ctx, channels[carrier.ID], message, carrier, nil)
+	}
+}
+
+// channelsOf returns the IDs of the channels linked to any of the monitors
+func (l *NotificationEventListener) channelsOf(ctx context.Context, monitorIDs []string) map[string]bool {
+	channels := map[string]bool{}
+	for _, monitorID := range monitorIDs {
+		links, err := l.monitorNotificationService.FindByMonitorID(ctx, monitorID)
+		if err != nil {
+			l.logger.Errorf("Failed to get monitor-notification records: %v", err)
+			continue
+		}
+		for _, link := range links {
+			channels[link.NotificationID] = true
+		}
+	}
+	return channels
+}
+
+// maxNamedMonitors is how many of the monitors on a domain its notification names
+const maxNamedMonitors = 10
+
+// domainExpiryMessage says when the domain expires and which monitors are on it
+func domainExpiryMessage(event domain_expiry.Event, monitors []string) string {
+	date := event.ExpiresAt.UTC().Format("2006-01-02 15:04 UTC")
+	var message string
+	switch event.DaysRemaining {
+	case 0:
+		message = fmt.Sprintf("Domain %s has expired\n\nExpired on: %s", event.Domain, date)
+	case 1:
+		message = fmt.Sprintf("Domain %s expires within 1 day\n\nExpires on: %s", event.Domain, date)
+	default:
+		message = fmt.Sprintf("Domain %s expires in %d days\n\nExpires on: %s", event.Domain, event.DaysRemaining, date)
+	}
+
+	label, more := "Monitor", ""
+	if len(monitors) > 1 {
+		label = "Monitors"
+	}
+	if len(monitors) > maxNamedMonitors {
+		more = fmt.Sprintf(" (+%d more)", len(monitors)-maxNamedMonitors)
+		monitors = monitors[:maxNamedMonitors]
+	}
+	return message + fmt.Sprintf("\n%s: %s%s", label, strings.Join(monitors, ", "), more)
+}
+
+func (l *NotificationEventListener) handleSlowResponseEvent(ctx context.Context, slowEvent shared.SlowResponseEvent, recovered bool) {
+	l.logger.Infof("Slow response event received for monitor: %s (recovered: %t)", slowEvent.MonitorID, recovered)
+
+	notificationChannels, monitorModel := l.findChannels(ctx, slowEvent.MonitorID)
+	if monitorModel == nil {
+		return
+	}
+
+	message := formatSlowResponseMessage(&slowEvent, monitorModel, recovered)
+	noticed := *monitorModel
+	noticed.SlowResponseNotice = &shared.SlowResponseNotice{ProbeID: slowEvent.ProbeID, Recovered: recovered}
+	// A slow-response notification carries no heartbeat so it doesn't masquerade as an outage status change
+	l.sendToChannels(ctx, notificationChannels, message, &noticed, nil)
+}
+
+func slowResponseLocationSuffix(m *monitor.Model, probeID string) string {
+	if m == nil || len(m.Locations) <= 1 || probeID == "" {
+		return ""
+	}
+	probeName := probeID
+	for _, loc := range m.Locations {
+		if loc.ProbeID == probeID && loc.ProbeName != "" {
+			probeName = loc.ProbeName
+			break
+		}
+	}
+	return fmt.Sprintf(" at %s", probeName)
+}
+
+func slowResponseDetail(e *shared.SlowResponseEvent) string {
+	detail := fmt.Sprintf("threshold: %d ms", e.ThresholdMs)
+	if e.Mode == shared.SlowResponseModeBaseline && e.BaselineAvgMs != nil && e.Multiplier != nil {
+		detail = fmt.Sprintf("threshold: %d ms, %.1fx 24h avg of %.0f ms", e.ThresholdMs, *e.Multiplier, *e.BaselineAvgMs)
+	}
+	if e.ConsecutiveCount > 1 {
+		detail += fmt.Sprintf(", %d consecutive slow checks", e.ConsecutiveCount)
+	}
+	return detail
+}
+
+func formatSlowResponseMessage(e *shared.SlowResponseEvent, m *monitor.Model, recovered bool) string {
+	locationSuffix := slowResponseLocationSuffix(m, e.ProbeID)
+	monitorName := e.MonitorName
+	if monitorName == "" && m != nil {
+		monitorName = m.Name
+	}
+
+	if recovered {
+		return fmt.Sprintf(
+			"✅ Response Time Recovered: %s%s is back to normal at %d ms (threshold: %d ms)",
+			monitorName,
+			locationSuffix,
+			e.PingMs,
+			e.ThresholdMs,
+		)
+	}
+
+	return fmt.Sprintf(
+		"⚠️ Slow Response Warning: %s%s took %d ms (%s)",
+		monitorName,
+		locationSuffix,
+		e.PingMs,
+		slowResponseDetail(e),
+	)
 }
 
 // findChannels returns the notification channels linked to a monitor, and the monitor with its

@@ -36,21 +36,23 @@ var update = flag.Bool("update", false, "rewrite the golden files in testdata/re
 // The notification the golden cases send. Times are UTC, so formatted times don't depend on the machine.
 var (
 	goldenMonitor = &monitor.Model{
-		ID:           "mon-1",
-		Type:         "http",
-		Name:         "Public API",
-		Interval:     60,
-		Timeout:      16,
-		MaxRetries:   3,
-		Active:       true,
-		Status:       shared.MonitorStatusDown,
-		Config:       `{"url":"https://api.example.com/health","method":"GET"}`,
-		LocationRule: shared.LocationRuleAny,
-		ProbeIDs:     []string{"local"},
-		Locations:    []shared.MonitorLocation{{ProbeID: "local", ProbeName: "Local", Online: true}},
-		Tags:         []string{"severity:critical", "team:core"},
-		CreatedAt:    time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
-		UpdatedAt:    time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
+		ID:                      "mon-1",
+		Type:                    "http",
+		Name:                    "Public API",
+		Interval:                60,
+		Timeout:                 16,
+		MaxRetries:              3,
+		Active:                  true,
+		Status:                  shared.MonitorStatusDown,
+		Config:                  `{"url":"https://api.example.com/health","method":"GET"}`,
+		LocationRule:            shared.LocationRuleAny,
+		SlowResponseMode:        shared.SlowResponseModeOff,
+		SlowResponseConsecutive: shared.DefaultSlowResponseConsecutive,
+		ProbeIDs:                []string{"local"},
+		Locations:               []shared.MonitorLocation{{ProbeID: "local", ProbeName: "Local", Online: true}},
+		Tags:                    []string{"severity:critical", "team:core"},
+		CreatedAt:               time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
+		UpdatedAt:               time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
 	}
 	goldenDown = &heartbeat.Model{
 		ID:        "hb-1",
@@ -102,6 +104,11 @@ const goldenCertMessage = "🚨 Certificate Expiry Warning\n\n" +
 	"Valid for: api.example.com\n" +
 	"Issuer: CN=R11,O=Let's Encrypt,C=US"
 
+// goldenDomainMessage is the message the listener builds for a domain expiry notification
+const goldenDomainMessage = "Domain example.com expires in 14 days\n\n" +
+	"Expires on: 2026-10-31 09:30 UTC\n" +
+	"Monitor: Public API"
+
 // goldenEvent is what triggers a golden case's notification
 type goldenEvent int
 
@@ -112,6 +119,8 @@ const (
 	upEvent
 	// certExpiryEvent is a certificate expiry notification, which carries no heartbeat
 	certExpiryEvent
+	// domainExpiryEvent is a domain expiry notification, which carries no heartbeat
+	domainExpiryEvent
 	// probeOfflineEvent is a probe going offline, sent with a stand-in monitor and no heartbeat
 	probeOfflineEvent
 	// probeOnlineEvent is a probe coming back online, sent with a stand-in monitor and no heartbeat
@@ -184,6 +193,7 @@ func nopLogger() *zap.SugaredLogger {
 var goldenAppConfig = installsettings.Static(&config.Config{ClientURL: "https://peekaping.example.com/"})
 
 var (
+	apprise          = func(c *http.Client) goldenSender { return NewAppriseSender(nopLogger(), c) }
 	discord          = func(c *http.Client) goldenSender { return NewDiscordSender(nopLogger(), c) }
 	googleChat       = func(c *http.Client) goldenSender { return NewGoogleChatSender(nopLogger(), goldenAppConfig, c) }
 	googleChatNoLink = func(c *http.Client) goldenSender { return NewGoogleChatSender(nopLogger(), nil, c) }
@@ -212,6 +222,23 @@ var (
 )
 
 var goldenCases = []goldenCase{
+	{name: "apprise_urls_down", sender: apprise, event: downEvent,
+		config: `{"server_url": "https://apprise.example.com/", "send_to": "urls", "apprise_urls": "tgram://bot-token/42"}`},
+	{name: "apprise_config_key_up", sender: apprise, event: upEvent,
+		config: `{"server_url": "https://user:pass@example.com/apprise", "send_to": "config_key", "config_key": "home_ops-1", "tags": " ops, family ", "format": "markdown", "title": "{{ name }} is {{ status }}", "custom_message": "**{{ msg }}** in {{ ping }} ms"}`},
+	// Tags belong to a saved configuration, so a channel that sends to URLs leaves them out
+	{name: "apprise_pending", sender: apprise, event: pendingEvent,
+		config: `{"server_url": "https://apprise.example.com", "send_to": "urls", "apprise_urls": "tgram://bot-token/42", "tags": "ops"}`},
+	{name: "apprise_certificate_expiry", sender: apprise, event: certExpiryEvent,
+		config: `{"server_url": "https://apprise.example.com", "send_to": "config_key", "config_key": "home"}`},
+	{name: "apprise_probe_offline", sender: apprise, event: probeOfflineEvent,
+		config: `{"server_url": "https://apprise.example.com", "send_to": "config_key", "config_key": "home"}`},
+	{name: "apprise_probe_online", sender: apprise, event: probeOnlineEvent,
+		config: `{"server_url": "https://apprise.example.com", "send_to": "config_key", "config_key": "home"}`},
+	// A template that can't be rendered falls back to the text as it was written
+	{name: "apprise_invalid_templates_down", sender: apprise, event: downEvent,
+		config: `{"server_url": "https://apprise.example.com", "send_to": "config_key", "config_key": "home", "title": "{{ name | nofilter }}", "custom_message": "{{ msg | nofilter }}"}`},
+
 	{name: "discord_down", sender: discord, event: downEvent,
 		config: `{"webhook_url": "https://discord.com/api/webhooks/123/token", "bot_display_name": "Peekaping", "custom_message_prefix": "@here"}`},
 	{name: "discord_thread_up", sender: discord, event: upEvent,
@@ -219,6 +246,8 @@ var goldenCases = []goldenCase{
 	{name: "discord_forum_post_down", sender: discord, event: downEvent,
 		config: `{"webhook_url": "https://discord.com/api/webhooks/123/token", "message_type": "send_to_new_forum_post", "thread_name": "API outage"}`},
 	{name: "discord_certificate_expiry", sender: discord, event: certExpiryEvent,
+		config: `{"webhook_url": "https://discord.com/api/webhooks/123/token"}`},
+	{name: "discord_domain_expiry", sender: discord, event: domainExpiryEvent,
 		config: `{"webhook_url": "https://discord.com/api/webhooks/123/token"}`},
 	// Without a thread ID the webhook URL stays as it is
 	{name: "discord_thread_without_id_down", sender: discord, event: downEvent,
@@ -260,6 +289,9 @@ var goldenCases = []goldenCase{
 		config: `{"grafana_oncall_url": "https://oncall.example.com/integrations/v1/formatted_webhook/abc/"}`},
 	// Known issue: without a heartbeat the alert is titled "General notification"
 	{name: "grafana_oncall_certificate_expiry", sender: grafanaOncall, event: certExpiryEvent,
+		config: `{"grafana_oncall_url": "https://oncall.example.com/integrations/v1/formatted_webhook/abc/"}`},
+	// The domain has an alert group of its own, which the monitor's Up leaves open
+	{name: "grafana_oncall_domain_expiry", sender: grafanaOncall, event: domainExpiryEvent,
 		config: `{"grafana_oncall_url": "https://oncall.example.com/integrations/v1/formatted_webhook/abc/"}`},
 
 	{name: "grafana_oncall_pending", sender: grafanaOncall, event: pendingEvent,
@@ -350,6 +382,9 @@ var goldenCases = []goldenCase{
 
 	{name: "opsgenie_down", sender: opsgenie, event: downEvent,
 		config: `{"region": "us", "api_key": "genie-key", "priority": 2}`},
+	// A channel made through the API can leave the priority out
+	{name: "opsgenie_down_without_priority", sender: opsgenie, event: downEvent,
+		config: `{"region": "us", "api_key": "genie-key"}`},
 	{name: "opsgenie_eu_up", sender: opsgenie, event: upEvent,
 		config: `{"region": "eu", "api_key": "genie-key", "priority": 2}`},
 	// The alias is the probe's, not the test alert's, and the channel's priority applies
@@ -361,6 +396,9 @@ var goldenCases = []goldenCase{
 	// Known issue: without a heartbeat Opsgenie sends a test alert, with the test alias and
 	// P5, so every monitor's certificate expiry notification merges into one alert
 	{name: "opsgenie_certificate_expiry", sender: opsgenie, event: certExpiryEvent,
+		config: `{"region": "us", "api_key": "genie-key", "priority": 3}`},
+	// The domain has an alert of its own, which the monitor's Up leaves open
+	{name: "opsgenie_domain_expiry", sender: opsgenie, event: domainExpiryEvent,
 		config: `{"region": "us", "api_key": "genie-key", "priority": 3}`},
 
 	{name: "pagerduty_down", sender: pagerDuty, event: downEvent,
@@ -381,6 +419,9 @@ var goldenCases = []goldenCase{
 	// Known issue: the dedup key is the monitor's, so this merges into an open Down incident
 	// and the next Up resolves it
 	{name: "pagerduty_certificate_expiry", sender: pagerDuty, event: certExpiryEvent,
+		config: `{"pagerduty_integration_key": "routing-key", "pagerduty_integration_url": "https://events.pagerduty.com/v2/enqueue"}`},
+	// The domain has an incident of its own, which the monitor's Up leaves open
+	{name: "pagerduty_domain_expiry", sender: pagerDuty, event: domainExpiryEvent,
 		config: `{"pagerduty_integration_key": "routing-key", "pagerduty_integration_url": "https://events.pagerduty.com/v2/enqueue"}`},
 	{name: "pagerduty_pending", sender: pagerDuty, event: pendingEvent,
 		config: `{"pagerduty_integration_key": "routing-key", "pagerduty_integration_url": "https://events.pagerduty.com/v2/enqueue"}`},
@@ -405,6 +446,9 @@ var goldenCases = []goldenCase{
 	{name: "pagertree_probe_online_without_auto_resolve", sender: pagerTree, event: probeOnlineEvent,
 		config: `{"integrationUrl": "https://api.pagertree.com/integration/int_123"}`},
 	{name: "pagertree_certificate_expiry", sender: pagerTree, event: certExpiryEvent,
+		config: `{"integrationUrl": "https://api.pagertree.com/integration/int_123"}`},
+	// The domain has an alert of its own, which the monitor's Up leaves open
+	{name: "pagertree_domain_expiry", sender: pagerTree, event: domainExpiryEvent,
 		config: `{"integrationUrl": "https://api.pagertree.com/integration/int_123"}`},
 	// Only a Down, or an Up with auto-resolve, sends an alert
 	{name: "pagertree_pending", sender: pagerTree, event: pendingEvent,
@@ -713,6 +757,8 @@ func goldenNotification(event goldenEvent) (string, *monitor.Model, *heartbeat.M
 		return goldenUp.Msg, goldenMonitor, goldenUp
 	case certExpiryEvent:
 		return goldenCertMessage, goldenMonitor, nil
+	case domainExpiryEvent:
+		return goldenDomainMessage, goldenMonitorWith(func(m *monitor.Model) { m.ExpiringDomain = "example.com" }), nil
 	case probeOfflineEvent:
 		return goldenProbeOfflineMessage, goldenProbeOffline, nil
 	case probeOnlineEvent:

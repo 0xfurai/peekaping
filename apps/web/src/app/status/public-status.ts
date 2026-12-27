@@ -29,3 +29,19 @@ export const statusShownFor = <S extends number | undefined>(
   monitor: Pick<StatusPageMonitorWithHeartbeatsAndUptimeDto, "active">,
   status: S
 ): S | typeof NOT_MONITORED => (isPublicMonitorChecked(monitor) ? status : NOT_MONITORED);
+
+// The monitors of a public page as it lists them: those in no section, and then each section with
+// its own, in the page's order. A section with no monitor to show is left out. A monitor of a
+// section the page doesn't name is listed with those in none.
+export const bySection = <T extends { section_id: string }>(
+  sections: { id: string; name: string }[],
+  monitors: T[]
+) => {
+  const named = new Set(sections.map((section) => section.id));
+  return {
+    outside: monitors.filter((monitor) => !named.has(monitor.section_id)),
+    sections: sections
+      .map((section) => ({ ...section, monitors: monitors.filter((monitor) => monitor.section_id === section.id) }))
+      .filter((section) => section.monitors.length > 0),
+  };
+};

@@ -37,7 +37,7 @@ export default function GrafanaOncallForm() {
                   href="https://grafana.com/docs/oncall/latest/integrations/webhook/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline text-blue-600"
+                  className="underline text-link"
                 >
                   https://grafana.com/docs/oncall/latest/integrations/webhook/
                 </a>

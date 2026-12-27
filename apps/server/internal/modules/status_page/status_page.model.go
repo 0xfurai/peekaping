@@ -29,10 +29,17 @@ type Model struct {
 	Published           bool           `json:"published"`
 	ShowLocations       bool           `json:"show_locations"`
 	FooterText          string         `json:"footer_text"`
+	CustomCSS           string         `json:"custom_css"`
 	AutoRefreshInterval int            `json:"auto_refresh_interval"`
 
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// Section is a named part of a status page. Which monitors are in it is on the page's monitor links.
+type Section struct {
+	ID   string
+	Name string
 }
 
 type UpdateModel struct {
@@ -44,5 +51,6 @@ type UpdateModel struct {
 	Published           *bool   `json:"published,omitempty"`
 	ShowLocations       *bool   `json:"show_locations,omitempty"`
 	FooterText          *string `json:"footer_text,omitempty"`
+	CustomCSS           *string `json:"custom_css,omitempty"`
 	AutoRefreshInterval *int    `json:"auto_refresh_interval,omitempty"`
 }

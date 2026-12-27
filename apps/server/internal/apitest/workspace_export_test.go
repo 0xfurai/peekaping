@@ -188,7 +188,7 @@ func TestWorkspaceExport_AWorkspaceWithNothingInItExportsEmptyArrays(t *testing.
 	require.Equal(t, http.StatusOK, res.Code, res.Body.String())
 	var raw map[string]json.RawMessage
 	require.NoError(t, json.Unmarshal(res.Body.Bytes(), &raw))
-	for _, key := range []string{"tags", "proxies", "notificationChannels", "monitors", "maintenances", "statusPages"} {
+	for _, key := range []string{"tags", "proxies", "notificationChannels", "monitorGroups", "monitors", "maintenances", "statusPages"} {
 		assert.JSONEq(t, "[]", string(raw[key]), key)
 	}
 	doc := a.exportDocument(t, owner)

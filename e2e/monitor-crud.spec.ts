@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { targetHost, targetPort, targetURL } from './support/fake-target';
+import { targetHost, targetPort, targetURL, targetWebSocketURL } from './support/fake-target';
 
 const randomMonitorName = () => `Test Monitor ${Math.random().toString(36).substring(2, 15)}`;
 
@@ -46,6 +46,11 @@ const monitorForms: Record<string, MonitorForm> = {
     option: 'TCP Port Monitor',
     inputs: { host: targetHost, port: targetPort },
   },
+  WebSocket: {
+    option: 'WebSocket Monitor',
+    inputs: { url: targetWebSocketURL('monitor-crud'), headers: '{"X-Test": "1"}', subprotocols: 'mqtt, graphql-ws' },
+    checkboxes: { 'Ignore TLS/SSL errors': true, 'Ignore a wrong Sec-WebSocket-Accept header': true },
+  },
   Ping: {
     option: 'Ping Monitor (ICMP)',
     inputs: { host: targetHost, packet_size: 32 },
@@ -58,6 +63,10 @@ const monitorForms: Record<string, MonitorForm> = {
   Push: {
     // Push monitors generate their token, so there's nothing to fill.
     option: 'Push Monitor (external service calls a generated URL)',
+  },
+  Manual: {
+    option: 'Manual Monitor (you set the status yourself)',
+    selects: { Status: 'Down' },
   },
   Docker: {
     option: 'Docker Container',

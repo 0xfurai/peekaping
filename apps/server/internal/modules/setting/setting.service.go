@@ -167,6 +167,10 @@ func (s *WorkspaceServiceImpl) SetByKey(ctx context.Context, workspaceID workspa
 	return s.repository.SetByKey(ctx, workspaceID, key, entity)
 }
 
+func (s *WorkspaceServiceImpl) ReplaceByKey(ctx context.Context, workspaceID workspace.ID, key string, entity *Model) (*Model, error) {
+	return s.repository.ReplaceByKey(ctx, workspaceID, key, entity)
+}
+
 func (s *WorkspaceServiceImpl) DeleteByKey(ctx context.Context, workspaceID workspace.ID, key string) error {
 	return s.repository.DeleteByKey(ctx, workspaceID, key)
 }

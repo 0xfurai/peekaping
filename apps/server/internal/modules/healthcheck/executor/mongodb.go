@@ -159,7 +159,7 @@ func (m *MongoDBExecutor) checkCommandResult(monitor *Monitor, cfg *MongoDBConfi
 
 	// If no JSON path is provided, consider it successful
 	if cfg.JsonPath == "" {
-		m.logger.Infof("MongoDB command successful: %s", monitor.Name)
+		m.logger.Debugf("MongoDB command successful: %s", monitor.Name)
 		return resultOf(shared.MonitorStatusUp, "Command executed successfully")
 	}
 
@@ -182,14 +182,14 @@ func (m *MongoDBExecutor) checkCommandResult(monitor *Monitor, cfg *MongoDBConfi
 	}
 
 	// JSON path evaluation successful
-	m.logger.Infof("MongoDB JSON path evaluation successful: %s", monitor.Name)
+	m.logger.Debugf("MongoDB JSON path evaluation successful: %s", monitor.Name)
 	return resultOf(shared.MonitorStatusUp, "Command executed successfully and the jsonata expression produces a result")
 }
 
 // checkExpectedValue is Up when the value at the JSON path is the expected one, and Down otherwise
 func (m *MongoDBExecutor) checkExpectedValue(monitor *Monitor, cfg *MongoDBConfig, evaluatedResult interface{}) (shared.MonitorStatus, string) {
 	if m.isValueEqual(evaluatedResult, cfg.ExpectedValue) {
-		m.logger.Infof("MongoDB expected value matched: %s", monitor.Name)
+		m.logger.Debugf("MongoDB expected value matched: %s", monitor.Name)
 		return shared.MonitorStatusUp, "Command executed successfully and expected value was found"
 	}
 

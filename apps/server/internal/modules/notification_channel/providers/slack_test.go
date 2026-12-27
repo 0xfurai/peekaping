@@ -206,6 +206,12 @@ func TestSlackSender_RichMessageAddress(t *testing.T) {
 			wantSiteURL: "https://api.example.com/wiki/Foo_(bar)",
 		},
 		{
+			name:        "websocket url drops its secrets and is not a link",
+			monitorType: "websocket",
+			config:      `{"url": "wss://user:pass@api.example.com/feed?token=abc"}`,
+			wantField:   "*URL*\nwss://api.example.com/feed",
+		},
+		{
 			name:        "mrkdwn characters in the url are escaped in the field only",
 			monitorType: "http",
 			config:      `{"url": "https://example.com/a&b"}`,

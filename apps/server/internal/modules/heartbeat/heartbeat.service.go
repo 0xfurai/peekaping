@@ -12,7 +12,6 @@ import (
 type Service interface {
 	Create(ctx context.Context, entity *CreateUpdateDto) (*Model, error)
 	FindByID(ctx context.Context, id string) (*Model, error)
-	FindAll(ctx context.Context, page int, limit int) ([]*Model, error)
 	Delete(ctx context.Context, id string) error
 
 	FindUptimeStatsByMonitorID(ctx context.Context, monitorID string, periods map[string]time.Duration, now time.Time) (map[string]*float64, error)
@@ -75,20 +74,6 @@ func (mr *ServiceImpl) Create(ctx context.Context, entity *CreateUpdateDto) (*Mo
 
 func (mr *ServiceImpl) FindByID(ctx context.Context, id string) (*Model, error) {
 	return mr.repository.FindByID(ctx, id)
-}
-
-func (mr *ServiceImpl) FindAll(ctx context.Context, page int, limit int) ([]*Model, error) {
-	// Call the repository's FindAll method to retrieve paginated monitors
-	monitors, err := mr.repository.FindAll(ctx, page, limit)
-	if err != nil {
-		return nil, err
-	}
-
-	return monitors, nil
-}
-
-func (mr *ServiceImpl) FindActive(ctx context.Context) ([]*Model, error) {
-	return mr.repository.FindActive(ctx)
 }
 
 func (mr *ServiceImpl) Delete(ctx context.Context, id string) error {

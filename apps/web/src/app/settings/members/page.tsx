@@ -3,13 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { getWorkspaceMembersOptions } from "@/api/@tanstack/react-query.gen";
 import Layout from "@/layout";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { NewWorkspaceDialog } from "@/components/new-workspace-dialog";
 import { useCurrentAccess } from "@/hooks/useCurrentAccess";
 import { useMe } from "@/hooks/useMe";
@@ -31,8 +26,8 @@ const MembersPage = () => {
   const owners = members.filter((m) => m.role === "owner").length;
 
   return (
-    <Layout pageName={t("members.page_name")} isLoading={isLoading}>
-      <div className="max-w-3xl flex flex-col gap-6">
+    <Layout parent={{ title: t("navigation.settings"), to: "/settings" }} pageName={t("members.page_name")} isLoading={isLoading}>
+      <div className="flex flex-col gap-10">
         {canManageWorkspace && role && <InviteCard actor={role} />}
         {canManageWorkspace && <PendingInvitesCard />}
         {isError ? (
@@ -43,7 +38,7 @@ const MembersPage = () => {
         <LeaveCard role={role} owners={owners} />
         {/* With two or more workspaces the switcher has this action */}
         {(me?.workspaces?.length ?? 0) < 2 && (
-          <Card>
+          <SectionCard>
             <CardHeader>
               <CardTitle>{t("workspaces.new_title")}</CardTitle>
               <CardDescription>{t("workspaces.new_description")}</CardDescription>
@@ -53,7 +48,7 @@ const MembersPage = () => {
                 {t("workspaces.new")}
               </Button>
             </CardContent>
-          </Card>
+          </SectionCard>
         )}
       </div>
       <NewWorkspaceDialog open={creating} onOpenChange={setCreating} />

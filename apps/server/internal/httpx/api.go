@@ -14,6 +14,10 @@ import (
 // NoBody marks operations that do not consume a request body.
 type NoBody struct{}
 
+// BinaryBody marks an operation whose request body is a file as it is (application/octet-stream).
+// The handler reads it from the request.
+type BinaryBody struct{}
+
 // JWTOnly, SharedAuth and ProbeAuth are the security of an operation: each map is one way to sign
 // in, and any one of them is enough
 var JWTOnly = []map[string][]string{{"JwtAuth": {}}}
@@ -48,10 +52,11 @@ func (i *Input[B, P]) Decode() (B, error) {
 func (i *Input[B, P]) setRequest(r *http.Request) { i.Request = r }
 func (*Input[B, P]) bodyType() reflect.Type       { return reflect.TypeFor[B]() }
 
-// document is the request side of the operation: the body, unless it is NoBody, and the parameters
+// document is the request side of the operation: the body, if it is JSON, and the parameters. A
+// BinaryBody is documented by registry.extend, since oasome has only JSON bodies.
 func (*Input[B, P]) document() []oasome.RouteOption {
 	options := []oasome.RouteOption{oasome.Params[P]()}
-	if reflect.TypeFor[B]() != reflect.TypeFor[NoBody]() {
+	if body := reflect.TypeFor[B](); body != reflect.TypeFor[NoBody]() && body != reflect.TypeFor[BinaryBody]() {
 		options = append(options, oasome.Body[B]())
 	}
 	return options

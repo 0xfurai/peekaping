@@ -63,7 +63,7 @@ export default function OpsgenieForm() {
                   href="https://docs.opsgenie.com/docs/alert-api"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline text-blue-600"
+                  className="underline text-link"
                 >
                   https://docs.opsgenie.com/docs/alert-api
                 </a>

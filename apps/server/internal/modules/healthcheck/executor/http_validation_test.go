@@ -120,3 +120,40 @@ func TestHTTPConfigStructLevelValidation_BodyAndAuthTogether(t *testing.T) {
 
 	assert.Equal(t, []string{"Body:json", "TlsCert:required_with_auth_mtls", "TlsKey:required_with_auth_mtls"}, reportedHTTPErrors(t, config))
 }
+
+func TestHTTPConfigValidation_AcceptedStatusCodes(t *testing.T) {
+	config := func(accepted string) string {
+		return `{"url": "http://example.com", "method": "GET", "encoding": "json", "accepted_statuscodes": ` + accepted + `, "authMethod": "none"}`
+	}
+
+	tests := []struct {
+		name     string
+		accepted string
+		want     []string
+	}{
+		{name: "patterns", accepted: `["2XX", "3XX", "4XX", "5XX"]`},
+		{name: "one code", accepted: `["200"]`},
+		{name: "codes beside a pattern", accepted: `["2XX", "301", "404"]`},
+		{name: "the lowest and highest codes", accepted: `["100", "599"]`},
+		{name: "a code above 599", accepted: `["600"]`, want: []string{"AcceptedStatusCodes[0]:accepted_statuscode"}},
+		{name: "a code below 100", accepted: `["099"]`, want: []string{"AcceptedStatusCodes[0]:accepted_statuscode"}},
+		{name: "a code that isn't three digits", accepted: `["2000", "20", "+20", "2O0"]`, want: []string{
+			"AcceptedStatusCodes[0]:accepted_statuscode",
+			"AcceptedStatusCodes[1]:accepted_statuscode",
+			"AcceptedStatusCodes[2]:accepted_statuscode",
+			"AcceptedStatusCodes[3]:accepted_statuscode",
+		}},
+		{name: "a pattern the checks don't know", accepted: `["2xx", "1XX", "6XX"]`, want: []string{
+			"AcceptedStatusCodes[0]:accepted_statuscode",
+			"AcceptedStatusCodes[1]:accepted_statuscode",
+			"AcceptedStatusCodes[2]:accepted_statuscode",
+		}},
+		{name: "only the bad entry is reported", accepted: `["2XX", "abc"]`, want: []string{"AcceptedStatusCodes[1]:accepted_statuscode"}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, reportedHTTPErrors(t, config(tt.accepted)))
+		})
+	}
+}

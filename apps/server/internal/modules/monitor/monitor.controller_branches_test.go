@@ -48,6 +48,7 @@ type findAllCall struct {
 	active      *bool
 	status      *int
 	tagIds      []string
+	monitorType string
 }
 
 type heartbeatsCall struct {
@@ -76,8 +77,8 @@ func (s *branchService) MinCheckInterval(context.Context, workspace.ID) (int, er
 	return s.minimum, s.minimumErr
 }
 
-func (s *branchService) FindAll(_ context.Context, _ workspace.ID, page, limit int, q string, active *bool, status *int, tagIds []string) ([]*Model, error) {
-	s.findAllCalls = append(s.findAllCalls, findAllCall{page, limit, q, active, status, tagIds})
+func (s *branchService) FindAll(_ context.Context, _ workspace.ID, page, limit int, q string, active *bool, status *int, tagIds []string, monitorType string) ([]*Model, error) {
+	s.findAllCalls = append(s.findAllCalls, findAllCall{page, limit, q, active, status, tagIds, monitorType})
 	return nil, s.findAllErr
 }
 
@@ -93,7 +94,7 @@ func (s *branchService) GetStatPoints(_ context.Context, _ workspace.ID, id, pro
 
 func branchController(service Service) (*MonitorController, *observer.ObservedLogs) {
 	core, logs := observer.New(zap.DebugLevel)
-	return NewMonitorController(service, zap.New(core).Sugar(), unlinkedNotifications{}, unlinkedTags{}, nil, nil), logs
+	return NewMonitorController(service, zap.New(core).Sugar(), unlinkedNotifications{}, unlinkedTags{}, nil, nil, nil), logs
 }
 
 // branchCtx is the context of a request by an admin of the test workspace, which the controller
@@ -174,13 +175,15 @@ func TestControllerFindAllPassesTheQueryToTheService(t *testing.T) {
 		want  findAllCall
 	}{
 		{"defaults", "", findAllCall{page: 0, limit: 10}},
-		{"everything set", "page=2&limit=25&q=api&active=true&status=5&tag_ids=a,b",
-			findAllCall{page: 2, limit: 25, q: "api", active: &yes, status: &five, tagIds: []string{"a", "b"}}},
+		{"everything set", "page=2&limit=25&q=api&active=true&status=5&tag_ids=a,b&type=http",
+			findAllCall{page: 2, limit: 25, q: "api", active: &yes, status: &five, tagIds: []string{"a", "b"}, monitorType: "http"}},
 		{"inactive", "active=false", findAllCall{limit: 10, active: &no}},
 		{"status 0 is a status", "status=0", findAllCall{limit: 10, status: new(int)}},
 		{"tag IDs are trimmed and the empty ones dropped", "tag_ids=%20a%20,,%20,b",
 			findAllCall{limit: 10, tagIds: []string{"a", "b"}}},
 		{"only empty tag IDs leave no tag filter", "tag_ids=,%20,", findAllCall{limit: 10}},
+		{"type is trimmed", "type=%20http-keyword%20", findAllCall{limit: 10, monitorType: "http-keyword"}},
+		{"whitespace-only type leaves no type filter", "type=%20", findAllCall{limit: 10}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			service := &branchService{}
@@ -205,7 +208,7 @@ func TestControllerFindAllAnswers500WhenAReadFails(t *testing.T) {
 	})
 	t.Run("the links", func(t *testing.T) {
 		core, logs := observer.New(zap.DebugLevel)
-		controller := NewMonitorController(&branchService{}, zap.New(core).Sugar(), unlinkedNotifications{}, unlinkedTags{}, nil, nil)
+		controller := NewMonitorController(&branchService{}, zap.New(core).Sugar(), unlinkedNotifications{}, unlinkedTags{}, nil, nil, nil)
 		service := &listingService{monitors: []*Model{{ID: "mon-1"}}}
 		controller.monitorService = service
 		controller.monitorNotificationService = failingNotifications{}
@@ -222,7 +225,7 @@ type listingService struct {
 	monitors []*Model
 }
 
-func (s *listingService) FindAll(context.Context, workspace.ID, int, int, string, *bool, *int, []string) ([]*Model, error) {
+func (s *listingService) FindAll(context.Context, workspace.ID, int, int, string, *bool, *int, []string, string) ([]*Model, error) {
 	return s.monitors, nil
 }
 

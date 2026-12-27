@@ -36,17 +36,30 @@ type sqlModel struct {
 	RetryInterval  int    `bun:"retry_interval,notnull"`
 	ResendInterval int    `bun:"resend_interval,notnull"`
 	// LocationRule is any, all or at_least. LocationThreshold is set with at_least and NULL otherwise.
-	LocationRule      string               `bun:"location_rule,notnull"`
-	LocationThreshold *int                 `bun:"location_threshold"`
-	Active            bool                 `bun:"active,notnull"` // no Bun default: it would replace false with the column default
-	Status            shared.MonitorStatus `bun:"status,notnull,default:0"`
-	CreatedAt         time.Time            `bun:"created_at,nullzero,notnull,default:current_timestamp"`
-	UpdatedAt         time.Time            `bun:"updated_at,nullzero,notnull,default:current_timestamp"`
-	Config            string               `bun:"config"`
-	ProxyId           *string              `bun:"proxy_id"`
+	LocationRule      string `bun:"location_rule,notnull"`
+	LocationThreshold *int   `bun:"location_threshold"`
+	// DomainExpiryNotification has no Bun default either, as Active
+	DomainExpiryNotification bool                 `bun:"domain_expiry_notification,notnull"`
+	SlowResponseMode         string               `bun:"slow_response_mode,notnull"`
+	SlowResponseThresholdMs  *int                 `bun:"slow_response_threshold_ms"`
+	SlowResponseMultiplier   *float64             `bun:"slow_response_multiplier"`
+	SlowResponseMinMs        *int                 `bun:"slow_response_min_ms"`
+	SlowResponseConsecutive  int                  `bun:"slow_response_consecutive,notnull"`
+	UpsideDown               bool                 `bun:"upside_down,notnull"`
+	Active                   bool                 `bun:"active,notnull"` // no Bun default: it would replace false with the column default
+	Status                   shared.MonitorStatus `bun:"status,notnull,default:0"`
+	CreatedAt                time.Time            `bun:"created_at,nullzero,notnull,default:current_timestamp"`
+	UpdatedAt                time.Time            `bun:"updated_at,nullzero,notnull,default:current_timestamp"`
+	Config                   string               `bun:"config"`
+	ProxyId                  *string              `bun:"proxy_id"`
 	// PushToken is NULL for a monitor without one: the column is unique, which an empty string
 	// would break for the second such monitor
 	PushToken string `bun:"push_token,nullzero"`
+	// GroupID is the monitor group the monitor is in, NULL for none
+	GroupID *string `bun:"group_id"`
+	// Position is the monitor's place among those of its group, or among the ungrouped ones: 0 is
+	// a monitor nobody placed
+	Position int `bun:"position,notnull"`
 	// LocationsStatus is the status the monitor's locations last added up to. Only the ingester's
 	// RecordLocation writes it.
 	LocationsStatus *int `bun:"locations_status,scanonly"`
@@ -363,13 +376,13 @@ const probeOnline = "online"
 // online reports whether the probe the row names counts as online for the monitor. The local
 // probe's checks run in the Peekaping process itself, whether or not any instance ever said hello,
 // unless the install has no process of its own that runs checks (the cluster on SQLite and
-// PostgreSQL): there its instances do, and it is online like a remote probe. A push monitor runs no
-// checks, though: its pushes arrive at the api, so it needs no instance.
+// PostgreSQL): there its instances do, and it is online like a remote probe. A push or
+// manual monitor needs no instance, though: the api judges it itself.
 func (l *sqlLocation) online(local shared.LocalProbeLiveness) bool {
 	if l.ProbeStatus == probeOnline || !local.FollowsItsStatus(l.ProbeID) {
 		return true
 	}
-	return l.ProbeID == shared.LocalProbeID && l.MonitorType == pushType
+	return l.ProbeID == shared.LocalProbeID && shared.IsServerType(l.MonitorType)
 }
 
 func (l *sqlLocation) toLocation(local shared.LocalProbeLiveness) shared.MonitorLocation {
@@ -404,29 +417,54 @@ func toDomainModelFromSQL(sm *sqlModel) *Model {
 	}
 
 	return &Model{
-		ID:                sm.ID,
-		WorkspaceID:       workspace.ID(sm.WorkspaceID),
-		Type:              sm.Type,
-		Name:              sm.Name,
-		Interval:          sm.Interval,
-		Timeout:           sm.Timeout,
-		MaxRetries:        sm.MaxRetries,
-		RetryInterval:     sm.RetryInterval,
-		ResendInterval:    sm.ResendInterval,
-		LocationRule:      shared.LocationRule(sm.LocationRule),
-		LocationThreshold: sm.LocationThreshold,
-		Active:            sm.Active,
-		Status:            sm.Status,
-		CreatedAt:         sm.CreatedAt,
-		UpdatedAt:         sm.UpdatedAt,
-		Config:            sm.Config,
-		ProxyId:           proxyId,
-		PushToken:         sm.PushToken,
+		ID:                       sm.ID,
+		WorkspaceID:              workspace.ID(sm.WorkspaceID),
+		Type:                     sm.Type,
+		Name:                     sm.Name,
+		Interval:                 sm.Interval,
+		Timeout:                  sm.Timeout,
+		MaxRetries:               sm.MaxRetries,
+		RetryInterval:            sm.RetryInterval,
+		ResendInterval:           sm.ResendInterval,
+		LocationRule:             shared.LocationRule(sm.LocationRule),
+		LocationThreshold:        sm.LocationThreshold,
+		DomainExpiryNotification: sm.DomainExpiryNotification,
+		SlowResponseMode:         slowResponseModeOrOff(shared.SlowResponseMode(sm.SlowResponseMode)),
+		SlowResponseThresholdMs:  sm.SlowResponseThresholdMs,
+		SlowResponseMultiplier:   sm.SlowResponseMultiplier,
+		SlowResponseMinMs:        sm.SlowResponseMinMs,
+		SlowResponseConsecutive:  slowResponseConsecutiveOrDefault(sm.SlowResponseConsecutive),
+		UpsideDown:               sm.UpsideDown,
+		Active:                   sm.Active,
+		Status:                   sm.Status,
+		CreatedAt:                sm.CreatedAt,
+		UpdatedAt:                sm.UpdatedAt,
+		Config:                   sm.Config,
+		ProxyId:                  proxyId,
+		PushToken:                sm.PushToken,
+		GroupID:                  deref(sm.GroupID),
+		Position:                 sm.Position,
 
 		WorkspaceSuspended:        sm.WorkspaceSuspended,
 		WorkspaceSuspendedByAdmin: sm.WorkspaceSuspendedByAdmin,
 		WorkspaceDeleting:         sm.WorkspaceDeleting,
 	}
+}
+
+// deref is the string, "" for none
+func deref(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}
+
+// orNull is the string, or NULL for an empty one
+func orNull(s string) *string {
+	if s == "" {
+		return nil
+	}
+	return &s
 }
 
 // locationRuleOrAny is the rule, or any for a monitor that has none
@@ -445,24 +483,33 @@ func toSQLModel(m *Model) *sqlModel {
 	}
 
 	return &sqlModel{
-		ID:                m.ID,
-		WorkspaceID:       string(m.WorkspaceID),
-		Type:              m.Type,
-		Name:              m.Name,
-		Interval:          m.Interval,
-		Timeout:           m.Timeout,
-		MaxRetries:        m.MaxRetries,
-		RetryInterval:     m.RetryInterval,
-		ResendInterval:    m.ResendInterval,
-		LocationRule:      string(locationRuleOrAny(m.LocationRule)),
-		LocationThreshold: m.LocationThreshold,
-		Active:            m.Active,
-		Status:            m.Status,
-		CreatedAt:         m.CreatedAt,
-		UpdatedAt:         m.UpdatedAt,
-		Config:            m.Config,
-		ProxyId:           proxyId,
-		PushToken:         m.PushToken,
+		ID:                       m.ID,
+		WorkspaceID:              string(m.WorkspaceID),
+		Type:                     m.Type,
+		Name:                     m.Name,
+		Interval:                 m.Interval,
+		Timeout:                  m.Timeout,
+		MaxRetries:               m.MaxRetries,
+		RetryInterval:            m.RetryInterval,
+		ResendInterval:           m.ResendInterval,
+		LocationRule:             string(locationRuleOrAny(m.LocationRule)),
+		LocationThreshold:        m.LocationThreshold,
+		DomainExpiryNotification: m.DomainExpiryNotification,
+		SlowResponseMode:         string(slowResponseModeOrOff(m.SlowResponseMode)),
+		SlowResponseThresholdMs:  m.SlowResponseThresholdMs,
+		SlowResponseMultiplier:   m.SlowResponseMultiplier,
+		SlowResponseMinMs:        m.SlowResponseMinMs,
+		SlowResponseConsecutive:  slowResponseConsecutiveOrDefault(m.SlowResponseConsecutive),
+		UpsideDown:               m.UpsideDown,
+		Active:                   m.Active,
+		Status:                   m.Status,
+		CreatedAt:                m.CreatedAt,
+		UpdatedAt:                m.UpdatedAt,
+		Config:                   m.Config,
+		ProxyId:                  proxyId,
+		PushToken:                m.PushToken,
+		GroupID:                  orNull(m.GroupID),
+		Position:                 m.Position,
 	}
 }
 
@@ -639,7 +686,7 @@ func (r *SQLRepositoryImpl) AddProbeToAllAnyWorkspace(ctx context.Context, probe
 // every workspace (ADR 0005 section 10).
 func assignCandidates(db bun.IDB, probeID string, supportedTypes []string) *bun.SelectQuery {
 	query := db.NewSelect().Model((*sqlModel)(nil)).
-		Where("m.type <> ?", pushType).
+		Where("m.type NOT IN (?)", bun.In(shared.ServerTypes)).
 		Where("NOT EXISTS (SELECT 1 FROM monitor_probes WHERE monitor_id = m.id AND probe_id = ?)", probeID)
 	if len(supportedTypes) > 0 {
 		query = query.Where("m.type IN (?)", bun.In(supportedTypes))
@@ -808,7 +855,7 @@ func (r *SQLRepositoryImpl) RecordLocationAnyWorkspace(ctx context.Context, moni
 		if err := r.holdMonitorRow(ctx, db, monitorID); err != nil {
 			return err
 		}
-		recorded, err := r.readRecordable(ctx, db, monitorID)
+		recorded, err := r.readRecordable(ctx, db, monitorID, state.MonitorType)
 		if err != nil {
 			return err
 		}
@@ -823,7 +870,12 @@ func (r *SQLRepositoryImpl) RecordLocationAnyWorkspace(ctx context.Context, moni
 			return err
 		}
 
-		_, err = db.NewUpdate().Model((*sqlModel)(nil)).Set("locations_status = ?", statusColumn(judge(judgement))).Where("id = ?", monitorID).Exec(ctx)
+		// Most results leave the monitor's status as it was, and then its row isn't rewritten
+		status := judge(judgement)
+		if status != nil && recorded != nil && *status == *recorded {
+			return nil
+		}
+		_, err = db.NewUpdate().Model((*sqlModel)(nil)).Set("locations_status = ?", statusColumn(status)).Where("id = ?", monitorID).Exec(ctx)
 		return err
 	})
 }
@@ -840,8 +892,9 @@ func (r *SQLRepositoryImpl) holdMonitorRow(ctx context.Context, db bun.IDB, moni
 
 // readRecordable reads the status recorded for the monitor, nil when there is none. It is
 // shared.ErrWorkspaceSuspended for a monitor of a suspended workspace, and
-// shared.ErrMonitorTypeDisabled for one whose type is off: nothing is recorded or judged for them.
-func (r *SQLRepositoryImpl) readRecordable(ctx context.Context, db bun.IDB, monitorID string) (*shared.MonitorStatus, error) {
+// shared.ErrMonitorTypeDisabled for one whose type is off, and shared.ErrMonitorTypeChanged for one
+// that no longer has the result's type: nothing is recorded or judged for them.
+func (r *SQLRepositoryImpl) readRecordable(ctx context.Context, db bun.IDB, monitorID, resultType string) (*shared.MonitorStatus, error) {
 	var recorded sql.NullInt64
 	var monitorType string
 	var suspended bool
@@ -857,6 +910,10 @@ func (r *SQLRepositoryImpl) readRecordable(ctx context.Context, db bun.IDB, moni
 	// So is one for a monitor whose type was turned off since the check was dealt (PP-157)
 	if r.typeDisabled(monitorType) {
 		return nil, shared.ErrMonitorTypeDisabled
+	}
+	// And one made before the monitor was given another type (PP-413)
+	if resultType != "" && monitorType != "" && resultType != monitorType {
+		return nil, shared.ErrMonitorTypeChanged
 	}
 	if !recorded.Valid {
 		return nil, nil
@@ -901,6 +958,11 @@ func (r *SQLRepositoryImpl) ResetLocations(ctx context.Context, workspaceID work
 		}
 		_, err = db.NewUpdate().Model((*sqlProbeLink)(nil)).
 			Set("status = NULL").Set("last_ping = NULL").Set("last_heartbeat_at = NULL").
+			Where("monitor_id = ?", monitorID).Exec(ctx)
+		if err != nil {
+			return err
+		}
+		_, err = db.NewDelete().Table("monitor_slow_response_states").
 			Where("monitor_id = ?", monitorID).Exec(ctx)
 		return err
 	})
@@ -1058,23 +1120,41 @@ func (r *SQLRepositoryImpl) FindAll(
 	active *bool,
 	status *int,
 	tagIds []string,
+	monitorType string,
 ) ([]*Model, error) {
-	return r.findAll(ctx, &workspaceID, page, limit, q, active, status, tagIds)
+	return r.findAll(ctx, &workspaceID, nil, page, limit, q, active, status, tagIds, monitorType)
 }
 
-func (r *SQLRepositoryImpl) FindAllAnyWorkspace(ctx context.Context, page int, limit int) ([]*Model, error) {
-	return r.findAll(ctx, nil, page, limit, "", nil, nil, nil)
-}
-
-func (r *SQLRepositoryImpl) findAll(
+func (r *SQLRepositoryImpl) FindAllInGroup(
 	ctx context.Context,
-	workspaceID *workspace.ID,
+	workspaceID workspace.ID,
+	groupID string,
 	page int,
 	limit int,
 	q string,
 	active *bool,
 	status *int,
 	tagIds []string,
+	monitorType string,
+) ([]*Model, error) {
+	return r.findAll(ctx, &workspaceID, &groupID, page, limit, q, active, status, tagIds, monitorType)
+}
+
+func (r *SQLRepositoryImpl) FindAllAnyWorkspace(ctx context.Context, page int, limit int) ([]*Model, error) {
+	return r.findAll(ctx, nil, nil, page, limit, "", nil, nil, nil, "")
+}
+
+func (r *SQLRepositoryImpl) findAll(
+	ctx context.Context,
+	workspaceID *workspace.ID,
+	groupID *string,
+	page int,
+	limit int,
+	q string,
+	active *bool,
+	status *int,
+	tagIds []string,
+	monitorType string,
 ) ([]*Model, error) {
 	query := dbtx.DB(ctx, r.db).NewSelect().Model((*sqlModel)(nil))
 
@@ -1102,6 +1182,15 @@ func (r *SQLRepositoryImpl) findAll(
 
 	if status != nil {
 		query = query.Where("status = ?", *status)
+	}
+
+	if monitorType != "" {
+		query = query.Where("m.type = ?", monitorType)
+	}
+
+	// The monitors of a group, or the ungrouped ones, come in the order a person gave them
+	if groupID != nil {
+		query = inGroup(query, *groupID).Order("m.position ASC")
 	}
 
 	// id breaks ties, so offset paging neither skips nor repeats monitors created at the same time
@@ -1143,6 +1232,26 @@ func (r *SQLRepositoryImpl) FindActivePaginatedAnyWorkspace(ctx context.Context,
 	}
 	err = query.
 		Where("m.active = ?", true).
+		Order("m.id DESC").
+		Limit(limit).
+		Offset(page * limit).
+		Scan(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return r.toDomainModels(ctx, sms)
+}
+
+func (r *SQLRepositoryImpl) FindDomainExpiryPaginatedAnyWorkspace(ctx context.Context, page int, limit int) ([]*Model, error) {
+	var sms []*sqlModel
+	query, err := r.runnable(ctx, dbtx.DB(ctx, r.db).NewSelect().Model(&sms))
+	if err != nil {
+		return nil, err
+	}
+	err = query.
+		Where("m.active = ?", true).
+		Where("m.domain_expiry_notification = ?", true).
 		Order("m.id DESC").
 		Limit(limit).
 		Offset(page * limit).
@@ -1224,12 +1333,18 @@ func (r *SQLRepositoryImpl) UpdateFull(ctx context.Context, workspaceID workspac
 	sm := toSQLModel(monitor)
 	sm.UpdatedAt = time.Now()
 
+	slowBefore, err := r.slowResponseSettings(ctx, id)
+	if err != nil {
+		return err
+	}
+
 	// The workspace is in the where clause and never in the set: a monitor can't be moved
 	result, err := dbtx.DB(ctx, r.db).NewUpdate().
 		Model(sm).
 		Where("id = ?", id).
 		Where("workspace_id = ?", string(workspaceID)).
-		ExcludeColumn("id", "workspace_id", "created_at", "status").
+		// group_id and position are Place's: an update that names no group leaves them alone (PP-40)
+		ExcludeColumn("id", "workspace_id", "created_at", "status", "group_id", "position").
 		Exec(ctx)
 
 	if err != nil {
@@ -1244,6 +1359,10 @@ func (r *SQLRepositoryImpl) UpdateFull(ctx context.Context, workspaceID workspac
 
 	if rowAffected == 0 {
 		return fmt.Errorf("%w: monitor %s", ErrMonitorNotFound, id)
+	}
+
+	if err := r.restartSlowResponseIfChanged(ctx, id, slowBefore); err != nil {
+		return err
 	}
 
 	// A monitor without probes in the update keeps the ones it has
@@ -1281,24 +1400,89 @@ func (r *SQLRepositoryImpl) updatePartial(ctx context.Context, workspaceID *work
 	// Always set updated_at
 	query = query.Set("updated_at = ?", time.Now())
 
+	var slowBefore slowResponseConfig
+	if hasPartialSlowResponseUpdate(monitor) {
+		var err error
+		if slowBefore, err = r.slowResponseSettings(ctx, id); err != nil {
+			return err
+		}
+	}
+
 	// The monitor is written before its probes, so that the probes of a monitor of another
 	// workspace are never touched
 	result, err := query.Exec(ctx)
 	if err != nil {
 		return pushTokenConflict(err)
 	}
-	return r.afterPartialWrite(ctx, workspaceID, id, monitor, result)
+	return r.afterPartialWrite(ctx, workspaceID, id, monitor, result, slowBefore)
+}
+
+// slowResponseSettings returns the slow response settings the monitor has stored, or none when there
+// is no such monitor
+func (r *SQLRepositoryImpl) slowResponseSettings(ctx context.Context, id string) (slowResponseConfig, error) {
+	sm := new(sqlModel)
+	err := dbtx.DB(ctx, r.db).NewSelect().Model(sm).
+		Column("slow_response_mode", "slow_response_threshold_ms", "slow_response_multiplier", "slow_response_min_ms", "slow_response_consecutive").
+		Where("m.id = ?", id).
+		Scan(ctx)
+	if errors.Is(err, sql.ErrNoRows) {
+		return slowResponseConfig{}, nil
+	}
+	if err != nil {
+		return slowResponseConfig{}, err
+	}
+	return slowResponseConfig{
+		mode:        shared.SlowResponseMode(sm.SlowResponseMode),
+		thresholdMs: sm.SlowResponseThresholdMs,
+		multiplier:  sm.SlowResponseMultiplier,
+		minMs:       sm.SlowResponseMinMs,
+		consecutive: sm.SlowResponseConsecutive,
+	}, nil
+}
+
+// restartSlowResponseIfChanged makes changed slow response settings start counting afresh. An alert
+// that is open stays open, so that the first check that is normal under the new settings sends its
+// recovery, unless the settings are now off: then no check would.
+func (r *SQLRepositoryImpl) restartSlowResponseIfChanged(ctx context.Context, id string, before slowResponseConfig) error {
+	after, err := r.slowResponseSettings(ctx, id)
+	if err != nil {
+		return err
+	}
+	if reflect.DeepEqual(before, after) {
+		return nil
+	}
+	if slowResponseModeOrOff(after.mode) == shared.SlowResponseModeOff {
+		_, err = dbtx.DB(ctx, r.db).NewDelete().Table("monitor_slow_response_states").
+			Where("monitor_id = ?", id).Exec(ctx)
+		return err
+	}
+	_, err = dbtx.DB(ctx, r.db).NewUpdate().Table("monitor_slow_response_states").
+		Set("consecutive_count = 0").Where("monitor_id = ?", id).Exec(ctx)
+	return err
+}
+
+func hasPartialSlowResponseUpdate(monitor *UpdateModel) bool {
+	return monitor.SlowResponseMode != nil ||
+		monitor.SlowResponseThresholdMs != nil ||
+		monitor.SlowResponseMultiplier != nil ||
+		monitor.SlowResponseMinMs != nil ||
+		monitor.SlowResponseConsecutive != nil
 }
 
 // afterPartialWrite forgets the count of monitors over their limit when the update changed one's
-// active setting, finds the monitor in the workspace, and replaces its probes when the update gives
-// them
-func (r *SQLRepositoryImpl) afterPartialWrite(ctx context.Context, workspaceID *workspace.ID, id string, monitor *UpdateModel, result sql.Result) error {
+// active setting, finds the monitor in the workspace, restarts slow response counting when its
+// settings changed, and replaces its probes when the update gives them
+func (r *SQLRepositoryImpl) afterPartialWrite(ctx context.Context, workspaceID *workspace.ID, id string, monitor *UpdateModel, result sql.Result, slowBefore slowResponseConfig) error {
 	if monitor.Active != nil {
 		r.overLimitCache.forget()
 	}
 	if workspaceID != nil {
 		if err := requireOneRow(result, nil, id); err != nil {
+			return err
+		}
+	}
+	if hasPartialSlowResponseUpdate(monitor) {
+		if err := r.restartSlowResponseIfChanged(ctx, id, slowBefore); err != nil {
 			return err
 		}
 	}
@@ -1345,6 +1529,19 @@ func partialSets(monitor *UpdateModel) []columnSet {
 		// The threshold goes with the rule: a rule without one clears it
 		sets = append(sets, columnSet{"location_rule", string(*monitor.LocationRule)}, columnSet{"location_threshold", monitor.LocationThreshold})
 	}
+	sets = setIfGiven(sets, "domain_expiry_notification", monitor.DomainExpiryNotification)
+	if monitor.SlowResponseMode != nil {
+		sets = append(sets,
+			columnSet{"slow_response_mode", string(*monitor.SlowResponseMode)},
+			columnSet{"slow_response_threshold_ms", monitor.SlowResponseThresholdMs},
+			columnSet{"slow_response_multiplier", monitor.SlowResponseMultiplier},
+			columnSet{"slow_response_min_ms", monitor.SlowResponseMinMs},
+		)
+		if monitor.SlowResponseConsecutive != nil {
+			sets = append(sets, columnSet{"slow_response_consecutive", *monitor.SlowResponseConsecutive})
+		}
+	}
+	sets = setIfGiven(sets, "upside_down", monitor.UpsideDown)
 	sets = setIfGiven(sets, "active", monitor.Active)
 	sets = setIfGiven(sets, "status", monitor.Status)
 	sets = setIfGiven(sets, "config", monitor.Config)
@@ -1388,6 +1585,73 @@ func (r *SQLRepositoryImpl) Delete(ctx context.Context, workspaceID workspace.ID
 		Where("id = ?", id).Where("workspace_id = ?", string(workspaceID)).Exec(ctx)
 	r.overLimitCache.forget()
 	return requireOneRow(result, err, id)
+}
+
+// inGroup keeps the monitors of the group, or the ungrouped ones when groupID is empty
+func inGroup(q *bun.SelectQuery, groupID string) *bun.SelectQuery {
+	switch {
+	case groupID == "":
+		return q.Where("m.group_id IS NULL")
+	case uuid.Validate(groupID) != nil:
+		// No group has such an ID, and PostgreSQL fails the query on it
+		return q.Where("1 = 0")
+	}
+	return q.Where("m.group_id = ?", groupID)
+}
+
+func (r *SQLRepositoryImpl) GroupInWorkspace(ctx context.Context, workspaceID workspace.ID, groupID string) (bool, error) {
+	if uuid.Validate(groupID) != nil {
+		return false, nil
+	}
+	return dbtx.DB(ctx, r.db).NewSelect().Table("monitor_groups").
+		Where("id = ?", groupID).Where("workspace_id = ?", string(workspaceID)).Exists(ctx)
+}
+
+func (r *SQLRepositoryImpl) FindPlaced(ctx context.Context, workspaceID workspace.ID, groupID string) ([]shared.Placed, error) {
+	var sms []*sqlModel
+	query := dbtx.DB(ctx, r.db).NewSelect().Model(&sms).Column("id", "group_id", "position").
+		Where("m.workspace_id = ?", string(workspaceID))
+	if err := inGroup(query, groupID).Order("m.position ASC", "m.created_at DESC", "m.id DESC").Scan(ctx); err != nil {
+		return nil, err
+	}
+	placed := make([]shared.Placed, len(sms))
+	for i, sm := range sms {
+		placed[i] = shared.Placed{ID: sm.ID, Container: deref(sm.GroupID), Position: sm.Position}
+	}
+	return placed, nil
+}
+
+func (r *SQLRepositoryImpl) FindGroupMembers(ctx context.Context, workspaceID workspace.ID) ([]*Model, error) {
+	var sms []*sqlModel
+	err := dbtx.DB(ctx, r.db).NewSelect().Model(&sms).
+		Column("id", "workspace_id", "group_id", "type", "active", "status").
+		Where("m.workspace_id = ?", string(workspaceID)).Where("m.group_id IS NOT NULL").
+		Scan(ctx)
+	if err != nil {
+		return nil, err
+	}
+	models := make([]*Model, len(sms))
+	for i, sm := range sms {
+		models[i] = &Model{
+			ID: sm.ID, WorkspaceID: workspace.ID(sm.WorkspaceID), GroupID: deref(sm.GroupID), Type: sm.Type,
+			Active: sm.Active, Status: sm.Status, TypeDisabled: r.typeDisabled(sm.Type),
+		}
+	}
+	if err := r.markOverLimit(ctx, models); err != nil {
+		return nil, err
+	}
+	return models, nil
+}
+
+// Place writes the monitor's group and position, and nothing else: updated_at stays, since the
+// stale watchdog reads it (PP-40)
+func (r *SQLRepositoryImpl) Place(ctx context.Context, workspaceID workspace.ID, placed shared.Placed) error {
+	result, err := dbtx.DB(ctx, r.db).NewUpdate().Model((*sqlModel)(nil)).
+		Set("group_id = ?", orNull(placed.Container)).
+		Set("position = ?", placed.Position).
+		Where("id = ?", placed.ID).Where("workspace_id = ?", string(workspaceID)).
+		Exec(ctx)
+	return requireOneRow(result, err, placed.ID)
 }
 
 func (r *SQLRepositoryImpl) RemoveProxyReference(ctx context.Context, workspaceID workspace.ID, proxyId string) error {

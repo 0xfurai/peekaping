@@ -1,5 +1,6 @@
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FormActions } from "@/components/section-card";
 import { Form } from "@/components/ui/form";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useMonitorFormContext } from "../context/monitor-form-context";
@@ -8,6 +9,7 @@ import {
   serializeMonitor,
   type MonitorFormValues,
 } from "../monitor-types/registry";
+import { chosenGroupId } from "../monitor-types/shared/group-id";
 
 // The monitor form: the form element, the submit button and the chosen type's fields. The type's
 // definition supplies the fields and the codec; the general section's Type select switches type.
@@ -32,7 +34,11 @@ const CreateEditForm = () => {
     } else {
       editMonitorMutation.mutate({
         path: { id: monitorId! },
-        body: { ...payload, active: monitor?.data?.active },
+        body: {
+          ...payload,
+          group_id: chosenGroupId(values.group_id, monitor?.data?.group_id),
+          active: monitor?.data?.active,
+        },
       });
     }
   };
@@ -50,16 +56,18 @@ const CreateEditForm = () => {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="space-y-6 max-w-[600px]"
+        className="space-y-10"
       >
         <definition.Form />
 
+        <FormActions>
         <Button type="submit" disabled={isPending}>
           {isPending && <Loader2 className="animate-spin" />}
           {mode === "create"
             ? t("monitors.form.buttons.create")
             : t("monitors.form.buttons.update")}
         </Button>
+        </FormActions>
       </form>
     </Form>
   );

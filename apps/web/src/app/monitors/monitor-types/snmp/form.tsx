@@ -1,5 +1,4 @@
-import { TypographyH4 } from "@/components/ui/typography";
-import { Card, CardContent } from "@/components/ui/card";
+import { FormSection } from "@/components/section-card";
 import Intervals from "../shared/intervals";
 import General from "../shared/general";
 import Notifications from "../shared/notifications";
@@ -18,226 +17,219 @@ const SnmpForm = () => {
 
   return (
     <>
-      <Card>
-        <CardContent className="space-y-4">
-          <General />
-        </CardContent>
-      </Card>
+      <FormSection
+        title={t("ui.general")}
+        description={t("monitors.form.sections.general")}
+      >
+        <General />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <TypographyH4>{t("monitors.form.snmp.title")}</TypographyH4>
+      <FormSection title={t("monitors.form.snmp.title")}>
+        <FormField
+          control={form.control}
+          name="host"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("monitors.form.snmp.host_label")}</FormLabel>
+              <FormControl>
+                <Input placeholder="127.0.0.1" {...field} />
+              </FormControl>
+              <FormDescription>
+                {t("monitors.form.snmp.host_description")}
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-          <FormField
-            control={form.control}
-            name="host"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("monitors.form.snmp.host_label")}</FormLabel>
+        <FormField
+          control={form.control}
+          name="port"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("monitors.form.snmp.port_label")}</FormLabel>
+              <FormControl>
+                <Input
+                  type="number"
+                  placeholder="161"
+                  min="1"
+                  max="65535"
+                  {...field}
+                />
+              </FormControl>
+              <FormDescription>
+                {t("monitors.form.snmp.port_description")}
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="community"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("monitors.form.snmp.community_label")}</FormLabel>
+              <FormControl>
+                <Input placeholder="public" {...field} />
+              </FormControl>
+              <FormDescription>
+                {t("monitors.form.snmp.community_description")}
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="snmp_version"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("monitors.form.snmp.snmp_version_label")}</FormLabel>
+              <Select
+                onValueChange={val => {
+                  if (!val) {
+                    return;
+                  }
+                  field.onChange(val);
+                }}
+                value={field.value}
+              >
                 <FormControl>
-                  <Input placeholder="127.0.0.1" {...field} />
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select SNMP version" />
+                  </SelectTrigger>
                 </FormControl>
-                <FormDescription>
-                  {t("monitors.form.snmp.host_description")}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+                <SelectContent>
+                  <SelectItem value="v1">SNMPv1</SelectItem>
+                  <SelectItem value="v2c">SNMPv2c</SelectItem>
+                  <SelectItem value="v3">SNMPv3</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormDescription>
+                {t("monitors.form.snmp.snmp_version_description")}
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-          <FormField
-            control={form.control}
-            name="port"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("monitors.form.snmp.port_label")}</FormLabel>
+        <FormField
+          control={form.control}
+          name="oid"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("monitors.form.snmp.oid_label")}</FormLabel>
+              <FormControl>
+                <Input placeholder="1.3.6.1.2.1.1.1.0" {...field} />
+              </FormControl>
+              <FormDescription>
+                {t("monitors.form.snmp.oid_description")}
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </FormSection>
+
+      <FormSection title={t("monitors.form.snmp.value_validation_label")}>
+        <FormField
+          control={form.control}
+          name="json_path"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("monitors.form.snmp.json_path_label")}</FormLabel>
+              <FormControl>
+                <Input placeholder="$" {...field} />
+              </FormControl>
+              <FormDescription>
+                {t("monitors.form.snmp.json_path_description")}
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="json_path_operator"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("monitors.form.snmp.json_path_operator_label")}</FormLabel>
+              <Select
+                onValueChange={(val) => {
+                  if (!val) {
+                    return;
+                  }
+                  field.onChange(val);
+                }}
+                value={field.value}
+              >
                 <FormControl>
-                  <Input
-                    type="number"
-                    placeholder="161"
-                    min="1"
-                    max="65535"
-                    {...field}
-                  />
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select condition" />
+                  </SelectTrigger>
                 </FormControl>
-                <FormDescription>
-                  {t("monitors.form.snmp.port_description")}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+                <SelectContent>
+                  <SelectItem value="eq">== ({t("monitors.form.snmp.json_path_operator_eq")})</SelectItem>
+                  <SelectItem value="ne">!= ({t("monitors.form.snmp.json_path_operator_ne")})</SelectItem>
+                  <SelectItem value="lt">&lt; ({t("monitors.form.snmp.json_path_operator_lt")})</SelectItem>
+                  <SelectItem value="gt">&gt; ({t("monitors.form.snmp.json_path_operator_gt")})</SelectItem>
+                  <SelectItem value="le">
+                    &le; ({t("monitors.form.snmp.json_path_operator_le")})
+                  </SelectItem>
+                  <SelectItem value="ge">
+                    &ge; ({t("monitors.form.snmp.json_path_operator_ge")})
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+              <FormDescription>
+                {t("monitors.form.snmp.json_path_operator_description")}
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-          <FormField
-            control={form.control}
-            name="community"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("monitors.form.snmp.community_label")}</FormLabel>
-                <FormControl>
-                  <Input placeholder="public" {...field} />
-                </FormControl>
-                <FormDescription>
-                  {t("monitors.form.snmp.community_description")}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+        <FormField
+          control={form.control}
+          name="expected_value"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("monitors.form.snmp.expected_value_label")}</FormLabel>
+              <FormControl>
+                <Input placeholder="Expected value" {...field} />
+              </FormControl>
+              <FormDescription>
+                {t("monitors.form.snmp.expected_value_description")}
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </FormSection>
 
-          <FormField
-            control={form.control}
-            name="snmp_version"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("monitors.form.snmp.snmp_version_label")}</FormLabel>
-                <Select
-                  onValueChange={val => {
-                    if (!val) {
-                      return;
-                    }
-                    field.onChange(val);
-                  }}
-                  value={field.value}
-                >
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select SNMP version" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="v1">SNMPv1</SelectItem>
-                    <SelectItem value="v2c">SNMPv2c</SelectItem>
-                    <SelectItem value="v3">SNMPv3</SelectItem>
-                  </SelectContent>
-                </Select>
-                <FormDescription>
-                  {t("monitors.form.snmp.snmp_version_description")}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+      <FormSection title={t("monitors.form.sections.organize_title")}>
+        <Tags />
+        <Probe />
+        <LocationRule />
+      </FormSection>
 
-          <FormField
-            control={form.control}
-            name="oid"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("monitors.form.snmp.oid_label")}</FormLabel>
-                <FormControl>
-                  <Input placeholder="1.3.6.1.2.1.1.1.0" {...field} />
-                </FormControl>
-                <FormDescription>
-                  {t("monitors.form.snmp.oid_description")}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </CardContent>
-      </Card>
+      <FormSection
+        title={t("monitors.form.shared.notifications.title")}
+        description={t("monitors.form.sections.notifications")}
+      >
+        <Notifications onNewNotifier={() => setNotifierSheetOpen(true)} />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <TypographyH4>{t("monitors.form.snmp.value_validation_label")}</TypographyH4>
-
-          <FormField
-            control={form.control}
-            name="json_path"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("monitors.form.snmp.json_path_label")}</FormLabel>
-                <FormControl>
-                  <Input placeholder="$" {...field} />
-                </FormControl>
-                <FormDescription>
-                  {t("monitors.form.snmp.json_path_description")}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="json_path_operator"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("monitors.form.snmp.json_path_operator_label")}</FormLabel>
-                <Select
-                  onValueChange={(val) => {
-                    if (!val) {
-                      return;
-                    }
-                    field.onChange(val);
-                  }}
-                  value={field.value}
-                >
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select condition" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="eq">== ({t("monitors.form.snmp.json_path_operator_eq")})</SelectItem>
-                    <SelectItem value="ne">!= ({t("monitors.form.snmp.json_path_operator_ne")})</SelectItem>
-                    <SelectItem value="lt">&lt; ({t("monitors.form.snmp.json_path_operator_lt")})</SelectItem>
-                    <SelectItem value="gt">&gt; ({t("monitors.form.snmp.json_path_operator_gt")})</SelectItem>
-                    <SelectItem value="le">
-                      &le; ({t("monitors.form.snmp.json_path_operator_le")})
-                    </SelectItem>
-                    <SelectItem value="ge">
-                      &ge; ({t("monitors.form.snmp.json_path_operator_ge")})
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-                <FormDescription>
-                  {t("monitors.form.snmp.json_path_operator_description")}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="expected_value"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("monitors.form.snmp.expected_value_label")}</FormLabel>
-                <FormControl>
-                  <Input placeholder="Expected value" {...field} />
-                </FormControl>
-                <FormDescription>
-                  {t("monitors.form.snmp.expected_value_description")}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardContent className="space-y-4">
-          <Tags />
-          <Probe />
-          <LocationRule />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardContent className="space-y-4">
-          <Notifications onNewNotifier={() => setNotifierSheetOpen(true)} />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardContent className="space-y-4">
-          <Intervals />
-        </CardContent>
-      </Card>
+      <FormSection
+        title={t("ui.intervals_retries")}
+        description={t("monitors.form.sections.intervals")}
+      >
+        <Intervals />
+      </FormSection>
     </>
   );
 };

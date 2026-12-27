@@ -30,7 +30,7 @@ No image of this release runs a producer, worker or ingester. A stack that pulls
 | Processes | api, producer, worker, ingester, web | api, probe, web |
 | Who checks the local probe's monitors | The producer schedules them and the worker runs them | The probe instances, which hold the local probe's token |
 | Who stores the results | The ingester | The API replica that took the request |
-| Watchdog, probe sweep, push monitors' checks | The leader producer | The API replica that holds the leader lock |
+| Watchdog, probe sweep, push and manual monitors' checks | The leader producer | The API replica that holds the leader lock |
 | Redis | Between all the processes | Between the API replicas only |
 | New settings | None | `PROBE_BOOTSTRAP_TOKEN` on the API, and `PROBE_TOKEN` and `PEEKAPING_URL` on the probe |
 | To check more monitors | Add workers | Add probe replicas |

@@ -27,3 +27,9 @@ export const cardStatusOf = (page: Page, name: string) =>
     .getByTestId('monitor-card')
     .filter({ hasText: name })
     .getByText(/^\s*(Up|Down|Pending|Maintenance|Paused)\s*$/);
+
+// Waits until the list has its monitors. It asks for them only once it knows the groups, so the
+// network can be idle, and the page look ready, before that request goes out. Call it before the
+// step that opens the list.
+export const waitForMonitors = (page: Page) =>
+  page.waitForResponse((response) => new URL(response.url()).pathname === '/api/v1/monitors');

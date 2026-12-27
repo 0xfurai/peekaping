@@ -93,9 +93,8 @@ func TestSoak(t *testing.T) {
 	}
 	t.Logf("created %d monitors through the API in %s", monitors, time.Since(createdAt).Round(time.Millisecond))
 
-	// Start measuring halfway between two rounds of checks, so that the samples, a whole number
-	// of minutes later, are taken while no checks are running
-	time.Sleep(time.Until(nextRound(time.Now().Add(interval), interval).Add(interval / 2)))
+	// Start measuring once every monitor is past its check at creation and on its due times
+	time.Sleep(interval)
 	startedAt := time.Now()
 	t.Logf("%d monitors every %s, pool of %d, for %s", monitors, interval, concurrency, duration)
 
@@ -137,17 +136,13 @@ func TestSoak(t *testing.T) {
 	}
 	require.Len(t, beats, monitors, "every monitor has heartbeats")
 
-	// One check on each multiple of the interval between the start and the stop
-	due := 0
-	for b := nextRound(startedAt, interval); !b.After(stoppedAt); b = b.Add(interval) {
-		due++
-	}
+	// One check in each whole interval between the start and the stop
+	due := int(stoppedAt.Sub(startedAt) / interval)
 	var (
 		fewest   = due
 		measured int
 		worstGap time.Duration
 		tooLong  int // gaps longer than interval + soakSlack
-		lateness []time.Duration
 	)
 	for id, times := range beats {
 		slices.SortFunc(times, func(a, b time.Time) int { return a.Compare(b) })
@@ -161,7 +156,6 @@ func TestSoak(t *testing.T) {
 		for _, at := range window {
 			if at.After(startedAt) {
 				inWindow++
-				lateness = append(lateness, at.Sub(nextRound(at, interval).Add(-interval)))
 			}
 		}
 		fewest = min(fewest, inWindow)
@@ -179,12 +173,9 @@ func TestSoak(t *testing.T) {
 			}
 		}
 	}
-	require.NotEmpty(t, lateness, "heartbeats between the start and the stop")
-	slices.Sort(lateness)
-	percentile := func(p float64) time.Duration { return lateness[int(p*float64(len(lateness)-1))] }
-	t.Logf("heartbeats %d in the window (due %d per monitor, fewest %d); worst gap %s; heartbeat after its due time p50 %s p99 %s max %s",
-		measured, due, fewest, worstGap.Round(time.Millisecond),
-		percentile(0.5).Round(time.Millisecond), percentile(0.99).Round(time.Millisecond), lateness[len(lateness)-1].Round(time.Millisecond))
+	require.Positive(t, measured, "heartbeats between the start and the stop")
+	t.Logf("heartbeats %d in the window (due %d per monitor, fewest %d); worst gap %s",
+		measured, due, fewest, worstGap.Round(time.Millisecond))
 
 	assert.Zero(t, tooLong, "gaps between heartbeats longer than the check interval + %s (worst %s)", soakSlack, worstGap)
 	assert.GreaterOrEqual(t, fewest, due-1, "every monitor has a heartbeat for each due check, less one")
@@ -208,13 +199,6 @@ func TestSoak(t *testing.T) {
 		assert.LessOrEqual(t, smp.goroutines, warm.goroutines+goroutineGrowth,
 			"goroutines at minute %d, against %d at minute 1", i+2, warm.goroutines)
 	}
-}
-
-// nextRound is the next multiple of the check interval after the time, counted from the Unix
-// epoch: when the scheduler checks the monitors next
-func nextRound(after time.Time, interval time.Duration) time.Time {
-	ms, p := after.UnixMilli(), interval.Milliseconds()
-	return time.UnixMilli((ms/p + 1) * p)
 }
 
 // health is what the health endpoint reports

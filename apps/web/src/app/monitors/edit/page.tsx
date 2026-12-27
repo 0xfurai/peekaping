@@ -14,7 +14,6 @@ import CreateEditForm from "../components/create-edit-form";
 import type { NotificationChannelModel, ProxyModel } from "@/api";
 import CreateProxy from "@/app/proxies/components/create-proxy";
 import CreateNotificationChannel from "@/app/notification-channels/components/create-notification-channel";
-import { BackButton } from "@/components/back-button";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 
 const EditMonitorForm = () => {
@@ -32,12 +31,8 @@ const EditMonitorForm = () => {
   if (!monitor) return null;
 
   return (
-    <Layout pageName={`${t("monitors.page.edit_title")} ${monitor?.data?.name}`}>
-      <BackButton to={`/monitors/${monitor?.data?.id}`} />
+    <Layout parent={{ title: monitor.data?.name ?? "", to: `/monitors/${monitor?.data?.id}` }} pageName={`${t("monitors.page.edit_title")} ${monitor?.data?.name}`}>
       <div className="flex flex-col gap-4">
-        <p className="text-gray-500">
-          {t("monitors.page.description")}
-        </p>
 
         <CreateEditForm />
       </div>
@@ -53,10 +48,12 @@ const EditMonitorForm = () => {
               queryClient.invalidateQueries({
                 queryKey: getNotificationChannelsQueryKey(),
               });
-              form.setValue("notification_ids", [
-                ...(form.getValues("notification_ids") || []),
-                newNotifier.id!,
-              ]);
+              // Dirty, so that a later read of the monitor keeps it
+              form.setValue(
+                "notification_ids",
+                [...(form.getValues("notification_ids") || []), newNotifier.id!],
+                { shouldDirty: true }
+              );
             }}
           />
         </SheetContent>
@@ -71,7 +68,7 @@ const EditMonitorForm = () => {
             onSuccess={(newProxy: ProxyModel) => {
               setProxySheetOpen(false);
               queryClient.invalidateQueries({ queryKey: getProxiesQueryKey() });
-              form.setValue("proxy_id", newProxy.id);
+              form.setValue("proxy_id", newProxy.id, { shouldDirty: true });
             }}
           />
         </SheetContent>

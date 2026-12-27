@@ -122,7 +122,7 @@ test('@critical an owner downloads the workspace, imports the file into another 
 
     // The other workspace imports the setup: the owner confirms what an import does, then reads the answer
     await page.goto(`/w/${targetId}/settings`);
-    await page.locator('input[type="file"]').setInputFiles(filePath);
+    await page.getByLabel('Workspace export file (.json)').setInputFiles(filePath);
     const confirm = page.getByRole('dialog');
     await expect(confirm).toContainText('importing the same file twice adds them twice');
     await confirm.getByRole('button', { name: 'Import', exact: true }).click();
@@ -166,7 +166,7 @@ test('@critical an import of a file that is not JSON sends nothing, and a refuse
     page.on('request', (request) => {
       if (request.url().endsWith('/workspace/import')) requests.push(request.url());
     });
-    await page.locator('input[type="file"]').setInputFiles({
+    await page.getByLabel('Workspace export file (.json)').setInputFiles({
       name: 'notes.json',
       mimeType: 'application/json',
       buffer: Buffer.from('this is not json'),
@@ -176,7 +176,7 @@ test('@critical an import of a file that is not JSON sends nothing, and a refuse
     expect(requests).toHaveLength(0);
 
     // JSON that is not a workspace export: the server refuses it, writes nothing, and says why
-    await page.locator('input[type="file"]').setInputFiles({
+    await page.getByLabel('Workspace export file (.json)').setInputFiles({
       name: 'other.json',
       mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify({ format: 'something-else', version: 1 })),

@@ -53,7 +53,10 @@ type Service interface {
 	FindByIDAnyWorkspace(ctx context.Context, id string) (*Model, error)
 	FindByIDs(ctx context.Context, workspaceID workspace.ID, ids []string) ([]*Model, error)
 	FindByIDsAnyWorkspace(ctx context.Context, ids []string) ([]*Model, error)
-	FindAll(ctx context.Context, workspaceID workspace.ID, page int, limit int, q string, active *bool, status *int, tagIds []string) ([]*Model, error)
+	FindAll(ctx context.Context, workspaceID workspace.ID, page int, limit int, q string, active *bool, status *int, tagIds []string, monitorType string) ([]*Model, error)
+	// FindAllInGroup is FindAll of the monitors directly in a group, or of the ungrouped ones when
+	// groupID is empty, ordered by position and then newest first
+	FindAllInGroup(ctx context.Context, workspaceID workspace.ID, groupID string, page int, limit int, q string, active *bool, status *int, tagIds []string, monitorType string) ([]*Model, error)
 	// FindAllAnyWorkspace returns a page of every monitor of the install, paused ones included
 	FindAllAnyWorkspace(ctx context.Context, page int, limit int) ([]*Model, error)
 	FindActiveAnyWorkspace(ctx context.Context) ([]*Model, error)
@@ -67,6 +70,8 @@ type Service interface {
 	// id alone, such as the one that stores a status change
 	UpdatePartialAnyWorkspace(ctx context.Context, id string, monitor *PartialUpdateDto, noPublish bool) (*Model, error)
 	Delete(ctx context.Context, workspaceID workspace.ID, id string) error
+	// Move puts the monitor in a group, or in none, next to a monitor there, without saving any
+	Move(ctx context.Context, workspaceID workspace.ID, id string, move *MoveDto) (*Model, error)
 	ValidateMonitorConfig(monitorType string, configJSON string) error
 	// MinCheckInterval is the smallest interval and retry interval, in seconds, that a write to the
 	// workspace may set: the stricter of MIN_CHECK_INTERVAL and the workspace's own limit, and never
@@ -111,7 +116,7 @@ type Service interface {
 	// workspace
 	RepairStoredStatusesAnyWorkspace(ctx context.Context) (int, error)
 	// AssignProbeToAllAnyWorkspace adds the probe to every monitor of the install that isn't a
-	// push monitor, paused ones included, of one of the types (every type when there are none)
+	// push or manual monitor, paused ones included, of one of the types (every type when there are none)
 	// and doesn't run on it yet, and returns how many it added. A probe belongs to the install, so
 	// it is assigned the monitors of every workspace. The monitors keep their other probes and
 	// their location rule. A monitor that runs on as many probes as its workspace's limit allows
@@ -408,7 +413,11 @@ func (mr *MonitorServiceImpl) CreateWithoutEvent(ctx context.Context, workspaceI
 		return nil, err
 	}
 	lowerLinkIDs(monitorCreateDto)
-	createModel := newCreateModel(workspaceID, monitorCreateDto)
+	slowCfg, err := resolveCreateSlowResponse(monitorCreateDto)
+	if err != nil {
+		return nil, err
+	}
+	createModel := newCreateModel(workspaceID, monitorCreateDto, slowCfg)
 	if createModel.Type == "push" && createModel.PushToken == "" {
 		createModel.PushToken = pushTokenFromConfig(createModel.Config)
 	}
@@ -432,7 +441,7 @@ func (mr *MonitorServiceImpl) CreateWithoutEvent(ctx context.Context, workspaceI
 }
 
 // newCreateModel is the monitor a create request asks for, before its probes are chosen
-func newCreateModel(workspaceID workspace.ID, monitorCreateDto *CreateUpdateDto) *Model {
+func newCreateModel(workspaceID workspace.ID, monitorCreateDto *CreateUpdateDto, slowCfg slowResponseConfig) *Model {
 	return &Model{
 		WorkspaceID:    workspaceID,
 		Type:           monitorCreateDto.Type,
@@ -448,10 +457,18 @@ func newCreateModel(workspaceID workspace.ID, monitorCreateDto *CreateUpdateDto)
 		Config:         monitorCreateDto.Config,
 		ProxyId:        monitorCreateDto.ProxyId,
 		PushToken:      monitorCreateDto.PushToken,
+		GroupID:        groupNamed(monitorCreateDto.GroupID),
 		ProbeIDs:       monitorCreateDto.ProbeIDs,
 
-		LocationRule:      locationRuleOrAny(monitorCreateDto.LocationRule),
-		LocationThreshold: monitorCreateDto.LocationThreshold,
+		UpsideDown:               isTrue(monitorCreateDto.UpsideDown),
+		LocationRule:             locationRuleOrAny(monitorCreateDto.LocationRule),
+		LocationThreshold:        monitorCreateDto.LocationThreshold,
+		DomainExpiryNotification: monitorCreateDto.DomainExpiryNotification != nil && *monitorCreateDto.DomainExpiryNotification,
+		SlowResponseMode:         slowCfg.mode,
+		SlowResponseThresholdMs:  slowCfg.thresholdMs,
+		SlowResponseMultiplier:   slowCfg.multiplier,
+		SlowResponseMinMs:        slowCfg.minMs,
+		SlowResponseConsecutive:  slowCfg.consecutive,
 	}
 }
 
@@ -517,6 +534,12 @@ func (mr *MonitorServiceImpl) storeCreated(ctx context.Context, workspaceID work
 	if err := mr.requireLinks(ctx, workspaceID, monitorCreateDto.NotificationIds, monitorCreateDto.TagIds, monitorCreateDto.ProxyId); err != nil {
 		return nil, err
 	}
+	if err := mr.holdForGroup(ctx, workspaceID, monitorCreateDto.GroupID); err != nil {
+		return nil, err
+	}
+	if err := mr.requireGroup(ctx, workspaceID, monitorCreateDto.GroupID); err != nil {
+		return nil, err
+	}
 	createdModel, err := mr.monitorRepository.Create(ctx, workspaceID, createModel)
 	if err != nil {
 		return nil, err
@@ -560,13 +583,17 @@ func (mr *MonitorServiceImpl) FindByIDsAnyWorkspace(ctx context.Context, ids []s
 	return mr.atMinimumAll(ctx, found, err)
 }
 
-func (mr *MonitorServiceImpl) FindAll(ctx context.Context, workspaceID workspace.ID, page int, limit int, q string, active *bool, status *int, tagIds []string) ([]*Model, error) {
-	monitors, err := mr.monitorRepository.FindAll(ctx, workspaceID, page, limit, q, active, status, tagIds)
+func (mr *MonitorServiceImpl) FindAll(ctx context.Context, workspaceID workspace.ID, page int, limit int, q string, active *bool, status *int, tagIds []string, monitorType string) ([]*Model, error) {
+	monitors, err := mr.monitorRepository.FindAll(ctx, workspaceID, page, limit, q, active, status, tagIds, monitorType)
 	if err != nil {
 		return nil, err
 	}
 
 	return monitors, nil
+}
+
+func (mr *MonitorServiceImpl) FindAllInGroup(ctx context.Context, workspaceID workspace.ID, groupID string, page int, limit int, q string, active *bool, status *int, tagIds []string, monitorType string) ([]*Model, error) {
+	return mr.monitorRepository.FindAllInGroup(ctx, workspaceID, groupID, page, limit, q, active, status, tagIds, monitorType)
 }
 
 func (mr *MonitorServiceImpl) FindAllAnyWorkspace(ctx context.Context, page int, limit int) ([]*Model, error) {
@@ -644,7 +671,7 @@ func newFullUpdateModel(id string, monitor *CreateUpdateDto) *Model {
 // storeFullUpdate checks the update against the monitor as it is stored, then writes it and its
 // links and reads the monitor back, in the caller's transaction
 func (mr *MonitorServiceImpl) storeFullUpdate(ctx context.Context, workspaceID workspace.ID, id string, workspaceLimits limits.Limits, monitor *CreateUpdateDto, model *Model) (*Model, error) {
-	if err := mr.holdForLimits(ctx, workspaceID, workspaceLimits, monitor.Active, monitor.ProbeIDs != nil); err != nil {
+	if err := mr.holdForFullUpdate(ctx, workspaceID, workspaceLimits, monitor); err != nil {
 		return nil, err
 	}
 	current, err := mr.findInWorkspace(ctx, workspaceID, id)
@@ -660,26 +687,61 @@ func (mr *MonitorServiceImpl) storeFullUpdate(ctx context.Context, workspaceID w
 	if err := mr.requireLinks(ctx, workspaceID, monitor.NotificationIds, monitor.TagIds, monitor.ProxyId); err != nil {
 		return nil, err
 	}
+	if err := mr.requireGroup(ctx, workspaceID, monitor.GroupID); err != nil {
+		return nil, err
+	}
 	if err := mr.monitorRepository.UpdateFull(ctx, workspaceID, id, model); err != nil {
 		return nil, err
 	}
 	if err := mr.replaceLinks(ctx, id, monitor.NotificationIds, monitor.TagIds); err != nil {
 		return nil, err
 	}
+	if err := mr.changeGroup(ctx, workspaceID, current, monitor.GroupID); err != nil {
+		return nil, err
+	}
 	return mr.findInWorkspace(ctx, workspaceID, id)
 }
 
-// validateFullShape checks the probes and the location rule against the monitor as it will be, and
-// sets the rule the update writes
+// holdForFullUpdate holds the workspace, before the monitor is read, for an update that can go over
+// one of its limits (holdForLimits) or that names a group (holdForGroup)
+func (mr *MonitorServiceImpl) holdForFullUpdate(ctx context.Context, workspaceID workspace.ID, workspaceLimits limits.Limits, monitor *CreateUpdateDto) error {
+	if err := mr.holdForLimits(ctx, workspaceID, workspaceLimits, monitor.Active, monitor.ProbeIDs != nil); err != nil {
+		return err
+	}
+	return mr.holdForGroup(ctx, workspaceID, monitor.GroupID)
+}
+
+// validateFullShape checks the probes, location rule and slow response config against the monitor
+// as it will be, and sets the resolved values and the domain expiry setting the update writes: a
+// request without one keeps the monitor's
 func (mr *MonitorServiceImpl) validateFullShape(ctx context.Context, current *Model, monitor *CreateUpdateDto, model *Model) error {
 	if err := mr.validateFullProbes(ctx, current, monitor); err != nil {
 		return err
 	}
-	// The rule is checked against the probes the monitor will have, and a request without one
-	// keeps the monitor's
+	model.DomainExpiryNotification = current.DomainExpiryNotification
+	if monitor.DomainExpiryNotification != nil {
+		model.DomainExpiryNotification = *monitor.DomainExpiryNotification
+	}
+	// The rule is checked against the probes the monitor will have
 	var err error
 	model.LocationRule, model.LocationThreshold, err = validateFullLocationRule(current, monitor)
-	return err
+	if err != nil {
+		return err
+	}
+	slowCfg, err := resolveFullSlowResponse(current, monitor)
+	if err != nil {
+		return err
+	}
+	model.UpsideDown = upsideDownAfter(current, monitor.UpsideDown)
+	if err := requireNoSlowResponseUpsideDown(model.UpsideDown, slowCfg.mode); err != nil {
+		return err
+	}
+	model.SlowResponseMode = slowCfg.mode
+	model.SlowResponseThresholdMs = slowCfg.thresholdMs
+	model.SlowResponseMultiplier = slowCfg.multiplier
+	model.SlowResponseMinMs = slowCfg.minMs
+	model.SlowResponseConsecutive = slowCfg.consecutive
+	return nil
 }
 
 // requireFullUpdateAllowed refuses a full update that gives the monitor a type the install turns
@@ -747,6 +809,10 @@ func (mr *MonitorServiceImpl) updatePartial(ctx context.Context, workspaceID *wo
 		lowered := utils.LowerUUID(*monitor.ProxyId)
 		monitor.ProxyId = &lowered
 	}
+	if monitor.GroupID != nil {
+		lowered := utils.LowerUUID(*monitor.GroupID)
+		monitor.GroupID = &lowered
+	}
 	model := newPartialUpdateModel(id, monitor)
 	// The two calls that go across workspaces when the update has none are made here, in the one
 	// function the isolation test lists, and handed down
@@ -807,12 +873,15 @@ func newPartialUpdateModel(id string, monitor *PartialUpdateDto) *UpdateModel {
 		MaxRetries:     monitor.MaxRetries,
 		RetryInterval:  monitor.RetryInterval,
 		ResendInterval: monitor.ResendInterval,
+		UpsideDown:     monitor.UpsideDown,
 		Active:         monitor.Active,
 		Status:         monitor.Status,
 		Config:         monitor.Config,
 		ProxyId:        monitor.ProxyId,
 		PushToken:      monitor.PushToken,
 		ProbeIDs:       monitor.ProbeIDs,
+
+		DomainExpiryNotification: monitor.DomainExpiryNotification,
 	}
 }
 
@@ -851,7 +920,7 @@ func (mr *MonitorServiceImpl) storePartialUpdate(ctx context.Context, workspaceI
 		return nil, err
 	}
 	applyPartialPushToken(current, monitor, model)
-	return mr.writePartialUpdate(ctx, workspaceID, id, monitor, model, repo)
+	return mr.writePartialUpdate(ctx, workspaceID, current, monitor, model, repo)
 }
 
 // mayChangePushToken is whether the update can set the push_token column, which has a unique index:
@@ -879,8 +948,9 @@ func applyPartialPushToken(current *Model, monitor *PartialUpdateDto, model *Upd
 	model.PushToken = &token
 }
 
-// holdForPartialUpdate holds the workspace of an update that can go over one of its limits before
-// the monitor is read (holdForLimits), and returns the workspace it holds with its limits. A
+// holdForPartialUpdate holds the workspace of an update that can go over one of its limits
+// (holdForLimits), or that names a group (holdForGroup), before the monitor is read, and returns
+// the workspace it holds with its limits. A
 // background update knows the monitor alone, so it looks the workspace up first, when it makes the
 // monitor active or sets its probes: a monitor never moves. Without a workspace the limits are none.
 func (mr *MonitorServiceImpl) holdForPartialUpdate(ctx context.Context, workspaceID *workspace.ID, id string, monitor *PartialUpdateDto, repo partialRepository) (*workspace.ID, limits.Limits, error) {
@@ -894,7 +964,10 @@ func (mr *MonitorServiceImpl) holdForPartialUpdate(ctx context.Context, workspac
 	if err != nil {
 		return scope, workspaceLimits, err
 	}
-	return scope, workspaceLimits, mr.holdForLimits(ctx, *scope, workspaceLimits, activates, setsProbes)
+	if err := mr.holdForLimits(ctx, *scope, workspaceLimits, activates, setsProbes); err != nil {
+		return scope, workspaceLimits, err
+	}
+	return scope, workspaceLimits, mr.holdForGroup(ctx, *scope, monitor.GroupID)
 }
 
 // partialScope is the workspace of the update: the request's, or for a background update that needs
@@ -968,11 +1041,30 @@ func (mr *MonitorServiceImpl) validatePartialShape(ctx context.Context, current 
 	if rule, threshold, set := partialLocationRule(current, monitor); set {
 		model.LocationRule, model.LocationThreshold = &rule, threshold
 	}
+	slowCfg, slowSet, err := resolvePartialSlowResponse(current, monitor)
+	if err != nil {
+		return err
+	}
+	slowMode := current.SlowResponseMode
+	if slowSet {
+		slowMode = slowCfg.mode
+	}
+	if err := requireNoSlowResponseUpsideDown(upsideDownAfter(current, monitor.UpsideDown), slowMode); err != nil {
+		return err
+	}
+	if slowSet {
+		model.SlowResponseMode = &slowCfg.mode
+		model.SlowResponseThresholdMs = slowCfg.thresholdMs
+		model.SlowResponseMultiplier = slowCfg.multiplier
+		model.SlowResponseMinMs = slowCfg.minMs
+		model.SlowResponseConsecutive = &slowCfg.consecutive
+	}
 	return nil
 }
 
 // writePartialUpdate writes the update and its links, and reads the monitor back
-func (mr *MonitorServiceImpl) writePartialUpdate(ctx context.Context, workspaceID *workspace.ID, id string, monitor *PartialUpdateDto, model *UpdateModel, repo partialRepository) (*Model, error) {
+func (mr *MonitorServiceImpl) writePartialUpdate(ctx context.Context, workspaceID *workspace.ID, current *Model, monitor *PartialUpdateDto, model *UpdateModel, repo partialRepository) (*Model, error) {
+	id := current.ID
 	if err := mr.requirePartialLinks(ctx, workspaceID, monitor); err != nil {
 		return nil, err
 	}
@@ -981,6 +1073,12 @@ func (mr *MonitorServiceImpl) writePartialUpdate(ctx context.Context, workspaceI
 	}
 	if err := mr.syncPartialLinks(ctx, id, monitor); err != nil {
 		return nil, err
+	}
+	// Only a request's update names a group
+	if workspaceID != nil {
+		if err := mr.changeGroup(ctx, *workspaceID, current, monitor.GroupID); err != nil {
+			return nil, err
+		}
 	}
 	return mr.findExisting(ctx, workspaceID, id)
 }
@@ -995,7 +1093,10 @@ func (mr *MonitorServiceImpl) requirePartialLinks(ctx context.Context, workspace
 	if monitor.ProxyId != nil {
 		proxyID = *monitor.ProxyId
 	}
-	return mr.requireLinks(ctx, *workspaceID, monitor.NotificationIds, monitor.TagIds, proxyID)
+	if err := mr.requireLinks(ctx, *workspaceID, monitor.NotificationIds, monitor.TagIds, proxyID); err != nil {
+		return err
+	}
+	return mr.requireGroup(ctx, *workspaceID, monitor.GroupID)
 }
 
 // syncPartialLinks makes the IDs the update sends the monitor's links, channels and then tags. An
@@ -1123,6 +1224,50 @@ func (mr *MonitorServiceImpl) requireLinks(ctx context.Context, workspaceID work
 	return nil
 }
 
+// groupNamed is the group a create names, "" for none
+func groupNamed(groupID *string) string {
+	if groupID == nil {
+		return ""
+	}
+	return *groupID
+}
+
+// holdForGroup holds the workspace, in the caller's transaction, for a write that names a group, or
+// none: the group can't be deleted, and the monitor can't be moved, until the write is committed
+func (mr *MonitorServiceImpl) holdForGroup(ctx context.Context, workspaceID workspace.ID, groupID *string) error {
+	if groupID == nil {
+		return nil
+	}
+	if err := mr.monitorRepository.LockWorkspace(ctx, workspaceID); err != nil {
+		return fmt.Errorf("lock the workspace: %w", err)
+	}
+	return nil
+}
+
+// requireGroup checks that the group a request names is in the workspace
+func (mr *MonitorServiceImpl) requireGroup(ctx context.Context, workspaceID workspace.ID, groupID *string) error {
+	if groupNamed(groupID) == "" {
+		return nil
+	}
+	found, err := mr.monitorRepository.GroupInWorkspace(ctx, workspaceID, *groupID)
+	if err != nil {
+		return fmt.Errorf("find monitor group: %w", err)
+	}
+	if !found {
+		return fmt.Errorf("%w: %s", ErrGroupNotFound, *groupID)
+	}
+	return nil
+}
+
+// changeGroup puts the monitor in the group an update names, when it is another one than the
+// monitor's. There nobody has placed it yet. An update that names no group changes nothing.
+func (mr *MonitorServiceImpl) changeGroup(ctx context.Context, workspaceID workspace.ID, current *Model, groupID *string) error {
+	if groupID == nil || *groupID == current.GroupID {
+		return nil
+	}
+	return mr.monitorRepository.Place(ctx, workspaceID, shared.Placed{ID: current.ID, Container: *groupID})
+}
+
 // createLinks links the monitor to each notification channel and tag, once for each ID however
 // often the request repeats it. The first link that can't be saved fails the call; the caller's
 // transaction decides what that undoes.
@@ -1146,6 +1291,10 @@ func lowerLinkIDs(dto *CreateUpdateDto) {
 	dto.NotificationIds = utils.LowerUUIDs(dto.NotificationIds)
 	dto.TagIds = utils.LowerUUIDs(dto.TagIds)
 	dto.ProxyId = utils.LowerUUID(dto.ProxyId)
+	if dto.GroupID != nil {
+		lowered := utils.LowerUUID(*dto.GroupID)
+		dto.GroupID = &lowered
+	}
 }
 
 // distinct returns the IDs without repeats, in the order they first appear.
@@ -1324,7 +1473,7 @@ const publishActivePageSize = 200
 func (mr *MonitorServiceImpl) PublishActiveUpdated(ctx context.Context, workspaceID workspace.ID) error {
 	active := true
 	for page := 0; ; page++ {
-		monitors, err := mr.monitorRepository.FindAll(ctx, workspaceID, page, publishActivePageSize, "", &active, nil, nil)
+		monitors, err := mr.monitorRepository.FindAll(ctx, workspaceID, page, publishActivePageSize, "", &active, nil, nil, "")
 		if err != nil {
 			return err
 		}

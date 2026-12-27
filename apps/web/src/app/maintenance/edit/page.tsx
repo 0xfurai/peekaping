@@ -1,11 +1,9 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BackButton } from "@/components/back-button";
 import {
   getMaintenancesByIdOptions,
   getMaintenancesByIdQueryKey,
   getMaintenancesQueryKey,
-  getMonitorsBatchOptions,
   putMaintenancesByIdMutation,
 } from "@/api/@tanstack/react-query.gen";
 import Layout from "@/layout";
@@ -16,6 +14,8 @@ import dayjs from "dayjs";
 import { toast } from "sonner";
 import type { MaintenanceCreateUpdateDto } from "@/api";
 import { commonMutationErrorHandler } from "@/lib/utils";
+import { LoadError } from "@/components/load-error";
+import { useMonitorsByIds } from "@/hooks/useMonitorsByIds";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useWorkspacePath } from "@/hooks/useWorkspacePath";
 
@@ -36,14 +36,12 @@ const EditMaintenance = () => {
   // Prepare initial values for the form
   const maintenance = data?.data;
 
-  const { data: monitorsData, isLoading: monitorsDataIsLoading } = useQuery({
-    ...getMonitorsBatchOptions({
-      query: {
-        ids: maintenance?.monitor_ids?.join(",") || "",
-      },
-    }),
-    enabled: !!maintenance?.monitor_ids,
-  });
+  const {
+    monitors,
+    isLoading: monitorsAreLoading,
+    isError: monitorsFailed,
+    refetch: refetchMonitors,
+  } = useMonitorsByIds(maintenance?.monitor_ids);
 
   const updateMaintenanceMutation = useMutation({
     ...putMaintenancesByIdMutation(),
@@ -122,8 +120,16 @@ const EditMaintenance = () => {
       <Layout pageName={t("maintenance.edit_title")}>{t("maintenance.page.error_loading")}</Layout>
     );
 
-  if (monitorsDataIsLoading) {
+  if (monitorsAreLoading) {
     return <Layout pageName={t("maintenance.edit_title")}>{t("maintenance.page.loading_monitors")}</Layout>;
+  }
+
+  if (monitorsFailed) {
+    return (
+      <Layout pageName={t("maintenance.edit_title")}>
+        <LoadError onRetry={refetchMonitors} />
+      </Layout>
+    );
   }
 
   const initialValues: MaintenanceFormValues = {
@@ -145,21 +151,18 @@ const EditMaintenance = () => {
     ),
     endDateTime: dayjs(maintenance?.end_date_time).format("YYYY-MM-DDTHH:mm"),
     active: maintenance?.active || true,
-    monitors:
-      monitorsData?.data
-        ?.map((monitor) => ({
-          value: monitor.id || "",
-          label: monitor.name || "",
-        }))
-        .filter((monitor) => monitor.value && monitor.label) || [],
+    monitors: monitors
+      .map((monitor) => ({
+        value: monitor.id || "",
+        label: monitor.name || "",
+      }))
+      .filter((monitor) => monitor.value && monitor.label),
   };
 
   return (
-    <Layout pageName={t("maintenance.page.edit_maintenance", { title: maintenance?.title })}>
-      <BackButton to="/maintenances" />
+    <Layout parent={{ title: t("navigation.maintenance"), to: "/maintenances" }} pageName={t("maintenance.page.edit_maintenance", { title: maintenance?.title })}>
       <CreateEditMaintenance
         initialValues={initialValues}
-        mode="edit"
         onSubmit={handleSubmit}
       />
     </Layout>

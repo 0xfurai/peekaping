@@ -14,6 +14,7 @@ export const monitorGroups: IntegrationGroup[] = [
     title: "Web & Network",
     items: [
       { name: "HTTP/HTTPS", description: "Websites, APIs and web services" },
+      { name: "WebSocket", description: "The server accepts the connection upgrade" },
       { name: "TCP", description: "Port connectivity and availability" },
       { name: "Ping (ICMP)", description: "Reachability and round-trip latency" },
       { name: "DNS", description: "Query responses and resolution times" },
@@ -27,6 +28,7 @@ export const monitorGroups: IntegrationGroup[] = [
       { name: "Docker", description: "Container status and health" },
       { name: "gRPC", description: "Health and service checks with latency" },
       { name: "SNMP", description: "Device availability and key OIDs" },
+      { name: "Manual", description: "A status you set by hand" },
     ],
   },
   {
@@ -83,6 +85,7 @@ export const channelGroups: IntegrationGroup[] = [
       { name: "SendGrid", description: "Email through the SendGrid API" },
       { name: "Twilio", description: "SMS to any phone" },
       { name: "Webhook", description: "JSON to any HTTP endpoint" },
+      { name: "Apprise", description: "Many more services, through your Apprise server" },
     ],
   },
   {

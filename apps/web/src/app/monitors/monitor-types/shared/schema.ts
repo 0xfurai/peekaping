@@ -100,23 +100,83 @@ export const locationRuleDefaultValues = {
   location_threshold: null as number | null,
 };
 
-// The fields every monitor type has: the general, intervals, notifications, tags, probe and
-// location rule sections. A type's schema merges this and adds its own fields; proxies are added by the types
-// that use one.
+export const domainExpirySchema = z.object({
+  domain_expiry_notification: z.boolean(),
+});
+
+export const domainExpiryDefaultValues = {
+  domain_expiry_notification: false,
+};
+
+// The monitor group the monitor is in, "" for none
+export const groupSchema = z.object({
+  group_id: z.string().optional(),
+});
+
+export const groupDefaultValues = {
+  group_id: "",
+};
+
+export const SLOW_RESPONSE_MODES = ["off", "fixed", "baseline"] as const;
+
+export type SlowResponseMode = (typeof SLOW_RESPONSE_MODES)[number];
+
+const nullableNumber = z.preprocess((value) => {
+  if (value === "" || value === null || value === undefined) return null;
+  const number = Number(value);
+  return Number.isNaN(number) ? null : number;
+}, z.number().nullable()) as z.ZodType<number | null>;
+
+export const slowResponseSchema = z.object({
+  slow_response_mode: z.enum(SLOW_RESPONSE_MODES),
+  slow_response_threshold_ms: nullableNumber,
+  slow_response_multiplier: nullableNumber,
+  slow_response_min_ms: nullableNumber,
+  slow_response_consecutive: nullableNumber,
+});
+
+export const slowResponseDefaultValues = {
+  slow_response_mode: "off" as SlowResponseMode,
+  slow_response_threshold_ms: 500 as number | null,
+  slow_response_multiplier: 2 as number | null,
+  slow_response_min_ms: 100 as number | null,
+  slow_response_consecutive: 3 as number | null,
+};
+
+// Whether the monitor turns its results around: a failed check is Up, and one that passes is Down
+export const upsideDownSchema = z.object({
+  upside_down: z.boolean(),
+});
+
+export const upsideDownDefaultValues = {
+  upside_down: false,
+};
+
+// The fields every monitor type has: the general, group, intervals, notifications, domain expiry,
+// tags, probe, location rule, upside-down and slow response sections. A type's schema merges this
+// and adds its own fields; proxies are added by the types that use one.
 export const monitorBaseSchema = generalSchema
+  .merge(groupSchema)
   .merge(intervalsSchema)
   .merge(notificationsSchema)
+  .merge(domainExpirySchema)
   .merge(tagsSchema)
   .merge(probeSchema)
-  .merge(locationRuleSchema);
+  .merge(locationRuleSchema)
+  .merge(upsideDownSchema)
+  .merge(slowResponseSchema);
 
 export type MonitorBaseValues = z.infer<typeof monitorBaseSchema>;
 
 export const monitorBaseDefaultValues: MonitorBaseValues = {
   ...generalDefaultValues,
+  ...groupDefaultValues,
   ...intervalsDefaultValues,
   ...notificationsDefaultValues,
+  ...domainExpiryDefaultValues,
   ...tagsDefaultValues,
   ...probeDefaultValues,
   ...locationRuleDefaultValues,
+  ...upsideDownDefaultValues,
+  ...slowResponseDefaultValues,
 };

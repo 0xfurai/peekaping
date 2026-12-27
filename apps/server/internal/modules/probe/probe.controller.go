@@ -22,7 +22,7 @@ import (
 // internal/app, so that the probe module doesn't import the monitor module: the monitor service
 // already depends on the probe service.
 type MonitorAssigner interface {
-	// AssignProbeToAll adds the probe to every monitor, paused ones included but push monitors
+	// AssignProbeToAll adds the probe to every monitor, paused ones included but push and manual monitors
 	// not, of one of the monitor types (every type when there are none) that doesn't run on it,
 	// and returns how many it added
 	AssignProbeToAll(ctx context.Context, probeID string, supportedTypes []string) (int, error)

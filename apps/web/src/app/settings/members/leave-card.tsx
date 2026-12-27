@@ -4,13 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { getMeOptions, postWorkspaceLeaveMutation } from "@/api/@tanstack/react-query.gen";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import {
   Dialog,
   DialogContent,
@@ -61,7 +56,7 @@ export function LeaveCard({
   });
 
   return (
-    <Card>
+    <SectionCard>
       <CardHeader>
         <CardTitle>{t("members.leave.title")}</CardTitle>
         <CardDescription>{t("members.leave.description")}</CardDescription>
@@ -97,6 +92,6 @@ export function LeaveCard({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </Card>
+    </SectionCard>
   );
 }

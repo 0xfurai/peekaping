@@ -350,7 +350,7 @@ func (s *SQLServerExecutor) Execute(ctx context.Context, m *Monitor, proxyModel 
 	endTime := time.Now()
 	ping := endTime.Sub(startTime).Milliseconds()
 
-	s.logger.Infof("SQL Server query successful: %s, ping: %dms", m.Name, ping)
+	s.logger.Debugf("SQL Server query successful: %s, ping: %dms", m.Name, ping)
 	return &Result{
 		Status:    shared.MonitorStatusUp,
 		Message:   fmt.Sprintf("Query successful, ping: %dms, columns: %d, rows: %d", ping, columns, rowCount),

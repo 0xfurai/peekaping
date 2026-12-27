@@ -88,7 +88,7 @@ type monitorPaginationService struct {
 	*paginationCall
 }
 
-func (s *monitorPaginationService) FindAll(_ context.Context, _ workspace.ID, page, limit int, _ string, _ *bool, _ *int, _ []string) ([]*monitor.Model, error) {
+func (s *monitorPaginationService) FindAll(_ context.Context, _ workspace.ID, page, limit int, _ string, _ *bool, _ *int, _ []string, _ string) ([]*monitor.Model, error) {
 	s.record(page, limit)
 	return nil, nil
 }
@@ -125,13 +125,13 @@ func TestListEndpointsPagination(t *testing.T) {
 			httpx.Register(router, "GET", "/", httpx.Operation{Errors: []int{400, 500}}, maintenance.NewController(&maintenancePaginationService{paginationCall: call}, logger).FindAll)
 		}, ""},
 		{"status-pages", 10, func(router *httpx.Router, call *paginationCall) {
-			httpx.Register(router, "GET", "/", httpx.Operation{Errors: []int{400, 500}}, status_page.NewController(&statusPagePaginationService{paginationCall: call}, nil, nil, logger).FindAll)
+			httpx.Register(router, "GET", "/", httpx.Operation{Errors: []int{400, 500}}, status_page.NewController(&statusPagePaginationService{paginationCall: call}, nil, nil, nil, logger).FindAll)
 		}, ""},
 		{"monitors", 10, func(router *httpx.Router, call *paginationCall) {
-			httpx.Register(router, "GET", "/", httpx.Operation{Errors: []int{400, 500}}, monitor.NewMonitorController(&monitorPaginationService{paginationCall: call}, logger, nil, nil, nil, nil).FindAll)
+			httpx.Register(router, "GET", "/", httpx.Operation{Errors: []int{400, 500}}, monitor.NewMonitorController(&monitorPaginationService{paginationCall: call}, logger, nil, nil, nil, nil, nil).FindAll)
 		}, ""},
 		{"heartbeats", 50, func(router *httpx.Router, call *paginationCall) {
-			httpx.Register(router, "GET", "/{id}", httpx.Operation{Errors: []int{400, 500}}, monitor.NewMonitorController(&monitorPaginationService{paginationCall: call}, logger, nil, nil, nil, nil).FindByMonitorIDPaginated)
+			httpx.Register(router, "GET", "/{id}", httpx.Operation{Errors: []int{400, 500}}, monitor.NewMonitorController(&monitorPaginationService{paginationCall: call}, logger, nil, nil, nil, nil, nil).FindByMonitorIDPaginated)
 		}, "/m1"},
 	}
 	cases := []struct {

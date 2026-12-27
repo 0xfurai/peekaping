@@ -1,5 +1,4 @@
 import Layout from "@/layout";
-import { BackButton } from "@/components/back-button";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getTagsByIdOptions } from "@/api/@tanstack/react-query.gen";
@@ -19,8 +18,7 @@ const EditTag = () => {
 
   if (!id) {
     return (
-      <Layout pageName={t("tags.edit_page_name")}>
-        <BackButton to="/tags" />
+      <Layout parent={{ title: t("navigation.tags"), to: "/tags" }} pageName={t("tags.edit_page_name")}>
         <div className="text-red-500">{t("tags.messages.tag_id_required")}</div>
       </Layout>
     );
@@ -28,10 +26,9 @@ const EditTag = () => {
 
   if (isLoading) {
     return (
-      <Layout pageName={t("tags.edit_page_name")}>
-        <BackButton to="/tags" />
+      <Layout parent={{ title: t("navigation.tags"), to: "/tags" }} pageName={t("tags.edit_page_name")}>
         <div className="flex flex-col gap-4">
-          <p className="text-gray-500">{t("common.loading")}</p>
+          <p className="text-muted-foreground">{t("common.loading")}</p>
           <Card>
             <CardContent className="space-y-4 pt-6">
               <Skeleton className="h-4 w-1/4" />
@@ -49,8 +46,7 @@ const EditTag = () => {
 
   if (error || !tag?.data) {
     return (
-      <Layout pageName={t("tags.edit_page_name")}>
-        <BackButton to="/tags" />
+      <Layout parent={{ title: t("navigation.tags"), to: "/tags" }} pageName={t("tags.edit_page_name")}>
         <div className="text-red-500">
           {t("tags.messages.failed_to_load_tag")}
         </div>
@@ -59,12 +55,8 @@ const EditTag = () => {
   }
 
   return (
-    <Layout pageName={`${t("tags.edit_page_name")}: ${tag.data.name}`}>
-      <BackButton to="/tags" />
+    <Layout description={t("tags.messages.update_description")} parent={{ title: t("navigation.tags"), to: "/tags" }} pageName={`${t("tags.edit_page_name")}: ${tag.data.name}`}>
       <div className="flex flex-col gap-4">
-        <p className="text-gray-500">
-          {t("tags.messages.update_description")}
-        </p>
 
         <TagForm mode="edit" tag={tag.data} />
       </div>

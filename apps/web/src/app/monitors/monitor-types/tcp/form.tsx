@@ -1,5 +1,4 @@
-import { TypographyH4 } from "@/components/ui/typography";
-import { Card, CardContent } from "@/components/ui/card";
+import { FormSection } from "@/components/section-card";
 import Intervals from "../shared/intervals";
 import General from "../shared/general";
 import Notifications from "../shared/notifications";
@@ -17,68 +16,66 @@ const TcpForm = () => {
 
   return (
     <>
-      <Card>
-        <CardContent className="space-y-4">
-          <General />
-        </CardContent>
-      </Card>
+      <FormSection
+        title={t("ui.general")}
+        description={t("monitors.form.sections.general")}
+      >
+        <General />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <TypographyH4>{t("monitors.form.tcp.title")}</TypographyH4>
-          <FormField
-            control={form.control}
-            name="host"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("monitors.form.tcp.host")}</FormLabel>
-                <FormControl>
-                  <Input placeholder="example.com" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+      <FormSection title={t("monitors.form.tcp.title")}>
+        <FormField
+          control={form.control}
+          name="host"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("monitors.form.tcp.host")}</FormLabel>
+              <FormControl>
+                <Input placeholder="example.com" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-          <FormField
-            control={form.control}
-            name="port"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("monitors.form.tcp.port")}</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    placeholder="80"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </CardContent>
-      </Card>
+        <FormField
+          control={form.control}
+          name="port"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("monitors.form.tcp.port")}</FormLabel>
+              <FormControl>
+                <Input
+                  type="number"
+                  placeholder="80"
+                  {...field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <Tags />
-          <Probe />
-          <LocationRule />
-        </CardContent>
-      </Card>
+      <FormSection title={t("monitors.form.sections.organize_title")}>
+        <Tags />
+        <Probe />
+        <LocationRule />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <Notifications onNewNotifier={() => setNotifierSheetOpen(true)} />
-        </CardContent>
-      </Card>
+      <FormSection
+        title={t("monitors.form.shared.notifications.title")}
+        description={t("monitors.form.sections.notifications")}
+      >
+        <Notifications onNewNotifier={() => setNotifierSheetOpen(true)} />
+      </FormSection>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <Intervals />
-        </CardContent>
-      </Card>
+      <FormSection
+        title={t("ui.intervals_retries")}
+        description={t("monitors.form.sections.intervals")}
+      >
+        <Intervals />
+      </FormSection>
     </>
   );
 };

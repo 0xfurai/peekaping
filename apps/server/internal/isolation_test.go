@@ -49,6 +49,10 @@ var anyWorkspaceCallers = map[string]string{
 
 	"internal/modules/domain_status_page.ServiceImpl.CheckDue": "the background check verifies the custom domains of every workspace, and removes the ones that stay unverified for 7 days (PP-165)",
 
+	// domain expiry
+	"internal/modules/domain_expiry.ServiceImpl.Check":           "the background check looks up the domains of the monitors of every workspace; a notification names one workspace's monitors only (PP-416)",
+	"internal/modules/domain_expiry.ServiceImpl.watchedMonitors": "the background check lists the monitors of every workspace whose domain is watched (PP-416)",
+
 	// probe protocol
 	"internal/modules/probe/protocol.Controller.assign":            "the probe protocol deals the monitors of every workspace to the probe's instances",
 	"internal/modules/probe/protocol.Controller.dealtMonitors":     "a probe's results are accepted for the monitors it was dealt, whatever their workspace",

@@ -11,10 +11,11 @@ import (
 
 	"peekaping/internal/modules/maintenance"
 	"peekaping/internal/modules/monitor"
-	"peekaping/internal/modules/monitor_status_page"
+	"peekaping/internal/modules/monitor_group"
 	"peekaping/internal/modules/notification_channel"
 	"peekaping/internal/modules/proxy"
 	"peekaping/internal/modules/setting"
+	"peekaping/internal/modules/shared"
 	"peekaping/internal/modules/status_page"
 	"peekaping/internal/modules/tag"
 	"peekaping/internal/modules/workspace"
@@ -38,7 +39,7 @@ func (s *ServiceImpl) Export(ctx context.Context) (*Document, error) {
 		AppVersion: version.Version, ContainsSecrets: true,
 	}
 	steps := []func(context.Context, workspace.ID, *Document) error{
-		s.addWorkspace, s.addSettings, s.addTags, s.addProxies, s.addChannels, s.addMonitors, s.addMaintenances, s.addStatusPages,
+		s.addWorkspace, s.addSettings, s.addTags, s.addProxies, s.addChannels, s.addGroups, s.addMonitors, s.addMaintenances, s.addStatusPages,
 	}
 	for _, step := range steps {
 		if err := step(ctx, id, doc); err != nil {
@@ -103,26 +104,37 @@ func (s *ServiceImpl) addWorkspace(ctx context.Context, id workspace.ID, doc *Do
 	return nil
 }
 
-func (s *ServiceImpl) addSettings(ctx context.Context, id workspace.ID, doc *Document) error {
-	doc.Settings = Settings{DataRetentionDays: setting.DefaultDataRetentionDays, CertExpiryNotifyDays: slices.Clone(defaultCertExpiryNotifyDays)}
+func (s *ServiceImpl) addSettings(ctx context.Context, id workspace.ID, doc *Document) (err error) {
+	doc.Settings, err = s.currentSettings(ctx, id)
+	return err
+}
+
+// currentSettings are the workspace's settings, the default for one that isn't stored
+func (s *ServiceImpl) currentSettings(ctx context.Context, id workspace.ID) (Settings, error) {
 	retention, err := s.deps.Settings.GetByKey(ctx, id, workspace.DataRetentionPeriodKey)
 	if err != nil {
-		return err
-	}
-	if retention != nil {
-		if days, err := setting.ParseDataRetentionPeriod(retention.Value); err == nil {
-			doc.Settings.DataRetentionDays = days
-		}
+		return Settings{}, err
 	}
 	notify, err := s.deps.Settings.GetByKey(ctx, id, workspace.CertExpiryNotifyDaysKey)
 	if err != nil {
-		return err
+		return Settings{}, err
+	}
+	return settingsOf(retention, notify), nil
+}
+
+// settingsOf reads the stored settings, with the default for one that is nil or can't be read
+func settingsOf(retention, notify *shared.SettingModel) Settings {
+	current := Settings{DataRetentionDays: setting.DefaultDataRetentionDays, CertExpiryNotifyDays: slices.Clone(defaultCertExpiryNotifyDays)}
+	if retention != nil {
+		if days, err := setting.ParseDataRetentionPeriod(retention.Value); err == nil {
+			current.DataRetentionDays = days
+		}
 	}
 	var days []int
 	if notify != nil && json.Unmarshal([]byte(notify.Value), &days) == nil && days != nil {
-		doc.Settings.CertExpiryNotifyDays = days
+		current.CertExpiryNotifyDays = days
 	}
-	return nil
+	return current
 }
 
 func (s *ServiceImpl) addTags(ctx context.Context, id workspace.ID, doc *Document) error {
@@ -194,9 +206,45 @@ func objectConfig(config string) ConfigJSON {
 	return ConfigJSON(config)
 }
 
+func (s *ServiceImpl) addGroups(ctx context.Context, id workspace.ID, doc *Document) error {
+	groups, err := s.deps.Groups.FindAll(ctx, id)
+	if err != nil {
+		return err
+	}
+	positions := exportedPositions(groups, func(g *monitor_group.Model) (string, int, time.Time, string) {
+		return g.ParentID, g.Position, g.CreatedAt, g.ID
+	})
+	doc.MonitorGroups = make([]MonitorGroup, len(groups))
+	for i, g := range groups {
+		doc.MonitorGroups[i] = MonitorGroup{Ref: g.ID, Name: g.Name, ParentRef: g.ParentID, Position: positions[g.ID]}
+	}
+	byNameThenRef(doc.MonitorGroups, func(g MonitorGroup) string { return g.Name }, func(g MonitorGroup) string { return g.Ref })
+	return nil
+}
+
+// exportedPositions are the places, from 1, that the records have in the lists the app shows: by
+// position and then newest first in each container. place gives a record's container, position,
+// creation time and ID. The file holds no creation times, so a record nobody placed gets the place
+// it is shown at too, or an import would list it by when the import made it.
+func exportedPositions[T any](records []T, place func(T) (container string, position int, createdAt time.Time, id string)) map[string]int {
+	ordered := slices.Clone(records)
+	slices.SortFunc(ordered, func(a, b T) int {
+		_, aPosition, aCreated, aID := place(a)
+		_, bPosition, bCreated, bID := place(b)
+		return cmp.Or(cmp.Compare(aPosition, bPosition), bCreated.Compare(aCreated), strings.Compare(bID, aID))
+	})
+	last, positions := map[string]int{}, make(map[string]int, len(records))
+	for _, record := range ordered {
+		container, _, _, id := place(record)
+		last[container]++
+		positions[id] = last[container]
+	}
+	return positions
+}
+
 func (s *ServiceImpl) addMonitors(ctx context.Context, id workspace.ID, doc *Document) error {
 	monitors, err := readAll(func(page, limit int) ([]*monitor.Model, error) {
-		return s.deps.Monitors.FindAll(ctx, id, page, limit, "", nil, nil, nil)
+		return s.deps.Monitors.FindAll(ctx, id, page, limit, "", nil, nil, nil, "")
 	})
 	if err != nil {
 		return err
@@ -212,26 +260,44 @@ func (s *ServiceImpl) addMonitors(ctx context.Context, id workspace.ID, doc *Doc
 	proxies := refSet(doc.Proxies, func(p Proxy) string { return p.Ref })
 	channels := refSet(doc.NotificationChannels, func(c NotificationChannel) string { return c.Ref })
 	tags := refSet(doc.Tags, func(t Tag) string { return t.Ref })
+	groups := refSet(doc.MonitorGroups, func(g MonitorGroup) string { return g.Ref })
+	positions := exportedPositions(monitors, func(m *monitor.Model) (string, int, time.Time, string) {
+		return m.GroupID, m.Position, m.CreatedAt, m.ID
+	})
 	doc.Monitors = make([]Monitor, len(monitors))
 	for i, m := range monitors {
 		doc.Monitors[i] = exportedMonitor(m)
+		doc.Monitors[i].Position = positions[m.ID]
 		if proxies[m.ProxyId] {
 			doc.Monitors[i].ProxyRef = m.ProxyId
 		}
 		doc.Monitors[i].NotificationChannelRefs = sortedRefs(channelLinks[m.ID], channels)
 		doc.Monitors[i].TagRefs = sortedRefs(tagLinks[m.ID], tags)
+		if groups[m.GroupID] {
+			doc.Monitors[i].GroupRef = m.GroupID
+		}
 	}
 	byNameThenRef(doc.Monitors, func(m Monitor) string { return m.Name }, func(m Monitor) string { return m.Ref })
 	return nil
 }
 
 func exportedMonitor(m *monitor.Model) Monitor {
-	return Monitor{
+	exported := Monitor{
 		Ref: m.ID, Name: m.Name, Type: m.Type, Active: m.Active, Interval: m.Interval, Timeout: m.Timeout,
 		MaxRetries: m.MaxRetries, RetryInterval: m.RetryInterval, ResendInterval: m.ResendInterval,
 		LocationRule: string(m.LocationRule), LocationThreshold: m.LocationThreshold,
-		Config: objectConfig(m.Config), PushToken: m.PushToken,
+		DomainExpiryNotification: m.DomainExpiryNotification,
+		UpsideDown:               m.UpsideDown, Config: objectConfig(m.Config), PushToken: m.PushToken,
 	}
+	if m.SlowResponseMode != "" && m.SlowResponseMode != "off" {
+		consecutive := m.SlowResponseConsecutive
+		exported.SlowResponseMode = string(m.SlowResponseMode)
+		exported.SlowResponseThresholdMs = m.SlowResponseThresholdMs
+		exported.SlowResponseMultiplier = m.SlowResponseMultiplier
+		exported.SlowResponseMinMs = m.SlowResponseMinMs
+		exported.SlowResponseConsecutive = &consecutive
+	}
+	return exported
 }
 
 // monitorLinks returns, for each monitor, the IDs of the notification channels and the tags it is
@@ -316,7 +382,10 @@ func (s *ServiceImpl) addStatusPages(ctx context.Context, id workspace.ID, doc *
 		if exported.Domains, err = s.pageDomains(ctx, p.ID); err != nil {
 			return err
 		}
-		if exported.MonitorRefs, err = s.pageMonitors(ctx, p.ID, monitors); err != nil {
+		if exported.MonitorRefs, exported.Sections, err = s.pageMonitors(ctx, p.ID, monitors); err != nil {
+			return err
+		}
+		if exported.Incidents, err = s.pageIncidents(ctx, p.ID); err != nil {
 			return err
 		}
 		doc.StatusPages[i] = exported
@@ -328,7 +397,7 @@ func (s *ServiceImpl) addStatusPages(ctx context.Context, id workspace.ID, doc *
 func exportedStatusPage(p *status_page.Model) StatusPage {
 	return StatusPage{
 		Ref: p.ID, Slug: p.Slug, Title: p.Title, Description: p.Description, Icon: p.Icon, Theme: p.Theme,
-		Published: p.Published, ShowLocations: p.ShowLocations, FooterText: p.FooterText, AutoRefreshInterval: p.AutoRefreshInterval,
+		Published: p.Published, ShowLocations: p.ShowLocations, FooterText: p.FooterText, CustomCSS: p.CustomCSS, AutoRefreshInterval: p.AutoRefreshInterval,
 	}
 }
 
@@ -346,21 +415,37 @@ func (s *ServiceImpl) pageDomains(ctx context.Context, pageID string) ([]string,
 	return domains, nil
 }
 
-// pageMonitors returns the refs of the monitors of a status page that the document holds, sorted:
-// the links carry no stored order, so this is by monitor ID
-func (s *ServiceImpl) pageMonitors(ctx context.Context, pageID string, known map[string]bool) ([]string, error) {
-	links, err := s.deps.MonitorStatusPages.GetMonitorsForStatusPage(ctx, pageID)
+// pageIncidents returns the incidents of a status page, open and resolved
+func (s *ServiceImpl) pageIncidents(ctx context.Context, pageID string) ([]StatusPageIncident, error) {
+	incidents, err := s.deps.Incidents.List(ctx, pageID)
 	if err != nil {
 		return nil, err
 	}
-	slices.SortFunc(links, func(a, b *monitor_status_page.Model) int {
-		return cmp.Or(cmp.Compare(a.Order, b.Order), strings.Compare(a.MonitorID, b.MonitorID))
-	})
+	return each(incidents, func(i *status_page.Incident) StatusPageIncident {
+		return StatusPageIncident{
+			Title: i.Title, Message: i.Message, Severity: i.Severity, ResolvedAt: i.ResolvedAt, CreatedAt: i.CreatedAt, UpdatedAt: i.UpdatedAt,
+		}
+	}), nil
+}
+
+// pageMonitors returns the refs of the monitors of a status page that the document holds, in the
+// order the page shows them, and the page's sections with the refs of theirs
+func (s *ServiceImpl) pageMonitors(ctx context.Context, pageID string, known map[string]bool) ([]string, []StatusPageSection, error) {
+	sections, links, err := s.deps.StatusPageService.GetLayoutForStatusPage(ctx, pageID)
+	if err != nil {
+		return nil, nil, err
+	}
 	refs := make([]string, 0, len(links))
+	inSection := map[string][]string{}
 	for _, link := range links {
 		if known[link.MonitorID] {
 			refs = append(refs, link.MonitorID)
+			inSection[link.SectionID] = append(inSection[link.SectionID], link.MonitorID)
 		}
 	}
-	return refs, nil
+	exported := make([]StatusPageSection, len(sections))
+	for i, section := range sections {
+		exported[i] = StatusPageSection{Name: section.Name, MonitorRefs: append([]string{}, inSection[section.ID]...)}
+	}
+	return refs, exported, nil
 }

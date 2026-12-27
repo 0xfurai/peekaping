@@ -65,11 +65,11 @@ export function LanguageSelector() {
 
   return (
     <Select value={currentLanguage} onValueChange={changeLanguage}>
-      <SelectTrigger className="w-full">
+      <SelectTrigger className="min-w-0 flex-1 border-transparent bg-transparent shadow-none dark:bg-transparent">
         <SelectValue>
           <div className="flex items-center gap-2">
             <span>{currentLang.flag}</span>
-            <span className="">{currentLang.name}</span>
+            <span className="truncate">{currentLang.name}</span>
           </div>
         </SelectValue>
       </SelectTrigger>

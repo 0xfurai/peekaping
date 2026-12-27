@@ -10,6 +10,8 @@ import {
 import type {
   StatusPageMonitorWithHeartbeatsAndUptimeDto,
   StatusPagePublicHeartbeatDto,
+  StatusPagePublicIncidentDto,
+  StatusPagePublicSectionDto,
 } from "@/api/types.gen";
 import { text } from "@/test-support/render-with-me";
 import { createCustomDomainUnavailableRoute } from "@/routes/public-routes";
@@ -82,11 +84,14 @@ describe("PublicStatusPage", () => {
 const PAGE = {
   auto_refresh_interval: 30,
   created_at: "2026-10-01T00:00:00Z",
+  custom_css: "",
   description: "",
   footer_text: "",
   icon: "",
+  incidents: [] as StatusPagePublicIncidentDto[],
   id: "page-1",
   published: true,
+  sections: [],
   show_locations: true,
   slug: "acme",
   theme: "auto",
@@ -115,6 +120,7 @@ const monitor = (
   heartbeats: [beat(UP), beat(status)],
   id: `id-${name}`,
   name,
+  section_id: "",
   status,
   type: "http",
   uptime_24h: 99.5,
@@ -128,19 +134,23 @@ const elementsWith = (html: string, testId: string) =>
     text: match[1],
   }));
 
-// The public page of /status/acme once both requests answered
-const pageWith = (monitors: StatusPageMonitorWithHeartbeatsAndUptimeDto[]) => {
+// The markup of /status/acme once both requests answered
+const markupOf = (
+  monitors: StatusPageMonitorWithHeartbeatsAndUptimeDto[],
+  sections: StatusPagePublicSectionDto[] = [],
+  page: Partial<typeof PAGE> = {}
+) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const path = { slug: "acme" };
   queryClient.setQueryData(getStatusPagesSlugBySlugQueryKey({ path }), {
-    data: PAGE,
+    data: { ...PAGE, ...page, sections },
     message: "",
   });
   queryClient.setQueryData(getStatusPagesSlugBySlugMonitorsQueryKey({ path }), {
     data: monitors,
     message: "",
   });
-  const html = renderToStaticMarkup(
+  return renderToStaticMarkup(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={["/status/acme"]}>
         <Routes>
@@ -149,6 +159,10 @@ const pageWith = (monitors: StatusPageMonitorWithHeartbeatsAndUptimeDto[]) => {
       </MemoryRouter>
     </QueryClientProvider>
   );
+};
+
+const pageWith = (monitors: StatusPageMonitorWithHeartbeatsAndUptimeDto[]) => {
+  const html = markupOf(monitors);
   return {
     overall: elementsWith(html, "status-page-overall-status")[0]?.text,
     cards: html
@@ -249,6 +263,56 @@ describe("PublicStatusPage, a monitor that is checked and Pending", () => {
   });
 });
 
+describe("PublicStatusPage, sections", () => {
+  // The headings in the order the page has them: h2 names a section and h3 a monitor
+  const headings = (html: string) =>
+    [...html.matchAll(/<h([23])[^>]*>([^<]*)<\/h\1>/g)].map(([, level, name]) => `h${level} ${name}`);
+
+  const WEB = { id: "web", name: "Web" };
+  const DATA = { id: "data", name: "Databases" };
+
+  it("shows the monitors in no section first, and then each section under its heading", () => {
+    const html = markupOf(
+      [
+        monitor("blog", UP),
+        monitor("site", UP, { section_id: "web" }),
+        monitor("api", UP, { section_id: "web" }),
+        monitor("db", UP, { section_id: "data" }),
+      ],
+      [WEB, DATA]
+    );
+    expect(headings(html)).toEqual(["h3 blog", "h2 Web", "h3 site", "h3 api", "h2 Databases", "h3 db"]);
+  });
+
+  it("orders the sections as the page lists them", () => {
+    const html = markupOf(
+      [monitor("db", UP, { section_id: "data" }), monitor("site", UP, { section_id: "web" })],
+      [DATA, WEB]
+    );
+    expect(headings(html)).toEqual(["h2 Databases", "h3 db", "h2 Web", "h3 site"]);
+  });
+
+  it("leaves out a section with no monitor to show", () => {
+    const html = markupOf([monitor("site", UP, { section_id: "web" })], [DATA, WEB]);
+    expect(headings(html)).toEqual(["h2 Web", "h3 site"]);
+  });
+
+  // The page and its monitors are read by two requests, which a save can fall between
+  it("shows a monitor of a section the page doesn't name yet with those in none", () => {
+    const html = markupOf([monitor("new", UP, { section_id: "added" }), monitor("site", UP, { section_id: "web" })], [WEB]);
+    expect(headings(html)).toEqual(["h3 new", "h2 Web", "h3 site"]);
+  });
+
+  it("has no section or heading of its own on a page without sections", () => {
+    const html = markupOf([monitor("site", UP), monitor("api", UP)]);
+    expect(headings(html)).toEqual(["h3 site", "h3 api"]);
+    expect(html).not.toContain("<section");
+    // The monitors share the one panel of the list
+    expect(html.match(/rounded-2xl border bg-card/g)).toHaveLength(1);
+    expect(html).toMatch(/<div class="space-y-4"><div class="[^"]*bg-card[^"]*"><div class="status-page-monitor/);
+  });
+});
+
 describe("createCustomDomainUnavailableRoute", () => {
   // A custom domain whose lookup answered unavailable shows the same page at every address
   it("shows the unavailable page on a custom domain", () => {
@@ -258,5 +322,60 @@ describe("createCustomDomainUnavailableRoute", () => {
       </MemoryRouter>
     );
     expect(html).toContain(text("status.messages.status_page_unavailable"));
+  });
+});
+
+const INCIDENT: StatusPagePublicIncidentDto = {
+  id: "incident-1",
+  title: "Payments are <b>delayed</b>",
+  message: "Line one\nLine two",
+  severity: "warning",
+  created_at: "2026-10-25T10:00:00Z",
+  updated_at: "2026-10-25T10:00:00Z",
+};
+
+describe("PublicStatusPage, incidents", () => {
+  const posted = text("status_pages.incidents.posted").replace("{{time}}", "");
+  const updated = text("status_pages.incidents.updated").replace("{{time}}", "");
+
+  it("shows them in the server's order, above the monitors, as plain text", () => {
+    const html = markupOf([monitor("api", UP)], [], {
+      incidents: [INCIDENT, { ...INCIDENT, id: "incident-2", title: "Search is down", severity: "critical" }],
+    });
+    expect([...html.matchAll(/data-severity="(\w+)"/g)].map((match) => match[1])).toEqual(["warning", "critical"]);
+    expect(html).toContain("Payments are &lt;b&gt;delayed&lt;/b&gt;");
+    expect(html).toContain("Line one\nLine two");
+    expect(html.indexOf("Search is down")).toBeLessThan(html.indexOf('data-testid="status-page-monitor"'));
+  });
+
+  it("says when one was changed, once it was", () => {
+    const html = markupOf([], [], { incidents: [INCIDENT] });
+    expect(html).toContain(posted);
+    expect(html).not.toContain(updated);
+    expect(markupOf([], [], { incidents: [{ ...INCIDENT, updated_at: "2026-10-25T11:00:00Z" }] })).toContain(updated);
+  });
+});
+
+describe("PublicStatusPage, custom CSS", () => {
+  it("is in the page, after the app's own styles", () => {
+    const html = markupOf([], [], { custom_css: "h1 { color: red }" });
+    expect(elementsWith(html, "status-page-custom-css").map((el) => el.text)).toEqual(["h1 { color: red }"]);
+  });
+
+  it("adds no style element to a page without any", () => {
+    expect(markupOf([])).not.toContain("<style");
+  });
+
+  // The class names are in the docs, and people's CSS relies on them
+  it("finds the documented class names", () => {
+    const html = markupOf(
+      [monitor("api", UP, { section_id: "s1" })],
+      [{ id: "s1", name: "Web" }],
+      { description: "About", footer_text: "Bye", icon: "/icon.png", incidents: [INCIDENT] }
+    );
+    const classes = [...html.matchAll(/class="([^"]*)"/g)].flatMap((match) => match[1].split(" "));
+    for (const name of ["", "-icon", "-title", "-description", "-overall", "-incident", "-section", "-monitor", "-footer"]) {
+      expect(classes).toContain(`status-page${name}`);
+    }
   });
 });

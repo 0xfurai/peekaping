@@ -25,19 +25,35 @@ type NTFYConfig struct {
 	Tags               string `json:"tags"`
 	Title              string `json:"title"`
 	CustomMessage      string `json:"custom_message"`
+	// IgnoreTlsErrors sends without verifying the server's certificate, for a self-hosted server
+	// whose certificate is self-signed or signed by a private CA
+	IgnoreTlsErrors bool `json:"ignore_tls_errors"`
 }
 
 type NTFYSender struct {
 	logger *zap.SugaredLogger
 	client *http.Client
+	// insecureClient is client without certificate verification, for a config that ignores TLS
+	// errors. It is made once, so that it keeps its connections between notifications.
+	insecureClient *http.Client
 }
 
 // NewNTFYSender creates an NTFYSender
 func NewNTFYSender(logger *zap.SugaredLogger, client *http.Client) *NTFYSender {
 	return &NTFYSender{
-		logger: logger,
-		client: client,
+		logger:         logger,
+		client:         client,
+		insecureClient: WithoutTLSVerify(client),
 	}
+}
+
+// clientFor is the client that sends for cfg: one that doesn't verify the server's certificate
+// when cfg ignores TLS errors
+func (e *NTFYSender) clientFor(cfg *NTFYConfig) *http.Client {
+	if cfg.IgnoreTlsErrors {
+		return e.insecureClient
+	}
+	return e.client
 }
 
 func (e *NTFYSender) Unmarshal(configJSON string) (any, error) {
@@ -182,7 +198,7 @@ func (e *NTFYSender) Send(
 
 	// Send request
 	e.logger.Infof("Sending NTFY notification")
-	resp, err := e.client.Do(req)
+	resp, err := e.clientFor(cfg).Do(req)
 	if err != nil {
 		return fmt.Errorf("failed to send NTFY request: %w", err)
 	}

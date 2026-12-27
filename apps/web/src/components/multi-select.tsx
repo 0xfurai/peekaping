@@ -182,9 +182,10 @@ export const MultiSelect = React.forwardRef<
 
     // Filter options based on search while keeping selected items visible
     const filteredOptions = React.useMemo(() => {
-      if (!search) return options;
+      // Spaces around the search, as in a pasted value, don't hide the options it matches
+      const searchLower = search.trim().toLowerCase();
+      if (!searchLower) return options;
 
-      const searchLower = search.toLowerCase();
       return options.filter(
         (option) =>
           option.label.toLowerCase().includes(searchLower) ||
@@ -287,7 +288,7 @@ export const MultiSelect = React.forwardRef<
             {...props}
             onClick={handleTogglePopover}
             className={cn(
-              "flex w-full p-1 rounded-md border min-h-10 h-auto items-center justify-between bg-inherit hover:bg-inherit [&_svg]:pointer-events-auto",
+              "flex w-full p-1 rounded-md border min-h-10 h-auto items-center justify-between bg-card bg-none shadow-xs hover:bg-card hover:brightness-100 dark:bg-input/30 dark:hover:bg-input/50 [&_svg]:pointer-events-auto",
               className
             )}
           >

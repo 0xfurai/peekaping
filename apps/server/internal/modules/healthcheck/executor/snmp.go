@@ -147,7 +147,7 @@ func (s *SnmpExecutor) checkVariables(m *Monitor, cfg *SnmpConfig, variables []g
 
 	// If no json path or expected value is provided, consider it successful
 	if cfg.JsonPath == "" || cfg.ExpectedValue == "" {
-		s.logger.Infof("SNMP successful: %s, Value: %s", m.Name, valueStr)
+		s.logger.Debugf("SNMP successful: %s, Value: %s", m.Name, valueStr)
 		return shared.MonitorStatusUp, fmt.Sprintf("SNMP query successful, received value: %s", valueStr)
 	}
 
@@ -155,7 +155,7 @@ func (s *SnmpExecutor) checkVariables(m *Monitor, cfg *SnmpConfig, variables []g
 	success := s.evaluateCondition(valueStr, cfg.JsonPathOperator, cfg.ExpectedValue)
 
 	if success {
-		s.logger.Infof("SNMP condition passed: %s, comparing %s %s %s", m.Name, valueStr, cfg.JsonPathOperator, cfg.ExpectedValue)
+		s.logger.Debugf("SNMP condition passed: %s, comparing %s %s %s", m.Name, valueStr, cfg.JsonPathOperator, cfg.ExpectedValue)
 		return shared.MonitorStatusUp, fmt.Sprintf("SNMP condition passes (comparing %s %s %s)", valueStr, cfg.JsonPathOperator, cfg.ExpectedValue)
 	}
 	s.logger.Infof("SNMP condition failed: %s, comparing %s %s %s", m.Name, valueStr, cfg.JsonPathOperator, cfg.ExpectedValue)

@@ -118,6 +118,10 @@ type Config struct {
 	// Empty (the default) allows the origin of CLIENT_URL.
 	CORSOrigins string `env:"CORS_ORIGINS"` // parsed by httpx.ParseCORSOrigins
 
+	// The largest Uptime Kuma database an owner may upload to import, in MiB. The upload is kept in
+	// the temporary directory (TMPDIR) until it is read, so that needs as much free space.
+	KumaImportMaxMB int `env:"KUMA_IMPORT_MAX_MB" validate:"min=1,max=102400" default:"1024"`
+
 	ServiceName string `env:"SERVICE_NAME" validate:"required,min=1" default:"peekaping:api"`
 
 	// Prometheus metrics
@@ -210,6 +214,10 @@ type Config struct {
 	// setting is on or the server's is, which the server states in hello.
 	BlockPrivateTargets bool `env:"BLOCK_PRIVATE_TARGETS" default:"false"`
 
+	// RDAPBootstrapURL is IANA's list of the servers that say when a domain expires, for the domain
+	// expiry notifications. An install that can't reach it can name a copy.
+	RDAPBootstrapURL string `env:"RDAP_BOOTSTRAP_URL" default:"https://data.iana.org/rdap/dns.json" validate:"required,url"`
+
 	// VerifyCustomDomains makes a custom domain serve its status page only once its owner has
 	// proved the domain points at this install (PP-165): a TXT record at _peekaping-verify.<domain>
 	// holding the domain's token, or a CNAME to CustomDomainCNAMETarget. Off by default, since a
@@ -268,6 +276,33 @@ type Config struct {
 	// install (PP-372): free text, an email address or a URL, shown in the suspension banner and
 	// returned by GET /me. Unset, the banner says nothing about how.
 	SupportContact string `env:"SUPPORT_CONTACT"`
+
+	// SSO sign-in with an OpenID Connect provider (PP-38). The issuer, the client ID and the client
+	// secret turn it on, all three or none. Read them through OIDC().
+	// Checked by ValidateOIDC.
+	OIDCIssuerURL    string `env:"OIDC_ISSUER_URL"`
+	OIDCClientID     string `env:"OIDC_CLIENT_ID"`
+	OIDCClientSecret string `env:"OIDC_CLIENT_SECRET"`
+	// OIDCProviderName is how the sign-in button names the provider: "SSO" when unset
+	OIDCProviderName string `env:"OIDC_PROVIDER_NAME"`
+	// OIDCScopes are the scopes a sign-in asks for, separated by spaces: "openid email profile" when unset
+	OIDCScopes string `env:"OIDC_SCOPES"`
+	// OIDCAutoCreateUsers makes an account for anyone the provider signs in, as a member of the
+	// install's first workspace. Off by default: only people with an account or an invite get in.
+	OIDCAutoCreateUsers bool `env:"OIDC_AUTO_CREATE_USERS" default:"false"`
+	// OIDCTrustEmail takes the provider's email addresses as verified though it does not say so. Off
+	// by default, since an unverified address could be someone else's and open their account.
+	OIDCTrustEmail bool `env:"OIDC_TRUST_EMAIL" default:"false"`
+	// DisablePasswordLogin refuses sign-in and signup with a password, so that SSO is the only way
+	// in. It needs SSO to be set up.
+	DisablePasswordLogin bool `env:"DISABLE_PASSWORD_LOGIN" default:"false"`
+
+	// DisableAuth turns login off (PP-412), for an install one person uses at home or behind a proxy
+	// that handles login: the web app gets a session of the install's one user from
+	// POST /auth/open-session without credentials. Whoever can reach the address controls the
+	// install. Off by default, and read from the environment only, so that nobody can turn login off
+	// from a browser. Checked by ValidateDisableAuth, and at startup by auth.Service.ApplyLoginMode.
+	DisableAuth bool `env:"DISABLE_AUTH" default:"false"`
 
 	// InstallSettingsCacheLifetime is how long a process keeps the install settings it read from the
 	// database (package installsettings), so a change saved on another api replica takes effect

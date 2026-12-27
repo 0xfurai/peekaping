@@ -1,7 +1,7 @@
 import { isAxiosError } from "axios";
 import type { AuthAuthConfigResponse, AuthRegisterDto } from "@/api/types.gen";
 
-type SignupConfig = Pick<AuthAuthConfigResponse, "signupOpen">;
+type SignupConfig = Pick<AuthAuthConfigResponse, "signupOpen"> & Partial<Pick<AuthAuthConfigResponse, "firstSignup">>;
 
 /**
  * What the register route shows, by the install's /auth/config. `signupOpen` already covers the
@@ -18,10 +18,11 @@ export const registerPageView = (
 
 /**
  * What the login page says about creating an account: the register link when signup is open, the
- * way to an invite when it is not, and nothing while the config is unknown.
+ * way to an invite when it is not, and nothing while the config is unknown. An install with no user
+ * whose signup is closed takes its first one through SSO, so there is nobody to ask either.
  */
 export const loginSignupOffer = (config: SignupConfig | undefined): "register" | "ask_admin" | "none" => {
-  if (!config) return "none";
+  if (!config || (config.firstSignup && !config.signupOpen)) return "none";
   return config.signupOpen ? "register" : "ask_admin";
 };
 

@@ -192,7 +192,7 @@ func (g *GRPCExecutor) Execute(ctx context.Context, m *Monitor, proxyModel *Prox
 		expectedFound := !cfg.InvertKeyword
 
 		if keywordFound == expectedFound {
-			g.logger.Infof("gRPC call successful with keyword check: %s", m.Name)
+			g.logger.Debugf("gRPC call successful with keyword check: %s", m.Name)
 			return &Result{
 				Status:    shared.MonitorStatusUp,
 				Message:   fmt.Sprintf("%s, keyword [%s] %s found", responseData, cfg.Keyword, map[bool]string{true: "is", false: "not"}[keywordFound]),
@@ -211,7 +211,7 @@ func (g *GRPCExecutor) Execute(ctx context.Context, m *Monitor, proxyModel *Prox
 	}
 
 	// No keyword check, just return success
-	g.logger.Infof("gRPC call successful: %s", m.Name)
+	g.logger.Debugf("gRPC call successful: %s", m.Name)
 	return &Result{
 		Status:    shared.MonitorStatusUp,
 		Message:   fmt.Sprintf("gRPC call successful: %s", responseData),

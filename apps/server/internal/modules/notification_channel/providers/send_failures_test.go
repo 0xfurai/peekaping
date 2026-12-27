@@ -39,6 +39,28 @@ func (failingTransport) RoundTrip(*http.Request) (*http.Response, error) {
 }
 
 var sendFailures = []sendFailure{
+	{name: "apprise config that is not JSON", sender: apprise, config: `{`,
+		wantErr: "failed to parse config: unexpected end of JSON input"},
+	{name: "apprise server URL that can't be parsed", sender: apprise,
+		config:  `{"server_url": "` + badURL + `", "send_to": "config_key", "config_key": "home"}`,
+		wantErr: "invalid Apprise server URL: parse"},
+	{name: "apprise endpoint that is down", sender: apprise, transportError: true,
+		config:  `{"server_url": "https://apprise.example.com", "send_to": "config_key", "config_key": "home"}`,
+		wantErr: "failed to send Apprise request: Post \"https://apprise.example.com/notify/home\": connection reset by peer"},
+	{name: "apprise without URLs", sender: apprise,
+		config:  `{"server_url": "https://apprise.example.com", "send_to": "urls"}`,
+		wantErr: "the Apprise channel has no URLs to send to"},
+	{name: "apprise key without a configuration, on an older server", sender: apprise, status: 204,
+		config:  `{"server_url": "https://apprise.example.com", "send_to": "config_key", "config_key": "home"}`,
+		wantErr: "Apprise has no configuration under this key (status 204)"},
+	{name: "apprise error with the reason the server gives", sender: apprise, status: 424,
+		body:    `{"error": "One or more notifications could not be sent", "details": [["WARNING", "2026-12-25", "tgram://bot-token failed"]]}`,
+		config:  `{"server_url": "https://apprise.example.com", "send_to": "config_key", "config_key": "home"}`,
+		wantErr: "Apprise request failed with status 424: One or more notifications could not be sent"},
+	{name: "apprise error with a body that is not JSON", sender: apprise, status: 502, body: `<html>bad gateway</html>`,
+		config:  `{"server_url": "https://apprise.example.com", "send_to": "config_key", "config_key": "home"}`,
+		wantErr: "Apprise request failed with status 502"},
+
 	{name: "discord config that is not JSON", sender: discord, config: `{`,
 		wantErr: "failed to parse config: unexpected end of JSON input"},
 	{name: "discord thread with a webhook URL that can't be parsed", sender: discord,

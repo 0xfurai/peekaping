@@ -12,7 +12,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent } from "@/components/ui/card";
+import { FormActions, FormSection } from "@/components/section-card";
 import {
   Form,
   FormControl,
@@ -104,10 +104,9 @@ const TagForm = ({ mode, tag }: TagFormProps) => {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="space-y-6 max-w-[600px]"
+        className="space-y-6"
       >
-        <Card>
-          <CardContent className="space-y-4">
+        <FormSection title={t("ui.general")}>
             <FormField
               control={form.control}
               name="name"
@@ -164,23 +163,22 @@ const TagForm = ({ mode, tag }: TagFormProps) => {
                 </FormItem>
               )}
             />
-          </CardContent>
-        </Card>
+        </FormSection>
 
-        <div className="flex gap-2">
+        <FormActions>
+          <Button type="submit" disabled={isPending}>
+            {isPending && <Loader2 className="animate-spin mr-2 h-4 w-4" />}
+            {mode === "create" ? t("tags.form.create_button") : t("tags.form.update_button")}
+          </Button>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             onClick={() => navigate(workspacePath("/tags"))}
             disabled={isPending}
           >
             {t("common.cancel")}
           </Button>
-          <Button type="submit" disabled={isPending}>
-            {isPending && <Loader2 className="animate-spin mr-2 h-4 w-4" />}
-            {mode === "create" ? t("tags.form.create_button") : t("tags.form.update_button")}
-          </Button>
-        </div>
+        </FormActions>
       </form>
     </Form>
   );

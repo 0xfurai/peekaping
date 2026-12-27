@@ -2,6 +2,7 @@ package shared
 
 import (
 	"errors"
+	"fmt"
 	"time"
 
 	"peekaping/internal/modules/workspace/workspaceid"
@@ -14,6 +15,10 @@ var ErrWorkspaceSuspended = errors.New("monitor's workspace is suspended")
 // ErrMonitorTypeDisabled is what loading or recording a result for a monitor of a type that
 // DISABLED_MONITOR_TYPES turns off returns: nothing is checked, stored or judged for it (PP-157)
 var ErrMonitorTypeDisabled = errors.New("monitor's type is disabled on this install")
+
+// ErrMonitorTypeChanged is what recording a result gives when the monitor has another type by then:
+// the result says nothing about the monitor as it is now
+var ErrMonitorTypeChanged = errors.New("monitor's type changed since the result was made")
 
 // ErrMonitorOverLimit is what loading a monitor that is past its workspace's limit of active
 // monitors returns (PP-160): it is kept, listed and editable, but nothing checks it
@@ -30,6 +35,38 @@ const (
 	// LocationRuleAtLeast: at least LocationThreshold locations
 	LocationRuleAtLeast LocationRule = "at_least"
 )
+
+// SlowResponseMode controls when a monitor sends a slow response time notification while still Up.
+type SlowResponseMode string
+
+const (
+	// SlowResponseModeOff disables slow response notifications (the default).
+	SlowResponseModeOff SlowResponseMode = "off"
+	// SlowResponseModeFixed alerts when response time exceeds SlowResponseThresholdMs.
+	SlowResponseModeFixed SlowResponseMode = "fixed"
+	// SlowResponseModeBaseline alerts when response time exceeds SlowResponseMultiplier x 24h average
+	// (with at least SlowResponseMinMs as a floor).
+	SlowResponseModeBaseline SlowResponseMode = "baseline"
+
+	// DefaultSlowResponseConsecutive is how many consecutive slow Up checks trigger an alert by default.
+	DefaultSlowResponseConsecutive = 3
+	// DefaultSlowResponseMinMs is the default minimum response time floor (ms) in baseline mode.
+	DefaultSlowResponseMinMs = 100
+)
+
+// SlowResponseEvent is published when a monitor's response time enters or leaves the slow state.
+type SlowResponseEvent struct {
+	MonitorID        string           `json:"monitor_id"`
+	MonitorName      string           `json:"monitor_name"`
+	ProbeID          string           `json:"probe_id"`
+	Mode             SlowResponseMode `json:"mode"`
+	PingMs           int              `json:"ping_ms"`
+	ThresholdMs      int              `json:"threshold_ms"`
+	BaselineAvgMs    *float64         `json:"baseline_avg_ms,omitempty"`
+	Multiplier       *float64         `json:"multiplier,omitempty"`
+	ConsecutiveCount int              `json:"consecutive_count"`
+	Time             time.Time        `json:"time"`
+}
 
 type Monitor struct {
 	ID string `json:"id"`
@@ -103,12 +140,34 @@ type Monitor struct {
 	// LocationThreshold is the number of Down locations at_least asks for, and nil with any other rule
 	LocationThreshold *int `json:"location_threshold" nullable:"true" doc:"With the at_least rule, how many locations must be Down: from 1 to the number of probes the monitor runs on. Null with any other rule." example:"2"`
 
+	// DomainExpiryNotification is whether the monitor's channels are told before the registration of
+	// its target's domain runs out
+	DomainExpiryNotification bool `json:"domain_expiry_notification" doc:"Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired." example:"false"`
+
+	// Slow response time notification settings
+	SlowResponseMode        SlowResponseMode `json:"slow_response_mode" enum:"off,fixed,baseline" doc:"When to send a slow response notification while checks are still Up: off (default), fixed (response time above slow_response_threshold_ms), or baseline (response time above slow_response_multiplier times the 24h average)." example:"off"`
+	SlowResponseThresholdMs *int             `json:"slow_response_threshold_ms" nullable:"true" doc:"With fixed slow response mode, the response time threshold in milliseconds. Null with any other mode." example:"500"`
+	SlowResponseMultiplier  *float64         `json:"slow_response_multiplier" nullable:"true" doc:"With baseline slow response mode, the multiplier applied to the 24h average response time (must be greater than 1). Null with any other mode." example:"2"`
+	SlowResponseMinMs       *int             `json:"slow_response_min_ms" nullable:"true" doc:"With baseline slow response mode, the minimum response time floor in milliseconds below which no slow response alert is sent. Null with any other mode." example:"100"`
+	SlowResponseConsecutive int              `json:"slow_response_consecutive" doc:"How many consecutive slow Up checks are required before a slow response notification is sent." example:"3"`
+
+	// UpsideDown is whether the monitor's results are turned around: a failed check is Up and one
+	// that passes is Down. The ingest logic turns them (ingest.Result.Judged); what runs the check
+	// reports what it found.
+	UpsideDown bool `json:"upside_down" doc:"Whether the monitor is upside down: a check that fails counts as Up, and one that passes as Down. For a push monitor, a push takes it Down and an interval without one brings it back Up." example:"false"`
+
 	Active bool          `json:"active"`
 	Status MonitorStatus `json:"status"`
 
 	Config    string `json:"config"`
 	ProxyId   string `json:"proxy_id"`
 	PushToken string `json:"push_token"`
+
+	// GroupID is the monitor group the monitor is in, "" for none (PP-40)
+	GroupID string `json:"group_id" doc:"The monitor group the monitor is in, empty for none"`
+
+	// Position is the monitor's place among those of its group, or among the ungrouped ones
+	Position int `json:"position" doc:"The monitor's place among those of its group, or among the ungrouped ones. The list filtered by group_id is ordered by position and then newest first; 0 is a monitor nobody has placed."`
 
 	// ProbeIDs are the probes that run the monitor's checks: one or more, in id order.
 	ProbeIDs []string `json:"probe_ids" nullable:"false" doc:"The probes that run the monitor's checks, by id: one or more. local is Peekaping itself."`
@@ -120,6 +179,15 @@ type Monitor struct {
 	// Names of the monitor's tags. Only the notification listener fills them in,
 	// for the providers to send; the API returns tag IDs instead.
 	Tags []string `json:"-"`
+
+	// ExpiringDomain is the domain a domain expiry notification is about. Only the notification
+	// listener fills it in: a channel type that keeps incidents gives the domain one of its own, so
+	// that the monitor's recovery doesn't resolve it.
+	ExpiringDomain string `json:"-"`
+
+	// SlowResponseNotice says that the notification the monitor is sent with is about its response
+	// time. Only the notification listener fills it in, for the providers that open incidents.
+	SlowResponseNotice *SlowResponseNotice `json:"-"`
 
 	// Last heartbeat for push monitors
 	LastHeartbeat *HeartBeatModel `json:"last_heartbeat,omitempty"`
@@ -171,6 +239,34 @@ func (m *Monitor) IsProbeEvent() bool {
 	return m != nil && m.Type == MonitorTypeProbe
 }
 
+// IsDomainExpiry reports whether the monitor carries a domain expiry notification
+func (m *Monitor) IsDomainExpiry() bool {
+	return m != nil && m.ExpiringDomain != ""
+}
+
+// SlowResponseNotice is what a slow response notification, which has no heartbeat, says
+type SlowResponseNotice struct {
+	// ProbeID is the probe whose checks became slow, or are back to normal
+	ProbeID string
+	// Recovered is whether the response time is back to normal
+	Recovered bool
+}
+
+// SlowResponseIncident is what a provider that opens and closes incidents does with a slow response
+// notification: it treats it as the status, on the incident with this key. Each probe's slow
+// response has an incident of its own, apart from the one of the monitor's outage, so that no
+// recovery closes an incident that is still going on. ok is false for any other notification.
+func (m *Monitor) SlowResponseIncident() (key string, status MonitorStatus, ok bool) {
+	if m == nil || m.SlowResponseNotice == nil {
+		return "", 0, false
+	}
+	status = MonitorStatusDown
+	if m.SlowResponseNotice.Recovered {
+		status = MonitorStatusUp
+	}
+	return fmt.Sprintf("Peekaping/%s/slow-response/%s", m.ID, m.SlowResponseNotice.ProbeID), status, true
+}
+
 // LocationThresholdValue is the threshold of the monitor's location rule, 0 for a rule that has none
 func (m *Monitor) LocationThresholdValue() int {
 	if m.LocationThreshold == nil {
@@ -205,13 +301,21 @@ type UpdateMonitor struct {
 	ResendInterval *int    `json:"resend_interval"`
 	// LocationRule and LocationThreshold replace the monitor's location rule when LocationRule is
 	// set: the threshold goes with it, nil for any rule but at_least.
-	LocationRule      *LocationRule  `json:"location_rule"`
-	LocationThreshold *int           `json:"location_threshold"`
-	Active            *bool          `json:"active"`
-	Status            *MonitorStatus `json:"status"`
-	Config            *string        `json:"config"`
-	ProxyId           *string        `json:"proxy_id"`
-	PushToken         *string        `json:"push_token"`
+	LocationRule      *LocationRule `json:"location_rule"`
+	LocationThreshold *int          `json:"location_threshold"`
+	// DomainExpiryNotification replaces the setting. Nil leaves it as it is.
+	DomainExpiryNotification *bool             `json:"domain_expiry_notification"`
+	SlowResponseMode         *SlowResponseMode `json:"slow_response_mode"`
+	SlowResponseThresholdMs  *int              `json:"slow_response_threshold_ms"`
+	SlowResponseMultiplier   *float64          `json:"slow_response_multiplier"`
+	SlowResponseMinMs        *int              `json:"slow_response_min_ms"`
+	SlowResponseConsecutive  *int              `json:"slow_response_consecutive"`
+	UpsideDown               *bool             `json:"upside_down"`
+	Active                   *bool             `json:"active"`
+	Status                   *MonitorStatus    `json:"status"`
+	Config                   *string           `json:"config"`
+	ProxyId                  *string           `json:"proxy_id"`
+	PushToken                *string           `json:"push_token"`
 	// ProbeIDs replace the probes that run the monitor. Nil leaves them as they are.
 	ProbeIDs []string `json:"probe_ids"`
 
@@ -234,7 +338,10 @@ type MonitorLocation struct {
 
 // LocationState is what a result leaves on a monitor's row for the probe that ran it
 type LocationState struct {
-	ProbeID         string
+	ProbeID string
+	// MonitorType is the type the monitor had when the result was made. Empty when it isn't known,
+	// and then the result is recorded whatever the type is now.
+	MonitorType     string
 	Status          *MonitorStatus
 	LastPing        *int
 	LastHeartbeatAt *time.Time

@@ -338,6 +338,19 @@
     "suspension_notice": {
       "message": "Your monitors start once you verify your email.",
       "member_message": "This workspace's monitors start once its owner verifies their email."
+    },
+    "sso": {
+      "or": "or",
+      "continue_with": "Continue with {{provider}}",
+      "errors": {
+        "unavailable": "The sign-in provider can't be reached. Try again later.",
+        "expired": "The sign-in didn't complete. Try again.",
+        "email_unverified": "Your sign-in provider didn't confirm your email address. Ask an admin for help.",
+        "no_account": "There is no account for your email address. Ask an admin for an invite.",
+        "account_unverified": "An account with your email address exists, but the address isn't verified. Reset its password, then sign in again.",
+        "account_disabled": "This account is disabled. Ask an admin for help.",
+        "wrong_code": "The code is wrong. Try again."
+      }
     }
   },
   "bars": {
@@ -355,8 +368,9 @@
   },
   "common": {
     "active": "Active",
+    "add_monitors_with_tag": "Add every monitor with a tag",
+    "add_monitors_with_tag_failed": "Couldn't add the tag's monitors",
     "all": "All",
-    "back": "Back",
     "cancel": "Cancel",
     "clear_all": "Clear all",
     "clear_all_filters": "Clear all filters",
@@ -391,7 +405,6 @@
     "security": "Security",
     "select": "Select",
     "select_monitors": "Select monitors...",
-    "select_tags": "Select tags",
     "settings": "Settings",
     "tags": "Tags",
     "unknown": "Unknown",
@@ -465,6 +478,12 @@
       "title": "This invite can't be used",
       "unknown": "This invite can't be used. Ask for a new one."
     }
+  },
+  "login_off": {
+    "address_not_allowed": "Login is off, so Peekaping opens only at a local address or at its own address. If {{origin}} is yours, set CLIENT_URL to it and restart Peekaping.",
+    "docs_link": "Read more about running without login",
+    "title": "Login is off",
+    "warning": "Anyone who can open this address has full control of Peekaping, including its saved passwords and keys. Never expose it to the internet."
   },
   "maintenance": {
     "card": {
@@ -679,9 +698,7 @@
     "filtering_by_tags": "Filtering by tags",
     "filters": {
       "monitor_status": "Status",
-      "monitor_status_placeholder": "Monitor Status",
-      "search_placeholder": "Search monitors by name...",
-      "status_placeholder": "Status"
+      "search_placeholder": "Search monitors by name..."
     },
     "form": {
       "buttons": {
@@ -751,6 +768,7 @@
       "http": {
         "advanced": {
           "accepted_status_codes": "Accepted Status Codes",
+          "accepted_status_codes_description": "Pick a class such as 2XX, or search for a code such as 200 or 301 and select it. To accept only that code, remove the other selections.",
           "ignore_tls": "Ignore TLS/SSL errors for HTTPS websites",
           "ignore_tls_description": "Skip TLS certificate validation. Use with caution - this makes connections less secure.",
           "max_redirects": "Maximum Redirects",
@@ -835,6 +853,9 @@
         "security_title": "Security",
         "topic_description": "The Kafka topic to produce messages to"
       },
+      "manual": {
+        "description": "Peekaping checks nothing. The monitor keeps the status you choose here or on its page."
+      },
       "mongodb": {
         "command_description": "MongoDB command to execute as JSON. Defaults to ping if not specified.",
         "command_label": "Command (Optional)",
@@ -916,6 +937,10 @@
         "title": "Redis Configuration"
       },
       "shared": {
+        "domain_expiry": {
+          "description": "Sends a notification 30, 14, 7 and 1 days before the registration of the domain runs out, and once it has expired.",
+          "label": "Notify before the domain expires"
+        },
         "intervals": {
           "heartbeat_retry": "Heartbeat Retry Interval (Retry every {{seconds}} seconds)",
           "interval_too_short": "Can't be less than {{minimum}} seconds",
@@ -963,6 +988,26 @@
           "selected_proxy": "Selected Proxy",
           "title": "Proxy"
         },
+        "slow_response": {
+          "consecutive_description": "How many consecutive slow Up checks are needed before sending a notification. A recovery message is sent once response time returns to normal.",
+          "consecutive_invalid": "Enter a whole number, 1 or more",
+          "consecutive_label": "Consecutive slow checks",
+          "description": "Send a notification when checks succeed (Up) but take longer than expected. Does not change monitor status or uptime %.",
+          "min_ms_description": "Optional floor in milliseconds. Alerts will not trigger for responses faster than this value (recommended: 100 ms).",
+          "min_ms_invalid": "Enter a whole number, 0 or more",
+          "min_ms_label": "Minimum threshold floor (ms)",
+          "mode_baseline": "Longer than usual (multiplier of 24h average)",
+          "mode_fixed": "Fixed threshold (ms)",
+          "mode_label": "Slow response alert mode",
+          "mode_off": "Off",
+          "multiplier_description": "Alert when response time exceeds this multiplier of the 24h average (requires at least 10 checks in 24h history).",
+          "multiplier_invalid": "Enter a number greater than 1",
+          "multiplier_label": "Multiplier of 24h average",
+          "threshold_description": "Alert when response time exceeds this value in milliseconds.",
+          "threshold_invalid": "Enter a whole number, 1 ms or more",
+          "threshold_label": "Response time threshold (ms)",
+          "title": "Slow Response Alert"
+        },
         "run_from": {
           "default_locations": "Runs on the default locations",
           "label": "Run from"
@@ -971,6 +1016,12 @@
           "label": "Tags",
           "no_tags": "No tags available",
           "placeholder": "Select tags"
+        },
+        "upside_down": {
+          "description": "A check that fails counts as \"{{up}}\", and one that passes as \"{{down}}\". For a port that must stay closed, for example.",
+          "label": "Upside-down mode",
+          "push_description": "A push takes the monitor to \"{{down}}\", and an interval without a push brings it back to \"{{up}}\".",
+          "slow_response_off": "Slow response alerts are off in upside-down mode: the monitor is \"{{up}}\" when its check fails."
         }
       },
       "snmp": {
@@ -1050,6 +1101,7 @@
         "http_json_query": "HTTP(s) - Json Query",
         "http_keyword": "HTTP(s) - Keyword",
         "kafka": "Kafka Producer Monitor",
+        "manual": "Manual Monitor (you set the status yourself)",
         "mongodb": "MongoDB Database Monitor",
         "mqtt": "MQTT Broker Monitor",
         "mysql": "MySQL/MariaDB Monitor",
@@ -1061,7 +1113,21 @@
         "smtp": "SMTP Mail Server Monitor",
         "snmp": "SNMP Monitor",
         "sqlserver": "Microsoft SQL Server Monitor",
-        "tcp": "TCP Port Monitor"
+        "tcp": "TCP Port Monitor",
+        "websocket": "WebSocket Monitor"
+      },
+      "websocket": {
+        "ignore_accept": "Ignore a wrong Sec-WebSocket-Accept header",
+        "ignore_accept_description": "For a server that opens the connection but answers the handshake incorrectly.",
+        "subprotocols": "Subprotocols",
+        "subprotocols_description": "Separate several with commas. The monitor is Down if the server accepts none of them.",
+        "title": "WebSocket Connection"
+      },
+      "sections": {
+        "general": "What to check, and the name you'll see it under.",
+        "intervals": "How often to check, and how many failures make it Down.",
+        "notifications": "Who hears about it when the status changes.",
+        "organize_title": "Tags and location"
       }
     },
     "page": {
@@ -1105,6 +1171,17 @@
           "title": "Reset Monitor Data"
         }
       },
+      "domain": {
+        "checking": "Looking up the domain…",
+        "expired": "Expired",
+        "lookup_failed": "The last lookup failed.",
+        "lookup_retry": "It will be tried again within the hour.",
+        "no_domain": "This target has no registered domain.",
+        "no_expiry_date": "The registry gives no expiry date for this domain.",
+        "not_found": "The registry doesn't know this domain.",
+        "title": "Domain",
+        "unsupported_tld": "The registry of this domain doesn't publish expiry dates over RDAP."
+      },
       "expiring_soon": "Expiring soon",
       "for": "for",
       "live_status": "Live Status",
@@ -1120,6 +1197,8 @@
       "monitor_for": "monitor for",
       "no_certificate_data": "No certificate data",
       "seconds": "seconds",
+      "set_status": "Set status",
+      "slow_response_threshold_line": "Threshold: {{ms}} ms",
       "stats": {
         "last_24_hours": "Last 24 hours",
         "last_30_days": "Last 30 days",
@@ -1132,10 +1211,15 @@
         "paused": "Paused",
         "pending": "Pending",
         "up": "Up"
-      }
+      },
+      "last_check": "Last check"
     },
     "stale": {
       "not_checked_since": "Not checked since {{time}}"
+    },
+    "overview": {
+      "down": "Monitors down: {{number}}",
+      "none_down": "No monitors are down"
     }
   },
   "navigation": {
@@ -1154,6 +1238,7 @@
       "test": "Test",
       "testing": "Testing..."
     },
+    "all_checks": "All checks",
     "aria": {
       "delete": "Delete {{name}}"
     },
@@ -1167,6 +1252,27 @@
       "title": "No notification channels found"
     },
     "form": {
+      "apprise": {
+        "config_key_description": "The key the configuration is saved under on the Apprise server.",
+        "config_key_label": "Configuration key",
+        "custom_message_description": "Custom message template. Available variables",
+        "custom_message_description_2": "Leave empty to use the default message.",
+        "custom_message_label": "Custom Message",
+        "custom_title_description": "Custom title for the notification. Available variables: {{ msg }}, {{ monitor.name }}, {{ status }}, {{ heartbeat.* }}. Leave empty to use the default \"Peekaping\" title.",
+        "custom_title_label": "Custom Title",
+        "docs_link": "How to set it up",
+        "format_label": "Message format",
+        "format_text": "Plain text",
+        "send_to_config_key": "A configuration saved on the server",
+        "send_to_label": "Send to",
+        "server_url_description": "The URL of your Apprise server. Make sure it's accessible from this application.",
+        "server_url_label": "Server URL",
+        "services_link": "Supported services and their URLs",
+        "tags_description": "Notify only the services with these tags. A comma means any of the tags, a space means all of them. Leave empty to notify the services without tags.",
+        "tags_label": "Tags",
+        "urls_description": "One URL per line, one for each service to notify.",
+        "urls_label": "Apprise URLs"
+      },
       "discord": {
         "bot_display_name_description": "The name that will appear as the sender of the Discord messages.",
         "bot_display_name_label": "Bot Display Name",
@@ -1285,6 +1391,8 @@
         "authentication_type_token_description": "Use an access token for authentication.",
         "custom_message_description": "Custom message content. Available variables",
         "custom_message_label": "Custom Message",
+        "ignore_tls_description": "Send without checking the server's certificate, for a self-hosted server with a self-signed certificate. Use with caution: anyone in the middle could read and change the notifications.",
+        "ignore_tls_label": "Ignore TLS/SSL errors",
         "password_required": "Password is required for basic authentication",
         "priority_1": "Min (Lowest)",
         "priority_2": "Low",
@@ -1873,7 +1981,8 @@
         "copy_success": "Copied to clipboard",
         "delete_confirm": "Are you sure you want to delete this API key? This action cannot be undone."
       }
-    }
+    },
+    "sso_only": "You sign in through SSO, so your account has no password."
   },
   "sendgrid": {
     "api_key_description": "Your SendGrid API key. You can create one in your SendGrid account under Settings → API Keys. Make sure it has \"Mail Send\" permissions.",
@@ -1978,7 +2087,9 @@
         "notificationChannels": "Notification channels",
         "monitors": "Monitors",
         "maintenances": "Maintenance windows",
-        "statusPages": "Status pages"
+        "statusPages": "Status pages",
+        "incidents": "Incidents",
+        "monitorGroups": "Monitor groups"
       },
       "changes": {
         "tag_reused": "The tag \"{{name}}\" is already in this workspace, so its monitors use it.",
@@ -2000,6 +2111,54 @@
         "custom_domain_dropped_over_limit": "The custom domain {{name}} was left out: this workspace's plan has no room for another one.",
         "retention_capped": "The data retention period is {{to}} days instead of {{from}}, the most this workspace's plan allows.",
         "unknown": "The import changed {{subject}} ({{kind}})."
+      },
+      "kuma": {
+        "title": "From Uptime Kuma",
+        "description": "Choose the kuma.db file of an Uptime Kuma 2.x or 3.0 install. You see what comes over before anything changes here.",
+        "file_label": "Uptime Kuma database (kuma.db)",
+        "guide": "How to switch from Uptime Kuma",
+        "reading": "Reading {{file}}...",
+        "not_kuma": "This file is not an Uptime Kuma database.",
+        "damaged": "This database is damaged. Stop Uptime Kuma, copy its kuma.db again, and choose the new copy.",
+        "old_version": "This database is from Uptime Kuma 1.x. Upgrade Uptime Kuma to 2.x first, then choose its kuma.db.",
+        "setup_too_large": "The setup in this database is too large to import.",
+        "too_large": "This file is larger than this server takes. KUMA_IMPORT_MAX_MB sets the limit. A reverse proxy in front of it can have a limit of its own.",
+        "busy": "The server is reading another file. Try again in a moment.",
+        "settings_changed": "The settings of this workspace have changed since the preview. Check what changes now, then import.",
+        "unknown": "The server's answer didn't arrive, so the import may have finished. Check your monitors before you import again, or everything is added twice.",
+        "preview_title": "What comes over from {{file}}",
+        "preview_description": "Nothing has changed yet. An import adds these records beside the ones already in this workspace, and active monitors start running at once.",
+        "comes_over": "Comes over",
+        "nothing": "Nothing in this database can be imported.",
+        "left_out": "Doesn't come over",
+        "changed": "Comes over changed",
+        "all": "Everything comes over as it is in Uptime Kuma.",
+        "paused": "paused",
+        "open_incidents": "Open incidents that become public with their status page when you import: {{number}}",
+        "loses_channel": "Monitors that lose it: {{monitors}}",
+        "notes": {
+          "monitor_type": "Peekaping has no monitors of type {{reason}}.",
+          "invalid": "Peekaping can't take this: {{reason}}",
+          "provider": "Peekaping has no notification channel for {{reason}}.",
+          "apprise": "Uptime Kuma runs Apprise itself, and Peekaping sends through an Apprise API server. Add an Apprise channel with the address of yours.",
+          "maintenance": "This maintenance window can't be imported: {{reason}}",
+          "setting": "Peekaping has no setting like \"{{reason}}\", so it is left out.",
+          "custom_css": "Custom CSS is left out, because it is written for Uptime Kuma's page.",
+          "value": "The setting \"{{reason}}\" gets another value.",
+          "webhook_payload": "The webhook sends Peekaping's data format, not Uptime Kuma's. Check whatever receives it.",
+          "page_group": "A monitor group can't be on a status page, so the monitors in it are there instead.",
+          "name": "The name is changed to one that Peekaping takes.",
+          "paused_by_group": "Paused, because the group \"{{reason}}\" is paused in Uptime Kuma.",
+          "push_url": "The address changes from /api/push/ to /api/v1/push/ on this server. Update whatever calls it with the push URL that the imported monitor shows.",
+          "users": "Users: {{number}}. Invite people to this workspace instead.",
+          "api_keys": "API keys: {{number}}. Create new ones in Peekaping.",
+          "incidents": "Incidents on status pages: {{number}}",
+          "remote_browsers": "Remote browsers: {{number}}",
+          "retention": "This workspace keeps its history for {{to}} days instead of {{from}}.",
+          "cert_days": "This workspace warns about an expiring certificate {{to}} days ahead instead of {{from}}.",
+          "cert_days_on": "This workspace starts to warn about an expiring certificate, {{to}} days ahead.",
+          "cert_days_off": "This workspace stops warning about expiring certificates."
+        }
       }
     }
   },
@@ -2023,8 +2182,6 @@
     }
   },
   "status_pages": {
-    "affected_monitors": "Affected Monitors",
-    "affected_monitors_info": "Select monitors that will be affected by this maintenance",
     "auto_refresh_interval": "Auto Refresh Interval (seconds)",
     "basic_information": "Basic Information",
     "create_status_page": "Create Status Page",
@@ -2091,7 +2248,52 @@
     "show_locations_info": "For monitors checked from several locations, list each location's status and history",
     "slug_already_used": "Another status page already uses this address",
     "update_status_page": "Update Status Page",
-    "view_page": "View Page"
+    "view_page": "View Page",
+    "sections": {
+      "add": "Add section",
+      "add_group": "Add group as a section",
+      "add_group_failed": "Couldn't add the group as a section",
+      "drag_outside": "{{name}} is taken out of its section.",
+      "empty": "No monitors in this section. Drag one here or add one below.",
+      "move_down": "Move section {{name}} down",
+      "move_up": "Move section {{name}} up",
+      "name": "Section name",
+      "name_required": "Enter a name for this section",
+      "name_too_long": "A section name can have at most {{max}} characters",
+      "outside": "Monitors in no section",
+      "outside_empty": "Drag a monitor here to take it out of its section.",
+      "remove": "Remove section {{name}}",
+      "remove_hint": "Removing a section keeps its monitors on the page, outside any section.",
+      "remove_monitor": "Remove {{name}}",
+      "unnamed": "Section {{number}}"
+    },
+    "custom_css": {
+      "label": "Custom CSS",
+      "info": "Styles the public page only. It can't load fonts, images or stylesheets from other addresses.",
+      "docs_link": "Class names and rules",
+      "too_long": "Custom CSS can have at most {{max}} characters"
+    },
+    "incidents": {
+      "title": "Incidents",
+      "info": "Notices at the top of the public page until you resolve them. Each change is saved right away.",
+      "post": "Post incident",
+      "edit": "Edit incident",
+      "delete": "Delete incident",
+      "delete_description": "\"{{title}}\" is deleted for good. To keep it, resolve it instead.",
+      "message": "Message",
+      "severity": "Severity",
+      "severity_info": "Information",
+      "severity_warning": "Warning",
+      "severity_critical": "Critical",
+      "title_required": "Enter a title",
+      "resolve": "Resolve",
+      "reopen": "Reopen",
+      "resolved": "Resolved {{time}}",
+      "posted": "Posted {{time}}",
+      "updated": "Updated {{time}}",
+      "none": "No incidents yet",
+      "save_failed": "Couldn't save the incident"
+    }
   },
   "tags": {
     "confirm_delete_description": "This action cannot be undone. This will permanently delete the tag \"{{name}}\" and remove it from all monitors.",
@@ -2142,7 +2344,6 @@
     "average": "Average",
     "last_24_hours": "Last 24 hours",
     "last_3_hours": "Last 3 hours",
-    "last_3_months": "Last 3 months",
     "last_30_minutes": "Last 30 minutes",
     "last_6_hours": "Last 6 hours",
     "last_7_days": "Last 7 days",
@@ -2273,5 +2474,44 @@
     "days": "{{value}} days",
     "near": "Close to the limit",
     "reached": "At the limit"
+  },
+  "monitor_groups": {
+    "edit": "Edit groups",
+    "edit_done": "Done",
+    "new_group": "New group",
+    "new_group_inside": "New group inside",
+    "rename": "Rename",
+    "move_to": "Move to",
+    "top_level": "Top level",
+    "pause_all": "Pause all",
+    "resume_all": "Resume all",
+    "resume_all_hint": "Monitors paused one by one resume too.",
+    "actions": "Actions for {{name}}",
+    "running_count": "{{running}} of {{total}} running",
+    "nothing_running": "Nothing running",
+    "empty": "No monitors in this group",
+    "drop_ungrouped": "Drop here to take it out of its group",
+    "move_inside": "Move inside",
+    "name": "Group name",
+    "pause_title": "Pause every monitor in {{name}}?",
+    "pause_description": "No monitor in this group or the groups inside it is checked until it is resumed.",
+    "delete_title": "Delete the group {{name}}?",
+    "delete_description": "Its monitors and inner groups are kept and move up one level.",
+    "save_failed": "Couldn't change the group",
+    "move_failed": "Couldn't move it, so it's back where it was",
+    "reorder": "Reorder {{name}}",
+    "drag_instructions": "To move an item, press Space or Enter. Choose where it goes with the up and down arrow keys, then press Space or Enter to drop it, or Escape to cancel.",
+    "drag_picked_up": "Picked up {{name}}.",
+    "drag_no_change": "{{name}} stays where it is.",
+    "drag_before": "{{name}} goes before {{target}}.",
+    "drag_after": "{{name}} goes after {{target}}.",
+    "drag_into": "{{name}} goes into {{target}}.",
+    "drag_ungroup": "{{name}} is taken out of its group.",
+    "drag_top_level": "{{name}} goes to the top level.",
+    "drag_cancelled": "Moving {{name}} was cancelled.",
+    "group": "Group",
+    "none": "No group",
+    "add_monitors": "Add a group's monitors",
+    "add_monitors_failed": "Couldn't add the group's monitors"
   }
 }
