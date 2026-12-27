@@ -45,7 +45,9 @@ export function EventSelection({
                   onChange(checked ? [...events, event] : events.filter((item) => item !== event))
                 }
               />
-              {t(`notifications.events.${event}`)}
+              {event === "down" || event === "up"
+                ? t("notifications.events.monitor_status", { status: t(`monitors.view.status.${event}`) })
+                : t(`notifications.events.${event}`)}
             </Label>
           ))}
           {events.length === 0 && (

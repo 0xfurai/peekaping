@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "Faqat tanlangan hodisalarni yuborish",
       "required": "Kamida bitta hodisani tanlang.",
-      "down": "Manzilga ulanib boʻlmadi",
-      "up": "Manzilga ulanish tiklandi",
+      "monitor_status": "Monitor holati ({{status}})",
       "certificate_expiry": "Sertifikat muddati tugashi",
       "domain_expiry": "Domen muddati tugashi",
       "monitor_stale": "Tekshiruvlar toʻxtadi",

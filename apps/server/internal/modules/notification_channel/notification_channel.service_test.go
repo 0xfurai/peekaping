@@ -436,10 +436,15 @@ func TestServiceImpl_UpdateFull(t *testing.T) {
 						model.IsDefault == true &&
 						*model.Config == "updated-config"
 				})).Return(nil)
+				mr.On("FindByID", mock.Anything, testWorkspace, "test-id").Return(&Model{
+					ID: "test-id", Name: "Updated Channel", Type: "webhook", IsDefault: true,
+					Config: stringPtr("updated-config"), Events: []string{"down"},
+				}, nil)
 			},
 			expectedModel: &Model{
 				ID:        "test-id",
 				Name:      "Updated Channel",
+				Events:    []string{"down"},
 				Type:      "webhook",
 				Active:    false,
 				IsDefault: true,
@@ -487,6 +492,7 @@ func TestServiceImpl_UpdateFull(t *testing.T) {
 				assert.Equal(t, tt.expectedModel.Type, result.Type)
 				assert.Equal(t, tt.expectedModel.Active, result.Active)
 				assert.Equal(t, tt.expectedModel.IsDefault, result.IsDefault)
+				assert.Equal(t, tt.expectedModel.Events, result.Events)
 				assert.Equal(t, *tt.expectedModel.Config, *result.Config)
 			}
 

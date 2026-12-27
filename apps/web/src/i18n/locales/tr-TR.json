@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "Yalnızca seçili olayları gönder",
       "required": "En az bir olay seçin.",
-      "down": "Hedefe ulaşılamıyor",
-      "up": "Hedefe yeniden ulaşılabiliyor",
+      "monitor_status": "Monitör durumu ({{status}})",
       "certificate_expiry": "Sertifika süresinin dolması",
       "domain_expiry": "Alan adı süresinin dolması",
       "monitor_stale": "Kontroller durdu",

@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "選択したイベントのみを通知する",
       "required": "イベントを 1 つ以上選択してください。",
-      "down": "監視対象のダウン",
-      "up": "監視対象の復旧",
+      "monitor_status": "モニターの状態「{{status}}」",
       "certificate_expiry": "証明書の有効期限",
       "domain_expiry": "ドメインの有効期限",
       "monitor_stale": "チェックの停止",

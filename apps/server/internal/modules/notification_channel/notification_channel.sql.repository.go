@@ -145,6 +145,8 @@ func (r *SQLRepositoryImpl) UpdateFull(ctx context.Context, workspaceID workspac
 	sm := toSQLModel(entity)
 	sm.UpdatedAt = time.Now()
 
+	// OmitZero skips a nil Events slice, leaving concurrent edits intact.
+	// A non-nil empty slice explicitly resets the channel to all events.
 	result, err := dbtx.DB(ctx, r.db).NewUpdate().
 		Model(sm).
 		Where("id = ?", id).

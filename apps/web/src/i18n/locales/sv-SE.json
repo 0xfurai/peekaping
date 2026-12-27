@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "Skicka endast valda händelser",
       "required": "Välj minst en händelse.",
-      "down": "Målet kan inte nås",
-      "up": "Målet kan nås igen",
+      "monitor_status": "Monitorstatus ({{status}})",
       "certificate_expiry": "Certifikatet löper ut",
       "domain_expiry": "Domänen löper ut",
       "monitor_stale": "Kontroller avbrutna",

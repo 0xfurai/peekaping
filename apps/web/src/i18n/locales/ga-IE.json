@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "Ná seol ach na himeachtaí roghnaithe",
       "required": "Roghnaigh imeacht amháin ar a laghad.",
-      "down": "An sprioc gan a bheith ar fáil",
-      "up": "An sprioc ar fáil arís",
+      "monitor_status": "Stádas an mhonatóra ({{status}})",
       "certificate_expiry": "Dul in éag an teastais",
       "domain_expiry": "Dul in éag an fhearainn",
       "monitor_stale": "Seiceálacha stoptha",

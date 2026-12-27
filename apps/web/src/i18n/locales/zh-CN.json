@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "只发送选中的事件",
       "required": "请至少选择一种事件。",
-      "down": "监控目标不可用",
-      "up": "监控目标恢复可用",
+      "monitor_status": "监控状态为「{{status}}」",
       "certificate_expiry": "证书到期",
       "domain_expiry": "域名到期",
       "monitor_stale": "检查中断",

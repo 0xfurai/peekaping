@@ -4,7 +4,9 @@ An active notification channel receives every event sent to it by default. To se
 
 The choice applies wherever that channel is used, including on probes. It also applies to repeated Down notifications. Selecting an event doesn't turn on a check or an alert on a monitor. The **Test** button still sends a test message regardless of the selection.
 
-Turn off **Send only selected events** to receive all events again, including new kinds of events added later. To stop all notifications, switch the channel off.
+Turn off **Send only selected events** to receive all events again, including new kinds of events added later. To pause deliveries on the entire channel, send `PATCH /api/v1/notification-channels/{id}` with `{"active": false}`. Send `{"active": true}` to resume with the same selection.
+
+**Monitor Down** and **Monitor Up** follow the status shown on the monitor. If you invert the monitor's status, a successful check produces Down and a failed check produces Up.
 
 ## Set the events with the API
 

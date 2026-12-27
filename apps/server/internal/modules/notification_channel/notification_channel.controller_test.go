@@ -33,6 +33,7 @@ type updateRecordingService struct {
 	Service
 	saved   *Model
 	updated bool
+	put     *CreateUpdateDto
 	patch   *PartialUpdateDto
 }
 
@@ -40,8 +41,9 @@ func (s *updateRecordingService) FindByID(_ context.Context, _ workspace.ID, _ s
 	return s.saved, nil
 }
 
-func (s *updateRecordingService) UpdateFull(_ context.Context, _ workspace.ID, _ string, _ *CreateUpdateDto) (*Model, error) {
+func (s *updateRecordingService) UpdateFull(_ context.Context, _ workspace.ID, _ string, dto *CreateUpdateDto) (*Model, error) {
 	s.updated = true
+	s.put = dto
 	return &Model{}, nil
 }
 
@@ -49,6 +51,37 @@ func (s *updateRecordingService) UpdatePartial(_ context.Context, _ workspace.ID
 	s.updated = true
 	s.patch = dto
 	return &Model{}, nil
+}
+
+func TestControllerUpdateFullPassesEventIntent(t *testing.T) {
+	providers := newTestRegistry(map[string]NotificationChannelProvider{"test-valid": validatingProvider{}})
+	for _, tc := range []struct {
+		name  string
+		field string
+		want  []string
+	}{
+		{"omission must not write the earlier selection", "", nil},
+		{"reset", `,"events":[]`, []string{}},
+		{"replace", `,"events":["down"]`, []string{"down"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			service := &updateRecordingService{saved: &Model{Type: "test-valid", Config: stringPtr("{}"), Events: []string{"up"}}}
+			controller := NewController(service, providers, zap.NewNop().Sugar())
+			router := httpx.NewRouter()
+			httpx.Register(router, "PUT", "/{id}", httpx.Operation{Errors: []int{400, 404, 500}}, controller.UpdateFull)
+			body := `{"name":"Alerts","type":"test-valid","config":"{}"` + tc.field + "}"
+			req := httptest.NewRequest(http.MethodPut, "/channel-1", strings.NewReader(body))
+			req = req.WithContext(workspace.WithContext(req.Context(), testWorkspace, workspace.RoleAdmin))
+			req.Header.Set("Content-Type", "application/json")
+			rec := httptest.NewRecorder()
+			router.ServeHTTP(rec, req)
+
+			assert.Equal(t, http.StatusOK, rec.Code)
+			if assert.NotNil(t, service.put) {
+				assert.Equal(t, tc.want, service.put.Events)
+			}
+		})
+	}
 }
 
 func TestControllerUpdateValidatesConfig(t *testing.T) {

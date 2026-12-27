@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "Šalji samo odabrane događaje",
       "required": "Odaberite barem jedan događaj.",
-      "down": "Odredište nije dostupno",
-      "up": "Odredište je ponovno dostupno",
+      "monitor_status": "Status monitora ({{status}})",
       "certificate_expiry": "Istek certifikata",
       "domain_expiry": "Istek domene",
       "monitor_stale": "Provjere prekinute",

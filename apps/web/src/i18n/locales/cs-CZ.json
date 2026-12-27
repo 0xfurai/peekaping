@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "Odesílat pouze vybrané události",
       "required": "Vyberte alespoň jednu událost.",
-      "down": "Cíl je nedostupný",
-      "up": "Cíl je opět dostupný",
+      "monitor_status": "Stav monitoru ({{status}})",
       "certificate_expiry": "Konec platnosti certifikátu",
       "domain_expiry": "Konec platnosti domény",
       "monitor_stale": "Kontroly přerušeny",

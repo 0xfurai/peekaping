@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "Hanya kirim peristiwa yang dipilih",
       "required": "Pilih setidaknya satu peristiwa.",
-      "down": "Target tidak dapat dijangkau",
-      "up": "Target dapat dijangkau kembali",
+      "monitor_status": "Status monitor ({{status}})",
       "certificate_expiry": "Sertifikat kedaluwarsa",
       "domain_expiry": "Domain kedaluwarsa",
       "monitor_stale": "Pemeriksaan terhenti",

@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "선택한 이벤트만 알림 받기",
       "required": "이벤트를 하나 이상 선택하세요.",
-      "down": "모니터링 대상 장애",
-      "up": "모니터링 대상 복구",
+      "monitor_status": "모니터 상태 ({{status}})",
       "certificate_expiry": "인증서 만료",
       "domain_expiry": "도메인 만료",
       "monitor_stale": "점검 중단",

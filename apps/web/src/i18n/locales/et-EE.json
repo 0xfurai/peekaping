@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "Saada ainult valitud sündmused",
       "required": "Vali vähemalt üks sündmus.",
-      "down": "Sihtkoht pole kättesaadav",
-      "up": "Sihtkoht on taas kättesaadav",
+      "monitor_status": "Monitori olek ({{status}})",
       "certificate_expiry": "Sertifikaadi aegumine",
       "domain_expiry": "Domeeni aegumine",
       "monitor_stale": "Kontrollid katkesid",

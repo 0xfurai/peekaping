@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "Wysyłaj tylko wybrane zdarzenia",
       "required": "Wybierz co najmniej jedno zdarzenie.",
-      "down": "Cel niedostępny",
-      "up": "Cel ponownie dostępny",
+      "monitor_status": "Stan monitora ({{status}})",
       "certificate_expiry": "Wygaśnięcie certyfikatu",
       "domain_expiry": "Wygaśnięcie domeny",
       "monitor_stale": "Przerwano kontrole",

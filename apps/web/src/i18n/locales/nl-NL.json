@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "Alleen geselecteerde gebeurtenissen versturen",
       "required": "Selecteer minstens één gebeurtenis.",
-      "down": "Doel onbereikbaar",
-      "up": "Doel weer bereikbaar",
+      "monitor_status": "Monitorstatus ({{status}})",
       "certificate_expiry": "Certificaat verloopt",
       "domain_expiry": "Domeinnaam verloopt",
       "monitor_stale": "Controles onderbroken",

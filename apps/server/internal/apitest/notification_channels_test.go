@@ -52,7 +52,8 @@ func TestNotificationChannelsAPI_SelectsAndResetsEvents(t *testing.T) {
 	assert.Equal(t, []string{"down"}, created.Events)
 	decode[any](t, a.request(t, http.MethodPatch, path, map[string]any{"name": "Renamed"}, a.asAdmin), http.StatusOK)
 	assert.Equal(t, []string{"down"}, read())
-	decode[any](t, a.request(t, http.MethodPut, path, webhookChannelBody("Old client"), a.asAdmin), http.StatusOK)
+	saved := decode[channelResponse](t, a.request(t, http.MethodPut, path, webhookChannelBody("Old client"), a.asAdmin), http.StatusOK)
+	assert.Equal(t, []string{"down"}, saved.Events)
 	assert.Equal(t, []string{"down"}, read())
 
 	for _, selection := range [][]string{{"down", "up"}, {}} {

@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "只傳送揀咗嘅事件",
       "required": "請最少揀一種事件。",
-      "down": "監察目標無法使用",
-      "up": "監察目標恢復正常",
+      "monitor_status": "監察狀態「{{status}}」",
       "certificate_expiry": "憑證到期",
       "domain_expiry": "網域到期",
       "monitor_stale": "檢查中斷",

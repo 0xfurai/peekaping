@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "Chỉ gửi các sự kiện đã chọn",
       "required": "Chọn ít nhất một sự kiện.",
-      "down": "Không thể truy cập mục tiêu",
-      "up": "Đã truy cập lại được mục tiêu",
+      "monitor_status": "Trạng thái giám sát ({{status}})",
       "certificate_expiry": "Chứng chỉ hết hạn",
       "domain_expiry": "Tên miền hết hạn",
       "monitor_stale": "Kiểm tra bị gián đoạn",

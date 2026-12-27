@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "Trimite doar evenimentele selectate",
       "required": "Selectează cel puțin un eveniment.",
-      "down": "Destinație indisponibilă",
-      "up": "Destinația este din nou disponibilă",
+      "monitor_status": "Starea monitorului ({{status}})",
       "certificate_expiry": "Expirarea certificatului",
       "domain_expiry": "Expirarea domeniului",
       "monitor_stale": "Verificări întrerupte",

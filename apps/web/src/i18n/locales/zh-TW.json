@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "只傳送選取的事件",
       "required": "請至少選取一種事件。",
-      "down": "監控目標無法使用",
-      "up": "監控目標恢復正常",
+      "monitor_status": "監控狀態「{{status}}」",
       "certificate_expiry": "憑證到期",
       "domain_expiry": "網域到期",
       "monitor_stale": "檢查中斷",

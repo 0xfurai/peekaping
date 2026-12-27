@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "Bidali hautatutako gertaerak soilik",
       "required": "Hautatu gutxienez gertaera bat.",
-      "down": "Helmuga ez dago erabilgarri",
-      "up": "Helmuga berriro erabilgarri dago",
+      "monitor_status": "Monitorearen egoera ({{status}})",
       "certificate_expiry": "Ziurtagiriaren iraungipena",
       "domain_expiry": "Domeinuaren iraungipena",
       "monitor_stale": "Egiaztapenak eten dira",

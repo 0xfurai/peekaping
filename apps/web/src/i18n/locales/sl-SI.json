@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "Pošlji samo izbrane dogodke",
       "required": "Izberite vsaj en dogodek.",
-      "down": "Cilj ni dosegljiv",
-      "up": "Cilj je spet dosegljiv",
+      "monitor_status": "Stanje monitorja ({{status}})",
       "certificate_expiry": "Potek veljavnosti potrdila",
       "domain_expiry": "Potek domene",
       "monitor_stale": "Preverjanja so prekinjena",

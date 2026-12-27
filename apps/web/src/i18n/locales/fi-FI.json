@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "Lähetä vain valitut tapahtumat",
       "required": "Valitse vähintään yksi tapahtuma.",
-      "down": "Kohde ei ole tavoitettavissa",
-      "up": "Kohde on taas tavoitettavissa",
+      "monitor_status": "Valvontakohteen tila ({{status}})",
       "certificate_expiry": "Varmenteen vanheneminen",
       "domain_expiry": "Verkkotunnuksen vanheneminen",
       "monitor_stale": "Tarkistukset keskeytyivät",

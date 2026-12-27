@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "Send kun valgte hændelser",
       "required": "Vælg mindst én hændelse.",
-      "down": "Målet er utilgængeligt",
-      "up": "Målet er tilgængeligt igen",
+      "monitor_status": "Monitorstatus ({{status}})",
       "certificate_expiry": "Certifikatet udløber",
       "domain_expiry": "Domænet udløber",
       "monitor_stale": "Kontroller afbrudt",

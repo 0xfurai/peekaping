@@ -1236,8 +1236,7 @@
     "events": {
       "limit": "Enviar somente os eventos selecionados",
       "required": "Selecione pelo menos um evento.",
-      "down": "Destino indisponível",
-      "up": "Destino disponível novamente",
+      "monitor_status": "Estado do monitor ({{status}})",
       "certificate_expiry": "Expiração do certificado",
       "domain_expiry": "Expiração do domínio",
       "monitor_stale": "Verificações interrompidas",
