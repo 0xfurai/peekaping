@@ -11,6 +11,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/uptrace/bun"
+	"github.com/uptrace/bun/dialect/feature"
 )
 
 type sqlModel struct {
@@ -153,7 +154,7 @@ func (r *SQLRepositoryImpl) UpdateFull(ctx context.Context, workspaceID workspac
 		Where("workspace_id = ?", string(workspaceID)).
 		ExcludeColumn("id", "workspace_id", "created_at").
 		OmitZero()
-	return updateReturning(ctx, query)
+	return r.updateReturning(ctx, workspaceID, id, query)
 }
 
 func (r *SQLRepositoryImpl) UpdatePartial(ctx context.Context, workspaceID workspace.ID, id string, entity *UpdateModel) (*Model, error) {
@@ -187,24 +188,44 @@ func (r *SQLRepositoryImpl) UpdatePartial(ctx context.Context, workspaceID works
 	}
 
 	if !hasUpdates {
-		found, err := r.FindByID(ctx, workspaceID, id)
-		if err != nil {
-			return nil, err
-		}
-		if found == nil {
-			return nil, ErrNotFound
-		}
-		return found, nil
+		return r.requireChannel(ctx, workspaceID, id)
 	}
 
 	// Always set updated_at
 	query = query.Set("updated_at = ?", time.Now())
-	return updateReturning(ctx, query)
+	return r.updateReturning(ctx, workspaceID, id, query)
+}
+
+func (r *SQLRepositoryImpl) requireChannel(ctx context.Context, workspaceID workspace.ID, id string) (*Model, error) {
+	found, err := r.FindByID(ctx, workspaceID, id)
+	if err == nil && found == nil {
+		return nil, ErrNotFound
+	}
+	return found, err
 }
 
 // Return the selection saved by this write, even when events were omitted.
 // A separate lookup could fail or observe another edit after the write committed.
-func updateReturning(ctx context.Context, query *bun.UpdateQuery) (*Model, error) {
+func (r *SQLRepositoryImpl) updateReturning(ctx context.Context, workspaceID workspace.ID, id string, query *bun.UpdateQuery) (*Model, error) {
+	if !r.db.HasFeature(feature.Returning) {
+		// MySQL has no UPDATE ... RETURNING. Read the row while the write still
+		// holds its lock. Zero affected rows can also mean an unchanged value,
+		// so use the scoped read to distinguish that from a missing channel.
+		var saved *Model
+		err := dbtx.NewSQLTransactor(r.db).WithTx(ctx, func(ctx context.Context) error {
+			if _, err := query.Conn(dbtx.DB(ctx, r.db)).Exec(ctx); err != nil {
+				return err
+			}
+			var err error
+			saved, err = r.requireChannel(ctx, workspaceID, id)
+			return err
+		})
+		if err != nil {
+			return nil, err
+		}
+		return saved, nil
+	}
+
 	var saved sqlModel
 	err := query.Returning("*").Scan(ctx, &saved)
 	if errors.Is(err, sql.ErrNoRows) {
