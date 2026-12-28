@@ -16,6 +16,7 @@ Monitor groups, incidents on status pages, single sign-on, import from another m
 - On PostgreSQL and MySQL, if you percent-encoded `DB_USER`, `DB_PASS` or `DB_NAME` by hand (`p%40ss`), write the plain value (`p@ss`). A `DB_NAME` with options after a `?` no longer works there: use `DB_SSLMODE` or `DB_URI`. On SQLite, leave `DB_NAME` as it is.
 - An HTTP monitor that is redirected to another host or port, or from HTTPS to HTTP, no longer sends its credentials and custom headers there. If such a monitor goes Down, point it at the final URL.
 - An SMTP channel now sends to its CC and BCC addresses, which it ignored before. Check them. A channel whose From is not a valid address fails with an error.
+- An HTTP monitor with a `Host` among its headers now sends it. It was ignored before. Remove it from a monitor that should keep asking for the host of its URL.
 - Remote probes on 0.2.x keep working. Update them before you run a WebSocket monitor from them.
 - In cluster mode, take the new `nginx.conf`, and update every API replica before you turn on slow response alerts.
 
@@ -50,6 +51,8 @@ Monitor groups, incidents on status pages, single sign-on, import from another m
 - feat: a manual monitor has the status a person sets, for something Peekaping can't check. Set it to Up or Down in the form, or with the buttons on the monitor's page: it is recorded at once and sends notifications like any other status change (#199, PP-413)
 - feat: upside-down mode turns a monitor's results around: a check that fails counts as Up, and one that passes as Down, for a port that must stay closed, for example. An upside-down push monitor goes Down when a push arrives and is Up again after an interval without one. It is a switch in the monitor form and `upside_down` in the API, webhook payloads and the workspace export, and it can't be combined with slow response alerts. See [Upside-down mode](apps/docs/docs/upside-down-mode.md) (#275, PP-418)
   - Upgrade note: the upgrade adds the column `monitors.upside_down`.
+- feat: a `Host` among the headers of an HTTP, keyword or JSON query monitor is sent, so a monitor can check `http://192.168.1.10/` as `app.example.com`. It was ignored before, without an error. A redirect to another host or port drops it, as it does the other custom headers. TLS still uses the host of the URL. An import from Uptime Kuma keeps the header. See [Host header](apps/docs/docs/host-header.md)
+  - Upgrade note: a monitor that already has a `Host` header starts to send it, and can get another answer than before. Remove the header to keep the old behavior. Update remote probes too: an older one still ignores it.
 
 ### Changed
 
