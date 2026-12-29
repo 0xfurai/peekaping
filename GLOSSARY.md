@@ -37,6 +37,10 @@ _Avoid_: Passive monitor, heartbeat monitor
 **Manual monitor**:
 A monitor that checks nothing. A person sets its status, Up or Down, in the monitor's form or on its page, and it keeps that status until someone changes it.
 
+**Browser monitor**:
+A monitor that loads a page in Chromium, as a visitor's browser does, and is Up when the page has loaded with an accepted status and shows the keyword, if it has one. The browser is not part of Peekaping: the process that checks the monitor connects to the one its `BROWSER_URL` names. A probe without one doesn't run the type, and nothing runs it while the private target block is on.
+_Avoid_: Real browser, synthetic monitor, headless check
+
 **Push URL**:
 The unique URL a push monitor receives heartbeats on. Its secret part is the push token.
 _Avoid_: Webhook, push endpoint

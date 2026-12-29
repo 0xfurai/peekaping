@@ -23,16 +23,23 @@ type Registry interface {
 // executor for, or that the server judges itself (shared.ServerTypes), gets a Down result saying so, instead of no check at all.
 type Executors struct {
 	registry Registry
+	without  []string
 }
 
-// NewExecutors wraps the registry
-func NewExecutors(registry Registry) *Executors {
-	return &Executors{registry: registry}
+// NewExecutors wraps the registry. The types in without are ones the probe was built with and can't
+// run as it is set up.
+func NewExecutors(registry Registry, without ...string) *Executors {
+	return &Executors{registry: registry, without: without}
+}
+
+// runs reports whether the probe may have a type of the registry
+func (e *Executors) runs(monitorType string) bool {
+	return !shared.IsServerType(monitorType) && !slices.Contains(e.without, monitorType)
 }
 
 // GetExecutor returns the executor of the monitor type. It never reports a type missing.
 func (e *Executors) GetExecutor(monitorType string) (executor.Executor, bool) {
-	if !shared.IsServerType(monitorType) {
+	if e.runs(monitorType) {
 		if found, ok := e.registry.GetExecutor(monitorType); ok {
 			return found, true
 		}
@@ -41,10 +48,10 @@ func (e *Executors) GetExecutor(monitorType string) (executor.Executor, bool) {
 }
 
 // SupportedTypes are the monitor types the probe runs, sorted: every type of the registry but
-// the ones the server judges itself, push and manual.
+// the ones the server judges itself, push and manual, and the ones it isn't set up for.
 // It is what hello tells the server.
 func (e *Executors) SupportedTypes() []string {
-	types := slices.DeleteFunc(slices.Clone(e.registry.Types()), shared.IsServerType)
+	types := slices.DeleteFunc(slices.Clone(e.registry.Types()), func(t string) bool { return !e.runs(t) })
 	slices.Sort(types)
 	return types
 }

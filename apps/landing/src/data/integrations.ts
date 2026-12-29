@@ -15,6 +15,7 @@ export const monitorGroups: IntegrationGroup[] = [
     items: [
       { name: "HTTP/HTTPS", description: "Websites, APIs and web services" },
       { name: "WebSocket", description: "The server accepts the connection upgrade" },
+      { name: "Browser", description: "Pages load in Chromium and show the text you expect" },
       { name: "TCP", description: "Port connectivity and availability" },
       { name: "Ping (ICMP)", description: "Reachability and round-trip latency" },
       { name: "DNS", description: "Query responses and resolution times" },

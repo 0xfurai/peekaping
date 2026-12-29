@@ -238,11 +238,15 @@ func (t *TLSInterceptor) Reset() {
 // build many servers in one process while others check monitors.
 var registerConfigValidation sync.Once
 
-func NewHTTPExecutor(logger *zap.SugaredLogger) *HTTPExecutor {
+func registerHTTPValidation() {
 	registerConfigValidation.Do(func() {
 		validation.Validate.RegisterStructValidation(HTTPConfigStructLevelValidation, HTTPConfig{})
 		validation.Validate.RegisterValidation("accepted_statuscode", validateAcceptedStatusCode)
 	})
+}
+
+func NewHTTPExecutor(logger *zap.SugaredLogger) *HTTPExecutor {
+	registerHTTPValidation()
 
 	return &HTTPExecutor{
 		logger: logger,

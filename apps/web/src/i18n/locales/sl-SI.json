@@ -1083,6 +1083,7 @@
         "sqlserver": "Microsoft SQL Server nadzornik",
         "tcp": "Monitor TCP vrat",
         "websocket": "Nadzor WebSocket",
+        "browser": "Nadzor brskalnika",
         "smtp": "Monitor strežnika e-pošte SMTP"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "Podprotokoli",
         "subprotocols_description": "Več jih ločite z vejicami. Nadzor ne deluje, če strežnik ne sprejme nobenega od njih.",
         "title": "WebSocket povezava"
+      },
+      "browser": {
+        "description": "Naloži stran v Chromiumu kot obiskovalec. Potrebuje brskalnik, s katerim se Peekaping lahko poveže: nastavite BROWSER_URL na strežniku ali sondi.",
+        "keyword_description": "Neobvezno. Stran mora to besedilo prikazati pred iztekom časa, tudi če ga skripta doda pozneje. Razlikuje velike in male črke."
       },
       "smtp": {
         "authentication_title": "Preverjanje pristnosti (Izbirno)",

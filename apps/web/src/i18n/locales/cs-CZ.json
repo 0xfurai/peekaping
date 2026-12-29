@@ -1083,6 +1083,7 @@
         "sqlserver": "Monitor Microsoft SQL Server",
         "tcp": "TCP portový monitor",
         "websocket": "Monitor WebSocket",
+        "browser": "Monitor prohlížeče",
         "smtp": "Monitor SMTP poštovního serveru"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "Subprotokoly",
         "subprotocols_description": "Více subprotokolů oddělte čárkami. Pokud server nepřijme žádný z nich, monitor je nedostupný.",
         "title": "WebSocket spojení"
+      },
+      "browser": {
+        "description": "Načte stránku v Chromiu jako návštěvník. Potřebuje prohlížeč, ke kterému se Peekaping může připojit: nastavte BROWSER_URL na serveru nebo na sondě.",
+        "keyword_description": "Volitelné. Stránka musí tento text zobrazit před vypršením časového limitu, i když ho skript přidá později. Rozlišuje velikost písmen."
       },
       "smtp": {
         "authentication_title": "Autentizace (Volitelné)",

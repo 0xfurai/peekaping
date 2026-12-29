@@ -1083,6 +1083,7 @@
         "sqlserver": "Pemantau Microsoft SQL Server",
         "tcp": "Monitor Port TCP",
         "websocket": "Monitor WebSocket",
+        "browser": "Monitor Browser",
         "smtp": "Monitor server email SMTP"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "Subprotokol",
         "subprotocols_description": "Pisahkan beberapa dengan koma. Monitor dianggap offline jika server tidak menerima satu pun.",
         "title": "Koneksi WebSocket"
+      },
+      "browser": {
+        "description": "Memuat halaman di Chromium seperti yang dilakukan pengunjung. Memerlukan browser yang dapat dihubungi Peekaping: atur BROWSER_URL di server atau probe.",
+        "keyword_description": "Opsional. Halaman harus menampilkan teks ini sebelum batas waktu habis, meskipun skrip menambahkannya belakangan. Peka huruf besar/kecil."
       },
       "smtp": {
         "authentication_title": "Autentikasi (Opsional)",

@@ -1083,6 +1083,7 @@
         "sqlserver": "Microsoft SQL Server 監視",
         "tcp": "TCPポートモニター",
         "websocket": "WebSocketモニター",
+        "browser": "ブラウザモニター",
         "smtp": "SMTPメールサーバー監視"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "サブプロトコル",
         "subprotocols_description": "複数ある場合はカンマで区切ります。サーバーがどれも受け入れない場合、モニターは停止になります。",
         "title": "WebSocket接続"
+      },
+      "browser": {
+        "description": "訪問者と同じように、Chromium でページを読み込みます。Peekaping が接続できるブラウザが必要です。サーバーまたはプローブに BROWSER_URL を設定してください。",
+        "keyword_description": "任意。タイムアウトまでにページにこのテキストが表示される必要があります。スクリプトが後から追加した場合も対象です。大文字と小文字を区別します。"
       },
       "smtp": {
         "authentication_title": "認証（オプション）",

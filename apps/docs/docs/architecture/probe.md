@@ -44,10 +44,11 @@ The probe runs the same executors as single mode:
 | `manual` | N/A | The API records the status a person set, not a probe |
 | `docker` | Docker Executor | Docker container status checks |
 | `grpc` | gRPC Executor | gRPC health checks |
+| `browser` | Browser Executor | Loads the page in the Chromium at `BROWSER_URL`. See [Browser monitors](../browser-monitor.md) |
 | `websocket` | WebSocket Executor | Connects and checks that the server accepts the upgrade |
 | And more... | | Extensible executor registry |
 
-A monitor of a type the probe has no executor for is Down with `monitor type <type> not supported by this probe`.
+A monitor of a type the probe has no executor for is Down with `monitor type <type> not supported by this probe`. A probe without `BROWSER_URL` doesn't run `browser` monitors.
 
 ### Ping Monitors and ICMP Permissions
 
@@ -68,7 +69,7 @@ Adding `NET_RAW` (for example `cap_add: [NET_RAW]` in Compose) usually doesn't h
 
 ## Environment Variables
 
-The probe reads its settings from the environment: `PEEKAPING_URL`, `PROBE_TOKEN`, `PROBE_ALLOW_INSECURE`, `PROBE_CONCURRENCY`, `BLOCK_PRIVATE_TARGETS`, `CHECKS_PER_HOST_PER_MINUTE`, `PROBE_READY_ADDR` and `LOG_LEVEL`. [Remote probes](../self-hosting/remote-probes.md#settings) lists each one with its default. It has no `DB_*` or `REDIS_*` variables.
+The probe reads its settings from the environment: `PEEKAPING_URL`, `PROBE_TOKEN`, `PROBE_ALLOW_INSECURE`, `PROBE_CONCURRENCY`, `BLOCK_PRIVATE_TARGETS`, `CHECKS_PER_HOST_PER_MINUTE`, `BROWSER_URL`, `BROWSER_CONCURRENCY`, `PROBE_READY_ADDR` and `LOG_LEVEL`. [Remote probes](../self-hosting/remote-probes.md#settings) lists each one with its default. It has no `DB_*` or `REDIS_*` variables.
 
 The API reads `PROBE_BOOTSTRAP_TOKEN` (the local probe's token) and `PROBE_OFFLINE_AFTER` (how long a silent probe may stay quiet before it is offline). See [API Server](./api-server.md#local-probe-configuration).
 

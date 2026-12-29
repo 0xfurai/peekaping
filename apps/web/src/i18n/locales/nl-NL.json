@@ -1083,6 +1083,7 @@
         "sqlserver": "Microsoft SQL Server-monitor",
         "tcp": "TCP-poortmonitor",
         "websocket": "WebSocket-monitor",
+        "browser": "Browsermonitor",
         "smtp": "SMTP-mailservermonitor"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "Subprotocollen",
         "subprotocols_description": "Scheid meerdere met komma's. De monitor is uitgevallen als de server er geen enkele accepteert.",
         "title": "WebSocket-verbinding"
+      },
+      "browser": {
+        "description": "Laadt de pagina in Chromium, zoals een bezoeker dat doet. Er is een browser nodig waarmee Peekaping verbinding kan maken: stel BROWSER_URL in op de server of de probe.",
+        "keyword_description": "Optioneel. De pagina moet deze tekst vóór de time-out tonen, ook als een script hem later toevoegt. Hoofdlettergevoelig."
       },
       "smtp": {
         "authentication_title": "Authenticatie (Optioneel)",

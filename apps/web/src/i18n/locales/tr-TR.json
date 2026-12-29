@@ -1083,6 +1083,7 @@
         "sqlserver": "Microsoft SQL Server İzleyicisi",
         "tcp": "TCP Port İzleyici",
         "websocket": "WebSocket İzleyici",
+        "browser": "Tarayıcı İzleyici",
         "smtp": "SMTP Posta Sunucusu Monitörü"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "Alt protokoller",
         "subprotocols_description": "Birden fazlasını virgülle ayırın. Sunucu hiçbirini kabul etmezse izleyici çalışmıyor sayılır.",
         "title": "WebSocket Bağlantısı"
+      },
+      "browser": {
+        "description": "Sayfayı bir ziyaretçi gibi Chromium'da yükler. Peekaping'in bağlanabileceği bir tarayıcı gerekir: sunucuda veya probda BROWSER_URL değerini ayarlayın.",
+        "keyword_description": "İsteğe bağlı. Bir betik sonradan eklese bile sayfa bu metni zaman aşımından önce göstermelidir. Büyük/küçük harfe duyarlıdır."
       },
       "smtp": {
         "authentication_title": "Kimlik Doğrulama (İsteğe Bağlı)",

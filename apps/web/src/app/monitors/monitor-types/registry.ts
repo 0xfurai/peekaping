@@ -5,6 +5,7 @@ import { httpMonitorType } from "./http";
 import { httpKeywordMonitorType } from "./http-keyword";
 import { httpJsonQueryMonitorType } from "./http-json-query";
 import { websocketMonitorType } from "./websocket";
+import { browserMonitorType } from "./browser";
 import { tcpMonitorType } from "./tcp";
 import { pingMonitorType } from "./ping";
 import { dnsMonitorType } from "./dns";
@@ -37,6 +38,7 @@ export const monitorTypes = [
   httpKeywordMonitorType,
   httpJsonQueryMonitorType,
   websocketMonitorType,
+  browserMonitorType,
   tcpMonitorType,
   pingMonitorType,
   dnsMonitorType,

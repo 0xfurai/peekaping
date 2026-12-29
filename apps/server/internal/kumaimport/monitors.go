@@ -26,6 +26,7 @@ var monitorColumns = []string{
 	"ping_numeric", "ping_per_request_timeout", "ip_family", "domain_expiry_notification", "save_response",
 	"save_error_response", "response_max_length", "expected_tls_alert", "retry_only_on_status_code_failure", "bearer_token",
 	"config", "radius_password", "ws_subprotocol", "ws_ignore_sec_websocket_accept_header", "manual_status",
+	"remote_browser", "screenshot_delay",
 }
 
 // monitorKind is how a monitor type of Kuma comes over
@@ -61,6 +62,7 @@ var monitorKinds = map[string]monitorKind{
 	"kafka-producer":    {"kafka-producer", kafkaConfig, 0},
 	"smtp":              {"smtp", smtpConfig, 0},
 	"websocket-upgrade": {"websocket", webSocketConfig, 48},
+	"real-browser":      {"browser", browserConfig, 0},
 	"manual":            {"manual", manualConfig, 0},
 }
 

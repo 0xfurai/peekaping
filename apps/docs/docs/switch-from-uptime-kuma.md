@@ -80,6 +80,7 @@ The parameters `status`, `msg` and `ping` stay the same. The token usually stays
 - The **heartbeat history** and the uptime percentages. Peekaping starts counting on the day you switch.
 - **Users and API keys**. Invite people to the workspace, and create new keys.
 - Monitors of a type, and notification channels of a provider, that Peekaping doesn't have. The preview names each one.
+- The **remote browsers**. Browser monitors come over, and Peekaping opens their pages in the Chromium that `BROWSER_URL` names. Set that up before you import: see [Browser monitors](./browser-monitor.md).
 - The custom CSS of status pages, which is written for the page of Uptime Kuma. See [Custom CSS](./status-pages.md#custom-css) to write your own.
 
 ## Small differences

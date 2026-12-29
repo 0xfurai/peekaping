@@ -61,6 +61,14 @@ type TargetLister interface {
 	Targets(configJSON string) ([]string, error)
 }
 
+// SlotWaiter is implemented by the executors that run only so many checks at the same time. The
+// supervisor waits for a slot before the check's timeout starts, so that a check is not Down because
+// others were ahead of it, and calls release when the check is over.
+type SlotWaiter interface {
+	// WaitForSlot fails only when ctx ends first
+	WaitForSlot(ctx context.Context) (release func(), err error)
+}
+
 // guarded is embedded by the executors that dial through a netguard.Guard. The registry hands the
 // guard to each of them once, when it builds them. The zero value has none, which lets everything
 // through, as a guard that is off does.
@@ -103,7 +111,8 @@ type guardUser interface {
 type Option func(*registryOptions)
 
 type registryOptions struct {
-	guard *netguard.Guard
+	guard   *netguard.Guard
+	browser BrowserSettings
 }
 
 // WithGuard gives every executor that dials a guard to dial through: with BLOCK_PRIVATE_TARGETS on,
@@ -111,6 +120,11 @@ type registryOptions struct {
 // registry is built, which is how a probe follows the server's setting.
 func WithGuard(guard *netguard.Guard) Option {
 	return func(o *registryOptions) { o.guard = guard }
+}
+
+// WithBrowser names the browser that the browser checks run in. Without it they are Down.
+func WithBrowser(settings BrowserSettings) Option {
+	return func(o *registryOptions) { o.browser = settings }
 }
 
 type ExecutorRegistry struct {
@@ -147,6 +161,7 @@ func NewExecutorRegistry(
 	registry["push"] = NewPushExecutor(logger)
 	registry["manual"] = NewManualExecutor(logger)
 	registry["websocket"] = NewWebSocketExecutor(logger)
+	registry[BrowserType] = NewBrowserExecutor(logger, options.browser)
 	registry["tcp"] = NewTCPExecutor(logger)
 	registry["ping"] = NewPingExecutor(logger)
 	registry["dns"] = NewDNSExecutor(logger)

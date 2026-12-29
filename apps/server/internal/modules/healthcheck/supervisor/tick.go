@@ -60,6 +60,13 @@ func (s *HealthCheckSupervisor) HandleMonitorTick(
 		return nil
 	}
 
+	// So does the wait of a type that runs only so many checks at the same time
+	release, ok := s.waitForSlot(ctx, m, exec)
+	if !ok {
+		return nil
+	}
+	defer release()
+
 	callCtx, cCancel := context.WithTimeout(
 		ctx,
 		time.Duration(m.Timeout)*time.Second,
@@ -131,6 +138,29 @@ func (s *HealthCheckSupervisor) waitForHostTurn(ctx context.Context, m *shared.M
 		return false
 	}
 	return true
+}
+
+// waitForSlot takes a slot of an executor that has only so many (executor.SlotWaiter). It reports
+// false when the check must not run: no slot came free within the monitor's interval, or the check
+// was cancelled while it waited. As with waitForHostTurn, that tick makes no heartbeat.
+func (s *HealthCheckSupervisor) waitForSlot(ctx context.Context, m *shared.Monitor, exec executor.Executor) (release func(), ok bool) {
+	waiter, limited := exec.(executor.SlotWaiter)
+	if !limited {
+		return func() {}, true
+	}
+	waitCtx, cancel := context.WithTimeout(ctx, time.Duration(m.Interval)*time.Second)
+	defer cancel()
+	release, err := waiter.WaitForSlot(waitCtx)
+	if err == nil {
+		return release, true
+	}
+	if ctx.Err() == nil {
+		s.logger.Warnw("Check skipped: too many checks of its type are running",
+			"monitor_id", m.ID,
+			"monitor_type", m.Type,
+			"waited_seconds", m.Interval)
+	}
+	return nil, false
 }
 
 // ExecutorGrace is how long an executor may keep running after the check
