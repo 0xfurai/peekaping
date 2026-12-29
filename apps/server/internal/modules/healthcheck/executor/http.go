@@ -588,6 +588,16 @@ func httpProxyTransport(base *http.Transport, proxyModel *Proxy, protocol string
 	return base
 }
 
+// buildCheckTransport is buildGuardedTransport for the request of the check itself, which can carry
+// a Host header: an HTTP proxy still connects to the host of the URL
+func buildCheckTransport(base *http.Transport, proxyModel *Proxy, guard *netguard.Guard) http.RoundTripper {
+	transport := buildGuardedTransport(base, proxyModel, guard)
+	if base.Proxy == nil {
+		return transport
+	}
+	return proxiedHostTransport{transport}
+}
+
 // proxiedHostTransport keeps a plain HTTP request to a proxy addressed to the host of its URL when
 // the monitor sets a Host header. Go writes the Host into the address it asks the proxy for, so the
 // proxy would connect to the host the header names. An https request goes through a tunnel to the
@@ -686,13 +696,8 @@ func (h *HTTPExecutor) Execute(ctx context.Context, m *Monitor, proxyModel *Prox
 		baseTransport.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
 	}
 
-	transport := buildGuardedTransport(baseTransport, proxyModel, h.guard)
-	if baseTransport.Proxy != nil {
-		transport = proxiedHostTransport{transport}
-	}
-
 	// Create TLS interceptor to capture certificate information
-	tlsInterceptor := NewTLSInterceptor(transport)
+	tlsInterceptor := NewTLSInterceptor(buildCheckTransport(baseTransport, proxyModel, h.guard))
 
 	// Built for this check only: the executor is shared by every concurrent check.
 	sender := &httpSender{
@@ -769,23 +774,44 @@ func applyConfiguredHeaders(req *http.Request, cfg *HTTPConfig) error {
 	if err != nil {
 		return fmt.Errorf("invalid headers json: %w", err)
 	}
+	host, err := hostHeader(headersMap)
+	if err != nil {
+		return err
+	}
+	if host != "" {
+		req.Host = host
+	}
 	dropLegacyContentType := isLegacyDefaultContentType(headersMap, cfg.Body)
 	for k, v := range headersMap {
 		if dropLegacyContentType && strings.EqualFold(k, "Content-Type") {
 			continue
 		}
 		if strings.EqualFold(k, "Host") {
-			host := strings.TrimSpace(v)
-			// Go would send an empty Host in place of one it can't write
-			if !httpguts.ValidHostHeader(host) {
-				return errors.New("invalid Host header: it has characters a host name can't have")
-			}
-			req.Host = host
 			continue
 		}
 		req.Header.Set(k, v)
 	}
 	return nil
+}
+
+// hostHeader is the value of the Host among headers, in any case, or "" without one. Two of them,
+// such as Host and host, are an error: a map has no order to pick one by.
+func hostHeader(headers map[string]string) (string, error) {
+	host, found := "", false
+	for k, v := range headers {
+		if !strings.EqualFold(k, "Host") {
+			continue
+		}
+		if found {
+			return "", errors.New("invalid Host header: it is set more than once")
+		}
+		host, found = strings.TrimSpace(v), true
+	}
+	// Go would send an empty Host in place of one it can't write
+	if !httpguts.ValidHostHeader(host) {
+		return "", errors.New("invalid Host header: it has characters a host name can't have")
+	}
+	return host, nil
 }
 
 // configuredHost is the Host header the config sets on req, or "" when the request goes out with
@@ -1059,8 +1085,7 @@ func (h *HTTPExecutor) setUpMTLS(cfg *HTTPConfig, proxyModel *Proxy, sender *htt
 		},
 	}
 	sender.cleanup = mtlsTransport.CloseIdleConnections
-	mtlsTransportWithProxy := buildGuardedTransport(mtlsTransport, proxyModel, h.guard)
-	mtlsTLSInterceptor := NewTLSInterceptor(mtlsTransportWithProxy)
+	mtlsTLSInterceptor := NewTLSInterceptor(buildCheckTransport(mtlsTransport, proxyModel, h.guard))
 	sender.interceptor = mtlsTLSInterceptor // Update the active interceptor for mTLS
 	sender.client.Transport = mtlsTLSInterceptor
 	return nil

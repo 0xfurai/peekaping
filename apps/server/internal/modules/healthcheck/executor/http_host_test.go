@@ -1,13 +1,16 @@
 package executor
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"peekaping/internal/modules/shared"
 
@@ -123,6 +126,22 @@ func TestHTTPExecutor_Host_ThatCannotBeSentIsDown(t *testing.T) {
 	}
 }
 
+func TestHTTPExecutor_Host_SetTwiceIsDown(t *testing.T) {
+	for _, other := range []string{"other.example.com", virtualHost, ""} {
+		t.Run(other, func(t *testing.T) {
+			var seen seenHosts
+			server := hostServer(t, &seen, nil)
+			monitor := hostMonitor(t, server.URL+"/", map[string]string{"Host": virtualHost, "host": other}, nil)
+
+			result := runCheck(t, monitor)
+
+			assert.Equal(t, shared.MonitorStatusDown, result.Status)
+			assert.Contains(t, result.Message, "invalid Host header: it is set more than once")
+			assert.Empty(t, seen.byAt, "nothing is sent")
+		})
+	}
+}
+
 func TestHTTPExecutor_Host_IsSentOverTLS(t *testing.T) {
 	var seen seenHosts
 	server := httptest.NewTLSServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { seen.record(r) }))
@@ -134,15 +153,38 @@ func TestHTTPExecutor_Host_IsSentOverTLS(t *testing.T) {
 	assert.Equal(t, virtualHost, seen.at(t, "/"))
 }
 
-func TestHTTPExecutor_Host_IsSentWithNTLM(t *testing.T) {
-	var seen seenHosts
-	server := hostServer(t, &seen, nil)
+// ntlmChallenge is the smallest challenge (type 2) message an NTLM client answers: its signature,
+// type, empty target name, the flags for Unicode and NTLM, server challenge and empty target info
+var ntlmChallenge = "NTLMSSP\x00" + "\x02\x00\x00\x00" + strings.Repeat("\x00", 8) + "\x01\x02\x00\x00" +
+	"\x01\x23\x45\x67\x89\xab\xcd\xef" + strings.Repeat("\x00", 16)
+
+func TestHTTPExecutor_Host_IsSentWithEveryRequestOfAnNTLMHandshake(t *testing.T) {
+	var hosts, messages []string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hosts = append(hosts, r.Host)
+		message, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(r.Header.Get("Authorization"), "NTLM "))
+		if err != nil || len(message) < 9 {
+			messages = append(messages, "none")
+			w.Header().Set("WWW-Authenticate", "NTLM")
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		if message[8] == 1 {
+			messages = append(messages, "negotiate")
+			w.Header().Set("WWW-Authenticate", "NTLM "+base64.StdEncoding.EncodeToString([]byte(ntlmChallenge)))
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		messages = append(messages, "authenticate")
+	}))
+	t.Cleanup(server.Close)
 	monitor := secretsMonitor(t, server.URL+"/", "ntlm", map[string]any{"headers": `{"Host":"` + virtualHost + `"}`})
 
 	result := runCheck(t, monitor)
 
 	assert.Equal(t, shared.MonitorStatusUp, result.Status, result.Message)
-	assert.Equal(t, virtualHost, seen.at(t, "/"))
+	assert.Equal(t, []string{"none", "negotiate", "authenticate"}, messages)
+	assert.Equal(t, []string{virtualHost, virtualHost, virtualHost}, hosts)
 }
 
 func TestHTTPExecutor_Host_StaysOnARedirectWithinTheOrigin(t *testing.T) {
@@ -205,6 +247,24 @@ func TestHTTPExecutor_Host_StaysDroppedWhenTheChainReturnsToTheFirstHost(t *test
 	assert.Equal(t, urlHost(t, first.URL), seen.at(t, "/final"))
 }
 
+func TestHTTPExecutor_RedirectPolicy_KeepsTheHostFromHTTPToHTTPSOnTheDefaultPorts(t *testing.T) {
+	for _, tc := range []struct {
+		name, from, to, want string
+	}{
+		{"default ports", "http://192.0.2.10/a", "https://192.0.2.10/b", virtualHost},
+		{"other ports", "http://192.0.2.10:8080/a", "https://192.0.2.10:8443/b", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			req, via := redirectRequests(t, tc.from, tc.to)
+			via[0].Host = virtualHost
+
+			require.NoError(t, NewHTTPExecutor(zap.NewNop().Sugar()).redirectPolicy(5)(req, via))
+
+			assert.Equal(t, tc.want, req.Host)
+		})
+	}
+}
+
 func TestHTTPExecutor_RedirectPolicy_LogsADroppedHost(t *testing.T) {
 	core, logs := observer.New(zap.InfoLevel)
 	req, via := redirectRequests(t, "https://example.com/a", "https://other.example.org/b")
@@ -217,6 +277,27 @@ func TestHTTPExecutor_RedirectPolicy_LogsADroppedHost(t *testing.T) {
 	assert.Contains(t, entries[0].Message, "Authorization, Host, X-Api-Key")
 }
 
+// proxyRequestLine runs the monitor through an HTTP proxy, and returns the address the request line
+// asked the proxy for
+func proxyRequestLine(t *testing.T, monitor *Monitor) string {
+	t.Helper()
+	var line string
+	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		line = r.RequestURI
+	}))
+	t.Cleanup(server.Close)
+	u, err := url.Parse(server.URL)
+	require.NoError(t, err)
+	port, err := strconv.Atoi(u.Port())
+	require.NoError(t, err)
+
+	result := NewHTTPExecutor(zap.NewNop().Sugar()).Execute(t.Context(), monitor,
+		&Proxy{Protocol: "http", Host: u.Hostname(), Port: port})
+
+	assert.Equal(t, shared.MonitorStatusUp, result.Status, result.Message)
+	return line
+}
+
 // An HTTP proxy connects to the address in the request line, so it must stay that of the URL
 func TestHTTPExecutor_Host_DoesNotChangeWhereAnHTTPProxyConnects(t *testing.T) {
 	for _, tc := range []struct{ name, url, line string }{
@@ -225,22 +306,20 @@ func TestHTTPExecutor_Host_DoesNotChangeWhereAnHTTPProxyConnects(t *testing.T) {
 		{"Unicode host", "http://bücher.example/", "http://xn--bcher-kva.example/"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			var line string
-			server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
-				line = r.RequestURI
-			}))
-			t.Cleanup(server.Close)
-			u, err := url.Parse(server.URL)
-			require.NoError(t, err)
-			port, err := strconv.Atoi(u.Port())
-			require.NoError(t, err)
-
-			monitor := hostMonitor(t, tc.url, map[string]string{"Host": virtualHost}, nil)
-			result := NewHTTPExecutor(zap.NewNop().Sugar()).Execute(t.Context(), monitor,
-				&Proxy{Protocol: "http", Host: u.Hostname(), Port: port})
-
-			assert.Equal(t, shared.MonitorStatusUp, result.Status, result.Message)
-			assert.Equal(t, tc.line, line)
+			assert.Equal(t, tc.line, proxyRequestLine(t, hostMonitor(t, tc.url, map[string]string{"Host": virtualHost}, nil)))
 		})
 	}
+}
+
+// An mTLS monitor has a transport of its own
+func TestHTTPExecutor_Host_DoesNotChangeWhereAnHTTPProxyConnectsWithMTLS(t *testing.T) {
+	pki := generateTestCerts(t, time.Now().Add(24*time.Hour))
+	monitor := hostMonitor(t, "http://192.0.2.10:8080/a", map[string]string{"Host": virtualHost}, map[string]any{
+		"authMethod": "mtls",
+		"tlsCert":    pki.clientCertPEM,
+		"tlsKey":     pki.clientKeyPEM,
+		"tlsCa":      pki.caPEM,
+	})
+
+	assert.Equal(t, "http://192.0.2.10:8080/a", proxyRequestLine(t, monitor))
 }
