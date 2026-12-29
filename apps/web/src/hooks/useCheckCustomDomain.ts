@@ -17,7 +17,7 @@ export const useCheckCustomDomain = (domain: string) => {
     refetchOnWindowFocus: false,
   });
 
-  const error = useSettledError({ isPending, isFetched, error: latestError });
+  const error = useSettledError(domain, { isPending, isFetched, error: latestError });
 
   useEffect(() => {
     if (customDomain?.data?.slug) {
@@ -35,7 +35,7 @@ export const useCheckCustomDomain = (domain: string) => {
   return {
     // The slug of the domain's status page. One with a password tells its slug alone, and the page at
     // that slug asks for the password.
-    slug: customDomain?.data?.slug || lockedStatusPage(error),
+    slug: lockedStatusPage(error) ?? customDomain?.data?.slug,
     isFetched,
     // The domain is a status page's whose workspace is suspended
     unavailable: isStatusPageUnavailable(error),

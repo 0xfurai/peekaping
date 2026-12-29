@@ -23,8 +23,9 @@ const (
 	unlockedFor = 30 * 24 * time.Hour
 )
 
-// bcryptHash is a whole bcrypt hash: its version, cost, and 53 characters of salt and digest
-var bcryptHash = regexp.MustCompile(`^\$2[aby]\$\d\d\$[./A-Za-z0-9]{53}$`)
+// bcryptHash is a whole bcrypt hash: its version, cost, and 53 characters of salt and digest. The
+// last one holds 4 bits, so only 16 characters can end a digest.
+var bcryptHash = regexp.MustCompile(`^\$2[aby]\$\d\d\$[./A-Za-z0-9]{52}[.CGKOSWaeimquy26]$`)
 
 // ErrInvalidPassword is a password that a status page can't have
 var ErrInvalidPassword = fmt.Errorf("password must have at least %d characters and at most %d bytes", minPasswordLength, maxPasswordBytes)

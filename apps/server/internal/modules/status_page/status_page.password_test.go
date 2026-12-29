@@ -28,12 +28,13 @@ func TestCheckPasswordHash_TakesOnlyAHashAPasswordCanMatch(t *testing.T) {
 	assert.NoError(t, CheckPasswordHash(""))
 	assert.NoError(t, CheckPasswordHash(hash))
 	for name, broken := range map[string]string{
-		"no hash":       "open sesame",
-		"high cost":     strings.Replace(hash, "$10$", "$11$", 1),
-		"broken salt":   hash[:7] + strings.Repeat("!", 22) + hash[29:],
-		"broken digest": hash[:59] + "!",
-		"cut short":     hash[:59],
-		"too long":      hash + "a",
+		"no hash":        "open sesame",
+		"high cost":      strings.Replace(hash, "$10$", "$11$", 1),
+		"broken salt":    hash[:7] + strings.Repeat("!", 22) + hash[29:],
+		"broken digest":  hash[:59] + "!",
+		"impossible end": hash[:59] + "D",
+		"cut short":      hash[:59],
+		"too long":       hash + "a",
 	} {
 		assert.Error(t, CheckPasswordHash(broken), name)
 	}

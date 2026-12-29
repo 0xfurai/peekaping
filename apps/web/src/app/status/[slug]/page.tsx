@@ -60,7 +60,7 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
     }),
     enabled: !!slug,
   });
-  const statusPageError = useSettledError({ isPending, isFetched, error });
+  const statusPageError = useSettledError(slug, { isPending, isFetched, error });
 
   const statusPage = statusPageData?.data;
 
