@@ -90,6 +90,11 @@ func TestBrowserExecutor_JudgesAPageInARealBrowser(t *testing.T) {
 	html("/plain", `<p>Hello "world"</p>`)
 	html("/late", `<script>setTimeout(() => { document.body.append("Order " + "ready") }, 600)</script>`)
 	html("/hidden", `<p style="display:none">Secret text</p>`)
+	html("/hidden-body", `<style>body { display: none }</style><p>Secret text</p>`)
+	html("/moves-on", `<script>setTimeout(() => { location.href = "/missing" }, 600)</script>`)
+	html("/moves-on-well", `<script>setTimeout(() => { location.href = "/plain" }, 600)</script>`)
+	html("/moves-to-another-host", `<script>setTimeout(() => { location.href = "http://localhost:" + location.port + "/missing" }, 600)</script>`)
+	html("/downloads", `<script>setTimeout(() => { location.href = "/download"; setTimeout(() => document.body.append("Your file"), 600) }, 300)</script>`)
 	html("/alert", `<script>alert("stop")</script><p>After the alert</p>`)
 	html("/script-redirect", `<script>location.replace("/missing")</script>`)
 	html("/frame", `<p>Outside</p><iframe src="/missing"></iframe>`)
@@ -124,6 +129,11 @@ func TestBrowserExecutor_JudgesAPageInARealBrowser(t *testing.T) {
 		{name: "text a script adds after the load", cfg: BrowserConfig{Url: site.URL + "/late", Keyword: "Order ready"}, up: true, message: "200"},
 		{name: "text that never shows", cfg: BrowserConfig{Url: site.URL + "/plain", Keyword: "goodbye"}, timeout: 2, message: "the keyword did not appear"},
 		{name: "text that is hidden", cfg: BrowserConfig{Url: site.URL + "/hidden", Keyword: "Secret text"}, timeout: 2, message: "the keyword did not appear"},
+		{name: "text in a body that is hidden", cfg: BrowserConfig{Url: site.URL + "/hidden-body", Keyword: "Secret text"}, timeout: 2, message: "the keyword did not appear"},
+		{name: "text on a failing page that a loaded one goes to", cfg: BrowserConfig{Url: site.URL + "/moves-on", Keyword: "Nothing here"}, message: "status: 404"},
+		{name: "text on a failing page of another host", cfg: BrowserConfig{Url: site.URL + "/moves-to-another-host", Keyword: "Nothing here"}, message: "status: 404"},
+		{name: "text on a good page that a loaded one goes to", cfg: BrowserConfig{Url: site.URL + "/moves-on-well", Keyword: "Hello"}, up: true, message: "200"},
+		{name: "text on a page that starts a download", cfg: BrowserConfig{Url: site.URL + "/downloads", Keyword: "Your file"}, up: true, message: "200"},
 		{name: "a page that opens an alert", cfg: BrowserConfig{Url: site.URL + "/alert", Keyword: "After the alert"}, up: true, message: "200"},
 		{name: "a status that isn't accepted", cfg: BrowserConfig{Url: site.URL + "/missing"}, message: "status: 404"},
 		{name: "a 404 that is accepted", cfg: BrowserConfig{Url: site.URL + "/missing", AcceptedStatusCodes: []string{"404"}}, up: true, message: "404"},
@@ -189,12 +199,19 @@ func TestBrowserExecutor_StopsWhenTheCheckIsCancelled(t *testing.T) {
 	}))
 	t.Cleanup(site.Close)
 	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 	done := make(chan *Result, 1)
 
 	go func() {
 		done <- newBrowserExecutor(endpoint).Execute(ctx, browserMonitor(t, BrowserConfig{Url: site.URL}), nil)
 	}()
-	<-loading
+	select {
+	case <-loading:
+	case result := <-done:
+		t.Fatalf("the check ended before the page was asked for: %s", result.Message)
+	case <-time.After(30 * time.Second):
+		t.Fatal("the browser did not ask for the page")
+	}
 	cancel()
 
 	select {

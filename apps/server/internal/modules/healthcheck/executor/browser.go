@@ -161,19 +161,25 @@ func (s *BrowserExecutor) Execute(ctx context.Context, m *Monitor, _ *Proxy) *Re
 	// The response time is the page's, without the time it took to reach the browser
 	startTime = time.Now()
 	status, err := page.load(target.String())
-	if err != nil {
-		if ctx.Err() != nil {
-			err = fmt.Errorf("it did not finish loading within %ds", m.Timeout)
+	for {
+		if err != nil {
+			if ctx.Err() != nil {
+				err = fmt.Errorf("it did not finish loading within %ds", m.Timeout)
+			}
+			return down(fmt.Errorf("the page failed to load: %w", err))
 		}
-		return down(fmt.Errorf("the page failed to load: %w", err))
-	}
-	if !isStatusAccepted(status, cfg.AcceptedStatusCodes) {
-		return down(fmt.Errorf("the page loaded with status: %d", status))
-	}
-	if cfg.Keyword != "" {
-		if err := waitForText(ctx, page, cfg.Keyword); err != nil {
+		if !isStatusAccepted(status, cfg.AcceptedStatusCodes) {
+			return down(fmt.Errorf("the page loaded with status: %d", status))
+		}
+		shown, err := showsKeyword(ctx, page, cfg.Keyword)
+		if err != nil {
 			return down(err)
 		}
+		if shown {
+			break
+		}
+		// The page may have sent the browser on to another one, which is judged like the first
+		status, err = page.settle()
 	}
 	return &Result{
 		Status:    shared.MonitorStatusUp,
@@ -220,22 +226,21 @@ func (s *BrowserExecutor) openPage(ctx context.Context, cfg *BrowserConfig) (*br
 	return page, nil
 }
 
-// waitForText waits until the page shows the text, since many pages fill themselves in after they
-// have loaded
-func waitForText(ctx context.Context, page *browserPage, text string) error {
-	for {
-		shown, err := page.shows(text)
-		switch {
-		case ctx.Err() != nil:
-			return errors.New("the page loaded, but the keyword did not appear on it")
-		case err != nil:
-			return err
-		case shown:
-			return nil
-		}
+// showsKeyword reports whether the page shows the keyword; an empty one is always shown. When the
+// page doesn't, it returns after a pause, since many pages fill themselves in after they have loaded.
+func showsKeyword(ctx context.Context, page *browserPage, keyword string) (bool, error) {
+	if keyword == "" {
+		return true, nil
+	}
+	shown, err := page.shows(keyword)
+	if err == nil && !shown {
 		select {
 		case <-ctx.Done():
 		case <-time.After(textPollInterval):
 		}
 	}
+	if ctx.Err() != nil {
+		return false, errors.New("the page loaded, but the keyword did not appear on it")
+	}
+	return shown, err
 }

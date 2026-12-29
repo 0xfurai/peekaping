@@ -54,18 +54,19 @@ func (s *HealthCheckSupervisor) HandleMonitorTick(
 		}
 	}
 
-	// With CHECKS_PER_HOST_PER_MINUTE set, the check waits for its turn on its target hosts, or
-	// skips this tick. The wait comes before the check's own timeout starts.
-	if !s.waitForHostTurn(ctx, m) {
-		return nil
-	}
-
-	// So does the wait of a type that runs only so many checks at the same time
+	// A type that runs only so many checks at the same time waits for a slot, or skips this tick. The
+	// wait comes before the check's own timeout starts.
 	release, ok := s.waitForSlot(ctx, m, exec)
 	if !ok {
 		return nil
 	}
 	defer release()
+
+	// So does the wait for the check's turn on its target hosts, with CHECKS_PER_HOST_PER_MINUTE set.
+	// It is the last one: a wait after it would undo the space between the checks to a host.
+	if !s.waitForHostTurn(ctx, m) {
+		return nil
+	}
 
 	callCtx, cCancel := context.WithTimeout(
 		ctx,

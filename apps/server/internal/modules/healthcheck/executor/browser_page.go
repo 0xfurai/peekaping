@@ -19,6 +19,11 @@ const (
 	browserMessageLimit = 32 << 20
 	// browserCloseWait is how long the messages that end a check may take to be written
 	browserCloseWait = time.Second
+	// showsTextScript looks for a text on the page. innerText leaves hidden text out, except when the
+	// body itself is not displayed: then it is all of the body's text.
+	showsTextScript = `!!document.body &&
+		[document.documentElement, document.body].every((e) => getComputedStyle(e).display !== "none") &&
+		document.body.innerText.includes(%s)`
 )
 
 // browserMessage is a message of the Chrome DevTools Protocol, either way: a command, its answer or
@@ -44,7 +49,7 @@ type browserPage struct {
 	contextID    string
 	session      string
 	frame        string          // the main frame, which has the id of the target
-	document     string          // the loader of the document the main frame shows now
+	document     string          // the loader of the document that the main frame shows now
 	statuses     map[string]int  // the HTTP status of each document of the main frame, by loader
 	loaded       map[string]bool // the documents whose load event has fired, by loader
 }
@@ -187,8 +192,7 @@ func (p *browserPage) ignoreTLSErrors() error {
 	return p.call("Security.setIgnoreCertificateErrors", map[string]any{"ignore": true}, nil)
 }
 
-// load goes to the URL, waits for the page's load event and returns the HTTP status of the page. A
-// page that sends the browser on to another while it loads has the status of the last one.
+// load goes to the URL and waits until the page has loaded, as settle does
 func (p *browserPage) load(target string) (int, error) {
 	var navigation struct {
 		LoaderID  string `json:"loaderId"`
@@ -200,9 +204,13 @@ func (p *browserPage) load(target string) (int, error) {
 	if navigation.ErrorText != "" {
 		return 0, errors.New(navigation.ErrorText)
 	}
-	if p.document == "" {
-		p.document = navigation.LoaderID
-	}
+	p.document = navigation.LoaderID
+	return p.settle()
+}
+
+// settle waits for the load event of the page and returns the HTTP status of the page. A page that
+// sends the browser on to another while it loads has the status of the last one.
+func (p *browserPage) settle() (int, error) {
 	for !p.loaded[p.document] {
 		if _, err := p.read(); err != nil {
 			return 0, err
@@ -212,19 +220,21 @@ func (p *browserPage) load(target string) (int, error) {
 }
 
 // shows reports whether the text is on the page as a person sees it: a text that is hidden, or only
-// in the page's source, is not. It is false while the page has no content yet.
+// in the page's source, is not. It is false while the page has no content yet, and when the page
+// gave way to another one, which has a status of its own, during the look.
 func (p *browserPage) shows(text string) (bool, error) {
 	quoted, err := json.Marshal(text)
 	if err != nil {
 		return false, err
 	}
+	document := p.document
 	var evaluated struct {
 		Result struct {
 			Value any `json:"value"`
 		} `json:"result"`
 	}
 	err = p.call("Runtime.evaluate", map[string]any{
-		"expression":    "!!document.body && document.body.innerText.includes(" + string(quoted) + ")",
+		"expression":    fmt.Sprintf(showsTextScript, quoted),
 		"returnByValue": true,
 	}, &evaluated)
 	var refused *browserRefusal
@@ -232,7 +242,7 @@ func (p *browserPage) shows(text string) (bool, error) {
 		// The page is on its way to another one, which has no content yet
 		return false, nil
 	}
-	return evaluated.Result.Value == true, err
+	return evaluated.Result.Value == true && p.document == document, err
 }
 
 // close drops the page and the connection
@@ -310,22 +320,26 @@ func (p *browserPage) event(message *browserMessage) error {
 		LoaderID string `json:"loaderId"`
 		Name     string `json:"name"`
 		Type     string `json:"type"`
+		Frame    struct {
+			ID       string `json:"id"`
+			LoaderID string `json:"loaderId"`
+		} `json:"frame"`
 		Response struct {
 			Status int `json:"status"`
 		} `json:"response"`
 	}
 	switch message.Method {
-	case "Network.responseReceived", "Page.lifecycleEvent":
+	case "Network.responseReceived", "Page.lifecycleEvent", "Page.frameNavigated":
 		if err := json.Unmarshal(message.Params, &params); err != nil {
 			return fmt.Errorf("the browser sent a message that can't be read: %w", err)
 		}
-		if params.FrameID != p.frame {
-			return nil
-		}
-		if message.Method == "Page.lifecycleEvent" {
-			p.loaded[params.LoaderID] = p.loaded[params.LoaderID] || params.Name == "load"
-		} else if params.Type == "Document" {
-			p.document = params.LoaderID
+		switch {
+		case params.Frame.ID == p.frame:
+			p.document = params.Frame.LoaderID
+		case params.FrameID != p.frame:
+		case params.Name == "load":
+			p.loaded[params.LoaderID] = true
+		case params.Type == "Document":
 			p.statuses[params.LoaderID] = params.Response.Status
 		}
 	case "Page.javascriptDialogOpening":

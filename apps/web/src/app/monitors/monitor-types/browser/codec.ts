@@ -20,7 +20,8 @@ export const deserialize = (data: MonitorMonitorResponseDto): BrowserFormValues 
     ...deserializeMonitorBase(data),
     url: getString(config, "url") ?? "",
     accepted_statuscodes: getStrings(config, "accepted_statuscodes"),
-    keyword: getString(config, "keyword") ?? "",
+    // Not getString, which drops a text of spaces only
+    keyword: typeof config.keyword === "string" ? config.keyword : "",
     ignore_tls_errors: config.ignore_tls_errors === true,
   };
 };
