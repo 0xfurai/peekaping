@@ -80,7 +80,7 @@ Prefer a managed host? [![Deploy on RepoCloud](https://d16t0pc4846x52.cloudfront
 - **[Single sign-on](https://docs.peekaping.com/self-hosting/sso)** with any OpenID Connect provider, or [no login at all](https://docs.peekaping.com/self-hosting/disable-login) for one person at home (both from 0.3.0)
 - **Two-factor authentication** and **brute-force login protection**
 - **TLS certificate expiry** and **[domain expiry](https://docs.peekaping.com/domain-expiry)** notifications
-- **[Slow response alerts](https://docs.peekaping.com/slow-response-alerts)**, above a fixed limit or the monitor's own 24-hour average (from 0.3.0)
+- **[Slow response alerts](https://docs.peekaping.com/slow-response-alerts)**, above a fixed limit or a multiple of the monitor's own 24-hour average (from 0.3.0)
 - **API keys** and a REST API with an OpenAPI spec for everything in the app
 - **[Upside-down mode](https://docs.peekaping.com/upside-down-mode)** for a monitor that should be unreachable: it alerts when the target answers (from 0.3.0)
 - **[Monitor groups](https://docs.peekaping.com/monitor-groups)** you can order by hand, and pause as a whole (from 0.3.0)

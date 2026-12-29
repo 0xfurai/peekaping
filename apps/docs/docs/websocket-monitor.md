@@ -12,11 +12,18 @@ A WebSocket monitor connects to a `ws://` or `wss://` URL and is Up when the ser
 |---|---|---|
 | **URL** | `url` | The address to connect to, such as `wss://example.com/socket`. A user name and password in it are sent as Basic authentication |
 | **Subprotocols** | `subprotocols` | The subprotocols to offer, separated by commas, such as `graphql-ws, mqtt`. The monitor is Down when the server accepts none of them |
-| **Headers** | `headers` | A JSON object of headers to send with the upgrade request, such as `{"Authorization": "Bearer token"}` |
+| **Headers** | `headers` | A JSON object of headers to send with the upgrade request, such as `{"Authorization": "Bearer token"}`. In the API it is a string that holds this JSON |
 | **Ignore TLS/SSL errors** | `ignore_tls_errors` | Accepts a certificate that isn't valid, such as a self-signed one |
 | **Ignore a wrong Sec-WebSocket-Accept header** | `ignore_accept_header` | For a server that opens the connection but answers the handshake incorrectly |
 
-The API fields go in the monitor's `config`, with the type `websocket`.
+The API fields go in the monitor's `config`, with the type `websocket`. `config` is a JSON string too, so the quotes inside `headers` are escaped twice:
+
+```json
+{
+  "type": "websocket",
+  "config": "{\"url\": \"wss://example.com/socket\", \"headers\": \"{\\\"Authorization\\\": \\\"Bearer token\\\"}\"}"
+}
+```
 
 ## When it is Down
 

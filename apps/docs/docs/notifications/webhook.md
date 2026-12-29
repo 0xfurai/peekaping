@@ -6,7 +6,7 @@ A webhook notification channel sends an HTTP `POST` request to your URL each tim
 
 Choose the body format in the **Request Body** field:
 
-- **application/json**: a JSON object with `msg` (the notification text), `monitor` and `heartbeat`. `heartbeat` is `null` when the notification isn't about a change of status, so check for that before you read it.
+- **application/json**: a JSON object with `msg` (the notification text), `monitor` and `heartbeat`. `heartbeat` is `null` when the notification isn't about the monitor being Down or Up, such as a slow response alert, so check for that before you read it. The reminders of the resend interval carry one, though the status didn't change.
 - **multipart/form-data**: a single form field, `data`, that holds the same JSON. In PHP, read it with `json_decode($_POST['data'])`.
 - **Custom**: your own body, written as a [Liquid](https://shopify.github.io/liquid/) template and sent as `text/plain`. For example, `{{ monitor.name }}` and `{{ msg }}` insert the monitor name and the notification text.
 

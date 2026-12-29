@@ -30,7 +30,7 @@ A group sends no notifications. Its monitors do, through their own channels.
 
 **Pause all** pauses every monitor in the group and its inner groups, and **Resume all** resumes them. Two things to know:
 
-- The pause is set on each monitor. **Resume all** also resumes monitors that you had paused one by one, and a monitor you add to the group later runs.
+- The pause is set on each monitor. **Resume all** also resumes monitors that you had paused one by one, and a monitor you add to the group later isn't paused with it: it stays paused or running as it was.
 - When the workspace has a limit of active monitors, a resume that would pass it is refused and changes nothing.
 
 ## Maintenance windows and status pages
