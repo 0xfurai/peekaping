@@ -98,26 +98,9 @@ func debuggerAddress(ctx context.Context, endpoint string) (string, http.Header,
 		req.Host = "localhost"
 		header.Set("Host", "localhost")
 	}
-	// The browser is the install's own, so no proxy of the environment stands between
-	transport := &http.Transport{}
-	defer transport.CloseIdleConnections()
-	resp, err := (&http.Client{Transport: transport}).Do(req)
+	address, err := askForAddress(req)
 	if err != nil {
-		return "", nil, withoutURL(err)
-	}
-	defer func() { _ = resp.Body.Close() }()
-	if resp.StatusCode != http.StatusOK {
-		return "", nil, fmt.Errorf("the browser answered %s", resp.Status)
-	}
-	var version struct {
-		DebuggerURL string `json:"webSocketDebuggerUrl"`
-	}
-	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&version); err != nil || version.DebuggerURL == "" {
-		return "", nil, errors.New("what answers at BROWSER_URL is not a Chromium debugging port")
-	}
-	address, err := url.Parse(version.DebuggerURL)
-	if err != nil {
-		return "", nil, errors.New("the browser gave an address that is not a valid URL")
+		return "", nil, err
 	}
 	// The browser names itself as it was asked, localhost, so its host is the one of the endpoint
 	address.Host = base.Host
@@ -129,6 +112,32 @@ func debuggerAddress(ctx context.Context, endpoint string) (string, http.Header,
 		address.RawQuery = base.RawQuery
 	}
 	return address.String(), header, nil
+}
+
+// askForAddress sends the request to the debugging port, and returns the WebSocket address it answers with
+func askForAddress(req *http.Request) (*url.URL, error) {
+	// The browser is the install's own, so no proxy of the environment stands between
+	transport := &http.Transport{}
+	defer transport.CloseIdleConnections()
+	resp, err := (&http.Client{Transport: transport}).Do(req)
+	if err != nil {
+		return nil, withoutURL(err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("the browser answered %s", resp.Status)
+	}
+	var version struct {
+		DebuggerURL string `json:"webSocketDebuggerUrl"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&version); err != nil || version.DebuggerURL == "" {
+		return nil, errors.New("what answers at BROWSER_URL is not a Chromium debugging port")
+	}
+	address, err := url.Parse(version.DebuggerURL)
+	if err != nil {
+		return nil, errors.New("the browser gave an address that is not a valid URL")
+	}
+	return address, nil
 }
 
 // withoutURL drops the URL that an HTTP client's error quotes, since the browser's can hold a token

@@ -148,34 +148,15 @@ func (s *BrowserExecutor) Execute(ctx context.Context, m *Monitor, _ *Proxy) *Re
 		return DownResult(err, startTime, time.Now())
 	}
 
-	cfg, err := GenericUnmarshal[BrowserConfig](m.Config)
+	cfg, target, err := s.prepare(m.Config)
 	if err != nil {
 		return down(err)
 	}
-	target, err := cfg.target()
+	page, err := s.openPage(ctx, cfg)
 	if err != nil {
 		return down(err)
-	}
-	if err := s.refusal(); err != nil {
-		return down(err)
-	}
-	if s.settings.URL == "" {
-		return down(errors.New("no browser is set up for browser checks: set BROWSER_URL"))
-	}
-
-	page, err := openBrowserPage(ctx, s.settings.URL)
-	if err != nil {
-		if ctx.Err() != nil {
-			err = errors.New("it did not answer in time")
-		}
-		return down(fmt.Errorf("could not open a page in the browser: %w", err))
 	}
 	defer page.close()
-	if cfg.IgnoreTlsErrors {
-		if err := page.ignoreTLSErrors(); err != nil {
-			return down(err)
-		}
-	}
 
 	// The response time is the page's, without the time it took to reach the browser
 	startTime = time.Now()
@@ -200,6 +181,43 @@ func (s *BrowserExecutor) Execute(ctx context.Context, m *Monitor, _ *Proxy) *Re
 		StartTime: startTime,
 		EndTime:   time.Now(),
 	}
+}
+
+// prepare reads the config of a check, and says why the check can't run if it can't
+func (s *BrowserExecutor) prepare(configJSON string) (*BrowserConfig, *url.URL, error) {
+	cfg, err := GenericUnmarshal[BrowserConfig](configJSON)
+	if err != nil {
+		return nil, nil, err
+	}
+	target, err := cfg.target()
+	if err != nil {
+		return nil, nil, err
+	}
+	if err := s.refusal(); err != nil {
+		return nil, nil, err
+	}
+	if s.settings.URL == "" {
+		return nil, nil, errors.New("no browser is set up for browser checks: set BROWSER_URL")
+	}
+	return cfg, target, nil
+}
+
+// openPage opens an empty page for a check. The caller closes it.
+func (s *BrowserExecutor) openPage(ctx context.Context, cfg *BrowserConfig) (*browserPage, error) {
+	page, err := openBrowserPage(ctx, s.settings.URL)
+	if err != nil {
+		if ctx.Err() != nil {
+			err = errors.New("it did not answer in time")
+		}
+		return nil, fmt.Errorf("could not open a page in the browser: %w", err)
+	}
+	if cfg.IgnoreTlsErrors {
+		if err := page.ignoreTLSErrors(); err != nil {
+			page.close()
+			return nil, err
+		}
+	}
+	return page, nil
 }
 
 // waitForText waits until the page shows the text, since many pages fill themselves in after they
