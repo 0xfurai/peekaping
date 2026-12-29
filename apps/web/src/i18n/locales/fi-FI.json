@@ -2301,7 +2301,7 @@
     },
     "password": {
       "label": "Salasanasuojaus",
-      "info": "Kävijät syöttävät tämän salasanan nähdäkseen sivun. Monitori, joka ei ole millään muulla julkaistulla sivulla, menettää julkiset merkkinsä.",
+      "info": "Kävijät syöttävät tämän salasanan nähdäkseen sivun. Monitori, joka ei ole millään muulla julkaistulla sivulla, jolla ei ole salasanaa, menettää julkiset merkkinsä.",
       "too_long": "Tämä salasana on liian pitkä"
     }
   },

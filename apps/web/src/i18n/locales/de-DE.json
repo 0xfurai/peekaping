@@ -2301,7 +2301,7 @@
     },
     "password": {
       "label": "Passwortschutz",
-      "info": "Besucher geben dieses Passwort ein, um die Seite zu sehen. Ein Monitor, der auf keiner anderen veröffentlichten Seite steht, verliert seine öffentlichen Badges.",
+      "info": "Besucher geben dieses Passwort ein, um die Seite zu sehen. Ein Monitor, der auf keiner anderen veröffentlichten Seite ohne Passwort steht, verliert seine öffentlichen Badges.",
       "too_long": "Dieses Passwort ist zu lang"
     }
   },

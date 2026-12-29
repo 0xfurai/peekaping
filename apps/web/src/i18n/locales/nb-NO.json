@@ -2301,7 +2301,7 @@
     },
     "password": {
       "label": "Passordbeskyttelse",
-      "info": "Besøkende skriver inn dette passordet for å se siden. En monitor som ikke er på en annen publisert side, mister de offentlige merkene sine.",
+      "info": "Besøkende skriver inn dette passordet for å se siden. En monitor som ikke er på en annen publisert side uten passord, mister de offentlige merkene sine.",
       "too_long": "Dette passordet er for langt"
     }
   },

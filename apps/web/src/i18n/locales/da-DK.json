@@ -2301,7 +2301,7 @@
     },
     "password": {
       "label": "Adgangskodebeskyttelse",
-      "info": "Besøgende indtaster denne adgangskode for at se siden. En monitor, der ikke er på en anden udgivet side, mister sine offentlige badges.",
+      "info": "Besøgende indtaster denne adgangskode for at se siden. En monitor, der ikke er på en anden udgivet side uden adgangskode, mister sine offentlige badges.",
       "too_long": "Denne adgangskode er for lang"
     }
   },

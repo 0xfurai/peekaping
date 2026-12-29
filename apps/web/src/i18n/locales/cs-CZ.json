@@ -2301,7 +2301,7 @@
     },
     "password": {
       "label": "Ochrana heslem",
-      "info": "Návštěvníci zadají toto heslo, aby stránku viděli. Monitor, který není na jiné zveřejněné stránce, přijde o své veřejné odznaky.",
+      "info": "Návštěvníci zadají toto heslo, aby stránku viděli. Monitor, který není na jiné zveřejněné stránce bez hesla, přijde o své veřejné odznaky.",
       "too_long": "Toto heslo je příliš dlouhé"
     }
   },

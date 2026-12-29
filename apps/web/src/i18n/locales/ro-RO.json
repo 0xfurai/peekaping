@@ -2300,7 +2300,7 @@
     },
     "password": {
       "label": "Protecție prin parolă",
-      "info": "Vizitatorii introduc această parolă pentru a vedea pagina. Un monitor care nu se află pe altă pagină publicată își pierde insignele publice.",
+      "info": "Vizitatorii introduc această parolă pentru a vedea pagina. Un monitor care nu se află pe altă pagină publicată fără parolă își pierde insignele publice.",
       "too_long": "Această parolă este prea lungă"
     }
   },

@@ -2301,7 +2301,7 @@
     },
     "password": {
       "label": "Lösenordsskydd",
-      "info": "Besökare anger det här lösenordet för att se sidan. En monitor som inte finns på någon annan publicerad sida förlorar sina offentliga märken.",
+      "info": "Besökare anger det här lösenordet för att se sidan. En monitor som inte finns på någon annan publicerad sida utan lösenord förlorar sina offentliga märken.",
       "too_long": "Det här lösenordet är för långt"
     }
   },

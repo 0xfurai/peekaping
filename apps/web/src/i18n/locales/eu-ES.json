@@ -2301,7 +2301,7 @@
     },
     "password": {
       "label": "Pasahitz bidezko babesa",
-      "info": "Bisitariek pasahitz hau idazten dute orria ikusteko. Argitaratutako beste orri batean ez dagoen monitore batek bere bereizgarri publikoak galtzen ditu.",
+      "info": "Bisitariek pasahitz hau idazten dute orria ikusteko. Argitaratutako eta pasahitzik gabeko beste orri batean ez dagoen monitore batek bere bereizgarri publikoak galtzen ditu.",
       "too_long": "Pasahitz hau luzeegia da"
     }
   },

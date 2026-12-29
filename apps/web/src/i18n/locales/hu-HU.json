@@ -2301,7 +2301,7 @@
     },
     "password": {
       "label": "Jelszavas védelem",
-      "info": "A látogatók ezzel a jelszóval láthatják az oldalt. Az a monitor, amely nincs más közzétett oldalon, elveszíti a nyilvános jelvényeit.",
+      "info": "A látogatók ezzel a jelszóval láthatják az oldalt. Az a monitor, amely nincs más közzétett, jelszó nélküli oldalon, elveszíti a nyilvános jelvényeit.",
       "too_long": "Ez a jelszó túl hosszú"
     }
   },

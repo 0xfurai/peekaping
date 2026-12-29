@@ -2301,7 +2301,7 @@
     },
     "password": {
       "label": "Protection par mot de passe",
-      "info": "Les visiteurs saisissent ce mot de passe pour voir la page. Un moniteur qui n'est sur aucune autre page publiée perd ses badges publics.",
+      "info": "Les visiteurs saisissent ce mot de passe pour voir la page. Un moniteur qui n'est sur aucune autre page publiée sans mot de passe perd ses badges publics.",
       "too_long": "Ce mot de passe est trop long"
     }
   },

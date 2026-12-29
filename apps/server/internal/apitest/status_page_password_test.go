@@ -183,3 +183,16 @@ func TestWorkspaceImport_KeepsThePasswordOfAStatusPage(t *testing.T) {
 	token := a.unlock(t, "copy", pagePassword)
 	assert.Equal(t, http.StatusOK, a.request(t, http.MethodGet, statusPagesPath+"/slug/copy", nil, withUnlockToken(token)).Code)
 }
+
+func TestStatusPagePassword_UnlockRefusesABodyOverItsLimit(t *testing.T) {
+	a := newAppWithAdmin(t)
+	a.createSectionedPage(t, "shop", map[string]any{"password": pagePassword})
+	body := map[string]any{"password": strings.Repeat("a", 5<<10)}
+	for name, length := range map[string]credentials{
+		"declared length": func(*http.Request) {},
+		"unknown length":  func(r *http.Request) { r.ContentLength = -1 },
+	} {
+		w := a.request(t, http.MethodPost, statusPagesPath+"/slug/shop/unlock", body, length)
+		assert.Equal(t, http.StatusRequestEntityTooLarge, w.Code, name)
+	}
+}

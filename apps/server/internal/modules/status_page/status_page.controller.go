@@ -143,6 +143,10 @@ func (c *Controller) publicPage(ctx context.Context, page *Model) (*httpx.Output
 func (c *Controller) Unlock(ctx context.Context, input *UnlockInput) (*httpx.Output[utils.ApiResponse[*UnlockedStatusPageDTO]], error) {
 	dto, err := input.Decode()
 	if err != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			return nil, httpx.Fail(http.StatusRequestEntityTooLarge, utils.NewFailResponse("request body too large"))
+		}
 		return nil, httpx.Fail(http.StatusBadRequest, utils.NewFailResponse(err.Error()))
 	}
 	slug := input.Request.PathValue("slug")

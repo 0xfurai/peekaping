@@ -2301,7 +2301,7 @@
     },
     "password": {
       "label": "Proteção por palavra-passe",
-      "info": "Os visitantes introduzem esta palavra-passe para ver a página. Um monitor que não está noutra página publicada perde os seus emblemas públicos.",
+      "info": "Os visitantes introduzem esta palavra-passe para ver a página. Um monitor que não está noutra página publicada sem palavra-passe perde os seus emblemas públicos.",
       "too_long": "Esta palavra-passe é demasiado longa"
     }
   },

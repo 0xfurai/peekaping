@@ -2301,7 +2301,7 @@
     },
     "password": {
       "label": "Password protection",
-      "info": "Visitors enter this password to see the page. A monitor on no other published page loses its public badges.",
+      "info": "Visitors enter this password to see the page. A monitor that is on no other published page without a password loses its public badges.",
       "too_long": "This password is too long"
     }
   },

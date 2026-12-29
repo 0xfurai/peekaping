@@ -44,7 +44,11 @@ export function StatusPagePassword({ slug, onUnlock }: { slug: string; onUnlock:
             aria-describedby={unlock.isError ? "status-page-password-error" : undefined}
             placeholder={t("forms.labels.password")}
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={(event) => {
+              setPassword(event.target.value);
+              // The error is about the password sent, not the one being typed
+              if (unlock.isError) unlock.reset();
+            }}
           />
           {unlock.isError && (
             <p id="status-page-password-error" role="alert" className="text-sm text-destructive">

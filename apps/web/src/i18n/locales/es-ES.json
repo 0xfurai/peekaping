@@ -2301,7 +2301,7 @@
     },
     "password": {
       "label": "Protección con contraseña",
-      "info": "Los visitantes introducen esta contraseña para ver la página. Un monitor que no está en otra página publicada pierde sus insignias públicas.",
+      "info": "Los visitantes introducen esta contraseña para ver la página. Un monitor que no está en otra página publicada sin contraseña pierde sus insignias públicas.",
       "too_long": "Esta contraseña es demasiado larga"
     }
   },

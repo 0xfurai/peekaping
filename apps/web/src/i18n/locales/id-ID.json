@@ -2301,7 +2301,7 @@
     },
     "password": {
       "label": "Perlindungan kata sandi",
-      "info": "Pengunjung memasukkan kata sandi ini untuk melihat halaman. Monitor yang tidak ada di halaman terbit lain kehilangan lencana publiknya.",
+      "info": "Pengunjung memasukkan kata sandi ini untuk melihat halaman. Monitor yang tidak ada di halaman terbit lain tanpa kata sandi kehilangan lencana publiknya.",
       "too_long": "Kata sandi ini terlalu panjang"
     }
   },

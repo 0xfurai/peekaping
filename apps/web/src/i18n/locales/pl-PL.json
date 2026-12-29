@@ -2301,7 +2301,7 @@
     },
     "password": {
       "label": "Ochrona hasłem",
-      "info": "Odwiedzający wpisują to hasło, aby zobaczyć stronę. Monitor, którego nie ma na innej opublikowanej stronie, traci swoje publiczne odznaki.",
+      "info": "Odwiedzający wpisują to hasło, aby zobaczyć stronę. Monitor, którego nie ma na innej opublikowanej stronie bez hasła, traci swoje publiczne odznaki.",
       "too_long": "To hasło jest za długie"
     }
   },

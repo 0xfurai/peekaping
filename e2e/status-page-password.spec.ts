@@ -50,6 +50,7 @@ test('a visitor reads a status page with a password only after entering it', asy
     await entered.press('Enter');
     await expect(visitorPage.getByRole('alert')).toHaveText('Wrong password');
     await entered.fill('open sesame');
+    await expect(visitorPage.getByRole('alert')).toBeHidden();
     await entered.press('Enter');
     await expect(title).toBeVisible();
     await expect(visitorPage).toHaveTitle(`Private ${id}`);

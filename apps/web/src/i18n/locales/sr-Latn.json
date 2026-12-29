@@ -2301,7 +2301,7 @@
     },
     "password": {
       "label": "Zaštita lozinkom",
-      "info": "Posetioci unose ovu lozinku da bi videli stranicu. Monitor koji nije ni na jednoj drugoj objavljenoj stranici gubi svoje javne značke.",
+      "info": "Posetioci unose ovu lozinku da bi videli stranicu. Monitor koji nije ni na jednoj drugoj objavljenoj stranici bez lozinke gubi svoje javne značke.",
       "too_long": "Ova lozinka je predugačka"
     }
   },

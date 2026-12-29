@@ -2301,7 +2301,7 @@
     },
     "password": {
       "label": "Parola koruması",
-      "info": "Ziyaretçiler sayfayı görmek için bu parolayı girer. Yayınlanmış başka bir sayfada olmayan monitör herkese açık rozetlerini kaybeder.",
+      "info": "Ziyaretçiler sayfayı görmek için bu parolayı girer. Yayınlanmış, parolasız başka bir sayfada olmayan monitör herkese açık rozetlerini kaybeder.",
       "too_long": "Bu parola çok uzun"
     }
   },

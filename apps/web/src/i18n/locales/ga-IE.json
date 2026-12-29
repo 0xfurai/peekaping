@@ -2300,7 +2300,7 @@
     },
     "password": {
       "label": "Cosaint le pasfhocal",
-      "info": "Cuireann cuairteoirí an pasfhocal seo isteach chun an leathanach a fheiceáil. Cailleann monatóir nach bhfuil ar aon leathanach foilsithe eile a shuaitheantais phoiblí.",
+      "info": "Cuireann cuairteoirí an pasfhocal seo isteach chun an leathanach a fheiceáil. Cailleann monatóir nach bhfuil ar aon leathanach foilsithe eile gan phasfhocal a shuaitheantais phoiblí.",
       "too_long": "Tá an pasfhocal seo rófhada"
     }
   },

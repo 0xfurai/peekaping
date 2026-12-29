@@ -2301,7 +2301,7 @@
     },
     "password": {
       "label": "Apsauga slaptažodžiu",
-      "info": "Lankytojai įveda šį slaptažodį, kad matytų puslapį. Monitorius, kurio nėra kitame paskelbtame puslapyje, netenka viešų ženklelių.",
+      "info": "Lankytojai įveda šį slaptažodį, kad matytų puslapį. Monitorius, kurio nėra kitame paskelbtame puslapyje be slaptažodžio, netenka viešų ženklelių.",
       "too_long": "Šis slaptažodis per ilgas"
     }
   },

@@ -2301,7 +2301,7 @@
     },
     "password": {
       "label": "Protezione con password",
-      "info": "I visitatori inseriscono questa password per vedere la pagina. Un monitor che non è in nessun'altra pagina pubblicata perde i suoi badge pubblici.",
+      "info": "I visitatori inseriscono questa password per vedere la pagina. Un monitor che non è in nessun'altra pagina pubblicata senza password perde i suoi badge pubblici.",
       "too_long": "Questa password è troppo lunga"
     }
   },

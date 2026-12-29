@@ -16,6 +16,7 @@ import { StatusPageIncidentNotice } from "../status-page-incident";
 import { StatusPageUnavailable } from "../status-page-unavailable";
 import { StatusPagePassword } from "../status-page-password";
 import { isStatusPageUnavailable } from "@/lib/admin-workspaces";
+import { useSettledError } from "@/hooks/useSettledError";
 import { lockedStatusPage, savedUnlockToken } from "@/lib/status-page-lock";
 import { ThemeToggle } from "../../../components/theme-toggle";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
@@ -46,7 +47,9 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
   const {
     data: statusPageData,
     isLoading: statusPageLoading,
-    error: statusPageError,
+    isPending,
+    isFetched,
+    error,
     refetch: refetchStatusPage,
   } = useQuery({
     ...getStatusPagesSlugBySlugOptions({
@@ -57,6 +60,7 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
     }),
     enabled: !!slug,
   });
+  const statusPageError = useSettledError({ isPending, isFetched, error });
 
   const statusPage = statusPageData?.data;
 
@@ -151,7 +155,7 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
   };
 
   // Handle loading state
-  if (statusPageLoading) {
+  if (statusPageLoading && !statusPageError) {
     return (
       <div className="min-h-screen bg-background p-4">
         <div className="max-w-4xl mx-auto">

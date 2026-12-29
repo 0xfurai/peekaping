@@ -2300,7 +2300,7 @@
     },
     "password": {
       "label": "Parol bilan himoyalash",
-      "info": "Tashrif buyuruvchilar sahifani ko‘rish uchun shu parolni kiritadi. Boshqa e’lon qilingan sahifada bo‘lmagan monitor ommaviy nishonlarini yo‘qotadi.",
+      "info": "Tashrif buyuruvchilar sahifani ko‘rish uchun shu parolni kiritadi. Parolsiz boshqa e’lon qilingan sahifada bo‘lmagan monitor ommaviy nishonlarini yo‘qotadi.",
       "too_long": "Bu parol juda uzun"
     }
   },

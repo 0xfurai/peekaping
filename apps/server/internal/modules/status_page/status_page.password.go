@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -21,6 +22,9 @@ const (
 	// unlockedFor is how long a visitor who entered the password reads the page without it
 	unlockedFor = 30 * 24 * time.Hour
 )
+
+// bcryptHash is a whole bcrypt hash: its version, cost, and 53 characters of salt and digest
+var bcryptHash = regexp.MustCompile(`^\$2[aby]\$\d\d\$[./A-Za-z0-9]{53}$`)
 
 // ErrInvalidPassword is a password that a status page can't have
 var ErrInvalidPassword = fmt.Errorf("password must have at least %d characters and at most %d bytes", minPasswordLength, maxPasswordBytes)
@@ -51,7 +55,9 @@ func CheckPasswordHash(hash string) error {
 	if hash == "" {
 		return nil
 	}
-	if cost, err := bcrypt.Cost([]byte(hash)); err != nil || cost > bcrypt.DefaultCost {
+	// Cost reads the start of the hash alone
+	cost, err := bcrypt.Cost([]byte(hash))
+	if err != nil || cost > bcrypt.DefaultCost || !bcryptHash.MatchString(hash) {
 		return fmt.Errorf("passwordHash must be a bcrypt hash with a cost of at most %d", bcrypt.DefaultCost)
 	}
 	return nil

@@ -2301,7 +2301,7 @@
     },
     "password": {
       "label": "Proteção por senha",
-      "info": "Os visitantes digitam esta senha para ver a página. Um monitor que não está em outra página publicada perde seus badges públicos.",
+      "info": "Os visitantes digitam esta senha para ver a página. Um monitor que não está em outra página publicada sem senha perde seus badges públicos.",
       "too_long": "Esta senha é longa demais"
     }
   },

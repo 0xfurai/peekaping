@@ -2301,7 +2301,7 @@
     },
     "password": {
       "label": "Parooliga kaitsmine",
-      "info": "Külastajad sisestavad lehe nägemiseks selle parooli. Monitor, mis pole ühelgi teisel avaldatud lehel, kaotab oma avalikud märgid.",
+      "info": "Külastajad sisestavad lehe nägemiseks selle parooli. Monitor, mis pole ühelgi teisel avaldatud paroolita lehel, kaotab oma avalikud märgid.",
       "too_long": "See parool on liiga pikk"
     }
   },

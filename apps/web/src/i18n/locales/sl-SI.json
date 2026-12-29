@@ -2301,7 +2301,7 @@
     },
     "password": {
       "label": "Zaščita z geslom",
-      "info": "Obiskovalci vnesejo to geslo, da vidijo stran. Monitor, ki ni na nobeni drugi objavljeni strani, izgubi svoje javne značke.",
+      "info": "Obiskovalci vnesejo to geslo, da vidijo stran. Monitor, ki ni na nobeni drugi objavljeni strani brez gesla, izgubi svoje javne značke.",
       "too_long": "To geslo je predolgo"
     }
   },
