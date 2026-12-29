@@ -196,3 +196,17 @@ func TestStatusPagePassword_UnlockRefusesABodyOverItsLimit(t *testing.T) {
 		assert.Equal(t, http.StatusRequestEntityTooLarge, w.Code, name)
 	}
 }
+
+func TestStatusPagePassword_NoCacheKeepsAnUnlockedPage(t *testing.T) {
+	a := newAppWithAdmin(t)
+	a.createSectionedPage(t, "shop", map[string]any{"password": pagePassword, "domains": []string{"status.shop.example"}})
+	token := a.unlock(t, "shop", pagePassword)
+	for _, path := range visitorPaths {
+		locked := a.request(t, http.MethodGet, path, nil)
+		assert.Contains(t, locked.Header().Values("Vary"), "X-Status-Page-Token", path)
+		unlocked := a.request(t, http.MethodGet, path, nil, withUnlockToken(token))
+		assert.Equal(t, http.StatusOK, unlocked.Code, path)
+		assert.Contains(t, unlocked.Header().Values("Vary"), "X-Status-Page-Token", path)
+		assert.Equal(t, "no-store", unlocked.Header().Get("Cache-Control"), path)
+	}
+}

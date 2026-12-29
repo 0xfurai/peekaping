@@ -32,6 +32,18 @@ const unavailableNote = "Answers 503 with the code STATUS_PAGE_UNAVAILABLE and t
 // passwordNote is what a public route says of the 403 it answers for a page with a password
 const passwordNote = " A page with a password answers 403 with the code STATUS_PAGE_PASSWORD_REQUIRED and its slug, unless X-Status-Page-Token has the token of POST /status-pages/slug/{slug}/unlock."
 
+// uncachedWithToken keeps a proxy's cache from serving a page with a password, which one visitor
+// unlocked, to another
+func uncachedWithToken(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Add("Vary", UnlockTokenHeader)
+		if unlockTokenOf(r) != "" {
+			w.Header().Set("Cache-Control", "no-store")
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 func (r *Route) ConnectRoute(rg *httpx.Router, controller *Controller) {
 	// Public routes
 	sp := rg.Group("status-pages")
@@ -41,10 +53,10 @@ func (r *Route) ConnectRoute(rg *httpx.Router, controller *Controller) {
 	unavailable := func() map[string]*httpx.Response {
 		return map[string]*httpx.Response{"503": httpx.ErrorResponse[UnavailableResponse](), "403": httpx.ErrorResponse[PasswordResponse]()}
 	}
-	httpx.Register(sp, "GET", "/slug/{slug}", httpx.Operation{Summary: "Get a status page by slug", Description: unavailableNote + passwordNote, Responses: unavailable(), Tags: []string{"status_page"}, DefaultStatus: http.StatusOK, Errors: []int{http.StatusInternalServerError, http.StatusNotFound}}, r.controller.FindBySlug)
-	httpx.Register(sp, "GET", "/domain/{domain}", httpx.Operation{Summary: "Get a status page by domain name", Description: unavailableNote + passwordNote, Responses: unavailable(), Tags: []string{"status_page"}, DefaultStatus: http.StatusOK, Errors: []int{http.StatusInternalServerError, http.StatusNotFound}}, r.controller.FindByDomain)
-	httpx.Register(sp, "GET", "/slug/{slug}/monitors", httpx.Operation{Summary: "Get monitors for a status page by slug with heartbeats and uptime", Description: unavailableNote + passwordNote, Responses: unavailable(), Tags: []string{"status_page"}, DefaultStatus: http.StatusOK, Errors: []int{http.StatusInternalServerError, http.StatusNotFound}}, r.controller.GetMonitorsBySlug)
-	httpx.Register(sp, "GET", "/slug/{slug}/monitors/homepage", httpx.Operation{Summary: "Get monitors for a status page by slug for homepage", Description: unavailableNote + passwordNote, Responses: unavailable(), Tags: []string{"status_page"}, DefaultStatus: http.StatusOK, Errors: []int{http.StatusInternalServerError, http.StatusNotFound}}, r.controller.GetMonitorsBySlugForHomepage)
+	httpx.Register(sp, "GET", "/slug/{slug}", httpx.Operation{Summary: "Get a status page by slug", Description: unavailableNote + passwordNote, Responses: unavailable(), Tags: []string{"status_page"}, DefaultStatus: http.StatusOK, Errors: []int{http.StatusInternalServerError, http.StatusNotFound}}, r.controller.FindBySlug, uncachedWithToken)
+	httpx.Register(sp, "GET", "/domain/{domain}", httpx.Operation{Summary: "Get a status page by domain name", Description: unavailableNote + passwordNote, Responses: unavailable(), Tags: []string{"status_page"}, DefaultStatus: http.StatusOK, Errors: []int{http.StatusInternalServerError, http.StatusNotFound}}, r.controller.FindByDomain, uncachedWithToken)
+	httpx.Register(sp, "GET", "/slug/{slug}/monitors", httpx.Operation{Summary: "Get monitors for a status page by slug with heartbeats and uptime", Description: unavailableNote + passwordNote, Responses: unavailable(), Tags: []string{"status_page"}, DefaultStatus: http.StatusOK, Errors: []int{http.StatusInternalServerError, http.StatusNotFound}}, r.controller.GetMonitorsBySlug, uncachedWithToken)
+	httpx.Register(sp, "GET", "/slug/{slug}/monitors/homepage", httpx.Operation{Summary: "Get monitors for a status page by slug for homepage", Description: unavailableNote + passwordNote, Responses: unavailable(), Tags: []string{"status_page"}, DefaultStatus: http.StatusOK, Errors: []int{http.StatusInternalServerError, http.StatusNotFound}}, r.controller.GetMonitorsBySlugForHomepage, uncachedWithToken)
 
 	unlockResponses := unavailable()
 	unlockResponses["429"] = httpx.ErrorResponse[bruteforce.BlockResponse]()
