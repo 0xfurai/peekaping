@@ -576,6 +576,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.inputs.version }}
+          target_commitish: ${{ github.ref_name }}
           body: |
             ${{ steps.read_changelog.outputs.changelog }}
 
