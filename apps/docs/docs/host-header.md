@@ -24,7 +24,7 @@ http://192.168.1.10/health
 
 This is what `curl -H "Host: app.example.com" http://192.168.1.10/health` does. It works for HTTP, keyword and JSON query monitors, and `Host` can be in any case. Add the port when the server expects one, such as `app.example.com:8443`. Write a name with other letters than ASCII in its `xn--` form.
 
-An empty `Host` counts as none. A `Host` with a space, a line break or another character that can't be in one takes the monitor Down with `invalid Host header`, and so do two of them, such as `Host` and `host`.
+An empty `Host` counts as none, and spaces around one are left out. A `Host` with a space inside, a line break anywhere or another character that can't be in one takes the monitor Down with `invalid Host header`, and so do two of them, such as `Host` and `host`.
 
 ## HTTPS
 

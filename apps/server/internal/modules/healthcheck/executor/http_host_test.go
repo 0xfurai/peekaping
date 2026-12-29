@@ -91,6 +91,8 @@ func TestHTTPExecutor_Host_IsSentInPlaceOfTheURLsHost(t *testing.T) {
 		{"lower case name", map[string]string{"host": virtualHost}, virtualHost},
 		{"with a port", map[string]string{"Host": virtualHost + ":8443"}, virtualHost + ":8443"},
 		{"spaces around it", map[string]string{"Host": " " + virtualHost + " "}, virtualHost},
+		{"tabs around it", map[string]string{"Host": "\t" + virtualHost + "\t"}, virtualHost},
+		{"only spaces", map[string]string{"Host": "  "}, ""},
 		{"beside another header", map[string]string{"Host": virtualHost, "X-Key": "k"}, virtualHost},
 		{"empty", map[string]string{"Host": ""}, ""},
 		{"none", map[string]string{"X-Key": "k"}, ""},
@@ -112,7 +114,14 @@ func TestHTTPExecutor_Host_IsSentInPlaceOfTheURLsHost(t *testing.T) {
 }
 
 func TestHTTPExecutor_Host_ThatCannotBeSentIsDown(t *testing.T) {
-	for _, host := range []string{"app.example.com\r\nX-Injected: 1", "app example com", "bücher.example"} {
+	for _, host := range []string{
+		"app.example.com\r\nX-Injected: 1",
+		"app.example.com\r\n",
+		"\napp.example.com",
+		"\r\n",
+		"app example com",
+		"bücher.example",
+	} {
 		t.Run(host, func(t *testing.T) {
 			var seen seenHosts
 			server := hostServer(t, &seen, nil)
@@ -144,13 +153,18 @@ func TestHTTPExecutor_Host_SetTwiceIsDown(t *testing.T) {
 
 func TestHTTPExecutor_Host_IsSentOverTLS(t *testing.T) {
 	var seen seenHosts
-	server := httptest.NewTLSServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { seen.record(r) }))
+	serverNames := make(chan string, 1)
+	server := httptest.NewTLSServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		seen.record(r)
+		serverNames <- r.TLS.ServerName
+	}))
 	t.Cleanup(server.Close)
 
 	result := runCheck(t, hostMonitor(t, server.URL+"/", map[string]string{"Host": virtualHost}, nil))
 
 	assert.Equal(t, shared.MonitorStatusUp, result.Status, result.Message)
 	assert.Equal(t, virtualHost, seen.at(t, "/"))
+	assert.Empty(t, <-serverNames, "SNI follows the URL, and an IP address has none")
 }
 
 // ntlmChallenge is the smallest challenge (type 2) message an NTLM client answers: its signature,

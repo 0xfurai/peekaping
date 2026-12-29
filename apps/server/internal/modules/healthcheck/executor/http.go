@@ -805,7 +805,8 @@ func hostHeader(headers map[string]string) (string, error) {
 		if found {
 			return "", errors.New("invalid Host header: it is set more than once")
 		}
-		host, found = strings.TrimSpace(v), true
+		// Only spaces and tabs, as around any header value: a line break stays, and is refused below
+		host, found = strings.Trim(v, " \t"), true
 	}
 	// Go would send an empty Host in place of one it can't write
 	if !httpguts.ValidHostHeader(host) {
