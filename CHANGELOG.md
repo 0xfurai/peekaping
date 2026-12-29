@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+### Changed
+
+### Fixed
+
+## [0.3.0] - 2026-12-28
+
 Monitor groups, incidents on status pages, single sign-on, import from another monitoring tool, WebSocket and manual monitors, slow response and domain expiry alerts, and a new look on every screen. The web app opens faster and checks write about half as much to the disk.
 
 ### Before you upgrade
