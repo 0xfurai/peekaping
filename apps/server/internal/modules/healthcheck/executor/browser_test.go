@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -94,6 +95,7 @@ func TestBrowserExecutor_JudgesAPageInARealBrowser(t *testing.T) {
 	html("/moves-on", `<script>setTimeout(() => { location.href = "/missing" }, 600)</script>`)
 	html("/moves-on-well", `<script>setTimeout(() => { location.href = "/plain" }, 600)</script>`)
 	html("/moves-to-another-host", `<script>setTimeout(() => { location.href = "http://localhost:" + location.port + "/missing" }, 600)</script>`)
+	html("/moves-on-to-a-hang", `<script>setTimeout(() => { location.href = "/hangs" }, 300)</script>`)
 	html("/downloads", `<script>setTimeout(() => { location.href = "/download"; setTimeout(() => document.body.append("Your file"), 600) }, 300)</script>`)
 	html("/alert", `<script>alert("stop")</script><p>After the alert</p>`)
 	html("/script-redirect", `<script>location.replace("/missing")</script>`)
@@ -115,6 +117,12 @@ func TestBrowserExecutor_JudgesAPageInARealBrowser(t *testing.T) {
 	t.Cleanup(site.Close)
 	secure := httptest.NewTLSServer(mux)
 	t.Cleanup(secure.Close)
+	sitePorts := map[string]bool{}
+	for _, address := range []string{site.URL, secure.URL} {
+		at, err := url.Parse(address)
+		require.NoError(t, err)
+		sitePorts[at.Port()] = true
+	}
 	executor := newBrowserExecutor(endpoint)
 
 	for _, tc := range []struct {
@@ -133,6 +141,7 @@ func TestBrowserExecutor_JudgesAPageInARealBrowser(t *testing.T) {
 		{name: "text on a failing page that a loaded one goes to", cfg: BrowserConfig{Url: site.URL + "/moves-on", Keyword: "Nothing here"}, message: "status: 404"},
 		{name: "text on a failing page of another host", cfg: BrowserConfig{Url: site.URL + "/moves-to-another-host", Keyword: "Nothing here"}, message: "status: 404"},
 		{name: "text on a good page that a loaded one goes to", cfg: BrowserConfig{Url: site.URL + "/moves-on-well", Keyword: "Hello"}, up: true, message: "200"},
+		{name: "a loaded page that goes to one that never finishes", cfg: BrowserConfig{Url: site.URL + "/moves-on-to-a-hang", Keyword: "Nothing here"}, timeout: 2, message: "did not finish loading within 2s"},
 		{name: "text on a page that starts a download", cfg: BrowserConfig{Url: site.URL + "/downloads", Keyword: "Your file"}, up: true, message: "200"},
 		{name: "a page that opens an alert", cfg: BrowserConfig{Url: site.URL + "/alert", Keyword: "After the alert"}, up: true, message: "200"},
 		{name: "a status that isn't accepted", cfg: BrowserConfig{Url: site.URL + "/missing"}, message: "status: 404"},
@@ -181,7 +190,8 @@ func TestBrowserExecutor_JudgesAPageInARealBrowser(t *testing.T) {
 				return false
 			}
 			for _, page := range pages {
-				if strings.HasPrefix(page.URL, site.URL) || strings.HasPrefix(page.URL, secure.URL) {
+				// By port, since one of the pages moves to another host name of the site
+				if at, err := url.Parse(page.URL); err != nil || sitePorts[at.Port()] {
 					return false
 				}
 			}

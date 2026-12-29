@@ -171,9 +171,9 @@ func (s *BrowserExecutor) Execute(ctx context.Context, m *Monitor, _ *Proxy) *Re
 		if !isStatusAccepted(status, cfg.AcceptedStatusCodes) {
 			return down(fmt.Errorf("the page loaded with status: %d", status))
 		}
-		shown, err := showsKeyword(ctx, page, cfg.Keyword)
-		if err != nil {
-			return down(err)
+		shown, lookErr := showsKeyword(ctx, page, cfg.Keyword)
+		if lookErr != nil {
+			return down(lookErr)
 		}
 		if shown {
 			break
