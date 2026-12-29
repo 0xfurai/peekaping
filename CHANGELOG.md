@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- feat: a password on a status page. Turn on "Password protection" in the status page form (`password` in the API), and visitors enter the password before they see anything of the page, on its slug and its custom domains. A browser remembers it for 30 days, or until the password changes. The page's public endpoints answer 403 without a token from `POST /api/v1/status-pages/slug/{slug}/unlock`, and a monitor that is only on pages with a password has no public badges. The workspace export and import keep the password's hash. In the API, `password` was accepted before and dropped; it now needs at least 8 characters, and a page answers `password_protected` in place of the always empty `password`. See [Status pages](apps/docs/docs/status-pages.md#password) (#197, PP-41)
+  - Upgrade note: the upgrade adds the column `status_pages.password_hash`. In cluster mode, update every API replica before you set a password: an older one still shows the page to everyone.
+
 ### Changed
 
 ### Fixed

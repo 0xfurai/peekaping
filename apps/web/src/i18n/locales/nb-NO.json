@@ -2178,6 +2178,12 @@
       "status_page_unavailable": "Denne status-siden er utilgjengelig",
       "under_maintenance": "Under vedlikehold",
       "unknown": "Ukjent"
+    },
+    "password": {
+      "title": "Denne status-siden krever et passord",
+      "wrong": "Feil passord",
+      "too_many_attempts": "For mange forsøk. Prøv igjen senere.",
+      "failed": "Kunne ikke kontrollere passordet. Prøv igjen."
     }
   },
   "status_pages": {
@@ -2292,6 +2298,11 @@
       "updated": "Oppdatert {{time}}",
       "none": "Ingen hendelser ennå",
       "save_failed": "Kunne ikke lagre hendelsen"
+    },
+    "password": {
+      "label": "Passordbeskyttelse",
+      "info": "Besøkende skriver inn dette passordet for å se siden. En monitor som ikke er på en annen publisert side, mister de offentlige merkene sine.",
+      "too_long": "Dette passordet er for langt"
     }
   },
   "tags": {

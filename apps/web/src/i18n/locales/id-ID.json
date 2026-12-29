@@ -2178,6 +2178,12 @@
       "status_page_unavailable": "Halaman status ini tidak tersedia",
       "under_maintenance": "Sedang dalam Pemeliharaan",
       "unknown": "Tidak diketahui"
+    },
+    "password": {
+      "title": "Halaman status ini memerlukan kata sandi",
+      "wrong": "Kata sandi salah",
+      "too_many_attempts": "Terlalu banyak percobaan. Coba lagi nanti.",
+      "failed": "Kata sandi tidak dapat diperiksa. Coba lagi."
     }
   },
   "status_pages": {
@@ -2292,6 +2298,11 @@
       "updated": "Diperbarui {{time}}",
       "none": "Belum ada insiden",
       "save_failed": "Insiden tidak dapat disimpan"
+    },
+    "password": {
+      "label": "Perlindungan kata sandi",
+      "info": "Pengunjung memasukkan kata sandi ini untuk melihat halaman. Monitor yang tidak ada di halaman terbit lain kehilangan lencana publiknya.",
+      "too_long": "Kata sandi ini terlalu panjang"
     }
   },
   "tags": {

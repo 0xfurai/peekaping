@@ -43,7 +43,7 @@ func OpenAPI() *oasome.Doc {
 		setting.NewRoute(nil, nil), nil,
 		nil, nil, nil,
 		maintenance.NewRoute(nil, nil), nil, nil,
-		status_page.NewRoute(nil, nil), nil,
+		status_page.NewRoute(nil, nil, &bruteforce.StatusPageGuard{}), nil,
 		tag.NewRoute(nil, nil), nil,
 		telemetry.NewRoute(nil, nil), nil,
 		error_reporting.NewRoute(nil, nil), nil,

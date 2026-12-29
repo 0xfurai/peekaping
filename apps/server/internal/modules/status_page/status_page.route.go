@@ -4,23 +4,33 @@ import (
 	"net/http"
 	"peekaping/internal/httpx"
 	"peekaping/internal/limits"
+	"peekaping/internal/modules/bruteforce"
 	"peekaping/internal/modules/middleware"
 )
 
 type Route struct {
 	controller *Controller
 	middleware *middleware.AuthChain
+	// unlockGuard locks out a client address that keeps getting a page's password wrong
+	unlockGuard *bruteforce.StatusPageGuard
 }
 
-func NewRoute(controller *Controller, middleware *middleware.AuthChain) *Route {
+// maxUnlockBody is the most an unlock request may send, 4 KiB: it is a password
+const maxUnlockBody = 4 << 10
+
+func NewRoute(controller *Controller, middleware *middleware.AuthChain, unlockGuard *bruteforce.StatusPageGuard) *Route {
 	return &Route{
-		controller: controller,
-		middleware: middleware,
+		controller:  controller,
+		middleware:  middleware,
+		unlockGuard: unlockGuard,
 	}
 }
 
 // unavailableNote is what a public route says of the 503 it answers for a suspended workspace
 const unavailableNote = "Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message \"This status page is unavailable\" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404."
+
+// passwordNote is what a public route says of the 403 it answers for a page with a password
+const passwordNote = " A page with a password answers 403 with the code STATUS_PAGE_PASSWORD_REQUIRED and its slug, unless X-Status-Page-Token has the token of POST /status-pages/slug/{slug}/unlock."
 
 func (r *Route) ConnectRoute(rg *httpx.Router, controller *Controller) {
 	// Public routes
@@ -29,12 +39,17 @@ func (r *Route) ConnectRoute(rg *httpx.Router, controller *Controller) {
 	// operation gets a map of its own: registering one adds its 200 to the map, and a shared map
 	// would give every later operation the first one's 200.
 	unavailable := func() map[string]*httpx.Response {
-		return map[string]*httpx.Response{"503": httpx.ErrorResponse[UnavailableResponse]()}
+		return map[string]*httpx.Response{"503": httpx.ErrorResponse[UnavailableResponse](), "403": httpx.ErrorResponse[PasswordResponse]()}
 	}
-	httpx.Register(sp, "GET", "/slug/{slug}", httpx.Operation{Summary: "Get a status page by slug", Description: unavailableNote, Responses: unavailable(), Tags: []string{"status_page"}, DefaultStatus: http.StatusOK, Errors: []int{http.StatusInternalServerError, http.StatusNotFound}}, r.controller.FindBySlug)
-	httpx.Register(sp, "GET", "/domain/{domain}", httpx.Operation{Summary: "Get a status page by domain name", Description: unavailableNote, Responses: unavailable(), Tags: []string{"status_page"}, DefaultStatus: http.StatusOK, Errors: []int{http.StatusInternalServerError, http.StatusNotFound}}, r.controller.FindByDomain)
-	httpx.Register(sp, "GET", "/slug/{slug}/monitors", httpx.Operation{Summary: "Get monitors for a status page by slug with heartbeats and uptime", Description: unavailableNote, Responses: unavailable(), Tags: []string{"status_page"}, DefaultStatus: http.StatusOK, Errors: []int{http.StatusInternalServerError, http.StatusNotFound}}, r.controller.GetMonitorsBySlug)
-	httpx.Register(sp, "GET", "/slug/{slug}/monitors/homepage", httpx.Operation{Summary: "Get monitors for a status page by slug for homepage", Description: unavailableNote, Responses: unavailable(), Tags: []string{"status_page"}, DefaultStatus: http.StatusOK, Errors: []int{http.StatusInternalServerError, http.StatusNotFound}}, r.controller.GetMonitorsBySlugForHomepage)
+	httpx.Register(sp, "GET", "/slug/{slug}", httpx.Operation{Summary: "Get a status page by slug", Description: unavailableNote + passwordNote, Responses: unavailable(), Tags: []string{"status_page"}, DefaultStatus: http.StatusOK, Errors: []int{http.StatusInternalServerError, http.StatusNotFound}}, r.controller.FindBySlug)
+	httpx.Register(sp, "GET", "/domain/{domain}", httpx.Operation{Summary: "Get a status page by domain name", Description: unavailableNote + passwordNote, Responses: unavailable(), Tags: []string{"status_page"}, DefaultStatus: http.StatusOK, Errors: []int{http.StatusInternalServerError, http.StatusNotFound}}, r.controller.FindByDomain)
+	httpx.Register(sp, "GET", "/slug/{slug}/monitors", httpx.Operation{Summary: "Get monitors for a status page by slug with heartbeats and uptime", Description: unavailableNote + passwordNote, Responses: unavailable(), Tags: []string{"status_page"}, DefaultStatus: http.StatusOK, Errors: []int{http.StatusInternalServerError, http.StatusNotFound}}, r.controller.GetMonitorsBySlug)
+	httpx.Register(sp, "GET", "/slug/{slug}/monitors/homepage", httpx.Operation{Summary: "Get monitors for a status page by slug for homepage", Description: unavailableNote + passwordNote, Responses: unavailable(), Tags: []string{"status_page"}, DefaultStatus: http.StatusOK, Errors: []int{http.StatusInternalServerError, http.StatusNotFound}}, r.controller.GetMonitorsBySlugForHomepage)
+
+	unlockResponses := unavailable()
+	unlockResponses["429"] = httpx.ErrorResponse[bruteforce.BlockResponse]()
+	unlockResponses["429"].Headers = []httpx.Header{httpx.IntHeader("Retry-After", "Seconds until the lockout expires.")}
+	httpx.Register(sp, "POST", "/slug/{slug}/unlock", httpx.Operation{Summary: "Unlock a status page with its password", Description: "Answers a token that reads the page for 30 days, or until its password changes, sent as X-Status-Page-Token. A wrong password answers 403 with the code STATUS_PAGE_PASSWORD_WRONG, and a client address that keeps getting it wrong is locked out of the page for a while (429), by the settings of the login lockout.", Responses: unlockResponses, Tags: []string{"status_page"}, DefaultStatus: http.StatusOK, Errors: []int{http.StatusBadRequest, http.StatusForbidden, http.StatusNotFound, http.StatusRequestEntityTooLarge, http.StatusTooManyRequests, http.StatusInternalServerError}}, r.controller.Unlock, httpx.LimitBody(maxUnlockBody), r.unlockGuard.Middleware())
 
 	// Caddy asks this before it gets a certificate for a host (PP-332). It is registered beside the
 	// other literal paths, which win over /{id} below, and answers only yes or no.

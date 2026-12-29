@@ -13,6 +13,7 @@ import (
 	"peekaping/internal/utils"
 	"slices"
 	"strings"
+	"time"
 
 	"go.uber.org/zap"
 )
@@ -30,12 +31,16 @@ type Service interface {
 	FindByID(ctx context.Context, workspaceID workspace.ID, id string) (*Model, error)
 	FindByIDWithMonitors(ctx context.Context, workspaceID workspace.ID, id string) (*StatusPageWithMonitorsResponseDTO, error)
 	// FindPublishedBySlugAnyWorkspace serves a visitor, who is in no workspace. A published page
-	// whose workspace is suspended is ErrUnavailable.
-	FindPublishedBySlugAnyWorkspace(ctx context.Context, slug string) (*Model, error)
-	// FindPublishedByDomainAnyWorkspace serves a visitor of a custom domain, and is ErrUnavailable
-	// like FindPublishedBySlugAnyWorkspace. A domain that doesn't serve yet (see
+	// whose workspace is suspended is ErrUnavailable. One with a password is a
+	// PasswordRequiredError unless unlockToken is one that UnlockAnyWorkspace gave for it.
+	FindPublishedBySlugAnyWorkspace(ctx context.Context, slug, unlockToken string) (*Model, error)
+	// FindPublishedByDomainAnyWorkspace serves a visitor of a custom domain, and fails like
+	// FindPublishedBySlugAnyWorkspace. A domain that doesn't serve yet (see
 	// IsServedAnyWorkspace) is nil, as an unknown one is.
-	FindPublishedByDomainAnyWorkspace(ctx context.Context, domain string) (*Model, error)
+	FindPublishedByDomainAnyWorkspace(ctx context.Context, domain, unlockToken string) (*Model, error)
+	// UnlockAnyWorkspace gives a visitor who knows the page's password a token to read it with. It
+	// is ErrWrongPassword for any other password, and nil for a page that isn't published.
+	UnlockAnyWorkspace(ctx context.Context, slug, password string) (*UnlockedStatusPageDTO, error)
 	// IsServedAnyWorkspace reports whether domain is on the custom domain list and serves, whatever
 	// page holds it and whether that page is published: with VERIFY_CUSTOM_DOMAINS on, a domain
 	// serves once it is verified. It is the one decision about which hosts get a certificate, for
@@ -71,7 +76,8 @@ type Service interface {
 	GetLayoutForStatusPage(ctx context.Context, statusPageID string) ([]*Section, []*monitor_status_page.Model, error)
 	// GetSectionsForStatusPage lists such a page's sections in order
 	GetSectionsForStatusPage(ctx context.Context, statusPageID string) ([]*Section, error)
-	// IsMonitorPublishedAnyWorkspace serves the badges, which a visitor asks for
+	// IsMonitorPublishedAnyWorkspace serves the badges, which a visitor asks for. A page with a
+	// password publishes no monitor: a badge has no way to ask for it.
 	IsMonitorPublishedAnyWorkspace(ctx context.Context, monitorID string) (bool, error)
 }
 
@@ -379,6 +385,13 @@ func (s *ServiceImpl) createPage(ctx context.Context, workspaceID workspace.ID, 
 		return nil, err
 	}
 
+	passwordHash := dto.PasswordHash
+	if dto.Password != "" {
+		if passwordHash, err = hashPassword(dto.Password); err != nil {
+			return nil, err
+		}
+	}
+
 	model := &Model{
 		Slug:                dto.Slug,
 		Title:               dto.Title,
@@ -389,6 +402,7 @@ func (s *ServiceImpl) createPage(ctx context.Context, workspaceID workspace.ID, 
 		ShowLocations:       dto.ShowLocations,
 		FooterText:          dto.FooterText,
 		CustomCSS:           dto.CustomCSS,
+		PasswordHash:        passwordHash,
 		AutoRefreshInterval: dto.AutoRefreshInterval,
 	}
 
@@ -533,15 +547,15 @@ func (s *ServiceImpl) FindByIDWithMonitors(
 // FindPublishedBySlugAnyWorkspace returns the published status page at slug, whatever workspace it
 // is in: a visitor is in none. A page that doesn't exist or isn't published is nil, so public
 // callers can't tell the two apart. A published page whose workspace is suspended, by either hold,
-// is ErrUnavailable.
-func (s *ServiceImpl) FindPublishedBySlugAnyWorkspace(ctx context.Context, slug string) (*Model, error) {
+// is ErrUnavailable, and one with a password is a PasswordRequiredError without its unlock token.
+func (s *ServiceImpl) FindPublishedBySlugAnyWorkspace(ctx context.Context, slug, unlockToken string) (*Model, error) {
 	page, err := s.repository.FindBySlugAnyWorkspace(ctx, slug)
-	return s.available(ctx, page, err)
+	return s.readable(ctx, page, err, unlockToken)
 }
 
 // FindPublishedByDomainAnyWorkspace returns the published status page served at a custom
 // domain, or nil like FindPublishedBySlugAnyWorkspace.
-func (s *ServiceImpl) FindPublishedByDomainAnyWorkspace(ctx context.Context, domain string) (*Model, error) {
+func (s *ServiceImpl) FindPublishedByDomainAnyWorkspace(ctx context.Context, domain, unlockToken string) (*Model, error) {
 	// Find the domain-status page relationship. A domain that is not verified yet is not served.
 	domainStatusPage, err := s.domainStatusPageService.FindServedByDomain(ctx, domain)
 	if err != nil {
@@ -552,7 +566,7 @@ func (s *ServiceImpl) FindPublishedByDomainAnyWorkspace(ctx context.Context, dom
 	}
 
 	page, err := s.repository.FindByIDAnyWorkspace(ctx, domainStatusPage.StatusPageID)
-	return s.available(ctx, page, err)
+	return s.readable(ctx, page, err, unlockToken)
 }
 
 // IsServedAnyWorkspace reports whether domain is a custom domain of any status page that serves,
@@ -590,6 +604,28 @@ func (s *ServiceImpl) available(ctx context.Context, page *Model, err error) (*M
 		return nil, ErrUnavailable
 	}
 	return page, nil
+}
+
+// readable is the available page when its visitor may read it: it has no password, or the visitor
+// entered it and got unlockToken
+func (s *ServiceImpl) readable(ctx context.Context, page *Model, err error, unlockToken string) (*Model, error) {
+	page, err = s.available(ctx, page, err)
+	if err != nil || page == nil {
+		return nil, err
+	}
+	if !unlocked(page, unlockToken, time.Now()) {
+		return nil, &PasswordRequiredError{Slug: page.Slug}
+	}
+	return page, nil
+}
+
+func (s *ServiceImpl) UnlockAnyWorkspace(ctx context.Context, slug, password string) (*UnlockedStatusPageDTO, error) {
+	page, err := s.repository.FindBySlugAnyWorkspace(ctx, slug)
+	page, err = s.available(ctx, page, err)
+	if err != nil || page == nil {
+		return nil, err
+	}
+	return unlock(page, password, time.Now())
 }
 
 // DomainStatuses loads the page in the workspace first, and then its domains by the page's ID
@@ -649,6 +685,15 @@ func (s *ServiceImpl) Update(ctx context.Context, workspaceID workspace.ID, id s
 		}
 	}
 
+	var passwordHash *string
+	if dto.Password != nil {
+		hash, err := hashPassword(*dto.Password)
+		if err != nil {
+			return nil, err
+		}
+		passwordHash = &hash
+	}
+
 	domains, workspaceLimits, err := s.checkUpdatedDomains(ctx, workspaceID, id, dto.Domains)
 	if err != nil {
 		return nil, err
@@ -664,6 +709,7 @@ func (s *ServiceImpl) Update(ctx context.Context, workspaceID workspace.ID, id s
 		ShowLocations:       dto.ShowLocations,
 		FooterText:          dto.FooterText,
 		CustomCSS:           dto.CustomCSS,
+		PasswordHash:        passwordHash,
 		AutoRefreshInterval: dto.AutoRefreshInterval,
 	}
 
@@ -814,7 +860,7 @@ func (s *ServiceImpl) Delete(ctx context.Context, workspaceID workspace.ID, id s
 }
 
 // IsMonitorPublishedAnyWorkspace reports whether the monitor is on at least one published
-// status page. The badge of a monitor is public, so the page is found in whatever workspace it is.
+// status page without a password. The badge of a monitor is public, so the page is found in whatever workspace it is.
 func (s *ServiceImpl) IsMonitorPublishedAnyWorkspace(ctx context.Context, monitorID string) (bool, error) {
 	links, err := s.monitorStatusPageService.GetStatusPagesForMonitor(ctx, monitorID)
 	if err != nil {
@@ -825,7 +871,7 @@ func (s *ServiceImpl) IsMonitorPublishedAnyWorkspace(ctx context.Context, monito
 		if err != nil {
 			return false, err
 		}
-		if page != nil && page.Published {
+		if page != nil && page.Published && !page.PasswordProtected {
 			return true, nil
 		}
 	}
@@ -847,6 +893,7 @@ func (s *ServiceImpl) mapModelToStatusPageWithMonitorsDTO(model *Model, monitorI
 		UpdatedAt:           model.UpdatedAt,
 		FooterText:          model.FooterText,
 		CustomCSS:           model.CustomCSS,
+		PasswordProtected:   model.PasswordProtected,
 		AutoRefreshInterval: model.AutoRefreshInterval,
 		MonitorIDs:          monitorIDs,
 		Domains:             domains,

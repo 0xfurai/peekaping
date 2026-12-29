@@ -191,7 +191,7 @@ _Avoid_: Schedule type
 ### Sharing
 
 **Status page**:
-A public page showing the status and uptime of a chosen set of monitors. Once published, it's served at its slug and at any custom domains.
+A public page showing the status and uptime of a chosen set of monitors. Once published, it's served at its slug and at any custom domains. It may have a password, which each visitor enters before they see any of it.
 _Avoid_: Dashboard, public page
 
 **Status page section**:

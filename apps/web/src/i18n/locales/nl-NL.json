@@ -2178,6 +2178,12 @@
       "status_page_unavailable": "Deze statuspagina is niet beschikbaar",
       "under_maintenance": "In onderhoud",
       "unknown": "Onbekend"
+    },
+    "password": {
+      "title": "Deze statuspagina vereist een wachtwoord",
+      "wrong": "Onjuist wachtwoord",
+      "too_many_attempts": "Te veel pogingen. Probeer het later opnieuw.",
+      "failed": "Het wachtwoord kon niet worden gecontroleerd. Probeer het opnieuw."
     }
   },
   "status_pages": {
@@ -2292,6 +2298,11 @@
       "updated": "Bijgewerkt {{time}}",
       "none": "Nog geen incidenten",
       "save_failed": "Kan het incident niet opslaan"
+    },
+    "password": {
+      "label": "Wachtwoordbeveiliging",
+      "info": "Bezoekers voeren dit wachtwoord in om de pagina te zien. Een monitor die op geen andere gepubliceerde pagina staat, verliest zijn openbare badges.",
+      "too_long": "Dit wachtwoord is te lang"
     }
   },
   "tags": {

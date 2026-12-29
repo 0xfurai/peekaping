@@ -2178,6 +2178,12 @@
       "status_page_unavailable": "Den här status-sidan är inte tillgänglig",
       "under_maintenance": "Underhåll",
       "unknown": "Okänd"
+    },
+    "password": {
+      "title": "Den här status-sidan kräver ett lösenord",
+      "wrong": "Fel lösenord",
+      "too_many_attempts": "För många försök. Försök igen senare.",
+      "failed": "Det gick inte att kontrollera lösenordet. Försök igen."
     }
   },
   "status_pages": {
@@ -2292,6 +2298,11 @@
       "updated": "Uppdaterad {{time}}",
       "none": "Inga incidenter ännu",
       "save_failed": "Det gick inte att spara incidenten"
+    },
+    "password": {
+      "label": "Lösenordsskydd",
+      "info": "Besökare anger det här lösenordet för att se sidan. En monitor som inte finns på någon annan publicerad sida förlorar sina offentliga märken.",
+      "too_long": "Det här lösenordet är för långt"
     }
   },
   "tags": {

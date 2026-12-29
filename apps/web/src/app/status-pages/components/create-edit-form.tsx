@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormActions, SectionCard } from "@/components/section-card";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -67,7 +68,11 @@ const sectionSchema = z.object({
 // As the server takes it (status_page.css.go)
 const MAX_CUSTOM_CSS_LENGTH = 50_000;
 
-const statusPageSchema = z.object({
+// As the server takes a password (status_page.password.go)
+const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_BYTES = 72;
+
+const statusPageFields = z.object({
   title: z.string().min(1, "Title is required"),
   slug: z
     .string()
@@ -86,10 +91,29 @@ const statusPageSchema = z.object({
   auto_refresh_interval: z.number().min(0).optional(),
   published: z.boolean(),
   show_locations: z.boolean(),
+  // Whether the public page asks for a password, and the new one: empty keeps the one it has
+  protected: z.boolean(),
+  password: z.string(),
+  // Whether the saved page has one, which the form only reads
+  has_password: z.boolean(),
   // Those in no section
   monitors: monitorsSchema,
   sections: z.array(sectionSchema),
   domains: z.array(z.string()).optional(),
+});
+
+const passwordProblem = ({ protected: on, password, has_password }: z.infer<typeof statusPageFields>) => {
+  if (!on) return null;
+  if (password === "") return has_password ? null : "forms.validation.password_required";
+  // Characters and bytes as the server counts them, not UTF-16 units
+  if ([...password].length < MIN_PASSWORD_LENGTH) return "forms.validation.password_min_length";
+  if (new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES) return "status_pages.password.too_long";
+  return null;
+};
+
+const statusPageSchema = statusPageFields.superRefine((values, ctx) => {
+  const message = passwordProblem(values);
+  if (message) ctx.addIssue({ code: "custom", path: ["password"], message });
 });
 
 export type StatusPageFormValues = z.infer<typeof statusPageSchema>;
@@ -114,6 +138,9 @@ const statusPageDefaultValues: StatusPageFormValues = {
   auto_refresh_interval: 300,
   published: true,
   show_locations: false,
+  protected: false,
+  password: "",
+  has_password: false,
   monitors: [],
   sections: [],
   domains: [],
@@ -203,8 +230,13 @@ const CreateEditForm = ({
     form.clearErrors(["domains", "slug"]);
     setDomainToHighlight(undefined);
     
-    const { monitors, sections, ...rest } = data;
-    const payload = { ...rest, ...toPayload({ monitors, sections }) };
+    const { monitors, sections, protected: isProtected, password, has_password, ...rest } = data;
+    const payload = {
+      ...rest,
+      ...toPayload({ monitors, sections }),
+      // Left out, the password stays as it is. An empty one removes it.
+      ...(isProtected ? password && { password } : has_password && { password: "" }),
+    };
 
     if (mode === "create") {
       createStatusPageMutation.mutate({ body: payload });
@@ -217,6 +249,9 @@ const CreateEditForm = ({
   };
 
   const isPending = createStatusPageMutation.isPending || editStatusPageMutation.isPending;
+
+  const isProtected = form.watch("protected");
+  const hasPassword = form.watch("has_password");
 
   return (
     <Form {...form}>
@@ -408,6 +443,41 @@ const CreateEditForm = ({
                 </FormItem>
               )}
             />
+            <FormField
+              control={form.control}
+              name="protected"
+              render={({ field }) => (
+                <FormItem>
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="space-y-0.5">
+                      <FormLabel>{t("status_pages.password.label")}</FormLabel>
+                      <p className="text-sm text-muted-foreground">{t("status_pages.password.info")}</p>
+                    </div>
+                    <FormControl>
+                      <Switch checked={field.value} onCheckedChange={field.onChange} />
+                    </FormControl>
+                  </div>
+                </FormItem>
+              )}
+            />
+            {isProtected && (
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("forms.labels.password")}</FormLabel>
+                    <FormControl>
+                      <PasswordInput autoComplete="new-password" {...field} />
+                    </FormControl>
+                    {hasPassword && (
+                      <FormDescription>{t("admin.settings.sender.password_set")}</FormDescription>
+                    )}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
             <FormField
               control={form.control}
               name="show_locations"

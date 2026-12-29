@@ -2178,6 +2178,12 @@
       "status_page_unavailable": "此狀態頁面無法使用",
       "under_maintenance": "維修中",
       "unknown": "未知"
+    },
+    "password": {
+      "title": "此狀態頁面需要密碼",
+      "wrong": "密碼錯誤",
+      "too_many_attempts": "嘗試次數過多，請稍後再試。",
+      "failed": "無法驗證密碼，請再試一次。"
     }
   },
   "status_pages": {
@@ -2292,6 +2298,11 @@
       "updated": "更新於 {{time}}",
       "none": "暫無事故",
       "save_failed": "無法儲存事故"
+    },
+    "password": {
+      "label": "密碼保護",
+      "info": "訪客輸入此密碼後才能查看頁面。不在其他已發佈頁面上的監控項目會失去公開徽章。",
+      "too_long": "此密碼太長"
     }
   },
   "tags": {

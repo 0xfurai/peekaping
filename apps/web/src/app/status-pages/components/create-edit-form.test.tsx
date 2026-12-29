@@ -9,16 +9,21 @@ vi.stubGlobal("window", { location: { hostname: "localhost" } });
 
 const list = (...names: string[]) => names.map((name) => ({ value: `id-${name}`, label: name }));
 
-const values = (layout: Pick<StatusPageFormValues, "monitors" | "sections">): StatusPageFormValues => ({
+type Shown = Pick<StatusPageFormValues, "monitors" | "sections"> & Partial<StatusPageFormValues>;
+
+const values = (layout: Shown): StatusPageFormValues => ({
   title: "Acme",
   slug: "acme",
   published: true,
   show_locations: false,
+  protected: false,
+  password: "",
+  has_password: false,
   domains: [],
   ...layout,
 });
 
-const editor = (layout: Pick<StatusPageFormValues, "monitors" | "sections">, groups: unknown[] = []) =>
+const editor = (layout: Shown, groups: unknown[] = []) =>
   renderAs(
     { instanceAdmin: false, role: "member" },
     <CreateEditForm mode="edit" id="page-1" initialValues={values(layout)} />,
@@ -89,5 +94,23 @@ describe("the status page editor's monitors", () => {
 
     expect(editor(layout, [{ id: "g1", name: "Europe", parent_id: "" }])).toContain(offer);
     expect(editor(layout)).not.toContain(offer);
+  });
+});
+
+describe("the status page editor's password", () => {
+  const layout = { monitors: [], sections: [] };
+  const SET = text("admin.settings.sender.password_set");
+
+  it("has a field for the password only while protection is on", () => {
+    expect(editor(layout)).not.toContain('name="password"');
+    const html = editor({ ...layout, protected: true });
+    expect(html).toContain('name="password"');
+    expect(html).not.toContain(SET);
+  });
+
+  it("says that a page has a password, and never holds it", () => {
+    const html = editor({ ...layout, protected: true, has_password: true });
+    expect(html).toContain(SET);
+    expect(/<input[^>]*name="password"[^>]*>/.exec(html)![0]).toContain('value=""');
   });
 });

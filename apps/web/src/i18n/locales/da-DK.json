@@ -2178,6 +2178,12 @@
       "status_page_unavailable": "Denne statusside er ikke tilgængelig",
       "under_maintenance": "Under vedligeholdelse",
       "unknown": "Ukendt"
+    },
+    "password": {
+      "title": "Denne statusside kræver en adgangskode",
+      "wrong": "Forkert adgangskode",
+      "too_many_attempts": "For mange forsøg. Prøv igen senere.",
+      "failed": "Adgangskoden kunne ikke kontrolleres. Prøv igen."
     }
   },
   "status_pages": {
@@ -2292,6 +2298,11 @@
       "updated": "Opdateret {{time}}",
       "none": "Ingen hændelser endnu",
       "save_failed": "Hændelsen kunne ikke gemmes"
+    },
+    "password": {
+      "label": "Adgangskodebeskyttelse",
+      "info": "Besøgende indtaster denne adgangskode for at se siden. En monitor, der ikke er på en anden udgivet side, mister sine offentlige badges.",
+      "too_long": "Denne adgangskode er for lang"
     }
   },
   "tags": {

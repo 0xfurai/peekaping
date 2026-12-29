@@ -2178,6 +2178,12 @@
       "status_page_unavailable": "Esta página de status está indisponível",
       "under_maintenance": "Em Manutenção",
       "unknown": "Desconhecido"
+    },
+    "password": {
+      "title": "Esta página de status precisa de uma senha",
+      "wrong": "Senha incorreta",
+      "too_many_attempts": "Muitas tentativas. Tente novamente mais tarde.",
+      "failed": "Não foi possível verificar a senha. Tente novamente."
     }
   },
   "status_pages": {
@@ -2292,6 +2298,11 @@
       "updated": "Atualizado {{time}}",
       "none": "Nenhum incidente ainda",
       "save_failed": "Não foi possível salvar o incidente"
+    },
+    "password": {
+      "label": "Proteção por senha",
+      "info": "Os visitantes digitam esta senha para ver a página. Um monitor que não está em outra página publicada perde seus badges públicos.",
+      "too_long": "Esta senha é longa demais"
     }
   },
   "tags": {

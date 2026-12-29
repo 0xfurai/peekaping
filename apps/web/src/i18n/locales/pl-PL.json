@@ -2178,6 +2178,12 @@
       "status_page_unavailable": "Ta strona statusu jest niedostępna",
       "under_maintenance": "W trakcie konserwacji",
       "unknown": "Nieznany"
+    },
+    "password": {
+      "title": "Ta strona statusu wymaga hasła",
+      "wrong": "Nieprawidłowe hasło",
+      "too_many_attempts": "Zbyt wiele prób. Spróbuj ponownie później.",
+      "failed": "Nie udało się sprawdzić hasła. Spróbuj ponownie."
     }
   },
   "status_pages": {
@@ -2292,6 +2298,11 @@
       "updated": "Zaktualizowano {{time}}",
       "none": "Brak incydentów",
       "save_failed": "Nie udało się zapisać incydentu"
+    },
+    "password": {
+      "label": "Ochrona hasłem",
+      "info": "Odwiedzający wpisują to hasło, aby zobaczyć stronę. Monitor, którego nie ma na innej opublikowanej stronie, traci swoje publiczne odznaki.",
+      "too_long": "To hasło jest za długie"
     }
   },
   "tags": {

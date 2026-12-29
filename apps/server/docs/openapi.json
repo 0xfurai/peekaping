@@ -5304,6 +5304,7 @@
             ]
           },
           "password": {
+            "description": "The password a visitor needs to read the public page, 8 characters or more and at most 72 bytes. Without one anyone can read it. It is stored as a hash and never answered.",
             "type": "string"
           },
           "published": {
@@ -5484,6 +5485,10 @@
           "id": {
             "type": "string"
           },
+          "password_protected": {
+            "description": "Whether the public page asks for a password",
+            "type": "boolean"
+          },
           "published": {
             "type": "boolean"
           },
@@ -5512,6 +5517,7 @@
           "footer_text",
           "icon",
           "id",
+          "password_protected",
           "published",
           "show_locations",
           "slug",
@@ -5592,6 +5598,52 @@
           "status",
           "type",
           "uptime_24h"
+        ],
+        "type": "object"
+      },
+      "status_page.PasswordErrorBody": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "STATUS_PAGE_PASSWORD_REQUIRED",
+              "STATUS_PAGE_PASSWORD_WRONG"
+            ],
+            "examples": [
+              "STATUS_PAGE_PASSWORD_REQUIRED"
+            ],
+            "type": "string"
+          },
+          "slug": {
+            "description": "The slug to unlock the page at, when a password is required",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "status_page.PasswordResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "null"
+          },
+          "error": {
+            "$ref": "#/components/schemas/status_page.PasswordErrorBody"
+          },
+          "message": {
+            "examples": [
+              "This status page needs a password"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "error",
+          "message"
         ],
         "type": "object"
       },
@@ -5768,6 +5820,10 @@
             },
             "type": "array"
           },
+          "password_protected": {
+            "description": "Whether the public page asks for a password",
+            "type": "boolean"
+          },
           "published": {
             "type": "boolean"
           },
@@ -5804,6 +5860,7 @@
           "icon",
           "id",
           "incidents",
+          "password_protected",
           "published",
           "sections",
           "show_locations",
@@ -5943,8 +6000,9 @@
               "null"
             ]
           },
-          "password": {
-            "type": "string"
+          "password_protected": {
+            "description": "Whether the public page asks for a password. The password itself is never answered.",
+            "type": "boolean"
           },
           "published": {
             "type": "boolean"
@@ -5996,6 +6054,7 @@
           "icon",
           "id",
           "monitor_ids",
+          "password_protected",
           "published",
           "search_engine_index",
           "sections",
@@ -6045,6 +6104,34 @@
           "data",
           "error",
           "message"
+        ],
+        "type": "object"
+      },
+      "status_page.UnlockStatusPageDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "password": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "status_page.UnlockedStatusPageDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "expires_at": {
+            "description": "When the token stops working. It stops earlier when the page's password changes.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "token": {
+            "description": "Sent as X-Status-Page-Token with the requests of this page",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expires_at",
+          "token"
         ],
         "type": "object"
       },
@@ -6151,6 +6238,7 @@
             ]
           },
           "password": {
+            "description": "Changes the password of the public page: 8 characters or more and at most 72 bytes. An empty one removes it, and without the field it stays. Visitors who entered the old one are asked again.",
             "type": [
               "string",
               "null"
@@ -7361,6 +7449,22 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/status_page.StatusPageWithMonitorsResponseDTO"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "message"
+        ],
+        "type": "object"
+      },
+      "utils.ApiResponse_status_page.UnlockedStatusPageDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/status_page.UnlockedStatusPageDTO"
           },
           "message": {
             "type": "string"
@@ -8756,6 +8860,10 @@
               "array",
               "null"
             ]
+          },
+          "passwordHash": {
+            "description": "The bcrypt hash of the password of the public page. The password itself is not stored.",
+            "type": "string"
           },
           "published": {
             "type": "boolean"
@@ -19807,7 +19915,7 @@
     },
     "/api/v1/status-pages/domain/{domain}": {
       "get": {
-        "description": "Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message \"This status page is unavailable\" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404.",
+        "description": "Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message \"This status page is unavailable\" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404. A page with a password answers 403 with the code STATUS_PAGE_PASSWORD_REQUIRED and its slug, unless X-Status-Page-Token has the token of POST /status-pages/slug/{slug}/unlock.",
         "operationId": "getStatusPagesDomainByDomain",
         "parameters": [
           {
@@ -19817,6 +19925,14 @@
             "required": true,
             "schema": {
               "description": "Domain Name",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The token that unlocking a page with a password gave. Without it such a page answers 403 STATUS_PAGE_PASSWORD_REQUIRED.",
+            "in": "header",
+            "name": "X-Status-Page-Token",
+            "schema": {
               "type": "string"
             }
           }
@@ -19831,6 +19947,16 @@
               }
             },
             "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/status_page.PasswordResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
           },
           "404": {
             "content": {
@@ -20531,7 +20657,7 @@
     },
     "/api/v1/status-pages/slug/{slug}": {
       "get": {
-        "description": "Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message \"This status page is unavailable\" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404.",
+        "description": "Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message \"This status page is unavailable\" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404. A page with a password answers 403 with the code STATUS_PAGE_PASSWORD_REQUIRED and its slug, unless X-Status-Page-Token has the token of POST /status-pages/slug/{slug}/unlock.",
         "operationId": "getStatusPagesSlugBySlug",
         "parameters": [
           {
@@ -20541,6 +20667,14 @@
             "required": true,
             "schema": {
               "description": "Status Page Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The token that unlocking a page with a password gave. Without it such a page answers 403 STATUS_PAGE_PASSWORD_REQUIRED.",
+            "in": "header",
+            "name": "X-Status-Page-Token",
+            "schema": {
               "type": "string"
             }
           }
@@ -20555,6 +20689,16 @@
               }
             },
             "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/status_page.PasswordResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
           },
           "404": {
             "content": {
@@ -20595,7 +20739,7 @@
     },
     "/api/v1/status-pages/slug/{slug}/monitors": {
       "get": {
-        "description": "Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message \"This status page is unavailable\" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404.",
+        "description": "Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message \"This status page is unavailable\" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404. A page with a password answers 403 with the code STATUS_PAGE_PASSWORD_REQUIRED and its slug, unless X-Status-Page-Token has the token of POST /status-pages/slug/{slug}/unlock.",
         "operationId": "getStatusPagesSlugBySlugMonitors",
         "parameters": [
           {
@@ -20605,6 +20749,14 @@
             "required": true,
             "schema": {
               "description": "Status Page Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The token that unlocking a page with a password gave. Without it such a page answers 403 STATUS_PAGE_PASSWORD_REQUIRED.",
+            "in": "header",
+            "name": "X-Status-Page-Token",
+            "schema": {
               "type": "string"
             }
           }
@@ -20619,6 +20771,16 @@
               }
             },
             "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/status_page.PasswordResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
           },
           "404": {
             "content": {
@@ -20659,7 +20821,7 @@
     },
     "/api/v1/status-pages/slug/{slug}/monitors/homepage": {
       "get": {
-        "description": "Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message \"This status page is unavailable\" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404.",
+        "description": "Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message \"This status page is unavailable\" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404. A page with a password answers 403 with the code STATUS_PAGE_PASSWORD_REQUIRED and its slug, unless X-Status-Page-Token has the token of POST /status-pages/slug/{slug}/unlock.",
         "operationId": "getStatusPagesSlugBySlugMonitorsHomepage",
         "parameters": [
           {
@@ -20669,6 +20831,14 @@
             "required": true,
             "schema": {
               "description": "Status Page Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The token that unlocking a page with a password gave. Without it such a page answers 403 STATUS_PAGE_PASSWORD_REQUIRED.",
+            "in": "header",
+            "name": "X-Status-Page-Token",
+            "schema": {
               "type": "string"
             }
           }
@@ -20683,6 +20853,16 @@
               }
             },
             "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/status_page.PasswordResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
           },
           "404": {
             "content": {
@@ -20716,6 +20896,128 @@
           }
         },
         "summary": "Get monitors for a status page by slug for homepage",
+        "tags": [
+          "status_page"
+        ]
+      }
+    },
+    "/api/v1/status-pages/slug/{slug}/unlock": {
+      "post": {
+        "description": "Answers a token that reads the page for 30 days, or until its password changes, sent as X-Status-Page-Token. A wrong password answers 403 with the code STATUS_PAGE_PASSWORD_WRONG, and a client address that keeps getting it wrong is locked out of the page for a while (429), by the settings of the login lockout.",
+        "operationId": "postStatusPagesSlugBySlugUnlock",
+        "parameters": [
+          {
+            "description": "Status Page Slug",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "description": "Status Page Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/status_page.UnlockStatusPageDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/utils.ApiResponse_status_page.UnlockedStatusPageDTO"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/status_page.PasswordResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bruteforce.BlockResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the lockout expires.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/httpx.ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/status_page.UnavailableResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Unlock a status page with its password",
         "tags": [
           "status_page"
         ]

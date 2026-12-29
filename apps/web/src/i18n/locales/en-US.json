@@ -2178,6 +2178,12 @@
       "status_page_unavailable": "This status page is unavailable",
       "under_maintenance": "Under Maintenance",
       "unknown": "Unknown"
+    },
+    "password": {
+      "title": "This status page needs a password",
+      "wrong": "Wrong password",
+      "too_many_attempts": "Too many attempts. Try again later.",
+      "failed": "Couldn't check the password. Try again."
     }
   },
   "status_pages": {
@@ -2292,6 +2298,11 @@
       "updated": "Updated {{time}}",
       "none": "No incidents yet",
       "save_failed": "Couldn't save the incident"
+    },
+    "password": {
+      "label": "Password protection",
+      "info": "Visitors enter this password to see the page. A monitor on no other published page loses its public badges.",
+      "too_long": "This password is too long"
     }
   },
   "tags": {

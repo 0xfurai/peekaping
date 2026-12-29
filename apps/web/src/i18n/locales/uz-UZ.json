@@ -2177,6 +2177,12 @@
       "status_page_unavailable": "Bu status sahifasi mavjud emas",
       "under_maintenance": "Texnik xizmat ko'rsatilmoqda",
       "unknown": "Noma'lum"
+    },
+    "password": {
+      "title": "Bu status sahifasi parol talab qiladi",
+      "wrong": "Parol noto‘g‘ri",
+      "too_many_attempts": "Urinishlar juda ko‘p. Keyinroq qayta urinib ko‘ring.",
+      "failed": "Parolni tekshirib bo‘lmadi. Qayta urinib ko‘ring."
     }
   },
   "status_pages": {
@@ -2291,6 +2297,11 @@
       "updated": "Yangilandi: {{time}}",
       "none": "Hali hodisalar yo‘q",
       "save_failed": "Hodisani saqlab bo‘lmadi"
+    },
+    "password": {
+      "label": "Parol bilan himoyalash",
+      "info": "Tashrif buyuruvchilar sahifani ko‘rish uchun shu parolni kiritadi. Boshqa e’lon qilingan sahifada bo‘lmagan monitor ommaviy nishonlarini yo‘qotadi.",
+      "too_long": "Bu parol juda uzun"
     }
   },
   "tags": {

@@ -2178,6 +2178,12 @@
       "status_page_unavailable": "此状态页面不可用",
       "under_maintenance": "维护中",
       "unknown": "未知"
+    },
+    "password": {
+      "title": "此状态页面需要密码",
+      "wrong": "密码错误",
+      "too_many_attempts": "尝试次数过多，请稍后再试。",
+      "failed": "无法验证密码，请重试。"
     }
   },
   "status_pages": {
@@ -2292,6 +2298,11 @@
       "updated": "更新于 {{time}}",
       "none": "暂无事件",
       "save_failed": "无法保存事件"
+    },
+    "password": {
+      "label": "密码保护",
+      "info": "访客输入此密码后才能查看页面。不在其他已发布页面上的监控项将失去公开徽章。",
+      "too_long": "此密码太长"
     }
   },
   "tags": {
