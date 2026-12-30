@@ -390,6 +390,7 @@ func TestExecutorRegistry_RefusesBlockedLiteralTargets(t *testing.T) {
 		{"websocket url", "websocket", `{"url": "wss://10.0.0.5/feed"}`, "10.0.0.5"},
 		{"ping host", "ping", `{"host": "192.168.1.1"}`, "192.168.1.1"},
 		{"dns resolver", "dns", `{"host": "example.com", "resolver_server": "127.0.0.1", "port": 53, "resolve_type": "A"}`, "127.0.0.1"},
+		{"bracketed IPv6 dns resolver", "dns", `{"host": "example.com", "resolver_server": "[::1]", "port": 53, "resolve_type": "A"}`, "::1"},
 		{"smtp host", "smtp", `{"host": "100.64.0.1", "port": 25}`, "100.64.0.1"},
 	}
 	for _, tc := range tests {

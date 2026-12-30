@@ -71,6 +71,29 @@ func TestDNSExecutor_Unmarshal(t *testing.T) {
 	}
 }
 
+func TestDNSExecutor_ResolverAddress(t *testing.T) {
+	executor := NewDNSExecutor(zap.NewNop().Sugar())
+	config := func(resolver string) string {
+		return fmt.Sprintf(`{"host":"example.com","resolver_server":%q,"port":53,"resolve_type":"A"}`, resolver)
+	}
+	for _, tc := range []struct{ resolver, target string }{
+		{"192.0.2.1", "192.0.2.1"},
+		{"2001:db8::1", "2001:db8::1"},
+		{"[2001:db8::1]", "2001:db8::1"},
+	} {
+		t.Run(tc.resolver, func(t *testing.T) {
+			raw := config(tc.resolver)
+			require.NoError(t, executor.Validate(raw))
+			targets, err := executor.Targets(raw)
+			require.NoError(t, err)
+			assert.Equal(t, []string{tc.target}, targets)
+		})
+	}
+	for _, invalid := range []string{"[]", "[::1", "::1]", "[[::1]]", "[::1]:53", "[192.0.2.1]", "[example.com]"} {
+		assert.Error(t, executor.Validate(config(invalid)), invalid)
+	}
+}
+
 func TestDNSExecutor_Validate(t *testing.T) {
 	// Setup
 	logger := zap.NewNop().Sugar()
@@ -309,13 +332,21 @@ func TestDNSExecutor_Execute_RecordTypes(t *testing.T) {
 func TestDNSExecutor_Execute_IPv6Resolver(t *testing.T) {
 	requireIPv6Loopback(t)
 	port := startDNSServerOn(t, "[::1]:0")
-	monitor := dnsMonitor(port, "peekaping.test", "A", 2)
-	monitor.Config = strings.Replace(monitor.Config, "127.0.0.1", "::1", 1)
-
-	result := NewDNSExecutor(zap.NewNop().Sugar()).Execute(context.Background(), monitor, nil)
-
-	assert.Equal(t, shared.MonitorStatusUp, result.Status, result.Message)
-	assert.Equal(t, "A records: 192.0.2.10", result.Message)
+	// A uses net.Resolver and CNAME queries the server directly with miekg/dns.
+	for _, resolver := range []string{"::1", "[::1]"} {
+		for _, tc := range []struct{ host, record, want string }{
+			{"peekaping.test", "A", "A records: 192.0.2.10"},
+			{"www.peekaping.test", "CNAME", "CNAME: peekaping.test."},
+		} {
+			t.Run(resolver+"/"+tc.record, func(t *testing.T) {
+				monitor := dnsMonitor(port, tc.host, tc.record, 2)
+				monitor.Config = strings.Replace(monitor.Config, "127.0.0.1", resolver, 1)
+				result := NewDNSExecutor(zap.NewNop().Sugar()).Execute(context.Background(), monitor, nil)
+				assert.Equal(t, shared.MonitorStatusUp, result.Status, result.Message)
+				assert.Equal(t, tc.want, result.Message)
+			})
+		}
+	}
 }
 
 func TestDNSExecutor_Execute_NoRecords(t *testing.T) {
