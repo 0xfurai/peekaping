@@ -448,7 +448,7 @@
     "validation": {
       "email_invalid": "אנא הזן כתובת דוא\"ל תקפה",
       "password_required": "הסיסמה נדרשת",
-      "monitor_icon": "עד 8 תווים",
+      "monitor_icon": "עד 8 נקודות קוד של Unicode. אימוג׳י אחד יכול לכלול כמה נקודות קוד.",
       "password_min_length": "הסיסמה חייבת להכיל לפחות 8 תווים",
       "password_complexity": "הסיסמה חייבת לכלול אות גדולה, אות קטנה, ספרה ותו מיוחד",
       "passwords_mismatch": "הסיסמאות לא תואמות"

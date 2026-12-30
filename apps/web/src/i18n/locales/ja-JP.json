@@ -448,7 +448,7 @@
     "validation": {
       "email_invalid": "有効なメールアドレスを入力してください",
       "password_required": "パスワードは必須です",
-      "monitor_icon": "8文字以内で入力してください",
+      "monitor_icon": "Unicode コードポイントは最大 8 個です。絵文字 1 つで複数使うことがあります。",
       "password_min_length": "パスワードは8文字以上にしてください",
       "password_complexity": "パスワードには大文字、小文字、数字、特殊文字をそれぞれ1文字以上含めてください",
       "passwords_mismatch": "パスワードが一致しません"

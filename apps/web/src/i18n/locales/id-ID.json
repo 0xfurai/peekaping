@@ -448,7 +448,7 @@
     "validation": {
       "email_invalid": "Silakan masukkan alamat email yang valid",
       "password_required": "Kata sandi wajib diisi",
-      "monitor_icon": "Maksimal 8 karakter",
+      "monitor_icon": "Maksimal 8 titik kode Unicode. Satu emoji bisa terdiri dari beberapa titik kode.",
       "password_min_length": "Kata sandi harus minimal 8 karakter",
       "password_complexity": "Kata sandi harus mengandung huruf besar, huruf kecil, angka, dan karakter khusus",
       "passwords_mismatch": "Kata sandi tidak cocok"

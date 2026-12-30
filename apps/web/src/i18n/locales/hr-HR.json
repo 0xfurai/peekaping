@@ -448,7 +448,7 @@
     "validation": {
       "email_invalid": "Unesite valjanu e‑mail adresu.",
       "password_required": "Lozinka je obavezna",
-      "monitor_icon": "Najviše 8 znakova",
+      "monitor_icon": "Najviše 8 kodnih točaka Unicodea. Jedan emoji može sadržavati više njih.",
       "password_min_length": "Lozinka mora sadržavati barem 8 znakova",
       "password_complexity": "Lozinka mora sadržavati veliko slovo, malo slovo, broj i poseban znak",
       "passwords_mismatch": "Lozinke se ne podudaraju"

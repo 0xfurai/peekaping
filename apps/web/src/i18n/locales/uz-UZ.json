@@ -448,7 +448,7 @@
     "validation": {
       "email_invalid": "Iltimos, to‘g‘ri elektron pochta manzilini kiriting",
       "password_required": "Parol talab qilinadi",
-      "monitor_icon": "Ko‘pi bilan 8 ta belgi",
+      "monitor_icon": "Ko‘pi bilan 8 ta Unicode kod nuqtasi. Bitta emoji bir nechta kod nuqtasidan iborat bo‘lishi mumkin.",
       "password_min_length": "Parol kamida 8 belgidan iborat bo‘lishi kerak",
       "password_complexity": "Parolda bosh harf, kichik harf, raqam va maxsus belgi bo‘lishi kerak",
       "passwords_mismatch": "Parollar mos kelmadi"

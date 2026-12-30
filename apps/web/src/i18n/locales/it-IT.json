@@ -448,7 +448,7 @@
     "validation": {
       "email_invalid": "Inserisci un indirizzo email valido",
       "password_required": "La password è obbligatoria",
-      "monitor_icon": "Massimo 8 caratteri",
+      "monitor_icon": "Massimo 8 punti di codice Unicode. Una sola emoji può usarne diversi.",
       "password_min_length": "La password deve essere lunga almeno 8 caratteri",
       "password_complexity": "La password deve contenere una lettera maiuscola, una minuscola, un numero e un carattere speciale",
       "passwords_mismatch": "Le password non corrispondono"
