@@ -387,11 +387,11 @@ func TestSQLRepository_UpdatesReplaceTheProbesOnlyWhenGiven(t *testing.T) {
 
 		renamed := *created
 		renamed.Name, renamed.ProbeIDs = "Checkout, renamed", nil
-		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, created.ID, &renamed))
+		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, created.ID, &renamed, nil))
 		assert.Equal(t, []string{"frankfurt"}, probesOf(), "a full update without probes keeps them")
 
 		renamed.ProbeIDs = []string{"paris"}
-		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, created.ID, &renamed))
+		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, created.ID, &renamed, nil))
 		assert.Equal(t, []string{"paris"}, probesOf(), "and replaces them with the given ones")
 
 		name := "Checkout, again"

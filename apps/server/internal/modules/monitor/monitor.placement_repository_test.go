@@ -40,7 +40,7 @@ func TestSQLRepository_GroupAndPositionAreWrittenByPlaceAlone(t *testing.T) {
 
 		// A full update and a partial update carry no group or position
 		full := monitorOn("Renamed", true, "local")
-		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, created.ID, full))
+		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, created.ID, full, nil))
 		name := "Again"
 		require.NoError(t, repo.UpdatePartial(ctx, testWorkspace, created.ID, &UpdateModel{Name: &name}))
 		kept, err := repo.FindByID(ctx, testWorkspace, created.ID)

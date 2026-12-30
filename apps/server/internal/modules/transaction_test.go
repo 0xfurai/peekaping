@@ -258,7 +258,7 @@ func TestMonitorRepository_RunsInTheTransactionInCtx(t *testing.T) {
 
 			renamed := *added
 			renamed.Name = "added-renamed"
-			require.NoError(t, repo.UpdateFull(ctx, workspacetest.ID, added.ID, &renamed))
+			require.NoError(t, repo.UpdateFull(ctx, workspacetest.ID, added.ID, &renamed, nil))
 			found, err = repo.FindByID(ctx, workspacetest.ID, added.ID)
 			require.NoError(t, err)
 			assert.Equal(t, "added-renamed", found.Name, "UpdateFull updated the monitor Create wrote")

@@ -33,7 +33,7 @@ func TestMonitorUpdateRestartsTheSlowResponseStateOnlyWhenItsSettingsChange(t *t
 			return func() error {
 				m := slow
 				change(&m)
-				return repo.UpdateFull(ctx, workspacetest.ID, created.ID, &m)
+				return repo.UpdateFull(ctx, workspacetest.ID, created.ID, &m, nil)
 			}
 		}
 		partial := func(thresholdMs *int) func() error {

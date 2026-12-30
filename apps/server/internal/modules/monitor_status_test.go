@@ -114,7 +114,7 @@ func TestMonitorFullUpdateKeepsStoredStatus(t *testing.T) {
 		status := shared.MonitorStatusMaintenance
 		require.NoError(t, repo.UpdatePartial(ctx, workspacetest.ID, created.ID, &monitor.UpdateModel{Status: &status}))
 
-		err = repo.UpdateFull(ctx, workspacetest.ID, created.ID, &monitor.Model{Type: "http", Name: "Renamed", Interval: 60, Timeout: 10, Active: true, Config: "{}", Status: shared.MonitorStatusUp})
+		err = repo.UpdateFull(ctx, workspacetest.ID, created.ID, &monitor.Model{Type: "http", Name: "Renamed", Interval: 60, Timeout: 10, Active: true, Config: "{}", Status: shared.MonitorStatusUp}, nil)
 		require.NoError(t, err)
 
 		stored, err := repo.FindByID(ctx, workspacetest.ID, created.ID)

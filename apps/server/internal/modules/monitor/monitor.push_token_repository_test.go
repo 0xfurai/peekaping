@@ -48,7 +48,7 @@ func TestSQLRepository_MonitorsWithoutAPushTokenStoreNullAndReadBackEmpty(t *tes
 		require.NotNil(t, storedToken(t, db, withToken.ID))
 		cleared := *withToken
 		cleared.PushToken = ""
-		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, withToken.ID, &cleared))
+		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, withToken.ID, &cleared, nil))
 		assert.Nil(t, storedToken(t, db, withToken.ID))
 
 		again := "again-token"
@@ -75,7 +75,7 @@ func TestSQLRepository_APushTokenAnotherMonitorHoldsIsRefused(t *testing.T) {
 
 		clash := *other
 		clash.PushToken = "held-token"
-		assert.ErrorAs(t, repo.UpdateFull(ctx, testWorkspace, other.ID, &clash), &taken, "on a full update")
+		assert.ErrorAs(t, repo.UpdateFull(ctx, testWorkspace, other.ID, &clash, nil), &taken, "on a full update")
 
 		token := "held-token"
 		assert.ErrorAs(t, repo.UpdatePartial(ctx, testWorkspace, other.ID, &UpdateModel{PushToken: &token}), &taken, "on a partial update")
@@ -83,7 +83,7 @@ func TestSQLRepository_APushTokenAnotherMonitorHoldsIsRefused(t *testing.T) {
 		// A monitor may keep its own token
 		own := *held
 		own.Name = "Holder, renamed"
-		assert.NoError(t, repo.UpdateFull(ctx, testWorkspace, held.ID, &own))
+		assert.NoError(t, repo.UpdateFull(ctx, testWorkspace, held.ID, &own, nil))
 		assert.Equal(t, "other-token", mustFind(t, repo, other.ID).PushToken)
 	})
 }
