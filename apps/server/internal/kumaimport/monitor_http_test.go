@@ -106,7 +106,7 @@ func TestMonitor_BodyAndHeaders(t *testing.T) {
 		{"headers that aren't an object", kumaimporttest.Row{"headers": `["a"]`},
 			map[string]any{"encoding": "json", "body": "", "headers": ""}, []string{droppedNote("headers", "")}},
 		{"a Host header", kumaimporttest.Row{"headers": `{"host": "other.example.com", "A": "b"}`},
-			map[string]any{"encoding": "json", "body": "", "headers": `{"A":"b"}`}, []string{droppedNote("headers.Host", "")}},
+			map[string]any{"encoding": "json", "body": "", "headers": `{"host": "other.example.com", "A": "b"}`}, []string{}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			config, notes := configOf(t, httpRow(tc.row))

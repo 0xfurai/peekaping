@@ -19,7 +19,7 @@ func webSocketConfig(b *monitorBuild) {
 	}, b.r.text("ws_subprotocol"))
 	b.config["ignore_accept_header"] = b.r.flag("ws_ignore_sec_websocket_accept_header")
 	b.config["ignore_tls_errors"] = false
-	h := b.headers(true)
+	h := b.headers()
 	if h.values == nil {
 		// Kuma connects without headers that it can't read
 		b.dropped("headers", "")

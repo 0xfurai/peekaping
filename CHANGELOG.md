@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- feat: a `Host` among the headers of an HTTP, keyword or JSON query monitor is sent, so a monitor can check `http://192.168.1.10/` as `app.example.com`. It was ignored before, without an error. A redirect to another host or port drops it, as it does the other custom headers, but one from HTTP to HTTPS on the same host and the default ports keeps it. TLS still uses the host of the URL. An import from Uptime Kuma keeps the header. See [Host header](apps/docs/docs/host-header.md) (#801) (thanks @bigsan)
+  - Upgrade note: a monitor that already has a `Host` header starts to send it, and can get another answer than before. Remove the header to keep the old behavior. Update remote probes too: an older one still ignores it.
+
 ### Changed
 
 ### Fixed

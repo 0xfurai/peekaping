@@ -2,10 +2,12 @@ package executor
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/base64"
 	"encoding/json"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -30,6 +32,7 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/tidwall/gjson"
 	"go.uber.org/zap"
+	"golang.org/x/net/http/httpguts"
 	"golang.org/x/net/idna"
 	"golang.org/x/net/proxy"
 )
@@ -585,6 +588,37 @@ func httpProxyTransport(base *http.Transport, proxyModel *Proxy, protocol string
 	return base
 }
 
+// buildCheckTransport is buildGuardedTransport for the request of the check itself, which can carry
+// a Host header: an HTTP proxy still connects to the host of the URL
+func buildCheckTransport(base *http.Transport, proxyModel *Proxy, guard *netguard.Guard) http.RoundTripper {
+	transport := buildGuardedTransport(base, proxyModel, guard)
+	if base.Proxy == nil {
+		return transport
+	}
+	return proxiedHostTransport{transport}
+}
+
+// proxiedHostTransport keeps a plain HTTP request to a proxy addressed to the host of its URL when
+// the monitor sets a Host header. Go writes the Host into the address it asks the proxy for, so the
+// proxy would connect to the host the header names. An https request goes through a tunnel to the
+// host of its URL, and needs nothing.
+type proxiedHostTransport struct {
+	http.RoundTripper
+}
+
+func (t proxiedHostTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	if req.URL.Scheme != "http" || configuredHost(req) == "" {
+		return t.RoundTripper.RoundTrip(req)
+	}
+	host, err := httpguts.PunycodeHostPort(req.URL.Host)
+	if err != nil {
+		return nil, err
+	}
+	addressed := req.Clone(req.Context())
+	addressed.URL.Opaque = "//" + host + cmp.Or(req.URL.EscapedPath(), "/")
+	return t.RoundTripper.RoundTrip(addressed)
+}
+
 // socksProxyTransport has the transport dial through a SOCKS proxy
 func socksProxyTransport(base *http.Transport, proxyModel *Proxy, guard *netguard.Guard) http.RoundTripper {
 	var auth *proxy.Auth
@@ -662,10 +696,8 @@ func (h *HTTPExecutor) Execute(ctx context.Context, m *Monitor, proxyModel *Prox
 		baseTransport.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
 	}
 
-	transport := buildGuardedTransport(baseTransport, proxyModel, h.guard)
-
 	// Create TLS interceptor to capture certificate information
-	tlsInterceptor := NewTLSInterceptor(transport)
+	tlsInterceptor := NewTLSInterceptor(buildCheckTransport(baseTransport, proxyModel, h.guard))
 
 	// Built for this check only: the executor is shared by every concurrent check.
 	sender := &httpSender{
@@ -730,7 +762,8 @@ func newHTTPRequest(ctx context.Context, cfg *HTTPConfig) (*http.Request, error)
 	return req, nil
 }
 
-// applyConfiguredHeaders sets the headers the config holds, as a JSON object
+// applyConfiguredHeaders sets the headers the config holds, as a JSON object. A Host among them, in
+// any case, becomes the request's Host: Go sends that and ignores a Host in the header map.
 func applyConfiguredHeaders(req *http.Request, cfg *HTTPConfig) error {
 	if cfg.Headers == "" {
 		return nil
@@ -741,14 +774,54 @@ func applyConfiguredHeaders(req *http.Request, cfg *HTTPConfig) error {
 	if err != nil {
 		return fmt.Errorf("invalid headers json: %w", err)
 	}
+	host, err := hostHeader(headersMap)
+	if err != nil {
+		return err
+	}
+	if host != "" {
+		req.Host = host
+	}
 	dropLegacyContentType := isLegacyDefaultContentType(headersMap, cfg.Body)
 	for k, v := range headersMap {
 		if dropLegacyContentType && strings.EqualFold(k, "Content-Type") {
 			continue
 		}
+		if strings.EqualFold(k, "Host") {
+			continue
+		}
 		req.Header.Set(k, v)
 	}
 	return nil
+}
+
+// hostHeader is the value of the Host among headers, in any case, or "" without one. Two of them,
+// such as Host and host, are an error: a map has no order to pick one by.
+func hostHeader(headers map[string]string) (string, error) {
+	host, found := "", false
+	for k, v := range headers {
+		if !strings.EqualFold(k, "Host") {
+			continue
+		}
+		if found {
+			return "", errors.New("invalid Host header: it is set more than once")
+		}
+		// Only spaces and tabs, as around any header value: a line break stays, and is refused below
+		host, found = strings.Trim(v, " \t"), true
+	}
+	// Go would send an empty Host in place of one it can't write
+	if !httpguts.ValidHostHeader(host) {
+		return "", errors.New("invalid Host header: it has characters a host name can't have")
+	}
+	return host, nil
+}
+
+// configuredHost is the Host header the config sets on req, or "" when the request goes out with
+// the host of its URL
+func configuredHost(req *http.Request) string {
+	if req.Host == req.URL.Host {
+		return ""
+	}
+	return req.Host
 }
 
 // contentTypeByEncoding is the Content-Type that describes a request body of each encoding
@@ -797,11 +870,20 @@ func (h *HTTPExecutor) redirectPolicy(maxRedirects int) func(req *http.Request, 
 		}
 		if chainLeftOrigin(via, req) {
 			dropped := dropRedirectSecrets(req.Header)
+			// Go keeps the Host for a Location without a scheme, also for //other.example/
+			req.Host = ""
+			if configuredHost(via[0]) != "" {
+				dropped = append(dropped, "Host")
+				sort.Strings(dropped)
+			}
 			if len(dropped) > 0 && !logged {
 				logged = true
 				h.logger.Infof("redirect from %s left the origin: the check's request no longer carries the headers %s",
 					via[0].URL.Hostname(), strings.Join(dropped, ", "))
 			}
+		} else if host := configuredHost(via[0]); host != "" {
+			// Go drops the Host for a Location with a scheme, also for one on the same origin
+			req.Host = host
 		}
 		return nil
 	}
@@ -1004,8 +1086,7 @@ func (h *HTTPExecutor) setUpMTLS(cfg *HTTPConfig, proxyModel *Proxy, sender *htt
 		},
 	}
 	sender.cleanup = mtlsTransport.CloseIdleConnections
-	mtlsTransportWithProxy := buildGuardedTransport(mtlsTransport, proxyModel, h.guard)
-	mtlsTLSInterceptor := NewTLSInterceptor(mtlsTransportWithProxy)
+	mtlsTLSInterceptor := NewTLSInterceptor(buildCheckTransport(mtlsTransport, proxyModel, h.guard))
 	sender.interceptor = mtlsTLSInterceptor // Update the active interceptor for mTLS
 	sender.client.Transport = mtlsTLSInterceptor
 	return nil
