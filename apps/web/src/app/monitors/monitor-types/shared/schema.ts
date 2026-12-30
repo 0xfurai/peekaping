@@ -9,7 +9,7 @@ export const generalDefaultValues = {
 export const generalSchema = z.object({
   name: z.string(),
   // The API counts Unicode code points. A single emoji can take several.
-  icon: z.string().trim().refine(
+  icon: z.string().refine(
     (icon) => [...icon].length <= 8 && !icon.includes("\0") && !/[\r\n]/.test(icon),
     "forms.validation.monitor_icon"
   ),

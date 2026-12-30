@@ -58,6 +58,17 @@ describe("monitor type registry", () => {
     expect(monitorFormSchema.safeParse({ ...values, icon: "🌐".repeat(9) }).success).toBe(false);
   });
 
+  it("preserves non-breaking spaces in the icon when only the name changes", () => {
+    const icon = "\u00a0🌐\u00a0";
+    const saved = savedMonitor({ ...serializeMonitor(monitorTypes[0].defaultValues), icon });
+    const loaded = deserializeMonitor(saved);
+    const renamed = checkedMonitorFormSchema.parse({ ...loaded, name: "Renamed" });
+    expect(serializeMonitor(renamed)).toMatchObject({ name: "Renamed", icon });
+
+    const cleared = checkedMonitorFormSchema.parse({ ...loaded, icon: "" });
+    expect(serializeMonitor(cleared).icon).toBe("");
+  });
+
   it("lists each type once, under the type its schema declares", () => {
     const types = monitorTypes.map((definition) => definition.type);
     expect(new Set(types).size).toBe(types.length);
