@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Filtravimas pagal žymas",
     "filters": {
+      "saved_views": "Įrašyti rodiniai",
+      "view_name": "Rodinio pavadinimas",
+      "browser_only": "Rodiniai įrašomi tik šioje naršyklėje.",
       "monitor_status": "Būsena",
       "search_placeholder": "Ieškoti monitorių pagal pavadinimą..."
     },

@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "تصفية حسب العلامات",
     "filters": {
+      "saved_views": "طرق العرض المحفوظة",
+      "view_name": "اسم العرض",
+      "browser_only": "تُحفظ طرق العرض في هذا المتصفح فقط.",
       "monitor_status": "الحالة",
       "search_placeholder": "ابحث عن المراقبين بالاسم..."
     },

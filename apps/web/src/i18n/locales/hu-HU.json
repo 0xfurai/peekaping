@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Címke szerinti szűrés",
     "filters": {
+      "saved_views": "Mentett nézetek",
+      "view_name": "Nézet neve",
+      "browser_only": "A nézeteket csak ez a böngésző tárolja.",
       "monitor_status": "Állapot",
       "search_placeholder": "Keresés monitorok nevére…"
     },

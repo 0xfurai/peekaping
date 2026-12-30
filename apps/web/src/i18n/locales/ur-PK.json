@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "ٹیگز کے ذریعے فلٹرنگ",
     "filters": {
+      "saved_views": "محفوظ کردہ مناظر",
+      "view_name": "منظر کا نام",
+      "browser_only": "مناظر صرف اس براؤزر میں محفوظ ہوتے ہیں۔",
       "monitor_status": "حالت",
       "search_placeholder": "نام سے مانیٹر تلاش کریں..."
     },

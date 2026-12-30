@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "タグでフィルタリング",
     "filters": {
+      "saved_views": "保存済みのビュー",
+      "view_name": "ビュー名",
+      "browser_only": "ビューはこのブラウザーにのみ保存されます。",
       "monitor_status": "ステータス",
       "search_placeholder": "名前でモニターを検索…"
     },

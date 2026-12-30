@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Suodatus tageilla",
     "filters": {
+      "saved_views": "Tallennetut näkymät",
+      "view_name": "Näkymän nimi",
+      "browser_only": "Näkymät tallennetaan vain tähän selaimeen.",
       "monitor_status": "Tila",
       "search_placeholder": "Etsi valvontakohteita nimen perusteella..."
     },

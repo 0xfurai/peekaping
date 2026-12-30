@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Etiketlere göre filtreleme",
     "filters": {
+      "saved_views": "Kayıtlı görünümler",
+      "view_name": "Görünüm adı",
+      "browser_only": "Görünümler yalnızca bu tarayıcıda kaydedilir.",
       "monitor_status": "Durum",
       "search_placeholder": "İsimle izleyicileri ara..."
     },

@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Filtrer par tags",
     "filters": {
+      "saved_views": "Vues enregistrées",
+      "view_name": "Nom de la vue",
+      "browser_only": "Les vues sont enregistrées uniquement dans ce navigateur.",
       "monitor_status": "Statut",
       "search_placeholder": "Rechercher des moniteurs par nom..."
     },

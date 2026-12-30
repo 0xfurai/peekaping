@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "ტეგებით გაფილტვრა",
     "filters": {
+      "saved_views": "შენახული ხედები",
+      "view_name": "ხედის სახელი",
+      "browser_only": "ხედები მხოლოდ ამ ბრაუზერში ინახება.",
       "monitor_status": "სტატუსი",
       "search_placeholder": "მონიტორების სახელით ძებნა..."
     },

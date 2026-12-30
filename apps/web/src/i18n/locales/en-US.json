@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Filtering by tags",
     "filters": {
+      "saved_views": "Saved views",
+      "view_name": "View name",
+      "browser_only": "Views are saved in this browser only.",
       "monitor_status": "Status",
       "search_placeholder": "Search monitors by name..."
     },

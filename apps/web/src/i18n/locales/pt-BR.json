@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Filtrar por tags",
     "filters": {
+      "saved_views": "Visualizações salvas",
+      "view_name": "Nome da visualização",
+      "browser_only": "As visualizações são salvas apenas neste navegador.",
       "monitor_status": "Status",
       "search_placeholder": "Pesquisar monitores por nome..."
     },

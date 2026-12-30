@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Филтриране по етикети",
     "filters": {
+      "saved_views": "Запазени изгледи",
+      "view_name": "Име на изгледа",
+      "browser_only": "Изгледите се запазват само в този браузър.",
       "monitor_status": "Статус",
       "search_placeholder": "Търсене на монитори по име..."
     },

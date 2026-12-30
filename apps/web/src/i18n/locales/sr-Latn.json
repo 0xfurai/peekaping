@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Filtriranje po oznakama",
     "filters": {
+      "saved_views": "Sačuvani prikazi",
+      "view_name": "Naziv prikaza",
+      "browser_only": "Prikazi se čuvaju samo u ovom pregledaču.",
       "monitor_status": "Status",
       "search_placeholder": "Pretraži monitore po imenu..."
     },

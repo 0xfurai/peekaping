@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Filtrar por etiquetas",
     "filters": {
+      "saved_views": "Vistas guardadas",
+      "view_name": "Nombre de la vista",
+      "browser_only": "Las vistas solo se guardan en este navegador.",
       "monitor_status": "Estado",
       "search_placeholder": "Buscar monitores por nombre..."
     },

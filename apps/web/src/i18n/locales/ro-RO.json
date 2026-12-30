@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Filtrare după etichete",
     "filters": {
+      "saved_views": "Vizualizări salvate",
+      "view_name": "Numele vizualizării",
+      "browser_only": "Vizualizările se salvează doar în acest browser.",
       "monitor_status": "Stare",
       "search_placeholder": "Căutați monitoare după nume..."
     },

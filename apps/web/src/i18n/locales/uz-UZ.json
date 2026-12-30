@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Taglar bo'yicha filtr",
     "filters": {
+      "saved_views": "Saqlangan ko‘rinishlar",
+      "view_name": "Ko‘rinish nomi",
+      "browser_only": "Ko‘rinishlar faqat shu brauzerda saqlanadi.",
       "monitor_status": "Holat",
       "search_placeholder": "Monitorlarni nomi bo'yicha qidirish..."
     },

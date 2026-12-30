@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Menyaring berdasarkan tag",
     "filters": {
+      "saved_views": "Tampilan tersimpan",
+      "view_name": "Nama tampilan",
+      "browser_only": "Tampilan hanya disimpan di peramban ini.",
       "monitor_status": "Status",
       "search_placeholder": "Cari monitor berdasarkan nama..."
     },

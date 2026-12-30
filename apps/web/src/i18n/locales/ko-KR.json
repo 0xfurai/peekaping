@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "태그별 필터링",
     "filters": {
+      "saved_views": "저장된 보기",
+      "view_name": "보기 이름",
+      "browser_only": "보기는 이 브라우저에만 저장됩니다.",
       "monitor_status": "상태",
       "search_placeholder": "이름으로 모니터를 검색..."
     },

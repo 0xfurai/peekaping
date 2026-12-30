@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Filtrera efter taggar",
     "filters": {
+      "saved_views": "Sparade vyer",
+      "view_name": "Vyns namn",
+      "browser_only": "Vyer sparas bara i den här webbläsaren.",
       "monitor_status": "Status",
       "search_placeholder": "Sök monitorer efter namn..."
     },

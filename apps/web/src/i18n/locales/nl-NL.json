@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Filteren op tags",
     "filters": {
+      "saved_views": "Opgeslagen weergaven",
+      "view_name": "Naam van de weergave",
+      "browser_only": "Weergaven worden alleen in deze browser opgeslagen.",
       "monitor_status": "Status",
       "search_placeholder": "Zoek monitors op naam..."
     },

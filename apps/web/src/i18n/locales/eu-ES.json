@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Etiketekin filtratzea",
     "filters": {
+      "saved_views": "Gordetako ikuspegiak",
+      "view_name": "Ikuspegiaren izena",
+      "browser_only": "Ikuspegiak arakatzaile honetan bakarrik gordetzen dira.",
       "monitor_status": "Egoera",
       "search_placeholder": "Bilatu monitoreak izenaren arabera..."
     },

@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "按標籤篩選",
     "filters": {
+      "saved_views": "已儲存的檢視",
+      "view_name": "檢視名稱",
+      "browser_only": "檢視僅儲存在此瀏覽器中。",
       "monitor_status": "狀態",
       "search_placeholder": "搜尋監控器名稱…"
     },
