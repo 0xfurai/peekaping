@@ -426,6 +426,7 @@
       "footer_text": "Texte du pied de page",
       "heartbeat_interval": "Intervalle de heartbeat (secondes)",
       "icon_url": "URL de l'icône",
+      "monitor_icon": "Icône (émoji)",
       "monitor_name": "Nom",
       "monitor_type": "Type",
       "password": "Mot de passe",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "Veuillez saisir une adresse e‑mail valide.",
       "password_required": "Le mot de passe est requis",
+      "monitor_icon": "8 caractères maximum",
       "password_min_length": "Le mot de passe doit contenir au moins 8 caractères",
       "password_complexity": "Le mot de passe doit contenir une majuscule, une minuscule, un chiffre et un caractère spécial",
       "passwords_mismatch": "Les mots de passe ne correspondent pas"

@@ -30,6 +30,7 @@ type sqlModel struct {
 	WorkspaceID    string `bun:"workspace_id,notnull"`
 	Type           string `bun:"type,notnull"`
 	Name           string `bun:"name,notnull"`
+	Icon           string `bun:"icon,notnull"`
 	Interval       int    `bun:"interval,notnull"`
 	Timeout        int    `bun:"timeout,notnull"`
 	MaxRetries     int    `bun:"max_retries,notnull"`
@@ -421,6 +422,7 @@ func toDomainModelFromSQL(sm *sqlModel) *Model {
 		WorkspaceID:              workspace.ID(sm.WorkspaceID),
 		Type:                     sm.Type,
 		Name:                     sm.Name,
+		Icon:                     sm.Icon,
 		Interval:                 sm.Interval,
 		Timeout:                  sm.Timeout,
 		MaxRetries:               sm.MaxRetries,
@@ -487,6 +489,7 @@ func toSQLModel(m *Model) *sqlModel {
 		WorkspaceID:              string(m.WorkspaceID),
 		Type:                     m.Type,
 		Name:                     m.Name,
+		Icon:                     m.Icon,
 		Interval:                 m.Interval,
 		Timeout:                  m.Timeout,
 		MaxRetries:               m.MaxRetries,
@@ -1520,6 +1523,7 @@ func partialSets(monitor *UpdateModel) []columnSet {
 	var sets []columnSet
 	sets = setIfGiven(sets, "type", monitor.Type)
 	sets = setIfGiven(sets, "name", monitor.Name)
+	sets = setIfGiven(sets, "icon", monitor.Icon)
 	sets = setIfGiven(sets, "interval", monitor.Interval)
 	sets = setIfGiven(sets, "timeout", monitor.Timeout)
 	sets = setIfGiven(sets, "max_retries", monitor.MaxRetries)

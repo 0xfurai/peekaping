@@ -41,6 +41,7 @@ func setupTestDB(t *testing.T) *bun.DB {
 			workspace_id TEXT NOT NULL,
 			type TEXT NOT NULL,
 			name TEXT NOT NULL,
+			icon VARCHAR(8) NOT NULL DEFAULT '',
 			interval INTEGER NOT NULL,
 			timeout INTEGER NOT NULL,
 			max_retries INTEGER NOT NULL,

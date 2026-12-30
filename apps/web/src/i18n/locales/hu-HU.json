@@ -426,6 +426,7 @@
       "footer_text": "Lábléc szöveg",
       "heartbeat_interval": "Szívverési időköz (másodperc)",
       "icon_url": "Ikon URL",
+      "monitor_icon": "Ikon (emodzsi)",
       "monitor_name": "Név",
       "monitor_type": "Típus",
       "password": "Jelszó",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "Kérjük, adjon meg egy érvényes e-mail címet.",
       "password_required": "A jelszó megadása kötelező",
+      "monitor_icon": "Legfeljebb 8 karakter",
       "password_min_length": "A jelszónak legalább 8 karakterből kell állnia",
       "password_complexity": "A jelszónak tartalmaznia kell nagybetűt, kisbetűt, számot és speciális karaktert",
       "passwords_mismatch": "A jelszavak nem egyeznek"

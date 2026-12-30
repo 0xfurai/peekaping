@@ -426,6 +426,7 @@
       "footer_text": "Текст у подножју",
       "heartbeat_interval": "Интервал пулса (секунде)",
       "icon_url": "URL икона",
+      "monitor_icon": "Икона (емоџи)",
       "monitor_name": "Назив",
       "monitor_type": "Тип",
       "password": "Лозинка",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "Молимо унесите важећу адресу е-поште",
       "password_required": "Лозинка је обавезна",
+      "monitor_icon": "Највише 8 знакова",
       "password_min_length": "Лозинка мора да буде барем 8 знакова",
       "password_complexity": "Лозинка мора да садржи велико слово, мало слово, број и посебан знак",
       "passwords_mismatch": "Лозинке се не подударају"

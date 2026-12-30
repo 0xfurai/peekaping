@@ -446,6 +446,7 @@ func newCreateModel(workspaceID workspace.ID, monitorCreateDto *CreateUpdateDto,
 		WorkspaceID:    workspaceID,
 		Type:           monitorCreateDto.Type,
 		Name:           monitorCreateDto.Name,
+		Icon:           iconOr(monitorCreateDto.Icon, ""),
 		Interval:       monitorCreateDto.Interval,
 		Timeout:        monitorCreateDto.Timeout,
 		MaxRetries:     monitorCreateDto.MaxRetries,
@@ -718,6 +719,7 @@ func (mr *MonitorServiceImpl) validateFullShape(ctx context.Context, current *Mo
 	if err := mr.validateFullProbes(ctx, current, monitor); err != nil {
 		return err
 	}
+	model.Icon = iconOr(monitor.Icon, current.Icon)
 	model.DomainExpiryNotification = current.DomainExpiryNotification
 	if monitor.DomainExpiryNotification != nil {
 		model.DomainExpiryNotification = *monitor.DomainExpiryNotification
@@ -874,6 +876,7 @@ func newPartialUpdateModel(id string, monitor *PartialUpdateDto) *UpdateModel {
 		RetryInterval:  monitor.RetryInterval,
 		ResendInterval: monitor.ResendInterval,
 		UpsideDown:     monitor.UpsideDown,
+		Icon:           monitor.Icon,
 		Active:         monitor.Active,
 		Status:         monitor.Status,
 		Config:         monitor.Config,
@@ -1222,6 +1225,13 @@ func (mr *MonitorServiceImpl) requireLinks(ctx context.Context, workspaceID work
 		return fmt.Errorf("%w: %s", ErrProxyNotFound, proxyID)
 	}
 	return nil
+}
+
+func iconOr(icon *string, fallback string) string {
+	if icon == nil {
+		return fallback
+	}
+	return *icon
 }
 
 // groupNamed is the group a create names, "" for none

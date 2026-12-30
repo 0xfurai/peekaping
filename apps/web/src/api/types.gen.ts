@@ -950,6 +950,10 @@ export type MonitorCreateUpdateDto = {
    * The monitor group the monitor is in, empty for none. Omitted on create, it is in none; omitted on update, it stays where it is.
    */
   group_id?: string | null;
+  /**
+   * Text icon, such as an emoji, shown beside the name on the monitor list and public status pages. Up to 8 characters. Omit to keep it on update or send an empty string to clear it.
+   */
+  icon?: string | null;
   interval: number;
   /**
    * How many of the monitor's locations must be Down for the monitor to be Down: any (one is enough), all (every location that counts) or at_least (location_threshold of them). Omitted on create, the rule is any; omitted on update, the monitor keeps its rule. Locations whose probe is offline, or that haven't reported, don't count.
@@ -1005,6 +1009,7 @@ export type MonitorCreateUpdateDto = {
     | boolean
     | string
     | (boolean | null)
+    | (string | null)
     | (string | null)
     | number
     | ("any" | "all" | "at_least")
@@ -1101,6 +1106,7 @@ export type MonitorMonitorResponseDto = {
    * The monitor group the monitor is in, empty for none
    */
   group_id: string;
+  icon?: string;
   id: string;
   interval: number;
   last_heartbeat?: HeartbeatModel;
@@ -1212,6 +1218,10 @@ export type MonitorPartialUpdateDto = {
    * The monitor group to move the monitor into, empty for none. Omitted, the monitor stays where it is.
    */
   group_id?: string | null;
+  /**
+   * Text icon, such as an emoji, shown beside the name on the monitor list and public status pages. Up to 8 characters. Omit to keep it on update or send an empty string to clear it.
+   */
+  icon?: string | null;
   interval?: number | null;
   /**
    * How many of the monitor's locations must be Down for the monitor to be Down: any, all or at_least. Omitted, the monitor keeps its rule.
@@ -1265,6 +1275,7 @@ export type MonitorPartialUpdateDto = {
     | (boolean | null)
     | (string | null)
     | (boolean | null)
+    | (string | null)
     | (string | null)
     | (number | null)
     | ("any" | "all" | "at_least" | null)
@@ -1861,6 +1872,7 @@ export type StatusPageMonitorWithHeartbeatsAndUptimeDto = {
    */
   active: boolean;
   heartbeats: Array<StatusPagePublicHeartbeatDto> | null;
+  icon?: string;
   id: string;
   /**
    * One entry for each probe the monitor runs on, local first and then by name. Present only when the status page shows locations and the monitor runs on more than one probe.
@@ -2720,6 +2732,7 @@ export type WorkspaceportMonitor = {
   };
   domainExpiryNotification?: boolean;
   groupRef?: string;
+  icon?: string;
   interval: number;
   locationRule: string;
   locationThreshold?: number;

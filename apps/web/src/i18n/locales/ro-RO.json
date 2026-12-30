@@ -426,6 +426,7 @@
       "footer_text": "Text subsol",
       "heartbeat_interval": "Interval de puls (secunde)",
       "icon_url": "URL pictogramă",
+      "monitor_icon": "Pictogramă (emoji)",
       "monitor_name": "Nume",
       "monitor_type": "Tip",
       "password": "Parola",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "Vă rugăm să introduceți o adresă de e-mail validă",
       "password_required": "Parola este obligatorie",
+      "monitor_icon": "Cel mult 8 caractere",
       "password_min_length": "Parola trebuie să aibă cel puțin 8 caractere",
       "password_complexity": "Parola trebuie să conțină o literă mare, o literă mică, o cifră și un caracter special",
       "passwords_mismatch": "Parolele nu se potrivesc"

@@ -77,6 +77,11 @@ describe("MonitorsPage", () => {
     expect(html).not.toContain(text("common.clear_all_filters"));
   });
 
+  it("shows the monitor icon beside the name", () => {
+    const html = renderMonitors("", { limit: 20, group_id: "none" }, [monitor({ icon: "🛒" })]);
+    expect(html).toContain("🛒</bdi>Checkout API");
+  });
+
   it("queries with the URL type parameter and shows Clear all filters", () => {
     const html = renderMonitors(
       "?type=http",

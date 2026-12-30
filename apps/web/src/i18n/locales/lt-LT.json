@@ -426,6 +426,7 @@
       "footer_text": "Poraštės tekstas",
       "heartbeat_interval": "Sirdžių intervalas (sekundės)",
       "icon_url": "Piktogramos URL",
+      "monitor_icon": "Piktograma (jaustukas)",
       "monitor_name": "Pavadinimas",
       "monitor_type": "Tipas",
       "password": "slaptažodis",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "Įveskite galiojantį el. pašto adresą",
       "password_required": "Slaptažodis yra privalomas",
+      "monitor_icon": "Iki 8 simbolių",
       "password_min_length": "Slaptažodis turi būti ne trumpesnis nei 8 simboliai.",
       "password_complexity": "Slaptažodyje turi būti didžioji raidė, mažoji raidė, skaičius ir specialusis simbolis.",
       "passwords_mismatch": "Slaptažodžiai nesutampa"

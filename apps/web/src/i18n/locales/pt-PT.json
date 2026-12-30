@@ -426,6 +426,7 @@
       "footer_text": "Texto do Rodapé",
       "heartbeat_interval": "Intervalo de batimento (segundos)",
       "icon_url": "URL do ícone",
+      "monitor_icon": "Ícone (emoji)",
       "monitor_name": "Nome",
       "monitor_type": "Tipo",
       "password": "Palavra-passe",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "Introduza um endereço de e‑mail válido",
       "password_required": "A palavra-passe é obrigatória",
+      "monitor_icon": "Até 8 caracteres",
       "password_min_length": "A palavra-passe deve ter pelo menos 8 caracteres",
       "password_complexity": "A palavra-passe deve incluir uma letra maiúscula, uma minúscula, um número e um carácter especial",
       "passwords_mismatch": "As senhas não coincidem"

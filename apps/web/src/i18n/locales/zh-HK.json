@@ -426,6 +426,7 @@
       "footer_text": "頁尾文字",
       "heartbeat_interval": "心跳間隔（秒）",
       "icon_url": "圖示網址",
+      "monitor_icon": "圖示（表情符號）",
       "monitor_name": "名稱",
       "monitor_type": "類型",
       "password": "密碼",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "請輸入有效的電郵地址",
       "password_required": "必須填寫密碼",
+      "monitor_icon": "最多 8 個字元",
       "password_min_length": "密碼必須至少為 8 個字元",
       "password_complexity": "密碼必須包含大寫字母、小寫字母、數字和特殊字元",
       "passwords_mismatch": "密碼不一致"

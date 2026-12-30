@@ -10,6 +10,7 @@ export const monitorProbeIds = (data: { probe_ids?: string[] | null }): string[]
 // API left out gets the value a new monitor starts with.
 export const deserializeMonitorBase = (data: MonitorMonitorResponseDto): MonitorBaseValues => ({
   name: data.name ?? "",
+  icon: data.icon ?? "",
   group_id: data.group_id ?? "",
   interval: data.interval ?? 60,
   timeout: data.timeout ?? 16,
@@ -49,6 +50,7 @@ export const serializeMonitorBase = (
 ): Pick<
   MonitorCreateUpdateDto,
   | "name"
+  | "icon"
   | "group_id"
   | "interval"
   | "timeout"
@@ -69,6 +71,7 @@ export const serializeMonitorBase = (
   | "slow_response_consecutive"
 > => ({
   name: values.name,
+  icon: values.icon,
   // No group is no group_id: a new monitor then has none. An edit says what was chosen (group-id.ts).
   group_id: values.group_id || undefined,
   interval: values.interval,

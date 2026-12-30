@@ -106,7 +106,10 @@ export const StatusPageMonitorCard = ({
     // A row of the panel its section draws around it
     <div className="status-page-monitor space-y-3 px-5 py-4" data-testid="status-page-monitor">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="min-w-0 break-words text-left font-medium">{monitor.name}</h3>
+        <h3 className="min-w-0 break-words text-left font-medium">
+          {monitor.icon && <bdi aria-hidden="true" className="me-2">{monitor.icon}</bdi>}
+          {monitor.name}
+        </h3>
         <div className="flex shrink-0 items-center gap-4">
           <UptimeBadge uptime={monitor.uptime_24h} />
           <StatusWord status={monitorStatus || 0} testId="status-page-monitor-status">

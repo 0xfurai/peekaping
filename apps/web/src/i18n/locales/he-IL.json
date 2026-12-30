@@ -426,6 +426,7 @@
       "footer_text": "טקסט התחתית",
       "heartbeat_interval": "הפרש לב (שניות)",
       "icon_url": "URL של סמל",
+      "monitor_icon": "סמל (אמוג׳י)",
       "monitor_name": "שם",
       "monitor_type": "סוג",
       "password": "סיסמה",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "אנא הזן כתובת דוא\"ל תקפה",
       "password_required": "הסיסמה נדרשת",
+      "monitor_icon": "עד 8 תווים",
       "password_min_length": "הסיסמה חייבת להכיל לפחות 8 תווים",
       "password_complexity": "הסיסמה חייבת לכלול אות גדולה, אות קטנה, ספרה ותו מיוחד",
       "passwords_mismatch": "הסיסמאות לא תואמות"

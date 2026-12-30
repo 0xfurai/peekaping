@@ -178,6 +178,12 @@ const pageWith = (monitors: StatusPageMonitorWithHeartbeatsAndUptimeDto[]) => {
   };
 };
 
+it("renders monitor icons on the public page as plain text", () => {
+  const html = markupOf([monitor("Shop", UP, { icon: "🛒" }), monitor("Web", DOWN, { icon: "<img>" })]);
+  expect(html).toContain("🛒</bdi>Shop");
+  expect(html).toContain("&lt;img&gt;</bdi>Web");
+});
+
 const LOCATIONS = [
   { name: "Local", status: DOWN, uptime_24h: 90, heartbeats: [beat(DOWN)] },
   { name: "Paris", status: UP, uptime_24h: 100, heartbeats: [beat(UP)] },

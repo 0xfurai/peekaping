@@ -129,6 +129,7 @@ type MonitorGroup struct {
 type Monitor struct {
 	Ref               string `json:"ref"`
 	Name              string `json:"name"`
+	Icon              string `json:"icon,omitempty"`
 	Type              string `json:"type"`
 	Active            bool   `json:"active"`
 	Interval          int    `json:"interval"`

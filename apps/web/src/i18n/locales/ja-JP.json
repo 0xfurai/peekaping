@@ -426,6 +426,7 @@
       "footer_text": "フッターテキスト",
       "heartbeat_interval": "ハートビート間隔（秒）",
       "icon_url": "アイコンURL",
+      "monitor_icon": "アイコン（絵文字）",
       "monitor_name": "名前",
       "monitor_type": "タイプ",
       "password": "パスワード",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "有効なメールアドレスを入力してください",
       "password_required": "パスワードは必須です",
+      "monitor_icon": "8文字以内で入力してください",
       "password_min_length": "パスワードは8文字以上にしてください",
       "password_complexity": "パスワードには大文字、小文字、数字、特殊文字をそれぞれ1文字以上含めてください",
       "passwords_mismatch": "パスワードが一致しません"

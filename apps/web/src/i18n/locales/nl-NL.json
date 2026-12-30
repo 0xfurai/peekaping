@@ -426,6 +426,7 @@
       "footer_text": "Voettekst",
       "heartbeat_interval": "Hartslaginterval (seconden)",
       "icon_url": "Icoon-URL",
+      "monitor_icon": "Pictogram (emoji)",
       "monitor_name": "Naam",
       "monitor_type": "Type",
       "password": "Wachtwoord",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "Voer een geldig e-mailadres in.",
       "password_required": "Wachtwoord is verplicht",
+      "monitor_icon": "Maximaal 8 tekens",
       "password_min_length": "Wachtwoord moet minimaal 8 tekens bevatten.",
       "password_complexity": "Wachtwoord moet een hoofdletter, een kleine letter, een cijfer en een speciaal teken bevatten.",
       "passwords_mismatch": "Wachtwoorden komen niet overeen"

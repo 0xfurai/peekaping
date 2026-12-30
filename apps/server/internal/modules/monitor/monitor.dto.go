@@ -13,6 +13,7 @@ import (
 type CreateUpdateDto struct {
 	Type            string   `json:"type" validate:"required" example:"http"`
 	Name            string   `json:"name" validate:"required,min=3" example:"My Monitor"`
+	Icon            *string  `json:"icon,omitempty" validate:"omitempty,max=8,excludesall=\x00\r\n" doc:"Text icon, such as an emoji, shown beside the name on the monitor list and public status pages. Up to 8 characters. Omit to keep it on update or send an empty string to clear it." example:"🛒"`
 	Interval        int      `json:"interval" validate:"min=20" example:"60"`
 	MaxRetries      int      `json:"max_retries" validate:"min=0" example:"3"`
 	RetryInterval   int      `json:"retry_interval" validate:"min=20" example:"60"`
@@ -147,6 +148,7 @@ func (dto *CreateUpdateDto) pushConfig() (config map[string]json.RawMessage, tok
 
 type PartialUpdateDto struct {
 	Name            *string                  `json:"name,omitempty" example:"My Monitor"`
+	Icon            *string                  `json:"icon,omitempty" validate:"omitempty,max=8,excludesall=\x00\r\n" doc:"Text icon, such as an emoji, shown beside the name on the monitor list and public status pages. Up to 8 characters. Omit to keep it on update or send an empty string to clear it." example:"🛒"`
 	Interval        *int                     `json:"interval,omitempty" validate:"omitempty,min=20" example:"60"`
 	Timeout         *int                     `json:"timeout,omitempty" validate:"omitempty,min=16" example:"16"`
 	Type            *string                  `json:"type,omitempty" example:"http"`

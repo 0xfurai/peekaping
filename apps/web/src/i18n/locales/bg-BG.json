@@ -426,6 +426,7 @@
       "footer_text": "Текст за подвал",
       "heartbeat_interval": "Интервал на heartbeat (секунди)",
       "icon_url": "URL на иконата",
+      "monitor_icon": "Икона (емоджи)",
       "monitor_name": "Име",
       "monitor_type": "Тип",
       "password": "Парола",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "Моля, въведете валиден имейл адрес.",
       "password_required": "Паролата е задължителна",
+      "monitor_icon": "До 8 знака",
       "password_min_length": "Паролата трябва да е най-малко 8 символа.",
       "password_complexity": "Паролата трябва да съдържа главна буква, малка буква, цифра и специален знак.",
       "passwords_mismatch": "Паролите не съвпадат"

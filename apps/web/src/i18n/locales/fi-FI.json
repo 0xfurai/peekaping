@@ -426,6 +426,7 @@
       "footer_text": "Alatunnisteen teksti",
       "heartbeat_interval": "Sydämenlyöntiväli (sekuntia)",
       "icon_url": "Kuvakkeen URL",
+      "monitor_icon": "Kuvake (emoji)",
       "monitor_name": "Nimi",
       "monitor_type": "Tyyppi",
       "password": "Salasana",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "Syötä kelvollinen sähköpostiosoite",
       "password_required": "Salasana on pakollinen",
+      "monitor_icon": "Enintään 8 merkkiä",
       "password_min_length": "Salasanan tulee olla vähintään 8 merkkiä",
       "password_complexity": "Salasanassa tulee olla iso kirjain, pieni kirjain, numero ja erikoismerkki",
       "passwords_mismatch": "Salasanat eivät täsmää"

@@ -16,6 +16,7 @@ import { isServerType } from "./shared/server-types";
 const savedMonitor = (body: ReturnType<typeof serializeMonitor>): MonitorMonitorResponseDto => ({
   ...body,
   id: "monitor-1",
+  icon: body.icon ?? undefined,
   group_id: body.group_id ?? "",
   position: 0,
   config: body.config ?? "{}",
@@ -51,6 +52,12 @@ const savedMonitor = (body: ReturnType<typeof serializeMonitor>): MonitorMonitor
 });
 
 describe("monitor type registry", () => {
+  it("counts Unicode code points in monitor icons", () => {
+    const values = monitorTypes[0].defaultValues;
+    expect(monitorFormSchema.safeParse({ ...values, icon: "🌐".repeat(8) }).success).toBe(true);
+    expect(monitorFormSchema.safeParse({ ...values, icon: "🌐".repeat(9) }).success).toBe(false);
+  });
+
   it("lists each type once, under the type its schema declares", () => {
     const types = monitorTypes.map((definition) => definition.type);
     expect(new Set(types).size).toBe(types.length);
@@ -74,6 +81,22 @@ describe("monitor type registry", () => {
         expect(body.type).toBe(type);
         expect(() => JSON.parse(body.config ?? "{}")).not.toThrow();
         expect(deserializeMonitor(savedMonitor(body))).toEqual(definition.defaultValues);
+      });
+
+      it("saves and reopens the monitor icon independently of its config", () => {
+        // Several forms start with a required field empty or a placeholder address.
+        const required: Record<string, object> = {
+          "http-keyword": { keyword: "healthy" },
+          docker: { container_id: "shop" },
+          sqlserver: { database_connection_string: "Server=db;Database=shop;User Id=test;Password=test" },
+          redis: { databaseConnectionString: "redis://db:6379" },
+          rabbitmq: { username: "test", password: "test" },
+        };
+        const values = definition.schema.parse({ ...definition.defaultValues, ...required[type], icon: "👩🏽‍💻" });
+        const body = serializeMonitor(values);
+        expect(body.icon).toBe("👩🏽‍💻");
+        expect(deserializeMonitor(savedMonitor(body)).icon).toBe(body.icon);
+        expect(cloneMonitor(savedMonitor(body))?.icon).toBe(body.icon);
       });
 
       it("starts on the local probe", () => {

@@ -426,6 +426,7 @@
       "footer_text": "فوٹر ٹیکسٹ",
       "heartbeat_interval": "ہارٹ بیٹ وقفہ (ثانیہ)",
       "icon_url": "آئکن URL",
+      "monitor_icon": "آئیکن (ایموجی)",
       "monitor_name": "نام",
       "monitor_type": "قسم",
       "password": "پاس ورڈ",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "براہ کرم ایک درست ای میل ایڈریس درج کریں",
       "password_required": "پاس ورڈ ضروری ہے",
+      "monitor_icon": "زیادہ سے زیادہ 8 حروف",
       "password_min_length": "پاس ورڈ کم از کم 8 حروف کا ہونا ضروری ہے",
       "password_complexity": "پاس ورڈ میں ایک بڑا حرف، ایک چھوٹا حرف، ایک عدد اور ایک خاص علامت ہونا ضروری ہے",
       "passwords_mismatch": "پاس ورڈز مطابقت نہیں رکھتے"

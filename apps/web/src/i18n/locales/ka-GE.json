@@ -426,6 +426,7 @@
       "footer_text": "ქვედის ტექსტი",
       "heartbeat_interval": "პულსის ინტერვალი (წამის)",
       "icon_url": "ხატულას URL",
+      "monitor_icon": "ხატულა (ემოჯი)",
       "monitor_name": "სახელი",
       "monitor_type": "ტიპი",
       "password": "პაროლი",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "გთხოვთ შეიყვანეთ სწორი ელ‑ფოსტის მისამართი",
       "password_required": "პაროლი აუცილებელია",
+      "monitor_icon": "მაქსიმუმ 8 სიმბოლო",
       "password_min_length": "პაროლი უნდა იყოს მინიმუმ 8 სიმბოლო",
       "password_complexity": "პაროლი უნდა შეიცავდეს დიდ ასოს, პატარა ასოს, ციფრს და სპეციალურ სიმბოლოს",
       "passwords_mismatch": "პაროლები არ ემთხვევა"

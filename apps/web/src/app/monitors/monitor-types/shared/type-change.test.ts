@@ -21,6 +21,10 @@ describe("valuesForNewType", () => {
     expect(values.notification_ids).toEqual(["alerts", "team"]);
   });
 
+  it("keeps an icon when the monitor type changes", () => {
+    expect(valuesForNewType(tcp, { ...entered, icon: "📡" }).icon).toBe("📡");
+  });
+
   it("takes the new type's name when none was typed", () => {
     expect(valuesForNewType(tcp, { ...entered, name: "" }).name).toBe(tcp.name);
   });

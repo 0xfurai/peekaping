@@ -3,10 +3,16 @@ import { LOCAL_PROBE_ID } from "@/app/probes/components/local-probe";
 
 export const generalDefaultValues = {
   name: "My monitor",
+  icon: "",
 };
 
 export const generalSchema = z.object({
   name: z.string(),
+  // The API counts Unicode code points. A single emoji can take several.
+  icon: z.string().trim().refine(
+    (icon) => [...icon].length <= 8 && !icon.includes("\0") && !/[\r\n]/.test(icon),
+    "forms.validation.monitor_icon"
+  ),
 });
 
 // A check has to end before the next one is due, so the timeout is at most 80% of the interval.
