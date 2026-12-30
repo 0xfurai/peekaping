@@ -12,17 +12,36 @@ const view: MonitorView = {
 
 afterEach(() => vi.unstubAllGlobals());
 
-it("keeps a user's filters separate from other accounts and workspaces", () => {
+function stubStorage() {
   const items = new Map<string, string>();
+  const setItem = vi.fn((key: string, value: string) => items.set(key, value));
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => items.set(key, value),
+    setItem,
   });
+  return setItem;
+}
+
+it("keeps a user's filters separate from other accounts and workspaces", () => {
+  stubStorage();
   expect(writeViews("u1", "w1", [view])).toBe(true);
   expect(readViews("u1", "w1")).toEqual([view]);
   expect(readViews("u1", "w2")).toEqual([]);
   expect(readViews("u2", "w1")).toEqual([]);
 });
+
+it.each(["active", "status"])(
+  "preserves saved views when a new view has an invalid %s filter",
+  (filter) => {
+    const setItem = stubStorage();
+    expect(writeViews("u1", "w1", [view])).toBe(true);
+
+    const invalid = { ...view, name: "Staging", [filter]: "invalid" };
+    expect(writeViews("u1", "w1", [view, invalid])).toBe(false);
+    expect(setItem).toHaveBeenCalledTimes(1);
+    expect(readViews("u1", "w1")).toEqual([view]);
+  }
+);
 
 it.each(["{", "null", '[{}]', JSON.stringify([{ ...view, tags: 3 }])])(
   "ignores invalid stored views (%s)",

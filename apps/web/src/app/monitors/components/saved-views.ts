@@ -9,6 +9,7 @@ const view = z.object({
   type: z.string(),
   tags: z.array(z.string()),
 });
+const viewList = view.array();
 
 export type MonitorView = z.infer<typeof view>;
 
@@ -18,7 +19,7 @@ const key = (userId: string, workspaceId: string) =>
 export function readViews(userId: string, workspaceId: string): MonitorView[] {
   try {
     const stored = localStorage.getItem(key(userId, workspaceId));
-    return stored ? view.array().parse(JSON.parse(stored)) : [];
+    return stored ? viewList.parse(JSON.parse(stored)) : [];
   } catch {
     return [];
   }
@@ -26,7 +27,8 @@ export function readViews(userId: string, workspaceId: string): MonitorView[] {
 
 export function writeViews(userId: string, workspaceId: string, views: MonitorView[]): boolean {
   try {
-    localStorage.setItem(key(userId, workspaceId), JSON.stringify(views));
+    const parsed = viewList.parse(views);
+    localStorage.setItem(key(userId, workspaceId), JSON.stringify(parsed));
     return true;
   } catch {
     return false;
