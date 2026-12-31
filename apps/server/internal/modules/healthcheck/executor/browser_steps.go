@@ -96,14 +96,15 @@ const browserStepScript = `(({ action, selector = "", value = "" }) => {
 	};
 	const flat = (text) => text.replace(/\s+/g, " ").trim().toLowerCase();
 	const byText = (text) => {
-		const own = (e) => flat(e.matches("input[type=submit], input[type=button]") ? e.value : e.innerText ?? e.textContent);
-		const packed = (text) => text.replace(/\s+/g, "").toLowerCase();
-		// The text in the source is fast to read, so it picks the elements to read the shown text of
-		const having = [...body.querySelectorAll("*")].filter((e) =>
-			e.matches("input") || packed(e.textContent).includes(packed(text))
-		).filter((e) => visible(e) && own(e).includes(text));
-		const parents = new Set(having.map((e) => e.parentElement));
-		const found = having.filter((e) => !parents.has(e));
+		const buttons = "input[type=submit], input[type=button]";
+		const own = (e) => flat(e.matches(buttons) ? e.value : e.innerText ?? e.textContent);
+		// The deepest shown elements with the text. An element that isn't displayed has an innerText too.
+		const deepest = (e) => {
+			if (!own(e).includes(text)) return [];
+			const inside = [...e.children].flatMap(deepest);
+			return inside.length || !visible(e) ? inside : [e];
+		};
+		const found = [...deepest(body), ...[...body.querySelectorAll(buttons)].flatMap(deepest)];
 		return found.find((e) => own(e) === text) ?? found[0];
 	};
 	const find = () => selector.startsWith("text=")
@@ -164,8 +165,8 @@ const browserStepScript = `(({ action, selector = "", value = "" }) => {
 		return { done: true };
 	} catch (error) {
 		if (error.name === "SyntaxError") return { invalid: true };
-		// What the page throws can quote the value, which can be a password
-		return { why: action === "fill" ? "the page did not take the value" : String(error) };
+		// Not what it threw: that can quote a value that was typed, which can be a password
+		return { why: "a script of the page got in the way" };
 	}
 })(%s)`
 
@@ -180,6 +181,8 @@ type attempt struct {
 	Y    float64 `json:"y"`
 	// Invalid says that the selector is not one, so that trying again is no use
 	Invalid bool `json:"invalid"`
+	// Thrown is the error that the JavaScript of a step threw
+	Thrown string `json:"-"`
 }
 
 // try tries the step once. A test that held on a page that gave way to another one meanwhile isn't
@@ -211,8 +214,7 @@ func (p *browserPage) tryOnce(step *BrowserStep) (attempt, error) {
 	case err != nil || answer == nil:
 		return attempt{Why: pageLeft}, err
 	case answer.Exception != nil:
-		// Not what it threw: that can quote the value, which can be a password
-		return attempt{Why: "the page got in the way"}, nil
+		return attempt{Why: "a script of the page got in the way"}, nil
 	}
 	var tried attempt
 	if err := json.Unmarshal(answer.Result.Value, &tried); err != nil {
@@ -236,7 +238,7 @@ func (p *browserPage) tryScript(expression string) (attempt, error) {
 	case err != nil || answer == nil:
 		return attempt{Why: pageLeft}, err
 	case answer.Exception != nil:
-		return attempt{Why: answer.thrown()}, nil
+		return attempt{Thrown: answer.thrown()}, nil
 	}
 	return attempt{Done: answer.truthy(), Why: "it is not true"}, nil
 }
@@ -271,13 +273,12 @@ func (a *browserAnswer) truthy() bool {
 	return a.Result.Type != "undefined"
 }
 
-// thrown is the first line of the error that the script threw
+// thrown is the error that the script threw
 func (a *browserAnswer) thrown() string {
-	line, _, _ := strings.Cut(a.Exception.Exception.Description, "\n")
-	if line == "" {
-		line = a.Exception.Text
+	if a.Exception.Exception.Description == "" {
+		return a.Exception.Text
 	}
-	return "it threw " + quoteShort(line)
+	return a.Exception.Exception.Description
 }
 
 // evaluate has the browser run a script in the page. The answer is nil when the page went to another
@@ -328,7 +329,7 @@ func (c *browserCheck) runSteps(ctx context.Context, status int) (int, error) {
 		status, err = c.until(ctx, func() (bool, error) {
 			tried, err := c.page.try(step)
 			if err == nil && !tried.Done {
-				why = tried.Why
+				why = c.whyNot(tried)
 			}
 			return tried.Done, err
 		})
@@ -343,4 +344,20 @@ func (c *browserCheck) runSteps(ctx context.Context, status int) (int, error) {
 		return status, fmt.Errorf("step %d failed: %s: %w", i+1, step, err)
 	}
 	return status, nil
+}
+
+// whyNot is why a try didn't make it. An error can quote what the steps typed, which can be a password,
+// so that is taken out before the error is cut to its first line.
+func (c *browserCheck) whyNot(tried attempt) string {
+	if tried.Thrown == "" {
+		return tried.Why
+	}
+	thrown := tried.Thrown
+	for _, step := range c.cfg.Steps {
+		if step.Action == browserFill && step.Value != "" {
+			thrown = strings.ReplaceAll(thrown, step.Value, "…")
+		}
+	}
+	line, _, _ := strings.Cut(thrown, "\n")
+	return "it threw " + quoteShort(line)
 }

@@ -30,7 +30,7 @@ func stepsSite(t *testing.T) *httptest.Server {
 	html("/", `<form action="/login" method="post">
 		<input name="user"><input name="password" type="password"><button><span style="pointer-events:none">Sign <b>in</b></span></button></form>
 		<p style="display:none">Hidden text</p><div id="ad">Advert</div><a href="/broken">Broken link</a>
-		<button onclick="this.after('Bought')">Buy<span hidden>Buy</span></button><a href="/slow-failure">Slow link</a><a href="/nothing">Stay</a>
+		<button onclick="this.after('Bought')">Buy<span hidden>Buy</span> <b>it</b><span hidden>today</span> now</button><a href="/slow-failure">Slow link</a><a href="/nothing">Stay</a>
 		<form action="/slow-failure"><input type="submit" value="Slow form"></form>`)
 	mux.HandleFunc("/login", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html")
@@ -51,6 +51,8 @@ func stepsSite(t *testing.T) *httptest.Server {
 	})
 	html("/telling", `<input><script>
 		Object.defineProperty(HTMLInputElement.prototype, "value", { get() { return "" }, set(value) { throw new Error("no " + value) } })</script>`)
+	html("/telling-later", `<input><script>
+		Element.prototype.scrollIntoView = () => { throw new Error("no " + document.querySelector("input").value) }</script>`)
 	html("/app", `<div style="height:3000px"></div>
 		<select id="size"><option value="s">Small</option><option value="l">Large</option></select>
 		<input id="count" type="number"><input id="off" disabled><input id="fixed" readonly><input id="tick" type="checkbox">
@@ -113,8 +115,12 @@ func TestBrowserExecutor_RunsTheStepsOfACheck(t *testing.T) {
 		{name: "a form that leads to a slow page that fails", steps: steps{{Action: "click", Selector: "text=Slow form"}, {Action: "expect_text", Value: "Advert"}},
 			message: "at step 2, the page loaded with status: 500"},
 		{name: "a link that leads nowhere", steps: steps{{Action: "click", Selector: "text=Stay"}, {Action: "expect_text", Value: "Advert"}}, up: true},
-		{name: "a button that also has its text hidden", steps: steps{{Action: "click", Selector: "text=Buy"}, {Action: "expect_text", Value: "Bought"}}, up: true},
-		{name: "a page that tells what is typed", path: "/telling", steps: steps{{Action: "fill", Selector: "input", Value: "wrong-secret"}}, message: "the page did not take the value"},
+		{name: "a button that also has its text hidden", steps: steps{{Action: "click", Selector: "text=Buy it now"}, {Action: "expect_text", Value: "Bought"}}, up: true},
+		{name: "a page that tells what is typed", path: "/telling", steps: steps{{Action: "fill", Selector: "input", Value: "wrong-secret"}}, message: "a script of the page got in the way"},
+		{name: "a script that tells what was typed", steps: steps{{Action: "fill", Selector: "[name=user]", Value: "wrong-secret"},
+			{Action: "expect_script", Value: `(() => { throw new Error("no " + document.querySelector("[name=user]").value + " here") })()`}}, message: `it threw "Error: no … here"`},
+		{name: "a page that tells what was typed at a later step", path: "/telling-later", steps: steps{{Action: "fill", Selector: "input", Value: "wrong-secret"}, {Action: "click", Selector: "input"}},
+			message: "a script of the page got in the way"},
 		{name: "text that isn't there", steps: steps{{Action: "expect_text", Value: "Advert"}, {Action: "expect_text", Value: "Sold out"}}, message: `step 2 failed: expect the text "Sold out": it is not shown`},
 		{name: "text that is there", steps: steps{{Action: "expect_no_text", Selector: "#ad", Value: "Advert"}}, message: `step 1 failed: expect no text "Advert" in "#ad": it is shown`},
 		{name: "an element that isn't there", steps: steps{{Action: "click", Selector: "#buy"}}, message: `step 1 failed: click "#buy": no such element is shown`},
