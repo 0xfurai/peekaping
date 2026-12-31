@@ -11,6 +11,7 @@ const WATCHED_TYPES = [
   "smtp",
   "mqtt",
   "websocket",
+  "browser",
 ];
 
 // Whether domain expiry notifications have an effect for a monitor of the type

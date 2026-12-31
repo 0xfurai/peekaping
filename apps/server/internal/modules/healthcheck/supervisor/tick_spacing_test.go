@@ -208,3 +208,22 @@ func TestHealthCheckSupervisor_TheCapCanBeChangedAtRunTime(t *testing.T) {
 	s.SetChecksPerHostPerMinute(0)
 	assert.Zero(t, s.ChecksPerHostPerMinute())
 }
+
+// Checks that wait for a slot together would start together if they had taken their turns before
+func TestHandleMonitorTick_ACheckTakesItsTurnOnTheHostOnceItHasASlot(t *testing.T) {
+	s := newSpacedSupervisor(t, 60)
+	exec := &slotExecutor{stubExecutor: *upExecutor(), slot: make(chan struct{}, 1)}
+	hadSlot := false
+	s.spacer.sleep = func(context.Context, time.Duration) error {
+		hadSlot = len(exec.slot) == 1
+		return nil
+	}
+
+	for range 3 { // an interval of 8s lets a check wait 2s
+		require.NotNil(t, s.HandleMonitorTick(context.Background(), tcpMonitor("example.com", 8), exec, nil, false))
+	}
+	assert.True(t, hadSlot, "the check had its slot while it waited for its turn")
+
+	require.Nil(t, s.HandleMonitorTick(context.Background(), tcpMonitor("example.com", 8), exec, nil, false))
+	assert.Empty(t, exec.slot, "a check that is skipped for its host gives its slot back")
+}

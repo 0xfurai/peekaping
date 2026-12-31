@@ -89,7 +89,7 @@ func monitorAddress(m *monitor.Model) string {
 	}
 
 	switch m.Type {
-	case "http", "http-keyword", "http-json-query", "websocket":
+	case "http", "http-keyword", "http-json-query", "websocket", "browser":
 		return cfg.URL
 	case "tcp":
 		if cfg.Host != "" && cfg.Port > 0 {

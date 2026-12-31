@@ -30,6 +30,18 @@ An incident is only what you write. A monitor going down doesn't post one, and a
 
 In the API, `GET` and `POST /api/v1/status-pages/incidents/{id}` list and post the incidents of the status page with that ID, and `PATCH` and `DELETE /api/v1/status-pages/incidents/{id}/{incidentId}` change and delete one. The public page answers its open ones as `incidents`. The workspace export holds the incidents of each page, open and resolved.
 
+## Sections
+
+Sections split a page into named parts, such as "Website" and "Payments". Press **Add section** in the status page form, name it and add its monitors. A monitor is in one section at most.
+
+- **Order**: drag monitors to reorder them or to move them to another section, and move a section with its up and down buttons. A page without sections can have its monitors put in order too.
+- **On the public page**, the monitors in no section come first, and then each section under its heading. A section with no monitor to show is left out.
+- **Removing a section** keeps its monitors on the page, in no section.
+
+**Add group as a section** makes a section with the name of a [monitor group](./monitor-groups.md) and the monitors that the group and its inner groups hold at that moment. Later changes to the group don't change the page.
+
+In the API, `sections` on create and update is the list of sections in order, each with a `name` and its `monitor_ids`. An update replaces the whole list, and an empty one removes the sections.
+
 ## Custom CSS
 
 **Customization → Custom CSS** in the status page form holds CSS that the public page applies, on its slug and on its custom domains. The dashboard never applies it. In the API it is the `custom_css` field of a status page.

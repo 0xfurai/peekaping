@@ -1083,6 +1083,7 @@
         "sqlserver": "Microsoft SQL Server-overvågning",
         "tcp": "TCP-portovervågning",
         "websocket": "WebSocket-overvågning",
+        "browser": "Browserovervågning",
         "smtp": "SMTP-mailserverovervågning"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "Underprotokoller",
         "subprotocols_description": "Adskil flere med kommaer. Overvågningen er nede, hvis serveren ikke accepterer nogen af dem.",
         "title": "WebSocket-forbindelse"
+      },
+      "browser": {
+        "description": "Indlæser siden i Chromium, som en besøgende gør. Kræver en browser, som Peekaping kan oprette forbindelse til: angiv BROWSER_URL på serveren eller proben.",
+        "keyword_description": "Valgfrit. Siden skal vise denne tekst inden timeout, også hvis et script tilføjer den senere. Der skelnes mellem store og små bogstaver."
       },
       "smtp": {
         "authentication_title": "Godkendelse (Valgfrit)",

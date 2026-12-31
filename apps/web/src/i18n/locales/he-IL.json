@@ -1083,6 +1083,7 @@
         "sqlserver": "מעקב Microsoft SQL Server",
         "tcp": "מעקב פורט TCP",
         "websocket": "מוניטור WebSocket",
+        "browser": "מוניטור דפדפן",
         "smtp": "ניטור שרת דוא\"ל SMTP"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "תת-פרוטוקולים",
         "subprotocols_description": "הפרידו בין כמה בפסיקים. המוניטור ייחשב לא זמין אם השרת לא מקבל אף אחד מהם.",
         "title": "חיבור WebSocket"
+      },
+      "browser": {
+        "description": "טוען את הדף ב-Chromium כפי שמבקר עושה. נדרש דפדפן ש-Peekaping יכול להתחבר אליו: הגדירו את BROWSER_URL בשרת או בגשושית.",
+        "keyword_description": "אופציונלי. הדף חייב להציג את הטקסט הזה לפני תום הזמן הקצוב, גם אם סקריפט מוסיף אותו מאוחר יותר. תלוי רישיות."
       },
       "smtp": {
         "authentication_title": "אימות (אופציונלי)",

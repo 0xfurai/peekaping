@@ -1113,7 +1113,8 @@
         "snmp": "SNMP Monitor",
         "sqlserver": "Microsoft SQL Server Monitor",
         "tcp": "TCP Port Monitor",
-        "websocket": "WebSocket Monitor"
+        "websocket": "WebSocket Monitor",
+        "browser": "Browser Monitor"
       },
       "websocket": {
         "ignore_accept": "Ignore a wrong Sec-WebSocket-Accept header",
@@ -1121,6 +1122,10 @@
         "subprotocols": "Subprotocols",
         "subprotocols_description": "Separate several with commas. The monitor is Down if the server accepts none of them.",
         "title": "WebSocket Connection"
+      },
+      "browser": {
+        "description": "Loads the page in Chromium, as a visitor does. It needs a browser that Peekaping can connect to: set BROWSER_URL on the server or the probe.",
+        "keyword_description": "Optional. The page must show this text before the timeout, even if a script adds it later. Case-sensitive."
       },
       "sections": {
         "general": "What to check, and the name you'll see it under.",

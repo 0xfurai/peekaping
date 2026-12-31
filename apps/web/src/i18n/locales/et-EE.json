@@ -1083,6 +1083,7 @@
         "sqlserver": "Microsoft SQL Serveri jälgija",
         "tcp": "TCP-porti jälgija",
         "websocket": "WebSocket jälgija",
+        "browser": "Brauseri jälgija",
         "smtp": "SMTP meiliserveri monitor"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "Alamprotokollid",
         "subprotocols_description": "Eralda mitu komadega. Jälgija on maas, kui server ei aktsepteeri ühtegi neist.",
         "title": "WebSocket-ühendus"
+      },
+      "browser": {
+        "description": "Laadib lehe Chromiumis nagu külastaja. Vajab brauserit, millega Peekaping saab ühenduda: määra BROWSER_URL serveris või sondis.",
+        "keyword_description": "Valikuline. Leht peab seda teksti näitama enne ajalõppu, ka siis, kui skript lisab selle hiljem. Tõstutundlik."
       },
       "smtp": {
         "authentication_title": "Autentimine (Valikuline)",

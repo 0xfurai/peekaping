@@ -150,6 +150,8 @@ var plainMonitors = []struct {
 			`"check_cert_expiry":false,"test_open_relay":false,"expect_secure_relay":true}`},
 	{"websocket-upgrade", "websocket", 48, kumaimporttest.Row{"url": "wss://live.example.com/feed", "accepted_statuscodes_json": `["1000"]`},
 		`{"url":"wss://live.example.com/feed","headers":"","subprotocols":"","ignore_tls_errors":false,"ignore_accept_header":false}`},
+	{"real-browser", "browser", 48, kumaimporttest.Row{"url": "https://shop.example.com"},
+		`{"url":"https://shop.example.com","accepted_statuscodes":["2XX","3XX"],"keyword":"","ignore_tls_errors":false}`},
 	{"manual", "manual", 48, kumaimporttest.Row{"manual_status": 1}, `{"status":"up"}`},
 }
 
@@ -183,7 +185,7 @@ func TestMonitor_EachTypeComesOver(t *testing.T) {
 
 // AC3: a type Peekaping doesn't have is left out and named
 func TestMonitor_LeavesOutTheTypesPeekapingLacks(t *testing.T) {
-	for _, kumaType := range []string{"real-browser", "sftp", "ntp", "sip-options", "radius", "oracledb",
+	for _, kumaType := range []string{"sftp", "ntp", "sip-options", "radius", "oracledb",
 		"tailscale-ping", "system-service", "pm2", "gamedig", "steam", "globalping", "something-new", ""} {
 		t.Run(kumaType, func(t *testing.T) {
 			note := leftOut(t, kumaRow(kumaType, nil))

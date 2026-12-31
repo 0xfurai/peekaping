@@ -1083,6 +1083,7 @@
         "sqlserver": "Moniteur Microsoft SQL Server",
         "tcp": "Moniteur de port TCP",
         "websocket": "Moniteur WebSocket",
+        "browser": "Moniteur de navigateur",
         "smtp": "Moniteur de serveur de messagerie SMTP"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "Sous-protocoles",
         "subprotocols_description": "Séparez-en plusieurs par des virgules. Le moniteur est hors ligne si le serveur n'en accepte aucun.",
         "title": "Connexion WebSocket"
+      },
+      "browser": {
+        "description": "Charge la page dans Chromium, comme le fait un visiteur. Il faut un navigateur auquel Peekaping peut se connecter : définissez BROWSER_URL sur le serveur ou la sonde.",
+        "keyword_description": "Facultatif. La page doit afficher ce texte avant l'expiration du délai, même si un script l'ajoute plus tard. Sensible à la casse."
       },
       "smtp": {
         "authentication_title": "Authentification (Optionnel)",

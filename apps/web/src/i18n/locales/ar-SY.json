@@ -1083,6 +1083,7 @@
         "sqlserver": "مراقب Microsoft SQL Server",
         "tcp": "مراقبة منفذ TCP",
         "websocket": "مراقب WebSocket",
+        "browser": "مراقب المتصفح",
         "smtp": "مراقب خادم البريد SMTP"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "البروتوكولات الفرعية",
         "subprotocols_description": "افصل بين عدة بروتوكولات بفواصل. يُعد المراقب خارج الخدمة إذا لم يقبل الخادم أيًا منها.",
         "title": "اتصال WebSocket"
+      },
+      "browser": {
+        "description": "يحمّل الصفحة في Chromium كما يفعل الزائر. يحتاج إلى متصفح يمكن لـ Peekaping الاتصال به: عيّن BROWSER_URL على الخادم أو المسبار.",
+        "keyword_description": "اختياري. يجب أن تعرض الصفحة هذا النص قبل انتهاء المهلة، حتى لو أضافه برنامج نصي لاحقًا. حساس لحالة الأحرف."
       },
       "smtp": {
         "authentication_title": "المصادقة (اختياري)",

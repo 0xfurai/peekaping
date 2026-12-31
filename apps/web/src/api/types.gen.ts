@@ -943,7 +943,7 @@ export type MonitorCreateUpdateDto = {
   active?: boolean;
   config?: string;
   /**
-   * Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp, mqtt and websocket. Omitted on create, it is off; omitted on update, the monitor keeps its setting.
+   * Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp, mqtt, websocket and browser. Omitted on create, it is off; omitted on update, the monitor keeps its setting.
    */
   domain_expiry_notification?: boolean | null;
   /**
@@ -1205,7 +1205,7 @@ export type MonitorPartialUpdateDto = {
   active?: boolean | null;
   config?: string | null;
   /**
-   * Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp, mqtt and websocket. Omitted, the monitor keeps its setting.
+   * Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp, mqtt, websocket and browser. Omitted, the monitor keeps its setting.
    */
   domain_expiry_notification?: boolean | null;
   /**

@@ -152,6 +152,13 @@ type Config struct {
 	// and cloud metadata. Off by default: a self-hosted install monitors its own network.
 	BlockPrivateTargets bool `env:"BLOCK_PRIVATE_TARGETS" default:"false"`
 
+	// BrowserURL is the Chromium that the browser checks run in: the address of its debugging port,
+	// such as http://chromium:9222, or the ws:// address of a service that speaks the same protocol.
+	// Empty, the default, is none. BrowserConcurrency is how many pages are open in it at the same
+	// time. Checked by executor.ValidateBrowserSettings.
+	BrowserURL         string `env:"BROWSER_URL"`
+	BrowserConcurrency int    `env:"BROWSER_CONCURRENCY" default:"4"`
+
 	// RDAPBootstrapURL is IANA's list of the servers that say when a domain expires, for the domain
 	// expiry notifications. An install that can't reach it can name a copy.
 	RDAPBootstrapURL string `env:"RDAP_BOOTSTRAP_URL" default:"https://data.iana.org/rdap/dns.json" validate:"required,url"`
@@ -363,6 +370,9 @@ func validateAccountsAndMonitors(cfg *Config) error {
 	}
 
 	// A mistyped monitor type stops startup, with the types that exist
+	if err := executor.ValidateBrowserSettings(executor.BrowserSettings{URL: cfg.BrowserURL, Concurrency: cfg.BrowserConcurrency}); err != nil {
+		return err
+	}
 	if err := config.ValidateDisabledMonitorTypes(cfg.DisabledMonitorTypes, executor.KnownTypes()); err != nil {
 		return err
 	}
@@ -453,6 +463,8 @@ func (c *Config) ToInternalConfig() *config.Config {
 		SignupTurnstileSecret:          c.SignupTurnstileSecret,
 		DisabledMonitorTypes:           c.DisabledMonitorTypes,
 		BlockPrivateTargets:            c.BlockPrivateTargets,
+		BrowserURL:                     c.BrowserURL,
+		BrowserConcurrency:             c.BrowserConcurrency,
 		RDAPBootstrapURL:               c.RDAPBootstrapURL,
 		VerifyCustomDomains:            c.VerifyCustomDomains,
 		CustomDomainCNAMETarget:        c.CustomDomainCNAMETarget,

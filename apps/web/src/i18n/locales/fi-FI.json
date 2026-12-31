@@ -1083,6 +1083,7 @@
         "sqlserver": "Microsoft SQL Server -seurantatyökalu",
         "tcp": "TCP-portin valvonta",
         "websocket": "WebSocket-valvonta",
+        "browser": "Selainvalvonta",
         "smtp": "SMTP-postipalvelinmonitori"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "Aliprotokollat",
         "subprotocols_description": "Erota useat pilkuilla. Valvonta on alhaalla, jos palvelin ei hyväksy niistä yhtäkään.",
         "title": "WebSocket-yhteys"
+      },
+      "browser": {
+        "description": "Lataa sivun Chromiumissa kuten kävijä. Tarvitsee selaimen, johon Peekaping voi yhdistää: aseta BROWSER_URL palvelimelle tai luotaimelle.",
+        "keyword_description": "Valinnainen. Sivun on näytettävä tämä teksti ennen aikakatkaisua, vaikka skripti lisäisi sen myöhemmin. Kirjainkoolla on merkitystä."
       },
       "smtp": {
         "authentication_title": "Todennus (Valinnainen)",
