@@ -291,6 +291,9 @@ jobs:
         # Domain expiry lookups ask the e2e target, which answers for domains under .test.
         RDAP_BOOTSTRAP_URL=http://e2e-target:3033/rdap-servers
 
+        # Browser monitors load their pages in the stack's chromium service.
+        BROWSER_URL=http://chromium:9222
+
         # The local probe's token: the api stores it and the dev stack's probe service sends it. The
         # dev SQLite and PostgreSQL compose files refuse to start without it. The single images have no use
         # for it, so they don't get it.

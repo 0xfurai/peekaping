@@ -56,7 +56,7 @@ Prefer a managed host? [![Deploy on RepoCloud](https://d16t0pc4846x52.cloudfront
 
 | Category | Monitors |
 | --- | --- |
-| Web & network | HTTP/HTTPS (status code, keyword or JSON query), WebSocket, TCP, Ping (ICMP), DNS, SMTP |
+| Web & network | HTTP/HTTPS (status code, keyword or JSON query), browser (loads the page in Chromium), WebSocket, TCP, Ping (ICMP), DNS, SMTP |
 | Application & infrastructure | Push (incoming heartbeat), Docker container, gRPC, SNMP, Manual (you set the status) |
 | Databases & caches | PostgreSQL, MySQL/MariaDB, Microsoft SQL Server, MongoDB, Redis |
 | Messaging & streaming | MQTT broker, RabbitMQ, Kafka producer |

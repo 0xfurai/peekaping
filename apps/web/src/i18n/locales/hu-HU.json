@@ -1083,6 +1083,7 @@
         "sqlserver": "Microsoft SQL Server figyelő",
         "tcp": "TCP port figyelő",
         "websocket": "WebSocket monitorozó",
+        "browser": "Böngésző monitorozó",
         "smtp": "SMTP levelezőszerver monitor"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "Alprotokollok",
         "subprotocols_description": "Többet vesszővel válasszon el. A monitor leállt állapotú, ha a szerver egyiket sem fogadja el.",
         "title": "WebSocket kapcsolat"
+      },
+      "browser": {
+        "description": "Chromiumban tölti be az oldalt, ahogy egy látogató. Olyan böngésző kell hozzá, amelyhez a Peekaping csatlakozni tud: állítsa be a BROWSER_URL változót a szerveren vagy a szondán.",
+        "keyword_description": "Nem kötelező. Az oldalnak az időtúllépés előtt meg kell jelenítenie ezt a szöveget, akkor is, ha egy szkript később adja hozzá. Megkülönbözteti a kis- és nagybetűket."
       },
       "smtp": {
         "authentication_title": "Hitelesítés (Opcionális)",

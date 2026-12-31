@@ -17,7 +17,7 @@ func TestSupportedTypes_OfTheRealRegistry_Slim(t *testing.T) {
 	supported := probeclient.NewExecutors(executor.NewExecutorRegistry(nopLogger())).SupportedTypes()
 
 	assert.Equal(t, []string{
-		"dns", "http", "http-json-query", "http-keyword", "mqtt", "mysql", "ping", "postgres",
+		"browser", "dns", "http", "http-json-query", "http-keyword", "mqtt", "mysql", "ping", "postgres",
 		"rabbitmq", "redis", "smtp", "snmp", "tcp", "websocket",
 	}, supported, "every executor it has but push and manual")
 	for _, left := range []string{"docker", "kafka-producer", "sqlserver", "mongodb", "grpc-keyword"} {

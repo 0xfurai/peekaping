@@ -100,6 +100,29 @@ test('A WebSocket monitor is Up while the server accepts the upgrade, and Down w
   }
 });
 
+test('A browser monitor is Up while the page loads, and Down when its status is not accepted', async ({ page, request }) => {
+  test.setTimeout(150_000);
+  const id = randomID();
+
+  const api = await adminAPI(page);
+  const monitor = await createTypedMonitor(api, `Browser ${id}`, 'browser', {
+    url: targetURL(id),
+    accepted_statuscodes: ['2XX'],
+  });
+  try {
+    await page.goto(`/monitors/${monitor.id}`);
+    const currentStatus = page.locator('[data-slot="card"]').filter({ hasText: 'Current status' }).locator('.text-2xl');
+    await expect(currentStatus).toHaveText('Up', nextCheck);
+
+    await setTargetStatus(request, id, 503);
+    await expect(currentStatus).toHaveText('Down', nextCheck);
+    await expect(page.getByText(/the page loaded with status: 503/).first()).toBeVisible();
+  } finally {
+    await deleteCreated(api, `monitors/${monitor.id}`);
+    await api.dispose();
+  }
+});
+
 test('A manual monitor takes the status set on its page and notifies about it', async ({ page, request }) => {
   test.setTimeout(150_000);
   const id = randomID();

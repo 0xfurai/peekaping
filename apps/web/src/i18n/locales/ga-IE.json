@@ -1083,6 +1083,7 @@
         "sqlserver": "Monataoir Microsoft SQL Server",
         "tcp": "Monaitir Port TCP",
         "websocket": "Monatóireacht WebSocket",
+        "browser": "Monatóireacht Brabhsálaí",
         "smtp": "Monatóir freastalaí ríomhphoist SMTP"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "Fophrótacail",
         "subprotocols_description": "Scar cinn éagsúla le camóga. Tá an monatóir síos mura nglacann an freastalaí le ceann ar bith díobh.",
         "title": "Ceangal WebSocket"
+      },
+      "browser": {
+        "description": "Lódálann sé an leathanach in Chromium, mar a dhéanann cuairteoir. Teastaíonn brabhsálaí ar féidir le Peekaping nascadh leis: socraigh BROWSER_URL ar an bhfreastalaí nó ar an tóireadóir.",
+        "keyword_description": "Roghnach. Ní mór don leathanach an téacs seo a thaispeáint roimh an teorainn ama, fiú má chuireann script leis níos déanaí é. Cásíogair."
       },
       "smtp": {
         "authentication_title": "Fíordheimhniú (Roghnach)",

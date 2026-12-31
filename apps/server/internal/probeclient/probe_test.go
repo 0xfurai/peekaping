@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"peekaping/internal/modules/healthcheck/executor"
 	"peekaping/internal/probeclient"
 	"peekaping/internal/probeproto"
 
@@ -434,6 +435,19 @@ func TestProbe_SaysInItsHelloThatItEnforcesThePrivateTargetBlock(t *testing.T) {
 
 	require.Eventually(t, func() bool { return len(server.helloBodies()) > 0 }, 5*time.Second, time.Millisecond)
 	assert.Equal(t, true, server.helloBodies()[0]["enforces_private_target_block"])
+}
+
+// A probe is dealt browser monitors only when it has a browser to run them in
+func TestProbe_SaysInItsHelloWhetherItRunsBrowserChecks(t *testing.T) {
+	for endpoint, runs := range map[string]bool{"": false, "http://chromium:9222": true} {
+		server := newAssignmentServer(t)
+		runProbe(t, probeclient.New(probeclient.Config{URL: server.URL, Token: probeToken, Version: "0.0.48", Logger: nopLogger(),
+			FlushTimeout: 2 * time.Second, Browser: executor.BrowserSettings{URL: endpoint}}))
+		require.Eventually(t, func() bool { return len(server.helloBodies()) > 0 }, 5*time.Second, time.Millisecond)
+		types, _ := server.helloBodies()[0]["supported_types"].([]any)
+		assert.Contains(t, types, "http")
+		assert.Equal(t, runs, slices.Contains(types, any("browser")), endpoint)
+	}
 }
 
 // The server's setting is read at each hello: a probe that reconnects to a server that no longer

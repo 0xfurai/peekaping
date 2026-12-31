@@ -1083,6 +1083,7 @@
         "sqlserver": "Microsoft SQL Server nazorati",
         "tcp": "TCP Port monitori",
         "websocket": "WebSocket Kuzatuvchisi",
+        "browser": "Brauzer Kuzatuvchisi",
         "smtp": "SMTP pochta serveri monitor"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "Subprotokollar",
         "subprotocols_description": "Bir nechtasini vergul bilan ajrating. Server ularning hech birini qabul qilmasa, monitor o‘chirilgan hisoblanadi.",
         "title": "WebSocket Ulanishi"
+      },
+      "browser": {
+        "description": "Sahifani tashrif buyuruvchi kabi Chromium brauzerida yuklaydi. Peekaping ulana oladigan brauzer kerak: server yoki zondda BROWSER_URL ni sozlang.",
+        "keyword_description": "Ixtiyoriy. Skript keyinroq qoʻshsa ham, sahifa bu matnni kutish vaqti tugashidan oldin koʻrsatishi kerak. Katta-kichik harflar farqlanadi."
       },
       "smtp": {
         "authentication_title": "Autentifikatsiya (Ixtiyoriy)",

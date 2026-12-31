@@ -1083,6 +1083,7 @@
         "sqlserver": "Microsoft SQL Server-Überwachung",
         "tcp": "TCP-Port-Überwachung",
         "websocket": "WebSocket-Monitor",
+        "browser": "Browser-Monitor",
         "smtp": "SMTP-Mailserver-Monitor"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "Subprotokolle",
         "subprotocols_description": "Mehrere durch Kommas trennen. Der Monitor gilt als offline, wenn der Server keines davon akzeptiert.",
         "title": "WebSocket-Verbindung"
+      },
+      "browser": {
+        "description": "Lädt die Seite in Chromium, wie es ein Besucher tut. Braucht einen Browser, mit dem sich Peekaping verbinden kann: BROWSER_URL auf dem Server oder der Sonde setzen.",
+        "keyword_description": "Optional. Die Seite muss diesen Text vor Ablauf des Timeouts anzeigen, auch wenn ein Skript ihn erst später hinzufügt. Gross- und Kleinschreibung wird beachtet."
       },
       "smtp": {
         "authentication_title": "Authentifizierung (Optional)",

@@ -1083,6 +1083,7 @@
         "sqlserver": "微软 SQL Server 监控",
         "tcp": "TCP 端口监控",
         "websocket": "WebSocket 监控",
+        "browser": "浏览器监控",
         "smtp": "SMTP 邮件服务器监控"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "子协议",
         "subprotocols_description": "多个子协议用英文逗号分隔。如果服务器一个都不接受，监控项即为离线。",
         "title": "WebSocket 连接"
+      },
+      "browser": {
+        "description": "像访客一样在 Chromium 中加载页面。需要一个 Peekaping 能连接的浏览器：请在服务器或探针上设置 BROWSER_URL。",
+        "keyword_description": "可选。页面必须在超时之前显示此文本，脚本稍后添加的也算。区分大小写。"
       },
       "smtp": {
         "authentication_title": "身份验证（可选）",

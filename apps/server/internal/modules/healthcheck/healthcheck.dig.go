@@ -26,12 +26,18 @@ func provideGuard(cfg *config.Config) *netguard.Guard {
 type registryParams struct {
 	dig.In
 	Logger *zap.SugaredLogger
+	// Config is left out of a container that has none, which then has no browser for browser checks
+	Config *config.Config `optional:"true"`
 	// Guard is left out of a container that has none, whose checks reach everything
 	Guard *netguard.Guard `optional:"true"`
 }
 
 func provideExecutorRegistry(p registryParams) *executor.ExecutorRegistry {
-	return executor.NewExecutorRegistry(p.Logger, executor.WithGuard(p.Guard))
+	var browser executor.BrowserSettings
+	if p.Config != nil {
+		browser = executor.BrowserSettings{URL: p.Config.BrowserURL, Concurrency: p.Config.BrowserConcurrency}
+	}
+	return executor.NewExecutorRegistry(p.Logger, executor.WithGuard(p.Guard), executor.WithBrowser(browser))
 }
 
 // provideSupervisor provides the supervisor, which spaces the checks to one target host to

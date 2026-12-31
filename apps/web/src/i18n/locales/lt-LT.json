@@ -1083,6 +1083,7 @@
         "sqlserver": "Microsoft SQL Server stebėjas",
         "tcp": "TCP prievadų monitorius",
         "websocket": "WebSocket stebėtojas",
+        "browser": "Naršyklės stebėtojas",
         "smtp": "SMTP pašto serverio stebėjimas"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "Subprotokolai",
         "subprotocols_description": "Kelis atskirkite kableliais. Stebėtojas neveikia, jei serveris nepriima nė vieno iš jų.",
         "title": "WebSocket ryšys"
+      },
+      "browser": {
+        "description": "Įkelia puslapį „Chromium“ naršyklėje kaip lankytojas. Reikia naršyklės, prie kurios „Peekaping“ gali prisijungti: nustatykite BROWSER_URL serveryje arba zonde.",
+        "keyword_description": "Neprivaloma. Puslapis turi parodyti šį tekstą iki skirtojo laiko pabaigos, net jei scenarijus jį prideda vėliau. Skiriamos didžiosios ir mažosios raidės."
       },
       "smtp": {
         "authentication_title": "Autentifikacija (Neprivaloma)",

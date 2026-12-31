@@ -3,6 +3,7 @@ package main
 import (
 	"testing"
 
+	"peekaping/internal/modules/healthcheck/executor"
 	"peekaping/internal/probeclient"
 
 	"github.com/stretchr/testify/assert"
@@ -16,6 +17,7 @@ func loadConfig(t *testing.T, env map[string]string) (*Config, error) {
 	t.Helper()
 	for _, name := range []string{
 		"PEEKAPING_URL", "PROBE_TOKEN", "PROBE_ALLOW_INSECURE", "PROBE_CONCURRENCY", "PROBE_READY_ADDR", "BLOCK_PRIVATE_TARGETS", "MODE", "LOG_LEVEL",
+		"BROWSER_URL", "BROWSER_CONCURRENCY",
 	} {
 		t.Setenv(name, "")
 	}
@@ -276,4 +278,17 @@ func TestConfig_ABooleanThatIsNotOneStopsTheStartAndNamesTheVariable(t *testing.
 
 	assert.ErrorContains(t, err, `PROBE_ALLOW_INSECURE must be a boolean`)
 	assert.ErrorContains(t, err, `not "yes"`)
+}
+
+func TestConfig_Browser(t *testing.T) {
+	cfg, err := loadConfig(t, minimal())
+	require.NoError(t, err)
+	assert.Equal(t, executor.BrowserSettings{Concurrency: executor.DefaultBrowserConcurrency}, cfg.browser())
+
+	cfg, err = loadConfig(t, with(with(minimal(), "BROWSER_URL", "http://chromium:9222"), "BROWSER_CONCURRENCY", "2"))
+	require.NoError(t, err)
+	assert.Equal(t, executor.BrowserSettings{URL: "http://chromium:9222", Concurrency: 2}, cfg.browser())
+
+	_, err = loadConfig(t, with(minimal(), "BROWSER_URL", "chromium:9222"))
+	assert.ErrorContains(t, err, "BROWSER_URL must be the address")
 }

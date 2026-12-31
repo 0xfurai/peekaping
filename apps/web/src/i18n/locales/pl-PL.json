@@ -1083,6 +1083,7 @@
         "sqlserver": "Monitor Microsoft SQL Server",
         "tcp": "Monitor portu TCP",
         "websocket": "Monitor WebSocket",
+        "browser": "Monitor przeglądarki",
         "smtp": "Monitor serwera pocztowego SMTP"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "Podprotokoły",
         "subprotocols_description": "Kilka oddziel przecinkami. Monitor nie działa, jeśli serwer nie zaakceptuje żadnego z nich.",
         "title": "Połączenie WebSocket"
+      },
+      "browser": {
+        "description": "Wczytuje stronę w Chromium, tak jak robi to odwiedzający. Wymaga przeglądarki, z którą Peekaping może się połączyć: ustaw BROWSER_URL na serwerze lub sondzie.",
+        "keyword_description": "Opcjonalne. Strona musi wyświetlić ten tekst przed upływem limitu czasu, nawet jeśli skrypt doda go później. Wielkość liter ma znaczenie."
       },
       "smtp": {
         "authentication_title": "Uwierzytelnianie (Opcjonalne)",

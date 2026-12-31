@@ -1083,6 +1083,7 @@
         "sqlserver": "Monitor de Microsoft SQL Server",
         "tcp": "Monitor de puerto TCP",
         "websocket": "Monitor de WebSocket",
+        "browser": "Monitor de navegador",
         "smtp": "Monitor de servidor de correo SMTP"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "Subprotocolos",
         "subprotocols_description": "Separa varios con comas. El monitor se considera caído si el servidor no acepta ninguno.",
         "title": "Conexión WebSocket"
+      },
+      "browser": {
+        "description": "Carga la página en Chromium, como lo hace un visitante. Necesita un navegador al que Peekaping pueda conectarse: define BROWSER_URL en el servidor o en la sonda.",
+        "keyword_description": "Opcional. La página debe mostrar este texto antes de que se agote el tiempo de espera, aunque un script lo añada después. Distingue mayúsculas y minúsculas."
       },
       "smtp": {
         "authentication_title": "Autenticación (Opcional)",

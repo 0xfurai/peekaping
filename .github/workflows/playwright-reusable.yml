@@ -64,6 +64,9 @@ jobs:
         # Domain expiry lookups ask the e2e target, which answers for domains under .test.
         RDAP_BOOTSTRAP_URL=http://e2e-target:3033/rdap-servers
 
+        # Browser monitors load their pages in the stack's chromium service.
+        BROWSER_URL=http://chromium:9222
+
         # The local probe's token: the api stores it and the stack's probe service sends it. The
         # SQLite and PostgreSQL compose files refuse to start without it.
         PROBE_BOOTSTRAP_TOKEN=e2e-local-probe-token-0123456789abcdef0123456789
@@ -234,6 +237,7 @@ jobs:
         docker run -d --name e2e-target --network peekaping-e2e -p 3033:3033 \
           -v "$(pwd)/e2e/fake-target:/srv:ro" \
           node:22-alpine node /srv/server.mjs
+        docker run -d --name chromium --network peekaping-e2e --init --shm-size 512m chromedp/headless-shell:stable
 
     # The official image, beside the single image on the peekaping-e2e network, which reaches it by
     # the name peekaping-single-test-postgres-db
@@ -269,6 +273,8 @@ jobs:
           -e PROBE_OFFLINE_AFTER=2m
           # Domain expiry lookups ask the e2e target, which answers for domains under .test.
           -e RDAP_BOOTSTRAP_URL=http://e2e-target:3033/rdap-servers
+          # Browser monitors load their pages in the chromium container.
+          -e BROWSER_URL=http://chromium:9222
         )
 
         case "${{ matrix.database }}" in

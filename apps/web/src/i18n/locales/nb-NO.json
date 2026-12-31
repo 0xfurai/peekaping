@@ -1083,6 +1083,7 @@
         "sqlserver": "Microsoft SQL Server-overvåker",
         "tcp": "TCP-portmonitor",
         "websocket": "WebSocket-overvåking",
+        "browser": "Nettleserovervåking",
         "smtp": "SMTP-postservermonitor"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "Underprotokoller",
         "subprotocols_description": "Skill flere med komma. Overvåkingen er nede hvis serveren ikke godtar noen av dem.",
         "title": "WebSocket-tilkobling"
+      },
+      "browser": {
+        "description": "Laster siden i Chromium, slik en besøkende gjør. Trenger en nettleser som Peekaping kan koble til: angi BROWSER_URL på serveren eller proben.",
+        "keyword_description": "Valgfritt. Siden må vise denne teksten før tidsavbruddet, også hvis et skript legger den til senere. Skiller mellom store og små bokstaver."
       },
       "smtp": {
         "authentication_title": "Autentisering (Valgfritt)",

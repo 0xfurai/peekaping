@@ -51,6 +51,11 @@ const monitorForms: Record<string, MonitorForm> = {
     inputs: { url: targetWebSocketURL('monitor-crud'), headers: '{"X-Test": "1"}', subprotocols: 'mqtt, graphql-ws' },
     checkboxes: { 'Ignore TLS/SSL errors': true, 'Ignore a wrong Sec-WebSocket-Accept header': true },
   },
+  Browser: {
+    option: 'Browser Monitor',
+    inputs: { url: targetURL('monitor-crud'), keyword: 'up' },
+    checkboxes: { 'Ignore TLS/SSL errors': true },
+  },
   Ping: {
     option: 'Ping Monitor (ICMP)',
     inputs: { host: targetHost, packet_size: 32 },

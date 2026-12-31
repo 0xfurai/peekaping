@@ -1083,6 +1083,7 @@
         "sqlserver": "微軟 SQL 伺服器 監控",
         "tcp": "TCP 端口監控",
         "websocket": "WebSocket 監控",
+        "browser": "瀏覽器監控",
         "smtp": "SMTP 郵件伺服器監控"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "子協定",
         "subprotocols_description": "多個子協定以逗號分隔。如伺服器一個都不接受，監控即為宕機。",
         "title": "WebSocket 連線"
+      },
+      "browser": {
+        "description": "像訪客一樣在 Chromium 中載入頁面。需要一個 Peekaping 能連接的瀏覽器：請在伺服器或探針上設定 BROWSER_URL。",
+        "keyword_description": "可選。頁面必須在逾時前顯示此文字，即使由指令碼稍後加入亦可。區分大小寫。"
       },
       "smtp": {
         "authentication_title": "身份驗證（選填）",

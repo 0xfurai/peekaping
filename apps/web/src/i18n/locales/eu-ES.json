@@ -1083,6 +1083,7 @@
         "sqlserver": "Microsoft SQL Server Monitorea",
         "tcp": "TCP atalearen monitorea",
         "websocket": "WebSocket Monitorea",
+        "browser": "Nabigatzaile monitorea",
         "smtp": "SMTP posta zerbitzariaren monitorea"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "Azpiprotokoloak",
         "subprotocols_description": "Bereizi bat baino gehiago komaz. Monitorea behera dago zerbitzariak bat ere onartzen ez badu.",
         "title": "WebSocket konexioa"
+      },
+      "browser": {
+        "description": "Orria Chromiumen kargatzen du, bisitari batek bezala. Peekaping konektatu daitekeen nabigatzaile bat behar du: ezarri BROWSER_URL zerbitzarian edo zundan.",
+        "keyword_description": "Aukerakoa. Orriak testu hau erakutsi behar du denbora-muga amaitu aurretik, script batek geroago gehitzen badu ere. Maiuskulak eta minuskulak bereizten ditu."
       },
       "smtp": {
         "authentication_title": "Autentifikazioa (Aukerakoa)",

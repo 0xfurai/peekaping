@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- feat: a browser monitor loads a page in Chromium, as a visitor does. It is Up when the page has loaded with an accepted status and, if you set a keyword, shows that text, also when a script adds it. Chromium is not in the Peekaping images: run one beside Peekaping and set `BROWSER_URL` on the server, or on the probe that runs the monitor. Browser monitors come over with an import. See [Browser monitors](apps/docs/docs/browser-monitor.md) (PP-417, #804)
+
 ### Changed
 
 ### Fixed

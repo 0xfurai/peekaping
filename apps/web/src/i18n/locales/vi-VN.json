@@ -1083,7 +1083,8 @@
         "snmp": "Giám sát SNMP",
         "sqlserver": "Giám sát Microsoft SQL Server",
         "tcp": "Giám sát cổng TCP",
-        "websocket": "Giám sát WebSocket"
+        "websocket": "Giám sát WebSocket",
+        "browser": "Giám sát trình duyệt"
       },
       "websocket": {
         "ignore_accept": "Bỏ qua tiêu đề Sec-WebSocket-Accept sai",
@@ -1091,6 +1092,10 @@
         "subprotocols": "Giao thức con",
         "subprotocols_description": "Phân tách nhiều mục bằng dấu phẩy. Giám sát bị ngừng nếu máy chủ không chấp nhận mục nào.",
         "title": "Kết nối WebSocket"
+      },
+      "browser": {
+        "description": "Tải trang trong Chromium như một khách truy cập. Cần một trình duyệt mà Peekaping có thể kết nối: đặt BROWSER_URL trên máy chủ hoặc đầu dò.",
+        "keyword_description": "Tùy chọn. Trang phải hiển thị văn bản này trước khi hết thời gian chờ, kể cả khi một tập lệnh thêm vào sau. Phân biệt chữ hoa chữ thường."
       },
       "smtp": {
         "authentication_title": "Xác thực (Tùy chọn)",

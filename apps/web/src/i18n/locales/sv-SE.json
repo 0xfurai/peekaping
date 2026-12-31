@@ -1083,6 +1083,7 @@
         "sqlserver": "Microsoft SQL Server-övervakning",
         "tcp": "TCP-portövervakning",
         "websocket": "WebSocket-övervakning",
+        "browser": "Webbläsarövervakning",
         "smtp": "SMTP-mailservermonitor"
       },
       "websocket": {
@@ -1091,6 +1092,10 @@
         "subprotocols": "Underprotokoll",
         "subprotocols_description": "Avgränsa flera med kommatecken. Övervakningen är nere om servern inte godtar något av dem.",
         "title": "WebSocket-anslutning"
+      },
+      "browser": {
+        "description": "Läser in sidan i Chromium, som en besökare gör. Kräver en webbläsare som Peekaping kan ansluta till: ange BROWSER_URL på servern eller sonden.",
+        "keyword_description": "Valfritt. Sidan måste visa den här texten före tidsgränsen, även om ett skript lägger till den senare. Skiftlägeskänsligt."
       },
       "smtp": {
         "authentication_title": "Autentisering (Valfritt)",
