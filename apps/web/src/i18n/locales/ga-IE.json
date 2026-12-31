@@ -1094,8 +1094,29 @@
         "title": "Ceangal WebSocket"
       },
       "browser": {
+        "actions": {
+          "click": "Cliceáil ar eilimint",
+          "expect_element": "Tá an eilimint le feiceáil",
+          "expect_no_element": "Níl an eilimint le feiceáil",
+          "expect_no_text": "Níl an téacs le feiceáil",
+          "expect_script": "Tá an JavaScript fíor",
+          "expect_text": "Tá an téacs le feiceáil",
+          "expect_url": "Tá sa seoladh",
+          "fill": "Líon isteach réimse"
+        },
+        "add_step": "Cuir céim leis",
         "description": "Lódálann sé an leathanach in Chromium, mar a dhéanann cuairteoir. Teastaíonn brabhsálaí ar féidir le Peekaping nascadh leis: socraigh BROWSER_URL ar an bhfreastalaí nó ar an tóireadóir.",
-        "keyword_description": "Roghnach. Ní mór don leathanach an téacs seo a thaispeáint roimh an teorainn ama, fiú má chuireann script leis níos déanaí é. Cásíogair."
+        "element": "Eilimint",
+        "element_description": "Ainmnigh eilimint le roghnóir CSS, mar shampla #login, nó lena téacs, mar shampla text=Sign in.",
+        "element_optional": "Eilimint (roghnach)",
+        "keyword_description": "Roghnach. Ní mór don leathanach an téacs seo a thaispeáint roimh an teorainn ama, fiú má chuireann script leis níos déanaí é. Cásíogair.",
+        "move_down": "Bog céim {{number}} síos",
+        "move_up": "Bog céim {{number}} suas",
+        "remove_step": "Bain céim {{number}}",
+        "step": "Céim {{number}}",
+        "steps_description": "Roghnach. Céimeanna a ritear in ord nuair atá an leathanach lódáilte. Teipeann ar an tseiceáil má theipeann ar cheann acu.",
+        "steps_title": "Tástálacha",
+        "value": "Luach"
       },
       "smtp": {
         "authentication_title": "Fíordheimhniú (Roghnach)",

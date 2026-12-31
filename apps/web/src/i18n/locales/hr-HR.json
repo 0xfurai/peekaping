@@ -1094,8 +1094,29 @@
         "title": "WebSocket veza"
       },
       "browser": {
+        "actions": {
+          "click": "Klikni element",
+          "expect_element": "Element je prikazan",
+          "expect_no_element": "Element nije prikazan",
+          "expect_no_text": "Tekst nije prikazan",
+          "expect_script": "JavaScript je istinit",
+          "expect_text": "Tekst je prikazan",
+          "expect_url": "Adresa sadrži",
+          "fill": "Ispuni polje"
+        },
+        "add_step": "Dodaj korak",
         "description": "Učitava stranicu u Chromiumu kao posjetitelj. Treba preglednik s kojim se Peekaping može povezati: postavite BROWSER_URL na poslužitelju ili sondi.",
-        "keyword_description": "Neobavezno. Stranica mora prikazati ovaj tekst prije isteka vremena, čak i ako ga skripta doda kasnije. Razlikuje velika i mala slova."
+        "element": "Element",
+        "element_description": "Navedite element CSS selektorom, primjerice #login, ili njegovim tekstom, primjerice text=Sign in.",
+        "element_optional": "Element (neobavezno)",
+        "keyword_description": "Neobavezno. Stranica mora prikazati ovaj tekst prije isteka vremena, čak i ako ga skripta doda kasnije. Razlikuje velika i mala slova.",
+        "move_down": "Pomakni korak {{number}} dolje",
+        "move_up": "Pomakni korak {{number}} gore",
+        "remove_step": "Ukloni korak {{number}}",
+        "step": "Korak {{number}}",
+        "steps_description": "Neobavezno. Koraci koji se izvode redom nakon učitavanja stranice. Provjera ne uspijeva ako jedan od njih ne uspije.",
+        "steps_title": "Testovi",
+        "value": "Vrijednost"
       },
       "smtp": {
         "authentication_title": "Autentifikacija (Opcionalno)",

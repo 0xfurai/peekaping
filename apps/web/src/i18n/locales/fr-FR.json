@@ -1094,8 +1094,29 @@
         "title": "Connexion WebSocket"
       },
       "browser": {
+        "actions": {
+          "click": "Cliquer sur un élément",
+          "expect_element": "L'élément est affiché",
+          "expect_no_element": "L'élément n'est pas affiché",
+          "expect_no_text": "Le texte n'est pas affiché",
+          "expect_script": "Le JavaScript est vrai",
+          "expect_text": "Le texte est affiché",
+          "expect_url": "L'adresse contient",
+          "fill": "Remplir un champ"
+        },
+        "add_step": "Ajouter une étape",
         "description": "Charge la page dans Chromium, comme le fait un visiteur. Il faut un navigateur auquel Peekaping peut se connecter : définissez BROWSER_URL sur le serveur ou la sonde.",
-        "keyword_description": "Facultatif. La page doit afficher ce texte avant l'expiration du délai, même si un script l'ajoute plus tard. Sensible à la casse."
+        "element": "Élément",
+        "element_description": "Désignez un élément par un sélecteur CSS, comme #login, ou par son texte, comme text=Sign in.",
+        "element_optional": "Élément (facultatif)",
+        "keyword_description": "Facultatif. La page doit afficher ce texte avant l'expiration du délai, même si un script l'ajoute plus tard. Sensible à la casse.",
+        "move_down": "Descendre l'étape {{number}}",
+        "move_up": "Monter l'étape {{number}}",
+        "remove_step": "Retirer l'étape {{number}}",
+        "step": "Étape {{number}}",
+        "steps_description": "Facultatif. Étapes exécutées dans l'ordre une fois la page chargée. La vérification échoue si l'une d'elles échoue.",
+        "steps_title": "Tests",
+        "value": "Valeur"
       },
       "smtp": {
         "authentication_title": "Authentification (Optionnel)",

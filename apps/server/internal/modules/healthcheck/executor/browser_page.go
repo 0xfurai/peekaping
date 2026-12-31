@@ -19,11 +19,6 @@ const (
 	browserMessageLimit = 32 << 20
 	// browserCloseWait is how long the messages that end a check may take to be written
 	browserCloseWait = time.Second
-	// showsTextScript looks for a text on the page. innerText leaves hidden text out, except when the
-	// body itself is not displayed: then it is all of the body's text.
-	showsTextScript = `!!document.body &&
-		[document.documentElement, document.body].every((e) => getComputedStyle(e).display !== "none") &&
-		document.body.innerText.includes(%s)`
 )
 
 // browserMessage is a message of the Chrome DevTools Protocol, either way: a command, its answer or
@@ -192,20 +187,20 @@ func (p *browserPage) ignoreTLSErrors() error {
 	return p.call("Security.setIgnoreCertificateErrors", map[string]any{"ignore": true}, nil)
 }
 
-// load goes to the URL and waits until the page has loaded, as settle does
-func (p *browserPage) load(target string) (int, error) {
+// load goes to the URL. settle then waits until the page has loaded.
+func (p *browserPage) load(target string) error {
 	var navigation struct {
 		LoaderID  string `json:"loaderId"`
 		ErrorText string `json:"errorText"`
 	}
 	if err := p.call("Page.navigate", map[string]any{"url": target}, &navigation); err != nil {
-		return 0, err
+		return err
 	}
 	if navigation.ErrorText != "" {
-		return 0, errors.New(navigation.ErrorText)
+		return errors.New(navigation.ErrorText)
 	}
 	p.document = navigation.LoaderID
-	return p.settle()
+	return nil
 }
 
 // settle waits for the load event of the page and returns the HTTP status of the page. A page that
@@ -219,30 +214,9 @@ func (p *browserPage) settle() (int, error) {
 	return p.statuses[p.document], nil
 }
 
-// shows reports whether the text is on the page as a person sees it: a text that is hidden, or only
-// in the page's source, is not. It is false while the page has no content yet, and when the page
-// gave way to another one, which has a status of its own, during the look.
-func (p *browserPage) shows(text string) (bool, error) {
-	quoted, err := json.Marshal(text)
-	if err != nil {
-		return false, err
-	}
-	document := p.document
-	var evaluated struct {
-		Result struct {
-			Value any `json:"value"`
-		} `json:"result"`
-	}
-	err = p.call("Runtime.evaluate", map[string]any{
-		"expression":    fmt.Sprintf(showsTextScript, quoted),
-		"returnByValue": true,
-	}, &evaluated)
-	var refused *browserRefusal
-	if errors.As(err, &refused) {
-		// The page is on its way to another one, which has no content yet
-		return false, nil
-	}
-	return evaluated.Result.Value == true && p.document == document, err
+// focus makes the page behave as the one in front, since only that one has a focused field
+func (p *browserPage) focus() error {
+	return p.call("Emulation.setFocusEmulationEnabled", map[string]any{"enabled": true}, nil)
 }
 
 // close drops the page and the connection

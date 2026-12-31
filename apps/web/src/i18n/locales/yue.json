@@ -1094,8 +1094,29 @@
         "title": "WebSocket 連線"
       },
       "browser": {
+        "actions": {
+          "click": "撳一個元素",
+          "expect_element": "有顯示元素",
+          "expect_no_element": "冇顯示元素",
+          "expect_no_text": "冇顯示文字",
+          "expect_script": "JavaScript 為真",
+          "expect_text": "有顯示文字",
+          "expect_url": "網址包含",
+          "fill": "填寫欄位"
+        },
+        "add_step": "加步驟",
         "description": "好似訪客咁喺 Chromium 載入網頁。需要一個 Peekaping 連得到嘅瀏覽器：喺伺服器或者探針設定 BROWSER_URL。",
-        "keyword_description": "可選。網頁要喺逾時之前顯示呢段文字，就算係腳本之後先加上去都得。區分大小寫。"
+        "element": "元素",
+        "element_description": "用 CSS 選擇器（例如 #login）或者元素嘅文字（例如 text=Sign in）指定元素。",
+        "element_optional": "元素（可選）",
+        "keyword_description": "可選。網頁要喺逾時之前顯示呢段文字，就算係腳本之後先加上去都得。區分大小寫。",
+        "move_down": "將步驟 {{number}} 移落",
+        "move_up": "將步驟 {{number}} 移上",
+        "remove_step": "移除步驟 {{number}}",
+        "step": "步驟 {{number}}",
+        "steps_description": "可選。網頁載入之後順次序執行嘅步驟。其中一步失敗，檢查就會失敗。",
+        "steps_title": "測試",
+        "value": "值"
       },
       "smtp": {
         "authentication_title": "身份驗證（可選）",

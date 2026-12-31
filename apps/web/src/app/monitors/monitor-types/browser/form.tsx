@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useMonitorFormContext } from "../../context/monitor-form-context";
 import AcceptedStatusCodes from "../http/accepted-status-codes-field";
+import StepsField from "./steps-field";
 import General from "../shared/general";
 import Intervals from "../shared/intervals";
 import LocationRule from "../shared/location-rule";
@@ -75,6 +76,13 @@ const BrowserForm = () => {
             </FormItem>
           )}
         />
+      </FormSection>
+
+      <FormSection
+        title={t("monitors.form.browser.steps_title")}
+        description={t("monitors.form.browser.steps_description")}
+      >
+        <StepsField />
       </FormSection>
 
       <FormSection title={t("monitors.form.sections.organize_title")}>

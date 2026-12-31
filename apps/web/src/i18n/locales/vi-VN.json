@@ -1094,8 +1094,29 @@
         "title": "Kết nối WebSocket"
       },
       "browser": {
+        "actions": {
+          "click": "Nhấp vào phần tử",
+          "expect_element": "Phần tử được hiển thị",
+          "expect_no_element": "Phần tử không được hiển thị",
+          "expect_no_text": "Văn bản không được hiển thị",
+          "expect_script": "JavaScript là đúng",
+          "expect_text": "Văn bản được hiển thị",
+          "expect_url": "Địa chỉ chứa",
+          "fill": "Điền vào trường"
+        },
+        "add_step": "Thêm bước",
         "description": "Tải trang trong Chromium như một khách truy cập. Cần một trình duyệt mà Peekaping có thể kết nối: đặt BROWSER_URL trên máy chủ hoặc đầu dò.",
-        "keyword_description": "Tùy chọn. Trang phải hiển thị văn bản này trước khi hết thời gian chờ, kể cả khi một tập lệnh thêm vào sau. Phân biệt chữ hoa chữ thường."
+        "element": "Phần tử",
+        "element_description": "Chỉ định phần tử bằng bộ chọn CSS, như #login, hoặc bằng văn bản của nó, như text=Sign in.",
+        "element_optional": "Phần tử (tùy chọn)",
+        "keyword_description": "Tùy chọn. Trang phải hiển thị văn bản này trước khi hết thời gian chờ, kể cả khi một tập lệnh thêm vào sau. Phân biệt chữ hoa chữ thường.",
+        "move_down": "Chuyển bước {{number}} xuống",
+        "move_up": "Chuyển bước {{number}} lên",
+        "remove_step": "Xóa bước {{number}}",
+        "step": "Bước {{number}}",
+        "steps_description": "Tùy chọn. Các bước chạy lần lượt sau khi trang đã tải. Lần kiểm tra thất bại nếu một bước thất bại.",
+        "steps_title": "Kiểm thử",
+        "value": "Giá trị"
       },
       "smtp": {
         "authentication_title": "Xác thực (Tùy chọn)",

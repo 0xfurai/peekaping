@@ -1094,8 +1094,29 @@
         "title": "WebSocket 연결"
       },
       "browser": {
+        "actions": {
+          "click": "요소 클릭",
+          "expect_element": "요소가 표시됨",
+          "expect_no_element": "요소가 표시되지 않음",
+          "expect_no_text": "텍스트가 표시되지 않음",
+          "expect_script": "JavaScript가 참임",
+          "expect_text": "텍스트가 표시됨",
+          "expect_url": "주소에 포함됨",
+          "fill": "필드 입력"
+        },
+        "add_step": "단계 추가",
         "description": "방문자처럼 Chromium에서 페이지를 불러옵니다. Peekaping이 연결할 수 있는 브라우저가 필요합니다. 서버나 프로브에 BROWSER_URL을 설정하세요.",
-        "keyword_description": "선택 사항입니다. 스크립트가 나중에 추가하더라도 시간 초과 전에 페이지에 이 텍스트가 표시되어야 합니다. 대소문자를 구분합니다."
+        "element": "요소",
+        "element_description": "요소는 #login 같은 CSS 선택자나 text=Sign in 같은 텍스트로 지정하세요.",
+        "element_optional": "요소(선택 사항)",
+        "keyword_description": "선택 사항입니다. 스크립트가 나중에 추가하더라도 시간 초과 전에 페이지에 이 텍스트가 표시되어야 합니다. 대소문자를 구분합니다.",
+        "move_down": "{{number}}단계 아래로 이동",
+        "move_up": "{{number}}단계 위로 이동",
+        "remove_step": "{{number}}단계 제거",
+        "step": "{{number}}단계",
+        "steps_description": "선택 사항입니다. 페이지가 로드된 후 순서대로 실행되는 단계입니다. 하나라도 실패하면 검사가 실패합니다.",
+        "steps_title": "테스트",
+        "value": "값"
       },
       "smtp": {
         "authentication_title": "인증 (선택사항)",

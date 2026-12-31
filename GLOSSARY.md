@@ -38,7 +38,7 @@ _Avoid_: Passive monitor, heartbeat monitor
 A monitor that checks nothing. A person sets its status, Up or Down, in the monitor's form or on its page, and it keeps that status until someone changes it.
 
 **Browser monitor**:
-A monitor that loads a page in Chromium, as a visitor's browser does, and is Up when the page has loaded with an accepted status and shows the keyword, if it has one. The browser is not part of Peekaping: the process that checks the monitor connects to the one its `BROWSER_URL` names. A probe without one doesn't run the type, and nothing runs it while the private target block is on.
+A monitor that loads a page in Chromium, as a visitor's browser does, and is Up when the page has loaded with an accepted status and shows the keyword, if it has one. It can have steps, such as a click or a text that must be shown, which run in order on the loaded page and must all pass. The browser is not part of Peekaping: the process that checks the monitor connects to the one its `BROWSER_URL` names. A probe without one doesn't run the type, and nothing runs it while the private target block is on.
 _Avoid_: Real browser, synthetic monitor, headless check
 
 **Push URL**:

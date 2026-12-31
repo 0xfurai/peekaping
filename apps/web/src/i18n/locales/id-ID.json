@@ -1094,8 +1094,29 @@
         "title": "Koneksi WebSocket"
       },
       "browser": {
+        "actions": {
+          "click": "Klik elemen",
+          "expect_element": "Elemen ditampilkan",
+          "expect_no_element": "Elemen tidak ditampilkan",
+          "expect_no_text": "Teks tidak ditampilkan",
+          "expect_script": "JavaScript bernilai benar",
+          "expect_text": "Teks ditampilkan",
+          "expect_url": "Alamat berisi",
+          "fill": "Isi kolom"
+        },
+        "add_step": "Tambah langkah",
         "description": "Memuat halaman di Chromium seperti yang dilakukan pengunjung. Memerlukan browser yang dapat dihubungi Peekaping: atur BROWSER_URL di server atau probe.",
-        "keyword_description": "Opsional. Halaman harus menampilkan teks ini sebelum batas waktu habis, meskipun skrip menambahkannya belakangan. Peka huruf besar/kecil."
+        "element": "Elemen",
+        "element_description": "Tentukan elemen dengan selektor CSS, seperti #login, atau dengan teksnya, seperti text=Sign in.",
+        "element_optional": "Elemen (opsional)",
+        "keyword_description": "Opsional. Halaman harus menampilkan teks ini sebelum batas waktu habis, meskipun skrip menambahkannya belakangan. Peka huruf besar/kecil.",
+        "move_down": "Turunkan langkah {{number}}",
+        "move_up": "Naikkan langkah {{number}}",
+        "remove_step": "Hapus langkah {{number}}",
+        "step": "Langkah {{number}}",
+        "steps_description": "Opsional. Langkah yang dijalankan berurutan setelah halaman dimuat. Pemeriksaan gagal jika salah satunya gagal.",
+        "steps_title": "Pengujian",
+        "value": "Nilai"
       },
       "smtp": {
         "authentication_title": "Autentikasi (Opsional)",

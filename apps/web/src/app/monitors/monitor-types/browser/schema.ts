@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_STEPS, stepSchema } from "./steps";
 import { monitorBaseSchema, monitorBaseDefaultValues } from "../shared/schema";
 
 // Whether the text is an http:// or https:// URL with a host, as the server checks it. The browser
@@ -20,6 +21,7 @@ export const browserSchema = z
     accepted_statuscodes: z.array(z.string()).min(1, { message: "Required" }).optional(),
     keyword: z.string().optional(),
     ignore_tls_errors: z.boolean().optional(),
+    steps: z.array(stepSchema).max(MAX_STEPS).optional(),
   })
   .merge(monitorBaseSchema);
 
@@ -31,5 +33,6 @@ export const browserDefaultValues: BrowserFormValues = {
   accepted_statuscodes: ["2XX"],
   keyword: "",
   ignore_tls_errors: false,
+  steps: [],
   ...monitorBaseDefaultValues,
 };

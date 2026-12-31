@@ -1124,8 +1124,29 @@
         "title": "WebSocket Connection"
       },
       "browser": {
+        "actions": {
+          "click": "Click an element",
+          "expect_element": "Element is shown",
+          "expect_no_element": "Element is not shown",
+          "expect_no_text": "Text is not shown",
+          "expect_script": "JavaScript is true",
+          "expect_text": "Text is shown",
+          "expect_url": "Address contains",
+          "fill": "Fill in a field"
+        },
+        "add_step": "Add step",
         "description": "Loads the page in Chromium, as a visitor does. It needs a browser that Peekaping can connect to: set BROWSER_URL on the server or the probe.",
-        "keyword_description": "Optional. The page must show this text before the timeout, even if a script adds it later. Case-sensitive."
+        "element": "Element",
+        "element_description": "Name an element by a CSS selector, such as #login, or by its text, such as text=Sign in.",
+        "element_optional": "Element (optional)",
+        "keyword_description": "Optional. The page must show this text before the timeout, even if a script adds it later. Case-sensitive.",
+        "move_down": "Move step {{number}} down",
+        "move_up": "Move step {{number}} up",
+        "remove_step": "Remove step {{number}}",
+        "step": "Step {{number}}",
+        "steps_description": "Optional. Steps to run in order once the page has loaded. The check fails if one of them fails.",
+        "steps_title": "Tests",
+        "value": "Value"
       },
       "sections": {
         "general": "What to check, and the name you'll see it under.",

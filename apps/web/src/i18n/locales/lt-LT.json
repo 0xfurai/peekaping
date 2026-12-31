@@ -1094,8 +1094,29 @@
         "title": "WebSocket ryšys"
       },
       "browser": {
+        "actions": {
+          "click": "Spustelėti elementą",
+          "expect_element": "Elementas rodomas",
+          "expect_no_element": "Elementas nerodomas",
+          "expect_no_text": "Tekstas nerodomas",
+          "expect_script": "JavaScript yra tiesa",
+          "expect_text": "Tekstas rodomas",
+          "expect_url": "Adrese yra",
+          "fill": "Užpildyti lauką"
+        },
+        "add_step": "Pridėti žingsnį",
         "description": "Įkelia puslapį „Chromium“ naršyklėje kaip lankytojas. Reikia naršyklės, prie kurios „Peekaping“ gali prisijungti: nustatykite BROWSER_URL serveryje arba zonde.",
-        "keyword_description": "Neprivaloma. Puslapis turi parodyti šį tekstą iki skirtojo laiko pabaigos, net jei scenarijus jį prideda vėliau. Skiriamos didžiosios ir mažosios raidės."
+        "element": "Elementas",
+        "element_description": "Nurodykite elementą CSS selektoriumi, pvz., #login, arba jo tekstu, pvz., text=Sign in.",
+        "element_optional": "Elementas (neprivaloma)",
+        "keyword_description": "Neprivaloma. Puslapis turi parodyti šį tekstą iki skirtojo laiko pabaigos, net jei scenarijus jį prideda vėliau. Skiriamos didžiosios ir mažosios raidės.",
+        "move_down": "Perkelti {{number}} žingsnį žemyn",
+        "move_up": "Perkelti {{number}} žingsnį aukštyn",
+        "remove_step": "Pašalinti {{number}} žingsnį",
+        "step": "{{number}} žingsnis",
+        "steps_description": "Neprivaloma. Žingsniai, kurie vykdomi iš eilės įkėlus puslapį. Patikra nepavyksta, jei nepavyksta bent vienas iš jų.",
+        "steps_title": "Testai",
+        "value": "Reikšmė"
       },
       "smtp": {
         "authentication_title": "Autentifikacija (Neprivaloma)",

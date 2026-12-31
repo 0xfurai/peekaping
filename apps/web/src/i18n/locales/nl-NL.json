@@ -1094,8 +1094,29 @@
         "title": "WebSocket-verbinding"
       },
       "browser": {
+        "actions": {
+          "click": "Op een element klikken",
+          "expect_element": "Element wordt getoond",
+          "expect_no_element": "Element wordt niet getoond",
+          "expect_no_text": "Tekst wordt niet getoond",
+          "expect_script": "JavaScript is waar",
+          "expect_text": "Tekst wordt getoond",
+          "expect_url": "Adres bevat",
+          "fill": "Een veld invullen"
+        },
+        "add_step": "Stap toevoegen",
         "description": "Laadt de pagina in Chromium, zoals een bezoeker dat doet. Er is een browser nodig waarmee Peekaping verbinding kan maken: stel BROWSER_URL in op de server of de probe.",
-        "keyword_description": "Optioneel. De pagina moet deze tekst vóór de time-out tonen, ook als een script hem later toevoegt. Hoofdlettergevoelig."
+        "element": "Element",
+        "element_description": "Geef een element op met een CSS-selector, zoals #login, of met de tekst ervan, zoals text=Sign in.",
+        "element_optional": "Element (optioneel)",
+        "keyword_description": "Optioneel. De pagina moet deze tekst vóór de time-out tonen, ook als een script hem later toevoegt. Hoofdlettergevoelig.",
+        "move_down": "Stap {{number}} omlaag verplaatsen",
+        "move_up": "Stap {{number}} omhoog verplaatsen",
+        "remove_step": "Stap {{number}} verwijderen",
+        "step": "Stap {{number}}",
+        "steps_description": "Optioneel. Stappen die op volgorde worden uitgevoerd nadat de pagina is geladen. De controle mislukt als een ervan mislukt.",
+        "steps_title": "Tests",
+        "value": "Waarde"
       },
       "smtp": {
         "authentication_title": "Authenticatie (Optioneel)",

@@ -1094,8 +1094,29 @@
         "title": "Conexão WebSocket"
       },
       "browser": {
+        "actions": {
+          "click": "Clicar em um elemento",
+          "expect_element": "O elemento é exibido",
+          "expect_no_element": "O elemento não é exibido",
+          "expect_no_text": "O texto não é exibido",
+          "expect_script": "O JavaScript é verdadeiro",
+          "expect_text": "O texto é exibido",
+          "expect_url": "O endereço contém",
+          "fill": "Preencher um campo"
+        },
+        "add_step": "Adicionar etapa",
         "description": "Carrega a página no Chromium, como faz um visitante. Precisa de um navegador ao qual o Peekaping possa se conectar: defina BROWSER_URL no servidor ou na sonda.",
-        "keyword_description": "Opcional. A página deve mostrar este texto antes do tempo limite, mesmo que um script o adicione depois. Diferencia maiúsculas de minúsculas."
+        "element": "Elemento",
+        "element_description": "Indique um elemento por um seletor CSS, como #login, ou pelo texto, como text=Sign in.",
+        "element_optional": "Elemento (opcional)",
+        "keyword_description": "Opcional. A página deve mostrar este texto antes do tempo limite, mesmo que um script o adicione depois. Diferencia maiúsculas de minúsculas.",
+        "move_down": "Mover a etapa {{number}} para baixo",
+        "move_up": "Mover a etapa {{number}} para cima",
+        "remove_step": "Remover a etapa {{number}}",
+        "step": "Etapa {{number}}",
+        "steps_description": "Opcional. Etapas executadas em ordem depois que a página carrega. A verificação falha se uma delas falhar.",
+        "steps_title": "Testes",
+        "value": "Valor"
       },
       "smtp": {
         "authentication_title": "Autenticação (Opcional)",
