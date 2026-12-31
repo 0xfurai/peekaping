@@ -1094,8 +1094,29 @@
         "title": "WebSocket Ulanishi"
       },
       "browser": {
+        "actions": {
+          "click": "Elementni bosish",
+          "expect_element": "Element ko'rsatilgan",
+          "expect_no_element": "Element ko'rsatilmagan",
+          "expect_no_text": "Matn ko'rsatilmagan",
+          "expect_script": "JavaScript rost",
+          "expect_text": "Matn ko'rsatilgan",
+          "expect_url": "Manzilda mavjud",
+          "fill": "Maydonni to'ldirish"
+        },
+        "add_step": "Qadam qo'shish",
         "description": "Sahifani tashrif buyuruvchi kabi Chromium brauzerida yuklaydi. Peekaping ulana oladigan brauzer kerak: server yoki zondda BROWSER_URL ni sozlang.",
-        "keyword_description": "Ixtiyoriy. Skript keyinroq qoʻshsa ham, sahifa bu matnni kutish vaqti tugashidan oldin koʻrsatishi kerak. Katta-kichik harflar farqlanadi."
+        "element": "Element",
+        "element_description": "Elementni CSS selektori, masalan #login, yoki matni, masalan text=Sign in, orqali ko'rsating.",
+        "element_optional": "Element (ixtiyoriy)",
+        "keyword_description": "Ixtiyoriy. Skript keyinroq qoʻshsa ham, sahifa bu matnni kutish vaqti tugashidan oldin koʻrsatishi kerak. Katta-kichik harflar farqlanadi.",
+        "move_down": "{{number}}-qadamni pastga surish",
+        "move_up": "{{number}}-qadamni yuqoriga surish",
+        "remove_step": "{{number}}-qadamni olib tashlash",
+        "step": "{{number}}-qadam",
+        "steps_description": "Ixtiyoriy. Sahifa yuklangandan keyin tartib bilan bajariladigan qadamlar. Ulardan biri bajarilmasa, tekshiruv muvaffaqiyatsiz bo'ladi.",
+        "steps_title": "Testlar",
+        "value": "Qiymat"
       },
       "smtp": {
         "authentication_title": "Autentifikatsiya (Ixtiyoriy)",

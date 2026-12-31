@@ -19,11 +19,6 @@ const (
 	browserMessageLimit = 32 << 20
 	// browserCloseWait is how long the messages that end a check may take to be written
 	browserCloseWait = time.Second
-	// showsTextScript looks for a text on the page. innerText leaves hidden text out, except when the
-	// body itself is not displayed: then it is all of the body's text.
-	showsTextScript = `!!document.body &&
-		[document.documentElement, document.body].every((e) => getComputedStyle(e).display !== "none") &&
-		document.body.innerText.includes(%s)`
 )
 
 // browserMessage is a message of the Chrome DevTools Protocol, either way: a command, its answer or
@@ -50,6 +45,7 @@ type browserPage struct {
 	session      string
 	frame        string          // the main frame, which has the id of the target
 	document     string          // the loader of the document that the main frame shows now
+	leaving      bool            // whether the main frame is on its way to another document
 	statuses     map[string]int  // the HTTP status of each document of the main frame, by loader
 	loaded       map[string]bool // the documents whose load event has fired, by loader
 }
@@ -192,26 +188,26 @@ func (p *browserPage) ignoreTLSErrors() error {
 	return p.call("Security.setIgnoreCertificateErrors", map[string]any{"ignore": true}, nil)
 }
 
-// load goes to the URL and waits until the page has loaded, as settle does
-func (p *browserPage) load(target string) (int, error) {
+// load goes to the URL. settle then waits until the page has loaded.
+func (p *browserPage) load(target string) error {
 	var navigation struct {
 		LoaderID  string `json:"loaderId"`
 		ErrorText string `json:"errorText"`
 	}
 	if err := p.call("Page.navigate", map[string]any{"url": target}, &navigation); err != nil {
-		return 0, err
+		return err
 	}
 	if navigation.ErrorText != "" {
-		return 0, errors.New(navigation.ErrorText)
+		return errors.New(navigation.ErrorText)
 	}
 	p.document = navigation.LoaderID
-	return p.settle()
+	return nil
 }
 
 // settle waits for the load event of the page and returns the HTTP status of the page. A page that
-// sends the browser on to another while it loads has the status of the last one.
+// sends the browser on to another has the status of the last one.
 func (p *browserPage) settle() (int, error) {
-	for !p.loaded[p.document] {
+	for p.leaving || !p.loaded[p.document] {
 		if _, err := p.read(); err != nil {
 			return 0, err
 		}
@@ -219,30 +215,9 @@ func (p *browserPage) settle() (int, error) {
 	return p.statuses[p.document], nil
 }
 
-// shows reports whether the text is on the page as a person sees it: a text that is hidden, or only
-// in the page's source, is not. It is false while the page has no content yet, and when the page
-// gave way to another one, which has a status of its own, during the look.
-func (p *browserPage) shows(text string) (bool, error) {
-	quoted, err := json.Marshal(text)
-	if err != nil {
-		return false, err
-	}
-	document := p.document
-	var evaluated struct {
-		Result struct {
-			Value any `json:"value"`
-		} `json:"result"`
-	}
-	err = p.call("Runtime.evaluate", map[string]any{
-		"expression":    fmt.Sprintf(showsTextScript, quoted),
-		"returnByValue": true,
-	}, &evaluated)
-	var refused *browserRefusal
-	if errors.As(err, &refused) {
-		// The page is on its way to another one, which has no content yet
-		return false, nil
-	}
-	return evaluated.Result.Value == true && p.document == document, err
+// focus makes the page behave as the one in front, since only that one has a focused field
+func (p *browserPage) focus() error {
+	return p.call("Emulation.setFocusEmulationEnabled", map[string]any{"enabled": true}, nil)
 }
 
 // close drops the page and the connection
@@ -315,6 +290,21 @@ func (p *browserPage) read() (*browserMessage, error) {
 }
 
 func (p *browserPage) event(message *browserMessage) error {
+	switch message.Method {
+	case "Network.responseReceived", "Page.lifecycleEvent", "Page.frameNavigated",
+		"Page.frameStartedLoading", "Page.frameStoppedLoading":
+		return p.follow(message)
+	case "Page.javascriptDialogOpening":
+		// An alert stops the page until someone closes it
+		return p.send("Page.handleJavaScriptDialog", map[string]any{"accept": true})
+	case "Inspector.targetCrashed":
+		return errors.New("the page crashed in the browser")
+	}
+	return nil
+}
+
+// follow keeps track of the document that the main frame shows, from an event about a frame
+func (p *browserPage) follow(message *browserMessage) error {
 	var params struct {
 		FrameID  string `json:"frameId"`
 		LoaderID string `json:"loaderId"`
@@ -328,25 +318,22 @@ func (p *browserPage) event(message *browserMessage) error {
 			Status int `json:"status"`
 		} `json:"response"`
 	}
-	switch message.Method {
-	case "Network.responseReceived", "Page.lifecycleEvent", "Page.frameNavigated":
-		if err := json.Unmarshal(message.Params, &params); err != nil {
-			return fmt.Errorf("the browser sent a message that can't be read: %w", err)
-		}
-		switch {
-		case params.Frame.ID == p.frame:
-			p.document = params.Frame.LoaderID
-		case params.FrameID != p.frame:
-		case params.Name == "load":
-			p.loaded[params.LoaderID] = true
-		case params.Type == "Document":
-			p.statuses[params.LoaderID] = params.Response.Status
-		}
-	case "Page.javascriptDialogOpening":
-		// An alert stops the page until someone closes it
-		return p.send("Page.handleJavaScriptDialog", map[string]any{"accept": true})
-	case "Inspector.targetCrashed":
-		return errors.New("the page crashed in the browser")
+	if err := json.Unmarshal(message.Params, &params); err != nil {
+		return fmt.Errorf("the browser sent a message that can't be read: %w", err)
+	}
+	switch {
+	case params.Frame.ID == p.frame:
+		p.document, p.leaving = params.Frame.LoaderID, false
+	case params.FrameID != p.frame:
+	case message.Method == "Page.frameStartedLoading":
+		p.leaving = true
+	case message.Method == "Page.frameStoppedLoading":
+		// Also when it stays where it is, as for a download or an answer without content
+		p.leaving = false
+	case params.Name == "load":
+		p.loaded[params.LoaderID] = true
+	case params.Type == "Document":
+		p.statuses[params.LoaderID] = params.Response.Status
 	}
 	return nil
 }

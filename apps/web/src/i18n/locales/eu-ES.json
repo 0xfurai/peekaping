@@ -1094,8 +1094,29 @@
         "title": "WebSocket konexioa"
       },
       "browser": {
+        "actions": {
+          "click": "Egin klik elementu batean",
+          "expect_element": "Elementua erakusten da",
+          "expect_no_element": "Elementua ez da erakusten",
+          "expect_no_text": "Testua ez da erakusten",
+          "expect_script": "JavaScript egiazkoa da",
+          "expect_text": "Testua erakusten da",
+          "expect_url": "Helbideak hau dauka",
+          "fill": "Bete eremu bat"
+        },
+        "add_step": "Gehitu urratsa",
         "description": "Orria Chromiumen kargatzen du, bisitari batek bezala. Peekaping konektatu daitekeen nabigatzaile bat behar du: ezarri BROWSER_URL zerbitzarian edo zundan.",
-        "keyword_description": "Aukerakoa. Orriak testu hau erakutsi behar du denbora-muga amaitu aurretik, script batek geroago gehitzen badu ere. Maiuskulak eta minuskulak bereizten ditu."
+        "element": "Elementua",
+        "element_description": "Adierazi elementua CSS hautatzaile batekin, adibidez #login, edo bere testuarekin, adibidez text=Sign in.",
+        "element_optional": "Elementua (aukerakoa)",
+        "keyword_description": "Aukerakoa. Orriak testu hau erakutsi behar du denbora-muga amaitu aurretik, script batek geroago gehitzen badu ere. Maiuskulak eta minuskulak bereizten ditu.",
+        "move_down": "Eraman {{number}}. urratsa behera",
+        "move_up": "Eraman {{number}}. urratsa gora",
+        "remove_step": "Kendu {{number}}. urratsa",
+        "step": "{{number}}. urratsa",
+        "steps_description": "Aukerakoa. Orria kargatu ondoren ordenan exekutatzen diren urratsak. Egiaztapenak huts egiten du haietako batek huts egiten badu.",
+        "steps_title": "Probak",
+        "value": "Balioa"
       },
       "smtp": {
         "authentication_title": "Autentifikazioa (Aukerakoa)",

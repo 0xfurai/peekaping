@@ -1094,8 +1094,29 @@
         "title": "WebSocket-ühendus"
       },
       "browser": {
+        "actions": {
+          "click": "Klõpsa elemendil",
+          "expect_element": "Element on nähtav",
+          "expect_no_element": "Element ei ole nähtav",
+          "expect_no_text": "Tekst ei ole nähtav",
+          "expect_script": "JavaScript on tõene",
+          "expect_text": "Tekst on nähtav",
+          "expect_url": "Aadress sisaldab",
+          "fill": "Täida väli"
+        },
+        "add_step": "Lisa samm",
         "description": "Laadib lehe Chromiumis nagu külastaja. Vajab brauserit, millega Peekaping saab ühenduda: määra BROWSER_URL serveris või sondis.",
-        "keyword_description": "Valikuline. Leht peab seda teksti näitama enne ajalõppu, ka siis, kui skript lisab selle hiljem. Tõstutundlik."
+        "element": "Element",
+        "element_description": "Määra element CSS-selektoriga, näiteks #login, või selle tekstiga, näiteks text=Sign in.",
+        "element_optional": "Element (valikuline)",
+        "keyword_description": "Valikuline. Leht peab seda teksti näitama enne ajalõppu, ka siis, kui skript lisab selle hiljem. Tõstutundlik.",
+        "move_down": "Liiguta samm {{number}} alla",
+        "move_up": "Liiguta samm {{number}} üles",
+        "remove_step": "Eemalda samm {{number}}",
+        "step": "Samm {{number}}",
+        "steps_description": "Valikuline. Sammud, mis käivitatakse järjekorras pärast lehe laadimist. Kontroll ebaõnnestub, kui mõni neist ebaõnnestub.",
+        "steps_title": "Testid",
+        "value": "Väärtus"
       },
       "smtp": {
         "authentication_title": "Autentimine (Valikuline)",

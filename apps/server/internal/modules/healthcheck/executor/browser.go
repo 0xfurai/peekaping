@@ -19,8 +19,8 @@ const BrowserType = "browser"
 // unless BROWSER_CONCURRENCY says otherwise. Each one takes the browser's machine around 100 MB.
 const DefaultBrowserConcurrency = 4
 
-// textPollInterval is how often a loaded page is asked whether it shows the text yet
-const textPollInterval = 250 * time.Millisecond
+// pollInterval is how often a loaded page is asked whether it shows something yet
+const pollInterval = 250 * time.Millisecond
 
 // BrowserSettings are the browser that a process runs its browser checks in
 type BrowserSettings struct {
@@ -57,10 +57,13 @@ type BrowserConfig struct {
 	// Keyword is a text the page has to show, in the same case. Empty checks for none.
 	Keyword         string `json:"keyword"`
 	IgnoreTlsErrors bool   `json:"ignore_tls_errors"`
+	// Steps run in order once the page has loaded and shows the keyword
+	Steps []BrowserStep `json:"steps,omitempty" validate:"max=50,dive"`
 }
 
 // BrowserExecutor loads a page in a Chromium that runs beside Peekaping. The check is Up when the
-// page's load event fires, its HTTP status is accepted and, with a keyword, the page shows it.
+// page's load event fires, its HTTP status is accepted, the page shows the keyword and each step
+// succeeds. The keyword and the steps are optional.
 type BrowserExecutor struct {
 	guarded
 	logger   *zap.SugaredLogger
@@ -90,6 +93,11 @@ func (s *BrowserExecutor) Validate(configJSON string) error {
 	}
 	if _, err := cfg.target(); err != nil {
 		return err
+	}
+	for i := range cfg.Steps {
+		if err := cfg.Steps[i].validate(); err != nil {
+			return fmt.Errorf("step %d: %w", i+1, err)
+		}
 	}
 	return s.refusal()
 }
@@ -160,33 +168,84 @@ func (s *BrowserExecutor) Execute(ctx context.Context, m *Monitor, _ *Proxy) *Re
 
 	// The response time is the page's, without the time it took to reach the browser
 	startTime = time.Now()
-	status, err := page.load(target.String())
-	for {
-		if err != nil {
-			if ctx.Err() != nil {
-				err = fmt.Errorf("it did not finish loading within %ds", m.Timeout)
-			}
-			return down(fmt.Errorf("the page failed to load: %w", err))
-		}
-		if !isStatusAccepted(status, cfg.AcceptedStatusCodes) {
-			return down(fmt.Errorf("the page loaded with status: %d", status))
-		}
-		shown, lookErr := showsKeyword(ctx, page, cfg.Keyword)
-		if lookErr != nil {
-			return down(lookErr)
-		}
-		if shown {
-			break
-		}
-		// The page may have sent the browser on to another one, which is judged like the first
-		status, err = page.settle()
+	check := &browserCheck{page: page, cfg: cfg, timeout: m.Timeout}
+	status, err := check.run(ctx, target.String())
+	if err != nil {
+		return down(err)
+	}
+	message := fmt.Sprintf("%d - page loaded", status)
+	if len(cfg.Steps) > 0 {
+		message += fmt.Sprintf(", steps passed: %d", len(cfg.Steps))
 	}
 	return &Result{
 		Status:    shared.MonitorStatusUp,
-		Message:   fmt.Sprintf("%d - page loaded", status),
+		Message:   message,
 		StartTime: startTime,
 		EndTime:   time.Now(),
 	}
+}
+
+// browserCheck is one check of a page
+type browserCheck struct {
+	page    *browserPage
+	cfg     *BrowserConfig
+	timeout int // in seconds, for the messages
+}
+
+// browserPageError is what is wrong with a page itself: it failed to load, or its status isn't accepted
+type browserPageError struct{ error }
+
+// run loads the page, looks for the keyword and runs the steps. It returns the status of the page
+// that the check ended on, or why the check is Down.
+func (c *browserCheck) run(ctx context.Context, target string) (int, error) {
+	if err := c.page.load(target); err != nil {
+		return 0, c.failedToLoad(ctx, err)
+	}
+	status, err := c.until(ctx, func() (bool, error) {
+		if c.cfg.Keyword == "" {
+			return true, nil
+		}
+		tried, err := c.page.try(&BrowserStep{Action: browserExpectText, Value: c.cfg.Keyword})
+		return tried.Done, err
+	})
+	var pageErr *browserPageError
+	if err != nil && ctx.Err() != nil && !errors.As(err, &pageErr) {
+		err = errors.New("the page loaded, but the keyword did not appear on it")
+	}
+	if err != nil {
+		return status, err
+	}
+	return c.runSteps(ctx, status)
+}
+
+// until tries something on the page until it is done, since many pages fill themselves in after they
+// have loaded. Before each try the page must have loaded with an accepted status: it may have sent the
+// browser on to another page, which is judged like the first. It returns the status of the page.
+func (c *browserCheck) until(ctx context.Context, try func() (bool, error)) (int, error) {
+	for {
+		status, err := c.page.settle()
+		if err != nil {
+			return status, c.failedToLoad(ctx, err)
+		}
+		if !isStatusAccepted(status, c.cfg.AcceptedStatusCodes) {
+			return status, &browserPageError{fmt.Errorf("the page loaded with status: %d", status)}
+		}
+		if done, err := try(); err != nil || done {
+			return status, err
+		}
+		select {
+		case <-ctx.Done():
+			return status, ctx.Err()
+		case <-time.After(pollInterval):
+		}
+	}
+}
+
+func (c *browserCheck) failedToLoad(ctx context.Context, err error) error {
+	if ctx.Err() != nil {
+		err = fmt.Errorf("it did not finish loading within %ds", c.timeout)
+	}
+	return &browserPageError{fmt.Errorf("the page failed to load: %w", err)}
 }
 
 // prepare reads the config of a check, and says why the check can't run if it can't
@@ -223,24 +282,11 @@ func (s *BrowserExecutor) openPage(ctx context.Context, cfg *BrowserConfig) (*br
 			return nil, err
 		}
 	}
-	return page, nil
-}
-
-// showsKeyword reports whether the page shows the keyword; an empty one is always shown. When the
-// page doesn't, it returns after a pause, since many pages fill themselves in after they have loaded.
-func showsKeyword(ctx context.Context, page *browserPage, keyword string) (bool, error) {
-	if keyword == "" {
-		return true, nil
-	}
-	shown, err := page.shows(keyword)
-	if err == nil && !shown {
-		select {
-		case <-ctx.Done():
-		case <-time.After(textPollInterval):
+	if len(cfg.Steps) > 0 {
+		if err := page.focus(); err != nil {
+			page.close()
+			return nil, err
 		}
 	}
-	if ctx.Err() != nil {
-		return false, errors.New("the page loaded, but the keyword did not appear on it")
-	}
-	return shown, err
+	return page, nil
 }

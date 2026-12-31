@@ -1094,8 +1094,29 @@
         "title": "WebSocket-forbindelse"
       },
       "browser": {
+        "actions": {
+          "click": "Klik på et element",
+          "expect_element": "Elementet vises",
+          "expect_no_element": "Elementet vises ikke",
+          "expect_no_text": "Teksten vises ikke",
+          "expect_script": "JavaScript er sandt",
+          "expect_text": "Teksten vises",
+          "expect_url": "Adressen indeholder",
+          "fill": "Udfyld et felt"
+        },
+        "add_step": "Tilføj trin",
         "description": "Indlæser siden i Chromium, som en besøgende gør. Kræver en browser, som Peekaping kan oprette forbindelse til: angiv BROWSER_URL på serveren eller proben.",
-        "keyword_description": "Valgfrit. Siden skal vise denne tekst inden timeout, også hvis et script tilføjer den senere. Der skelnes mellem store og små bogstaver."
+        "element": "Element",
+        "element_description": "Angiv et element med en CSS-selektor, f.eks. #login, eller med dets tekst, f.eks. text=Sign in.",
+        "element_optional": "Element (valgfrit)",
+        "keyword_description": "Valgfrit. Siden skal vise denne tekst inden timeout, også hvis et script tilføjer den senere. Der skelnes mellem store og små bogstaver.",
+        "move_down": "Flyt trin {{number}} ned",
+        "move_up": "Flyt trin {{number}} op",
+        "remove_step": "Fjern trin {{number}}",
+        "step": "Trin {{number}}",
+        "steps_description": "Valgfrit. Trin, der udføres i rækkefølge, når siden er indlæst. Kontrollen mislykkes, hvis et af dem mislykkes.",
+        "steps_title": "Test",
+        "value": "Værdi"
       },
       "smtp": {
         "authentication_title": "Godkendelse (Valgfrit)",

@@ -1094,8 +1094,29 @@
         "title": "Connessione WebSocket"
       },
       "browser": {
+        "actions": {
+          "click": "Fai clic su un elemento",
+          "expect_element": "L'elemento è visibile",
+          "expect_no_element": "L'elemento non è visibile",
+          "expect_no_text": "Il testo non è visibile",
+          "expect_script": "Il JavaScript è vero",
+          "expect_text": "Il testo è visibile",
+          "expect_url": "L'indirizzo contiene",
+          "fill": "Compila un campo"
+        },
+        "add_step": "Aggiungi passaggio",
         "description": "Carica la pagina in Chromium, come fa un visitatore. Serve un browser a cui Peekaping possa connettersi: imposta BROWSER_URL sul server o sulla sonda.",
-        "keyword_description": "Facoltativo. La pagina deve mostrare questo testo prima del timeout, anche se uno script lo aggiunge in seguito. Distingue tra maiuscole e minuscole."
+        "element": "Elemento",
+        "element_description": "Indica un elemento con un selettore CSS, come #login, o con il suo testo, come text=Sign in.",
+        "element_optional": "Elemento (facoltativo)",
+        "keyword_description": "Facoltativo. La pagina deve mostrare questo testo prima del timeout, anche se uno script lo aggiunge in seguito. Distingue tra maiuscole e minuscole.",
+        "move_down": "Sposta giù il passaggio {{number}}",
+        "move_up": "Sposta su il passaggio {{number}}",
+        "remove_step": "Rimuovi il passaggio {{number}}",
+        "step": "Passaggio {{number}}",
+        "steps_description": "Facoltativo. Passaggi eseguiti in ordine dopo il caricamento della pagina. Il controllo fallisce se uno di essi fallisce.",
+        "steps_title": "Test",
+        "value": "Valore"
       },
       "smtp": {
         "authentication_title": "Autenticazione (Opzionale)",

@@ -1094,8 +1094,29 @@
         "title": "اتصال WebSocket"
       },
       "browser": {
+        "actions": {
+          "click": "النقر على عنصر",
+          "expect_element": "العنصر ظاهر",
+          "expect_no_element": "العنصر غير ظاهر",
+          "expect_no_text": "النص غير ظاهر",
+          "expect_script": "تعبير JavaScript صحيح",
+          "expect_text": "النص ظاهر",
+          "expect_url": "العنوان يحتوي على",
+          "fill": "ملء حقل"
+        },
+        "add_step": "إضافة خطوة",
         "description": "يحمّل الصفحة في Chromium كما يفعل الزائر. يحتاج إلى متصفح يمكن لـ Peekaping الاتصال به: عيّن BROWSER_URL على الخادم أو المسبار.",
-        "keyword_description": "اختياري. يجب أن تعرض الصفحة هذا النص قبل انتهاء المهلة، حتى لو أضافه برنامج نصي لاحقًا. حساس لحالة الأحرف."
+        "element": "العنصر",
+        "element_description": "حدّد العنصر بمحدِّد CSS مثل #login، أو بنصّه مثل text=Sign in.",
+        "element_optional": "العنصر (اختياري)",
+        "keyword_description": "اختياري. يجب أن تعرض الصفحة هذا النص قبل انتهاء المهلة، حتى لو أضافه برنامج نصي لاحقًا. حساس لحالة الأحرف.",
+        "move_down": "نقل الخطوة {{number}} إلى الأسفل",
+        "move_up": "نقل الخطوة {{number}} إلى الأعلى",
+        "remove_step": "إزالة الخطوة {{number}}",
+        "step": "الخطوة {{number}}",
+        "steps_description": "اختياري. خطوات تُنفَّذ بالترتيب بعد تحميل الصفحة. يفشل الفحص إذا فشلت إحداها.",
+        "steps_title": "الاختبارات",
+        "value": "القيمة"
       },
       "smtp": {
         "authentication_title": "المصادقة (اختياري)",

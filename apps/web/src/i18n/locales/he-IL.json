@@ -1094,8 +1094,29 @@
         "title": "חיבור WebSocket"
       },
       "browser": {
+        "actions": {
+          "click": "לחיצה על רכיב",
+          "expect_element": "הרכיב מוצג",
+          "expect_no_element": "הרכיב אינו מוצג",
+          "expect_no_text": "הטקסט אינו מוצג",
+          "expect_script": "ביטוי ה-JavaScript אמיתי",
+          "expect_text": "הטקסט מוצג",
+          "expect_url": "הכתובת מכילה",
+          "fill": "מילוי שדה"
+        },
+        "add_step": "הוספת שלב",
         "description": "טוען את הדף ב-Chromium כפי שמבקר עושה. נדרש דפדפן ש-Peekaping יכול להתחבר אליו: הגדירו את BROWSER_URL בשרת או בגשושית.",
-        "keyword_description": "אופציונלי. הדף חייב להציג את הטקסט הזה לפני תום הזמן הקצוב, גם אם סקריפט מוסיף אותו מאוחר יותר. תלוי רישיות."
+        "element": "רכיב",
+        "element_description": "ציינו רכיב באמצעות בורר CSS, כגון #login, או לפי הטקסט שלו, כגון text=Sign in.",
+        "element_optional": "רכיב (אופציונלי)",
+        "keyword_description": "אופציונלי. הדף חייב להציג את הטקסט הזה לפני תום הזמן הקצוב, גם אם סקריפט מוסיף אותו מאוחר יותר. תלוי רישיות.",
+        "move_down": "הזזת שלב {{number}} למטה",
+        "move_up": "הזזת שלב {{number}} למעלה",
+        "remove_step": "הסרת שלב {{number}}",
+        "step": "שלב {{number}}",
+        "steps_description": "אופציונלי. שלבים שרצים לפי הסדר לאחר טעינת הדף. הבדיקה נכשלת אם אחד מהם נכשל.",
+        "steps_title": "בדיקות",
+        "value": "ערך"
       },
       "smtp": {
         "authentication_title": "אימות (אופציונלי)",
