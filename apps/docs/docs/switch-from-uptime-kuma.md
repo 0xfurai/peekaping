@@ -66,12 +66,12 @@ The parameters `status`, `msg` and `ping` stay the same. The token usually stays
 | Uptime Kuma | Peekaping |
 |---|---|
 | Monitors | Monitors of the same type, with their intervals, retries and settings. A paused monitor stays paused, and one in upside down mode stays in [upside-down mode](upside-down-mode.md). A manual monitor keeps the status it shows, and one without a status comes over paused. One that warns before its [domain expires](./domain-expiry.md) still does |
-| Groups | Monitor groups, nested and in the same order. A monitor in a paused group comes over paused |
+| Groups | [Monitor groups](monitor-groups.md), nested and in the same order. A monitor in a paused group comes over paused |
 | Tags | Tags. A tag with a value becomes a tag of its own, such as `region: eu` |
 | Notifications | Notification channels, linked to the same monitors |
 | Proxies | Proxies |
 | Maintenance | Maintenance windows |
-| Status pages | Status pages, with their groups as sections, in the same order |
+| Status pages | Status pages, with their groups as [sections](status-pages.md#sections), in the same order |
 | Incidents of status pages | Incidents with their dates. A red one is critical, a yellow one a warning, and any other information. One that Uptime Kuma no longer shows on the page comes over resolved |
 | Data retention and certificate warnings | The workspace's settings, in place of its own. They apply to all of its monitors, so a shorter retention period also deletes the older history of the monitors that were there before |
 
