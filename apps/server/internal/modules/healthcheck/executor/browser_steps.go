@@ -96,10 +96,14 @@ const browserStepScript = `(({ action, selector = "", value = "" }) => {
 	};
 	const flat = (text) => text.replace(/\s+/g, " ").trim().toLowerCase();
 	const byText = (text) => {
-		const own = (e) => flat(e.matches("input[type=submit], input[type=button]") ? e.value : e.textContent);
-		const having = [...body.querySelectorAll("*")].filter((e) => own(e).includes(text));
+		const own = (e) => flat(e.matches("input[type=submit], input[type=button]") ? e.value : e.innerText ?? e.textContent);
+		const packed = (text) => text.replace(/\s+/g, "").toLowerCase();
+		// The text in the source is fast to read, so it picks the elements to read the shown text of
+		const having = [...body.querySelectorAll("*")].filter((e) =>
+			e.matches("input") || packed(e.textContent).includes(packed(text))
+		).filter((e) => visible(e) && own(e).includes(text));
 		const parents = new Set(having.map((e) => e.parentElement));
-		const found = having.filter((e) => !parents.has(e) && visible(e));
+		const found = having.filter((e) => !parents.has(e));
 		return found.find((e) => own(e) === text) ?? found[0];
 	};
 	const find = () => selector.startsWith("text=")
@@ -159,7 +163,9 @@ const browserStepScript = `(({ action, selector = "", value = "" }) => {
 		element.dispatchEvent(new Event("change", { bubbles: true }));
 		return { done: true };
 	} catch (error) {
-		return error.name === "SyntaxError" ? { invalid: true } : { why: String(error) };
+		if (error.name === "SyntaxError") return { invalid: true };
+		// What the page throws can quote the value, which can be a password
+		return { why: action === "fill" ? "the page did not take the value" : String(error) };
 	}
 })(%s)`
 
@@ -181,7 +187,10 @@ type attempt struct {
 func (p *browserPage) try(step *BrowserStep) (attempt, error) {
 	document := p.document
 	tried, err := p.tryOnce(step)
-	if strings.HasPrefix(step.Action, "expect_") && p.document != document {
+	if step.Action == browserClick && err == nil && tried.Done {
+		return tried, p.click(tried.X, tried.Y)
+	}
+	if strings.HasPrefix(step.Action, "expect_") && (p.leaving || p.document != document) {
 		return attempt{Why: pageLeft}, err
 	}
 	return tried, err
@@ -202,7 +211,8 @@ func (p *browserPage) tryOnce(step *BrowserStep) (attempt, error) {
 	case err != nil || answer == nil:
 		return attempt{Why: pageLeft}, err
 	case answer.Exception != nil:
-		return attempt{Why: answer.thrown()}, nil
+		// Not what it threw: that can quote the value, which can be a password
+		return attempt{Why: "the page got in the way"}, nil
 	}
 	var tried attempt
 	if err := json.Unmarshal(answer.Result.Value, &tried); err != nil {
@@ -211,10 +221,7 @@ func (p *browserPage) tryOnce(step *BrowserStep) (attempt, error) {
 	if tried.Invalid {
 		return tried, fmt.Errorf("%s is not a valid CSS selector", quoteShort(step.Selector))
 	}
-	if tried.Done && step.Action == browserClick {
-		err = p.click(tried.X, tried.Y)
-	}
-	return tried, err
+	return tried, nil
 }
 
 // tryScript tests whether a JavaScript expression is true, or resolves to something true. It runs in
@@ -302,7 +309,12 @@ func (p *browserPage) click(x, y float64) error {
 			return err
 		}
 	}
-	return nil
+	// The page starts to load another one in a task of its own, such as for a form. Once a later task has
+	// run, the browser has told of it, and the next step waits for that page.
+	_, err := p.evaluate("Runtime.evaluate", map[string]any{
+		"expression": "new Promise((done) => setTimeout(done))", "awaitPromise": true,
+	})
+	return err
 }
 
 // runSteps runs the steps of a check in order on a page that has loaded, and returns the status of the

@@ -16,19 +16,25 @@ export type StepAction = keyof typeof FIELDS;
 
 export const STEP_ACTIONS = Object.keys(FIELDS) as [StepAction, ...StepAction[]];
 export const MAX_STEPS = 50;
+const MAX_LENGTH = { selector: 1000, value: 5000 }; // in characters, as the server counts them
 
 export const stepFields = (action: StepAction) => FIELDS[action];
 
 export const stepSchema = z
   .object({
     action: z.enum(STEP_ACTIONS),
-    selector: z.string().max(1000),
-    value: z.string().max(5000),
+    selector: z.string(),
+    value: z.string(),
   })
   .superRefine((step, ctx) => {
     const fields = FIELDS[step.action];
     const given = { selector: step.selector.replace(/^text=/, ""), value: step.value };
     for (const name of ["selector", "value"] as const) {
+      if (fields[name] === "none") continue; // not shown, and not saved
+      const maximum = MAX_LENGTH[name];
+      if ([...step[name]].length > maximum) {
+        ctx.addIssue({ code: z.ZodIssueCode.too_big, type: "string", maximum, inclusive: true, path: [name] });
+      }
       if (fields[name] === "required" && !given[name].trim()) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, path: [name], message: "Required" });
       }

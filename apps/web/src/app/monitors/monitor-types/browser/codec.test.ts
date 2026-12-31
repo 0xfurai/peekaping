@@ -32,6 +32,9 @@ describe("browser codec", () => {
     [{ action: "expect_text", selector: "", value: "" }, ["value"]],
     [{ action: "fill", selector: "#a", value: "" }, null],
     [{ action: "expect_script", selector: "", value: "true" }, null],
+    [{ action: "expect_text", selector: "", value: "a".repeat(5001) }, ["value"]],
+    [{ action: "expect_text", selector: "", value: "🙂".repeat(5000) }, null],
+    [{ action: "click", selector: "#a", value: "a".repeat(5001) }, null],
   ])("checks the fields of the step %j", (step, path) => {
     const result = stepSchema.safeParse(step);
     expect(result.error?.issues[0].path ?? null).toEqual(path);

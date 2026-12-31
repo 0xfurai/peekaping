@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"peekaping/internal/modules/shared"
 
@@ -28,7 +29,9 @@ func stepsSite(t *testing.T) *httptest.Server {
 	}
 	html("/", `<form action="/login" method="post">
 		<input name="user"><input name="password" type="password"><button><span style="pointer-events:none">Sign <b>in</b></span></button></form>
-		<p style="display:none">Hidden text</p><div id="ad">Advert</div><a href="/broken">Broken link</a>`)
+		<p style="display:none">Hidden text</p><div id="ad">Advert</div><a href="/broken">Broken link</a>
+		<button onclick="this.after('Bought')">Buy<span hidden>Buy</span></button><a href="/slow-failure">Slow link</a><a href="/nothing">Stay</a>
+		<form action="/slow-failure"><input type="submit" value="Slow form"></form>`)
 	mux.HandleFunc("/login", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html")
 		if r.FormValue("user") != "ann" || r.FormValue("password") != "hush" {
@@ -38,6 +41,16 @@ func stepsSite(t *testing.T) *httptest.Server {
 		_, _ = w.Write([]byte("<!doctype html><body><h1>Welcome ann</h1>"))
 	})
 	mux.HandleFunc("/broken", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusInternalServerError) })
+	mux.HandleFunc("/slow-failure", func(w http.ResponseWriter, _ *http.Request) {
+		time.Sleep(time.Second)
+		w.WriteHeader(http.StatusInternalServerError)
+	})
+	mux.HandleFunc("/nothing", func(w http.ResponseWriter, _ *http.Request) {
+		time.Sleep(time.Second)
+		w.WriteHeader(http.StatusNoContent)
+	})
+	html("/telling", `<input><script>
+		Object.defineProperty(HTMLInputElement.prototype, "value", { get() { return "" }, set(value) { throw new Error("no " + value) } })</script>`)
 	html("/app", `<div style="height:3000px"></div>
 		<select id="size"><option value="s">Small</option><option value="l">Large</option></select>
 		<input id="count" type="number"><input id="off" disabled><input id="fixed" readonly><input id="tick" type="checkbox">
@@ -95,6 +108,13 @@ func TestBrowserExecutor_RunsTheStepsOfACheck(t *testing.T) {
 		{name: "a button that opens an alert", path: "/alert", steps: steps{{Action: "click", Selector: "button"}, {Action: "expect_text", Value: "Closed"}}, up: true},
 		{name: "a link to another host", path: "/elsewhere", steps: steps{{Action: "click", Selector: "#go"}, {Action: "expect_url", Value: "/app"}, {Action: "click", Selector: "#add"}, {Action: "expect_text", Value: "1 true"}}, up: true},
 		{name: "a link to a page that fails", steps: steps{{Action: "click", Selector: "text=Broken link"}, {Action: "expect_text", Value: "x"}}, message: "at step 2, the page loaded with status: 500"},
+		{name: "a link to a slow page that fails", steps: steps{{Action: "click", Selector: "text=Slow link"}, {Action: "expect_no_element", Selector: "#error"}},
+			message: "at step 2, the page loaded with status: 500"},
+		{name: "a form that leads to a slow page that fails", steps: steps{{Action: "click", Selector: "text=Slow form"}, {Action: "expect_text", Value: "Advert"}},
+			message: "at step 2, the page loaded with status: 500"},
+		{name: "a link that leads nowhere", steps: steps{{Action: "click", Selector: "text=Stay"}, {Action: "expect_text", Value: "Advert"}}, up: true},
+		{name: "a button that also has its text hidden", steps: steps{{Action: "click", Selector: "text=Buy"}, {Action: "expect_text", Value: "Bought"}}, up: true},
+		{name: "a page that tells what is typed", path: "/telling", steps: steps{{Action: "fill", Selector: "input", Value: "wrong-secret"}}, message: "the page did not take the value"},
 		{name: "text that isn't there", steps: steps{{Action: "expect_text", Value: "Advert"}, {Action: "expect_text", Value: "Sold out"}}, message: `step 2 failed: expect the text "Sold out": it is not shown`},
 		{name: "text that is there", steps: steps{{Action: "expect_no_text", Selector: "#ad", Value: "Advert"}}, message: `step 1 failed: expect no text "Advert" in "#ad": it is shown`},
 		{name: "an element that isn't there", steps: steps{{Action: "click", Selector: "#buy"}}, message: `step 1 failed: click "#buy": no such element is shown`},

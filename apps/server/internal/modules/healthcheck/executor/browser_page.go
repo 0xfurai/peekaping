@@ -45,6 +45,7 @@ type browserPage struct {
 	session      string
 	frame        string          // the main frame, which has the id of the target
 	document     string          // the loader of the document that the main frame shows now
+	leaving      bool            // whether the main frame is on its way to another document
 	statuses     map[string]int  // the HTTP status of each document of the main frame, by loader
 	loaded       map[string]bool // the documents whose load event has fired, by loader
 }
@@ -204,9 +205,9 @@ func (p *browserPage) load(target string) error {
 }
 
 // settle waits for the load event of the page and returns the HTTP status of the page. A page that
-// sends the browser on to another while it loads has the status of the last one.
+// sends the browser on to another has the status of the last one.
 func (p *browserPage) settle() (int, error) {
-	for !p.loaded[p.document] {
+	for p.leaving || !p.loaded[p.document] {
 		if _, err := p.read(); err != nil {
 			return 0, err
 		}
@@ -289,6 +290,21 @@ func (p *browserPage) read() (*browserMessage, error) {
 }
 
 func (p *browserPage) event(message *browserMessage) error {
+	switch message.Method {
+	case "Network.responseReceived", "Page.lifecycleEvent", "Page.frameNavigated",
+		"Page.frameStartedLoading", "Page.frameStoppedLoading":
+		return p.follow(message)
+	case "Page.javascriptDialogOpening":
+		// An alert stops the page until someone closes it
+		return p.send("Page.handleJavaScriptDialog", map[string]any{"accept": true})
+	case "Inspector.targetCrashed":
+		return errors.New("the page crashed in the browser")
+	}
+	return nil
+}
+
+// follow keeps track of the document that the main frame shows, from an event about a frame
+func (p *browserPage) follow(message *browserMessage) error {
 	var params struct {
 		FrameID  string `json:"frameId"`
 		LoaderID string `json:"loaderId"`
@@ -302,25 +318,22 @@ func (p *browserPage) event(message *browserMessage) error {
 			Status int `json:"status"`
 		} `json:"response"`
 	}
-	switch message.Method {
-	case "Network.responseReceived", "Page.lifecycleEvent", "Page.frameNavigated":
-		if err := json.Unmarshal(message.Params, &params); err != nil {
-			return fmt.Errorf("the browser sent a message that can't be read: %w", err)
-		}
-		switch {
-		case params.Frame.ID == p.frame:
-			p.document = params.Frame.LoaderID
-		case params.FrameID != p.frame:
-		case params.Name == "load":
-			p.loaded[params.LoaderID] = true
-		case params.Type == "Document":
-			p.statuses[params.LoaderID] = params.Response.Status
-		}
-	case "Page.javascriptDialogOpening":
-		// An alert stops the page until someone closes it
-		return p.send("Page.handleJavaScriptDialog", map[string]any{"accept": true})
-	case "Inspector.targetCrashed":
-		return errors.New("the page crashed in the browser")
+	if err := json.Unmarshal(message.Params, &params); err != nil {
+		return fmt.Errorf("the browser sent a message that can't be read: %w", err)
+	}
+	switch {
+	case params.Frame.ID == p.frame:
+		p.document, p.leaving = params.Frame.LoaderID, false
+	case params.FrameID != p.frame:
+	case message.Method == "Page.frameStartedLoading":
+		p.leaving = true
+	case message.Method == "Page.frameStoppedLoading":
+		// Also when it stays where it is, as for a download or an answer without content
+		p.leaving = false
+	case params.Name == "load":
+		p.loaded[params.LoaderID] = true
+	case params.Type == "Document":
+		p.statuses[params.LoaderID] = params.Response.Status
 	}
 	return nil
 }
