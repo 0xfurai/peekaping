@@ -1083,6 +1083,7 @@
         "sqlserver": "Microsoft SQL Server İzleyicisi",
         "tcp": "TCP Port İzleyici",
         "websocket": "WebSocket İzleyici",
+        "browser": "Tarayıcı İzleyici",
         "smtp": "SMTP Posta Sunucusu Monitörü"
       },
       "websocket": {
@@ -1091,6 +1092,31 @@
         "subprotocols": "Alt protokoller",
         "subprotocols_description": "Birden fazlasını virgülle ayırın. Sunucu hiçbirini kabul etmezse izleyici çalışmıyor sayılır.",
         "title": "WebSocket Bağlantısı"
+      },
+      "browser": {
+        "actions": {
+          "click": "Bir öğeye tıkla",
+          "expect_element": "Öğe gösteriliyor",
+          "expect_no_element": "Öğe gösterilmiyor",
+          "expect_no_text": "Metin gösterilmiyor",
+          "expect_script": "JavaScript doğru",
+          "expect_text": "Metin gösteriliyor",
+          "expect_url": "Adres şunu içeriyor",
+          "fill": "Bir alanı doldur"
+        },
+        "add_step": "Adım ekle",
+        "description": "Sayfayı bir ziyaretçi gibi Chromium'da yükler. Peekaping'in bağlanabileceği bir tarayıcı gerekir: sunucuda veya probda BROWSER_URL değerini ayarlayın.",
+        "element": "Öğe",
+        "element_description": "Öğeyi #login gibi bir CSS seçiciyle veya text=Sign in gibi metniyle belirtin.",
+        "element_optional": "Öğe (isteğe bağlı)",
+        "keyword_description": "İsteğe bağlı. Bir betik sonradan eklese bile sayfa bu metni zaman aşımından önce göstermelidir. Büyük/küçük harfe duyarlıdır.",
+        "move_down": "Adım {{number}} öğesini aşağı taşı",
+        "move_up": "Adım {{number}} öğesini yukarı taşı",
+        "remove_step": "Adım {{number}} öğesini kaldır",
+        "step": "Adım {{number}}",
+        "steps_description": "İsteğe bağlı. Sayfa yüklendikten sonra sırayla çalıştırılan adımlar. Biri başarısız olursa kontrol başarısız olur.",
+        "steps_title": "Testler",
+        "value": "Değer"
       },
       "smtp": {
         "authentication_title": "Kimlik Doğrulama (İsteğe Bağlı)",
@@ -2191,6 +2217,12 @@
       "status_page_unavailable": "Bu durum sayfası kullanılamıyor",
       "under_maintenance": "Bakımda",
       "unknown": "Bilinmeyen"
+    },
+    "password": {
+      "title": "Bu durum sayfası parola gerektiriyor",
+      "wrong": "Yanlış parola",
+      "too_many_attempts": "Çok fazla deneme. Daha sonra tekrar deneyin.",
+      "failed": "Parola kontrol edilemedi. Tekrar deneyin."
     }
   },
   "status_pages": {
@@ -2305,6 +2337,11 @@
       "updated": "Güncellendi: {{time}}",
       "none": "Henüz olay yok",
       "save_failed": "Olay kaydedilemedi"
+    },
+    "password": {
+      "label": "Parola koruması",
+      "info": "Ziyaretçiler sayfayı görmek için bu parolayı girer. Yayınlanmış, parolasız başka bir sayfada olmayan monitör herkese açık rozetlerini kaybeder.",
+      "too_long": "Bu parola çok uzun"
     }
   },
   "tags": {

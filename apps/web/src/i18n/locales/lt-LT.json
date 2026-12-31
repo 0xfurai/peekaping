@@ -1083,6 +1083,7 @@
         "sqlserver": "Microsoft SQL Server stebėjas",
         "tcp": "TCP prievadų monitorius",
         "websocket": "WebSocket stebėtojas",
+        "browser": "Naršyklės stebėtojas",
         "smtp": "SMTP pašto serverio stebėjimas"
       },
       "websocket": {
@@ -1091,6 +1092,31 @@
         "subprotocols": "Subprotokolai",
         "subprotocols_description": "Kelis atskirkite kableliais. Stebėtojas neveikia, jei serveris nepriima nė vieno iš jų.",
         "title": "WebSocket ryšys"
+      },
+      "browser": {
+        "actions": {
+          "click": "Spustelėti elementą",
+          "expect_element": "Elementas rodomas",
+          "expect_no_element": "Elementas nerodomas",
+          "expect_no_text": "Tekstas nerodomas",
+          "expect_script": "JavaScript yra tiesa",
+          "expect_text": "Tekstas rodomas",
+          "expect_url": "Adrese yra",
+          "fill": "Užpildyti lauką"
+        },
+        "add_step": "Pridėti žingsnį",
+        "description": "Įkelia puslapį „Chromium“ naršyklėje kaip lankytojas. Reikia naršyklės, prie kurios „Peekaping“ gali prisijungti: nustatykite BROWSER_URL serveryje arba zonde.",
+        "element": "Elementas",
+        "element_description": "Nurodykite elementą CSS selektoriumi, pvz., #login, arba jo tekstu, pvz., text=Sign in.",
+        "element_optional": "Elementas (neprivaloma)",
+        "keyword_description": "Neprivaloma. Puslapis turi parodyti šį tekstą iki skirtojo laiko pabaigos, net jei scenarijus jį prideda vėliau. Skiriamos didžiosios ir mažosios raidės.",
+        "move_down": "Perkelti {{number}} žingsnį žemyn",
+        "move_up": "Perkelti {{number}} žingsnį aukštyn",
+        "remove_step": "Pašalinti {{number}} žingsnį",
+        "step": "{{number}} žingsnis",
+        "steps_description": "Neprivaloma. Žingsniai, kurie vykdomi iš eilės įkėlus puslapį. Patikra nepavyksta, jei nepavyksta bent vienas iš jų.",
+        "steps_title": "Testai",
+        "value": "Reikšmė"
       },
       "smtp": {
         "authentication_title": "Autentifikacija (Neprivaloma)",
@@ -2191,6 +2217,12 @@
       "status_page_unavailable": "Šis būsenos puslapis nepasiekiamas",
       "under_maintenance": "Priežiūroje",
       "unknown": "Nežinoma"
+    },
+    "password": {
+      "title": "Šiam būsenos puslapiui reikia slaptažodžio",
+      "wrong": "Neteisingas slaptažodis",
+      "too_many_attempts": "Per daug bandymų. Bandykite vėliau.",
+      "failed": "Nepavyko patikrinti slaptažodžio. Bandykite dar kartą."
     }
   },
   "status_pages": {
@@ -2305,6 +2337,11 @@
       "updated": "Atnaujinta {{time}}",
       "none": "Incidentų dar nėra",
       "save_failed": "Nepavyko išsaugoti incidento"
+    },
+    "password": {
+      "label": "Apsauga slaptažodžiu",
+      "info": "Lankytojai įveda šį slaptažodį, kad matytų puslapį. Monitorius, kurio nėra kitame paskelbtame puslapyje be slaptažodžio, netenka viešų ženklelių.",
+      "too_long": "Šis slaptažodis per ilgas"
     }
   },
   "tags": {

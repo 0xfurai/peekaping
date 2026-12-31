@@ -1,12 +1,14 @@
 # Webhook Notifications
 
-A webhook notification channel sends an HTTP `POST` request to your URL when an event occurs. You can [choose which events the channel receives](./events.md), such as only when a monitor goes Down.
+By default, a webhook notification channel sends an HTTP `POST` request to your URL when a monitor goes Down or comes back Up. It also sends other notifications, such as [slow response alerts](../slow-response-alerts.md) and [domain expiry](../domain-expiry.md).
+
+You can [choose which events the channel receives](./events.md). For example, select only **Monitor down** to send outages to a pager without sending recovery messages.
 
 ## Request body
 
 Choose the body format in the **Request Body** field:
 
-- **application/json**: a JSON object with `msg` (the notification text), `monitor` and `heartbeat`.
+- **application/json**: a JSON object with `msg` (the notification text), `monitor` and `heartbeat`. `heartbeat` is `null` when the notification isn't about the monitor being Down or Up, such as a slow response alert, so check for that before you read it. The reminders of the resend interval carry one, though the status didn't change.
 - **multipart/form-data**: a single form field, `data`, that holds the same JSON. In PHP, read it with `json_decode($_POST['data'])`.
 - **Custom**: your own body, written as a [Liquid](https://shopify.github.io/liquid/) template and sent as `text/plain`. For example, `{{ monitor.name }}` and `{{ msg }}` insert the monitor name and the notification text.
 

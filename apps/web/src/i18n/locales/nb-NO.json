@@ -1083,6 +1083,7 @@
         "sqlserver": "Microsoft SQL Server-overvåker",
         "tcp": "TCP-portmonitor",
         "websocket": "WebSocket-overvåking",
+        "browser": "Nettleserovervåking",
         "smtp": "SMTP-postservermonitor"
       },
       "websocket": {
@@ -1091,6 +1092,31 @@
         "subprotocols": "Underprotokoller",
         "subprotocols_description": "Skill flere med komma. Overvåkingen er nede hvis serveren ikke godtar noen av dem.",
         "title": "WebSocket-tilkobling"
+      },
+      "browser": {
+        "actions": {
+          "click": "Klikk på et element",
+          "expect_element": "Elementet vises",
+          "expect_no_element": "Elementet vises ikke",
+          "expect_no_text": "Teksten vises ikke",
+          "expect_script": "JavaScript er sant",
+          "expect_text": "Teksten vises",
+          "expect_url": "Adressen inneholder",
+          "fill": "Fyll ut et felt"
+        },
+        "add_step": "Legg til trinn",
+        "description": "Laster siden i Chromium, slik en besøkende gjør. Trenger en nettleser som Peekaping kan koble til: angi BROWSER_URL på serveren eller proben.",
+        "element": "Element",
+        "element_description": "Angi et element med en CSS-velger, for eksempel #login, eller med teksten, for eksempel text=Sign in.",
+        "element_optional": "Element (valgfritt)",
+        "keyword_description": "Valgfritt. Siden må vise denne teksten før tidsavbruddet, også hvis et skript legger den til senere. Skiller mellom store og små bokstaver.",
+        "move_down": "Flytt trinn {{number}} ned",
+        "move_up": "Flytt trinn {{number}} opp",
+        "remove_step": "Fjern trinn {{number}}",
+        "step": "Trinn {{number}}",
+        "steps_description": "Valgfritt. Trinn som kjøres i rekkefølge når siden er lastet inn. Kontrollen mislykkes hvis et av dem mislykkes.",
+        "steps_title": "Tester",
+        "value": "Verdi"
       },
       "smtp": {
         "authentication_title": "Autentisering (Valgfritt)",
@@ -2191,6 +2217,12 @@
       "status_page_unavailable": "Denne status-siden er utilgjengelig",
       "under_maintenance": "Under vedlikehold",
       "unknown": "Ukjent"
+    },
+    "password": {
+      "title": "Denne status-siden krever et passord",
+      "wrong": "Feil passord",
+      "too_many_attempts": "For mange forsøk. Prøv igjen senere.",
+      "failed": "Kunne ikke kontrollere passordet. Prøv igjen."
     }
   },
   "status_pages": {
@@ -2305,6 +2337,11 @@
       "updated": "Oppdatert {{time}}",
       "none": "Ingen hendelser ennå",
       "save_failed": "Kunne ikke lagre hendelsen"
+    },
+    "password": {
+      "label": "Passordbeskyttelse",
+      "info": "Besøkende skriver inn dette passordet for å se siden. En monitor som ikke er på en annen publisert side uten passord, mister de offentlige merkene sine.",
+      "too_long": "Dette passordet er for langt"
     }
   },
   "tags": {

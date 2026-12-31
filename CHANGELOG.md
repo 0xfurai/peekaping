@@ -9,7 +9,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- feat: an "All checks" switch on the monitor page's list of important notifications shows every heartbeat with its message (#235, #761)
+- feat: a password on a status page. Turn on "Password protection" in the status page form (`password` in the API), and visitors enter the password before they see anything of the page, on its slug and its custom domains. A browser remembers it for 30 days, or until the password changes. The page's public endpoints answer 403 without a token from `POST /api/v1/status-pages/slug/{slug}/unlock`, and a monitor that is only on pages with a password has no public badges. The workspace export and import keep the password's hash. In the API, `password` was accepted before and dropped; it now needs at least 8 characters, and a page answers `password_protected` in place of the always empty `password`. See [Status pages](apps/docs/docs/status-pages.md#password) (#197, PP-41)
+  - Upgrade note: the upgrade adds the column `status_pages.password_hash`. In cluster mode, update every API replica before you set a password: an older one still shows the page to everyone.
+- feat: a browser monitor loads a page in Chromium, as a visitor does. It is Up when the page has loaded with an accepted status and, if you set a keyword, shows that text, also when a script adds it. Chromium is not in the Peekaping images: run one beside Peekaping and set `BROWSER_URL` on the server, or on the probe that runs the monitor. Browser monitors come over with an import. See [Browser monitors](apps/docs/docs/browser-monitor.md) (PP-417, #804)
+- feat: a browser monitor can test the page. In its form, list the steps to take, such as filling in a field and clicking a button, and what the page must show: a text, an element, an address or a JavaScript expression that is true. The monitor is Down when a step fails, and the message says which one and why. See [Test the page](apps/docs/docs/browser-monitor.md#test-the-page) (PP-421, #809)
+
+### Changed
+
+### Fixed
+
+## [0.3.0] - 2026-12-28
+
+Monitor groups, incidents on status pages, single sign-on, import from another monitoring tool, WebSocket and manual monitors, slow response and domain expiry alerts, and a new look on every screen. The web app opens faster and checks write about half as much to the disk.
+
+### Before you upgrade
+
+- Back up the database first. The new version changes it at its first start. To go back to an earlier version, restore the backup.
+- The first start takes longer on an install with a long check history, because two indexes are replaced. It is seconds on a fast disk and can be minutes on a slow one. Let it finish.
+- On PostgreSQL and MySQL, if you percent-encoded `DB_USER`, `DB_PASS` or `DB_NAME` by hand (`p%40ss`), write the plain value (`p@ss`). A `DB_NAME` with options after a `?` no longer works there: use `DB_SSLMODE` or `DB_URI`. On SQLite, leave `DB_NAME` as it is.
+- An HTTP monitor that is redirected to another host or port, or from HTTPS to HTTP, no longer sends its credentials and custom headers there. If such a monitor goes Down, point it at the final URL.
+- An SMTP channel now sends to its CC and BCC addresses, which it ignored before. Check them. A channel whose From is not a valid address fails with an error.
+- Remote probes on 0.2.x keep working. Update them before you run a WebSocket monitor from them.
+- In cluster mode, take the new `nginx.conf`, and update every API replica before you turn on slow response alerts.
+
+### Added
+
+- feat: an "All checks" switch on the monitor page's list of important notifications shows every heartbeat with its message (#235, #761) (thanks @Ali-Karaki)
+- feat: slow response alerts. A monitor notifies when its response time stays above a limit for a number of checks in a row (3 by default), and again when it is back to normal. The limit is a fixed number of milliseconds or a multiple of the monitor's average over the last 24 hours. It is off by default, each location is judged on its own, and the monitor stays Up. PagerDuty, PagerTree, Opsgenie and Grafana OnCall get an incident of its own for it. In the API the settings are the `slow_response_*` fields of a monitor (#765) (thanks @samanbeer)
+  - Upgrade note: the upgrade adds five `slow_response_*` columns to `monitors` and a `monitor_slow_response_states` table. In cluster mode, update every API replica before you turn the alerts on: an older one drops these notifications.
+- feat: the monitor list has a filter by monitor type, and `GET /api/v1/monitors` takes `type` (#181, #753) (thanks @hieuvu0611)
+- feat: HTTP, keyword and JSON query monitors accept a single status code, such as `200` or `301`, beside or instead of a class such as `2XX` (#716, #762) (thanks @mansgaming712-hue)
+- feat: an ntfy channel has an "Ignore TLS/SSL errors" switch, for a server with a self-signed certificate. It is off by default (#31, #763) (thanks @mansgaming712-hue)
+- feat: the forms of status pages and maintenance windows add every monitor with a tag at once (#284, #766) (thanks @mansgaming712-hue)
+- feat: `/metrics` has `peekaping_stale_monitors`, the number of monitors the stale-monitor watchdog reports as not checked, and `peekaping_watchdog_last_run_timestamp_seconds`. See [Prometheus Metrics](apps/docs/docs/architecture/api-server.md#prometheus-metrics) (#742)
 - feat: people sign in through an OpenID Connect provider (Authentik, Authelia, Keycloak, Google, Entra ID) with `OIDC_ISSUER_URL`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET`. The first sign-in links the account with the same verified email address. Someone without an account needs an invite, unless `OIDC_AUTO_CREATE_USERS` is on. `DISABLE_PASSWORD_LOGIN` leaves SSO as the only way in. Without these variables nothing changes. See [Single sign-on](apps/docs/docs/self-hosting/sso.md) (PP-38)
   - Upgrade note: the upgrade adds a `user_identities` table.
 - feat: monitor groups, in the web app and the API (`/api/v1/monitor-groups`). Members of a workspace create, rename, nest, move and delete groups. A monitor is in one group or none, and deleting a group moves its monitors and inner groups up one level. A group shows the worst status among its running monitors and pauses or resumes all of them at once; a resume over the limit of active monitors changes nothing. Groups and the monitors in them can be put in an order. `GET /api/v1/monitors` takes `group_id`, and without it lists as before. The workspace export and import keep groups and order, and files exported earlier still import. A monitor in an API answer or a webhook payload now carries `group_id` and `position`. The monitor list shows the groups first, then the ungrouped monitors; groups collapse, and the browser remembers which are open, while a search or a filter shows a flat list. The list only shows until "Edit groups" is pressed. Then monitors and groups are reordered by drag and drop, with a mouse, touch or the keyboard, and dragged into and out of groups, and a group is created, renamed, nested, paused, resumed and deleted; the monitor form chooses a monitor's group, a maintenance window or status page adds a group's monitors at once, and the workspace import report counts the groups (PP-40, #771, #772)
@@ -34,12 +66,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- change: a new look for every screen, in dark and light. The monitor list opens with how many monitors are down, the monitor page leads with the name and status, forms explain each part beside its fields, and the public status page starts with the overall status (#792)
 - perf: checks write about half as much to the disk, and the database grows about 15% slower. The uptime statistics of the latest checks are saved together every 10 seconds instead of one by one, a monitor's row is written only when its status changes, and `heartbeats` has one index fewer. New heartbeats get ids that grow with time. Nothing you see changes: a page that shows statistics has them saved first (PP-349)
   - Upgrade note: the upgrade replaces two indexes of `heartbeats` with a small one, which takes a moment on a large database. SQLite reuses the space they leave instead of making the file smaller. If the process is killed or the power fails, the uptime statistics miss up to the last 10 seconds of checks; the heartbeats themselves are saved at once, as before.
 - change: a check that succeeds no longer writes a line to the log. Failed checks still do, and `LOG_LEVEL=debug` brings the others back. With 1,000 monitors checked every 20 seconds, that was about 180,000 lines an hour
 
 ### Fixed
 
+- fix: a database password with `@`, `:`, `/` or `#` no longer breaks the connection. The PostgreSQL and MySQL connections built from `DB_USER`, `DB_PASS`, `DB_NAME`, `DB_HOST` and `DB_PORT` escape them, in the server and in `bun db migrate`. A bracketed IPv6 `DB_HOST` such as `[::1]` still works, and an address that doesn't parse stops startup with an error that doesn't show the password. See [Environment variables](apps/docs/docs/architecture/api-server.md#database-configuration)
+  - Upgrade note: on PostgreSQL and MySQL, `DB_USER`, `DB_PASS` and `DB_NAME` are now escaped, so an install that percent-encoded one of them by hand (`p%40ss`) must write the plain value (`p@ss`). A `DB_NAME` that carried options after a `?`, such as `peekaping?sslmode=require`, no longer works: use `DB_SSLMODE` or `DB_URI`. A `DB_URI` is used as it is.
+- fix: an HTTP monitor no longer sends its credentials and custom headers along when a redirect leaves the original host or port, or goes from HTTPS to HTTP. The check still follows the redirect (#744)
+  - Upgrade note: a monitor whose final address needs those credentials can go Down. Point it at the final URL.
+- fix: an SMTP channel sends to its CC and BCC addresses and to more than one To address, and its emails carry a date, a message ID and MIME headers. A line break in a custom subject no longer adds headers to the email (#748)
+  - Upgrade note: a channel with saved CC or BCC addresses starts to send to them. A From that is not a valid address now fails with an error.
+- fix: status pages and maintenance windows with more than 100 monitors open for editing. The form opened empty, and saving it removed every monitor (#766)
+- fix: a certificate expiry notification goes out once per threshold, also for a threshold beyond `NOTIFICATION_HISTORY_RETENTION_DAYS` (#739)
+- fix: API replicas that start together on a new database agree on the keys that sign login tokens (#745)
+- fix: two changes of one monitor at the same moment can't store settings that validation refuses together, on PostgreSQL (#749)
+- fix: the live connection of the web app closes when its access token expires, and the app reconnects with a new one (#750)
+- fix: the badges of a monitor whose type is turned off with `DISABLED_MONITOR_TYPES` answer 404, as those of a paused monitor do. They kept showing the last status (#737)
+- fix: the web app makes push tokens with a secure random generator (#738)
+- fix: broken strings in the Bulgarian, Serbian, Ukrainian, Georgian and Irish translations (#746)
 - fix: response times are right on a server with one CPU core. Every monitor with the same check interval was checked at the same instant, so the checks waited for each other's CPU time and recorded the wait: with 1,000 monitors, a site that answers in 20 ms showed 118 ms or more. Each monitor now has its own moment in its interval, which a restart or an edit keeps, and the first checks after a restart start 10 ms apart. Single mode, probes and the push checks of cluster mode all do this. Check intervals are unchanged
   - Upgrade note: a monitor checked every minute is no longer checked as the minute begins, but at some fixed second of it. After a restart, 1,000 monitors take about 10 seconds to get their first check. Response times on a small server can drop with the upgrade. Checks that run one by one cost more CPU time than a burst: 1,000 monitors every 20 seconds took about 9% of one core before and 19% after.
 - fix: the web app opens faster. Every page load worked out the time zone list of the settings page, which held up the first paint for about half a second on a small machine, and each bar in the monitor list carried a tooltip it never showed. With 1,000 monitors, the list is on screen in 0.2 seconds instead of 1.0
@@ -48,6 +95,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - fix: the push URL of a monitor that was changed from push to another type answers 404. It still recorded heartbeats when the type was changed through the API (PP-413)
 - fix: a check, push or status that was on its way when a monitor was changed to another type is dropped. It could set the status of the monitor and notify (PP-413)
 - fix: a PagerDuty event names the monitor's URL without its credentials, query and fragment, as the other channels do. It sent the URL as it was typed (PP-413)
+
+## [0.2.1] - 2026-12-26
+
+### Fixed
+
+- fix: MySQL monitors no longer honour the allowAllFiles connection option
 
 ## [0.2.0] - 2026-12-14
 
@@ -122,8 +175,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- fix: a database password with `@`, `:`, `/` or `#` no longer breaks the connection. The PostgreSQL and MySQL connections built from `DB_USER`, `DB_PASS`, `DB_NAME`, `DB_HOST` and `DB_PORT` escape them, in the server and in `bun db migrate`. A bracketed IPv6 `DB_HOST` such as `[::1]` still works, and an address that doesn't parse stops startup with an error that doesn't show the password. See [Environment variables](apps/docs/docs/architecture/api-server.md#database-configuration)
-  - Upgrade note: `DB_USER`, `DB_PASS` and `DB_NAME` are now escaped, so an install that percent-encoded one of them by hand (`p%40ss`) must write the plain value (`p@ss`). A `DB_NAME` that carried options after a `?`, such as `peekaping?sslmode=require`, no longer works: use `DB_SSLMODE` or `DB_URI`. A `DB_URI` is used as it is.
 - fix: the Helm chart's api pods sleep 5 seconds in a `preStop` hook before they stop. The sleep gives the Service and the ingress time to stop routing to the pod, which reduces refused requests during a rollout. `api.preStopSleepSeconds` sets the sleep and 0 turns it off; the api pods get 40 seconds to stop by default (35 plus the sleep: 35 with 0, 47 with 12). A value that is not a whole number from 0 through 999999 stops the render. The probe pods are unchanged. See [Kubernetes (Helm)](apps/docs/docs/self-hosting/kubernetes-helm.md#rolling-restarts-of-the-api)
 - fix: an HTTP monitor (HTTP, keyword and JSON query) saved without `max_redirects` now follows up to 10 redirects. Before, a missing value counted as 0 and the first redirect made the check Down with "redirects disabled". With `max_redirects: 0` the check follows none and judges the redirect response itself against the accepted status codes: a 302 is Up when `3XX` is accepted, and Down with "HTTP request failed with status: 302" when it is not. Before, it was Down with "redirects disabled" whatever was accepted. A negative `max_redirects` is still refused (PP-100)
 - fix: a public status page showed a monitor that isn't checked (paused, or of a turned-off type) with the last status it had, and a stale Down or Maintenance still set the page's overall state. The page now shows "Not monitored" for the monitor and for each of its locations, dims its history bar, and leaves it out of the overall state. A page where no monitor is checked says "All Systems Operational", as a page with no monitors does

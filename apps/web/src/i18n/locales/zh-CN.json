@@ -1083,6 +1083,7 @@
         "sqlserver": "微软 SQL Server 监控",
         "tcp": "TCP 端口监控",
         "websocket": "WebSocket 监控",
+        "browser": "浏览器监控",
         "smtp": "SMTP 邮件服务器监控"
       },
       "websocket": {
@@ -1091,6 +1092,31 @@
         "subprotocols": "子协议",
         "subprotocols_description": "多个子协议用英文逗号分隔。如果服务器一个都不接受，监控项即为离线。",
         "title": "WebSocket 连接"
+      },
+      "browser": {
+        "actions": {
+          "click": "点击元素",
+          "expect_element": "显示了元素",
+          "expect_no_element": "未显示元素",
+          "expect_no_text": "未显示文本",
+          "expect_script": "JavaScript 为真",
+          "expect_text": "显示了文本",
+          "expect_url": "地址包含",
+          "fill": "填写字段"
+        },
+        "add_step": "添加步骤",
+        "description": "像访客一样在 Chromium 中加载页面。需要一个 Peekaping 能连接的浏览器：请在服务器或探针上设置 BROWSER_URL。",
+        "element": "元素",
+        "element_description": "用 CSS 选择器（如 #login）或元素的文本（如 text=Sign in）指定元素。",
+        "element_optional": "元素（可选）",
+        "keyword_description": "可选。页面必须在超时之前显示此文本，脚本稍后添加的也算。区分大小写。",
+        "move_down": "下移步骤 {{number}}",
+        "move_up": "上移步骤 {{number}}",
+        "remove_step": "移除步骤 {{number}}",
+        "step": "步骤 {{number}}",
+        "steps_description": "可选。页面加载后按顺序执行的步骤。任一步骤失败，检查即失败。",
+        "steps_title": "测试",
+        "value": "值"
       },
       "smtp": {
         "authentication_title": "身份验证（可选）",
@@ -2191,6 +2217,12 @@
       "status_page_unavailable": "此状态页面不可用",
       "under_maintenance": "维护中",
       "unknown": "未知"
+    },
+    "password": {
+      "title": "此状态页面需要密码",
+      "wrong": "密码错误",
+      "too_many_attempts": "尝试次数过多，请稍后再试。",
+      "failed": "无法验证密码，请重试。"
     }
   },
   "status_pages": {
@@ -2305,6 +2337,11 @@
       "updated": "更新于 {{time}}",
       "none": "暂无事件",
       "save_failed": "无法保存事件"
+    },
+    "password": {
+      "label": "密码保护",
+      "info": "访客输入此密码后才能查看页面。不在其他无密码的已发布页面上的监控项将失去公开徽章。",
+      "too_long": "此密码太长"
     }
   },
   "tags": {

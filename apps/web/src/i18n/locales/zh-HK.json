@@ -1083,6 +1083,7 @@
         "sqlserver": "微軟 SQL 伺服器 監控",
         "tcp": "TCP 端口監控",
         "websocket": "WebSocket 監控",
+        "browser": "瀏覽器監控",
         "smtp": "SMTP 郵件伺服器監控"
       },
       "websocket": {
@@ -1091,6 +1092,31 @@
         "subprotocols": "子協定",
         "subprotocols_description": "多個子協定以逗號分隔。如伺服器一個都不接受，監控即為宕機。",
         "title": "WebSocket 連線"
+      },
+      "browser": {
+        "actions": {
+          "click": "按一下元素",
+          "expect_element": "有顯示元素",
+          "expect_no_element": "沒有顯示元素",
+          "expect_no_text": "沒有顯示文字",
+          "expect_script": "JavaScript 為真",
+          "expect_text": "有顯示文字",
+          "expect_url": "網址包含",
+          "fill": "填寫欄位"
+        },
+        "add_step": "新增步驟",
+        "description": "像訪客一樣在 Chromium 中載入頁面。需要一個 Peekaping 能連接的瀏覽器：請在伺服器或探針上設定 BROWSER_URL。",
+        "element": "元素",
+        "element_description": "以 CSS 選擇器（例如 #login）或元素的文字（例如 text=Sign in）指定元素。",
+        "element_optional": "元素（可選）",
+        "keyword_description": "可選。頁面必須在逾時前顯示此文字，即使由指令碼稍後加入亦可。區分大小寫。",
+        "move_down": "下移步驟 {{number}}",
+        "move_up": "上移步驟 {{number}}",
+        "remove_step": "移除步驟 {{number}}",
+        "step": "步驟 {{number}}",
+        "steps_description": "可選。頁面載入後按次序執行的步驟。任何一步失敗，檢查即告失敗。",
+        "steps_title": "測試",
+        "value": "值"
       },
       "smtp": {
         "authentication_title": "身份驗證（選填）",
@@ -2191,6 +2217,12 @@
       "status_page_unavailable": "此狀態頁面無法使用",
       "under_maintenance": "維修中",
       "unknown": "未知"
+    },
+    "password": {
+      "title": "此狀態頁面需要密碼",
+      "wrong": "密碼錯誤",
+      "too_many_attempts": "嘗試次數過多，請稍後再試。",
+      "failed": "無法驗證密碼，請再試一次。"
     }
   },
   "status_pages": {
@@ -2305,6 +2337,11 @@
       "updated": "更新於 {{time}}",
       "none": "暫無事故",
       "save_failed": "無法儲存事故"
+    },
+    "password": {
+      "label": "密碼保護",
+      "info": "訪客輸入此密碼後才能查看頁面。不在其他無密碼的已發佈頁面上的監控項目會失去公開徽章。",
+      "too_long": "此密碼太長"
     }
   },
   "tags": {

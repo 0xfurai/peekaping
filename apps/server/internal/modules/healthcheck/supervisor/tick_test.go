@@ -100,3 +100,31 @@ func TestHandleMonitorTickDeadline(t *testing.T) {
 		assert.Contains(t, tick.ExecutionResult.Message, "executor bug")
 	})
 }
+
+// slotExecutor runs one check at a time
+type slotExecutor struct {
+	stubExecutor
+	slot chan struct{}
+}
+
+func (e *slotExecutor) WaitForSlot(ctx context.Context) (func(), error) {
+	select {
+	case e.slot <- struct{}{}:
+		return func() { <-e.slot }, nil
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+}
+
+func TestHandleMonitorTick_WaitsForASlotOfAnExecutorThatHasOnlySoMany(t *testing.T) {
+	s := NewHealthCheck(nil, nil, zap.NewNop().Sugar())
+	exec := &slotExecutor{stubExecutor: *upExecutor(), slot: make(chan struct{}, 1)}
+	m := &shared.Monitor{ID: "m", Name: "m", Type: "browser", Interval: 1, Timeout: 1}
+
+	require.NotNil(t, s.HandleMonitorTick(context.Background(), m, exec, nil, false))
+	assert.Empty(t, exec.slot, "the check gave its slot back")
+
+	exec.slot <- struct{}{}
+	assert.Nil(t, s.HandleMonitorTick(context.Background(), m, exec, nil, false),
+		"with no slot for a whole interval the tick is skipped, and the monitor is not Down for it")
+}

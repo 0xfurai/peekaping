@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"peekaping/internal/config"
+	"peekaping/internal/modules/healthcheck/executor"
 
 	"go.uber.org/zap/zapcore"
 )
@@ -31,6 +32,12 @@ type Config struct {
 	// ChecksPerHostPerMinute caps how many checks to one target host this probe runs per minute.
 	// 0 is off. The probe uses the server's value too when that is stricter.
 	ChecksPerHostPerMinute int `env:"CHECKS_PER_HOST_PER_MINUTE" default:"0"`
+	// BrowserURL is the Chromium that the browser checks run in: the address of its debugging port,
+	// such as http://chromium:9222, or the ws:// address of a service that speaks the same protocol.
+	// Empty, the default, is none. BrowserConcurrency is how many pages are open in it at the same
+	// time. Checked by executor.ValidateBrowserSettings.
+	BrowserURL         string `env:"BROWSER_URL"`
+	BrowserConcurrency int    `env:"BROWSER_CONCURRENCY" default:"4"`
 	// ReadyAddr is where the /ready endpoint listens
 	ReadyAddr string `env:"PROBE_READY_ADDR" default:"127.0.0.1:8081"`
 
@@ -74,6 +81,9 @@ func Validate(cfg *Config) error {
 	if cfg.ChecksPerHostPerMinute < 0 {
 		problems = append(problems, errors.New("CHECKS_PER_HOST_PER_MINUTE must be at least 0"))
 	}
+	if err := executor.ValidateBrowserSettings(cfg.browser()); err != nil {
+		problems = append(problems, err)
+	}
 	if err := validateAddr(cfg.ReadyAddr); err != nil {
 		problems = append(problems, err)
 	}
@@ -84,6 +94,11 @@ func Validate(cfg *Config) error {
 		problems = append(problems, err)
 	}
 	return errors.Join(problems...)
+}
+
+// browser is the browser this probe runs its browser checks in
+func (c *Config) browser() executor.BrowserSettings {
+	return executor.BrowserSettings{URL: c.BrowserURL, Concurrency: c.BrowserConcurrency}
 }
 
 // validateURL checks that URL is the address of a server, and that the probe's token is not sent

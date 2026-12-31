@@ -251,7 +251,7 @@ func addGrafanaOncallTarget(payload map[string]interface{}, m *monitor.Model) {
 
 	// Other monitor types are left out: their config, such as a database DSN, can hold credentials
 	switch m.Type {
-	case "http", "http-keyword", "http-json-query", "websocket":
+	case "http", "http-keyword", "http-json-query", "websocket", "browser":
 		setIfNotEmpty(payload, "monitor_url", urlWithoutSecrets(cfg.URL))
 	case "tcp", "ping", "dns":
 		setIfNotEmpty(payload, "monitor_host", cfg.Host)

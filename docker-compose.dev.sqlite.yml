@@ -96,6 +96,10 @@ services:
       PROBE_ALLOW_INSECURE: "true"
       # The token the api stores on the local probe (PROBE_BOOTSTRAP_TOKEN)
       PROBE_TOKEN: "${PROBE_BOOTSTRAP_TOKEN:?PROBE_BOOTSTRAP_TOKEN is not set: add it to .env as a random string of at least 32 characters, such as the output of openssl rand -hex 32}"
+      # The Chromium that browser monitors load their pages in, such as http://chromium:9222.
+      # Unset, the probe runs no browser monitors.
+      BROWSER_URL: ${BROWSER_URL:-}
+      BROWSER_CONCURRENCY: ${BROWSER_CONCURRENCY:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
     depends_on:
       api:

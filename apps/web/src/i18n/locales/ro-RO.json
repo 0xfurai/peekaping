@@ -1083,6 +1083,7 @@
         "sqlserver": "Monitor Microsoft SQL Server",
         "tcp": "Monitor de port TCP",
         "websocket": "Monitorare WebSocket",
+        "browser": "Monitorare browser",
         "smtp": "Monitor server de e-mail SMTP"
       },
       "websocket": {
@@ -1091,6 +1092,31 @@
         "subprotocols": "Subprotocoale",
         "subprotocols_description": "Separați mai multe prin virgule. Monitorul este nefuncțional dacă serverul nu acceptă niciunul dintre ele.",
         "title": "Conexiune WebSocket"
+      },
+      "browser": {
+        "actions": {
+          "click": "Clic pe un element",
+          "expect_element": "Elementul este afișat",
+          "expect_no_element": "Elementul nu este afișat",
+          "expect_no_text": "Textul nu este afișat",
+          "expect_script": "JavaScript este adevărat",
+          "expect_text": "Textul este afișat",
+          "expect_url": "Adresa conține",
+          "fill": "Completează un câmp"
+        },
+        "add_step": "Adaugă un pas",
+        "description": "Încarcă pagina în Chromium, așa cum face un vizitator. Are nevoie de un browser la care Peekaping se poate conecta: setați BROWSER_URL pe server sau pe sondă.",
+        "element": "Element",
+        "element_description": "Indicați un element printr-un selector CSS, cum ar fi #login, sau prin textul său, cum ar fi text=Sign in.",
+        "element_optional": "Element (opțional)",
+        "keyword_description": "Opțional. Pagina trebuie să afișeze acest text înainte de expirarea timpului, chiar dacă un script îl adaugă mai târziu. Face diferența între majuscule și minuscule.",
+        "move_down": "Mută pasul {{number}} în jos",
+        "move_up": "Mută pasul {{number}} în sus",
+        "remove_step": "Elimină pasul {{number}}",
+        "step": "Pasul {{number}}",
+        "steps_description": "Opțional. Pași executați în ordine după încărcarea paginii. Verificarea eșuează dacă unul dintre ei eșuează.",
+        "steps_title": "Teste",
+        "value": "Valoare"
       },
       "smtp": {
         "authentication_title": "Autentificare (Opțional)",
@@ -2190,6 +2216,12 @@
       "status_page_unavailable": "Această pagină de stare nu este disponibilă",
       "under_maintenance": "În întreținere",
       "unknown": "Necunoscut"
+    },
+    "password": {
+      "title": "Această pagină de stare necesită o parolă",
+      "wrong": "Parolă greșită",
+      "too_many_attempts": "Prea multe încercări. Încercați din nou mai târziu.",
+      "failed": "Parola nu a putut fi verificată. Încercați din nou."
     }
   },
   "status_pages": {
@@ -2304,6 +2336,11 @@
       "updated": "Actualizat {{time}}",
       "none": "Niciun incident încă",
       "save_failed": "Incidentul nu a putut fi salvat"
+    },
+    "password": {
+      "label": "Protecție prin parolă",
+      "info": "Vizitatorii introduc această parolă pentru a vedea pagina. Un monitor care nu se află pe altă pagină publicată fără parolă își pierde insignele publice.",
+      "too_long": "Această parolă este prea lungă"
     }
   },
   "tags": {

@@ -1083,6 +1083,7 @@
         "sqlserver": "Microsoft SQL Server 監視",
         "tcp": "TCPポートモニター",
         "websocket": "WebSocketモニター",
+        "browser": "ブラウザモニター",
         "smtp": "SMTPメールサーバー監視"
       },
       "websocket": {
@@ -1091,6 +1092,31 @@
         "subprotocols": "サブプロトコル",
         "subprotocols_description": "複数ある場合はカンマで区切ります。サーバーがどれも受け入れない場合、モニターは停止になります。",
         "title": "WebSocket接続"
+      },
+      "browser": {
+        "actions": {
+          "click": "要素をクリック",
+          "expect_element": "要素が表示されている",
+          "expect_no_element": "要素が表示されていない",
+          "expect_no_text": "テキストが表示されていない",
+          "expect_script": "JavaScript が真",
+          "expect_text": "テキストが表示されている",
+          "expect_url": "アドレスに含まれる",
+          "fill": "フィールドに入力"
+        },
+        "add_step": "ステップを追加",
+        "description": "訪問者と同じように、Chromium でページを読み込みます。Peekaping が接続できるブラウザが必要です。サーバーまたはプローブに BROWSER_URL を設定してください。",
+        "element": "要素",
+        "element_description": "要素は #login のような CSS セレクター、または text=Sign in のようなテキストで指定します。",
+        "element_optional": "要素（任意）",
+        "keyword_description": "任意。タイムアウトまでにページにこのテキストが表示される必要があります。スクリプトが後から追加した場合も対象です。大文字と小文字を区別します。",
+        "move_down": "ステップ {{number}} を下へ移動",
+        "move_up": "ステップ {{number}} を上へ移動",
+        "remove_step": "ステップ {{number}} を削除",
+        "step": "ステップ {{number}}",
+        "steps_description": "任意。ページの読み込み後に順番に実行するステップです。いずれかが失敗すると、チェックは失敗になります。",
+        "steps_title": "テスト",
+        "value": "値"
       },
       "smtp": {
         "authentication_title": "認証（オプション）",
@@ -2191,6 +2217,12 @@
       "status_page_unavailable": "このステータスページは利用できません",
       "under_maintenance": "メンテナンス中",
       "unknown": "不明"
+    },
+    "password": {
+      "title": "このステータスページにはパスワードが必要です",
+      "wrong": "パスワードが違います",
+      "too_many_attempts": "試行回数が多すぎます。後でもう一度お試しください。",
+      "failed": "パスワードを確認できませんでした。もう一度お試しください。"
     }
   },
   "status_pages": {
@@ -2305,6 +2337,11 @@
       "updated": "更新: {{time}}",
       "none": "インシデントはまだありません",
       "save_failed": "インシデントを保存できませんでした"
+    },
+    "password": {
+      "label": "パスワード保護",
+      "info": "訪問者はこのパスワードを入力してページを表示します。パスワードのないほかの公開ページにないモニターは、公開バッジが使えなくなります。",
+      "too_long": "このパスワードは長すぎます"
     }
   },
   "tags": {

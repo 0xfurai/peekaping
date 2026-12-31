@@ -198,6 +198,8 @@ type StatusPage struct {
 	Sections []StatusPageSection `json:"sections" required:"false"`
 	// CustomCSS is left out for a page that has none, as a file from before there was any does
 	CustomCSS string `json:"customCss,omitempty"`
+	// PasswordHash is left out for a page without a password
+	PasswordHash string `json:"passwordHash,omitempty" doc:"The bcrypt hash of the password of the public page. The password itself is not stored."`
 	// Incidents are the page's incidents: the open ones first, and each group newest first. Files
 	// exported before they were in it don't have them.
 	Incidents []StatusPageIncident `json:"incidents" required:"false"`

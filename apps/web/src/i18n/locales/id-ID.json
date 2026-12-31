@@ -1083,6 +1083,7 @@
         "sqlserver": "Pemantau Microsoft SQL Server",
         "tcp": "Monitor Port TCP",
         "websocket": "Monitor WebSocket",
+        "browser": "Monitor Browser",
         "smtp": "Monitor server email SMTP"
       },
       "websocket": {
@@ -1091,6 +1092,31 @@
         "subprotocols": "Subprotokol",
         "subprotocols_description": "Pisahkan beberapa dengan koma. Monitor dianggap offline jika server tidak menerima satu pun.",
         "title": "Koneksi WebSocket"
+      },
+      "browser": {
+        "actions": {
+          "click": "Klik elemen",
+          "expect_element": "Elemen ditampilkan",
+          "expect_no_element": "Elemen tidak ditampilkan",
+          "expect_no_text": "Teks tidak ditampilkan",
+          "expect_script": "JavaScript bernilai benar",
+          "expect_text": "Teks ditampilkan",
+          "expect_url": "Alamat berisi",
+          "fill": "Isi kolom"
+        },
+        "add_step": "Tambah langkah",
+        "description": "Memuat halaman di Chromium seperti yang dilakukan pengunjung. Memerlukan browser yang dapat dihubungi Peekaping: atur BROWSER_URL di server atau probe.",
+        "element": "Elemen",
+        "element_description": "Tentukan elemen dengan selektor CSS, seperti #login, atau dengan teksnya, seperti text=Sign in.",
+        "element_optional": "Elemen (opsional)",
+        "keyword_description": "Opsional. Halaman harus menampilkan teks ini sebelum batas waktu habis, meskipun skrip menambahkannya belakangan. Peka huruf besar/kecil.",
+        "move_down": "Turunkan langkah {{number}}",
+        "move_up": "Naikkan langkah {{number}}",
+        "remove_step": "Hapus langkah {{number}}",
+        "step": "Langkah {{number}}",
+        "steps_description": "Opsional. Langkah yang dijalankan berurutan setelah halaman dimuat. Pemeriksaan gagal jika salah satunya gagal.",
+        "steps_title": "Pengujian",
+        "value": "Nilai"
       },
       "smtp": {
         "authentication_title": "Autentikasi (Opsional)",
@@ -2191,6 +2217,12 @@
       "status_page_unavailable": "Halaman status ini tidak tersedia",
       "under_maintenance": "Sedang dalam Pemeliharaan",
       "unknown": "Tidak diketahui"
+    },
+    "password": {
+      "title": "Halaman status ini memerlukan kata sandi",
+      "wrong": "Kata sandi salah",
+      "too_many_attempts": "Terlalu banyak percobaan. Coba lagi nanti.",
+      "failed": "Kata sandi tidak dapat diperiksa. Coba lagi."
     }
   },
   "status_pages": {
@@ -2305,6 +2337,11 @@
       "updated": "Diperbarui {{time}}",
       "none": "Belum ada insiden",
       "save_failed": "Insiden tidak dapat disimpan"
+    },
+    "password": {
+      "label": "Perlindungan kata sandi",
+      "info": "Pengunjung memasukkan kata sandi ini untuk melihat halaman. Monitor yang tidak ada di halaman terbit lain tanpa kata sandi kehilangan lencana publiknya.",
+      "too_long": "Kata sandi ini terlalu panjang"
     }
   },
   "tags": {

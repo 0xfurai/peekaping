@@ -1083,6 +1083,7 @@
         "sqlserver": "Monitor de Microsoft SQL Server",
         "tcp": "Monitor de puerto TCP",
         "websocket": "Monitor de WebSocket",
+        "browser": "Monitor de navegador",
         "smtp": "Monitor de servidor de correo SMTP"
       },
       "websocket": {
@@ -1091,6 +1092,31 @@
         "subprotocols": "Subprotocolos",
         "subprotocols_description": "Separa varios con comas. El monitor se considera caído si el servidor no acepta ninguno.",
         "title": "Conexión WebSocket"
+      },
+      "browser": {
+        "actions": {
+          "click": "Hacer clic en un elemento",
+          "expect_element": "El elemento se muestra",
+          "expect_no_element": "El elemento no se muestra",
+          "expect_no_text": "El texto no se muestra",
+          "expect_script": "JavaScript es verdadero",
+          "expect_text": "El texto se muestra",
+          "expect_url": "La dirección contiene",
+          "fill": "Rellenar un campo"
+        },
+        "add_step": "Añadir paso",
+        "description": "Carga la página en Chromium, como lo hace un visitante. Necesita un navegador al que Peekaping pueda conectarse: define BROWSER_URL en el servidor o en la sonda.",
+        "element": "Elemento",
+        "element_description": "Indica un elemento con un selector CSS, como #login, o con su texto, como text=Sign in.",
+        "element_optional": "Elemento (opcional)",
+        "keyword_description": "Opcional. La página debe mostrar este texto antes de que se agote el tiempo de espera, aunque un script lo añada después. Distingue mayúsculas y minúsculas.",
+        "move_down": "Bajar el paso {{number}}",
+        "move_up": "Subir el paso {{number}}",
+        "remove_step": "Quitar el paso {{number}}",
+        "step": "Paso {{number}}",
+        "steps_description": "Opcional. Pasos que se ejecutan en orden cuando la página ha cargado. La comprobación falla si falla alguno de ellos.",
+        "steps_title": "Pruebas",
+        "value": "Valor"
       },
       "smtp": {
         "authentication_title": "Autenticación (Opcional)",
@@ -2191,6 +2217,12 @@
       "status_page_unavailable": "Esta página de estado no está disponible",
       "under_maintenance": "En mantenimiento",
       "unknown": "Desconocido"
+    },
+    "password": {
+      "title": "Esta página de estado necesita una contraseña",
+      "wrong": "Contraseña incorrecta",
+      "too_many_attempts": "Demasiados intentos. Inténtalo más tarde.",
+      "failed": "No se pudo comprobar la contraseña. Inténtalo de nuevo."
     }
   },
   "status_pages": {
@@ -2305,6 +2337,11 @@
       "updated": "Actualizado {{time}}",
       "none": "Aún no hay incidentes",
       "save_failed": "No se pudo guardar el incidente"
+    },
+    "password": {
+      "label": "Protección con contraseña",
+      "info": "Los visitantes introducen esta contraseña para ver la página. Un monitor que no está en otra página publicada sin contraseña pierde sus insignias públicas.",
+      "too_long": "Esta contraseña es demasiado larga"
     }
   },
   "tags": {

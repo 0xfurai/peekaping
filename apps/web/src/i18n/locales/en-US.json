@@ -1113,7 +1113,8 @@
         "snmp": "SNMP Monitor",
         "sqlserver": "Microsoft SQL Server Monitor",
         "tcp": "TCP Port Monitor",
-        "websocket": "WebSocket Monitor"
+        "websocket": "WebSocket Monitor",
+        "browser": "Browser Monitor"
       },
       "websocket": {
         "ignore_accept": "Ignore a wrong Sec-WebSocket-Accept header",
@@ -1121,6 +1122,31 @@
         "subprotocols": "Subprotocols",
         "subprotocols_description": "Separate several with commas. The monitor is Down if the server accepts none of them.",
         "title": "WebSocket Connection"
+      },
+      "browser": {
+        "actions": {
+          "click": "Click an element",
+          "expect_element": "Element is shown",
+          "expect_no_element": "Element is not shown",
+          "expect_no_text": "Text is not shown",
+          "expect_script": "JavaScript is true",
+          "expect_text": "Text is shown",
+          "expect_url": "Address contains",
+          "fill": "Fill in a field"
+        },
+        "add_step": "Add step",
+        "description": "Loads the page in Chromium, as a visitor does. It needs a browser that Peekaping can connect to: set BROWSER_URL on the server or the probe.",
+        "element": "Element",
+        "element_description": "Name an element by a CSS selector, such as #login, or by its text, such as text=Sign in.",
+        "element_optional": "Element (optional)",
+        "keyword_description": "Optional. The page must show this text before the timeout, even if a script adds it later. Case-sensitive.",
+        "move_down": "Move step {{number}} down",
+        "move_up": "Move step {{number}} up",
+        "remove_step": "Remove step {{number}}",
+        "step": "Step {{number}}",
+        "steps_description": "Optional. Steps to run in order once the page has loaded. The check fails if one of them fails.",
+        "steps_title": "Tests",
+        "value": "Value"
       },
       "sections": {
         "general": "What to check, and the name you'll see it under.",
@@ -2191,6 +2217,12 @@
       "status_page_unavailable": "This status page is unavailable",
       "under_maintenance": "Under Maintenance",
       "unknown": "Unknown"
+    },
+    "password": {
+      "title": "This status page needs a password",
+      "wrong": "Wrong password",
+      "too_many_attempts": "Too many attempts. Try again later.",
+      "failed": "Couldn't check the password. Try again."
     }
   },
   "status_pages": {
@@ -2305,6 +2337,11 @@
       "updated": "Updated {{time}}",
       "none": "No incidents yet",
       "save_failed": "Couldn't save the incident"
+    },
+    "password": {
+      "label": "Password protection",
+      "info": "Visitors enter this password to see the page. A monitor that is on no other published page without a password loses its public badges.",
+      "too_long": "This password is too long"
     }
   },
   "tags": {

@@ -943,7 +943,7 @@ export type MonitorCreateUpdateDto = {
   active?: boolean;
   config?: string;
   /**
-   * Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp, mqtt and websocket. Omitted on create, it is off; omitted on update, the monitor keeps its setting.
+   * Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp, mqtt, websocket and browser. Omitted on create, it is off; omitted on update, the monitor keeps its setting.
    */
   domain_expiry_notification?: boolean | null;
   /**
@@ -1205,7 +1205,7 @@ export type MonitorPartialUpdateDto = {
   active?: boolean | null;
   config?: string | null;
   /**
-   * Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp, mqtt and websocket. Omitted, the monitor keeps its setting.
+   * Whether the monitor's notification channels are told when the registration of the target's domain expires in 30, 14, 7 and 1 days, and when it has expired. It has an effect for the monitor types http, http-keyword, http-json-query, tcp, ping, dns, grpc-keyword, smtp, mqtt, websocket and browser. Omitted, the monitor keeps its setting.
    */
   domain_expiry_notification?: boolean | null;
   /**
@@ -1885,6 +1885,9 @@ export type StatusPageCreateStatusPageDto = {
    * Every monitor of the page, in order
    */
   monitor_ids?: Array<string> | null;
+  /**
+   * The password a visitor needs to read the public page, 8 characters or more and at most 72 bytes. Without one anyone can read it. It is stored as a hash and never answered.
+   */
   password?: string;
   published?: boolean;
   search_engine_index?: boolean;
@@ -1951,6 +1954,10 @@ export type StatusPageModel = {
   footer_text: string;
   icon: string;
   id: string;
+  /**
+   * Whether the public page asks for a password
+   */
+  password_protected: boolean;
   published: boolean;
   show_locations: boolean;
   slug: string;
@@ -1984,6 +1991,20 @@ export type StatusPageMonitorWithHeartbeatsAndUptimeDto = {
    * The uptime of this monitor over the last 24 hours, in percent. Null when it has no heartbeat in that period.
    */
   uptime_24h: number | null;
+};
+
+export type StatusPagePasswordErrorBody = {
+  code: "STATUS_PAGE_PASSWORD_REQUIRED" | "STATUS_PAGE_PASSWORD_WRONG";
+  /**
+   * The slug to unlock the page at, when a password is required
+   */
+  slug?: string;
+};
+
+export type StatusPagePasswordResponse = {
+  data: null;
+  error: StatusPagePasswordErrorBody;
+  message: string;
 };
 
 export type StatusPagePublicHeartbeatDto = {
@@ -2036,6 +2057,10 @@ export type StatusPagePublicStatusPageDto = {
    * The page's open incidents, newest first
    */
   incidents: Array<StatusPagePublicIncidentDto>;
+  /**
+   * Whether the public page asks for a password
+   */
+  password_protected: boolean;
   published: boolean;
   /**
    * The page's sections in order
@@ -2091,7 +2116,10 @@ export type StatusPageStatusPageWithMonitorsResponseDto = {
    * Every monitor of the page in the order it shows them: those in no section first, and then section by section
    */
   monitor_ids: Array<string> | null;
-  password?: string;
+  /**
+   * Whether the public page asks for a password. The password itself is never answered.
+   */
+  password_protected: boolean;
   published: boolean;
   search_engine_index: boolean;
   /**
@@ -2116,6 +2144,22 @@ export type StatusPageUnavailableResponse = {
   data: null;
   error: StatusPageUnavailableErrorBody;
   message: string;
+};
+
+export type StatusPageUnlockStatusPageDto = {
+  password?: string;
+  [key: string]: unknown | string | undefined;
+};
+
+export type StatusPageUnlockedStatusPageDto = {
+  /**
+   * When the token stops working. It stops earlier when the page's password changes.
+   */
+  expires_at: string;
+  /**
+   * Sent as X-Status-Page-Token with the requests of this page
+   */
+  token: string;
 };
 
 export type StatusPageUpdateIncidentDto = {
@@ -2156,6 +2200,9 @@ export type StatusPageUpdateStatusPageDto = {
    * Every monitor of the page, in order. Without sections, those no longer listed leave the page and their section, and new ones are in no section.
    */
   monitor_ids?: Array<string> | null;
+  /**
+   * Changes the password of the public page: 8 characters or more and at most 72 bytes. An empty one removes it, and without the field it stays. Visitors who entered the old one are asked again.
+   */
   password?: string | null;
   published?: boolean | null;
   search_engine_index?: boolean | null;
@@ -2550,6 +2597,11 @@ export type UtilsApiResponseStatusPagePublicStatusPageDto = {
 
 export type UtilsApiResponseStatusPageStatusPageWithMonitorsResponseDto = {
   data: StatusPageStatusPageWithMonitorsResponseDto;
+  message: string;
+};
+
+export type UtilsApiResponseStatusPageUnlockedStatusPageDto = {
+  data: StatusPageUnlockedStatusPageDto;
   message: string;
 };
 
@@ -2965,6 +3017,10 @@ export type WorkspaceportStatusPage = {
   icon: string;
   incidents?: Array<WorkspaceportStatusPageIncident> | null;
   monitorRefs: Array<string> | null;
+  /**
+   * The bcrypt hash of the password of the public page. The password itself is not stored.
+   */
+  passwordHash?: string;
   published: boolean;
   ref: string;
   sections?: Array<WorkspaceportStatusPageSection> | null;
@@ -8359,6 +8415,12 @@ export type PostStatusPagesResponse =
 
 export type GetStatusPagesDomainByDomainData = {
   body?: never;
+  headers?: {
+    /**
+     * The token that unlocking a page with a password gave. Without it such a page answers 403 STATUS_PAGE_PASSWORD_REQUIRED.
+     */
+    "X-Status-Page-Token"?: string;
+  };
   path: {
     /**
      * Domain Name
@@ -8370,6 +8432,10 @@ export type GetStatusPagesDomainByDomainData = {
 };
 
 export type GetStatusPagesDomainByDomainErrors = {
+  /**
+   * Forbidden
+   */
+  403: StatusPagePasswordResponse;
   /**
    * Not Found
    */
@@ -8719,6 +8785,12 @@ export type PatchStatusPagesIncidentsByIdByIncidentIdResponse =
 
 export type GetStatusPagesSlugBySlugData = {
   body?: never;
+  headers?: {
+    /**
+     * The token that unlocking a page with a password gave. Without it such a page answers 403 STATUS_PAGE_PASSWORD_REQUIRED.
+     */
+    "X-Status-Page-Token"?: string;
+  };
   path: {
     /**
      * Status Page Slug
@@ -8730,6 +8802,10 @@ export type GetStatusPagesSlugBySlugData = {
 };
 
 export type GetStatusPagesSlugBySlugErrors = {
+  /**
+   * Forbidden
+   */
+  403: StatusPagePasswordResponse;
   /**
    * Not Found
    */
@@ -8759,6 +8835,12 @@ export type GetStatusPagesSlugBySlugResponse =
 
 export type GetStatusPagesSlugBySlugMonitorsData = {
   body?: never;
+  headers?: {
+    /**
+     * The token that unlocking a page with a password gave. Without it such a page answers 403 STATUS_PAGE_PASSWORD_REQUIRED.
+     */
+    "X-Status-Page-Token"?: string;
+  };
   path: {
     /**
      * Status Page Slug
@@ -8770,6 +8852,10 @@ export type GetStatusPagesSlugBySlugMonitorsData = {
 };
 
 export type GetStatusPagesSlugBySlugMonitorsErrors = {
+  /**
+   * Forbidden
+   */
+  403: StatusPagePasswordResponse;
   /**
    * Not Found
    */
@@ -8799,6 +8885,12 @@ export type GetStatusPagesSlugBySlugMonitorsResponse =
 
 export type GetStatusPagesSlugBySlugMonitorsHomepageData = {
   body?: never;
+  headers?: {
+    /**
+     * The token that unlocking a page with a password gave. Without it such a page answers 403 STATUS_PAGE_PASSWORD_REQUIRED.
+     */
+    "X-Status-Page-Token"?: string;
+  };
   path: {
     /**
      * Status Page Slug
@@ -8810,6 +8902,10 @@ export type GetStatusPagesSlugBySlugMonitorsHomepageData = {
 };
 
 export type GetStatusPagesSlugBySlugMonitorsHomepageErrors = {
+  /**
+   * Forbidden
+   */
+  403: StatusPagePasswordResponse;
   /**
    * Not Found
    */
@@ -8836,6 +8932,62 @@ export type GetStatusPagesSlugBySlugMonitorsHomepageResponses = {
 
 export type GetStatusPagesSlugBySlugMonitorsHomepageResponse =
   GetStatusPagesSlugBySlugMonitorsHomepageResponses[keyof GetStatusPagesSlugBySlugMonitorsHomepageResponses];
+
+export type PostStatusPagesSlugBySlugUnlockData = {
+  body: StatusPageUnlockStatusPageDto;
+  path: {
+    /**
+     * Status Page Slug
+     */
+    slug: string;
+  };
+  query?: never;
+  url: "/api/v1/status-pages/slug/{slug}/unlock";
+};
+
+export type PostStatusPagesSlugBySlugUnlockErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpxErrorBody;
+  /**
+   * Forbidden
+   */
+  403: StatusPagePasswordResponse;
+  /**
+   * Not Found
+   */
+  404: HttpxErrorBody;
+  /**
+   * Request Entity Too Large
+   */
+  413: HttpxErrorBody;
+  /**
+   * Too Many Requests
+   */
+  429: BruteforceBlockResponse;
+  /**
+   * Internal Server Error
+   */
+  500: HttpxErrorBody;
+  /**
+   * Service Unavailable
+   */
+  503: StatusPageUnavailableResponse;
+};
+
+export type PostStatusPagesSlugBySlugUnlockError =
+  PostStatusPagesSlugBySlugUnlockErrors[keyof PostStatusPagesSlugBySlugUnlockErrors];
+
+export type PostStatusPagesSlugBySlugUnlockResponses = {
+  /**
+   * OK
+   */
+  200: UtilsApiResponseStatusPageUnlockedStatusPageDto;
+};
+
+export type PostStatusPagesSlugBySlugUnlockResponse =
+  PostStatusPagesSlugBySlugUnlockResponses[keyof PostStatusPagesSlugBySlugUnlockResponses];
 
 export type GetStatusPagesTlsAskData = {
   body?: never;

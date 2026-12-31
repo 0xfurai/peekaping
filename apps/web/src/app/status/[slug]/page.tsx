@@ -14,7 +14,10 @@ import { bySection, isPublicMonitorChecked, publicMonitorStatus } from "../publi
 import { StatusIcon, StatusPageMonitorCard } from "../status-page-monitor-card";
 import { StatusPageIncidentNotice } from "../status-page-incident";
 import { StatusPageUnavailable } from "../status-page-unavailable";
+import { StatusPagePassword } from "../status-page-password";
 import { isStatusPageUnavailable } from "@/lib/admin-workspaces";
+import { useSettledError } from "@/hooks/useSettledError";
+import { lockedStatusPage, savedUnlockToken } from "@/lib/status-page-lock";
 import { ThemeToggle } from "../../../components/theme-toggle";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 
@@ -32,6 +35,11 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
   const slug = incomingSlug ?? params.slug;
   const { t } = useLocalizedTranslation();
 
+  // The token of a page with a password, kept here too for a browser that blocks storage
+  const [unlocked, setUnlocked] = useState<{ slug: string; token: string } | null>(null);
+  const token = slug ? (unlocked?.slug === slug ? unlocked.token : savedUnlockToken(slug)) : null;
+  const headers = token ? { headers: { "X-Status-Page-Token": token } } : {};
+
   const [refreshInterval, setRefreshInterval] = useState(30);
   const [countdown, setCountdown] = useState(refreshInterval);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
@@ -39,16 +47,20 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
   const {
     data: statusPageData,
     isLoading: statusPageLoading,
-    error: statusPageError,
+    isPending,
+    isFetched,
+    error,
     refetch: refetchStatusPage,
   } = useQuery({
     ...getStatusPagesSlugBySlugOptions({
+      ...headers,
       path: {
         slug: slug!,
       },
     }),
     enabled: !!slug,
   });
+  const statusPageError = useSettledError(slug, { isPending, isFetched, error });
 
   const statusPage = statusPageData?.data;
 
@@ -87,6 +99,7 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
     refetch: refetchMonitors,
   } = useQuery({
     ...getStatusPagesSlugBySlugMonitorsOptions({
+      ...headers,
       path: {
         slug: slug!,
       },
@@ -142,7 +155,7 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
   };
 
   // Handle loading state
-  if (statusPageLoading) {
+  if (statusPageLoading && !statusPageError) {
     return (
       <div className="min-h-screen bg-background p-4">
         <div className="max-w-4xl mx-auto">
@@ -162,6 +175,10 @@ const PublicStatusPage = ({ incomingSlug }: { incomingSlug?: string }) => {
 
   // The page's workspace is suspended: a neutral notice, not an error
   if (isStatusPageUnavailable(statusPageError)) return <StatusPageUnavailable />;
+
+  // The page has a password that the visitor hasn't entered, or that has changed since
+  if (slug && lockedStatusPage(statusPageError))
+    return <StatusPagePassword slug={slug} onUnlock={(token) => setUnlocked({ slug, token })} />;
 
   // Handle error state
   if (statusPageError) {

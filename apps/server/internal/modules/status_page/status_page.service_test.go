@@ -111,23 +111,23 @@ func TestStatusPageService_HidesUnpublishedPagesFromPublicLookups(t *testing.T) 
 	public := h.create(t, status_page.CreateStatusPageDTO{Slug: "public", Published: true, Domains: []string{"status.example.com"}})
 	h.create(t, status_page.CreateStatusPageDTO{Slug: "draft", Published: false, Domains: []string{"draft.example.com"}})
 
-	found, err := h.svc.FindPublishedBySlugAnyWorkspace(ctx, "public")
+	found, err := h.svc.FindPublishedBySlugAnyWorkspace(ctx, "public", "")
 	require.NoError(t, err)
 	require.NotNil(t, found)
 	assert.Equal(t, public.ID, found.ID)
-	found, err = h.svc.FindPublishedByDomainAnyWorkspace(ctx, "status.example.com")
+	found, err = h.svc.FindPublishedByDomainAnyWorkspace(ctx, "status.example.com", "")
 	require.NoError(t, err)
 	require.NotNil(t, found)
 	assert.Equal(t, public.ID, found.ID)
 
 	for name, lookup := range map[string]func() (*status_page.Model, error){
-		"unpublished slug": func() (*status_page.Model, error) { return h.svc.FindPublishedBySlugAnyWorkspace(ctx, "draft") },
+		"unpublished slug": func() (*status_page.Model, error) { return h.svc.FindPublishedBySlugAnyWorkspace(ctx, "draft", "") },
 		"unpublished domain": func() (*status_page.Model, error) {
-			return h.svc.FindPublishedByDomainAnyWorkspace(ctx, "draft.example.com")
+			return h.svc.FindPublishedByDomainAnyWorkspace(ctx, "draft.example.com", "")
 		},
-		"unknown slug": func() (*status_page.Model, error) { return h.svc.FindPublishedBySlugAnyWorkspace(ctx, "missing") },
+		"unknown slug": func() (*status_page.Model, error) { return h.svc.FindPublishedBySlugAnyWorkspace(ctx, "missing", "") },
 		"unknown domain": func() (*status_page.Model, error) {
-			return h.svc.FindPublishedByDomainAnyWorkspace(ctx, "missing.example.com")
+			return h.svc.FindPublishedByDomainAnyWorkspace(ctx, "missing.example.com", "")
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -217,7 +217,7 @@ func TestStatusPageService_StoresDomainsLowerCaseAndFindsThemByAnyCase(t *testin
 
 	assert.Equal(t, []string{"status.example.com"}, h.withMonitors(t, page.ID).Domains, "stored lower-case, and once")
 	for _, spelling := range []string{"STATUS.example.com", " status.example.com "} {
-		found, err := h.svc.FindPublishedByDomainAnyWorkspace(ctx, spelling)
+		found, err := h.svc.FindPublishedByDomainAnyWorkspace(ctx, spelling, "")
 		require.NoError(t, err)
 		require.NotNil(t, found, spelling)
 		assert.Equal(t, page.ID, found.ID)
@@ -313,7 +313,7 @@ func TestStatusPageService_RefusesAMonitorOfAnotherWorkspaceAndWritesNothing(t *
 		t.Run(name, func(t *testing.T) {
 			_, err := h.svc.Create(ctx, h.ws, &status_page.CreateStatusPageDTO{Slug: "doomed", Title: "Doomed", MonitorIDs: ids})
 			assert.ErrorIs(t, err, monitor_status_page.ErrUnknownMonitor)
-			found, err := h.svc.FindPublishedBySlugAnyWorkspace(ctx, "doomed")
+			found, err := h.svc.FindPublishedBySlugAnyWorkspace(ctx, "doomed", "")
 			require.NoError(t, err)
 			assert.Nil(t, found, "no page is stored")
 
