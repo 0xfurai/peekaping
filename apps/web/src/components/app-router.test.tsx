@@ -43,6 +43,11 @@ const UNAVAILABLE = answer(503, {
   data: null,
   error: { code: "STATUS_PAGE_UNAVAILABLE" },
 });
+const LOCKED = answer(403, {
+  message: "This status page needs a password",
+  data: null,
+  error: { code: "STATUS_PAGE_PASSWORD_REQUIRED", slug: "acme" },
+});
 const NOT_FOUND = answer(404, { message: "Status page not found" });
 const ACME = { data: { slug: "acme" } };
 
@@ -101,6 +106,12 @@ describe("AppRouter", () => {
     const html = appAfter({ data: ACME });
     expect(html).toContain("status page acme");
     expect(html).not.toContain(text("status.messages.status_page_unavailable"));
+    expect(html).not.toContain("auth routes");
+  });
+
+  it("shows the status page, which asks for its password, on the domain of one that is locked", () => {
+    const html = appAfter({ error: LOCKED });
+    expect(html).toContain("status page acme");
     expect(html).not.toContain("auth routes");
   });
 

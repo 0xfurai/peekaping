@@ -97,25 +97,18 @@ func (c *Controller) FindByID(ctx context.Context, input *FindByIDInput) (*httpx
 func (c *Controller) FindBySlug(ctx context.Context, input *FindBySlugInput) (*httpx.Output[utils.ApiResponse[*PublicStatusPageDTO]], error) {
 	r := input.Request
 	slug := r.PathValue("slug")
-	page, err := c.service.FindPublishedBySlugAnyWorkspace(ctx, slug)
-	if errors.Is(err, ErrUnavailable) {
-		return nil, Unavailable()
-	}
+	page, err := c.publishedPage(ctx, slug, unlockTokenOf(r))
 	if err != nil {
-		c.logger.Errorw("Failed to get status page by slug", "error", err, "slug", slug)
-		return nil, httpx.Fail(http.StatusInternalServerError, utils.NewFailResponse("Internal server error"))
-	}
-	if page == nil {
-		return nil, httpx.Fail(http.StatusNotFound, utils.NewFailResponse("Status page not found"))
+		return nil, err
 	}
 	return c.publicPage(ctx, page)
 }
 func (c *Controller) FindByDomain(ctx context.Context, input *FindByDomainInput) (*httpx.Output[utils.ApiResponse[*PublicStatusPageDTO]], error) {
 	r := input.Request
 	domain := r.PathValue("domain")
-	page, err := c.service.FindPublishedByDomainAnyWorkspace(ctx, domain)
-	if errors.Is(err, ErrUnavailable) {
-		return nil, Unavailable()
+	page, err := c.service.FindPublishedByDomainAnyWorkspace(ctx, domain, unlockTokenOf(r))
+	if refused := refusedVisitor(err); refused != nil {
+		return nil, refused
 	}
 	if err != nil {
 		c.logger.Errorw("Failed to get status page by domain", "error", err, "domain", domain)
@@ -144,6 +137,52 @@ func (c *Controller) publicPage(ctx context.Context, page *Model) (*httpx.Output
 		public.Sections[i] = &PublicSectionDTO{ID: section.ID, Name: section.Name}
 	}
 	return httpx.Reply(http.StatusOK, utils.NewSuccessResponse("success", public))
+}
+
+// Unlock gives a visitor who knows the page's password a token to read it with
+func (c *Controller) Unlock(ctx context.Context, input *UnlockInput) (*httpx.Output[utils.ApiResponse[*UnlockedStatusPageDTO]], error) {
+	dto, err := input.Decode()
+	if err != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			return nil, httpx.Fail(http.StatusRequestEntityTooLarge, utils.NewFailResponse("request body too large"))
+		}
+		return nil, httpx.Fail(http.StatusBadRequest, utils.NewFailResponse(err.Error()))
+	}
+	slug := input.Request.PathValue("slug")
+	unlocked, err := c.service.UnlockAnyWorkspace(ctx, slug, dto.Password)
+	if refused := refusedVisitor(err); refused != nil {
+		return nil, refused
+	}
+	if err != nil {
+		c.logger.Errorw("Failed to unlock a status page", "error", err, "slug", slug)
+		return nil, httpx.Fail(http.StatusInternalServerError, utils.NewFailResponse("Internal server error"))
+	}
+	if unlocked == nil {
+		return nil, statusPageNotFoundResponse()
+	}
+	return httpx.Reply(http.StatusOK, utils.NewSuccessResponse("success", unlocked))
+}
+
+// unlockTokenOf is the token of a visitor who entered the page's password, or empty
+func unlockTokenOf(r *http.Request) string {
+	return r.Header.Get(UnlockTokenHeader)
+}
+
+// refusedVisitor is the answer for a published page that a visitor can't read now, and nil for any
+// other failure
+func refusedVisitor(err error) error {
+	if errors.Is(err, ErrUnavailable) {
+		return Unavailable()
+	}
+	var required *PasswordRequiredError
+	if errors.As(err, &required) {
+		return passwordRefused("This status page needs a password", "STATUS_PAGE_PASSWORD_REQUIRED", required.Slug)
+	}
+	if errors.Is(err, ErrWrongPassword) {
+		return passwordRefused("Wrong password", "STATUS_PAGE_PASSWORD_WRONG", "")
+	}
+	return nil
 }
 
 // TLSAsk answers Caddy's on_demand_tls ask: 200 and no body for a host on the custom domain list,
@@ -303,7 +342,7 @@ func statusPageNotFoundResponse() error {
 	return httpx.Fail(http.StatusNotFound, utils.NewFailResponse("Status page not found"))
 }
 
-// refusedInput is the 400 for a request whose monitors, sections or CSS the page can't have, and nil
+// refusedInput is the 400 for a request whose monitors, sections, CSS or password the page can't have, and nil
 // for any other failure
 func refusedInput(err error) error {
 	if errors.Is(err, monitor_status_page.ErrUnknownMonitor) {
@@ -312,6 +351,9 @@ func refusedInput(err error) error {
 	var sections *InvalidSectionsError
 	if errors.As(err, &sections) {
 		return httpx.Fail(http.StatusBadRequest, utils.NewFailResponse(sections.Error()))
+	}
+	if errors.Is(err, ErrInvalidPassword) {
+		return httpx.Fail(http.StatusBadRequest, utils.NewFailResponse(err.Error()))
 	}
 	var css *InvalidCustomCSSError
 	if errors.As(err, &css) {
@@ -328,17 +370,17 @@ func unknownMonitorResponse() error {
 }
 
 func (c *Controller) GetMonitorsBySlug(ctx context.Context, input *GetMonitorsBySlugInput) (*httpx.Output[utils.ApiResponse[[]*MonitorWithHeartbeatsAndUptimeDTO]], error) {
-	return c.publicMonitors(ctx, input.Request.PathValue("slug"), 100)
+	return c.publicMonitors(ctx, input.Request.PathValue("slug"), unlockTokenOf(input.Request), 100)
 }
 func (c *Controller) GetMonitorsBySlugForHomepage(ctx context.Context, input *GetMonitorsBySlugForHomepageInput) (*httpx.Output[utils.ApiResponse[[]*MonitorWithHeartbeatsAndUptimeDTO]], error) {
-	return c.publicMonitors(ctx, input.Request.PathValue("slug"), 1)
+	return c.publicMonitors(ctx, input.Request.PathValue("slug"), unlockTokenOf(input.Request), 1)
 }
 
 // publicMonitors answers the monitors of the published status page at slug, each with its latest
 // heartbeats, as many as heartbeatLimit, and its 24 hour uptime.
-func (c *Controller) publicMonitors(ctx context.Context, slug string, heartbeatLimit int) (*httpx.Output[utils.ApiResponse[[]*MonitorWithHeartbeatsAndUptimeDTO]], error) {
+func (c *Controller) publicMonitors(ctx context.Context, slug, unlockToken string, heartbeatLimit int) (*httpx.Output[utils.ApiResponse[[]*MonitorWithHeartbeatsAndUptimeDTO]], error) {
 	// First get the status page
-	page, err := c.publishedPage(ctx, slug)
+	page, err := c.publishedPage(ctx, slug, unlockToken)
 	if err != nil {
 		return nil, err
 	}
@@ -367,11 +409,11 @@ func (c *Controller) publicMonitors(ctx context.Context, slug string, heartbeatL
 }
 
 // publishedPage is the published status page at slug, or the error response for one that is not
-// there: 503 when its workspace is suspended, 404 when it doesn't exist or isn't published
-func (c *Controller) publishedPage(ctx context.Context, slug string) (*Model, error) {
-	page, err := c.service.FindPublishedBySlugAnyWorkspace(ctx, slug)
-	if errors.Is(err, ErrUnavailable) {
-		return nil, Unavailable()
+// there: 503 when its workspace is suspended, 403 when it has a password the visitor hasn't entered, 404 when it doesn't exist or isn't published
+func (c *Controller) publishedPage(ctx context.Context, slug, unlockToken string) (*Model, error) {
+	page, err := c.service.FindPublishedBySlugAnyWorkspace(ctx, slug, unlockToken)
+	if refused := refusedVisitor(err); refused != nil {
+		return nil, refused
 	}
 	if err != nil {
 		c.logger.Errorw("Failed to get status page by slug", "error", err, "slug", slug)

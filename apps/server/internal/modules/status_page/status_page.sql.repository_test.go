@@ -105,6 +105,7 @@ func TestStatusPageSQLRepository_UpdateChangesOnlyTheColumnsItNames(t *testing.T
 			{"empty footer text", status_page.UpdateModel{FooterText: ptr("")}, func(m *status_page.Model) { m.FooterText = "" }},
 			{"auto refresh interval", status_page.UpdateModel{AutoRefreshInterval: ptr(15)}, func(m *status_page.Model) { m.AutoRefreshInterval = 15 }},
 			{"zero auto refresh interval", status_page.UpdateModel{AutoRefreshInterval: ptr(0)}, func(m *status_page.Model) { m.AutoRefreshInterval = 0 }},
+			{"password", status_page.UpdateModel{PasswordHash: ptr("hash")}, func(m *status_page.Model) { m.PasswordHash, m.PasswordProtected = "hash", true }},
 			{"every column", status_page.UpdateModel{
 				Slug: ptr("all"), Title: ptr("T"), Description: ptr("D"), Icon: ptr("I"), Theme: ptr("dark"),
 				Published: ptr(false), ShowLocations: ptr(false), FooterText: ptr("F"), AutoRefreshInterval: ptr(5),

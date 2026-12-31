@@ -2183,6 +2183,12 @@
       "status_page_unavailable": "呢個狀態頁面用唔到",
       "under_maintenance": "維護中",
       "unknown": "未知"
+    },
+    "password": {
+      "title": "呢個狀態頁面需要密碼",
+      "wrong": "密碼錯誤",
+      "too_many_attempts": "嘗試次數太多，請遲啲再試。",
+      "failed": "未能檢查密碼，請再試。"
     }
   },
   "status_pages": {
@@ -2297,6 +2303,11 @@
       "updated": "更新於 {{time}}",
       "none": "暫時未有事故",
       "save_failed": "儲存唔到事故"
+    },
+    "password": {
+      "label": "密碼保護",
+      "info": "訪客要輸入呢個密碼先睇到頁面。冇喺其他冇密碼嘅已發佈頁面嘅監控項目會冇咗公開徽章。",
+      "too_long": "呢個密碼太長"
     }
   },
   "tags": {

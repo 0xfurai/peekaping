@@ -2183,6 +2183,12 @@
       "status_page_unavailable": "Esta página de estado no está disponible",
       "under_maintenance": "En mantenimiento",
       "unknown": "Desconocido"
+    },
+    "password": {
+      "title": "Esta página de estado necesita una contraseña",
+      "wrong": "Contraseña incorrecta",
+      "too_many_attempts": "Demasiados intentos. Inténtalo más tarde.",
+      "failed": "No se pudo comprobar la contraseña. Inténtalo de nuevo."
     }
   },
   "status_pages": {
@@ -2297,6 +2303,11 @@
       "updated": "Actualizado {{time}}",
       "none": "Aún no hay incidentes",
       "save_failed": "No se pudo guardar el incidente"
+    },
+    "password": {
+      "label": "Protección con contraseña",
+      "info": "Los visitantes introducen esta contraseña para ver la página. Un monitor que no está en otra página publicada sin contraseña pierde sus insignias públicas.",
+      "too_long": "Esta contraseña es demasiado larga"
     }
   },
   "tags": {

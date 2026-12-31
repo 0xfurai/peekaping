@@ -2183,6 +2183,12 @@
       "status_page_unavailable": "Ova statusna stranica nije dostupna",
       "under_maintenance": "U održavanju",
       "unknown": "Nepoznato"
+    },
+    "password": {
+      "title": "Ova statusna stranica zahtijeva lozinku",
+      "wrong": "Pogrešna lozinka",
+      "too_many_attempts": "Previše pokušaja. Pokušajte ponovno kasnije.",
+      "failed": "Lozinku nije moguće provjeriti. Pokušajte ponovno."
     }
   },
   "status_pages": {
@@ -2297,6 +2303,11 @@
       "updated": "Ažurirano {{time}}",
       "none": "Još nema incidenata",
       "save_failed": "Incident nije moguće spremiti"
+    },
+    "password": {
+      "label": "Zaštita lozinkom",
+      "info": "Posjetitelji unose ovu lozinku da bi vidjeli stranicu. Monitor koji nije ni na jednoj drugoj objavljenoj stranici bez lozinke gubi svoje javne značke.",
+      "too_long": "Ova je lozinka preduga"
     }
   },
   "tags": {

@@ -2182,6 +2182,12 @@
       "status_page_unavailable": "Níl an leathanach stádais seo ar fáil",
       "under_maintenance": "Faoi mhian",
       "unknown": "Anaithnid"
+    },
+    "password": {
+      "title": "Tá pasfhocal de dhíth ar an leathanach stádais seo",
+      "wrong": "Pasfhocal mícheart",
+      "too_many_attempts": "An iomarca iarrachtaí. Bain triail eile as ar ball.",
+      "failed": "Níorbh fhéidir an pasfhocal a sheiceáil. Bain triail eile as."
     }
   },
   "status_pages": {
@@ -2296,6 +2302,11 @@
       "updated": "Nuashonraithe {{time}}",
       "none": "Níl aon teagmhais ann fós",
       "save_failed": "Níorbh fhéidir an teagmhas a shábháil"
+    },
+    "password": {
+      "label": "Cosaint le pasfhocal",
+      "info": "Cuireann cuairteoirí an pasfhocal seo isteach chun an leathanach a fheiceáil. Cailleann monatóir nach bhfuil ar aon leathanach foilsithe eile gan phasfhocal a shuaitheantais phoiblí.",
+      "too_long": "Tá an pasfhocal seo rófhada"
     }
   },
   "tags": {

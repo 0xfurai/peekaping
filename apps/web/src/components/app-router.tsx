@@ -14,7 +14,7 @@ import { OpenSession } from "@/components/open-session";
 
 export const AppRouter = () => {
   const accessToken = useAuthStore((state) => state.accessToken);
-  const { customDomain, isFetched, unavailable } = useCheckCustomDomain(
+  const { slug, isFetched, unavailable } = useCheckCustomDomain(
     window.location.hostname
   );
   // Whether to ask for a login at all. When that can't be fetched, the login page shows.
@@ -39,9 +39,9 @@ export const AppRouter = () => {
   // the lookup before it, so the page's route gives way to this one.
   const shouldShowUnavailableRoute = isFetched && unavailable && !accessToken;
   const shouldShowCustomDomainRoute =
-    isFetched && customDomain && customDomain.data?.slug && !accessToken && !shouldShowUnavailableRoute;
+    isFetched && slug && !accessToken && !shouldShowUnavailableRoute;
   const shouldRenderAuthRoutes =
-    isFetched && !shouldShowUnavailableRoute && (!customDomain || accessToken);
+    isFetched && !shouldShowUnavailableRoute && (!slug || accessToken);
 
   return (
     <Routes>
@@ -49,9 +49,7 @@ export const AppRouter = () => {
       {publicRoutes}
 
       {/* Custom domain route - render PublicStatusPage at root without login */}
-      {shouldShowCustomDomainRoute && customDomain.data?.slug &&
-        createCustomDomainRoute(customDomain.data.slug)
-      }
+      {shouldShowCustomDomainRoute && createCustomDomainRoute(slug)}
 
       {shouldShowUnavailableRoute && createCustomDomainUnavailableRoute()}
 

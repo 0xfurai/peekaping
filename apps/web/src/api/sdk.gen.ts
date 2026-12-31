@@ -345,6 +345,9 @@ import type {
   GetStatusPagesSlugBySlugMonitorsHomepageData,
   GetStatusPagesSlugBySlugMonitorsHomepageResponses,
   GetStatusPagesSlugBySlugMonitorsHomepageErrors,
+  PostStatusPagesSlugBySlugUnlockData,
+  PostStatusPagesSlugBySlugUnlockResponses,
+  PostStatusPagesSlugBySlugUnlockErrors,
   GetStatusPagesTlsAskData,
   GetStatusPagesTlsAskResponses,
   GetStatusPagesTlsAskErrors,
@@ -3207,7 +3210,7 @@ export const postStatusPages = <ThrowOnError extends boolean = false>(
 
 /**
  * Get a status page by domain name
- * Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message "This status page is unavailable" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404.
+ * Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message "This status page is unavailable" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404. A page with a password answers 403 with the code STATUS_PAGE_PASSWORD_REQUIRED and its slug, unless X-Status-Page-Token has the token of POST /status-pages/slug/{slug}/unlock.
  */
 export const getStatusPagesDomainByDomain = <
   ThrowOnError extends boolean = false,
@@ -3413,7 +3416,7 @@ export const patchStatusPagesIncidentsByIdByIncidentId = <
 
 /**
  * Get a status page by slug
- * Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message "This status page is unavailable" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404.
+ * Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message "This status page is unavailable" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404. A page with a password answers 403 with the code STATUS_PAGE_PASSWORD_REQUIRED and its slug, unless X-Status-Page-Token has the token of POST /status-pages/slug/{slug}/unlock.
  */
 export const getStatusPagesSlugBySlug = <ThrowOnError extends boolean = false>(
   options: Options<GetStatusPagesSlugBySlugData, ThrowOnError>
@@ -3431,7 +3434,7 @@ export const getStatusPagesSlugBySlug = <ThrowOnError extends boolean = false>(
 
 /**
  * Get monitors for a status page by slug with heartbeats and uptime
- * Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message "This status page is unavailable" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404.
+ * Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message "This status page is unavailable" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404. A page with a password answers 403 with the code STATUS_PAGE_PASSWORD_REQUIRED and its slug, unless X-Status-Page-Token has the token of POST /status-pages/slug/{slug}/unlock.
  */
 export const getStatusPagesSlugBySlugMonitors = <
   ThrowOnError extends boolean = false,
@@ -3451,7 +3454,7 @@ export const getStatusPagesSlugBySlugMonitors = <
 
 /**
  * Get monitors for a status page by slug for homepage
- * Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message "This status page is unavailable" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404.
+ * Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message "This status page is unavailable" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404. A page with a password answers 403 with the code STATUS_PAGE_PASSWORD_REQUIRED and its slug, unless X-Status-Page-Token has the token of POST /status-pages/slug/{slug}/unlock.
  */
 export const getStatusPagesSlugBySlugMonitorsHomepage = <
   ThrowOnError extends boolean = false,
@@ -3466,6 +3469,30 @@ export const getStatusPagesSlugBySlugMonitorsHomepage = <
     responseType: "json",
     url: "/api/v1/status-pages/slug/{slug}/monitors/homepage",
     ...options,
+  });
+};
+
+/**
+ * Unlock a status page with its password
+ * Answers a token that reads the page for 30 days, or until its password changes, sent as X-Status-Page-Token. A wrong password answers 403 with the code STATUS_PAGE_PASSWORD_WRONG, and a client address that keeps getting it wrong is locked out of the page for a while (429), by the settings of the login lockout.
+ */
+export const postStatusPagesSlugBySlugUnlock = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<PostStatusPagesSlugBySlugUnlockData, ThrowOnError>
+) => {
+  return (options.client ?? _heyApiClient).post<
+    PostStatusPagesSlugBySlugUnlockResponses,
+    PostStatusPagesSlugBySlugUnlockErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    url: "/api/v1/status-pages/slug/{slug}/unlock",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
   });
 };
 

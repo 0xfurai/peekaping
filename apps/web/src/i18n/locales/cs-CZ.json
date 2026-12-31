@@ -2183,6 +2183,12 @@
       "status_page_unavailable": "Tato stránka stavu není dostupná",
       "under_maintenance": "Probíhá údržba",
       "unknown": "Neznámý"
+    },
+    "password": {
+      "title": "Tato stránka stavu vyžaduje heslo",
+      "wrong": "Nesprávné heslo",
+      "too_many_attempts": "Příliš mnoho pokusů. Zkuste to později.",
+      "failed": "Heslo se nepodařilo ověřit. Zkuste to znovu."
     }
   },
   "status_pages": {
@@ -2297,6 +2303,11 @@
       "updated": "Aktualizováno {{time}}",
       "none": "Zatím žádné incidenty",
       "save_failed": "Incident se nepodařilo uložit"
+    },
+    "password": {
+      "label": "Ochrana heslem",
+      "info": "Návštěvníci zadají toto heslo, aby stránku viděli. Monitor, který není na jiné zveřejněné stránce bez hesla, přijde o své veřejné odznaky.",
+      "too_long": "Toto heslo je příliš dlouhé"
     }
   },
   "tags": {

@@ -2183,6 +2183,12 @@
       "status_page_unavailable": "Ta statusna stran ni na voljo",
       "under_maintenance": "V vzdrževanju",
       "unknown": "Neznano"
+    },
+    "password": {
+      "title": "Ta statusna stran zahteva geslo",
+      "wrong": "Napačno geslo",
+      "too_many_attempts": "Preveč poskusov. Poskusite znova pozneje.",
+      "failed": "Gesla ni bilo mogoče preveriti. Poskusite znova."
     }
   },
   "status_pages": {
@@ -2297,6 +2303,11 @@
       "updated": "Posodobljeno {{time}}",
       "none": "Incidentov še ni",
       "save_failed": "Incidenta ni bilo mogoče shraniti"
+    },
+    "password": {
+      "label": "Zaščita z geslom",
+      "info": "Obiskovalci vnesejo to geslo, da vidijo stran. Monitor, ki ni na nobeni drugi objavljeni strani brez gesla, izgubi svoje javne značke.",
+      "too_long": "To geslo je predolgo"
     }
   },
   "tags": {

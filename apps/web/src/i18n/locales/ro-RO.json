@@ -2182,6 +2182,12 @@
       "status_page_unavailable": "Această pagină de stare nu este disponibilă",
       "under_maintenance": "În întreținere",
       "unknown": "Necunoscut"
+    },
+    "password": {
+      "title": "Această pagină de stare necesită o parolă",
+      "wrong": "Parolă greșită",
+      "too_many_attempts": "Prea multe încercări. Încercați din nou mai târziu.",
+      "failed": "Parola nu a putut fi verificată. Încercați din nou."
     }
   },
   "status_pages": {
@@ -2296,6 +2302,11 @@
       "updated": "Actualizat {{time}}",
       "none": "Niciun incident încă",
       "save_failed": "Incidentul nu a putut fi salvat"
+    },
+    "password": {
+      "label": "Protecție prin parolă",
+      "info": "Vizitatorii introduc această parolă pentru a vedea pagina. Un monitor care nu se află pe altă pagină publicată fără parolă își pierde insignele publice.",
+      "too_long": "Această parolă este prea lungă"
     }
   },
   "tags": {

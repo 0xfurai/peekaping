@@ -13,24 +13,35 @@ const NOT_FOUND = {
   body: JSON.stringify({ message: 'Status page not found', data: null }),
 };
 
+// What the lookup and the page itself answer on the domain of a status page with a password
+const LOCKED = {
+  status: 403,
+  contentType: 'application/json',
+  body: JSON.stringify({
+    message: 'This status page needs a password',
+    data: null,
+    error: { code: 'STATUS_PAGE_PASSWORD_REQUIRED', slug: 'acme' },
+  }),
+};
+
 // The chromium project runs logged in; these tests are about the screens a visitor sees.
 test.use({ storageState: { cookies: [], origins: [] } });
 
-// Answers the lookup with a 404, and can hold requests open so a test can look at the app
+// Answers the lookup, with a 404 unless told otherwise, and can hold requests open so a test can look at the app
 // while one is in flight. `release` opens the gate for good: requests that arrive afterwards
 // are answered straight away.
-async function stubDomainLookup(page: Page) {
+async function stubDomainLookup(page: Page, answer = NOT_FOUND, url = LOOKUP) {
   let holding = false;
   let held = 0;
   let fulfilled = 0;
   const waiting: Array<() => void> = [];
 
-  await page.route(LOOKUP, async (route: Route) => {
+  await page.route(url, async (route: Route) => {
     if (holding) {
       held += 1;
       await new Promise<void>((resolve) => waiting.push(resolve));
     }
-    await route.fulfill(NOT_FOUND);
+    await route.fulfill(answer);
     fulfilled += 1;
   });
 
@@ -90,6 +101,34 @@ test('a reconnect refetch leaves the half-filled login form alone', async ({
   await expect(halfFilled).toHaveCount(1);
   await expect(email).toBeVisible();
   await expect(email).toHaveValue('visitor@example.com');
+});
+
+test('a reconnect refetch leaves the password prompt of a status page alone', async ({ page, context }) => {
+  // The prompt shows for the page's own answer, which the reconnect fetches again as well
+  const lookups = [
+    await stubDomainLookup(page, LOCKED),
+    await stubDomainLookup(page, LOCKED, '**/api/v1/status-pages/slug/acme'),
+  ];
+
+  await page.goto('/');
+  const prompt = page.getByTestId('status-page-password');
+  const password = prompt.getByRole('textbox', { name: 'Password' });
+  await password.fill('open ses');
+
+  lookups.forEach((lookup) => lookup.hold());
+  await context.setOffline(true);
+  await context.setOffline(false);
+  for (const lookup of lookups)
+    await expect.poll(() => lookup.held(), { message: 'a reconnect should refetch' }).toBeGreaterThan(0);
+  // Long enough for a wrong route to have replaced the prompt
+  await page.waitForTimeout(500);
+  await expect(password).toHaveValue('open ses');
+
+  const settled = lookups.map((lookup) => lookup.fulfilled());
+  lookups.forEach((lookup) => lookup.release());
+  for (const [i, lookup] of lookups.entries())
+    await expect.poll(() => lookup.fulfilled()).toBeGreaterThan(settled[i]);
+  await expect(password).toHaveValue('open ses');
 });
 
 test('the login page waits for the first lookup', async ({ page }) => {

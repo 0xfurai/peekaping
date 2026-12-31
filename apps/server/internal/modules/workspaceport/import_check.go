@@ -261,6 +261,9 @@ func checkStatusPages(doc *Document, found *problems) {
 		if err := status_page.CheckCustomCSS(p.CustomCSS); err != nil {
 			found.add(RecordStatusPage, p.Ref, "%s", err.Error())
 		}
+		if err := status_page.CheckPasswordHash(p.PasswordHash); err != nil {
+			found.add(RecordStatusPage, p.Ref, "%s", err.Error())
+		}
 		if err := status_page.CheckSections(sectionDtos(p.Sections, func(refs []string) []string { return refs })); err != nil {
 			found.add(RecordStatusPage, p.Ref, "%s", err.Error())
 		}
@@ -359,6 +362,6 @@ func maintenanceModel(w Maintenance) *maintenance.Model {
 func statusPageDto(p StatusPage) *status_page.CreateStatusPageDTO {
 	return &status_page.CreateStatusPageDTO{
 		Slug: p.Slug, Title: p.Title, Description: p.Description, Icon: p.Icon, Theme: p.Theme, Published: p.Published,
-		ShowLocations: p.ShowLocations, FooterText: p.FooterText, CustomCSS: p.CustomCSS, AutoRefreshInterval: p.AutoRefreshInterval,
+		ShowLocations: p.ShowLocations, FooterText: p.FooterText, CustomCSS: p.CustomCSS, PasswordHash: p.PasswordHash, AutoRefreshInterval: p.AutoRefreshInterval,
 	}
 }

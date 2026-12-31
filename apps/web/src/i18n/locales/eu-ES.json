@@ -2183,6 +2183,12 @@
       "status_page_unavailable": "Egoera-orri hau ez dago erabilgarri",
       "under_maintenance": "Mantentzean",
       "unknown": "Ezezaguna"
+    },
+    "password": {
+      "title": "Egoera-orri honek pasahitza behar du",
+      "wrong": "Pasahitz okerra",
+      "too_many_attempts": "Saiakera gehiegi. Saiatu berriro geroago.",
+      "failed": "Ezin izan da pasahitza egiaztatu. Saiatu berriro."
     }
   },
   "status_pages": {
@@ -2297,6 +2303,11 @@
       "updated": "Eguneratuta {{time}}",
       "none": "Oraindik ez dago gertakaririk",
       "save_failed": "Ezin izan da gertakaria gorde"
+    },
+    "password": {
+      "label": "Pasahitz bidezko babesa",
+      "info": "Bisitariek pasahitz hau idazten dute orria ikusteko. Argitaratutako eta pasahitzik gabeko beste orri batean ez dagoen monitore batek bere bereizgarri publikoak galtzen ditu.",
+      "too_long": "Pasahitz hau luzeegia da"
     }
   },
   "tags": {

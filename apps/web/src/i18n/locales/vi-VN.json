@@ -2183,6 +2183,12 @@
       "status_page_unavailable": "Trang trạng thái này không khả dụng",
       "under_maintenance": "Đang bảo trì",
       "unknown": "Không xác định"
+    },
+    "password": {
+      "title": "Trang trạng thái này cần mật khẩu",
+      "wrong": "Sai mật khẩu",
+      "too_many_attempts": "Quá nhiều lần thử. Hãy thử lại sau.",
+      "failed": "Không thể kiểm tra mật khẩu. Hãy thử lại."
     }
   },
   "status_pages": {
@@ -2297,6 +2303,11 @@
       "updated": "Đã cập nhật {{time}}",
       "none": "Chưa có sự cố nào",
       "save_failed": "Không thể lưu sự cố"
+    },
+    "password": {
+      "label": "Bảo vệ bằng mật khẩu",
+      "info": "Khách truy cập nhập mật khẩu này để xem trang. Monitor không nằm trên trang đã xuất bản nào khác không có mật khẩu sẽ mất huy hiệu công khai.",
+      "too_long": "Mật khẩu này quá dài"
     }
   },
   "tags": {

@@ -39,6 +39,11 @@ const UNAVAILABLE = answer(503, {
   data: null,
   error: { code: "STATUS_PAGE_UNAVAILABLE" },
 });
+const LOCKED = answer(403, {
+  message: "This status page needs a password",
+  data: null,
+  error: { code: "STATUS_PAGE_PASSWORD_REQUIRED", slug: "acme" },
+});
 const NOT_FOUND = answer(404, { message: "Status page not found" });
 
 // The public page of /status/acme after the server answered its request with the error. Static
@@ -72,6 +77,13 @@ describe("PublicStatusPage", () => {
     expect(html).toContain(text("status.messages.status_page_unavailable"));
     expect(html).not.toContain(text("status.messages.status_page_not_found"));
     expect(html).not.toContain('role="alert"');
+  });
+
+  it("asks for the password of a page that has one, and doesn't call it missing", () => {
+    const html = pageAfter(LOCKED);
+    expect(html).toContain(text("status.password.title"));
+    expect(html).toContain('type="password"');
+    expect(html).not.toContain(text("status.messages.status_page_not_found"));
   });
 
   it("still says not found for a page that isn't there", () => {

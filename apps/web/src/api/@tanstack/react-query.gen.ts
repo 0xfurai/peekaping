@@ -117,6 +117,7 @@ import {
   getStatusPagesSlugBySlug,
   getStatusPagesSlugBySlugMonitors,
   getStatusPagesSlugBySlugMonitorsHomepage,
+  postStatusPagesSlugBySlugUnlock,
   getStatusPagesTlsAsk,
   deleteStatusPagesById,
   getStatusPagesById,
@@ -427,6 +428,9 @@ import type {
   GetStatusPagesSlugBySlugData,
   GetStatusPagesSlugBySlugMonitorsData,
   GetStatusPagesSlugBySlugMonitorsHomepageData,
+  PostStatusPagesSlugBySlugUnlockData,
+  PostStatusPagesSlugBySlugUnlockError,
+  PostStatusPagesSlugBySlugUnlockResponse,
   GetStatusPagesTlsAskData,
   DeleteStatusPagesByIdData,
   DeleteStatusPagesByIdError,
@@ -4532,7 +4536,7 @@ export const getStatusPagesDomainByDomainQueryKey = (
 
 /**
  * Get a status page by domain name
- * Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message "This status page is unavailable" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404.
+ * Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message "This status page is unavailable" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404. A page with a password answers 403 with the code STATUS_PAGE_PASSWORD_REQUIRED and its slug, unless X-Status-Page-Token has the token of POST /status-pages/slug/{slug}/unlock.
  */
 export const getStatusPagesDomainByDomainOptions = (
   options: Options<GetStatusPagesDomainByDomainData>
@@ -4769,7 +4773,7 @@ export const getStatusPagesSlugBySlugQueryKey = (
 
 /**
  * Get a status page by slug
- * Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message "This status page is unavailable" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404.
+ * Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message "This status page is unavailable" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404. A page with a password answers 403 with the code STATUS_PAGE_PASSWORD_REQUIRED and its slug, unless X-Status-Page-Token has the token of POST /status-pages/slug/{slug}/unlock.
  */
 export const getStatusPagesSlugBySlugOptions = (
   options: Options<GetStatusPagesSlugBySlugData>
@@ -4794,7 +4798,7 @@ export const getStatusPagesSlugBySlugMonitorsQueryKey = (
 
 /**
  * Get monitors for a status page by slug with heartbeats and uptime
- * Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message "This status page is unavailable" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404.
+ * Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message "This status page is unavailable" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404. A page with a password answers 403 with the code STATUS_PAGE_PASSWORD_REQUIRED and its slug, unless X-Status-Page-Token has the token of POST /status-pages/slug/{slug}/unlock.
  */
 export const getStatusPagesSlugBySlugMonitorsOptions = (
   options: Options<GetStatusPagesSlugBySlugMonitorsData>
@@ -4819,7 +4823,7 @@ export const getStatusPagesSlugBySlugMonitorsHomepageQueryKey = (
 
 /**
  * Get monitors for a status page by slug for homepage
- * Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message "This status page is unavailable" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404.
+ * Answers 503 with the code STATUS_PAGE_UNAVAILABLE and the message "This status page is unavailable" when the page is published and its workspace is suspended, whether by an instance admin, while it waits for its owner to verify their email address, or because its owner scheduled its deletion. It does not say which, and a page that is not published is still 404. A page with a password answers 403 with the code STATUS_PAGE_PASSWORD_REQUIRED and its slug, unless X-Status-Page-Token has the token of POST /status-pages/slug/{slug}/unlock.
  */
 export const getStatusPagesSlugBySlugMonitorsHomepageOptions = (
   options: Options<GetStatusPagesSlugBySlugMonitorsHomepageData>
@@ -4836,6 +4840,59 @@ export const getStatusPagesSlugBySlugMonitorsHomepageOptions = (
     },
     queryKey: getStatusPagesSlugBySlugMonitorsHomepageQueryKey(options),
   });
+};
+
+export const postStatusPagesSlugBySlugUnlockQueryKey = (
+  options: Options<PostStatusPagesSlugBySlugUnlockData>
+) => createQueryKey("postStatusPagesSlugBySlugUnlock", options);
+
+/**
+ * Unlock a status page with its password
+ * Answers a token that reads the page for 30 days, or until its password changes, sent as X-Status-Page-Token. A wrong password answers 403 with the code STATUS_PAGE_PASSWORD_WRONG, and a client address that keeps getting it wrong is locked out of the page for a while (429), by the settings of the login lockout.
+ */
+export const postStatusPagesSlugBySlugUnlockOptions = (
+  options: Options<PostStatusPagesSlugBySlugUnlockData>
+) => {
+  return queryOptions({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await postStatusPagesSlugBySlugUnlock({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: postStatusPagesSlugBySlugUnlockQueryKey(options),
+  });
+};
+
+/**
+ * Unlock a status page with its password
+ * Answers a token that reads the page for 30 days, or until its password changes, sent as X-Status-Page-Token. A wrong password answers 403 with the code STATUS_PAGE_PASSWORD_WRONG, and a client address that keeps getting it wrong is locked out of the page for a while (429), by the settings of the login lockout.
+ */
+export const postStatusPagesSlugBySlugUnlockMutation = (
+  options?: Partial<Options<PostStatusPagesSlugBySlugUnlockData>>
+): UseMutationOptions<
+  PostStatusPagesSlugBySlugUnlockResponse,
+  AxiosError<PostStatusPagesSlugBySlugUnlockError>,
+  Options<PostStatusPagesSlugBySlugUnlockData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    PostStatusPagesSlugBySlugUnlockResponse,
+    AxiosError<PostStatusPagesSlugBySlugUnlockError>,
+    Options<PostStatusPagesSlugBySlugUnlockData>
+  > = {
+    mutationFn: async (localOptions) => {
+      const { data } = await postStatusPagesSlugBySlugUnlock({
+        ...options,
+        ...localOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
 };
 
 export const getStatusPagesTlsAskQueryKey = (

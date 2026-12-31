@@ -2183,6 +2183,12 @@
       "status_page_unavailable": "Questa pagina di stato non è disponibile",
       "under_maintenance": "In manutenzione",
       "unknown": "Sconosciuto"
+    },
+    "password": {
+      "title": "Questa pagina di stato richiede una password",
+      "wrong": "Password errata",
+      "too_many_attempts": "Troppi tentativi. Riprova più tardi.",
+      "failed": "Impossibile verificare la password. Riprova."
     }
   },
   "status_pages": {
@@ -2297,6 +2303,11 @@
       "updated": "Aggiornato {{time}}",
       "none": "Ancora nessun incidente",
       "save_failed": "Impossibile salvare l'incidente"
+    },
+    "password": {
+      "label": "Protezione con password",
+      "info": "I visitatori inseriscono questa password per vedere la pagina. Un monitor che non è in nessun'altra pagina pubblicata senza password perde i suoi badge pubblici.",
+      "too_long": "Questa password è troppo lunga"
     }
   },
   "tags": {

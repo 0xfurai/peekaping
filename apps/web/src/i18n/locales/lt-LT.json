@@ -2183,6 +2183,12 @@
       "status_page_unavailable": "Šis būsenos puslapis nepasiekiamas",
       "under_maintenance": "Priežiūroje",
       "unknown": "Nežinoma"
+    },
+    "password": {
+      "title": "Šiam būsenos puslapiui reikia slaptažodžio",
+      "wrong": "Neteisingas slaptažodis",
+      "too_many_attempts": "Per daug bandymų. Bandykite vėliau.",
+      "failed": "Nepavyko patikrinti slaptažodžio. Bandykite dar kartą."
     }
   },
   "status_pages": {
@@ -2297,6 +2303,11 @@
       "updated": "Atnaujinta {{time}}",
       "none": "Incidentų dar nėra",
       "save_failed": "Nepavyko išsaugoti incidento"
+    },
+    "password": {
+      "label": "Apsauga slaptažodžiu",
+      "info": "Lankytojai įveda šį slaptažodį, kad matytų puslapį. Monitorius, kurio nėra kitame paskelbtame puslapyje be slaptažodžio, netenka viešų ženklelių.",
+      "too_long": "Šis slaptažodis per ilgas"
     }
   },
   "tags": {

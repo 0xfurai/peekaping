@@ -30,7 +30,7 @@ type publicPageService struct {
 	askedPageID string
 }
 
-func (s *publicPageService) FindPublishedBySlugAnyWorkspace(_ context.Context, slug string) (*Model, error) {
+func (s *publicPageService) FindPublishedBySlugAnyWorkspace(_ context.Context, slug, _ string) (*Model, error) {
 	s.askedSlug = slug
 	return s.page, s.pageErr
 }
@@ -134,7 +134,7 @@ func TestPublicMonitors_AnswersForAPageThatIsNotThere(t *testing.T) {
 		f := newPublicFixture()
 		f.pages.page, f.pages.pageErr = nil, ErrUnavailable
 
-		got, err := f.controller.publicMonitors(context.Background(), "shop", 100)
+		got, err := f.controller.publicMonitors(context.Background(), "shop", "", 100)
 
 		assert.Nil(t, got)
 		assert.Equal(t, Unavailable(), err)
@@ -145,7 +145,7 @@ func TestPublicMonitors_AnswersForAPageThatIsNotThere(t *testing.T) {
 		f := newPublicFixture()
 		f.pages.page, f.pages.pageErr = nil, errors.New("db down")
 
-		got, err := f.controller.publicMonitors(context.Background(), "shop", 100)
+		got, err := f.controller.publicMonitors(context.Background(), "shop", "", 100)
 
 		assert.Nil(t, got)
 		response := failure(t, err)
@@ -158,7 +158,7 @@ func TestPublicMonitors_AnswersForAPageThatIsNotThere(t *testing.T) {
 		f := newPublicFixture()
 		f.pages.page = nil
 
-		got, err := f.controller.publicMonitors(context.Background(), "shop", 100)
+		got, err := f.controller.publicMonitors(context.Background(), "shop", "", 100)
 
 		assert.Nil(t, got)
 		response := failure(t, err)
@@ -171,7 +171,7 @@ func TestPublicMonitors_AnswersForAPageThatIsNotThere(t *testing.T) {
 		f := newPublicFixture()
 		f.pages.linksErr = errors.New("db down")
 
-		got, err := f.controller.publicMonitors(context.Background(), "shop", 100)
+		got, err := f.controller.publicMonitors(context.Background(), "shop", "", 100)
 
 		assert.Nil(t, got)
 		response := failure(t, err)
@@ -184,7 +184,7 @@ func TestPublicMonitors_AnswersForAPageThatIsNotThere(t *testing.T) {
 	t.Run("no monitors is an empty list", func(t *testing.T) {
 		f := newPublicFixture()
 
-		got, err := f.controller.publicMonitors(context.Background(), "shop", 100)
+		got, err := f.controller.publicMonitors(context.Background(), "shop", "", 100)
 
 		require.NoError(t, err)
 		assert.Equal(t, http.StatusOK, got.Status)
@@ -204,7 +204,7 @@ func TestPublicMonitors_ListsEachMonitorWithItsHeartbeatsAndUptime(t *testing.T)
 	f.heartbeats.uptimes["b"] = nil
 	f.heartbeats.uptimes["c"] = map[string]*float64{"30d": floatPtr(1)}
 
-	got, err := f.controller.publicMonitors(context.Background(), "shop", 7)
+	got, err := f.controller.publicMonitors(context.Background(), "shop", "", 7)
 
 	require.NoError(t, err)
 	assert.Equal(t, http.StatusOK, got.Status)
@@ -241,7 +241,7 @@ func TestPublicMonitors_SkipsAMonitorItCannotFind(t *testing.T) {
 	f.monitors.monitorErr["unreadable"] = errors.New("db down")
 	delete(f.monitors.monitors, "deleted")
 
-	got, err := f.controller.publicMonitors(context.Background(), "shop", 1)
+	got, err := f.controller.publicMonitors(context.Background(), "shop", "", 1)
 
 	require.NoError(t, err)
 	require.Len(t, got.Body.Data, 1)
@@ -260,7 +260,7 @@ func TestPublicMonitors_ListsAMonitorWhoseHeartbeatsCantBeReadWithNone(t *testin
 	f.heartbeats.beats["b"] = []*heartbeat.Model{{ID: "hb"}}
 	f.heartbeats.uptimes["a"] = map[string]*float64{"24h": floatPtr(50)}
 
-	got, err := f.controller.publicMonitors(context.Background(), "shop", 1)
+	got, err := f.controller.publicMonitors(context.Background(), "shop", "", 1)
 
 	require.NoError(t, err)
 	require.Len(t, got.Body.Data, 2)
@@ -277,7 +277,7 @@ func TestPublicMonitors_FailsWhenAMonitorsUptimeCantBeRead(t *testing.T) {
 	f.link(&shared.Monitor{ID: "b", Name: "B", Active: true})
 	f.heartbeats.uptimesErr["a"] = errors.New("db down")
 
-	got, err := f.controller.publicMonitors(context.Background(), "shop", 1)
+	got, err := f.controller.publicMonitors(context.Background(), "shop", "", 1)
 
 	assert.Nil(t, got)
 	response := failure(t, err)
@@ -310,7 +310,7 @@ func TestPublicMonitors_ListsLocationsOnlyWhenThePageShowsThemAndThereAreSeveral
 			f.link(&shared.Monitor{ID: "a", Name: "A", Active: true, Locations: tt.locations})
 			f.monitors.uptimes = map[string]float64{shared.LocalProbeID: 100}
 
-			got, err := f.controller.publicMonitors(context.Background(), "shop", 5)
+			got, err := f.controller.publicMonitors(context.Background(), "shop", "", 5)
 
 			require.NoError(t, err)
 			require.Len(t, got.Body.Data, 1)

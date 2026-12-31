@@ -2183,6 +2183,12 @@
       "status_page_unavailable": "Tämä tilasivu ei ole käytettävissä",
       "under_maintenance": "Huoltotilassa",
       "unknown": "Tuntematon"
+    },
+    "password": {
+      "title": "Tämä tilasivu vaatii salasanan",
+      "wrong": "Väärä salasana",
+      "too_many_attempts": "Liian monta yritystä. Yritä myöhemmin uudelleen.",
+      "failed": "Salasanaa ei voitu tarkistaa. Yritä uudelleen."
     }
   },
   "status_pages": {
@@ -2297,6 +2303,11 @@
       "updated": "Päivitetty {{time}}",
       "none": "Ei vielä häiriöitä",
       "save_failed": "Häiriön tallennus epäonnistui"
+    },
+    "password": {
+      "label": "Salasanasuojaus",
+      "info": "Kävijät syöttävät tämän salasanan nähdäkseen sivun. Monitori, joka ei ole millään muulla julkaistulla sivulla, jolla ei ole salasanaa, menettää julkiset merkkinsä.",
+      "too_long": "Tämä salasana on liian pitkä"
     }
   },
   "tags": {

@@ -2183,6 +2183,12 @@
       "status_page_unavailable": "Bu durum sayfası kullanılamıyor",
       "under_maintenance": "Bakımda",
       "unknown": "Bilinmeyen"
+    },
+    "password": {
+      "title": "Bu durum sayfası parola gerektiriyor",
+      "wrong": "Yanlış parola",
+      "too_many_attempts": "Çok fazla deneme. Daha sonra tekrar deneyin.",
+      "failed": "Parola kontrol edilemedi. Tekrar deneyin."
     }
   },
   "status_pages": {
@@ -2297,6 +2303,11 @@
       "updated": "Güncellendi: {{time}}",
       "none": "Henüz olay yok",
       "save_failed": "Olay kaydedilemedi"
+    },
+    "password": {
+      "label": "Parola koruması",
+      "info": "Ziyaretçiler sayfayı görmek için bu parolayı girer. Yayınlanmış, parolasız başka bir sayfada olmayan monitör herkese açık rozetlerini kaybeder.",
+      "too_long": "Bu parola çok uzun"
     }
   },
   "tags": {

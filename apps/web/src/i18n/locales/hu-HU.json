@@ -2183,6 +2183,12 @@
       "status_page_unavailable": "Ez az állapotlap nem érhető el",
       "under_maintenance": "Karbantartás alatt",
       "unknown": "Ismeretlen"
+    },
+    "password": {
+      "title": "Ehhez az állapotlaphoz jelszó szükséges",
+      "wrong": "Hibás jelszó",
+      "too_many_attempts": "Túl sok próbálkozás. Próbáld újra később.",
+      "failed": "A jelszót nem sikerült ellenőrizni. Próbáld újra."
     }
   },
   "status_pages": {
@@ -2297,6 +2303,11 @@
       "updated": "Frissítve: {{time}}",
       "none": "Még nincsenek incidensek",
       "save_failed": "Az incidenst nem sikerült menteni"
+    },
+    "password": {
+      "label": "Jelszavas védelem",
+      "info": "A látogatók ezzel a jelszóval láthatják az oldalt. Az a monitor, amely nincs más közzétett, jelszó nélküli oldalon, elveszíti a nyilvános jelvényeit.",
+      "too_long": "Ez a jelszó túl hosszú"
     }
   },
   "tags": {

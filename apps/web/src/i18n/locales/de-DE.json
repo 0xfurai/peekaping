@@ -2183,6 +2183,12 @@
       "status_page_unavailable": "Diese Statusseite ist nicht verfügbar",
       "under_maintenance": "Wartungsarbeiten",
       "unknown": "Unbekannt"
+    },
+    "password": {
+      "title": "Diese Statusseite benötigt ein Passwort",
+      "wrong": "Falsches Passwort",
+      "too_many_attempts": "Zu viele Versuche. Versuche es später erneut.",
+      "failed": "Das Passwort konnte nicht geprüft werden. Versuche es erneut."
     }
   },
   "status_pages": {
@@ -2297,6 +2303,11 @@
       "updated": "Aktualisiert {{time}}",
       "none": "Noch keine Vorfälle",
       "save_failed": "Der Vorfall konnte nicht gespeichert werden"
+    },
+    "password": {
+      "label": "Passwortschutz",
+      "info": "Besucher geben dieses Passwort ein, um die Seite zu sehen. Ein Monitor, der auf keiner anderen veröffentlichten Seite ohne Passwort steht, verliert seine öffentlichen Badges.",
+      "too_long": "Dieses Passwort ist zu lang"
     }
   },
   "tags": {
