@@ -172,6 +172,10 @@ sudo sysctl --system
 
 See [Ping monitors](./single-user.md#ping-monitors) for the details.
 
+## Browser monitors
+
+[Browser monitors](../browser-monitor.md) need a Chromium on the host. [Chromium for browser monitors](./chromium.md#without-docker) has the systemd unit.
+
 ## Reverse proxy and HTTPS
 
 `peekaping` serves plain HTTP on `SERVER_PORT`, on every interface. For HTTPS or your own domain, put a reverse proxy in front of it, such as Caddy or nginx on the same host, pointed at `localhost:8383`. Set `TRUSTED_PROXIES=127.0.0.1,::1` so Peekaping reads the client's address from the proxy's `X-Forwarded-For`, and block port 8383 from other hosts in your firewall, so clients can't reach Peekaping past the proxy and send their own header. [Reverse proxy and HTTPS](./docker-with-sqlite.md#reverse-proxy-and-https) and [Custom domains and HTTPS](./docker-with-sqlite.md#custom-domains-and-https) cover the rest; with the proxy on the host, use `localhost:8383` wherever they write `peekaping:8383`.

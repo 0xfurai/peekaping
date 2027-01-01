@@ -116,7 +116,7 @@ config:
     # BLOCK_PRIVATE_TARGETS: "true"
     # The Chromium that browser monitors load their pages in, which you run beside the chart: the
     # address of its debugging port. The probe reads it. Unset, browser monitors don't run.
-    # See https://docs.peekaping.com/browser-monitor
+    # See https://docs.peekaping.com/self-hosting/chromium
     # BROWSER_URL: "http://chromium:9222"
     # How many pages each probe pod has open in it at the same time.
     # BROWSER_CONCURRENCY: "4"
