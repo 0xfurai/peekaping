@@ -20,17 +20,21 @@ type Model struct {
 	ID string `json:"id"`
 	// WorkspaceID is the workspace the page belongs to. It is stored with the page and read back
 	// with it, never taken from a request body, and it is not part of the API's answer.
-	WorkspaceID         workspaceid.ID `json:"-"`
-	Slug                string         `json:"slug"`
-	Title               string         `json:"title"`
-	Description         string         `json:"description"`
-	Icon                string         `json:"icon"`
-	Theme               string         `json:"theme"`
-	Published           bool           `json:"published"`
-	ShowLocations       bool           `json:"show_locations"`
-	FooterText          string         `json:"footer_text"`
-	CustomCSS           string         `json:"custom_css"`
-	AutoRefreshInterval int            `json:"auto_refresh_interval"`
+	WorkspaceID   workspaceid.ID `json:"-"`
+	Slug          string         `json:"slug"`
+	Title         string         `json:"title"`
+	Description   string         `json:"description"`
+	Icon          string         `json:"icon"`
+	Theme         string         `json:"theme"`
+	Published     bool           `json:"published"`
+	ShowLocations bool           `json:"show_locations"`
+	FooterText    string         `json:"footer_text"`
+	CustomCSS     string         `json:"custom_css"`
+	// PasswordHash is the bcrypt hash of the password that opens the public page, empty for a page
+	// anyone can read. No answer has it: PasswordProtected says whether there is one.
+	PasswordHash        string `json:"-"`
+	PasswordProtected   bool   `json:"password_protected" doc:"Whether the public page asks for a password"`
+	AutoRefreshInterval int    `json:"auto_refresh_interval"`
 
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
@@ -52,5 +56,6 @@ type UpdateModel struct {
 	ShowLocations       *bool   `json:"show_locations,omitempty"`
 	FooterText          *string `json:"footer_text,omitempty"`
 	CustomCSS           *string `json:"custom_css,omitempty"`
+	PasswordHash        *string `json:"-"`
 	AutoRefreshInterval *int    `json:"auto_refresh_interval,omitempty"`
 }

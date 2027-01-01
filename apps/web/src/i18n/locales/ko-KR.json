@@ -1084,6 +1084,7 @@
         "sqlserver": "Microsoft SQL Server 모니터",
         "tcp": "TCP 포트 모니터",
         "websocket": "WebSocket 모니터",
+        "browser": "브라우저 모니터",
         "smtp": "SMTP 메일 서버 모니터"
       },
       "websocket": {
@@ -1092,6 +1093,31 @@
         "subprotocols": "하위 프로토콜",
         "subprotocols_description": "여러 개는 쉼표로 구분합니다. 서버가 하나도 수락하지 않으면 모니터는 다운입니다.",
         "title": "WebSocket 연결"
+      },
+      "browser": {
+        "actions": {
+          "click": "요소 클릭",
+          "expect_element": "요소가 표시됨",
+          "expect_no_element": "요소가 표시되지 않음",
+          "expect_no_text": "텍스트가 표시되지 않음",
+          "expect_script": "JavaScript가 참임",
+          "expect_text": "텍스트가 표시됨",
+          "expect_url": "주소에 포함됨",
+          "fill": "필드 입력"
+        },
+        "add_step": "단계 추가",
+        "description": "방문자처럼 Chromium에서 페이지를 불러옵니다. Peekaping이 연결할 수 있는 브라우저가 필요합니다. 서버나 프로브에 BROWSER_URL을 설정하세요.",
+        "element": "요소",
+        "element_description": "요소는 #login 같은 CSS 선택자나 text=Sign in 같은 텍스트로 지정하세요.",
+        "element_optional": "요소(선택 사항)",
+        "keyword_description": "선택 사항입니다. 스크립트가 나중에 추가하더라도 시간 초과 전에 페이지에 이 텍스트가 표시되어야 합니다. 대소문자를 구분합니다.",
+        "move_down": "{{number}}단계 아래로 이동",
+        "move_up": "{{number}}단계 위로 이동",
+        "remove_step": "{{number}}단계 제거",
+        "step": "{{number}}단계",
+        "steps_description": "선택 사항입니다. 페이지가 로드된 후 순서대로 실행되는 단계입니다. 하나라도 실패하면 검사가 실패합니다.",
+        "steps_title": "테스트",
+        "value": "값"
       },
       "smtp": {
         "authentication_title": "인증 (선택사항)",
@@ -2179,6 +2205,12 @@
       "status_page_unavailable": "이 상태 페이지는 사용할 수 없습니다",
       "under_maintenance": "유지보수 중",
       "unknown": "알 수 없음"
+    },
+    "password": {
+      "title": "이 상태 페이지를 보려면 비밀번호가 필요합니다",
+      "wrong": "비밀번호가 틀렸습니다",
+      "too_many_attempts": "시도 횟수가 너무 많습니다. 나중에 다시 시도하세요.",
+      "failed": "비밀번호를 확인하지 못했습니다. 다시 시도하세요."
     }
   },
   "status_pages": {
@@ -2293,6 +2325,11 @@
       "updated": "업데이트됨 {{time}}",
       "none": "아직 인시던트가 없습니다",
       "save_failed": "인시던트를 저장할 수 없습니다"
+    },
+    "password": {
+      "label": "비밀번호 보호",
+      "info": "방문자는 이 비밀번호를 입력해야 페이지를 볼 수 있습니다. 비밀번호 없이 게시된 다른 페이지에 없는 모니터는 공개 배지를 사용할 수 없게 됩니다.",
+      "too_long": "비밀번호가 너무 깁니다"
     }
   },
   "tags": {

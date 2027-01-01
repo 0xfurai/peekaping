@@ -1084,6 +1084,7 @@
         "sqlserver": "Microsoft SQL Server-Überwachung",
         "tcp": "TCP-Port-Überwachung",
         "websocket": "WebSocket-Monitor",
+        "browser": "Browser-Monitor",
         "smtp": "SMTP-Mailserver-Monitor"
       },
       "websocket": {
@@ -1092,6 +1093,31 @@
         "subprotocols": "Subprotokolle",
         "subprotocols_description": "Mehrere durch Kommas trennen. Der Monitor gilt als offline, wenn der Server keines davon akzeptiert.",
         "title": "WebSocket-Verbindung"
+      },
+      "browser": {
+        "actions": {
+          "click": "Element anklicken",
+          "expect_element": "Element wird angezeigt",
+          "expect_no_element": "Element wird nicht angezeigt",
+          "expect_no_text": "Text wird nicht angezeigt",
+          "expect_script": "JavaScript ist wahr",
+          "expect_text": "Text wird angezeigt",
+          "expect_url": "Adresse enthält",
+          "fill": "Feld ausfüllen"
+        },
+        "add_step": "Schritt hinzufügen",
+        "description": "Lädt die Seite in Chromium, wie es ein Besucher tut. Braucht einen Browser, mit dem sich Peekaping verbinden kann: BROWSER_URL auf dem Server oder der Sonde setzen.",
+        "element": "Element",
+        "element_description": "Gib ein Element mit einem CSS-Selektor an, z. B. #login, oder mit seinem Text, z. B. text=Sign in.",
+        "element_optional": "Element (optional)",
+        "keyword_description": "Optional. Die Seite muss diesen Text vor Ablauf des Timeouts anzeigen, auch wenn ein Skript ihn erst später hinzufügt. Gross- und Kleinschreibung wird beachtet.",
+        "move_down": "Schritt {{number}} nach unten verschieben",
+        "move_up": "Schritt {{number}} nach oben verschieben",
+        "remove_step": "Schritt {{number}} entfernen",
+        "step": "Schritt {{number}}",
+        "steps_description": "Optional. Schritte, die nach dem Laden der Seite der Reihe nach ausgeführt werden. Die Prüfung schlägt fehl, wenn einer davon fehlschlägt.",
+        "steps_title": "Tests",
+        "value": "Wert"
       },
       "smtp": {
         "authentication_title": "Authentifizierung (Optional)",
@@ -2179,6 +2205,12 @@
       "status_page_unavailable": "Diese Statusseite ist nicht verfügbar",
       "under_maintenance": "Wartung",
       "unknown": "Unbekannt"
+    },
+    "password": {
+      "title": "Diese Statusseite benötigt ein Passwort",
+      "wrong": "Falsches Passwort",
+      "too_many_attempts": "Zu viele Versuche. Versuche es später erneut.",
+      "failed": "Das Passwort konnte nicht geprüft werden. Versuche es erneut."
     }
   },
   "status_pages": {
@@ -2293,6 +2325,11 @@
       "updated": "Aktualisiert {{time}}",
       "none": "Noch keine Vorfälle",
       "save_failed": "Der Vorfall konnte nicht gespeichert werden"
+    },
+    "password": {
+      "label": "Passwortschutz",
+      "info": "Besucher geben dieses Passwort ein, um die Seite zu sehen. Ein Monitor, der auf keiner anderen veröffentlichten Seite ohne Passwort steht, verliert seine öffentlichen Badges.",
+      "too_long": "Dieses Passwort ist zu lang"
     }
   },
   "tags": {

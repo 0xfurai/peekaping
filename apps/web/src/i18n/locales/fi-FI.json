@@ -1084,6 +1084,7 @@
         "sqlserver": "Microsoft SQL Server -seurantatyökalu",
         "tcp": "TCP-portin valvonta",
         "websocket": "WebSocket-valvonta",
+        "browser": "Selainvalvonta",
         "smtp": "SMTP-postipalvelinmonitori"
       },
       "websocket": {
@@ -1092,6 +1093,31 @@
         "subprotocols": "Aliprotokollat",
         "subprotocols_description": "Erota useat pilkuilla. Valvonta on alhaalla, jos palvelin ei hyväksy niistä yhtäkään.",
         "title": "WebSocket-yhteys"
+      },
+      "browser": {
+        "actions": {
+          "click": "Napsauta elementtiä",
+          "expect_element": "Elementti näkyy",
+          "expect_no_element": "Elementti ei näy",
+          "expect_no_text": "Teksti ei näy",
+          "expect_script": "JavaScript on tosi",
+          "expect_text": "Teksti näkyy",
+          "expect_url": "Osoite sisältää",
+          "fill": "Täytä kenttä"
+        },
+        "add_step": "Lisää vaihe",
+        "description": "Lataa sivun Chromiumissa kuten kävijä. Tarvitsee selaimen, johon Peekaping voi yhdistää: aseta BROWSER_URL palvelimelle tai luotaimelle.",
+        "element": "Elementti",
+        "element_description": "Määritä elementti CSS-valitsimella, kuten #login, tai sen tekstillä, kuten text=Sign in.",
+        "element_optional": "Elementti (valinnainen)",
+        "keyword_description": "Valinnainen. Sivun on näytettävä tämä teksti ennen aikakatkaisua, vaikka skripti lisäisi sen myöhemmin. Kirjainkoolla on merkitystä.",
+        "move_down": "Siirrä vaihe {{number}} alas",
+        "move_up": "Siirrä vaihe {{number}} ylös",
+        "remove_step": "Poista vaihe {{number}}",
+        "step": "Vaihe {{number}}",
+        "steps_description": "Valinnainen. Vaiheet, jotka suoritetaan järjestyksessä, kun sivu on latautunut. Tarkistus epäonnistuu, jos jokin niistä epäonnistuu.",
+        "steps_title": "Testit",
+        "value": "Arvo"
       },
       "smtp": {
         "authentication_title": "Todennus (Valinnainen)",
@@ -2179,6 +2205,12 @@
       "status_page_unavailable": "Tämä tilasivu ei ole käytettävissä",
       "under_maintenance": "Huoltotilassa",
       "unknown": "Tuntematon"
+    },
+    "password": {
+      "title": "Tämä tilasivu vaatii salasanan",
+      "wrong": "Väärä salasana",
+      "too_many_attempts": "Liian monta yritystä. Yritä myöhemmin uudelleen.",
+      "failed": "Salasanaa ei voitu tarkistaa. Yritä uudelleen."
     }
   },
   "status_pages": {
@@ -2293,6 +2325,11 @@
       "updated": "Päivitetty {{time}}",
       "none": "Ei vielä häiriöitä",
       "save_failed": "Häiriön tallennus epäonnistui"
+    },
+    "password": {
+      "label": "Salasanasuojaus",
+      "info": "Kävijät syöttävät tämän salasanan nähdäkseen sivun. Monitori, joka ei ole millään muulla julkaistulla sivulla, jolla ei ole salasanaa, menettää julkiset merkkinsä.",
+      "too_long": "Tämä salasana on liian pitkä"
     }
   },
   "tags": {

@@ -1084,7 +1084,8 @@
         "snmp": "Giám sát SNMP",
         "sqlserver": "Giám sát Microsoft SQL Server",
         "tcp": "Giám sát cổng TCP",
-        "websocket": "Giám sát WebSocket"
+        "websocket": "Giám sát WebSocket",
+        "browser": "Giám sát trình duyệt"
       },
       "websocket": {
         "ignore_accept": "Bỏ qua tiêu đề Sec-WebSocket-Accept sai",
@@ -1092,6 +1093,31 @@
         "subprotocols": "Giao thức con",
         "subprotocols_description": "Phân tách nhiều mục bằng dấu phẩy. Giám sát bị ngừng nếu máy chủ không chấp nhận mục nào.",
         "title": "Kết nối WebSocket"
+      },
+      "browser": {
+        "actions": {
+          "click": "Nhấp vào phần tử",
+          "expect_element": "Phần tử được hiển thị",
+          "expect_no_element": "Phần tử không được hiển thị",
+          "expect_no_text": "Văn bản không được hiển thị",
+          "expect_script": "JavaScript là đúng",
+          "expect_text": "Văn bản được hiển thị",
+          "expect_url": "Địa chỉ chứa",
+          "fill": "Điền vào trường"
+        },
+        "add_step": "Thêm bước",
+        "description": "Tải trang trong Chromium như một khách truy cập. Cần một trình duyệt mà Peekaping có thể kết nối: đặt BROWSER_URL trên máy chủ hoặc đầu dò.",
+        "element": "Phần tử",
+        "element_description": "Chỉ định phần tử bằng bộ chọn CSS, như #login, hoặc bằng văn bản của nó, như text=Sign in.",
+        "element_optional": "Phần tử (tùy chọn)",
+        "keyword_description": "Tùy chọn. Trang phải hiển thị văn bản này trước khi hết thời gian chờ, kể cả khi một tập lệnh thêm vào sau. Phân biệt chữ hoa chữ thường.",
+        "move_down": "Chuyển bước {{number}} xuống",
+        "move_up": "Chuyển bước {{number}} lên",
+        "remove_step": "Xóa bước {{number}}",
+        "step": "Bước {{number}}",
+        "steps_description": "Tùy chọn. Các bước chạy lần lượt sau khi trang đã tải. Lần kiểm tra thất bại nếu một bước thất bại.",
+        "steps_title": "Kiểm thử",
+        "value": "Giá trị"
       },
       "smtp": {
         "authentication_title": "Xác thực (Tùy chọn)",
@@ -2179,6 +2205,12 @@
       "status_page_unavailable": "Trang trạng thái này không khả dụng",
       "under_maintenance": "Đang bảo trì",
       "unknown": "Không xác định"
+    },
+    "password": {
+      "title": "Trang trạng thái này cần mật khẩu",
+      "wrong": "Sai mật khẩu",
+      "too_many_attempts": "Quá nhiều lần thử. Hãy thử lại sau.",
+      "failed": "Không thể kiểm tra mật khẩu. Hãy thử lại."
     }
   },
   "status_pages": {
@@ -2293,6 +2325,11 @@
       "updated": "Đã cập nhật {{time}}",
       "none": "Chưa có sự cố nào",
       "save_failed": "Không thể lưu sự cố"
+    },
+    "password": {
+      "label": "Bảo vệ bằng mật khẩu",
+      "info": "Khách truy cập nhập mật khẩu này để xem trang. Monitor không nằm trên trang đã xuất bản nào khác không có mật khẩu sẽ mất huy hiệu công khai.",
+      "too_long": "Mật khẩu này quá dài"
     }
   },
   "tags": {

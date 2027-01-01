@@ -114,6 +114,12 @@ config:
     # (169.254.169.254). Off by default, since a self-hosted install usually monitors its own
     # network. A remote probe blocks them too when the server it connects to has this on.
     # BLOCK_PRIVATE_TARGETS: "true"
+    # The Chromium that browser monitors load their pages in, which you run beside the chart: the
+    # address of its debugging port. The probe reads it. Unset, browser monitors don't run.
+    # See https://docs.peekaping.com/browser-monitor
+    # BROWSER_URL: "http://chromium:9222"
+    # How many pages each probe pod has open in it at the same time.
+    # BROWSER_CONCURRENCY: "4"
     # Serve a custom domain only once its owner proves it points at this install: a TXT record at
     # _peekaping-verify.<domain> holding the domain's token, or a CNAME to the host below. Off by
     # default. A pending domain is not served and gets no certificate, and is removed from its page

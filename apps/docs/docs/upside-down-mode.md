@@ -10,14 +10,14 @@ An upside-down monitor turns the result of its checks around: a check that fails
 - an old server or page that should be gone
 - a test environment that should be off
 
-Turn on **Upside-down mode** in the monitor form, or send `"upside_down": true` to the API. Any monitor type can use it except a manual monitor, which always has the status you set.
+Turn on **Upside-down mode** in the monitor form, or send `"upside_down": true` to the API. Any monitor type can use it except a [manual monitor](./manual-monitor.md), which always has the status you set.
 
 ## What it changes
 
 - **Retries and notifications** follow the turned-around status. With max retries 2, two checks that pass are Pending and the third takes the monitor Down.
 - **Messages** say what the check found, followed by "(upside down)", such as `200 - OK (upside down)` for a monitor that is Down.
 - **Response time** is 0 while the monitor is Up, since its check failed.
-- **Slow response alerts** can't be used with it. The form turns them off, and the API answers 400 when a monitor would have both.
+- **[Slow response alerts](./slow-response-alerts.md)** can't be used with it. The form turns them off, and the API answers 400 when a monitor would have both.
 - **Maintenance windows** work as for any other monitor.
 
 :::note

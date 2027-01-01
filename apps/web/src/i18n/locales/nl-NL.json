@@ -1084,6 +1084,7 @@
         "sqlserver": "Microsoft SQL Server-monitor",
         "tcp": "TCP-poortmonitor",
         "websocket": "WebSocket-monitor",
+        "browser": "Browsermonitor",
         "smtp": "SMTP-mailservermonitor"
       },
       "websocket": {
@@ -1092,6 +1093,31 @@
         "subprotocols": "Subprotocollen",
         "subprotocols_description": "Scheid meerdere met komma's. De monitor is uitgevallen als de server er geen enkele accepteert.",
         "title": "WebSocket-verbinding"
+      },
+      "browser": {
+        "actions": {
+          "click": "Op een element klikken",
+          "expect_element": "Element wordt getoond",
+          "expect_no_element": "Element wordt niet getoond",
+          "expect_no_text": "Tekst wordt niet getoond",
+          "expect_script": "JavaScript is waar",
+          "expect_text": "Tekst wordt getoond",
+          "expect_url": "Adres bevat",
+          "fill": "Een veld invullen"
+        },
+        "add_step": "Stap toevoegen",
+        "description": "Laadt de pagina in Chromium, zoals een bezoeker dat doet. Er is een browser nodig waarmee Peekaping verbinding kan maken: stel BROWSER_URL in op de server of de probe.",
+        "element": "Element",
+        "element_description": "Geef een element op met een CSS-selector, zoals #login, of met de tekst ervan, zoals text=Sign in.",
+        "element_optional": "Element (optioneel)",
+        "keyword_description": "Optioneel. De pagina moet deze tekst vóór de time-out tonen, ook als een script hem later toevoegt. Hoofdlettergevoelig.",
+        "move_down": "Stap {{number}} omlaag verplaatsen",
+        "move_up": "Stap {{number}} omhoog verplaatsen",
+        "remove_step": "Stap {{number}} verwijderen",
+        "step": "Stap {{number}}",
+        "steps_description": "Optioneel. Stappen die op volgorde worden uitgevoerd nadat de pagina is geladen. De controle mislukt als een ervan mislukt.",
+        "steps_title": "Tests",
+        "value": "Waarde"
       },
       "smtp": {
         "authentication_title": "Authenticatie (Optioneel)",
@@ -2179,6 +2205,12 @@
       "status_page_unavailable": "Deze statuspagina is niet beschikbaar",
       "under_maintenance": "In onderhoud",
       "unknown": "Onbekend"
+    },
+    "password": {
+      "title": "Deze statuspagina vereist een wachtwoord",
+      "wrong": "Onjuist wachtwoord",
+      "too_many_attempts": "Te veel pogingen. Probeer het later opnieuw.",
+      "failed": "Het wachtwoord kon niet worden gecontroleerd. Probeer het opnieuw."
     }
   },
   "status_pages": {
@@ -2293,6 +2325,11 @@
       "updated": "Bijgewerkt {{time}}",
       "none": "Nog geen incidenten",
       "save_failed": "Kan het incident niet opslaan"
+    },
+    "password": {
+      "label": "Wachtwoordbeveiliging",
+      "info": "Bezoekers voeren dit wachtwoord in om de pagina te zien. Een monitor die op geen andere gepubliceerde pagina zonder wachtwoord staat, verliest zijn openbare badges.",
+      "too_long": "Dit wachtwoord is te lang"
     }
   },
   "tags": {

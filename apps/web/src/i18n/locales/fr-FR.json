@@ -1084,6 +1084,7 @@
         "sqlserver": "Moniteur Microsoft SQL Server",
         "tcp": "Moniteur de port TCP",
         "websocket": "Moniteur WebSocket",
+        "browser": "Moniteur de navigateur",
         "smtp": "Moniteur de serveur de messagerie SMTP"
       },
       "websocket": {
@@ -1092,6 +1093,31 @@
         "subprotocols": "Sous-protocoles",
         "subprotocols_description": "Séparez-en plusieurs par des virgules. Le moniteur est hors ligne si le serveur n'en accepte aucun.",
         "title": "Connexion WebSocket"
+      },
+      "browser": {
+        "actions": {
+          "click": "Cliquer sur un élément",
+          "expect_element": "L'élément est affiché",
+          "expect_no_element": "L'élément n'est pas affiché",
+          "expect_no_text": "Le texte n'est pas affiché",
+          "expect_script": "Le JavaScript est vrai",
+          "expect_text": "Le texte est affiché",
+          "expect_url": "L'adresse contient",
+          "fill": "Remplir un champ"
+        },
+        "add_step": "Ajouter une étape",
+        "description": "Charge la page dans Chromium, comme le fait un visiteur. Il faut un navigateur auquel Peekaping peut se connecter : définissez BROWSER_URL sur le serveur ou la sonde.",
+        "element": "Élément",
+        "element_description": "Désignez un élément par un sélecteur CSS, comme #login, ou par son texte, comme text=Sign in.",
+        "element_optional": "Élément (facultatif)",
+        "keyword_description": "Facultatif. La page doit afficher ce texte avant l'expiration du délai, même si un script l'ajoute plus tard. Sensible à la casse.",
+        "move_down": "Descendre l'étape {{number}}",
+        "move_up": "Monter l'étape {{number}}",
+        "remove_step": "Retirer l'étape {{number}}",
+        "step": "Étape {{number}}",
+        "steps_description": "Facultatif. Étapes exécutées dans l'ordre une fois la page chargée. La vérification échoue si l'une d'elles échoue.",
+        "steps_title": "Tests",
+        "value": "Valeur"
       },
       "smtp": {
         "authentication_title": "Authentification (Optionnel)",
@@ -2179,6 +2205,12 @@
       "status_page_unavailable": "Cette page d'état est indisponible",
       "under_maintenance": "En maintenance",
       "unknown": "Inconnu"
+    },
+    "password": {
+      "title": "Cette page d'état nécessite un mot de passe",
+      "wrong": "Mot de passe incorrect",
+      "too_many_attempts": "Trop de tentatives. Réessayez plus tard.",
+      "failed": "Impossible de vérifier le mot de passe. Réessayez."
     }
   },
   "status_pages": {
@@ -2293,6 +2325,11 @@
       "updated": "Mis à jour {{time}}",
       "none": "Aucun incident pour l'instant",
       "save_failed": "Impossible d'enregistrer l'incident"
+    },
+    "password": {
+      "label": "Protection par mot de passe",
+      "info": "Les visiteurs saisissent ce mot de passe pour voir la page. Un moniteur qui n'est sur aucune autre page publiée sans mot de passe perd ses badges publics.",
+      "too_long": "Ce mot de passe est trop long"
     }
   },
   "tags": {

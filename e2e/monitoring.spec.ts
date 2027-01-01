@@ -100,6 +100,72 @@ test('A WebSocket monitor is Up while the server accepts the upgrade, and Down w
   }
 });
 
+test('A browser monitor is Up while the page loads, and Down when its status is not accepted', async ({ page, request }) => {
+  test.setTimeout(150_000);
+  const id = randomID();
+
+  const api = await adminAPI(page);
+  const monitor = await createTypedMonitor(api, `Browser ${id}`, 'browser', {
+    url: targetURL(id),
+    accepted_statuscodes: ['2XX'],
+  });
+  try {
+    await page.goto(`/monitors/${monitor.id}`);
+    const currentStatus = page.locator('[data-slot="card"]').filter({ hasText: 'Current status' }).locator('.text-2xl');
+    await expect(currentStatus).toHaveText('Up', nextCheck);
+
+    await setTargetStatus(request, id, 503);
+    await expect(currentStatus).toHaveText('Down', nextCheck);
+    await expect(page.getByText(/the page loaded with status: 503/).first()).toBeVisible();
+  } finally {
+    await deleteCreated(api, `monitors/${monitor.id}`);
+    await api.dispose();
+  }
+});
+
+test('A browser monitor runs the tests from its form, and is Down when one fails', async ({ page }) => {
+  test.setTimeout(150_000);
+  const id = randomID();
+
+  const api = await adminAPI(page);
+  const monitor = await createTypedMonitor(api, `Browser tests ${id}`, 'browser', {
+    url: targetURL(id),
+    accepted_statuscodes: ['2XX'],
+  });
+  const steps = page.getByTestId('browser-step');
+  const addStep = async (action: string, value: string) => {
+    await page.getByRole('button', { name: 'Add step' }).click();
+    const step = steps.last();
+    await step.getByRole('combobox').click();
+    await page.getByRole('option', { name: action, exact: true }).click();
+    await step.getByRole('textbox', { name: 'Value' }).fill(value);
+  };
+  const save = async () => {
+    await page.getByRole('button', { name: 'Update', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/monitors/${monitor.id}$`));
+  };
+  try {
+    await page.goto(`/monitors/${monitor.id}/edit`);
+    await addStep('JavaScript is true', 'document.readyState === "complete"');
+    await addStep('Address contains', id);
+    await page.getByRole('button', { name: 'Move step 2 up' }).click();
+    await save();
+    await page.getByRole('switch', { name: 'All checks' }).click();
+    await expect(page.getByText(/page loaded, steps passed: 2/).first()).toBeVisible(nextCheck);
+
+    await page.goto(`/monitors/${monitor.id}/edit`);
+    await expect(steps).toHaveCount(2);
+    await expect(steps.first().getByRole('textbox', { name: 'Value' })).toHaveValue(id);
+    await page.getByRole('button', { name: 'Remove step 2' }).click();
+    await steps.first().getByRole('textbox', { name: 'Value' }).fill('/elsewhere');
+    await save();
+    await expect(page.getByText(/step 1 failed: /).first()).toBeVisible(nextCheck);
+  } finally {
+    await deleteCreated(api, `monitors/${monitor.id}`);
+    await api.dispose();
+  }
+});
+
 test('A manual monitor takes the status set on its page and notifies about it', async ({ page, request }) => {
   test.setTimeout(150_000);
   const id = randomID();

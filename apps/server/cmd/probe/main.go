@@ -68,5 +68,6 @@ func newRuntime(cfg *Config, logger *zap.SugaredLogger) (runtime, error) {
 
 		BlockPrivateTargets:    cfg.BlockPrivateTargets,
 		ChecksPerHostPerMinute: cfg.ChecksPerHostPerMinute,
+		Browser:                cfg.browser(),
 	}), nil
 }

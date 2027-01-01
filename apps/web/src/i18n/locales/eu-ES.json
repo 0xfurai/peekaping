@@ -1084,6 +1084,7 @@
         "sqlserver": "Microsoft SQL Server Monitorea",
         "tcp": "TCP atalearen monitorea",
         "websocket": "WebSocket Monitorea",
+        "browser": "Nabigatzaile monitorea",
         "smtp": "SMTP posta zerbitzariaren monitorea"
       },
       "websocket": {
@@ -1092,6 +1093,31 @@
         "subprotocols": "Azpiprotokoloak",
         "subprotocols_description": "Bereizi bat baino gehiago komaz. Monitorea behera dago zerbitzariak bat ere onartzen ez badu.",
         "title": "WebSocket konexioa"
+      },
+      "browser": {
+        "actions": {
+          "click": "Egin klik elementu batean",
+          "expect_element": "Elementua erakusten da",
+          "expect_no_element": "Elementua ez da erakusten",
+          "expect_no_text": "Testua ez da erakusten",
+          "expect_script": "JavaScript egiazkoa da",
+          "expect_text": "Testua erakusten da",
+          "expect_url": "Helbideak hau dauka",
+          "fill": "Bete eremu bat"
+        },
+        "add_step": "Gehitu urratsa",
+        "description": "Orria Chromiumen kargatzen du, bisitari batek bezala. Peekaping konektatu daitekeen nabigatzaile bat behar du: ezarri BROWSER_URL zerbitzarian edo zundan.",
+        "element": "Elementua",
+        "element_description": "Adierazi elementua CSS hautatzaile batekin, adibidez #login, edo bere testuarekin, adibidez text=Sign in.",
+        "element_optional": "Elementua (aukerakoa)",
+        "keyword_description": "Aukerakoa. Orriak testu hau erakutsi behar du denbora-muga amaitu aurretik, script batek geroago gehitzen badu ere. Maiuskulak eta minuskulak bereizten ditu.",
+        "move_down": "Eraman {{number}}. urratsa behera",
+        "move_up": "Eraman {{number}}. urratsa gora",
+        "remove_step": "Kendu {{number}}. urratsa",
+        "step": "{{number}}. urratsa",
+        "steps_description": "Aukerakoa. Orria kargatu ondoren ordenan exekutatzen diren urratsak. Egiaztapenak huts egiten du haietako batek huts egiten badu.",
+        "steps_title": "Probak",
+        "value": "Balioa"
       },
       "smtp": {
         "authentication_title": "Autentifikazioa (Aukerakoa)",
@@ -2179,6 +2205,12 @@
       "status_page_unavailable": "Egoera-orri hau ez dago erabilgarri",
       "under_maintenance": "Mantentzean",
       "unknown": "Ezezaguna"
+    },
+    "password": {
+      "title": "Egoera-orri honek pasahitza behar du",
+      "wrong": "Pasahitz okerra",
+      "too_many_attempts": "Saiakera gehiegi. Saiatu berriro geroago.",
+      "failed": "Ezin izan da pasahitza egiaztatu. Saiatu berriro."
     }
   },
   "status_pages": {
@@ -2293,6 +2325,11 @@
       "updated": "Eguneratuta {{time}}",
       "none": "Oraindik ez dago gertakaririk",
       "save_failed": "Ezin izan da gertakaria gorde"
+    },
+    "password": {
+      "label": "Pasahitz bidezko babesa",
+      "info": "Bisitariek pasahitz hau idazten dute orria ikusteko. Argitaratutako eta pasahitzik gabeko beste orri batean ez dagoen monitore batek bere bereizgarri publikoak galtzen ditu.",
+      "too_long": "Pasahitz hau luzeegia da"
     }
   },
   "tags": {

@@ -1084,6 +1084,7 @@
         "sqlserver": "Monitor Microsoft SQL Server",
         "tcp": "TCP portový monitor",
         "websocket": "Monitor WebSocket",
+        "browser": "Monitor prohlížeče",
         "smtp": "Monitor SMTP poštovního serveru"
       },
       "websocket": {
@@ -1092,6 +1093,31 @@
         "subprotocols": "Subprotokoly",
         "subprotocols_description": "Více subprotokolů oddělte čárkami. Pokud server nepřijme žádný z nich, monitor je nedostupný.",
         "title": "WebSocket spojení"
+      },
+      "browser": {
+        "actions": {
+          "click": "Kliknout na prvek",
+          "expect_element": "Prvek je zobrazen",
+          "expect_no_element": "Prvek není zobrazen",
+          "expect_no_text": "Text není zobrazen",
+          "expect_script": "JavaScript je pravdivý",
+          "expect_text": "Text je zobrazen",
+          "expect_url": "Adresa obsahuje",
+          "fill": "Vyplnit pole"
+        },
+        "add_step": "Přidat krok",
+        "description": "Načte stránku v Chromiu jako návštěvník. Potřebuje prohlížeč, ke kterému se Peekaping může připojit: nastavte BROWSER_URL na serveru nebo na sondě.",
+        "element": "Prvek",
+        "element_description": "Prvek určete selektorem CSS, například #login, nebo jeho textem, například text=Sign in.",
+        "element_optional": "Prvek (volitelné)",
+        "keyword_description": "Volitelné. Stránka musí tento text zobrazit před vypršením časového limitu, i když ho skript přidá později. Rozlišuje velikost písmen.",
+        "move_down": "Posunout krok {{number}} dolů",
+        "move_up": "Posunout krok {{number}} nahoru",
+        "remove_step": "Odebrat krok {{number}}",
+        "step": "Krok {{number}}",
+        "steps_description": "Volitelné. Kroky, které se po načtení stránky provedou v daném pořadí. Kontrola selže, když některý z nich selže.",
+        "steps_title": "Testy",
+        "value": "Hodnota"
       },
       "smtp": {
         "authentication_title": "Autentizace (Volitelné)",
@@ -2179,6 +2205,12 @@
       "status_page_unavailable": "Tato stránka stavu není dostupná",
       "under_maintenance": "Probíhá údržba",
       "unknown": "Neznámý"
+    },
+    "password": {
+      "title": "Tato stránka stavu vyžaduje heslo",
+      "wrong": "Nesprávné heslo",
+      "too_many_attempts": "Příliš mnoho pokusů. Zkuste to později.",
+      "failed": "Heslo se nepodařilo ověřit. Zkuste to znovu."
     }
   },
   "status_pages": {
@@ -2293,6 +2325,11 @@
       "updated": "Aktualizováno {{time}}",
       "none": "Zatím žádné incidenty",
       "save_failed": "Incident se nepodařilo uložit"
+    },
+    "password": {
+      "label": "Ochrana heslem",
+      "info": "Návštěvníci zadají toto heslo, aby stránku viděli. Monitor, který není na jiné zveřejněné stránce bez hesla, přijde o své veřejné odznaky.",
+      "too_long": "Toto heslo je příliš dlouhé"
     }
   },
   "tags": {

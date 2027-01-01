@@ -1084,6 +1084,7 @@
         "sqlserver": "Microsoft SQL Server-övervakning",
         "tcp": "TCP-portövervakning",
         "websocket": "WebSocket-övervakning",
+        "browser": "Webbläsarövervakning",
         "smtp": "SMTP-mailservermonitor"
       },
       "websocket": {
@@ -1092,6 +1093,31 @@
         "subprotocols": "Underprotokoll",
         "subprotocols_description": "Avgränsa flera med kommatecken. Övervakningen är nere om servern inte godtar något av dem.",
         "title": "WebSocket-anslutning"
+      },
+      "browser": {
+        "actions": {
+          "click": "Klicka på ett element",
+          "expect_element": "Elementet visas",
+          "expect_no_element": "Elementet visas inte",
+          "expect_no_text": "Texten visas inte",
+          "expect_script": "JavaScript är sant",
+          "expect_text": "Texten visas",
+          "expect_url": "Adressen innehåller",
+          "fill": "Fyll i ett fält"
+        },
+        "add_step": "Lägg till steg",
+        "description": "Läser in sidan i Chromium, som en besökare gör. Kräver en webbläsare som Peekaping kan ansluta till: ange BROWSER_URL på servern eller sonden.",
+        "element": "Element",
+        "element_description": "Ange ett element med en CSS-selektor, till exempel #login, eller med dess text, till exempel text=Sign in.",
+        "element_optional": "Element (valfritt)",
+        "keyword_description": "Valfritt. Sidan måste visa den här texten före tidsgränsen, även om ett skript lägger till den senare. Skiftlägeskänsligt.",
+        "move_down": "Flytta ner steg {{number}}",
+        "move_up": "Flytta upp steg {{number}}",
+        "remove_step": "Ta bort steg {{number}}",
+        "step": "Steg {{number}}",
+        "steps_description": "Valfritt. Steg som körs i ordning när sidan har lästs in. Kontrollen misslyckas om något av dem misslyckas.",
+        "steps_title": "Tester",
+        "value": "Värde"
       },
       "smtp": {
         "authentication_title": "Autentisering (Valfritt)",
@@ -2179,6 +2205,12 @@
       "status_page_unavailable": "Den här status-sidan är inte tillgänglig",
       "under_maintenance": "Underhåll",
       "unknown": "Okänd"
+    },
+    "password": {
+      "title": "Den här status-sidan kräver ett lösenord",
+      "wrong": "Fel lösenord",
+      "too_many_attempts": "För många försök. Försök igen senare.",
+      "failed": "Det gick inte att kontrollera lösenordet. Försök igen."
     }
   },
   "status_pages": {
@@ -2293,6 +2325,11 @@
       "updated": "Uppdaterad {{time}}",
       "none": "Inga incidenter ännu",
       "save_failed": "Det gick inte att spara incidenten"
+    },
+    "password": {
+      "label": "Lösenordsskydd",
+      "info": "Besökare anger det här lösenordet för att se sidan. En monitor som inte finns på någon annan publicerad sida utan lösenord förlorar sina offentliga märken.",
+      "too_long": "Det här lösenordet är för långt"
     }
   },
   "tags": {

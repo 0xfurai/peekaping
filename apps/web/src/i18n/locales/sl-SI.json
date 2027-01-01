@@ -1084,6 +1084,7 @@
         "sqlserver": "Microsoft SQL Server nadzornik",
         "tcp": "Monitor TCP vrat",
         "websocket": "Nadzor WebSocket",
+        "browser": "Nadzor brskalnika",
         "smtp": "Monitor strežnika e-pošte SMTP"
       },
       "websocket": {
@@ -1092,6 +1093,31 @@
         "subprotocols": "Podprotokoli",
         "subprotocols_description": "Več jih ločite z vejicami. Nadzor ne deluje, če strežnik ne sprejme nobenega od njih.",
         "title": "WebSocket povezava"
+      },
+      "browser": {
+        "actions": {
+          "click": "Klikni element",
+          "expect_element": "Element je prikazan",
+          "expect_no_element": "Element ni prikazan",
+          "expect_no_text": "Besedilo ni prikazano",
+          "expect_script": "JavaScript je resničen",
+          "expect_text": "Besedilo je prikazano",
+          "expect_url": "Naslov vsebuje",
+          "fill": "Izpolni polje"
+        },
+        "add_step": "Dodaj korak",
+        "description": "Naloži stran v Chromiumu kot obiskovalec. Potrebuje brskalnik, s katerim se Peekaping lahko poveže: nastavite BROWSER_URL na strežniku ali sondi.",
+        "element": "Element",
+        "element_description": "Element navedite z izbirnikom CSS, na primer #login, ali z njegovim besedilom, na primer text=Sign in.",
+        "element_optional": "Element (neobvezno)",
+        "keyword_description": "Neobvezno. Stran mora to besedilo prikazati pred iztekom časa, tudi če ga skripta doda pozneje. Razlikuje velike in male črke.",
+        "move_down": "Premakni korak {{number}} navzdol",
+        "move_up": "Premakni korak {{number}} navzgor",
+        "remove_step": "Odstrani korak {{number}}",
+        "step": "Korak {{number}}",
+        "steps_description": "Neobvezno. Koraki, ki se po nalaganju strani izvedejo po vrsti. Preverjanje ne uspe, če kateri od njih ne uspe.",
+        "steps_title": "Testi",
+        "value": "Vrednost"
       },
       "smtp": {
         "authentication_title": "Preverjanje pristnosti (Izbirno)",
@@ -2179,6 +2205,12 @@
       "status_page_unavailable": "Ta statusna stran ni na voljo",
       "under_maintenance": "V vzdrževanju",
       "unknown": "Neznano"
+    },
+    "password": {
+      "title": "Ta statusna stran zahteva geslo",
+      "wrong": "Napačno geslo",
+      "too_many_attempts": "Preveč poskusov. Poskusite znova pozneje.",
+      "failed": "Gesla ni bilo mogoče preveriti. Poskusite znova."
     }
   },
   "status_pages": {
@@ -2293,6 +2325,11 @@
       "updated": "Posodobljeno {{time}}",
       "none": "Incidentov še ni",
       "save_failed": "Incidenta ni bilo mogoče shraniti"
+    },
+    "password": {
+      "label": "Zaščita z geslom",
+      "info": "Obiskovalci vnesejo to geslo, da vidijo stran. Monitor, ki ni na nobeni drugi objavljeni strani brez gesla, izgubi svoje javne značke.",
+      "too_long": "To geslo je predolgo"
     }
   },
   "tags": {

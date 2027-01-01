@@ -50,6 +50,10 @@ type Config struct {
 	// stricter, which hello states.
 	ChecksPerHostPerMinute int
 
+	// Browser is the browser the probe runs its browser checks in. A probe without one tells the
+	// server that it doesn't run them.
+	Browser executor.BrowserSettings
+
 	// Sleep and Now stand in for the probe's waits and clock in tests; see SessionConfig
 	Sleep func(ctx context.Context, d time.Duration) error
 	Now   func() time.Time
@@ -89,8 +93,12 @@ func New(cfg Config) *Probe {
 		cfg.Logger = zap.NewNop().Sugar()
 	}
 	guard := netguard.New(cfg.BlockPrivateTargets)
-	registry := executor.NewExecutorRegistry(cfg.Logger, executor.WithGuard(guard))
-	executors := NewExecutors(registry)
+	registry := executor.NewExecutorRegistry(cfg.Logger, executor.WithGuard(guard), executor.WithBrowser(cfg.Browser))
+	var without []string
+	if cfg.Browser.URL == "" {
+		without = append(without, executor.BrowserType)
+	}
+	executors := NewExecutors(registry, without...)
 	checks := supervisor.NewHealthCheck(nil, registry, cfg.Logger) // it needs no event bus to run a tick
 	checks.SetChecksPerHostPerMinute(cfg.ChecksPerHostPerMinute)
 

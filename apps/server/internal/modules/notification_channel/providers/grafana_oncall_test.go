@@ -92,6 +92,12 @@ func TestGrafanaOncallSender_Send_MonitorFields(t *testing.T) {
 			want:        map[string]any{"monitor_host": "db.example.com"},
 		},
 		{
+			name:        "browser url without credentials or query",
+			monitorType: "browser",
+			config:      `{"url": "https://user:pass@example.com/cart?token=abc"}`,
+			want:        map[string]any{"monitor_url": "https://example.com/cart"},
+		},
+		{
 			name:        "websocket url without credentials or query",
 			monitorType: "websocket",
 			config:      `{"url": "wss://user:pass@example.com/feed?token=abc"}`,

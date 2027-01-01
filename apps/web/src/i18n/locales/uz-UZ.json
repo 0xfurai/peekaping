@@ -1084,6 +1084,7 @@
         "sqlserver": "Microsoft SQL Server nazorati",
         "tcp": "TCP Port monitori",
         "websocket": "WebSocket Kuzatuvchisi",
+        "browser": "Brauzer Kuzatuvchisi",
         "smtp": "SMTP pochta serveri monitor"
       },
       "websocket": {
@@ -1092,6 +1093,31 @@
         "subprotocols": "Subprotokollar",
         "subprotocols_description": "Bir nechtasini vergul bilan ajrating. Server ularning hech birini qabul qilmasa, monitor o‘chirilgan hisoblanadi.",
         "title": "WebSocket Ulanishi"
+      },
+      "browser": {
+        "actions": {
+          "click": "Elementni bosish",
+          "expect_element": "Element ko'rsatilgan",
+          "expect_no_element": "Element ko'rsatilmagan",
+          "expect_no_text": "Matn ko'rsatilmagan",
+          "expect_script": "JavaScript rost",
+          "expect_text": "Matn ko'rsatilgan",
+          "expect_url": "Manzilda mavjud",
+          "fill": "Maydonni to'ldirish"
+        },
+        "add_step": "Qadam qo'shish",
+        "description": "Sahifani tashrif buyuruvchi kabi Chromium brauzerida yuklaydi. Peekaping ulana oladigan brauzer kerak: server yoki zondda BROWSER_URL ni sozlang.",
+        "element": "Element",
+        "element_description": "Elementni CSS selektori, masalan #login, yoki matni, masalan text=Sign in, orqali ko'rsating.",
+        "element_optional": "Element (ixtiyoriy)",
+        "keyword_description": "Ixtiyoriy. Skript keyinroq qoʻshsa ham, sahifa bu matnni kutish vaqti tugashidan oldin koʻrsatishi kerak. Katta-kichik harflar farqlanadi.",
+        "move_down": "{{number}}-qadamni pastga surish",
+        "move_up": "{{number}}-qadamni yuqoriga surish",
+        "remove_step": "{{number}}-qadamni olib tashlash",
+        "step": "{{number}}-qadam",
+        "steps_description": "Ixtiyoriy. Sahifa yuklangandan keyin tartib bilan bajariladigan qadamlar. Ulardan biri bajarilmasa, tekshiruv muvaffaqiyatsiz bo'ladi.",
+        "steps_title": "Testlar",
+        "value": "Qiymat"
       },
       "smtp": {
         "authentication_title": "Autentifikatsiya (Ixtiyoriy)",
@@ -2178,6 +2204,12 @@
       "status_page_unavailable": "Bu status sahifasi mavjud emas",
       "under_maintenance": "Texnik xizmat ko'rsatilmoqda",
       "unknown": "Noma'lum"
+    },
+    "password": {
+      "title": "Bu status sahifasi parol talab qiladi",
+      "wrong": "Parol noto‘g‘ri",
+      "too_many_attempts": "Urinishlar juda ko‘p. Keyinroq qayta urinib ko‘ring.",
+      "failed": "Parolni tekshirib bo‘lmadi. Qayta urinib ko‘ring."
     }
   },
   "status_pages": {
@@ -2292,6 +2324,11 @@
       "updated": "Yangilandi: {{time}}",
       "none": "Hali hodisalar yo‘q",
       "save_failed": "Hodisani saqlab bo‘lmadi"
+    },
+    "password": {
+      "label": "Parol bilan himoyalash",
+      "info": "Tashrif buyuruvchilar sahifani ko‘rish uchun shu parolni kiritadi. Parolsiz boshqa e’lon qilingan sahifada bo‘lmagan monitor ommaviy nishonlarini yo‘qotadi.",
+      "too_long": "Bu parol juda uzun"
     }
   },
   "tags": {

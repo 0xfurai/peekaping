@@ -69,6 +69,9 @@ const EditStatusPageContent = () => {
             custom_css: statusPageData.custom_css || "",
             auto_refresh_interval: statusPageData?.auto_refresh_interval || 0,
             published: Boolean(statusPageData?.published),
+            protected: Boolean(statusPageData?.password_protected),
+            password: "",
+            has_password: Boolean(statusPageData?.password_protected),
             show_locations: Boolean(statusPageData?.show_locations),
             domains: statusPageData.domains || [],
             // In the server's order, whatever order the monitors were read in

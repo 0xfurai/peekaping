@@ -2,6 +2,7 @@ package bruteforce
 
 import (
 	"context"
+	"net/http"
 	"time"
 
 	"peekaping/internal/config"
@@ -13,7 +14,7 @@ import (
 )
 
 func RegisterDependencies(container *dig.Container) error {
-	return utils.Provide(container, NewSQLRepository, NewService, NewGuard, NewAccountGuard, NewStateCleaner)
+	return utils.Provide(container, NewSQLRepository, NewService, NewGuard, NewAccountGuard, NewStatusPageGuard, NewStateCleaner)
 }
 
 // NewGuard creates a new bruteforce Guard with sensible defaults for login protection
@@ -50,7 +51,26 @@ func NewAccountGuard(
 	return &AccountGuard{New(accountGuardConfig(config), Service, KeyByAccountEmail(), Logger)}
 }
 
-// addressGuardConfig is what the guard that counts per address and email runs on. The cleanup of
+// StatusPageGuard is the guard on unlocking a status page with its password. It is its own type for
+// the same reason as AccountGuard.
+type StatusPageGuard struct{ *Guard }
+
+// NewStatusPageGuard creates the guard that counts the wrong passwords an address gives for one
+// status page, on the limits of the login's per-address guard. Pages are counted apart, and other
+// visitors are never locked out by one who guesses.
+func NewStatusPageGuard(
+	Service Service,
+	Logger *zap.SugaredLogger,
+	config *config.Config,
+	trustedProxies *httpx.TrustedProxies,
+) *StatusPageGuard {
+	key := func(r *http.Request) (string, error) {
+		return "status-page:" + trustedProxies.ClientIP(r) + ":" + r.PathValue("slug"), nil
+	}
+	return &StatusPageGuard{New(addressGuardConfig(config, trustedProxies), Service, key, Logger)}
+}
+
+// addressGuardConfig is what the guards that count per address run on. The cleanup of
 // login state reads its window from here too, so the two can't disagree on when one is over.
 func addressGuardConfig(config *config.Config, trustedProxies *httpx.TrustedProxies) Config {
 	return Config{

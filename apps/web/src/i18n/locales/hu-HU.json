@@ -1084,6 +1084,7 @@
         "sqlserver": "Microsoft SQL Server figyelő",
         "tcp": "TCP port figyelő",
         "websocket": "WebSocket monitorozó",
+        "browser": "Böngésző monitorozó",
         "smtp": "SMTP levelezőszerver monitor"
       },
       "websocket": {
@@ -1092,6 +1093,31 @@
         "subprotocols": "Alprotokollok",
         "subprotocols_description": "Többet vesszővel válasszon el. A monitor leállt állapotú, ha a szerver egyiket sem fogadja el.",
         "title": "WebSocket kapcsolat"
+      },
+      "browser": {
+        "actions": {
+          "click": "Kattintás egy elemre",
+          "expect_element": "Az elem látható",
+          "expect_no_element": "Az elem nem látható",
+          "expect_no_text": "A szöveg nem látható",
+          "expect_script": "A JavaScript igaz",
+          "expect_text": "A szöveg látható",
+          "expect_url": "A cím tartalmazza",
+          "fill": "Mező kitöltése"
+        },
+        "add_step": "Lépés hozzáadása",
+        "description": "Chromiumban tölti be az oldalt, ahogy egy látogató. Olyan böngésző kell hozzá, amelyhez a Peekaping csatlakozni tud: állítsa be a BROWSER_URL változót a szerveren vagy a szondán.",
+        "element": "Elem",
+        "element_description": "Az elemet CSS-szelektorral (például #login) vagy a szövegével (például text=Sign in) adja meg.",
+        "element_optional": "Elem (nem kötelező)",
+        "keyword_description": "Nem kötelező. Az oldalnak az időtúllépés előtt meg kell jelenítenie ezt a szöveget, akkor is, ha egy szkript később adja hozzá. Megkülönbözteti a kis- és nagybetűket.",
+        "move_down": "{{number}}. lépés mozgatása lefelé",
+        "move_up": "{{number}}. lépés mozgatása felfelé",
+        "remove_step": "{{number}}. lépés eltávolítása",
+        "step": "{{number}}. lépés",
+        "steps_description": "Nem kötelező. Az oldal betöltése után sorrendben végrehajtott lépések. Az ellenőrzés sikertelen, ha bármelyikük sikertelen.",
+        "steps_title": "Tesztek",
+        "value": "Érték"
       },
       "smtp": {
         "authentication_title": "Hitelesítés (Opcionális)",
@@ -2179,6 +2205,12 @@
       "status_page_unavailable": "Ez az állapotlap nem érhető el",
       "under_maintenance": "Karbantartás alatt",
       "unknown": "Ismeretlen"
+    },
+    "password": {
+      "title": "Ehhez az állapotlaphoz jelszó szükséges",
+      "wrong": "Hibás jelszó",
+      "too_many_attempts": "Túl sok próbálkozás. Próbáld újra később.",
+      "failed": "A jelszót nem sikerült ellenőrizni. Próbáld újra."
     }
   },
   "status_pages": {
@@ -2293,6 +2325,11 @@
       "updated": "Frissítve: {{time}}",
       "none": "Még nincsenek incidensek",
       "save_failed": "Az incidenst nem sikerült menteni"
+    },
+    "password": {
+      "label": "Jelszavas védelem",
+      "info": "A látogatók ezzel a jelszóval láthatják az oldalt. Az a monitor, amely nincs más közzétett, jelszó nélküli oldalon, elveszíti a nyilvános jelvényeit.",
+      "too_long": "Ez a jelszó túl hosszú"
     }
   },
   "tags": {

@@ -84,3 +84,17 @@ func TestSupportedTypes_LeaveOutPush(t *testing.T) {
 
 	assert.Equal(t, []string{"http", "ping", "tcp"}, executors.SupportedTypes())
 }
+
+// A probe without a browser leaves the browser type out of its hello, so that it is dealt none of them
+func TestSupportedTypes_LeavesOutWhatTheProbeIsNotSetUpFor(t *testing.T) {
+	registry := executor.NewExecutorRegistry(nopLogger())
+	executors := probeclient.NewExecutors(registry, executor.BrowserType)
+
+	assert.Contains(t, registry.Types(), "browser")
+	assert.NotContains(t, executors.SupportedTypes(), "browser")
+	assert.Contains(t, executors.SupportedTypes(), "http")
+	found, ok := executors.GetExecutor("browser")
+	require.True(t, ok)
+	result := found.Execute(t.Context(), &executor.Monitor{Type: "browser"}, nil)
+	assert.Equal(t, "monitor type browser not supported by this probe", result.Message)
+}

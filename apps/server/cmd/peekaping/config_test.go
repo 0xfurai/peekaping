@@ -673,3 +673,24 @@ func TestMetricsPortThatCantBeServedStopsStartup(t *testing.T) {
 		})
 	}
 }
+
+func TestLoadAndValidate_Browser(t *testing.T) {
+	t.Setenv("DB_TYPE", "sqlite")
+	t.Setenv("DB_NAME", "peekaping.db")
+
+	cfg, err := LoadAndValidate(t.TempDir())
+	require.NoError(t, err)
+	assert.Empty(t, cfg.ToInternalConfig().BrowserURL)
+	assert.Equal(t, 4, cfg.ToInternalConfig().BrowserConcurrency)
+
+	t.Setenv("BROWSER_URL", "http://chromium:9222")
+	t.Setenv("BROWSER_CONCURRENCY", "2")
+	cfg, err = LoadAndValidate(t.TempDir())
+	require.NoError(t, err)
+	assert.Equal(t, "http://chromium:9222", cfg.ToInternalConfig().BrowserURL)
+	assert.Equal(t, 2, cfg.ToInternalConfig().BrowserConcurrency)
+
+	t.Setenv("BROWSER_URL", "chromium:9222")
+	_, err = LoadAndValidate(t.TempDir())
+	assert.ErrorContains(t, err, "BROWSER_URL must be the address")
+}

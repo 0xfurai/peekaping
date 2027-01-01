@@ -32,17 +32,30 @@ type PublicStatusPageDTO struct {
 	Incidents []*PublicIncidentDTO `json:"incidents" nullable:"false" doc:"The page's open incidents, newest first"`
 }
 
+// UnlockStatusPageDTO is the password a visitor enters to read a page
+type UnlockStatusPageDTO struct {
+	Password string `json:"password"`
+}
+
+// UnlockedStatusPageDTO is what lets a visitor who entered the password read the page
+type UnlockedStatusPageDTO struct {
+	Token     string    `json:"token" doc:"Sent as X-Status-Page-Token with the requests of this page"`
+	ExpiresAt time.Time `json:"expires_at" doc:"When the token stops working. It stops earlier when the page's password changes."`
+}
+
 type CreateStatusPageDTO struct {
-	Slug                  string   `json:"slug" validate:"required,min=3"`
-	Title                 string   `json:"title" validate:"required,min=3"`
-	Description           string   `json:"description"`
-	Icon                  string   `json:"icon"`
-	Theme                 string   `json:"theme"`
-	Published             bool     `json:"published"`
-	ShowLocations         bool     `json:"show_locations" doc:"List each location of a monitor that runs on several probes on the public page. Off by default."`
-	SearchEngineIndex     bool     `json:"search_engine_index"`
-	ShowTags              bool     `json:"show_tags"`
-	Password              string   `json:"password,omitempty"`
+	Slug              string `json:"slug" validate:"required,min=3"`
+	Title             string `json:"title" validate:"required,min=3"`
+	Description       string `json:"description"`
+	Icon              string `json:"icon"`
+	Theme             string `json:"theme"`
+	Published         bool   `json:"published"`
+	ShowLocations     bool   `json:"show_locations" doc:"List each location of a monitor that runs on several probes on the public page. Off by default."`
+	SearchEngineIndex bool   `json:"search_engine_index"`
+	ShowTags          bool   `json:"show_tags"`
+	Password          string `json:"password,omitempty" doc:"The password a visitor needs to read the public page, 8 characters or more and at most 72 bytes. Without one anyone can read it. It is stored as a hash and never answered."`
+	// PasswordHash is a password stored already, which an import carries over. No request has it.
+	PasswordHash          string   `json:"-"`
 	FooterText            string   `json:"footer_text"`
 	CustomCSS             string   `json:"custom_css" doc:"CSS the public page applies, at most 50000 characters. It can't load anything: @import, image-set(), image(), src() and a url() that is not a data: URL or a #fragment answer 400."`
 	ShowPoweredBy         bool     `json:"show_powered_by"`
@@ -65,7 +78,7 @@ type UpdateStatusPageDTO struct {
 	ShowLocations         *bool     `json:"show_locations,omitempty" doc:"List each location of a monitor that runs on several probes on the public page."`
 	SearchEngineIndex     *bool     `json:"search_engine_index,omitempty"`
 	ShowTags              *bool     `json:"show_tags,omitempty"`
-	Password              *string   `json:"password,omitempty"`
+	Password              *string   `json:"password,omitempty" doc:"Changes the password of the public page: 8 characters or more and at most 72 bytes. An empty one removes it, and without the field it stays. Visitors who entered the old one are asked again."`
 	FooterText            *string   `json:"footer_text,omitempty"`
 	CustomCSS             *string   `json:"custom_css,omitempty" doc:"CSS the public page applies, at most 50000 characters. It can't load anything: @import, image-set(), image(), src() and a url() that is not a data: URL or a #fragment answer 400."`
 	ShowPoweredBy         *bool     `json:"show_powered_by,omitempty"`
@@ -89,7 +102,7 @@ type StatusPageWithMonitorsResponseDTO struct {
 	ShowLocations         bool      `json:"show_locations"`
 	SearchEngineIndex     bool      `json:"search_engine_index"`
 	ShowTags              bool      `json:"show_tags"`
-	Password              string    `json:"password,omitempty"`
+	PasswordProtected     bool      `json:"password_protected" doc:"Whether the public page asks for a password. The password itself is never answered."`
 	CreatedAt             time.Time `json:"created_at"`
 	UpdatedAt             time.Time `json:"updated_at"`
 	FooterText            string    `json:"footer_text"`

@@ -1084,6 +1084,7 @@
         "sqlserver": "Monitor Microsoft SQL Server",
         "tcp": "Monitor portu TCP",
         "websocket": "Monitor WebSocket",
+        "browser": "Monitor przeglądarki",
         "smtp": "Monitor serwera pocztowego SMTP"
       },
       "websocket": {
@@ -1092,6 +1093,31 @@
         "subprotocols": "Podprotokoły",
         "subprotocols_description": "Kilka oddziel przecinkami. Monitor nie działa, jeśli serwer nie zaakceptuje żadnego z nich.",
         "title": "Połączenie WebSocket"
+      },
+      "browser": {
+        "actions": {
+          "click": "Kliknij element",
+          "expect_element": "Element jest widoczny",
+          "expect_no_element": "Element nie jest widoczny",
+          "expect_no_text": "Tekst nie jest widoczny",
+          "expect_script": "JavaScript jest prawdziwy",
+          "expect_text": "Tekst jest widoczny",
+          "expect_url": "Adres zawiera",
+          "fill": "Wypełnij pole"
+        },
+        "add_step": "Dodaj krok",
+        "description": "Wczytuje stronę w Chromium, tak jak robi to odwiedzający. Wymaga przeglądarki, z którą Peekaping może się połączyć: ustaw BROWSER_URL na serwerze lub sondzie.",
+        "element": "Element",
+        "element_description": "Wskaż element selektorem CSS, np. #login, lub jego tekstem, np. text=Sign in.",
+        "element_optional": "Element (opcjonalnie)",
+        "keyword_description": "Opcjonalne. Strona musi wyświetlić ten tekst przed upływem limitu czasu, nawet jeśli skrypt doda go później. Wielkość liter ma znaczenie.",
+        "move_down": "Przesuń krok {{number}} w dół",
+        "move_up": "Przesuń krok {{number}} w górę",
+        "remove_step": "Usuń krok {{number}}",
+        "step": "Krok {{number}}",
+        "steps_description": "Opcjonalne. Kroki wykonywane po kolei po załadowaniu strony. Sprawdzenie kończy się niepowodzeniem, jeśli którykolwiek z nich się nie powiedzie.",
+        "steps_title": "Testy",
+        "value": "Wartość"
       },
       "smtp": {
         "authentication_title": "Uwierzytelnianie (Opcjonalne)",
@@ -2179,6 +2205,12 @@
       "status_page_unavailable": "Ta strona statusu jest niedostępna",
       "under_maintenance": "W trakcie konserwacji",
       "unknown": "Nieznany"
+    },
+    "password": {
+      "title": "Ta strona statusu wymaga hasła",
+      "wrong": "Nieprawidłowe hasło",
+      "too_many_attempts": "Zbyt wiele prób. Spróbuj ponownie później.",
+      "failed": "Nie udało się sprawdzić hasła. Spróbuj ponownie."
     }
   },
   "status_pages": {
@@ -2293,6 +2325,11 @@
       "updated": "Zaktualizowano {{time}}",
       "none": "Brak incydentów",
       "save_failed": "Nie udało się zapisać incydentu"
+    },
+    "password": {
+      "label": "Ochrona hasłem",
+      "info": "Odwiedzający wpisują to hasło, aby zobaczyć stronę. Monitor, którego nie ma na innej opublikowanej stronie bez hasła, traci swoje publiczne odznaki.",
+      "too_long": "To hasło jest za długie"
     }
   },
   "tags": {
