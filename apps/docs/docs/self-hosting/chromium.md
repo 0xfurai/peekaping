@@ -64,6 +64,13 @@ docker compose up -d
 
 `chromium` in `BROWSER_URL` is the name of the service. If your `peekaping` service has a `networks` list, give `chromium` the same one.
 
+With [PostgreSQL](./docker-with-postgres.md#single-mode), or wherever `environment` in your file has lines like `DB_TYPE: postgres`, write the variable the same way, without the dash:
+
+```yaml
+    environment:
+      BROWSER_URL: http://chromium:9222
+```
+
 ## docker run
 
 Containers find each other by name only on a network you create:
@@ -78,7 +85,7 @@ docker run -d --restart=always \
   chromedp/headless-shell:stable
 ```
 
-Then start Peekaping on that network with `BROWSER_URL`. A container's variables can't be changed, so remove the one you have first. Your data stays in the volume:
+Then start Peekaping on that network with `BROWSER_URL`. A container's variables can't be changed, so remove the one you have and start it again with the options you used before, plus `--network` and `-e BROWSER_URL`. Your data stays in the volume. For the command from [the SQLite guide](./docker-with-sqlite.md#single-mode), that is:
 
 ```bash
 docker stop -t 35 peekaping && docker rm peekaping
@@ -92,7 +99,7 @@ docker run -d --restart=always \
   0xfurai/peekaping:latest
 ```
 
-Run it in the folder you first started Peekaping from, and keep any other options you started it with.
+Run it in the folder you first started Peekaping from. Keep your own `-p` option: behind a reverse proxy it may be `-p 127.0.0.1:8383:8383`, and `-p 8383:8383` would open the port to other machines.
 
 ## Docker Compose, cluster mode
 
@@ -201,7 +208,7 @@ Apply it in the namespace of the release:
 kubectl apply -n peekaping -f chromium.yaml
 ```
 
-Add the address to your `peekaping-values.yaml`, and upgrade the release with it as in [Upgrading](./kubernetes-helm.md#upgrading):
+Add the address to your `peekaping-values.yaml`, and upgrade the release with it as in [Upgrading](./kubernetes-helm.md#upgrading). Give `--version` a release newer than 0.3.0, not the one in the example there:
 
 ```yaml
 config:
@@ -286,7 +293,7 @@ First ask Chromium for its version from Peekaping's container:
 docker compose exec peekaping wget -qO- --header 'Host: localhost' http://chromium:9222/json/version
 ```
 
-Put the name of your service in place of `peekaping`: `probe` in cluster mode, `peekaping-probe` for a remote probe. For `docker run`, start the line with `docker exec peekaping`. Without Docker, use `curl http://127.0.0.1:9222/json/version`. Keep the `Host` header: Chromium answers a request by another name with an error 500.
+Put the name of your service in place of `peekaping`: `probe` in cluster mode, `peekaping-probe` for a remote probe. For `docker run`, start the line with `docker exec peekaping`. On Kubernetes, start it with `kubectl exec -n peekaping deploy/<release>-probe --`. Without Docker, use `curl http://127.0.0.1:9222/json/version`. Keep the `Host` header: Chromium answers a request by another name with an error 500.
 
 The answer starts like this:
 

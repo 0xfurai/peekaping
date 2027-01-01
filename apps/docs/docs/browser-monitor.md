@@ -55,14 +55,14 @@ Whoever can open the monitor's form in Peekaping can read the values typed by it
 
 ## Set up a browser
 
-Chromium isn't part of the Peekaping images, which would be several times larger with it. You run it beside Peekaping and name it with `BROWSER_URL`. With Docker Compose that is one more service and one more line:
+Chromium isn't part of the Peekaping images, which would be several times larger with it. You run it beside Peekaping and name it with `BROWSER_URL`. With Docker Compose in single mode, that is one more service and one more line:
 
 ```yaml
 services:
   peekaping:
-    # … your service as it is, and:
+    # … your service as it is, and in its environment:
     environment:
-      - BROWSER_URL=http://chromium:9222
+      BROWSER_URL: http://chromium:9222 # or - BROWSER_URL=http://chromium:9222 in a list with dashes
 
   chromium:
     image: chromedp/headless-shell:stable
@@ -71,7 +71,7 @@ services:
     shm_size: 512m
 ```
 
-[Chromium for browser monitors](./self-hosting/chromium.md) has the whole setup for each kind of install: Docker Compose, `docker run`, cluster mode, Kubernetes, remote probes and no Docker. It also says how to check that it works, how to update it, and why its port must stay private.
+[Chromium for browser monitors](./self-hosting/chromium.md) has the whole setup for each kind of install: Docker Compose, `docker run`, cluster mode, Kubernetes, remote probes and no Docker. In cluster mode the variable goes to the `probe` service instead. The page also says how to check that it works, how to update it, and why its port must stay private.
 
 A probe without `BROWSER_URL` runs no browser monitors, and the monitor form doesn't let you choose it for one. In single mode, a browser monitor on an install without `BROWSER_URL` is Down and says so.
 
