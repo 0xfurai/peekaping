@@ -322,6 +322,10 @@ probe:
 
 Kubernetes allows this sysctl as a safe one, so it needs no `NET_RAW` capability and no change to the cluster. Set `probe.sysctls` to `[]` to leave the node's default. See [Ping Monitors and ICMP Permissions](../architecture/probe.md#ping-monitors-and-icmp-permissions).
 
+## Browser monitors
+
+[Browser monitors](../browser-monitor.md) need a Chromium, which the chart doesn't deploy. [Chromium for browser monitors](./chromium.md#kubernetes) has the manifest to run one beside the release, and the value to set.
+
 ## Web pods and port 80
 
 The web image runs nginx as a non-root user, which Linux lets bind port 80 only if the pod's `net.ipv4.ip_unprivileged_port_start` sysctl is 0. Some container runtimes set it by default and some don't, so the chart sets it on the web pods through `web.sysctls`:

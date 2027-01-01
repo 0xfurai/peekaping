@@ -168,6 +168,10 @@ To serve a status page on a domain of its own, with a certificate for each domai
 
 If you run the `peekaping-bundle-postgres` image, from 0.0.44 to 0.0.47, which ran Redis, Caddy and PostgreSQL inside one container, see [Moving from the PostgreSQL bundle](./upgrading-to-single-mode.md#moving-from-the-postgresql-bundle). The image gets no new tags, and the page copies your database into the layout above.
 
+### Browser monitors
+
+[Browser monitors](../browser-monitor.md) need a Chromium beside Peekaping, which isn't in the image. [Chromium for browser monitors](./chromium.md) shows how to add it, in single mode and in cluster mode.
+
 ## Cluster mode
 
 In cluster mode, the API and the probe run in separate containers. The API replicas share the database and talk to each other through Redis. The `probe` service runs the checks of the local probe's monitors: it connects to the API, gets its monitors and sends the results back, and it needs no database, no Redis and no volume. Run more probe containers to check more monitors, and more API containers for availability. An nginx gateway serves the web app and the API on port 8383.
