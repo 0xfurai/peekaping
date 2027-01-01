@@ -4,6 +4,7 @@ export interface MonitorStatusView {
   name: (t: (key: string) => string) => string;
   icon: LucideIcon;
   cardColor: string;
+  tileColor: string;
   pageColor: string;
 }
 
@@ -15,24 +16,28 @@ const monitorStatusViews: Partial<Record<number, MonitorStatusView>> = {
     name: (t) => t("monitors.view.status.down"),
     icon: XCircle,
     cardColor: "text-status-down",
+    tileColor: "bg-status-down",
     pageColor: "text-status-down",
   },
   1: {
     name: (t) => t("monitors.view.status.up"),
     icon: CheckCircle,
     cardColor: "text-status-up",
+    tileColor: "bg-status-up",
     pageColor: "text-status-up",
   },
   2: {
     name: (t) => t("monitors.view.status.pending"),
     icon: Clock,
     cardColor: "text-status-pending",
+    tileColor: "bg-status-pending",
     pageColor: "text-status-pending",
   },
   3: {
     name: (t) => t("monitors.view.status.maintenance"),
     icon: Wrench,
     cardColor: "text-status-maintenance",
+    tileColor: "bg-status-maintenance",
     pageColor: "text-status-maintenance",
   },
 };

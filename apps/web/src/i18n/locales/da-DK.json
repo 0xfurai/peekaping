@@ -684,6 +684,7 @@
     "version_mismatch": "Versionsuoverensstemmelse opdaget"
   },
   "monitors": {
+    "tile_view": "Flisevisning",
     "card": {
       "check_interval": "Kontrolinterval:",
       "loading_more": "Indlæser mere..."
