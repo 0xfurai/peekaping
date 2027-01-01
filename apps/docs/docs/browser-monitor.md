@@ -71,7 +71,7 @@ services:
     shm_size: 512m
 ```
 
-[Chromium for browser monitors](./self-hosting/chromium.md) has the whole setup for each kind of install: Docker Compose, `docker run`, cluster mode, Kubernetes, remote probes and no Docker. In cluster mode the variable goes to the `probe` service instead. The page also says how to check that it works, how to update it, and why its port must stay private.
+[Chromium for browser monitors](./self-hosting/chromium.md) has the whole setup for each kind of install: Docker Compose, `docker run`, cluster mode, Kubernetes, remote probes and no Docker. If your `peekaping` service has a `networks` list, give `chromium` the same one. In cluster mode the variable goes to the `probe` service instead. The page also says how to check that it works, how to update it, and why its port must stay private.
 
 A probe without `BROWSER_URL` runs no browser monitors, and the monitor form doesn't let you choose it for one. In single mode, a browser monitor on an install without `BROWSER_URL` is Down and says so.
 

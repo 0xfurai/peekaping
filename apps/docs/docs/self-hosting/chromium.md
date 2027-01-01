@@ -94,12 +94,13 @@ docker run -d --restart=always \
   --network peekaping \
   -p 8383:8383 \
   -e BROWSER_URL=http://chromium:9222 \
+  -e TRUSTED_PROXIES \
   -v $(pwd)/.data/sqlite:/app/data \
   --name peekaping \
   0xfurai/peekaping:latest
 ```
 
-Run it in the folder you first started Peekaping from. Keep your own `-p` option: behind a reverse proxy it may be `-p 127.0.0.1:8383:8383`, and `-p 8383:8383` would open the port to other machines.
+Run it in the folder you first started Peekaping from. Keep your own `-p` option: behind a reverse proxy it may be `-p 127.0.0.1:8383:8383`, and `-p 8383:8383` would open the port to other machines. The new network also has another gateway address, so if you set `TRUSTED_PROXIES` to the old one, read it again and change it: see [Reverse proxy and HTTPS](./docker-with-sqlite.md#reverse-proxy-and-https).
 
 ## Docker Compose, cluster mode
 
