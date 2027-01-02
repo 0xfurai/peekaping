@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Filtrace podle štítků",
     "filters": {
+      "saved_views": "Uložená zobrazení",
+      "view_name": "Název zobrazení",
+      "browser_only": "Zobrazení se ukládají jen v tomto prohlížeči.",
       "monitor_status": "Stav",
       "search_placeholder": "Hledat monitory podle názvu..."
     },

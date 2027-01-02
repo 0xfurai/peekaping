@@ -18,6 +18,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { useSearchParams } from "@/hooks/useSearchParams";
 import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
 import { ListSkeleton, SearchInput } from "@/components/list-panel";
+import SavedMonitorViews from "./components/saved-monitor-views";
 import MonitorsOverview from "./components/monitors-overview";
 import MonitorCard from "./components/monitor-card";
 import GroupedMonitorList from "./components/groups/grouped-monitor-list";
@@ -79,32 +80,18 @@ const MonitorsPage = () => {
   // Where the grouped list puts its buttons, so that they share the filters' line
   const [toolbar, setToolbar] = useState<HTMLElement | null>(null);
 
-  // Update URL when search changes
+  // Applying a view can change all filters in one render. Write them together so each
+  // update doesn't replace the previous one with its own copy of the old URL.
   useEffect(() => {
-    updateSearchParams({ search: debouncedSearch });
-  }, [debouncedSearch, updateSearchParams]);
-
-  // Update URL when active filter changes
-  useEffect(() => {
-    updateSearchParams({ active: activeFilter });
-  }, [activeFilter, updateSearchParams]);
-
-  // Update URL when status filter changes
-  useEffect(() => {
-    updateSearchParams({ status: statusFilter });
-  }, [statusFilter, updateSearchParams]);
-
-  // Update URL when type filter changes
-  useEffect(() => {
-    updateSearchParams({ type: typeFilter });
-  }, [typeFilter, updateSearchParams]);
-
-  // Update URL when tag selection changes
-  useEffect(() => {
+    if (search !== debouncedSearch) return;
     updateSearchParams({
-      tags: selectedTagIds.length > 0 ? selectedTagIds.join(",") : null,
+      search: debouncedSearch,
+      active: activeFilter,
+      status: statusFilter,
+      type: typeFilter,
+      tags: selectedTagIds.join(","),
     });
-  }, [selectedTagIds, updateSearchParams]);
+  }, [search, debouncedSearch, activeFilter, statusFilter, typeFilter, selectedTagIds, updateSearchParams]);
 
   // Load tags for filtering
   const { data: tagsData } = useQuery({
@@ -328,6 +315,16 @@ const MonitorsPage = () => {
                   </div>
                 </PopoverContent>
               </Popover>
+          <SavedMonitorViews
+            filters={{ search, active: activeFilter, status: statusFilter, type: typeFilter, tags: selectedTagIds }}
+            onApply={(view) => {
+              setSearch(view.search);
+              setActiveFilter(view.active);
+              setStatusFilter(view.status);
+              setTypeFilter(view.type);
+              setSelectedTagIds(view.tags);
+            }}
+          />
           {hasParams() && (
             <Button variant="ghost" onClick={clearAllFilters}>
               {t("common.clear_all_filters")}

@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Filtrering efter tags",
     "filters": {
+      "saved_views": "Gemte visninger",
+      "view_name": "Navn på visning",
+      "browser_only": "Visninger gemmes kun i denne browser.",
       "monitor_status": "Status",
       "search_placeholder": "Søg monitorer efter navn..."
     },

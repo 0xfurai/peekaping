@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "按标签过滤",
     "filters": {
+      "saved_views": "已保存的视图",
+      "view_name": "视图名称",
+      "browser_only": "视图仅保存在此浏览器中。",
       "monitor_status": "状态",
       "search_placeholder": "按名称搜索监控..."
     },

@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Filtern nach Tags",
     "filters": {
+      "saved_views": "Gespeicherte Ansichten",
+      "view_name": "Name der Ansicht",
+      "browser_only": "Ansichten werden nur in diesem Browser gespeichert.",
       "monitor_status": "Status",
       "search_placeholder": "Monitore nach Namen suchen..."
     },

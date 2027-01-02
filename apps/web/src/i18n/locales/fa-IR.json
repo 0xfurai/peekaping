@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "فیلتر بر اساس برچسب‌ها",
     "filters": {
+      "saved_views": "نماهای ذخیره‌شده",
+      "view_name": "نام نما",
+      "browser_only": "نماها فقط در این مرورگر ذخیره می‌شوند.",
       "monitor_status": "وضعیت",
       "search_placeholder": "جستجوی مانیتورها بر اساس نام..."
     },

@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Фільтрацыя па тэгах",
     "filters": {
+      "saved_views": "Захаваныя выгляды",
+      "view_name": "Назва выгляду",
+      "browser_only": "Выгляды захоўваюцца толькі ў гэтым браўзеры.",
       "monitor_status": "Статус",
       "search_placeholder": "Шукайце маніторы па назве..."
     },

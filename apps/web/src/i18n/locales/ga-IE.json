@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Scagadh de réir clibí",
     "filters": {
+      "saved_views": "Amhairc shábháilte",
+      "view_name": "Ainm an amhairc",
+      "browser_only": "Ní shábháiltear na hamhairc ach sa bhrabhsálaí seo.",
       "monitor_status": "Stádas",
       "search_placeholder": "Cuardaigh monáiteoirí de réir ainm..."
     },

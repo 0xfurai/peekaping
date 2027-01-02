@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Фільтрування за тегами",
     "filters": {
+      "saved_views": "Збережені подання",
+      "view_name": "Назва подання",
+      "browser_only": "Подання зберігаються лише в цьому браузері.",
       "monitor_status": "Статус",
       "search_placeholder": "Пошук моніторів за назвою..."
     },

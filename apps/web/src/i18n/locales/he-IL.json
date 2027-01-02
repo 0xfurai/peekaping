@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "סינון לפי תגיות",
     "filters": {
+      "saved_views": "תצוגות שמורות",
+      "view_name": "שם התצוגה",
+      "browser_only": "התצוגות נשמרות בדפדפן הזה בלבד.",
       "monitor_status": "סטטוס",
       "search_placeholder": "חפש מניטורים לפי שם..."
     },

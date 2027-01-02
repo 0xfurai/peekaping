@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Филтрирање по ознакама",
     "filters": {
+      "saved_views": "Сачувани прикази",
+      "view_name": "Назив приказа",
+      "browser_only": "Прикази се чувају само у овом прегледачу.",
       "monitor_status": "Статус",
       "search_placeholder": "Претражи мониторе по имену..."
     },

@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Filtreerimine siltide järgi",
     "filters": {
+      "saved_views": "Salvestatud vaated",
+      "view_name": "Vaate nimi",
+      "browser_only": "Vaated salvestatakse ainult sellesse brauserisse.",
       "monitor_status": "Staatus",
       "search_placeholder": "Otsi monitoore nime järgi..."
     },

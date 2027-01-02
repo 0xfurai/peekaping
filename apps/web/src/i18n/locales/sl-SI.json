@@ -696,6 +696,9 @@
     },
     "filtering_by_tags": "Filtriranje po oznakah",
     "filters": {
+      "saved_views": "Shranjeni pogledi",
+      "view_name": "Ime pogleda",
+      "browser_only": "Pogledi se shranijo samo v tem brskalniku.",
       "monitor_status": "Status",
       "search_placeholder": "Išči monitorje po imenu..."
     },
