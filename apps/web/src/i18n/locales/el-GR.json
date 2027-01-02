@@ -1259,6 +1259,19 @@
     "tags": "Ετικέτες"
   },
   "notifications": {
+    "events": {
+      "limit": "Αποστολή μόνο των επιλεγμένων συμβάντων",
+      "required": "Επιλέξτε τουλάχιστον ένα συμβάν.",
+      "monitor_status": "Κατάσταση παρακολούθησης ({{status}})",
+      "certificate_expiry": "Λήξη πιστοποιητικού",
+      "domain_expiry": "Λήξη ονόματος τομέα",
+      "monitor_stale": "Διακοπή ελέγχων",
+      "monitor_stale_recovered": "Συνέχιση ελέγχων",
+      "slow_response": "Αργή απόκριση",
+      "slow_response_recovered": "Επαναφορά κανονικού χρόνου απόκρισης",
+      "probe_offline": "Ανιχνευτής εκτός σύνδεσης",
+      "probe_online": "Ανιχνευτής σε σύνδεση"
+    },
     "actions": {
       "test": "Δοκιμή",
       "testing": "Δοκιμή…"

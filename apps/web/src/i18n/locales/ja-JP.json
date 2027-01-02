@@ -1259,6 +1259,19 @@
     "tags": "タグ"
   },
   "notifications": {
+    "events": {
+      "limit": "選択したイベントのみを通知する",
+      "required": "イベントを 1 つ以上選択してください。",
+      "monitor_status": "モニターの状態「{{status}}」",
+      "certificate_expiry": "証明書の有効期限",
+      "domain_expiry": "ドメインの有効期限",
+      "monitor_stale": "チェックの停止",
+      "monitor_stale_recovered": "チェックの再開",
+      "slow_response": "応答の遅延",
+      "slow_response_recovered": "応答時間の正常化",
+      "probe_offline": "プローブがオフライン",
+      "probe_online": "プローブがオンライン"
+    },
     "actions": {
       "test": "テスト",
       "testing": "テスト中…"

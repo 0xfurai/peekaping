@@ -21,7 +21,8 @@ type Repository interface {
 	FindAll(ctx context.Context, workspaceID workspace.ID, page int, limit int, q string) ([]*Model, error)
 	// FindAllAnyWorkspace returns a page of every channel of the install, for the usage ping
 	FindAllAnyWorkspace(ctx context.Context, page int, limit int) ([]*Model, error)
-	UpdateFull(ctx context.Context, workspaceID workspace.ID, id string, entity *Model) error
-	UpdatePartial(ctx context.Context, workspaceID workspace.ID, id string, entity *UpdateModel) error
+	// UpdateFull returns the row as written, including any event selection the caller omitted.
+	UpdateFull(ctx context.Context, workspaceID workspace.ID, id string, entity *Model) (*Model, error)
+	UpdatePartial(ctx context.Context, workspaceID workspace.ID, id string, entity *UpdateModel) (*Model, error)
 	Delete(ctx context.Context, workspaceID workspace.ID, id string) error
 }

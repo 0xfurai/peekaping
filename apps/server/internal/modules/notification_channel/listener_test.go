@@ -1584,3 +1584,46 @@ func TestListener_AProbeNotifiesTheChannelsLinkedToItInAnyWorkspace(t *testing.T
 
 	assert.ElementsMatch(t, []string{channelConfig("first"), channelConfig("second")}, slack.sentConfigs())
 }
+
+func TestListener_SelectsEventsPerChannel(t *testing.T) {
+	f := newListenerFixture(t)
+	p := &recordingProvider{}
+	f.addProvider("test", p)
+	f.addWatched("mon-1", "Public API")
+	attach := func(channel *Model) {
+		f.attach("mon-1", channel)
+		f.attachProbe("probe-1", channel)
+	}
+	attach(testChannel("all", "test"))
+	up := downHeartbeat("mon-1")
+	up.Status = shared.MonitorStatusUp
+	slow := shared.SlowResponseEvent{MonitorID: "mon-1", Mode: shared.SlowResponseModeFixed}
+	ctx := context.Background()
+	cases := []struct {
+		event   string
+		publish func()
+	}{
+		{"down", func() { f.publishImportantHeartbeat(downHeartbeat("mon-1")) }},
+		{"up", func() { f.publishImportantHeartbeat(up) }},
+		{"certificate_expiry", func() { f.publishCertificateExpiry(certificateExpiry("mon-1")) }},
+		{"domain_expiry", func() { f.publishDomainExpiry(domainExpiry(5, "mon-1")) }},
+		{"monitor_stale", func() { require.NoError(t, events.Publish(ctx, f.bus, stale.MonitorStale, staleMonitor("mon-1"))) }},
+		{"monitor_stale_recovered", func() {
+			require.NoError(t, events.Publish(ctx, f.bus, stale.MonitorStaleRecovered, staleMonitor("mon-1")))
+		}},
+		{"slow_response", func() { require.NoError(t, events.Publish(ctx, f.bus, events.SlowResponse, slow)) }},
+		{"slow_response_recovered", func() { require.NoError(t, events.Publish(ctx, f.bus, events.SlowResponseRecovered, slow)) }},
+		{"probe_offline", func() { f.publishProbeEvent(probe.ProbeOffline, probeEvent("probe-1")) }},
+		{"probe_online", func() { f.publishProbeEvent(probe.ProbeOnline, probeEvent("probe-1")) }},
+	}
+	for _, tc := range cases {
+		channel := testChannel(tc.event, "test")
+		channel.Events = []string{tc.event}
+		attach(channel)
+	}
+	for _, tc := range cases {
+		before := len(p.sentConfigs())
+		tc.publish()
+		assert.ElementsMatch(t, []string{channelConfig("all"), channelConfig(tc.event)}, p.sentConfigs()[before:], tc.event)
+	}
+}

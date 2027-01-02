@@ -1259,6 +1259,19 @@
     "tags": "标签"
   },
   "notifications": {
+    "events": {
+      "limit": "只发送选中的事件",
+      "required": "请至少选择一种事件。",
+      "monitor_status": "监控状态为「{{status}}」",
+      "certificate_expiry": "证书到期",
+      "domain_expiry": "域名到期",
+      "monitor_stale": "检查中断",
+      "monitor_stale_recovered": "检查恢复",
+      "slow_response": "响应缓慢",
+      "slow_response_recovered": "响应时间恢复正常",
+      "probe_offline": "探针离线",
+      "probe_online": "探针上线"
+    },
     "actions": {
       "test": "测试",
       "testing": "测试中..."

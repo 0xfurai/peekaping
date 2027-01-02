@@ -1259,6 +1259,19 @@
     "tags": "Етикети"
   },
   "notifications": {
+    "events": {
+      "limit": "Изпращане само на избраните събития",
+      "required": "Изберете поне едно събитие.",
+      "monitor_status": "Състояние на монитора ({{status}})",
+      "certificate_expiry": "Изтичане на сертификата",
+      "domain_expiry": "Изтичане на домейна",
+      "monitor_stale": "Проверките са прекъснати",
+      "monitor_stale_recovered": "Проверките са възобновени",
+      "slow_response": "Бавен отговор",
+      "slow_response_recovered": "Времето за отговор отново е нормално",
+      "probe_offline": "Сондата е офлайн",
+      "probe_online": "Сондата е онлайн"
+    },
     "actions": {
       "test": "Тест",
       "testing": "Тестиране..."

@@ -10,6 +10,7 @@ import (
 	"peekaping/internal/modules/maintenance"
 	"peekaping/internal/modules/monitor"
 	"peekaping/internal/modules/monitor_group"
+	"peekaping/internal/modules/notification_channel"
 	"peekaping/internal/modules/proxy"
 	"peekaping/internal/modules/setting"
 	"peekaping/internal/modules/shared"
@@ -204,6 +205,9 @@ func checkProxies(doc *Document, found *problems) {
 
 func (s *ServiceImpl) checkChannels(doc *Document, found *problems) {
 	for _, c := range doc.NotificationChannels {
+		if err := validation.Validate.Struct(&notification_channel.CreateUpdateDto{Events: c.Events}); err != nil {
+			found.add(RecordNotificationChannel, c.Ref, "%s", describe(err))
+		}
 		config, err := configText(c.Config)
 		if err == nil {
 			err = s.deps.Providers.ValidateConfig(c.Type, config)

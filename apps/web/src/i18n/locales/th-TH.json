@@ -1259,6 +1259,19 @@
     "tags": "แท็ก"
   },
   "notifications": {
+    "events": {
+      "limit": "ส่งเฉพาะเหตุการณ์ที่เลือก",
+      "required": "เลือกอย่างน้อยหนึ่งเหตุการณ์",
+      "monitor_status": "สถานะมอนิเตอร์ ({{status}})",
+      "certificate_expiry": "ใบรับรองหมดอายุ",
+      "domain_expiry": "โดเมนหมดอายุ",
+      "monitor_stale": "หยุดตรวจสอบ",
+      "monitor_stale_recovered": "เริ่มตรวจสอบอีกครั้ง",
+      "slow_response": "ตอบสนองช้า",
+      "slow_response_recovered": "เวลาตอบสนองกลับมาเป็นปกติ",
+      "probe_offline": "โพรบออฟไลน์",
+      "probe_online": "โพรบออนไลน์"
+    },
     "actions": {
       "test": "ทดสอบ",
       "testing": "กำลังทดสอบ..."

@@ -113,6 +113,7 @@ type NotificationChannel struct {
 	Type            string     `json:"type"`
 	Active          bool       `json:"active"`
 	IsDefault       bool       `json:"isDefault"`
+	Events          []string   `json:"events,omitempty"`
 	Config          ConfigJSON `json:"config"`
 	SensitiveFields []string   `json:"sensitiveFields"`
 }

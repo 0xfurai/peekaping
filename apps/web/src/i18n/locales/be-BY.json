@@ -1259,6 +1259,19 @@
     "tags": "Тэгі"
   },
   "notifications": {
+    "events": {
+      "limit": "Адпраўляць толькі выбраныя падзеі",
+      "required": "Выберыце хаця б адну падзею.",
+      "monitor_status": "Стан манітора ({{status}})",
+      "certificate_expiry": "Заканчэнне тэрміну дзеяння сертыфіката",
+      "domain_expiry": "Заканчэнне тэрміну рэгістрацыі дамена",
+      "monitor_stale": "Праверкі спыненыя",
+      "monitor_stale_recovered": "Праверкі адноўленыя",
+      "slow_response": "Павольны адказ",
+      "slow_response_recovered": "Час адказу зноў у норме",
+      "probe_offline": "Зонд не ў сетцы",
+      "probe_online": "Зонд у сетцы"
+    },
     "actions": {
       "test": "Пратэставаць",
       "testing": "Тэставанне..."

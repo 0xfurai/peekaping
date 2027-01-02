@@ -1259,6 +1259,19 @@
     "tags": "Merker"
   },
   "notifications": {
+    "events": {
+      "limit": "Send bare valgte hendelser",
+      "required": "Velg minst én hendelse.",
+      "monitor_status": "Monitorstatus ({{status}})",
+      "certificate_expiry": "Sertifikatet utløper",
+      "domain_expiry": "Domenet utløper",
+      "monitor_stale": "Kontroller avbrutt",
+      "monitor_stale_recovered": "Kontroller gjenopptatt",
+      "slow_response": "Tregt svar",
+      "slow_response_recovered": "Svartiden er normal igjen",
+      "probe_offline": "Proben er frakoblet",
+      "probe_online": "Proben er tilkoblet"
+    },
     "actions": {
       "test": "Test",
       "testing": "Tester..."

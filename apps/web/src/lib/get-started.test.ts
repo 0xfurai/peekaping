@@ -113,10 +113,10 @@ describe("createChannelAndLink", () => {
     });
     const link = vi.fn(async () => void calls.push("link"));
 
-    const result = await createChannelAndLink({ values, monitorId: "m1", create, link });
+    const result = await createChannelAndLink({ values, events: ["down"], monitorId: "m1", create, link });
 
     expect(result).toEqual({ kind: "linked", channelId: "c1" });
-    expect(create).toHaveBeenCalledWith(expect.objectContaining({ name: "Alerts", type: "slack", is_default: true }));
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ name: "Alerts", type: "slack", is_default: true, events: ["down"] }));
     expect(link).toHaveBeenCalledWith("m1", "c1");
     expect(calls).toEqual(["create", "link"]);
   });

@@ -1259,6 +1259,19 @@
     "tags": "Etichete"
   },
   "notifications": {
+    "events": {
+      "limit": "Trimite doar evenimentele selectate",
+      "required": "Selectează cel puțin un eveniment.",
+      "monitor_status": "Starea monitorului ({{status}})",
+      "certificate_expiry": "Expirarea certificatului",
+      "domain_expiry": "Expirarea domeniului",
+      "monitor_stale": "Verificări întrerupte",
+      "monitor_stale_recovered": "Verificări reluate",
+      "slow_response": "Răspuns lent",
+      "slow_response_recovered": "Timpul de răspuns a revenit la normal",
+      "probe_offline": "Sondă deconectată",
+      "probe_online": "Sondă conectată"
+    },
     "actions": {
       "test": "Testează",
       "testing": "Testare..."

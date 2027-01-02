@@ -1259,6 +1259,19 @@
     "tags": "Étiquettes"
   },
   "notifications": {
+    "events": {
+      "limit": "Envoyer uniquement les événements sélectionnés",
+      "required": "Sélectionnez au moins un événement.",
+      "monitor_status": "État du moniteur ({{status}})",
+      "certificate_expiry": "Expiration du certificat",
+      "domain_expiry": "Expiration du domaine",
+      "monitor_stale": "Vérifications interrompues",
+      "monitor_stale_recovered": "Vérifications reprises",
+      "slow_response": "Réponse lente",
+      "slow_response_recovered": "Temps de réponse revenu à la normale",
+      "probe_offline": "Sonde hors ligne",
+      "probe_online": "Sonde en ligne"
+    },
     "actions": {
       "test": "Tester",
       "testing": "Test en cours..."

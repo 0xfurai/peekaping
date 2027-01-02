@@ -1,6 +1,8 @@
 # Webhook Notifications
 
-A webhook notification channel sends an HTTP `POST` request to your URL each time a monitor goes Down or comes back Up, and for the other notifications of a monitor, such as [slow response alerts](../slow-response-alerts.md) and [domain expiry](../domain-expiry.md).
+By default, a webhook notification channel sends an HTTP `POST` request to your URL when a monitor goes Down or comes back Up. It also sends other notifications, such as [slow response alerts](../slow-response-alerts.md) and [domain expiry](../domain-expiry.md).
+
+You can [choose which events the channel receives](./events.md). For example, select only **Monitor down** to send outages to a pager without sending recovery messages.
 
 ## Request body
 

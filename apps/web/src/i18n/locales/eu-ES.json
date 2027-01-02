@@ -1259,6 +1259,19 @@
     "tags": "Etiketak"
   },
   "notifications": {
+    "events": {
+      "limit": "Bidali hautatutako gertaerak soilik",
+      "required": "Hautatu gutxienez gertaera bat.",
+      "monitor_status": "Monitorearen egoera ({{status}})",
+      "certificate_expiry": "Ziurtagiriaren iraungipena",
+      "domain_expiry": "Domeinuaren iraungipena",
+      "monitor_stale": "Egiaztapenak eten dira",
+      "monitor_stale_recovered": "Egiaztapenak berrabiarazi dira",
+      "slow_response": "Erantzun motela",
+      "slow_response_recovered": "Erantzun-denbora normaltasunera itzuli da",
+      "probe_offline": "Zunda lineaz kanpo",
+      "probe_online": "Zunda linean"
+    },
     "actions": {
       "test": "Probatu",
       "testing": "Probatzen..."

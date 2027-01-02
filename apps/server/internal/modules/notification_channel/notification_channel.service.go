@@ -56,6 +56,7 @@ func (mr *ServiceImpl) Create(ctx context.Context, workspaceID workspace.ID, ent
 		Type:      entity.Type,
 		Active:    entity.Active,
 		IsDefault: entity.IsDefault,
+		Events:    entity.Events,
 		Config:    &entity.Config,
 	}
 
@@ -96,15 +97,11 @@ func (mr *ServiceImpl) UpdateFull(ctx context.Context, workspaceID workspace.ID,
 		Type:      entity.Type,
 		Active:    entity.Active,
 		IsDefault: entity.IsDefault,
+		Events:    entity.Events,
 		Config:    &entity.Config,
 	}
 
-	err := mr.repository.UpdateFull(ctx, workspaceID, id, updateModel)
-	if err != nil {
-		return nil, err
-	}
-
-	return updateModel, nil
+	return mr.repository.UpdateFull(ctx, workspaceID, id, updateModel)
 }
 
 func (mr *ServiceImpl) UpdatePartial(ctx context.Context, workspaceID workspace.ID, id string, entity *PartialUpdateDto) (*Model, error) {
@@ -114,23 +111,11 @@ func (mr *ServiceImpl) UpdatePartial(ctx context.Context, workspaceID workspace.
 		Type:      entity.Type,
 		Active:    entity.Active,
 		IsDefault: entity.IsDefault,
+		Events:    entity.Events,
 		Config:    entity.Config,
 	}
 
-	err := mr.repository.UpdatePartial(ctx, workspaceID, id, updateModel)
-	if err != nil {
-		return nil, err
-	}
-
-	updatedModel, err := mr.repository.FindByID(ctx, workspaceID, id)
-	if err != nil {
-		return nil, err
-	}
-	if updatedModel == nil {
-		return nil, ErrNotFound
-	}
-
-	return updatedModel, nil
+	return mr.repository.UpdatePartial(ctx, workspaceID, id, updateModel)
 }
 
 func (mr *ServiceImpl) Delete(ctx context.Context, workspaceID workspace.ID, id string) error {

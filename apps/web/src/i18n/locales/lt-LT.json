@@ -1259,6 +1259,19 @@
     "tags": "Žymos"
   },
   "notifications": {
+    "events": {
+      "limit": "Siųsti tik pasirinktus įvykius",
+      "required": "Pasirinkite bent vieną įvykį.",
+      "monitor_status": "Stebėjimo būsena ({{status}})",
+      "certificate_expiry": "Sertifikato galiojimo pabaiga",
+      "domain_expiry": "Domeno galiojimo pabaiga",
+      "monitor_stale": "Patikros nutrūko",
+      "monitor_stale_recovered": "Patikros atnaujintos",
+      "slow_response": "Lėtas atsakas",
+      "slow_response_recovered": "Atsako laikas vėl normalus",
+      "probe_offline": "Zondas neprisijungęs",
+      "probe_online": "Zondas prisijungęs"
+    },
     "actions": {
       "test": "Testuoti",
       "testing": "Testuojama..."

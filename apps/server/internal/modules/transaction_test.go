@@ -426,9 +426,15 @@ func TestNotificationChannelRepository_RunsInTheTransactionInCtx(t *testing.T) {
 			assert.Len(t, all, 2, "FindAll sees both channels")
 			renamed := *added
 			renamed.Name = "added-renamed"
-			require.NoError(t, repo.UpdateFull(ctx, workspacetest.ID, added.ID, &renamed))
+			updated, err := repo.UpdateFull(ctx, workspacetest.ID, added.ID, &renamed)
+			require.NoError(t, err)
+			require.NotNil(t, updated)
+			assert.Equal(t, renamed.Name, updated.Name)
 			name := "kept-renamed"
-			require.NoError(t, repo.UpdatePartial(ctx, workspacetest.ID, kept.ID, &notification_channel.UpdateModel{Name: &name}))
+			patched, err := repo.UpdatePartial(ctx, workspacetest.ID, kept.ID, &notification_channel.UpdateModel{Name: &name})
+			require.NoError(t, err)
+			require.NotNil(t, patched)
+			assert.Equal(t, name, patched.Name)
 			require.NoError(t, repo.Delete(ctx, workspacetest.ID, added.ID))
 		})
 

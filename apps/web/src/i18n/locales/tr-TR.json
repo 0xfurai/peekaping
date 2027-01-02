@@ -1259,6 +1259,19 @@
     "tags": "Etiketler"
   },
   "notifications": {
+    "events": {
+      "limit": "Yalnızca seçili olayları gönder",
+      "required": "En az bir olay seçin.",
+      "monitor_status": "Monitör durumu ({{status}})",
+      "certificate_expiry": "Sertifika süresinin dolması",
+      "domain_expiry": "Alan adı süresinin dolması",
+      "monitor_stale": "Kontroller durdu",
+      "monitor_stale_recovered": "Kontroller yeniden başladı",
+      "slow_response": "Yavaş yanıt",
+      "slow_response_recovered": "Yanıt süresi normale döndü",
+      "probe_offline": "Sonda çevrimdışı",
+      "probe_online": "Sonda çevrimiçi"
+    },
     "actions": {
       "test": "Test",
       "testing": "Test ediliyor..."

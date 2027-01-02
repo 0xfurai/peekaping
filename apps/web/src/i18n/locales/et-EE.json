@@ -1259,6 +1259,19 @@
     "tags": "Sildid"
   },
   "notifications": {
+    "events": {
+      "limit": "Saada ainult valitud sündmused",
+      "required": "Vali vähemalt üks sündmus.",
+      "monitor_status": "Monitori olek ({{status}})",
+      "certificate_expiry": "Sertifikaadi aegumine",
+      "domain_expiry": "Domeeni aegumine",
+      "monitor_stale": "Kontrollid katkesid",
+      "monitor_stale_recovered": "Kontrollid jätkusid",
+      "slow_response": "Aeglane vastus",
+      "slow_response_recovered": "Vastamisaeg on taas normaalne",
+      "probe_offline": "Sond on võrgust väljas",
+      "probe_online": "Sond on võrgus"
+    },
     "actions": {
       "test": "Testi",
       "testing": "Testimine..."

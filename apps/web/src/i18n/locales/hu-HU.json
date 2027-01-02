@@ -1259,6 +1259,19 @@
     "tags": "Címkék"
   },
   "notifications": {
+    "events": {
+      "limit": "Csak a kijelölt események küldése",
+      "required": "Válassz ki legalább egy eseményt.",
+      "monitor_status": "Monitor állapota ({{status}})",
+      "certificate_expiry": "Tanúsítvány lejárata",
+      "domain_expiry": "Domain lejárata",
+      "monitor_stale": "Az ellenőrzések leálltak",
+      "monitor_stale_recovered": "Az ellenőrzések folytatódnak",
+      "slow_response": "Lassú válasz",
+      "slow_response_recovered": "A válaszidő ismét normális",
+      "probe_offline": "A szonda nem érhető el",
+      "probe_online": "A szonda újra elérhető"
+    },
     "actions": {
       "test": "Teszt",
       "testing": "Tesztelés…"

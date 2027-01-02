@@ -94,6 +94,7 @@ func TestSQLRepositoryUpdatePartialKeepsOmittedFields(t *testing.T) {
 		channelConfig := `{"webhook_url":"https://hooks.example.com/services/T000/B000/XXXX"}`
 		created, err := repo.Create(ctx, ws, &notification_channel.Model{
 			Name:      "Ops pager (EU)",
+			Events:    []string{"down"},
 			Type:      "webhook",
 			Active:    true,
 			IsDefault: true,
@@ -106,12 +107,27 @@ func TestSQLRepositoryUpdatePartialKeepsOmittedFields(t *testing.T) {
 		require.True(t, saved.Active, "the channel starts active, so switching it off is a real change")
 
 		inactive := false
-		require.NoError(t, repo.UpdatePartial(ctx, ws, created.ID, &notification_channel.UpdateModel{Active: &inactive}))
+		updated, err := repo.UpdatePartial(ctx, ws, created.ID, &notification_channel.UpdateModel{Active: &inactive})
+		require.NoError(t, err)
 
 		got, err := repo.FindByID(ctx, ws, created.ID)
 		require.NoError(t, err)
 		require.NotNil(t, got)
+		assert.Equal(t, got, updated)
 		assert.False(t, got.Active)
+		assert.Equal(t, []string{"down"}, got.Events)
+		unchanged, err := repo.UpdatePartial(ctx, ws, created.ID, &notification_channel.UpdateModel{})
+		require.NoError(t, err)
+		assert.Equal(t, got, unchanged, "an empty patch returns the row without changing its timestamp")
+		for _, selection := range [][]string{{"up", "domain_expiry"}, {}} {
+			patched, err := repo.UpdatePartial(ctx, ws, created.ID, &notification_channel.UpdateModel{Events: selection})
+			require.NoError(t, err)
+			channel, err := repo.FindByID(ctx, ws, created.ID)
+			require.NoError(t, err)
+			require.NotNil(t, channel)
+			assert.Equal(t, channel, patched)
+			assert.ElementsMatch(t, selection, channel.Events)
+		}
 		assert.Equal(t, "Ops pager (EU)", got.Name)
 		assert.Equal(t, "webhook", got.Type)
 		assert.True(t, got.IsDefault)
@@ -119,6 +135,39 @@ func TestSQLRepositoryUpdatePartialKeepsOmittedFields(t *testing.T) {
 			// PostgreSQL stores the config as JSONB, which rewrites the spacing.
 			assert.JSONEq(t, `{"webhook_url":"https://hooks.example.com/services/T000/B000/XXXX"}`, *got.Config)
 		}
+	})
+}
+
+func TestSQLRepositoryUpdateFullReturnsStoredEvents(t *testing.T) {
+	forEachSQLBackend(t, func(t *testing.T, db *bun.DB) {
+		ctx := context.Background()
+		repo := notification_channel.NewSQLRepository(db)
+		ws := workspace.ID(workspacetest.OldestOrAdd(t, db))
+		config := `{"webhook_url":"https://hooks.example.com/a"}`
+		created, err := repo.Create(ctx, ws, &notification_channel.Model{
+			Name: "Ops", Type: "webhook", Active: true, Config: &config, Events: []string{"down"},
+		})
+		require.NoError(t, err)
+
+		// An earlier client edits the name without sending events after another client changed them.
+		rename := &notification_channel.Model{Name: "Renamed", Type: "webhook", Active: true, Config: &config}
+		_, err = repo.UpdatePartial(ctx, ws, created.ID, &notification_channel.UpdateModel{Events: []string{"up"}})
+		require.NoError(t, err)
+		updated, err := repo.UpdateFull(ctx, ws, created.ID, rename)
+		require.NoError(t, err)
+		require.NotNil(t, updated)
+		assert.Equal(t, created.ID, updated.ID)
+		assert.Equal(t, rename.Name, updated.Name)
+		assert.Equal(t, []string{"up"}, updated.Events)
+
+		rename.Events = []string{}
+		reset, err := repo.UpdateFull(ctx, ws, created.ID, rename)
+		require.NoError(t, err)
+		require.NotNil(t, reset)
+		assert.Empty(t, reset.Events)
+		stored, err := repo.FindByID(ctx, ws, created.ID)
+		require.NoError(t, err)
+		assert.Equal(t, stored, reset)
 	})
 }
 
@@ -154,9 +203,14 @@ func TestSQLRepositoryScopesEveryQueryToTheWorkspace(t *testing.T) {
 		assert.Len(t, all, 2)
 
 		rename := "Hijacked"
-		assert.ErrorIs(t, repo.UpdateFull(ctx, workspacetest.Other, channel.ID, &notification_channel.Model{Name: rename, Type: "webhook", Config: &config}), notification_channel.ErrNotFound)
-		assert.ErrorIs(t, repo.UpdatePartial(ctx, workspacetest.Other, channel.ID, &notification_channel.UpdateModel{Name: &rename}), notification_channel.ErrNotFound)
-		assert.ErrorIs(t, repo.UpdatePartial(ctx, workspacetest.Other, channel.ID, &notification_channel.UpdateModel{}), notification_channel.ErrNotFound)
+		rejected, err := repo.UpdateFull(ctx, workspacetest.Other, channel.ID, &notification_channel.Model{Name: rename, Type: "webhook", Config: &config})
+		assert.ErrorIs(t, err, notification_channel.ErrNotFound)
+		assert.Nil(t, rejected)
+		for _, patch := range []*notification_channel.UpdateModel{{Name: &rename}, {}} {
+			rejected, err := repo.UpdatePartial(ctx, workspacetest.Other, channel.ID, patch)
+			assert.ErrorIs(t, err, notification_channel.ErrNotFound)
+			assert.Nil(t, rejected)
+		}
 		assert.ErrorIs(t, repo.Delete(ctx, workspacetest.Other, channel.ID), notification_channel.ErrNotFound)
 		assert.ErrorIs(t, repo.Delete(ctx, mine, uuid.NewString()), notification_channel.ErrNotFound)
 
@@ -168,7 +222,10 @@ func TestSQLRepositoryScopesEveryQueryToTheWorkspace(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, "Theirs", other.Name)
 
-		require.NoError(t, repo.UpdateFull(ctx, mine, channel.ID, &notification_channel.Model{Name: "Renamed", Type: "webhook", Active: true, Config: &config, WorkspaceID: workspacetest.Other}))
+		updated, err := repo.UpdateFull(ctx, mine, channel.ID, &notification_channel.Model{Name: "Renamed", Type: "webhook", Active: true, Config: &config, WorkspaceID: workspacetest.Other})
+		require.NoError(t, err)
+		require.NotNil(t, updated)
+		assert.Equal(t, mine, updated.WorkspaceID)
 		renamed, err := repo.FindByID(ctx, mine, channel.ID)
 		require.NoError(t, err)
 		assert.Equal(t, "Renamed", renamed.Name)

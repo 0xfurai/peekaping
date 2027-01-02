@@ -1259,6 +1259,19 @@
     "tags": "ٹیگز"
   },
   "notifications": {
+    "events": {
+      "limit": "صرف منتخب واقعات بھیجیں",
+      "required": "کم از کم ایک واقعہ منتخب کریں۔",
+      "monitor_status": "مانیٹر کی حالت ({{status}})",
+      "certificate_expiry": "سرٹیفکیٹ کی میعاد ختم ہونا",
+      "domain_expiry": "ڈومین کی میعاد ختم ہونا",
+      "monitor_stale": "جانچ رک گئی",
+      "monitor_stale_recovered": "جانچ بحال ہو گئی",
+      "slow_response": "سست جواب",
+      "slow_response_recovered": "جواب کا وقت معمول پر آ گیا",
+      "probe_offline": "پروب آف لائن ہے",
+      "probe_online": "پروب آن لائن ہے"
+    },
     "actions": {
       "test": "ٹیسٹ",
       "testing": "ٹیسٹنگ..."

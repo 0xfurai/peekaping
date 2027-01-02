@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { commonMutationErrorHandler } from "@/lib/utils";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import type { NotificationChannelModel } from "@/api";
-import { channelCreateBody } from "../channel-payload";
+import { channelCreateBody, type ChannelEvents } from "../channel-payload";
 import { invalidateChannelLists } from "../channel-queries";
 
 // The form that creates a channel. `isDefault` makes it a default channel for new monitors.
@@ -34,9 +34,9 @@ const CreateNotificationChannel = ({
     onError: commonMutationErrorHandler(t("notifications.messages.create_failed")),
   });
 
-  const handleSubmit = (data: NotificationChannelFormValues) => {
+  const handleSubmit = (data: NotificationChannelFormValues, events: ChannelEvents) => {
     createNotifierMutation.mutate({
-      body: channelCreateBody(data, isDefault),
+      body: channelCreateBody(data, isDefault, events),
     });
   };
 

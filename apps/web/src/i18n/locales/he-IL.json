@@ -1259,6 +1259,19 @@
     "tags": "תגיות"
   },
   "notifications": {
+    "events": {
+      "limit": "שליחת האירועים שנבחרו בלבד",
+      "required": "יש לבחור לפחות אירוע אחד.",
+      "monitor_status": "מצב הניטור ({{status}})",
+      "certificate_expiry": "פקיעת תוקף התעודה",
+      "domain_expiry": "פקיעת תוקף הדומיין",
+      "monitor_stale": "הבדיקות הופסקו",
+      "monitor_stale_recovered": "הבדיקות חודשו",
+      "slow_response": "תגובה איטית",
+      "slow_response_recovered": "זמן התגובה חזר לתקין",
+      "probe_offline": "הגשוש מנותק",
+      "probe_online": "הגשוש מחובר"
+    },
     "actions": {
       "test": "בדיקה",
       "testing": "בבדיקה..."

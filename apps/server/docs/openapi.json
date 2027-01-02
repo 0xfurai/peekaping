@@ -4065,6 +4065,28 @@
           "config": {
             "type": "string"
           },
+          "events": {
+            "description": "Send only these events. An empty list sends all events. Omit to keep the current selection on update.",
+            "items": {
+              "enum": [
+                "down",
+                "up",
+                "certificate_expiry",
+                "domain_expiry",
+                "monitor_stale",
+                "monitor_stale_recovered",
+                "slow_response",
+                "slow_response_recovered",
+                "probe_offline",
+                "probe_online"
+              ],
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "is_default": {
             "type": "boolean"
           },
@@ -4092,6 +4114,28 @@
           "created_at": {
             "format": "date-time",
             "type": "string"
+          },
+          "events": {
+            "description": "When absent, this channel receives all events.",
+            "items": {
+              "enum": [
+                "down",
+                "up",
+                "certificate_expiry",
+                "domain_expiry",
+                "monitor_stale",
+                "monitor_stale_recovered",
+                "slow_response",
+                "slow_response_recovered",
+                "probe_offline",
+                "probe_online"
+              ],
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
           },
           "id": {
             "type": "string"
@@ -4137,6 +4181,28 @@
               "null"
             ]
           },
+          "events": {
+            "description": "Send only these events. An empty list sends all events. Omit to keep the current selection on update.",
+            "items": {
+              "enum": [
+                "down",
+                "up",
+                "certificate_expiry",
+                "domain_expiry",
+                "monitor_stale",
+                "monitor_stale_recovered",
+                "slow_response",
+                "slow_response_recovered",
+                "probe_offline",
+                "probe_online"
+              ],
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "is_default": {
             "type": [
               "boolean",
@@ -4166,6 +4232,28 @@
           },
           "config": {
             "type": "string"
+          },
+          "events": {
+            "description": "Send only these events. An empty list sends all events. Omit to keep the current selection on update.",
+            "items": {
+              "enum": [
+                "down",
+                "up",
+                "certificate_expiry",
+                "domain_expiry",
+                "monitor_stale",
+                "monitor_stale_recovered",
+                "slow_response",
+                "slow_response_recovered",
+                "probe_offline",
+                "probe_online"
+              ],
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
           },
           "id": {
             "type": "string"
@@ -8497,6 +8585,15 @@
             "additionalProperties": true,
             "description": "The config of the record as a JSON object; its keys depend on the record's type",
             "type": "object"
+          },
+          "events": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
           },
           "isDefault": {
             "type": "boolean"

@@ -1259,6 +1259,19 @@
     "tags": "Tag"
   },
   "notifications": {
+    "events": {
+      "limit": "Invia solo gli eventi selezionati",
+      "required": "Seleziona almeno un evento.",
+      "monitor_status": "Stato del monitor ({{status}})",
+      "certificate_expiry": "Scadenza del certificato",
+      "domain_expiry": "Scadenza del dominio",
+      "monitor_stale": "Controlli interrotti",
+      "monitor_stale_recovered": "Controlli ripresi",
+      "slow_response": "Risposta lenta",
+      "slow_response_recovered": "Tempo di risposta tornato normale",
+      "probe_offline": "Sonda offline",
+      "probe_online": "Sonda online"
+    },
     "actions": {
       "test": "Prova",
       "testing": "Test in corso..."

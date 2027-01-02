@@ -1259,6 +1259,19 @@
     "tags": "Schlagwörter"
   },
   "notifications": {
+    "events": {
+      "limit": "Nur ausgewählte Ereignisse senden",
+      "required": "Wähle mindestens ein Ereignis aus.",
+      "monitor_status": "Monitorstatus ({{status}})",
+      "certificate_expiry": "Zertifikat läuft ab",
+      "domain_expiry": "Domain läuft ab",
+      "monitor_stale": "Prüfungen unterbrochen",
+      "monitor_stale_recovered": "Prüfungen fortgesetzt",
+      "slow_response": "Langsame Antwort",
+      "slow_response_recovered": "Antwortzeit wieder normal",
+      "probe_offline": "Probe offline",
+      "probe_online": "Probe online"
+    },
     "actions": {
       "test": "Test",
       "testing": "Testen..."

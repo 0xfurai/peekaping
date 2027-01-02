@@ -1398,16 +1398,62 @@ export type NetguardTargetError = {
 export type NotificationChannelCreateUpdateDto = {
   active?: boolean;
   config?: string;
+  /**
+   * Send only these events. An empty list sends all events. Omit to keep the current selection on update.
+   */
+  events?: Array<
+    | "down"
+    | "up"
+    | "certificate_expiry"
+    | "domain_expiry"
+    | "monitor_stale"
+    | "monitor_stale_recovered"
+    | "slow_response"
+    | "slow_response_recovered"
+    | "probe_offline"
+    | "probe_online"
+  > | null;
   is_default?: boolean;
   name?: string;
   type?: string;
-  [key: string]: unknown | boolean | string | undefined;
+  [key: string]:
+    | unknown
+    | boolean
+    | string
+    | (Array<
+        | "down"
+        | "up"
+        | "certificate_expiry"
+        | "domain_expiry"
+        | "monitor_stale"
+        | "monitor_stale_recovered"
+        | "slow_response"
+        | "slow_response_recovered"
+        | "probe_offline"
+        | "probe_online"
+      > | null)
+    | undefined;
 };
 
 export type NotificationChannelModel = {
   active: boolean;
   config: string | null;
   created_at: string;
+  /**
+   * When absent, this channel receives all events.
+   */
+  events?: Array<
+    | "down"
+    | "up"
+    | "certificate_expiry"
+    | "domain_expiry"
+    | "monitor_stale"
+    | "monitor_stale_recovered"
+    | "slow_response"
+    | "slow_response_recovered"
+    | "probe_offline"
+    | "probe_online"
+  > | null;
   id: string;
   is_default: boolean;
   name: string;
@@ -1418,6 +1464,21 @@ export type NotificationChannelModel = {
 export type NotificationChannelPartialUpdateDto = {
   active?: boolean | null;
   config?: string | null;
+  /**
+   * Send only these events. An empty list sends all events. Omit to keep the current selection on update.
+   */
+  events?: Array<
+    | "down"
+    | "up"
+    | "certificate_expiry"
+    | "domain_expiry"
+    | "monitor_stale"
+    | "monitor_stale_recovered"
+    | "slow_response"
+    | "slow_response_recovered"
+    | "probe_offline"
+    | "probe_online"
+  > | null;
   is_default?: boolean | null;
   name?: string | null;
   type?: string | null;
@@ -1425,6 +1486,18 @@ export type NotificationChannelPartialUpdateDto = {
     | unknown
     | (boolean | null)
     | (string | null)
+    | (Array<
+        | "down"
+        | "up"
+        | "certificate_expiry"
+        | "domain_expiry"
+        | "monitor_stale"
+        | "monitor_stale_recovered"
+        | "slow_response"
+        | "slow_response_recovered"
+        | "probe_offline"
+        | "probe_online"
+      > | null)
     | (boolean | null)
     | (string | null)
     | (string | null)
@@ -1434,11 +1507,42 @@ export type NotificationChannelPartialUpdateDto = {
 export type NotificationChannelTestDto = {
   active?: boolean;
   config?: string;
+  /**
+   * Send only these events. An empty list sends all events. Omit to keep the current selection on update.
+   */
+  events?: Array<
+    | "down"
+    | "up"
+    | "certificate_expiry"
+    | "domain_expiry"
+    | "monitor_stale"
+    | "monitor_stale_recovered"
+    | "slow_response"
+    | "slow_response_recovered"
+    | "probe_offline"
+    | "probe_online"
+  > | null;
   id?: string;
   is_default?: boolean;
   name?: string;
   type?: string;
-  [key: string]: unknown | boolean | string | undefined;
+  [key: string]:
+    | unknown
+    | boolean
+    | string
+    | (Array<
+        | "down"
+        | "up"
+        | "certificate_expiry"
+        | "domain_expiry"
+        | "monitor_stale"
+        | "monitor_stale_recovered"
+        | "slow_response"
+        | "slow_response_recovered"
+        | "probe_offline"
+        | "probe_online"
+      > | null)
+    | undefined;
 };
 
 export type ProbeAssignAllMonitorsResponse = {
@@ -2810,6 +2914,7 @@ export type WorkspaceportNotificationChannel = {
   config: {
     [key: string]: unknown;
   };
+  events?: Array<string> | null;
   isDefault: boolean;
   name: string;
   ref: string;

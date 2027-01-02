@@ -1259,6 +1259,19 @@
     "tags": "Etiketlar"
   },
   "notifications": {
+    "events": {
+      "limit": "Faqat tanlangan hodisalarni yuborish",
+      "required": "Kamida bitta hodisani tanlang.",
+      "monitor_status": "Monitor holati ({{status}})",
+      "certificate_expiry": "Sertifikat muddati tugashi",
+      "domain_expiry": "Domen muddati tugashi",
+      "monitor_stale": "Tekshiruvlar toʻxtadi",
+      "monitor_stale_recovered": "Tekshiruvlar davom etmoqda",
+      "slow_response": "Sekin javob",
+      "slow_response_recovered": "Javob vaqti meʼyorga qaytdi",
+      "probe_offline": "Zond oflayn",
+      "probe_online": "Zond onlayn"
+    },
     "actions": {
       "test": "Sinov",
       "testing": "Sinov..."

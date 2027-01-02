@@ -10,7 +10,7 @@ import CreateEditNotificationChannel from "../components/create-edit-notificatio
 import type { NotificationChannelFormValues } from "../channel-types/registry";
 import { toast } from "sonner";
 import { commonMutationErrorHandler } from "@/lib/utils";
-import type { NotificationChannelCreateUpdateDto } from "@/api";
+import { channelCreateBody, type ChannelEvents } from "../channel-payload";
 import { useLocalizedTranslation } from "@/hooks/useTranslation";
 import { useWorkspacePath } from "@/hooks/useWorkspacePath";
 import { invalidateChannelLists } from "../channel-queries";
@@ -54,18 +54,10 @@ const EditNotificationChannel = () => {
     ...(config || {}),
   };
 
-  const handleSubmit = (values: NotificationChannelFormValues) => {
-    const payload: NotificationChannelCreateUpdateDto = {
-      name: values.name,
-      type: values.type,
-      config: JSON.stringify(values),
-      active: notifier.active,
-      is_default: notifier.is_default,
-    };
-
+  const handleSubmit = (values: NotificationChannelFormValues, events: ChannelEvents) => {
     mutation.mutate({
       path: { id: id! },
-      body: payload,
+      body: { ...channelCreateBody(values, notifier.is_default, events), active: notifier.active },
     });
   };
 
@@ -74,6 +66,7 @@ const EditNotificationChannel = () => {
       <CreateEditNotificationChannel
         hideTitle
         initialValues={initialValues}
+        initialEvents={notifier.events ?? []}
         onSubmit={handleSubmit}
         isLoading={mutation.isPending}
         mode="edit"

@@ -1259,6 +1259,19 @@
     "tags": "Taggar"
   },
   "notifications": {
+    "events": {
+      "limit": "Skicka endast valda händelser",
+      "required": "Välj minst en händelse.",
+      "monitor_status": "Monitorstatus ({{status}})",
+      "certificate_expiry": "Certifikatet löper ut",
+      "domain_expiry": "Domänen löper ut",
+      "monitor_stale": "Kontroller avbrutna",
+      "monitor_stale_recovered": "Kontroller återupptagna",
+      "slow_response": "Långsamt svar",
+      "slow_response_recovered": "Svarstiden är normal igen",
+      "probe_offline": "Sonden är offline",
+      "probe_online": "Sonden är online"
+    },
     "actions": {
       "test": "Testa",
       "testing": "Testar..."

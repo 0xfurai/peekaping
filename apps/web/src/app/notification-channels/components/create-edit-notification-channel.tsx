@@ -33,6 +33,8 @@ import {
   withoutSavedSecrets,
   withoutUnaskedSecrets,
 } from "../secrets";
+import type { ChannelEvents } from "../channel-payload";
+import { EventSelection } from "./event-selection";
 import { SavedSecrets } from "./saved-secrets";
 import {
   channelFormSchema,
@@ -55,8 +57,10 @@ export default function CreateEditNotificationChannel({
   isLoading = false,
   mode = "create",
   channelId,
+  initialEvents = [],
 }: {
-  onSubmit: (data: NotificationChannelFormValues) => void;
+  onSubmit: (data: NotificationChannelFormValues, events: ChannelEvents) => void;
+  initialEvents?: ChannelEvents;
   // Offers only these types, in this order, and starts on the first. Without it the form offers
   // every type the install can use.
   types?: readonly ChannelType[];
@@ -68,6 +72,10 @@ export default function CreateEditNotificationChannel({
   channelId?: string;
 }) {
   const { t } = useLocalizedTranslation();
+  // The selection belongs to the channel. Changing its type resets only the type's fields.
+  const [limited, setLimited] = useState(initialEvents.length > 0);
+  const [events, setEvents] = useState(initialEvents);
+  const missingEvents = limited && events.length === 0;
   const accountEmails = useMe().data?.data?.accountEmails === true;
   // A saved config lacks any field added to its type since it was stored
   const [openingValues] = useState(() => ({
@@ -181,9 +189,10 @@ export default function CreateEditNotificationChannel({
 
       <Form {...baseForm}>
         <form
-          onSubmit={baseForm.handleSubmit((data) =>
-            onSubmit(withoutUnaskedSecrets(data, savedValues, shownSecrets.current))
-          )}
+          onSubmit={baseForm.handleSubmit((data) => {
+            if (missingEvents) return;
+            onSubmit(withoutUnaskedSecrets(data, savedValues, shownSecrets.current), limited ? events : []);
+          })}
           className="space-y-10"
         >
           <FormSection title={t("ui.general")}>
@@ -225,6 +234,7 @@ export default function CreateEditNotificationChannel({
             )}
           />
 
+          <EventSelection limited={limited} onLimit={setLimited} events={events} onChange={setEvents} />
           </FormSection>
 
           <SavedSecrets saved={savedValues} shown={shownSecrets}>
@@ -236,7 +246,7 @@ export default function CreateEditNotificationChannel({
           </SavedSecrets>
 
           <FormActions>
-            <Button type="submit" disabled={isLoading}>
+            <Button type="submit" disabled={isLoading || missingEvents}>
               {isLoading ? t("common.saving") : t("common.save")}
             </Button>
             <Button
