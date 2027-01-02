@@ -116,7 +116,7 @@ func TestSQLRepository_AWriteToAnotherWorkspacesMonitorIsNotFoundAndChangesNothi
 
 		hijack := createTestMonitor("Hijacked", false, shared.MonitorStatusPending)
 		hijack.ProbeIDs = []string{"frankfurt"}
-		assert.ErrorIs(t, repo.UpdateFull(ctx, otherWorkspace, created.ID, hijack), ErrMonitorNotFound)
+		assert.ErrorIs(t, repo.UpdateFull(ctx, otherWorkspace, created.ID, hijack, nil), ErrMonitorNotFound)
 		assert.ErrorIs(t, repo.UpdatePartial(ctx, otherWorkspace, created.ID, &UpdateModel{Name: &name, Active: &active, ProbeIDs: []string{"frankfurt"}}), ErrMonitorNotFound)
 		assert.ErrorIs(t, repo.UpdatePartial(ctx, otherWorkspace, created.ID, &UpdateModel{}), ErrMonitorNotFound, "even when there is nothing to write")
 		assert.ErrorIs(t, repo.Delete(ctx, otherWorkspace, created.ID), ErrMonitorNotFound)
@@ -150,7 +150,7 @@ func TestSQLRepository_UpdatesAndDeletesInTheWorkspaceStillWork(t *testing.T) {
 
 		changed := createTestMonitor("Changed", true, shared.MonitorStatusPending)
 		changed.WorkspaceID = otherWorkspace
-		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, created.ID, changed))
+		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, created.ID, changed, nil))
 		found, err = repo.FindByID(ctx, testWorkspace, created.ID)
 		require.NoError(t, err)
 		require.NotNil(t, found)

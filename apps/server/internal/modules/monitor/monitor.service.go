@@ -446,6 +446,7 @@ func newCreateModel(workspaceID workspace.ID, monitorCreateDto *CreateUpdateDto,
 		WorkspaceID:    workspaceID,
 		Type:           monitorCreateDto.Type,
 		Name:           monitorCreateDto.Name,
+		Icon:           deref(monitorCreateDto.Icon),
 		Interval:       monitorCreateDto.Interval,
 		Timeout:        monitorCreateDto.Timeout,
 		MaxRetries:     monitorCreateDto.MaxRetries,
@@ -690,7 +691,7 @@ func (mr *MonitorServiceImpl) storeFullUpdate(ctx context.Context, workspaceID w
 	if err := mr.requireGroup(ctx, workspaceID, monitor.GroupID); err != nil {
 		return nil, err
 	}
-	if err := mr.monitorRepository.UpdateFull(ctx, workspaceID, id, model); err != nil {
+	if err := mr.monitorRepository.UpdateFull(ctx, workspaceID, id, model, monitor.Icon); err != nil {
 		return nil, err
 	}
 	if err := mr.replaceLinks(ctx, id, monitor.NotificationIds, monitor.TagIds); err != nil {
@@ -874,6 +875,7 @@ func newPartialUpdateModel(id string, monitor *PartialUpdateDto) *UpdateModel {
 		RetryInterval:  monitor.RetryInterval,
 		ResendInterval: monitor.ResendInterval,
 		UpsideDown:     monitor.UpsideDown,
+		Icon:           monitor.Icon,
 		Active:         monitor.Active,
 		Status:         monitor.Status,
 		Config:         monitor.Config,

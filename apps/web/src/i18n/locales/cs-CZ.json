@@ -426,6 +426,7 @@
       "footer_text": "Text v zápatí",
       "heartbeat_interval": "Interval pulzu (sekundy)",
       "icon_url": "URL ikony",
+      "monitor_icon": "Ikona (emoji)",
       "monitor_name": "Název",
       "monitor_type": "Typ",
       "password": "Heslo",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "Zadejte platnou e-mailovou adresu",
       "password_required": "Heslo je povinné",
+      "monitor_icon": "Nejvýše 8 kódových bodů Unicode. Jedno emoji jich může zabrat několik.",
       "password_min_length": "Heslo musí mít alespoň 8 znaků.",
       "password_complexity": "Heslo musí obsahovat velké písmeno, malé písmeno, číslici a speciální znak.",
       "passwords_mismatch": "Hesla se neshodují"

@@ -426,6 +426,7 @@
       "footer_text": "ข้อความในส่วนท้าย",
       "heartbeat_interval": "ระยะเวลาการสั่นหัวใจ (วินาที)",
       "icon_url": "URL ไอคอน",
+      "monitor_icon": "ไอคอน (อีโมจิ)",
       "monitor_name": "ชื่อ",
       "monitor_type": "ประเภท",
       "password": "รหัสผ่าน",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "กรุณาใส่อีเมลที่ถูกต้อง",
       "password_required": "กรุณากรอกรหัสผ่าน",
+      "monitor_icon": "ไม่เกิน 8 จุดรหัส Unicode อีโมจิหนึ่งตัวอาจใช้หลายจุดรหัส",
       "password_min_length": "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร",
       "password_complexity": "รหัสผ่านต้องมีตัวพิมพ์ใหญ่ ตัวพิมพ์เล็ก ตัวเลข และอักขระพิเศษ",
       "passwords_mismatch": "รหัสผ่านไม่ตรงกัน"

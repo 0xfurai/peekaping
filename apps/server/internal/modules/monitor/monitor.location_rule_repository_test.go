@@ -69,13 +69,13 @@ func TestSQLRepository_StoresTheLocationRule(t *testing.T) {
 
 		renamed := *created
 		renamed.Name = "Checkout, renamed"
-		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, created.ID, &renamed))
+		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, created.ID, &renamed, nil))
 		rule, got = stored()
 		assert.Equal(t, shared.LocationRuleAtLeast, rule, "a full update writes the rule it is given")
 		assert.Equal(t, &threshold, got)
 
 		renamed.LocationRule, renamed.LocationThreshold = shared.LocationRuleAll, nil
-		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, created.ID, &renamed))
+		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, created.ID, &renamed, nil))
 		rule, got = stored()
 		assert.Equal(t, shared.LocationRuleAll, rule)
 		assert.Nil(t, got, "and the threshold goes with a rule that has none")

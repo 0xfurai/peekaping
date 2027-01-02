@@ -426,6 +426,7 @@
       "footer_text": "Tekst stopki",
       "heartbeat_interval": "Interwał odświeżania (sekundy)",
       "icon_url": "Adres URL ikony",
+      "monitor_icon": "Ikona (emoji)",
       "monitor_name": "Nazwa",
       "monitor_type": "Typ",
       "password": "Hasło",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "Proszę wprowadzić poprawny adres e‑mail",
       "password_required": "Hasło jest wymagane",
+      "monitor_icon": "Maksymalnie 8 punktów kodowych Unicode. Jedno emoji może zajmować kilka.",
       "password_min_length": "Hasło musi składać się z co najmniej 8 znaków",
       "password_complexity": "Hasło musi zawierać wielką literę, małą literę, cyfrę i znak specjalny",
       "passwords_mismatch": "Hasła się nie zgadzają"

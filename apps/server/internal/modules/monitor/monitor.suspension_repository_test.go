@@ -116,7 +116,7 @@ func TestSQLRepository_AMonitorReadByIDSaysWhetherItsWorkspaceIsSuspended(t *tes
 
 		// writing the monitor back never stores the flag
 		held.WorkspaceSuspended = false
-		require.NoError(t, repo.UpdateFull(ctx, otherWorkspace, held.ID, held))
+		require.NoError(t, repo.UpdateFull(ctx, otherWorkspace, held.ID, held, nil))
 	})
 }
 

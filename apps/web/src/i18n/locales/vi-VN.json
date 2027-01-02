@@ -426,6 +426,7 @@
       "footer_text": "Văn bản chân trang",
       "heartbeat_interval": "Khoảng thời gian Heartbeat (giây)",
       "icon_url": "URL biểu tượng",
+      "monitor_icon": "Biểu tượng (emoji)",
       "monitor_name": "Tên",
       "monitor_type": "Loại",
       "password": "Mật khẩu",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "Vui lòng nhập địa chỉ email hợp lệ",
       "password_required": "Mật khẩu là bắt buộc",
+      "monitor_icon": "Tối đa 8 điểm mã Unicode. Một emoji có thể dùng nhiều điểm mã.",
       "password_min_length": "Mật khẩu phải có ít nhất 8 ký tự",
       "password_complexity": "Mật khẩu phải có chữ hoa, chữ thường, chữ số và ký tự đặc biệt",
       "passwords_mismatch": "Mật khẩu không khớp"

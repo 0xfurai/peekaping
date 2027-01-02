@@ -98,7 +98,9 @@ type MonitorRepository interface {
 	LockMonitor(ctx context.Context, workspaceID workspace.ID, id string, changesKey bool) error
 	// LockMonitorAnyWorkspace is LockMonitor for background work, which knows the monitor by its id alone
 	LockMonitorAnyWorkspace(ctx context.Context, id string, changesKey bool) error
-	UpdateFull(ctx context.Context, workspaceID workspace.ID, id string, monitor *Model) error
+	// UpdateFull takes the icon separately because Model.Icon cannot distinguish
+	// an omitted icon (leave the column alone) from an empty one (clear it).
+	UpdateFull(ctx context.Context, workspaceID workspace.ID, id string, monitor *Model, icon *string) error
 	UpdatePartial(ctx context.Context, workspaceID workspace.ID, id string, monitor *UpdateModel) error
 	// UpdatePartialAnyWorkspace is UpdatePartial for background work, which knows the monitor by its
 	// id alone. A monitor that is gone is not an error.

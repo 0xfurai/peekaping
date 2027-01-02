@@ -34,6 +34,20 @@ const General = () => {
 
       <FormField
         control={form.control}
+        name="icon"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>{t("forms.labels.monitor_icon")}</FormLabel>
+            <FormControl>
+              <Input placeholder="🌐" {...field} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+
+      <FormField
+        control={form.control}
         name="type"
         render={({ field }) => (
           <FormItem>

@@ -121,6 +121,7 @@ type PublicMonitorDTO struct {
 	ID     string `json:"id"`
 	Type   string `json:"type" validate:"required" example:"http"`
 	Name   string `json:"name" example:"Monitor"`
+	Icon   string `json:"icon,omitempty" example:"🛒"`
 	Active bool   `json:"active" doc:"False for a paused monitor, and for one whose type is turned off on this install (DISABLED_MONITOR_TYPES), which is not checked"`
 	// Status is the monitor's own status, which is not the status of its latest heartbeat once the
 	// monitor runs on several probes.

@@ -426,6 +426,7 @@
       "footer_text": "نص التذييل",
       "heartbeat_interval": "فترة نبض القلب (بالثواني)",
       "icon_url": "رابط الأيقونة",
+      "monitor_icon": "أيقونة (إيموجي)",
       "monitor_name": "الاسم",
       "monitor_type": "النوع",
       "password": "كلمة المرور",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "يرجى إدخال عنوان بريد إلكتروني صالح",
       "password_required": "كلمة المرور مطلوبة",
+      "monitor_icon": "الحد الأقصى 8 نقاط ترميز Unicode. قد يتكوّن رمز تعبيري واحد من عدة نقاط.",
       "password_min_length": "يجب أن تكون كلمة المرور مكونة من 8 أحرف على الأقل",
       "password_complexity": "يجب أن تحتوي كلمة المرور على حرف كبير وحرف صغير ورقم وحرف خاص",
       "passwords_mismatch": "كلمات المرور غير متطابقة"

@@ -426,6 +426,7 @@
       "footer_text": "Footer-tekst",
       "heartbeat_interval": "Hjertebankintervall (sekunder)",
       "icon_url": "Ikon-URL",
+      "monitor_icon": "Ikon (emoji)",
       "monitor_name": "Navn",
       "monitor_type": "Type",
       "password": "Passord",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "Vennligst oppgi en gyldig e‑postadresse",
       "password_required": "Passord er påkrevd",
+      "monitor_icon": "Maksimalt 8 Unicode-kodepunkter. Én emoji kan bruke flere.",
       "password_min_length": "Passord må være minst 8 tegn",
       "password_complexity": "Passordet må inneholde en stor bokstav, en liten bokstav, et tall og et spesialtegn",
       "passwords_mismatch": "Passordene stemmer ikke"

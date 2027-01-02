@@ -287,6 +287,7 @@ func exportedMonitor(m *monitor.Model) Monitor {
 		MaxRetries: m.MaxRetries, RetryInterval: m.RetryInterval, ResendInterval: m.ResendInterval,
 		LocationRule: string(m.LocationRule), LocationThreshold: m.LocationThreshold,
 		DomainExpiryNotification: m.DomainExpiryNotification,
+		Icon:                     m.Icon,
 		UpsideDown:               m.UpsideDown, Config: objectConfig(m.Config), PushToken: m.PushToken,
 	}
 	if m.SlowResponseMode != "" && m.SlowResponseMode != "off" {

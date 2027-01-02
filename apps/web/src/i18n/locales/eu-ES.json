@@ -426,6 +426,7 @@
       "footer_text": "Orri-oina testua",
       "heartbeat_interval": "Baktiraren tartea (segundoak)",
       "icon_url": "Ikono URLa",
+      "monitor_icon": "Ikonoa (emojia)",
       "monitor_name": "Izena",
       "monitor_type": "Mota",
       "password": "Pasahitza",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "Mesedez, sartu baliozko eposta helbidea",
       "password_required": "Pasahitza beharrezkoa da",
+      "monitor_icon": "Gehienez 8 Unicode kode-puntu. Emoji bakar batek hainbat erabil ditzake.",
       "password_min_length": "Pasahitza gutxienez 8 karaktere izan behar du",
       "password_complexity": "Pasahitzak letra larri bat, letra xehe bat, zenbaki bat eta karaktere berezi bat izan behar ditu",
       "passwords_mismatch": "Pasahitzak ez datoz bat"

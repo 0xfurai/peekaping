@@ -90,9 +90,9 @@ func (r *tracingRepository) FindWorkspaceIDAnyWorkspace(ctx context.Context, id 
 	return r.MockMonitorRepository.FindWorkspaceIDAnyWorkspace(ctx, id)
 }
 
-func (r *tracingRepository) UpdateFull(ctx context.Context, workspaceID workspace.ID, id string, monitor *Model) error {
+func (r *tracingRepository) UpdateFull(ctx context.Context, workspaceID workspace.ID, id string, monitor *Model, icon *string) error {
 	r.trace = append(r.trace, "update full")
-	return r.MockMonitorRepository.UpdateFull(ctx, workspaceID, id, monitor)
+	return r.MockMonitorRepository.UpdateFull(ctx, workspaceID, id, monitor, icon)
 }
 
 func (r *tracingRepository) UpdatePartial(ctx context.Context, workspaceID workspace.ID, id string, monitor *UpdateModel) error {
@@ -261,7 +261,7 @@ func TestMonitorService_UpdateFullOrdersItsReadsAndLocks(t *testing.T) {
 		ts.repo.active = 4
 		stored := &Model{ID: id, Type: "http", Active: false}
 		ts.mock.On("FindByID", inTx, testWorkspace, id).Return(stored, nil)
-		ts.mock.On("UpdateFull", inTx, testWorkspace, id, mock.Anything).Return(nil)
+		ts.mock.On("UpdateFull", inTx, testWorkspace, id, mock.Anything, (*string)(nil)).Return(nil)
 		notifications, tags := ts.notificationsAndTags()
 		notifications.On("DeleteByMonitorID", inTx, id).Return(nil)
 		tags.On("DeleteByMonitorID", inTx, id).Return(nil)
@@ -278,7 +278,7 @@ func TestMonitorService_UpdateFullOrdersItsReadsAndLocks(t *testing.T) {
 		ts := newTracedService(limits.Limits{Monitors: intPtr(5)}, nil)
 		stored := &Model{ID: id, Type: "http", Active: false}
 		ts.mock.On("FindByID", inTx, testWorkspace, id).Return(stored, nil)
-		ts.mock.On("UpdateFull", inTx, testWorkspace, id, mock.Anything).Return(nil)
+		ts.mock.On("UpdateFull", inTx, testWorkspace, id, mock.Anything, (*string)(nil)).Return(nil)
 		notifications, tags := ts.notificationsAndTags()
 		notifications.On("DeleteByMonitorID", inTx, id).Return(nil)
 		tags.On("DeleteByMonitorID", inTx, id).Return(nil)
@@ -315,7 +315,7 @@ func TestMonitorService_UpdateFullOrdersItsReadsAndLocks(t *testing.T) {
 		ts := newTracedService(limits.Limits{}, nil)
 		ts.mock.On("FindByID", inTx, testWorkspace, id).Return(&Model{ID: id, Type: "http", Active: true}, nil).Once()
 		ts.mock.On("FindByID", inTx, testWorkspace, id).Return(nil, errors.New("database unavailable")).Once()
-		ts.mock.On("UpdateFull", inTx, testWorkspace, id, mock.Anything).Return(nil)
+		ts.mock.On("UpdateFull", inTx, testWorkspace, id, mock.Anything, (*string)(nil)).Return(nil)
 		notifications, tags := ts.notificationsAndTags()
 		notifications.On("DeleteByMonitorID", inTx, id).Return(nil)
 		tags.On("DeleteByMonitorID", inTx, id).Return(nil)

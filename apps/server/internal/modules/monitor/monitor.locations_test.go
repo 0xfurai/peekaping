@@ -291,7 +291,7 @@ func TestSQLRepository_ChangingProbesKeepsTheStateOfTheOnesThatStay(t *testing.T
 
 		renamed := *created
 		renamed.Name, renamed.ProbeIDs = "Checkout, renamed", []string{"frankfurt", "paris"}
-		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, created.ID, &renamed))
+		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, created.ID, &renamed, nil))
 		found, err := repo.FindByID(ctx, testWorkspace, created.ID)
 		require.NoError(t, err)
 		assert.Equal(t, map[string]string{"frankfurt": "down", "paris": "unknown"}, statuses(found.Locations), "frankfurt stays, local is gone and paris is new")

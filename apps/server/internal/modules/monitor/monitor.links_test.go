@@ -66,7 +66,7 @@ func TestMonitorService_ALinkOutsideTheWorkspaceFailsTheWriteBeforeAnythingIsWri
 
 			assert.ErrorIs(t, err, tc.check)
 			assert.Nil(t, result)
-			repo.AssertNotCalled(t, "UpdateFull", mock.Anything, mock.Anything, mock.Anything, mock.Anything)
+			repo.AssertNotCalled(t, "UpdateFull", mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything)
 			notifications.AssertNotCalled(t, "DeleteByMonitorID", mock.Anything, mock.Anything)
 			tags.AssertNotCalled(t, "DeleteByMonitorID", mock.Anything, mock.Anything)
 			assert.Empty(t, bus.Topics(), "no MonitorUpdated")

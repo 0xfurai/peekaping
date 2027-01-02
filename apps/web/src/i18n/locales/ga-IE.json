@@ -426,6 +426,7 @@
       "footer_text": "Téacs Buntheasta",
       "heartbeat_interval": "Eileamh bréag (soicind)",
       "icon_url": "URL Eikon",
+      "monitor_icon": "Deilbhín (emoji)",
       "monitor_name": "Ainm",
       "monitor_type": "Cineál",
       "password": "Focal Faire",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "Cuir isteach seoladh ríomhphost bailí le do thoil",
       "password_required": "Tá an focal faire riachtanach",
+      "monitor_icon": "8 gcódphointe Unicode ar a mhéad. Is féidir le haon emoji amháin roinnt díobh a úsáid.",
       "password_min_length": "Caithfidh an focal faire a bheith ar a laghad 8 carachtar.",
       "password_complexity": "Caithfidh litir mhór, litir bheag, uimhir agus carachtar speisialta a bheith sa phasfhocal.",
       "passwords_mismatch": "Ní ionann na pasfhocail"

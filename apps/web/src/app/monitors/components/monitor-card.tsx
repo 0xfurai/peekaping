@@ -72,7 +72,10 @@ const MonitorCard = ({ monitor, probes, unsupportedProbeIds, dragHandle }: Monit
           <StatusDot className={statusColor ?? "text-muted-foreground"} />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <h3 className="min-w-0 truncate font-medium">{monitor.name}</h3>
+              <h3 className="min-w-0 truncate font-medium">
+                {monitor.icon && <bdi aria-hidden="true" className="me-2">{monitor.icon}</bdi>}
+                {monitor.name}
+              </h3>
               {probes?.map(({ id, name }) => {
                 const unsupported = !!unsupportedProbeIds?.includes(id);
                 const unsupportedText = t("probes.monitor_probe_unsupported", { name, type: monitor.type });

@@ -114,6 +114,7 @@ type Monitor struct {
 
 	// monitor name
 	Name string `json:"name" example:"Monitor"`
+	Icon string `json:"icon,omitempty" example:"🛒"`
 
 	// monitor url
 	// Url string `json:"url" example:"https://example.com"`
@@ -294,6 +295,7 @@ type UpdateMonitor struct {
 	ID             *string `json:"id"`
 	Type           *string `json:"type"`
 	Name           *string `json:"name"`
+	Icon           *string `json:"icon"`
 	Interval       *int    `json:"interval"`
 	Timeout        *int    `json:"timeout"`
 	MaxRetries     *int    `json:"max_retries"`

@@ -2011,6 +2011,14 @@ components:
           type:
             - string
             - "null"
+        icon:
+          description: Text icon, such as an emoji, shown beside the name on the monitor list and public status pages. Up to 8 characters. Omit to keep it on update or send an empty string to clear it.
+          examples:
+            - "\U0001F6D2"
+          maxLength: 8
+          type:
+            - string
+            - "null"
         interval:
           examples:
             - 60
@@ -2298,6 +2306,10 @@ components:
         group_id:
           description: The monitor group the monitor is in, empty for none
           type: string
+        icon:
+          examples:
+            - "\U0001F6D2"
+          type: string
         id:
           type: string
         interval:
@@ -2549,6 +2561,14 @@ components:
             - "null"
         group_id:
           description: The monitor group to move the monitor into, empty for none. Omitted, the monitor stays where it is.
+          type:
+            - string
+            - "null"
+        icon:
+          description: Text icon, such as an emoji, shown beside the name on the monitor list and public status pages. Up to 8 characters. Omit to keep it on update or send an empty string to clear it.
+          examples:
+            - "\U0001F6D2"
+          maxLength: 8
           type:
             - string
             - "null"
@@ -3995,6 +4015,10 @@ components:
           type:
             - array
             - "null"
+        icon:
+          examples:
+            - "\U0001F6D2"
+          type: string
         id:
           type: string
         locations:
@@ -5981,6 +6005,8 @@ components:
         domainExpiryNotification:
           type: boolean
         groupRef:
+          type: string
+        icon:
           type: string
         interval:
           format: int64

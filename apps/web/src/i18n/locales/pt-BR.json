@@ -426,6 +426,7 @@
       "footer_text": "Texto do rodapé",
       "heartbeat_interval": "Intervalo de heartbeat (segundos)",
       "icon_url": "URL do ícone",
+      "monitor_icon": "Ícone (emoji)",
       "monitor_name": "Nome",
       "monitor_type": "Tipo",
       "password": "Senha",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "Por favor, insira um endereço de e‑mail válido",
       "password_required": "A senha é obrigatória",
+      "monitor_icon": "No máximo 8 pontos de código Unicode. Um único emoji pode usar vários.",
       "password_min_length": "A senha deve ter pelo menos 8 caracteres",
       "password_complexity": "A senha deve incluir uma letra maiúscula, uma minúscula, um número e um caractere especial",
       "passwords_mismatch": "As senhas não coincidem"

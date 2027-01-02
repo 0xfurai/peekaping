@@ -127,8 +127,8 @@ func (m *MockMonitorRepository) ResetLocations(ctx context.Context, workspaceID 
 	return args.Error(0)
 }
 
-func (m *MockMonitorRepository) UpdateFull(ctx context.Context, workspaceID workspace.ID, id string, monitor *Model) error {
-	args := m.Called(ctx, workspaceID, id, monitor)
+func (m *MockMonitorRepository) UpdateFull(ctx context.Context, workspaceID workspace.ID, id string, monitor *Model, icon *string) error {
+	args := m.Called(ctx, workspaceID, id, monitor, icon)
 	return args.Error(0)
 }
 
@@ -749,7 +749,7 @@ func TestMonitorService_UpdateFull(t *testing.T) {
 				m.Type == updateDto.Type &&
 				m.Name == updateDto.Name &&
 				m.Interval == updateDto.Interval
-		})).Return(nil)
+		}), (*string)(nil)).Return(nil)
 		notifications.On("DeleteByMonitorID", inTx, monitorID).Return(nil).Once()
 		tags.On("DeleteByMonitorID", inTx, monitorID).Return(nil).Once()
 		notifications.On("Create", inTx, monitorID, "channel-a").Return(&monitor_notification.Model{}, nil).Once()
@@ -772,7 +772,7 @@ func TestMonitorService_UpdateFull(t *testing.T) {
 
 	t.Run("links a repeated ID once", func(t *testing.T) {
 		service, mockRepo, _, _, notifications, tags, _, _ := setupMonitorService()
-		mockRepo.On("UpdateFull", inTx, testWorkspace, "monitor123", mock.Anything).Return(nil)
+		mockRepo.On("UpdateFull", inTx, testWorkspace, "monitor123", mock.Anything, (*string)(nil)).Return(nil)
 		mockRepo.On("FindByID", inTx, testWorkspace, "monitor123").Return(&Model{ID: "monitor123"}, nil)
 		notifications.On("DeleteByMonitorID", inTx, "monitor123").Return(nil)
 		tags.On("DeleteByMonitorID", inTx, "monitor123").Return(nil)
@@ -815,7 +815,7 @@ func TestMonitorService_UpdateFull(t *testing.T) {
 		mockRepo.On("FindByID", inTx, testWorkspace, monitorID).Return(stored, nil)
 		mockRepo.On("UpdateFull", inTx, testWorkspace, monitorID, mock.MatchedBy(func(m *Model) bool {
 			return m.PushToken == "token-from-config"
-		})).Return(nil).Once()
+		}), (*string)(nil)).Return(nil).Once()
 
 		result, err := service.UpdateFull(ctx, testWorkspace, monitorID, updateDto)
 
@@ -829,7 +829,7 @@ func TestMonitorService_UpdateFull(t *testing.T) {
 		service, mockRepo, _, bus, notifications, tags, _, _ := setupMonitorService()
 		monitorID := "removed123"
 		mockRepo.On("FindByID", inTx, testWorkspace, monitorID).Return(&Model{ID: monitorID, Type: "tcp"}, nil).Once()
-		mockRepo.On("UpdateFull", inTx, testWorkspace, monitorID, mock.Anything).Return(nil)
+		mockRepo.On("UpdateFull", inTx, testWorkspace, monitorID, mock.Anything, (*string)(nil)).Return(nil)
 		notifications.On("DeleteByMonitorID", inTx, monitorID).Return(nil)
 		tags.On("DeleteByMonitorID", inTx, monitorID).Return(nil)
 		mockRepo.On("FindByID", inTx, testWorkspace, monitorID).Return(nil, nil).Once()
@@ -846,14 +846,14 @@ func TestMonitorService_UpdateFull(t *testing.T) {
 	t.Run("monitor gone before the update", func(t *testing.T) {
 		service, mockRepo, _, bus, _, _, _, _ := setupMonitorService()
 		mockRepo.On("FindByID", inTx, testWorkspace, "gone123").Return(nil, nil)
-		mockRepo.On("UpdateFull", mock.Anything, testWorkspace, "gone123", mock.Anything).Return(nil).Maybe() // asserted below to be uncalled
+		mockRepo.On("UpdateFull", mock.Anything, testWorkspace, "gone123", mock.Anything, (*string)(nil)).Return(nil).Maybe() // asserted below to be uncalled
 
 		result, err := service.UpdateFull(ctx, testWorkspace, "gone123", &CreateUpdateDto{Type: "tcp", Name: "Updated Monitor"})
 
 		assert.ErrorIs(t, err, ErrMonitorNotFound)
 		assert.Nil(t, result)
 		assert.Empty(t, bus.Topics())
-		mockRepo.AssertNotCalled(t, "UpdateFull", mock.Anything, mock.Anything, mock.Anything, mock.Anything)
+		mockRepo.AssertNotCalled(t, "UpdateFull", mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything)
 	})
 
 	t.Run("repository error", func(t *testing.T) {
@@ -865,7 +865,7 @@ func TestMonitorService_UpdateFull(t *testing.T) {
 		}
 
 		mockRepo.On("FindByID", inTx, testWorkspace, monitorID).Return(&Model{ID: monitorID, Type: "tcp"}, nil)
-		mockRepo.On("UpdateFull", inTx, testWorkspace, monitorID, mock.Anything).Return(errors.New("update failed"))
+		mockRepo.On("UpdateFull", inTx, testWorkspace, monitorID, mock.Anything, (*string)(nil)).Return(errors.New("update failed"))
 
 		result, err := service.UpdateFull(ctx, testWorkspace, monitorID, updateDto)
 
@@ -902,7 +902,7 @@ func TestMonitorService_UpdateFull(t *testing.T) {
 		t.Run("rolls back and publishes nothing when "+tc.name+" fails", func(t *testing.T) {
 			service, mockRepo, _, bus, notifications, tags, _, _ := setupMonitorService()
 			mockRepo.On("FindByID", inTx, testWorkspace, "monitor123").Return(&Model{ID: "monitor123", Type: "tcp"}, nil)
-			mockRepo.On("UpdateFull", inTx, testWorkspace, "monitor123", mock.Anything).Return(nil)
+			mockRepo.On("UpdateFull", inTx, testWorkspace, "monitor123", mock.Anything, (*string)(nil)).Return(nil)
 			tc.fails(notifications, tags)
 
 			result, err := service.UpdateFull(ctx, testWorkspace, "monitor123", &CreateUpdateDto{

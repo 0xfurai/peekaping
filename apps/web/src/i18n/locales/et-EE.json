@@ -426,6 +426,7 @@
       "footer_text": "Jaluse tekst",
       "heartbeat_interval": "Põlvavahe (sekundites)",
       "icon_url": "Ikooni URL",
+      "monitor_icon": "Ikoon (emotikon)",
       "monitor_name": "Nimi",
       "monitor_type": "Tüüp",
       "password": "Parool",
@@ -447,6 +448,7 @@
     "validation": {
       "email_invalid": "Palun sisesta kehtiv e-posti aadress",
       "password_required": "Parool on nõutav",
+      "monitor_icon": "Kuni 8 Unicode’i koodipunkti. Üks emotikon võib koosneda mitmest koodipunktist.",
       "password_min_length": "Parool peab olema vähemalt 8 tähemärki",
       "password_complexity": "Parool peab sisaldama suurtähte, väiketähte, numbrit ja erimärki",
       "passwords_mismatch": "Paroolid ei ühti"

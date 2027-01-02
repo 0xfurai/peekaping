@@ -30,6 +30,7 @@ type sqlModel struct {
 	WorkspaceID    string `bun:"workspace_id,notnull"`
 	Type           string `bun:"type,notnull"`
 	Name           string `bun:"name,notnull"`
+	Icon           string `bun:"icon,notnull"`
 	Interval       int    `bun:"interval,notnull"`
 	Timeout        int    `bun:"timeout,notnull"`
 	MaxRetries     int    `bun:"max_retries,notnull"`
@@ -421,6 +422,7 @@ func toDomainModelFromSQL(sm *sqlModel) *Model {
 		WorkspaceID:              workspace.ID(sm.WorkspaceID),
 		Type:                     sm.Type,
 		Name:                     sm.Name,
+		Icon:                     sm.Icon,
 		Interval:                 sm.Interval,
 		Timeout:                  sm.Timeout,
 		MaxRetries:               sm.MaxRetries,
@@ -487,6 +489,7 @@ func toSQLModel(m *Model) *sqlModel {
 		WorkspaceID:              string(m.WorkspaceID),
 		Type:                     m.Type,
 		Name:                     m.Name,
+		Icon:                     m.Icon,
 		Interval:                 m.Interval,
 		Timeout:                  m.Timeout,
 		MaxRetries:               m.MaxRetries,
@@ -1329,7 +1332,7 @@ func (r *SQLRepositoryImpl) lockMonitor(ctx context.Context, workspaceID *worksp
 	return query.For(strength).Scan(ctx, &locked)
 }
 
-func (r *SQLRepositoryImpl) UpdateFull(ctx context.Context, workspaceID workspace.ID, id string, monitor *Model) error {
+func (r *SQLRepositoryImpl) UpdateFull(ctx context.Context, workspaceID workspace.ID, id string, monitor *Model, icon *string) error {
 	sm := toSQLModel(monitor)
 	sm.UpdatedAt = time.Now()
 
@@ -1339,13 +1342,19 @@ func (r *SQLRepositoryImpl) UpdateFull(ctx context.Context, workspaceID workspac
 	}
 
 	// The workspace is in the where clause and never in the set: a monitor can't be moved
-	result, err := dbtx.DB(ctx, r.db).NewUpdate().
+	query := dbtx.DB(ctx, r.db).NewUpdate().
 		Model(sm).
 		Where("id = ?", id).
 		Where("workspace_id = ?", string(workspaceID)).
 		// group_id and position are Place's: an update that names no group leaves them alone (PP-40)
-		ExcludeColumn("id", "workspace_id", "created_at", "status", "group_id", "position").
-		Exec(ctx)
+		ExcludeColumn("id", "workspace_id", "created_at", "status", "group_id", "position")
+	if icon == nil {
+		// A PATCH may have changed the icon since the service read the monitor.
+		query.ExcludeColumn("icon")
+	} else {
+		sm.Icon = *icon
+	}
+	result, err := query.Exec(ctx)
 
 	if err != nil {
 		return pushTokenConflict(err)
@@ -1520,6 +1529,7 @@ func partialSets(monitor *UpdateModel) []columnSet {
 	var sets []columnSet
 	sets = setIfGiven(sets, "type", monitor.Type)
 	sets = setIfGiven(sets, "name", monitor.Name)
+	sets = setIfGiven(sets, "icon", monitor.Icon)
 	sets = setIfGiven(sets, "interval", monitor.Interval)
 	sets = setIfGiven(sets, "timeout", monitor.Timeout)
 	sets = setIfGiven(sets, "max_retries", monitor.MaxRetries)

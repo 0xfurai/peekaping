@@ -342,6 +342,7 @@ func monitorDto(m Monitor) (*monitor.CreateUpdateDto, error) {
 		Timeout: m.Timeout, ResendInterval: m.ResendInterval, Active: m.Active, NotificationIds: []string{}, TagIds: []string{},
 		Config: config, PushToken: m.PushToken, LocationRule: shared.LocationRule(m.LocationRule), LocationThreshold: m.LocationThreshold,
 		DomainExpiryNotification: &m.DomainExpiryNotification,
+		Icon:                     &m.Icon,
 		UpsideDown:               &m.UpsideDown,
 		SlowResponseMode:         shared.SlowResponseMode(m.SlowResponseMode), SlowResponseThresholdMs: m.SlowResponseThresholdMs,
 		SlowResponseMultiplier: m.SlowResponseMultiplier, SlowResponseMinMs: m.SlowResponseMinMs, SlowResponseConsecutive: m.SlowResponseConsecutive,

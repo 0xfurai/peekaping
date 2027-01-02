@@ -455,6 +455,7 @@ func (c *Controller) publicMonitor(ctx context.Context, page *Model, monitorID s
 			ID:   monitorModel.ID,
 			Type: monitorModel.Type,
 			Name: monitorModel.Name,
+			Icon: monitorModel.Icon,
 			// A monitor of a type the install turns off is not checked, so a visitor sees it
 			// paused, whatever its own setting is
 			Active: monitorModel.Active && !monitorModel.TypeDisabled,

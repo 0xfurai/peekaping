@@ -107,7 +107,7 @@ func TestSQLRepository_AMonitorReadSaysWhetherItsTypeIsDisabled(t *testing.T) {
 		assert.Equal(t, map[string]bool{containers.ID: true, runs.ID: false}, disabled)
 
 		// the flag is not stored: writing the monitor back, and reading it without the option, show nothing
-		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, containers.ID, byID))
+		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, containers.ID, byID, nil))
 		again, err := before.FindByID(ctx, testWorkspace, containers.ID)
 		require.NoError(t, err)
 		assert.False(t, again.TypeDisabled)

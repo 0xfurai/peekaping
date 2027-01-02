@@ -41,6 +41,7 @@ func setupTestDB(t *testing.T) *bun.DB {
 			workspace_id TEXT NOT NULL,
 			type TEXT NOT NULL,
 			name TEXT NOT NULL,
+			icon VARCHAR(8) NOT NULL DEFAULT '',
 			interval INTEGER NOT NULL,
 			timeout INTEGER NOT NULL,
 			max_retries INTEGER NOT NULL,
@@ -386,11 +387,11 @@ func TestSQLRepository_UpdatesReplaceTheProbesOnlyWhenGiven(t *testing.T) {
 
 		renamed := *created
 		renamed.Name, renamed.ProbeIDs = "Checkout, renamed", nil
-		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, created.ID, &renamed))
+		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, created.ID, &renamed, nil))
 		assert.Equal(t, []string{"frankfurt"}, probesOf(), "a full update without probes keeps them")
 
 		renamed.ProbeIDs = []string{"paris"}
-		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, created.ID, &renamed))
+		require.NoError(t, repo.UpdateFull(ctx, testWorkspace, created.ID, &renamed, nil))
 		assert.Equal(t, []string{"paris"}, probesOf(), "and replaces them with the given ones")
 
 		name := "Checkout, again"
