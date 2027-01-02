@@ -49,6 +49,7 @@ describe("notification channel type registry", () => {
       "Webhook",
       "WeCom (企业微信)",
       "WhatsApp (WAHA)",
+      "WxPusher",
     ]);
     // Each option carries the type of the definition it was made from
     for (const option of channelTypeOptions) {

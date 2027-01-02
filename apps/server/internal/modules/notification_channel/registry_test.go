@@ -39,7 +39,7 @@ func TestNewProviderRegistry_HasAProviderForEveryChannelType(t *testing.T) {
 	assert.Equal(t, []string{
 		"apprise", "discord", "google_chat", "gotify", "grafana_oncall", "install_email", "line", "matrix", "mattermost", "ntfy",
 		"opsgenie", "pagerduty", "pagertree", "pushbullet", "pushover", "sendgrid", "signal", "slack",
-		"smtp", "teams", "telegram", "twilio", "webhook", "wecom", "whatsapp",
+		"smtp", "teams", "telegram", "twilio", "webhook", "wecom", "whatsapp", "wxpusher",
 	}, registry.Types())
 	for _, channelType := range registry.Types() {
 		provider, ok := registry.Get(channelType)
@@ -79,6 +79,7 @@ func TestNewProviderRegistry_MapsEachChannelTypeToItsOwnProvider(t *testing.T) {
 		"webhook":        &providers.WebhookSender{},
 		"wecom":          &providers.WeComSender{},
 		"whatsapp":       &providers.WhatsAppSender{},
+		"wxpusher":       &providers.WxPusherSender{},
 	}
 
 	assert.Len(t, wantProviders, len(registry.Types()), "a channel type per provider in the registry")

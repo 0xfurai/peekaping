@@ -18,6 +18,7 @@ import { matrixChannelType } from "./matrix";
 import { discordChannelType } from "./discord";
 import { weComChannelType } from "./wecom";
 import { whatsAppChannelType } from "./whatsapp";
+import { wxPusherChannelType } from "./wxpusher";
 import { twilioChannelType } from "./twilio";
 import { sendGridChannelType } from "./sendgrid";
 import { pushbulletChannelType } from "./pushbullet";
@@ -52,6 +53,7 @@ export const channelTypes = [
   discordChannelType,
   weComChannelType,
   whatsAppChannelType,
+  wxPusherChannelType,
   twilioChannelType,
   sendGridChannelType,
   pushbulletChannelType,
