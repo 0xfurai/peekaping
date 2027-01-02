@@ -13,6 +13,8 @@ import (
 	"time"
 
 	"peekaping/internal/netguard"
+
+	"golang.org/x/net/idna"
 )
 
 // httpClientTimeout bounds each request a provider makes, so an endpoint that never
@@ -98,6 +100,10 @@ func cloneWithoutTLSVerify(t *http.Transport) *http.Transport {
 	}
 	insecure := verifying.Clone()
 	insecure.InsecureSkipVerify = true
+	// The CONNECT sent to a proxy is HTTP/1.1, so the handshake with it offers no other protocol,
+	// as Go's own transport does: a proxy that picked h2 couldn't read the CONNECT
+	proxyConfig := verifying.Clone()
+	proxyConfig.NextProtos = nil
 	clone.TLSClientConfig = insecure
 	if clone.Proxy == nil {
 		return clone
@@ -119,26 +125,31 @@ func cloneWithoutTLSVerify(t *http.Transport) *http.Transport {
 	clone.DialTLSContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
 		config := insecure
 		if _, isProxy := httpsProxies.Load(addr); isProxy {
-			config = verifying
+			config = proxyConfig
 		}
-		return dialTLS(ctx, dial, network, addr, config)
+		return dialTLS(ctx, dial, network, addr, config, clone.TLSHandshakeTimeout)
 	}
 	return clone
 }
 
-// httpsProxyAddr is the address the transport dials for an HTTPS proxy: its host and port, 443
-// when the URL gives none
+// httpsProxyAddr is the address the transport dials for an HTTPS proxy: its host, in the ASCII form
+// Go dials a Unicode name in, and its port, 443 when the URL gives none
 func httpsProxyAddr(proxyURL *url.URL) string {
+	host := proxyURL.Hostname()
+	if ascii, err := idna.Lookup.ToASCII(host); err == nil {
+		host = ascii
+	}
 	port := proxyURL.Port()
 	if port == "" {
 		port = "443"
 	}
-	return net.JoinHostPort(proxyURL.Hostname(), port)
+	return net.JoinHostPort(host, port)
 }
 
 // dialTLS dials addr and does a TLS handshake with config, naming the host as the server when
-// config names none
-func dialTLS(ctx context.Context, dial func(context.Context, string, string) (net.Conn, error), network, addr string, config *tls.Config) (net.Conn, error) {
+// config names none. net/http doesn't bound a handshake it leaves to DialTLSContext, so the
+// handshake is held to the transport's TLSHandshakeTimeout here, when it has one.
+func dialTLS(ctx context.Context, dial func(context.Context, string, string) (net.Conn, error), network, addr string, config *tls.Config, handshakeTimeout time.Duration) (net.Conn, error) {
 	raw, err := dial(ctx, network, addr)
 	if err != nil {
 		return nil, err
@@ -149,8 +160,14 @@ func dialTLS(ctx context.Context, dial func(context.Context, string, string) (ne
 			config.ServerName = host
 		}
 	}
+	handshakeCtx := ctx
+	if handshakeTimeout > 0 {
+		var cancel context.CancelFunc
+		handshakeCtx, cancel = context.WithTimeout(ctx, handshakeTimeout)
+		defer cancel()
+	}
 	conn := tls.Client(raw, config)
-	if err := conn.HandshakeContext(ctx); err != nil {
+	if err := conn.HandshakeContext(handshakeCtx); err != nil {
 		_ = raw.Close()
 		return nil, err
 	}
