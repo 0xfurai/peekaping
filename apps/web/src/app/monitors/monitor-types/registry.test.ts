@@ -279,6 +279,27 @@ describe("monitor type registry", () => {
     }
   );
 
+  describe("DNS resolver", () => {
+    const dns = monitorTypes.find((definition) => definition.type === "dns")!;
+
+    it.each([
+      ["192.0.2.1", "192.0.2.1"],
+      ["2001:db8::1", "2001:db8::1"],
+      ["[2001:db8::1]", "2001:db8::1"],
+    ])("saves and reopens %s as a bare IP address", (resolver_server, expected) => {
+      const values = dns.schema.parse({ ...dns.defaultValues, resolver_server });
+      const saved = savedMonitor(serializeMonitor(values));
+      expect(deserializeMonitor(saved)).toMatchObject({ resolver_server: expected });
+    });
+
+    it.each(["[]", "[::1", "::1]", "[[::1]]", "[::1]:53", "[192.0.2.1]", "[example.com]"])(
+      "rejects %s",
+      (resolver_server) => {
+        expect(dns.schema.safeParse({ ...dns.defaultValues, resolver_server }).success).toBe(false);
+      }
+    );
+  });
+
   describe.each(["http", "http-keyword", "http-json-query"] as const)("%s max redirects", (type) => {
     const definition = monitorTypes.find((candidate) => candidate.type === type)!;
     const withMaxRedirects = (max_redirects?: number) => {

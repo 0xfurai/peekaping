@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net"
+	"peekaping/internal/hostport"
 	"peekaping/internal/modules/shared"
 	"strconv"
 	"strings"
@@ -32,7 +33,16 @@ func NewDNSExecutor(logger *zap.SugaredLogger) *DNSExecutor {
 }
 
 func (s *DNSExecutor) Unmarshal(configJSON string) (any, error) {
-	return GenericUnmarshal[DNSConfig](configJSON)
+	cfg, err := GenericUnmarshal[DNSConfig](configJSON)
+	if err != nil {
+		return nil, err
+	}
+	// Validation and both DNS clients need the bare IP. JoinHostPort adds the brackets at dial time.
+	bare := hostport.Bare(cfg.ResolverServer)
+	if bare != cfg.ResolverServer && strings.Contains(bare, ":") && net.ParseIP(bare) != nil {
+		cfg.ResolverServer = bare
+	}
+	return cfg, nil
 }
 
 func (s *DNSExecutor) Validate(configJSON string) error {
@@ -46,11 +56,11 @@ func (s *DNSExecutor) Validate(configJSON string) error {
 // Targets lists the resolver a DNS check queries: the name being looked up is the resolver's to
 // resolve, and not something the check connects to
 func (s *DNSExecutor) Targets(configJSON string) ([]string, error) {
-	cfg, err := GenericUnmarshal[DNSConfig](configJSON)
+	cfg, err := s.Unmarshal(configJSON)
 	if err != nil {
 		return nil, err
 	}
-	return []string{cfg.ResolverServer}, nil
+	return []string{cfg.(*DNSConfig).ResolverServer}, nil
 }
 
 // dnsQuery is what a record lookup needs besides the context: the resolver to ask, the check's
